@@ -1,9 +1,10 @@
 # Conjecture 21: completed rooted-density construction
 
-**Status, 21 September 2026:** written proof with two separate hash-pinned
-internal audits. Every finite `K7^-`-minor-free graph is six-colourable.
-The [research ledger](../RESEARCH_LEDGER.md) gives the current significance
-assessment. HC7 remains open; internal audits are not external peer review.
+The September proof gives six colours for every finite `K7^-`-minor-free
+graph. On 30 November the edge bound for that minor became sharp in the
+4-bilight class, and two path-packing theorems and a cycle construction
+closed further configurations for `K7` itself. HC7 remains open.
+[Research ledger](../RESEARCH_LEDGER.md)
 
 ## 1. Changed external input
 
@@ -59,6 +60,26 @@ The [earlier helper probes](hc7_c21_helper_search_findings.md) are not proof
 inputs. The [working draft](../archive/hc7_c21_global_composition_working_2026-09-21.md)
 preserves the superseded routes; it is not the audited final proof.
 
+**Sharp bound, 30 November.** Every 4-bilight graph on `n≥3` vertices
+with `e≥4n−7` contains `K7^-`. The sum of the two rooted densities at a
+five-separation is at least `m+3`, where `m` root edges are missing.
+This still gives a full rooted five-clique on the denser side whenever
+both sides give helpers. A new small-side argument handles an eight-vertex
+side with only 24 edges. The opposite component can add a prescribed
+missing boundary edge as a minor, bringing that side to 25. For every
+`n≥8` the four-partite graph `K_{2,2,2,2}` with independent vertices
+attached to a fixed four-clique attains `4n−8` and avoids `K7^-`. The
+larger examples have a four-cut. The uniform five-connected bound
+improves Dvořák–Norin–Rahman Conjecture 1.5 by five edges.
+[Proof](../results/hc7minus_sharp_bilight_density.md) ·
+[Separate internal audit](../results/hc7minus_sharp_bilight_density_audit.md)
+
+Chang, Deng, Tang and Yang's 22 September preprint gives the same rooted
+two-helper theorem in Theorem 3.3. Its Theorem 1.1 forces `K7` with two
+independent edges deleted at `4n−9` in five-connected graphs. The
+one-deleted-edge theorem above gives a stronger target at `4n−7`.
+[Primary statements](https://arxiv.org/html/2609.26041v1)
+
 ## 3. Barriers remain valid
 
 - A [boundary-star replacement](../barriers/five_root_star_replacement.md)
@@ -90,6 +111,14 @@ model and path theorem requires connectivity and list-chromatic bounds
 unavailable in a degree-seven critical host. Simultaneous construction
 is a useful design principle, but no new closing lemma has been imported.
 The selected split-clique case below remains open.
+
+The general counterexample now has a public Lean formalisation. Its
+arbitrarily large graphs have independence number at most two, so
+sufficiently large examples contain a `K7` subgraph by Ramsey's theorem.
+The November paper on covering a three-dimensional convex body with
+eight smaller copies resolves Hadwiger's geometric covering question.
+[Graph counterexample formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) ·
+[Covering theorem](https://arxiv.org/abs/2611.32334)
 
 C21 guarantees a seven-bag minor with at most one missing adjacency in
 every non-six-colourable graph. HC7 requires all 21 adjacencies. Completing
@@ -259,9 +288,66 @@ inside, two disjoint connected sets meeting those roots and sharing four
 cut neighbours would give K7 directly. Their existence is unproved;
 [splitting every cut neighbourhood among three rooted parts](../barriers/hc7_six_cut_three_part_partition.md)
 is too strong. The singleton endpoint has two adjacent degree-seven
-centres with respective four-cliques and remains open. The release's
+centres with respective four-cliques and is now excluded below. The release's
 doubled-route lemma cannot retain an arbitrary whole rooted model across
 this cut; the exact applicability limits are in the working note.
+
+**November constructions in the original host.** For any `p∈P` and
+any four exterior vertices `Q`, five disjoint paths in `G−{u,p}` join
+the three classes `D,Q,P−{p}`. Three join `D` to `Q`, one joins `D` to
+`P−{p}`, and one joins `Q` to `P−{p}`. These paths, `u` and `p` give
+seven pairwise adjacent bags whenever `Q` is a clique in `N(p)`. At
+`d(p)=7`, the four exterior neighbours must form a clique, since two
+nonadjacent ones together with `u` would give an independent triple
+whose star contraction permits a six-colouring lift. All triangle-side
+degree-seven vertices, including the singleton minimum shore, are
+therefore excluded. [Five-path proof](../results/hc7_split_clique_mader_paths.md) ·
+[Separate internal audit](../results/hc7_split_clique_mader_paths_audit.md)
+
+At `d(p)=8` write `T=N(p)−N[u]`, of size five. Six disjoint paths in
+`G−u` now use all twelve vertices of `D,P,T` as ends whenever the other
+two vertices of `P` have degree at least eight. Because every neighbour
+of `p` there is a terminal, its path is a single edge to a vertex `x`
+of `T`. The other five paths avoid `x`. If the missing edges of `T`
+form a matching, `x` repairs any missing contact at the `T` end on the
+path from `P−{p}`. This includes `T=K_{2,2,1}`, which has no four-clique.
+With a five-cycle on `T`, a chosen end can miss two of the other path
+ends and its spare can fail to reach both. The missing inference is a
+choice of the paths and spare giving all three contacts, or a colouring
+lift of the original graph. The unrestricted degree-eight subcase is open.
+[Six-path proof](../results/hc7_split_clique_degree_eight_paths.md) ·
+[Separate internal audit](../results/hc7_split_clique_degree_eight_paths_audit.md)
+
+A second construction uses any two marks from the triangle and any two
+from the four-clique. If their common exterior neighbours contain a
+cycle, that cycle can be retained or rerouted through the component of
+the remaining triangle vertex. Three disjoint segments of the resulting
+cycle and four disjoint bags at the marks form `K7`. In a hypothetical
+counterexample each of the eighteen marked common-neighbour graphs is
+therefore a forest. Seven-connectivity may route the contacts of the marks
+through different vertices, so it gives no immediate lower bound on the
+order of any one forest. [Cycle construction](../results/hc7_split_clique_common_neighbour_cycles.md) ·
+[Separate internal audit](../results/hc7_split_clique_common_neighbour_cycles_audit.md)
+
+**Alternative construction, unresolved.** In a counterexample of minimum
+order among all counterexamples, identify two disjoint nonadjacent pairs
+of neighbours of the degree-seven vertex `u` in `G−u`, one triangle end
+and one four-clique end in each pair. A six-colouring of the quotient
+would lift using at most five colours on `N(u)`. Its smaller order
+therefore forces it to have a `K7` minor. Each identified vertex must
+belong to a different branch set, and undoing each identification must
+disconnect its bag. Otherwise the single vertex `u` reconnects all breaks
+within one bag and lifts the model. If a path in `G−u` joins one
+pair, avoids both vertices of the other pair and has interior `X`
+disjoint from the four poles, then deleting `X` from the quotient gives
+an actual minor of `G`. Contract that path for its pair and spend `u`
+on the other. Thus every quotient `K7` model meets `X`. Constructions
+from different pair choices need not preserve the same five intact bags.
+No disjoint reconnection or colouring lift for the remaining forests
+follows. On the four-clique side a degree-seven vertex has only three
+exterior neighbours. Omitting another four-clique vertex leaves two
+paths from the triangle to that exterior triple which must both touch
+the omitted vertex. Free routing leaves those contacts unassigned.
 
 A [working root-placement strengthening](hc7_split_clique_construction_working.md)
 reconstructs the proof with one triangle kept singleton. It gives four

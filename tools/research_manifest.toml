@@ -7,6 +7,95 @@ public_overview = "README.md"
 database = ".cache/research/index.sqlite"
 
 [[claims]]
+id = "hc7.k7minus_sharp_bilight_density"
+title = "The sharp edge bound for a K7-minus minor in a 4-bilight graph"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7minus_sharp_bilight_density.md"
+source_heading = "The upper bound"
+audit = "results/hc7minus_sharp_bilight_density_audit.md"
+expected_source_sha256 = "5c432dcc96df6c035afc20ca2db0ffeec7e34016d2ea483c1f4052661129d14d"
+active = false
+scope = "finite simple 4-bilight graphs of order at least three, with examples at every order at least eight"
+strict_parameter = "minimum vertex count among counterexamples at density at least minus seven, with fixed connected preimages at every contraction"
+label_fidelity = "paired rooted models combine on the same five separator vertices, and a whole opposite-side component adds the specified missing root edge on an eight-vertex side"
+conclusions = ["at least 4n-7 edges force K7-minus", "the extremal edge count for the 4-bilight class is 4n-8 for each n>=8"]
+does_not_prove = ["the five-connected extremal edge count at each order greater than eight", "HC7"]
+keywords = ["4-bilight", "4n-7", "K7 minus", "five-cut", "sharp edge bound", "complete four-partite graph"]
+
+[[relations]]
+source = "hc7.k7minus_sharp_bilight_density"
+target = "hc7.k7minus_bilight_extremal"
+kind = "uses"
+note = "The earlier 4n-2 theorem bounds the average degree of a counterexample. The proof also reuses its separation arguments with new inequalities, its end lemma and its six-connected degree-six lemma."
+
+[[relations]]
+source = "hc7.k7minus_sharp_bilight_density"
+target = "hc7.target.five_root_one_missing_contact"
+kind = "uses"
+note = "A heavy side supplies ten or more contacts involving two helpers at the same five prescribed roots."
+
+[[relations]]
+source = "hc7.k7minus_sharp_bilight_density"
+target = "hc7.k7minus_degree7_quotient_hand_proof"
+kind = "uses"
+note = "The nine-vertex lemma finishes the degree-seven case after contraction of an exterior component."
+
+[[claims]]
+id = "hc7.split_clique_mader_paths"
+title = "Five disjoint paths from a split-clique neighbourhood"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_split_clique_mader_paths.md"
+source_heading = "A path packing for every four exterior vertices"
+audit = "results/hc7_split_clique_mader_paths_audit.md"
+expected_source_sha256 = "583fcefe2a0f3ff78c8e12d771dc1c58d5badb9bcce9d1733ed67ab2a5290f14"
+active = false
+scope = "seven-connected graphs with a degree-seven vertex seeing a disjoint triangle P and four-clique D, for every p in P and four exterior vertices Q"
+label_fidelity = "five disjoint paths exhaust D, Q and P minus p, with three D-Q paths and one of each other type"
+conclusions = ["four mutually adjacent exterior neighbours of p force K7", "in a seven-contraction-critical host a triangle vertex of degree seven forces K7", "excludes the singleton triangle-side minimum shore"]
+does_not_prove = ["arbitrary prescribed pairing", "the entire split-clique case", "HC7"]
+keywords = ["Mader path packing", "split-clique neighbourhood", "triangle-side degree seven", "singleton shore"]
+
+[[claims]]
+id = "hc7.split_clique_degree_eight_paths"
+title = "Reserving an exterior neighbour at a degree-eight triangle vertex"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_split_clique_degree_eight_paths.md"
+source_heading = "The six paths"
+audit = "results/hc7_split_clique_degree_eight_paths_audit.md"
+expected_source_sha256 = "bbcc0c5cb92691695f36547e2be8c2487e1f6527f4009ead113385123a20f135"
+active = false
+scope = "seven-connected split-clique graphs with a triangle vertex p of degree eight and both remaining triangle vertices of degree at least eight for the packing; proper-minor criticality removes the last two degree assumptions for the K7 conclusion"
+label_fidelity = "the path at p must be the literal edge px and x is excluded from all five other paths before it repairs a contact"
+conclusions = ["six disjoint paths for terminal classes of sizes four, three and five", "a matching of missing edges in the exterior neighbourhood of p forces K7, including K2,2,1"]
+does_not_prove = ["arbitrary degree-eight triangle neighbours", "the entire split-clique case", "HC7"]
+keywords = ["six disjoint paths", "degree eight", "K2,2,1", "missing matching", "split-clique neighbourhood"]
+
+[[relations]]
+source = "hc7.split_clique_degree_eight_paths"
+target = "hc7.split_clique_mader_paths"
+kind = "uses"
+note = "The critical-host corollary invokes the degree-seven result when another triangle vertex has degree seven."
+
+[[claims]]
+id = "hc7.split_clique_common_neighbour_cycles"
+title = "Cycles among common neighbours in a split-clique neighbourhood force K7"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_split_clique_common_neighbour_cycles.md"
+source_heading = "Cycles among common neighbours in a split-clique neighbourhood"
+audit = "results/hc7_split_clique_common_neighbour_cycles_audit.md"
+expected_source_sha256 = "35b08159e1bbe73706cc6bdac9823aaf9f4c0378468f78abef75380fcf1bf9b5"
+active = false
+scope = "all seven-connected split-clique graphs and every marking of two triangle and two four-clique vertices"
+label_fidelity = "a rerouted cycle keeps three common neighbours as roots of three separate arcs while freeing an original common neighbour for a fourth marked bag"
+conclusions = ["a cycle in the common exterior neighbourhood of four marked vertices forces K7", "all eighteen common-neighbour graphs are forests in a surviving split host"]
+does_not_prove = ["that any such neighbourhood must contain a cycle", "the entire split-clique case", "HC7"]
+keywords = ["common neighbours", "cycle rerouting", "split-clique neighbourhood", "rooted clique minor"]
+
+[[claims]]
 id = "hc7.laboratory.split_clique_global_colour_lifts"
 title = "Whole-host colouring lifts and contractions in the split-clique case"
 kind = "laboratory"

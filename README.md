@@ -24,14 +24,12 @@ The seven refers to the excluded complete graph; the graphs being coloured
 may have any number of vertices. This case, abbreviated `HC7` or `HC_7`,
 is not proved.
 
-**Research update, 7 October 2026.** OpenAI has released a
-[claimed counterexample to the general conjecture](https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-counterexample-to-Hadwigers-conjecture-September-23-2026).
-Our [informal proof audit](archive/openai_math_review_2026-10-07/audit-summary.md)
-found no fatal gap; this is a provisional assessment, not a formal
-certificate or independent human verification. The constructed graphs
-already contain $K_7$, so they do not refute the case studied here or our
-main theorem. A companion linear list-colouring result also changes the
-asymptotic landscape; see the [release review](archive/openai_math_review_2026-10-07/README.md).
+OpenAI's counterexample to the general conjecture has a public Lean
+formalisation. Its arbitrarily large graphs have independence number at
+most two and sufficiently large members already contain a $K_7$ by
+Ramsey's theorem. The fixed case above remains open.
+[Counterexample and formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) ·
+[October release review](archive/openai_math_review_2026-10-07/README.md)
 
 ## Main result
 
@@ -47,6 +45,12 @@ The proof uses rooted-minor and separation tools of
 [Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1).
 It develops new minor constructions and an edge-count theorem, applying to
 graphs of arbitrary size. The proof does not require a computer check.
+
+A subsequent proof gives the exact edge threshold in the manuscript's
+4-bilight class, which includes every five-connected graph. At least
+$4n-7$ edges force a $K_7^-$ minor. For every $n\ge8$ there is a
+4-bilight graph with $4n-8$ edges that avoids this minor.
+[Sharp bound and extremal examples](results/hc7minus_sharp_bilight_density.md)
 
 The manuscript has separate internal proof reviews; external mathematical
 review remains outstanding. See its [proof reviews and verification instructions](paper/k7minus-six-colour/README.md)

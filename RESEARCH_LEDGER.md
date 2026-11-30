@@ -1,6 +1,6 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 7 October 2026. This is the sole authority for current
+**Last updated:** 30 November 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
 **Standing:** `HC_7` and T44 are not proved. Norin–Totschnig Conjecture 21
@@ -8,32 +8,26 @@ now has a [written proof](results/hc7_k7minus_bilight_extremal.md) with two
 separate hash-pinned internal audits: every finite `K7^-`-minor-free graph
 is six-colourable. The proof includes an unbounded extremal theorem and an
 elementary nine-vertex quotient lemma. This is not external peer review or a
-historical priority determination. Conjecture 19 was resolved externally.
+historical priority determination. The sharp density theorem below now
+strengthens the edge bound in that proof. Conjecture 19 was resolved externally.
 
-**External research update:** OpenAI's general Hadwiger counterexample has
-received a [provisional positive informal audit here](archive/openai_math_review_2026-10-07/audit-summary.md):
-no fatal gap or unmatched dependency was identified at the pinned release
-revision. This is neither independent human verification nor a formal
-certificate. Its examples already contain `K7`; HC7 and our C21 theorem
-are unaffected. The companion linear list-colouring theorem, whose
-statement and relevant mechanisms were inspected but whose full proof was
-not audited here, supersedes the parked asymptotic payoff if correct.
-The [release review](archive/openai_math_review_2026-10-07/README.md) records
-exact scope, sources and consequences. These are external results, not
-additional achievements of this repository.
+OpenAI's general counterexample now has a public Lean formalisation.
+The arbitrarily large examples have independence number at most two. By
+Ramsey's theorem sufficiently large members already contain a literal
+`K7`, leaving the fixed seven-vertex target open. The October review
+records the original release and the companion linear list-colouring
+result. [Formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) ·
+[October release review](archive/openai_math_review_2026-10-07/README.md)
 
-**Objective assessment:** the new C21 theorem, if correct, meets the requested
-alternative in mathematical reach and significance. It strengthens NT's
-colouring conclusion from excluding two adjacent deleted edges to excluding
-one deleted edge, and supplies new rooted and global constructions. This
-assessment concerns the completed implication chain, not the number of
-lemmas or favourable audits. It relies on cited external results, notably
-Dvořák–Norin–Rahman; their contribution is not claimed as ours. HC7 itself
-remains open, and the proof still needs external mathematical scrutiny.
-The fresh manuscript comparison confirms this assessment of mathematical
-scope, conditional on correctness: the colouring conclusion strengthens
-both NT and DNR. Their extremal theorems have different thresholds and
-connectivity assumptions and are not uniformly subsumed by ours.
+The six-colouring theorem strengthens the colouring conclusions of both
+Norin–Totschnig and Dvořák–Norin–Rahman and meets the alternative research
+objective. The strongest separate result is now the exact edge bound
+below. The September manuscript uses the separation and rooted-clique
+theorems of Dvořák–Norin–Rahman. Chang, Deng, Tang and Yang also prove
+the same rooted two-helper statement in their Theorem 3.3. Their global
+Theorem 1.1 forces `K7` with two independent edges deleted in a
+five-connected graph at `4n−9`. The principal open objective here is
+the full `K7` minor. [External comparison](https://arxiv.org/html/2609.26041v1)
 
 ## Three-level frontier
 
@@ -42,15 +36,37 @@ connectivity assumptions and are not uniformly subsumed by ours.
    a complete internally audited proof package; the original conjecture
    remains the sole open primary target.
 2. **Completed refinement:** every finite `K7^-`-minor-free graph is
-   six-colourable (C21). Its stronger extremal input forces `K7^-` in every
-   4-bilight graph on `n>=3` vertices with `e>=4n-2`.
+   six-colourable (C21). Every 4-bilight graph on `n≥3` vertices with
+   `e≥4n−7` contains `K7^-`. For every `n≥8` the extremal edge count in
+   this class is exactly `4n−8`. The September manuscript gives `4n−2`.
+   [Sharp theorem and examples](results/hc7minus_sharp_bilight_density.md) ·
+   [Separate internal audit](results/hc7minus_sharp_bilight_density_audit.md)
 3. **Immediate laboratory:** close the entire degree-seven case of an
    HC7-minimal host, using its proper-minor six-colourings and jointly
    chosen rooted bags. The [technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
    specifies the colouring-or-minor construction and prior barriers.
    This is an old unresolved case, not a consequence of C21; degrees
-   eight and nine remain beyond this checkpoint. Separately, the assembled
-   [C21 manuscript](paper/k7minus-six-colour/main.pdf) needs expert review.
+   eight and nine remain beyond this checkpoint. The November proofs
+   exclude all degree-seven triangle-side neighbours in the split case
+   and a degree-eight configuration at the same neighbours.
+
+In the split neighbourhood `N(u)=P∪D`, with `P=K3` anticomplete to
+`D=K4`, five disjoint paths now force `K7` whenever a vertex `p∈P`
+has four mutually adjacent exterior neighbours. Criticality gives this
+configuration whenever `d(p)=7`, ruling out the old singleton minimum
+shore. At `d(p)=8` a sixth path reserves one of the five exterior
+neighbours. If their missing edges form a matching, that vertex supplies
+the last contact, including when they induce `K_{2,2,1}`. The proofs
+work at arbitrary host order. The outstanding case includes an exterior
+five-cycle, where the reserved vertex may miss another required contact.
+[Five-path theorem](results/hc7_split_clique_mader_paths.md) ·
+[Six-path theorem](results/hc7_split_clique_degree_eight_paths.md)
+
+A cycle among the common exterior neighbours of any two vertices of
+`P` and any two of `D` also forces `K7`. The construction gives all
+seven bags even if the original cycle separates the four marked roots.
+Thus all eighteen choices induce forests in a surviving split host.
+[Cycle theorem](results/hc7_split_clique_common_neighbour_cycles.md)
 
 The entire degree-seven neighbourhood `K1 join (K3 dotunion K3)` now has
 [a written case-closure proof](results/hc7_two_triangle_case_closure.md)
