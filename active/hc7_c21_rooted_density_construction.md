@@ -1,10 +1,10 @@
 # Conjecture 21: completed rooted-density construction
 
-The September proof gives six colours for every finite `K7^-`-minor-free
-graph. On 30 November the edge bound for that minor became sharp in the
-4-bilight class, and two path-packing theorems and a cycle construction
-closed further configurations for `K7` itself. HC7 remains open.
-[Research ledger](../RESEARCH_LEDGER.md)
+The revised C21 manuscript proves the exact five-connected edge bound for
+a `K7^-` minor. The current construction for the full `K7` conjecture
+starts with C21 at all possible minimum degrees. Its two deficient
+branch sets can be chosen simultaneously as induced paths.
+[Research ledger](../RESEARCH_LEDGER.md) · [Current construction](#4-what-remains-towards-hc7)
 
 ## 1. Changed external input
 
@@ -80,6 +80,21 @@ independent edges deleted at `4n−9` in five-connected graphs. The
 one-deleted-edge theorem above gives a stronger target at `4n−7`.
 [Primary statements](https://arxiv.org/html/2609.26041v1)
 
+**Five-connected equality, 1 December.** At `n≥6` the only
+five-connected graph avoiding the target at `e≥4n−8` is
+`K2,2,2,2`. With that graph excluded the exact maximum is `4n−9`
+at every order, attained by a triangle joined to a cycle. At a balanced
+five-cut the two outstanding density-table cases admit a smaller
+five-connected minor with a prescribed missing root edge. At a
+degree-five vertex, contractions gaining at least one unit of density
+force either a four-vertex diamond with two complete helpers or a
+matching neighbourhood. A triangle-free incident edge and a minimal
+nontrivial five-fragment then finish the induction. The written
+proof and the extent of kernel verification are recorded separately.
+[Equality proof](../paper/k7minus-six-colour/fiveconnected.tex) ·
+[Manuscript audit](../paper/k7minus-six-colour/main_audit.md) ·
+[Lean project](../paper/k7minus-six-colour/lean/README.md)
+
 ## 3. Barriers remain valid
 
 - A [boundary-star replacement](../barriers/five_root_star_replacement.md)
@@ -102,6 +117,31 @@ stronger local placement assertions are not automatically proved.
 
 ## 4. What remains towards HC7
 
+**Primary construction, 1 December.** In a minor-minimal non-six-colourable
+host, C21 supplies a spanning model with exactly one missing adjacency.
+Minimize the sorted sizes of the two anticomplete bags over all such
+spanning partitions of the original graph. Both deficient bags induce
+paths. A nonsingleton path has two distinct rows private to each end.
+If there is an interior, all of its outside neighbours lie in the fifth
+row. Each internal vertex has at least five neighbours there.
+
+Contract either nonsingleton path alone and retain the actual six-colouring
+on its complement. An odd interval fails to extend. Its ends see all
+five colours other than the contracted colour, and the internal vertices
+of the interval come in successive pairs with identical two-colour
+lists. The outstanding step is to alter the row or the colouring while
+preserving its other branch-set contacts, so as to shorten a deficient
+path, obtain seven pairwise adjacent bags, or colour the original host.
+At two singletons a colouring of their common complement must omit a
+colour at each root. Criticality provides a witness for each root
+separately. A witness for both at once remains open. This construction
+uses the same rank at minimum degrees seven, eight and nine.
+[Proof and explicit tests of the rank](../results/hc7_spanning_deficient_shores.md) ·
+[Separate audit](../results/hc7_spanning_deficient_shores_audit.md)
+
+**Earlier degree-seven constructions.** The following material retains
+the conditional conclusions and barriers of the degree-seven programme.
+
 **External update, 7 October 2026.** The
 [reviewed OpenAI release](../archive/openai_math_review_2026-10-07/README.md)
 changes the general conjecture's standing, not this fixed-case target.
@@ -110,7 +150,7 @@ list bound does not give six colours here, and its simultaneous rooted
 model and path theorem requires connectivity and list-chromatic bounds
 unavailable in a degree-seven critical host. Simultaneous construction
 is a useful design principle, but no new closing lemma has been imported.
-The selected split-clique case below remains open.
+The earlier split-clique case below remains open.
 
 The general counterexample now has a public Lean formalisation. Its
 arbitrarily large graphs have independence number at most two, so
@@ -135,7 +175,7 @@ External review and historical priority remain outstanding. No author
 contact has been authorised, and no particular HC7 construction follows
 automatically from this theorem.
 
-The next discovery focus is the actual minor-minimal non-six-colourable
+The global construction starts in the actual minor-minimal non-six-colourable
 `K7`-minor-free host: combine its proper-minor six-colourings with a changeable
 `K7^-` model to obtain a `K7` model or a valid colouring lift. This is an
 HC7-level construction obligation, not a proved reduction to a small local
@@ -145,7 +185,7 @@ cannot be transferred to this larger class. The separate `3,2,2`
 [seven-cut colouring theorem](../results/hc7_k7minus_three_component_seven_cut_exclusion.md)
 can be reused only when its actual connectivity and boundary hypotheses hold.
 
-**Selected checkpoint — conjectural:** every seven-connected graph `G`
+**Conditional degree-seven checkpoint — conjectural:** every seven-connected graph `G`
 with `chi(G)=7`, every proper minor six-colourable, and a degree-seven
 vertex contains a `K7` minor. This would exclude an entire unbounded case;
 it would not settle HC7. A hypothetical minimal counterexample has a
@@ -312,9 +352,11 @@ of `T`. The other five paths avoid `x`. If the missing edges of `T`
 form a matching, `x` repairs any missing contact at the `T` end on the
 path from `P−{p}`. This includes `T=K_{2,2,1}`, which has no four-clique.
 With a five-cycle on `T`, a chosen end can miss two of the other path
-ends and its spare can fail to reach both. The missing inference is a
-choice of the paths and spare giving all three contacts, or a colouring
-lift of the original graph. The unrestricted degree-eight subcase is open.
+ends and its spare can fail to reach both. Using just edges of this five-cycle can never give the three
+contacts: a spare joined to an adjacent endpoint has only two neighbours
+among the other three cycle vertices, and a singleton spare has degree two.
+Additional contacts along the path interiors, different branch sets, or an
+original-host colouring lift would be needed. The unrestricted degree-eight subcase is open.
 [Six-path proof](../results/hc7_split_clique_degree_eight_paths.md) ·
 [Separate internal audit](../results/hc7_split_clique_degree_eight_paths_audit.md)
 

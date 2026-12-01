@@ -21,8 +21,9 @@ update does not revise the manuscripts or extend their audit coverage.
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
 [separate manuscript audit](k7minus-six-colour/main_audit.md) and
 [build and verification instructions](k7minus-six-colour/README.md).
-Its 16 pages contain the complete C21 proof, supporting constructions,
-explicit external inputs and the finite nine-vertex lemma. The
+Its 23 pages contain the C21 proof, the sharp 4-bilight edge bound, the
+five-connected equality theorem and the elementary nine-vertex lemma.
+The [Lean project](k7minus-six-colour/lean/README.md) records formal coverage. The
 [original proof package](../results/hc7_k7minus_bilight_extremal.md)
 and its two internal audits remain unchanged.
 
@@ -48,7 +49,7 @@ existing paths. They are not separate current publication candidates.
 
 | Precursor | Preserved value |
 |---|---|
-| [Degree, defect and separators in critical graphs](k7minus-low-degree/main.pdf) · [source](k7minus-low-degree/main.tex) · [audit](k7minus-low-degree/main_audit.md) | Superseded headline: C21 excludes its critical host, and the new five-connected `4n-2` theorem excludes the broader defect theorem's `r>=6, e>=4n` class. [Independent surviving lemmas](k7minus-low-degree/README.md#surviving-independent-content) remain reusable. |
+| [Degree, defect and separators in critical graphs](k7minus-low-degree/main.pdf) · [source](k7minus-low-degree/main.tex) · [audit](k7minus-low-degree/main_audit.md) | C21 excludes its critical host, and the uniform five-connected `4n−7` bound excludes the broader defect theorem's `r≥6, e≥4n` class. [Independent surviving lemmas](k7minus-low-degree/README.md#surviving-independent-content) remain reusable. |
 | [Even subdivisions are contractible](even-subdivision-contractibility/main.pdf) · [source](even-subdivision-contractibility/main.tex) · [provenance](even-subdivision-contractibility/README.md) | Direct even-subdivision proof and the degree-three argument retaining all roots on one shore. |
 | [Every K2,n is contractible](k2n-contractibility/main.pdf) · [source](k2n-contractibility/main.tex) · [provenance](k2n-contractibility/README.md) | Short specialised matroid-packing proof. |
 
@@ -75,7 +76,7 @@ The checked comparison versions have 17 pages for
 [Dvořák's rooted-K5 v1](https://arxiv.org/pdf/2609.13818v1), and nine for
 [Liu–Luo v2](https://arxiv.org/pdf/2609.06867v2), including references.
 These are arXiv PDFs; journal publication was not verified. Our C21 draft
-uses a wider A4 layout than the earlier AMS Letter drafts, so its 16 pages
+uses a wider A4 layout than the earlier AMS Letter drafts, so the September page count
 should not be treated as a measure of brevity relative to those papers.
 
 ## Further theorem packages

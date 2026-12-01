@@ -5,41 +5,35 @@
 
 ## Primary target
 
-[Hadwiger's conjecture for `t=7`](bipartite_contractibility_frontier.md#remaining-global-target)
+[Hadwiger's conjecture for `t=7`](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
 
 > Every finite graph with no `K_7` minor is six-colourable.
 
-**Status:** conjectural target. The completed C21 and bipartite theorems
-below do not by themselves establish it.
+**Status:** conjectural target. The current construction uses a spanning
+`K7^-` model in the original minimum counterexample, at every minimum degree.
 
-Selected audited inputs: none is invoked as a direct sufficient `HC_7`
-reduction at this checkpoint.
+Selected audited inputs:
+
+- [Two induced paths at the missing edge and their actual contraction colourings](../results/hc7_spanning_deficient_shores.md).
+  This deduction obtains the initial model from C21. After minimizing the two
+  deficient branch sets, all exterior neighbours of the interior of either
+  path belong to a single common branch set.
 
 Immediate barriers:
 
-No counterexample to `HC_7` is established. Barriers
-to intermediate claims remain with their designated conditional routes.
-The [general Hadwiger counterexample and companion release](../archive/openai_math_review_2026-10-07/README.md)
-do not close or refute this fixed case; they are literature context,
-not direct proof inputs.
+A shorter model or an extending colouring of the original graph is still
+required. At two singleton shores, a six-colouring of their common complement
+must omit a colour at each shore. The [technical frontier](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+gives the precise open inference and the scope of the rank examples.
 
-Selected conditional checkpoint:
+## Conditional routes
 
-- [Complete degree-seven critical-host case](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7):
-  construct a `K7` minor or a six-colouring extending over the chosen vertex.
-  The existing colouring and model inputs are linked there; the global
-  construction remains open, and degrees eight and nine remain outside
-  this checkpoint. The two-triangle neighbourhood case now has a complete
-  internally audited proof covering both chromatic branches. The next
-  selected construction concerns the other exceptional neighbourhood,
-  a disjoint triangle and four-clique, in the original critical host.
-  Its [three-contact colouring branch](../results/hc7_split_clique_three_contact.md)
-  now has an audited closure. The
-  [universal flexible-class reduction](../results/hc7_split_clique_flexible_entry.md)
-  supplies a fixed colouring problem with two opposite fifth-colour owners
-  and a minimal obstruction contacting all four clique vertices, without a
-  special edge-response premise. The four-contact construction remains open;
-  its immediate barriers are recorded in the technical frontier above.
+- [Degree-seven constructions and the split neighbourhood](hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood).
+  The two-triangle case is closed. The four-contact split-clique case remains open.
+- [Five-connected equality theorem](../paper/k7minus-six-colour/fiveconnected.tex)
+  and [complete manuscript](../paper/k7minus-six-colour/main.pdf).
+  The unique five-connected exception at `4n−8` edges is `K2,2,2,2`.
+- [Lean verification and outstanding formal hypotheses](../paper/k7minus-six-colour/lean/README.md).
 
 ## Completed theorem and current application laboratory
 
@@ -55,7 +49,7 @@ Selected conditional checkpoint:
 ## Completed C21 campaign and immediate work
 
 - [Every `K7^-`-minor-free graph is six-colourable](../results/hc7_k7minus_bilight_extremal.md):
-  the written proof of C21 and the stronger 4-bilight `4n-2` theorem,
+  the original written proof of C21 via the 4-bilight `4n-2` theorem,
   with [two](../results/hc7_k7minus_bilight_extremal_audit.md)
   [separate internal audits](../results/hc7_k7minus_bilight_extremal_second_audit.md).
 - [Construction, exact dependencies and HC7 boundary](hc7_c21_rooted_density_construction.md):

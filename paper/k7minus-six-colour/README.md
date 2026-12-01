@@ -1,16 +1,19 @@
 # Every graph with no K7-minus minor is six-colourable
 
-**Author:** Cavit Erginsoy. **Draft:** 24 September 2026.
+**Author:** Cavit Erginsoy. **Revised:** 1 December 2026.
 
 [PDF](main.pdf) · [LaTeX entry point](main.tex) ·
 [separate internal audit](main_audit.md).
 
-The manuscript proves that every finite simple `K7^-`-minor-free graph
-is six-colourable, through a stronger extremal theorem for 4-bilight
-graphs with at least `4n-2` edges. It includes the new supporting
-constructions and states its external inputs explicitly. The proof is
-computation-free. It does not prove HC7 or
-claim external peer review or historical priority.
+Every finite simple `K7^-`-minor-free graph is six-colourable.
+For 4-bilight graphs the manuscript proves that `4n−7` edges force the
+minor and gives avoiding examples with `4n−8` edges for all `n≥8`.
+For five-connected graphs of order `n≥6`, the unique exception at
+`4n−8` is `K2,2,2,2`. Outside that exception a triangle joined to
+a cycle attains the maximum `4n−9` edges at every order.
+The written arguments are computation-free. The Lean project records
+which proofs the kernel checks, its three native finite computations
+and the remaining mathematical hypotheses. [Formal verification](lean/README.md)
 
 ## Source map and provenance
 
@@ -20,10 +23,11 @@ claim external peer review or historical priority.
 | [preliminaries.tex](preliminaries.tex) | Definitions and exact external tools. |
 | [rooted.tex](rooted.tex) | Local constructions, rooted reductions and the two-helper theorem. |
 | [global.tex](global.tex) | Separation consistency, degree-five and five-cut elimination, terminal cases and colouring. |
+| [fiveconnected.tex](fiveconnected.tex) | Exact five-connected bound, the exceptional eight-vertex graph and sharpness at every order. |
 | [finite.tex](finite.tex) | The nine-vertex lemma: five complement types and explicit minor models. |
 | [references.bib](references.bib) | Primary sources with version-specific theorem numbering. |
 
-The draft consolidates the proof package at Git revision
+The original draft consolidated the proof package at Git revision
 `320ea3275197f3b5124b38fb26af24bb05754d57`, principally the
 [global theorem](../../results/hc7_k7minus_bilight_extremal.md) and
 [rooted helper theorem](../../results/five_root_one_missing_contact.md),
@@ -33,8 +37,9 @@ audit checks this reordering as well as the full conversion. The revised
 degree-seven step uses an [elementary proof](../../results/hc7_k7minus_degree7_quotient_hand_proof.md)
 with a [separate internal audit](../../results/hc7_k7minus_degree7_quotient_hand_proof_audit.md).
 Its five maximal complement types give nine marked cases, covered by seven
-rows of explicit models. The global proof uses the same replacement;
-the earlier computer-assisted note and its audit remain unchanged.
+rows of explicit models. The December revision integrates the
+[sharp 4-bilight bound](../../results/hc7minus_sharp_bilight_density.md)
+and supplies a separate induction for the five-connected equality case.
 
 The critical-graph density reduction was also obtained independently in
 earlier repository work: the [29 July neighbourhood classification](https://github.com/cavit99/hadwiger-k7/blob/c3acf6216ce59a397721ffdc89d11e9c20031ba5/results/hc7_k7minus_degree7_clique_incidence.md)

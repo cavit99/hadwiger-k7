@@ -1,6 +1,6 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 30 November 2026. This is the sole authority for current
+**Last updated:** 1 December 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
 **Standing:** `HC_7` and T44 are not proved. Norin–Totschnig Conjecture 21
@@ -21,34 +21,60 @@ result. [Formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample
 
 The six-colouring theorem strengthens the colouring conclusions of both
 Norin–Totschnig and Dvořák–Norin–Rahman and meets the alternative research
-objective. The strongest separate result is now the exact edge bound
-below. The September manuscript uses the separation and rooted-clique
-theorems of Dvořák–Norin–Rahman. Chang, Deng, Tang and Yang also prove
-the same rooted two-helper statement in their Theorem 3.3. Their global
-Theorem 1.1 forces `K7` with two independent edges deleted in a
-five-connected graph at `4n−9`. The principal open objective here is
-the full `K7` minor. [External comparison](https://arxiv.org/html/2609.26041v1)
+objective. The principal manuscript now gives exact edge bounds for both
+five-connected and 4-bilight graphs. It uses the rooted and separation
+theorems of Dvořák–Norin–Rahman. Chang, Deng, Tang and Yang's
+Theorem 3.3 gives the same rooted two-helper theorem. Their Theorem 1.1
+forces `K7` with two independent edges deleted at `4n−9` in a
+five-connected graph. The cycle joins at that edge count exhibit
+their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.26041v1)
 
 ## Three-level frontier
 
-1. **Global obligation:** prove `HC_7`, or obtain our own theorem of reach
-   and significance comparable to Norin–Totschnig. The alternative now has
-   a complete internally audited proof package; the original conjecture
-   remains the sole open primary target.
-2. **Completed refinement:** every finite `K7^-`-minor-free graph is
-   six-colourable (C21). Every 4-bilight graph on `n≥3` vertices with
-   `e≥4n−7` contains `K7^-`. For every `n≥8` the extremal edge count in
-   this class is exactly `4n−8`. The September manuscript gives `4n−2`.
-   [Sharp theorem and examples](results/hc7minus_sharp_bilight_density.md) ·
-   [Separate internal audit](results/hc7minus_sharp_bilight_density_audit.md)
-3. **Immediate laboratory:** close the entire degree-seven case of an
-   HC7-minimal host, using its proper-minor six-colourings and jointly
-   chosen rooted bags. The [technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
-   specifies the colouring-or-minor construction and prior barriers.
-   This is an old unresolved case, not a consequence of C21; degrees
-   eight and nine remain beyond this checkpoint. The November proofs
-   exclude all degree-seven triangle-side neighbours in the split case
-   and a degree-eight configuration at the same neighbours.
+1. **Global obligation.** Prove that every `K7`-minor-free graph is
+   six-colourable. C21 supplies a spanning model missing only one
+   adjacency in every hypothetical minimum counterexample.
+2. **Conditional refinement.** Minimize the sorted sizes of the two
+   anticomplete branch sets over spanning models of the original graph.
+   Both are induced paths. A nonsingleton path reserves at least two
+   common branch sets at each end, and every interior vertex has all its
+   outside neighbours in the same fifth branch set.
+   [Two-path deduction and colouring consequences](results/hc7_spanning_deficient_shores.md) ·
+   [Separate internal audit](results/hc7_spanning_deficient_shores_audit.md)
+3. **Immediate laboratory.** In a six-colouring of a single path
+   contraction, restore the path or use its forced odd interval to
+   shorten the model while retaining all branch-set contacts. At two
+   singleton shores, a common colouring must omit a colour at both
+   roots, or their two separate witnesses must construct a complete
+   minor. The construction applies at minimum degrees seven, eight
+   and nine. [Technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+
+## Completed five-connected equality theorem
+
+Every five-connected graph of order `n≥6` with `e≥4n−8` contains a
+`K7^-` minor, with the unique exception `K2,2,2,2`. That graph has
+24 edges on eight vertices. Once it is excluded, the exact maximum
+avoiding edge count is `4n−9` at every order, attained by
+`K3 ∨ C(n−3)`. The proof closes the two balanced five-cuts by a
+smaller five-connected minor. In the degree-five case a second
+contraction exposes a diamond giving a full `K7`, or forces every
+degree-five neighbourhood to be a matching. An edge and a minimal
+nontrivial five-fragment can then be chosen so that singleton fragments
+cannot spoil the final cut argument. This is a written proof with
+a separate reconstruction on the exact source. The 4-bilight maximum
+remains `4n−8` at every order from eight.
+Lean verifies both avoiding families at every stated order and the
+fragment-end argument. The formal C21 implication still takes the
+six-connectivity of a minimum 4-bilight counterexample as an input.
+Its finite classification uses three checks evaluated by Lean's native
+compiler. The general five-connected upper bound has a written proof
+and a partial formalisation.
+[Manuscript equality theorem](paper/k7minus-six-colour/fiveconnected.tex) ·
+[Manuscript audit](paper/k7minus-six-colour/main_audit.md) ·
+[4-bilight proof](results/hc7minus_sharp_bilight_density.md) ·
+[Lean verification and remaining hypotheses](paper/k7minus-six-colour/lean/README.md)
+
+## Earlier degree-seven construction
 
 In the split neighbourhood `N(u)=P∪D`, with `P=K3` anticomplete to
 `D=K4`, five disjoint paths now force `K7` whenever a vertex `p∈P`
@@ -58,7 +84,8 @@ shore. At `d(p)=8` a sixth path reserves one of the five exterior
 neighbours. If their missing edges form a matching, that vertex supplies
 the last contact, including when they induce `K_{2,2,1}`. The proofs
 work at arbitrary host order. The outstanding case includes an exterior
-five-cycle, where the reserved vertex may miss another required contact.
+five-cycle, where the reserved vertex and an adjacent endpoint together
+reach only two of the other three cycle vertices using cycle edges.
 [Five-path theorem](results/hc7_split_clique_mader_paths.md) ·
 [Six-path theorem](results/hc7_split_clique_degree_eight_paths.md)
 
@@ -78,7 +105,7 @@ model to `K7` or admits a six-colouring. No proper-minor criticality is
 transferred, and no finite computation is used. This is one complete
 unbounded neighbourhood case, not the whole degree-seven case or HC7.
 
-The [next concentrated attack](active/hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood)
+The [previous concentrated attack](active/hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood)
 is the other exceptional neighbourhood, `K3 dotunion K4`. Its original
 critical host has a common exterior for all four choices of a vertex in
 the four-clique. A new working construction retains two disjoint bags
@@ -145,8 +172,7 @@ two-step repair restores all of G when its component-avoidance conditions
 hold; forcing them, or constructing compatible minor bags from their
 failure, remains unproved. No new case closure or valid induction follows.
 The whole split-clique case, other degree-seven
-configurations, and degrees eight and nine remain. The C21 manuscript
-is unchanged.
+configurations, and degrees eight and nine remain open for full HC7.
 
 ## Completed C21 construction
 
@@ -288,15 +314,14 @@ critical-host results. It is navigation, not a second status ledger.
 
 ## Manuscript status
 
-**Primary draft, 21 September 2026:**
+**Principal manuscript, revised 1 December 2026:**
 [Every graph with no K7-minus minor is six-colourable](paper/k7minus-six-colour/main.pdf),
 by Cavit Erginsoy, with [source](paper/k7minus-six-colour/main.tex),
 [separate internal manuscript audit](paper/k7minus-six-colour/main_audit.md)
 and [build and verification instructions](paper/k7minus-six-colour/README.md).
-The 16-page draft includes the supporting constructions, exact external
-inputs and the elementary quotient lemma. It preserves the audited theorem
-scopes and explicitly distinguishes C21 from HC7. External review and
-historical priority remain outstanding.
+The 23-page draft includes the C21 argument, the sharp 4-bilight theorem,
+the five-connected equality theorem and the elementary nine-vertex lemma.
+The linked audit identifies the exact sources, external inputs and PDF.
 
 **Fresh collection assessment, 21 September 2026:** retain three current
 papers: C21 as the principal contribution, the seven-page
@@ -311,7 +336,7 @@ remain applicable to the exact revisions they identify.
 
 The 17-page [structural draft](paper/k7minus-low-degree/main.pdf) is now
 **a preserved precursor**. C21 excludes its hypothetical critical host.
-The new five-connected `e>=4n-2` theorem also excludes its broader defect
+The uniform five-connected bound `e≥4n−7` also excludes its broader defect
 theorem's `r>=6, e>=4n` class. Minimum-degree-eight, no-`K5`, degree counts
 and the critical-host seven-cut conclusion are therefore not additional
 current advances beyond C21. Its [independent supporting lemmas](paper/k7minus-low-degree/README.md#surviving-independent-content)

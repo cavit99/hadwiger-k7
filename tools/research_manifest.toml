@@ -7,6 +7,67 @@ public_overview = "README.md"
 database = ".cache/research/index.sqlite"
 
 [[claims]]
+id = "hc7.five_connected_k7minus_equality"
+title = "The exact edge bound for a K7-minus minor in a five-connected graph"
+kind = "theorem"
+status = "audited-green"
+source = "paper/k7minus-six-colour/fiveconnected.tex"
+audit = "paper/k7minus-six-colour/main_audit.md"
+expected_source_sha256 = "0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1"
+active = false
+scope = "all finite simple five-connected graphs on at least six vertices"
+strict_parameter = "minimum vertex count among five-connected counterexamples at 4n-8 other than K2,2,2,2; high-gain four-connected contractions invoke the distinct 4-bilight theorem only when its hypotheses hold"
+conclusions = ["at 4n-8 or more edges the only graph avoiding K7-minus is K2,2,2,2", "with that graph excluded the maximum avoiding edge count is 4n-9 at each order"]
+keywords = ["five-connected", "extremal edges", "4n-8", "equality", "balanced five-cut", "degree five", "cycle join"]
+
+[[relations]]
+source = "hc7.five_connected_k7minus_equality"
+target = "hc7.k7minus_sharp_bilight_density"
+kind = "uses"
+note = "Every contraction gaining one unit at equality must fail 4-bilightness or already contain the target."
+
+[[relations]]
+source = "hc7.five_connected_k7minus_equality"
+target = "hc7.target.five_root_one_missing_contact"
+kind = "uses"
+note = "Five rooted branch sets and two helpers are joined to a rooted clique on the opposite side."
+
+[[claims]]
+id = "hc7.spanning_deficient_shores"
+title = "The two deficient branch sets in a minimal spanning K7-minus model"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_spanning_deficient_shores.md"
+source_heading = "The two paths and their outside neighbours"
+audit = "results/hc7_spanning_deficient_shores_audit.md"
+expected_source_sha256 = "56f74684c4674f4ee9b5f5eff3ae6640d94d329cba52ee679c297a7ab5e6d54d"
+active = true
+scope = "spanning models in three-connected K7-minor-free graphs, applied to every minimum HC7 counterexample"
+strict_parameter = "sorted pair of the two deficient bag orders over all spanning models in the one original host"
+colour_compatibility = "the path contraction keeps the actual colouring of the opposite shore and all five common bags"
+conclusions = ["each deficient bag is a singleton or an induced path", "all outside neighbours of any interior vertex are in the fifth common bag", "a nonextendible colouring of the contracted path gives an odd obstructing interval"]
+does_not_prove = ["a strictly shorter path for every minimum model", "simultaneous colour omissions at two singleton shores", "HC7"]
+keywords = ["spanning model", "two deficient branch sets", "induced paths", "path contraction", "proper-minor colouring"]
+
+[[relations]]
+source = "hc7.spanning_deficient_shores"
+target = "hc7.k7minus_bilight_extremal"
+kind = "uses"
+note = "C21 supplies a K7-minus model at every minimum degree, then connectedness gives a spanning model."
+
+[[relations]]
+source = "hc7.spanning_deficient_shores"
+target = "hc.contracted_path_list_lock"
+kind = "uses"
+note = "Apply to one path alone to preserve the actual outside colouring."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "The global construction starts with the two minimized paths in the same critical host. Eliminating their simultaneous model and colouring obstruction is open."
+
+[[claims]]
 id = "hc7.k7minus_sharp_bilight_density"
 title = "The sharp edge bound for a K7-minus minor in a 4-bilight graph"
 kind = "theorem"
@@ -21837,15 +21898,15 @@ id = "hc7.target.hadwiger7"
 title = "Every K7-minor-free graph is six-colourable"
 kind = "target"
 status = "active-target"
-source = "active/bipartite_contractibility_frontier.md"
-source_heading = "Remaining global target"
+source = "active/hc7_c21_rooted_density_construction.md"
+source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "50e59bceee43d8cb2fc74d17d617e35101999cbcf2acf83c91e4e10b4d3c1b49"
+expected_source_sha256 = "3d2c9ba034ccdeb96500d261d2791b05bdfb56aaa1157004850985ef3aec5c80"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
-allowed_exits = ["a proof that G is six-colourable for every such G"]
-does_not_prove = ["HC7", "an implication from universal bipartite contractibility to HC7", "comparative significance or publication priority of the independent theorem"]
-keywords = ["Hadwiger conjecture", "K7", "six-colourable", "application boundary"]
+allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
+does_not_prove = ["a universally feasible shortening or a six-colouring extending at both deficient roots", "HC7"]
+keywords = ["Hadwiger conjecture", "K7", "six-colourable", "spanning K7-minus model", "two deficient paths"]
 
 [[claims]]
 id = "graph_schemes.bipartite_contractible"

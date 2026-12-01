@@ -46,11 +46,14 @@ The proof uses rooted-minor and separation tools of
 It develops new minor constructions and an edge-count theorem, applying to
 graphs of arbitrary size. The proof does not require a computer check.
 
-A subsequent proof gives the exact edge threshold in the manuscript's
-4-bilight class, which includes every five-connected graph. At least
-$4n-7$ edges force a $K_7^-$ minor. For every $n\ge8$ there is a
-4-bilight graph with $4n-8$ edges that avoids this minor.
-[Sharp bound and extremal examples](results/hc7minus_sharp_bilight_density.md)
+The revised manuscript gives two sharp density bounds. In the 4-bilight
+class, $4n-7$ edges force the minor, and $4n-8$ edges are attainable
+without it for every $n\ge8$. In five-connected graphs on $n\ge6$
+vertices, $4n-8$ forces the minor except for $K_{2,2,2,2}$. Outside
+this exception, a triangle joined to a cycle attains the maximum $4n-9$.
+[Five-connected theorem](paper/k7minus-six-colour/fiveconnected.tex) ·
+[4-bilight theorem](results/hc7minus_sharp_bilight_density.md) ·
+[Lean verification](paper/k7minus-six-colour/lean/README.md)
 
 The manuscript has separate internal proof reviews; external mathematical
 review remains outstanding. See its [proof reviews and verification instructions](paper/k7minus-six-colour/README.md)

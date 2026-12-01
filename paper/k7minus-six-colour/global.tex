@@ -3,8 +3,14 @@
 
 Suppose that Theorem~\ref{thm:bilight} fails, and choose a
 counterexample $G$ minimising $(v(G),e(G))$ lexicographically. Thus $G$
-is $4$-bilight, has at least three vertices and $\rho(G)\geq-2$, and
-has no $\Kminus$ minor. Simplicity gives $v(G)\geq9$. Throughout the
+is $4$-bilight, has at least three vertices and $\rho(G)\geq-7$, and
+has no $\Kminus$ minor. Orders three to six cannot attain the bound
+and order seven requires $K_7$. An eight-vertex graph with at least
+25 edges has at most three nonedges. If two share an end, delete it.
+If the nonedges form a matching of size at least two, contract an edge
+joining ends of different missing pairs. Either operation leaves at
+most one nonedge on seven vertices. With at most one nonedge any
+seven vertices suffice. Thus $v(G)\geq9$. Throughout the
 next two sections, $G$ denotes this minimum counterexample.
 
 For a fragment $A$, write $R_A$ for $G[A\cup N_G(A)]$ rooted at
@@ -36,7 +42,8 @@ The following assertions hold.
 \item If one side of a five-separation is heavy, the opposite side
 is $4$-light.
 \item For every five-separation with boundary $X$, exactly one side
-is heavy. If $m=10-e(G[X])$, the heavy side has density at least $m+7$.
+is heavy. If $m=10-e(G[X])$, the heavy side has density at least
+$m+9+\rho(G)\geq m+2$.
 \item There is no bifragment $(S,T)$ with both boundaries of order
 at most five, both densities positive, and every member with boundary
 of order five heavy.
@@ -82,9 +89,9 @@ $B\subseteq D$, contradicting the preceding observation.
 Let $a\geq b$ be the two densities at a five-separation with boundary
 $X$. Then
 \begin{equation}\label{gl:density-sum}
- a+b=\rho(G)+20-e(G[X])\geq m+8.
+ a+b=\rho(G)+20-e(G[X])=\rho(G)+10+m\geq m+3.
 \end{equation}
-In particular, $a\geq\lceil(m+8)/2\rceil$. If $b\geq2$, (1) makes
+In particular, $a\geq\lceil(m+3)/2\rceil\geq2$. If $b\geq2$, (1) makes
 both sides $4$-light. The rooted clique bound
 (Corollary~\ref{thm:rooted-clique}) applies to the side of density $a$;
 Theorem~\ref{thm:helper} applies to the other. Join corresponding root
@@ -92,7 +99,8 @@ branch sets at their common root. The five resulting branch sets
 are pairwise adjacent; the two helper branch sets remain in the second
 open side and retain at least ten of their eleven possible adjacencies.
 This gives a $\Kminus$ model. Thus
-$b\leq1$, and \eqref{gl:density-sum} gives $a\geq m+7$, proving (2).
+$b\leq1$, and \eqref{gl:density-sum} gives (2). In particular
+$m+2\geq\lceil(m+3)/2\rceil$ suffices for the rooted clique bound.
 
 For (3), first consider two heavy five-fragments $S,T$ forming a
 bifragment. By (1), both $R_S$ and $R_T$ are $4$-light. We claim that
@@ -125,11 +133,11 @@ positive fragments of boundary at most four contradict bilightness.
 \end{proof}
 
 \begin{lemma}\label{gl:exact-density}
-We have $e(G)=4v(G)-2$.
+We have $e(G)=4v(G)-7$.
 \end{lemma}
 
 \begin{proof}
-If $\rho(G)\geq-1$, delete an edge $uv$ to obtain $J$. Minimality
+If $\rho(G)\geq-6$, delete an edge $uv$ to obtain $J$. Minimality
 forces a dense bifragment $(S,T)$ in $J$, with both boundaries of
 order at most four. Unless this already violates bilightness in $G$,
 we may label the ends so that $u\in S$ and
@@ -144,8 +152,12 @@ Put $S'=S\setminus\{u\}$. We have
 \]
 The pair $(S',T)$ is nonadjacent in $G$. If $|N_G(S)|\leq4$, both
 members have boundary at most four and positive density, a
-contradiction. Otherwise Lemma~\ref{gl:orientations}(2) gives
-$\rho_G(S)\geq7$, hence $\rho_G(S')\geq6$. The density of $T$ is
+contradiction. Otherwise $S$ gives a proper five-separation since
+$T\setminus\{v\}$ is nonempty and anticomplete to $S$. Indeed $T$ had
+positive density and at most four neighbours in $J$, so $|T|\geq2$.
+The side $S$ is heavy. Lemma~\ref{gl:orientations}(2) and
+$\rho(G)\geq-6$ give $\rho_G(S)\geq3$. Hence $\rho_G(S')\geq2$.
+The density of $T$ is
 positive, and at least two if its boundary grows to order five.
 Lemma~\ref{gl:orientations}(3) again gives a contradiction.
 \end{proof}
@@ -158,7 +170,7 @@ The graph $G$ has minimum degree at least five and is five-connected.
 \end{lemma}
 
 \begin{proof}
-If $d_G(v)\leq4$, the minor $J=G-v$ has density at least $-2$
+If $d_G(v)\leq4$, the minor $J=G-v$ has density at least $-7$
 and at least eight vertices. Any dense bifragment in $J$ with
 boundaries of order at most four remains a bifragment in $G$. Its
 members remain positive; if a boundary grows to order five, the
@@ -211,7 +223,7 @@ neighbours, $\{v\}$ and $C$ form a $\Kminus$ model.
 
 Otherwise choose nonadjacent $a,b\in N_G(v)$ and set $J=G-v+ab$.
 This is a minor: contract $va$, then delete the new edges at $a$
-other than $ab$. It has density $-2$, so a dense bifragment $(Y,Z)$
+other than $ab$. It has density $-7$, so a dense bifragment $(Y,Z)$
 with boundaries of order at most four exists in $J$. For either
 member, say $Y$, put $k=e_G(\{v\},Y)$ and let $c$ be one if the
 added edge $ab$ has an end in $Y$, and zero otherwise. Then
@@ -266,7 +278,7 @@ $v(G)\geq9$, contradicting five-connectivity. If $|R\cap D|=1$,
 put $S=R\cup D$ and $U=\{a,c,b,v\}$. Here $|S|=5$ and
 $\rho_G(U)=0$. Its opposite side $W$ has
 \[
- \rho_G(W)=18-e(G[S])\geq8.
+ \rho_G(W)=13-e(G[S])=m+3,\qquad m=10-e(G[S]).
 \]
 In particular $W$ is nonempty. Its closed side rooted at $S$ is
 internally five-connected, so the rooted clique theorem applies.
@@ -342,7 +354,7 @@ Every branch set lies in $A\cup S$, and no artificial boundary edge
 has been used.
 
 The opposite side is internally five-connected and has density
-at least $m+7$, where $m=10-e(G[S])$, by
+at least $m+2\geq\lceil(m+3)/2\rceil$, where $m=10-e(G[S])$, by
 Lemma~\ref{gl:orientations}(2). It supplies a rooted clique on $S$.
 Joining corresponding root branch sets gives a $\Kminus$ model,
 a contradiction.
@@ -409,16 +421,23 @@ The graph $G$ is six-connected.
 \begin{proof}
 It is already five-connected. We first show that every proper
 five-fragment has at least four vertices. A singleton would have
-degree five. For a fragment of order $a=2$ or $3$, the degree bound
-and the possible incident edges give
+degree five. For a proper fragment $A$ of order $a=2$ or $3$ with
+boundary $S$, put $m=10-e(G[S])$. Minimum degree six gives
 \[
- 2a-\binom a2\leq\rho_G(A)\leq\binom a2+a.
+ \rho_G(A)\geq 2a-\binom a2=3.
 \]
-Its density is therefore three if $a=2$, and between three and six
-if $a=3$. Both contradict Lemma~\ref{gl:orientations}(2), which
-allows only densities at most one or at least seven. Also, every
-low five-fragment is proper: an empty opposite side would give
-density $18-e(G[N_G(A)])\geq8$.
+Lemma~\ref{gl:orientations}(2) gives $\rho_G(A)\geq m+2$, so the
+closed side has at least $4a+12$ edges. At $a=2$ these are 20 edges
+on seven vertices. At $a=3$ these are 24 edges on eight vertices.
+If $S$ has a nonedge $xy$, contract a component of the opposite open
+side into $x$. Five-connectivity gives the component neighbours at
+every vertex of $S$. Thus $xy$ is added and every old edge of the
+eight-vertex side survives. The 25-edge calculation at the start of
+the section gives $\Kminus$. If $S$ is a clique, any one component
+from each open side together with the five singleton roots already
+gives $\Kminus$. This excludes both sizes. Every low five-fragment
+is proper since an empty opposite side would give density
+$13-e(G[N_G(A)])\geq3$.
 
 Let $F$ be the edges with at most three common neighbours. Every
 edge in $F$ has both ends in the boundary of a five-fragment of
@@ -513,12 +532,12 @@ and the triple induces two edges. With $n'=v(H')=v(H)-3$,
 The minimum counterexample $G$ is six-connected by
 Lemma~\ref{gl:six-connected}. Every edge has at least four common
 neighbours: otherwise contracting it gives a five-connected, hence
-$4$-bilight, smaller graph of density at least $-2$. The average
-degree is $8-4/v(G)<8$, whereas Lemma~\ref{gl:degree-six} gives
+$4$-bilight, smaller graph of density at least $-7$. The average
+degree is $8-14/v(G)<8$, whereas Lemma~\ref{gl:degree-six} gives
 minimum degree at least six. Thus some vertex has degree six or seven.
 
 Degree six contradicts Lemma~\ref{gl:degree-six-terminal}, since
-$e(G)=4v(G)-2$. For a degree-seven vertex $v$, put $J=G[N_G(v)]$.
+$e(G)=4v(G)-7$. For a degree-seven vertex $v$, put $J=G[N_G(v)]$.
 The common-neighbour bound gives $\delta(J)\geq4$. Choose a
 component $C$ outside $N_G[v]$, which exists since $v(G)\geq9$.
 Its boundary lies in $N_G(v)$ and has at least six vertices.
@@ -529,7 +548,23 @@ at least six vertices of $J$. Lemma~\ref{lem:quotient} gives a
 $\Kminus$ model in this minor. Replacing the contracted vertex by
 the connected set $C$ lifts the model to $G$.
 
-Both degree cases are impossible, so no counterexample exists.
+Both degree cases are impossible. This proves the forcing assertion.
+
+For sharpness take $H=K_{2,2,2,2}$. Seven singleton bags miss three
+edges in $H$. Seven bags using all eight vertices have a single
+two-vertex bag in two different parts. Two untouched parts still give
+two missing adjacencies. Thus $H$ avoids $\Kminus$. Add $n-8$
+independent vertices, each with neighbourhood a fixed four-clique of
+$H$. This gives $24+4(n-8)=4n-8$ edges. An added vertex cannot be a
+singleton bag of a $\Kminus$ model because its degree is four. In a
+larger bag it has a neighbour from the four-clique in the bag.
+Deleting the added vertex preserves connectivity and all contacts
+through that neighbour. Repetition would give a model in $H$.
+A set consisting only of added vertices has density zero. Both members
+of a dense bifragment must consequently meet $H$. Their nonempty
+intersections with the six-connected $H$ are anticomplete, so each
+has at least six external neighbours in $H$, all outside its original
+member. This proves $4$-bilightness.
 \end{proof}
 
 \begin{proof}[Proofs of Corollary~\ref{thm:five-connected} and

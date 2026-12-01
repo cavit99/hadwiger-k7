@@ -1,21 +1,46 @@
 # Independent audit of the six-colour manuscript
 
-**Updated:** 24 September 2026. **Verdict:** GREEN.
+**Verdict: GREEN.** The revised manuscript proves C21, the sharp `4n−7` bound in the 4-bilight class, and the five-connected `4n−8` theorem with its unique exception. Separate internal reconstructions of the changed global proof and the entire equality proof found no unresolved inference under the stated literature inputs.
 
-This separate internal audit found no unresolved mathematical gap in the
-manuscript's stated density theorem, rooted helper theorem or six-colour
-corollary, subject to the cited external results. The original auditor
-reconstructed the arguments and checked the conversion
-from the research proofs; earlier audit verdicts were not treated as proof.
-This is not external peer review, a historical priority assessment or a
-proof of HC7.
+## Exact revision, 1 December 2026
 
-The current revision is editorial. It retains the
-[elementary proof with a separate focused audit](../../results/hc7_k7minus_degree7_quotient_hand_proof_audit.md)
-that replaced the former computational premise. The reviews below
-distinguish these revisions from the original full reconstruction.
+| File | SHA-256 |
+|---|---|
+| [main.tex](main.tex) | `e9661bb432b67445d61cdfc73ebac1f72429b6d09a117ac967bb4e2b76dafe81` |
+| [preliminaries.tex](preliminaries.tex) | `58bd6f0428a8aa6e92954b3b9e24e32b521643b193dadf961a5945b2a53ce4e5` |
+| [rooted.tex](rooted.tex) | `850470da79df0157db15e85d3be402c60ac67bfcddd3b9b99d73028d6c0f183c` |
+| [global.tex](global.tex) | `ceffae7b7b3187418d242d1bdd7836265ce85846711d26ba34cb011809ac22c0` |
+| [fiveconnected.tex](fiveconnected.tex) | `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1` |
+| [finite.tex](finite.tex) | `8ed1f5f2b8cdc0dd328045d5c57e4c267ccf779ffff28f360092fbe28205be44` |
+| [references.bib](references.bib) | `535bd298e15d443095eb1dc17201729c88e1f549391e05acceb8f157c1eee43b` |
+| [main.pdf](main.pdf) | `e24351224b1bed6acea22cefd8a2f5e5ebdfd5c7dab35b5e4cbbea7ecad2f5e5` |
 
-## Exact revision
+The revised PDF has 23 A4 pages. The final TeX and bibliography build completed, and the editor inspected all rendered pages, including the rooted target tables, Theorem 8.1, the last cut argument and Appendix A. The earlier rooted construction and finite appendix retain their September source hashes.
+
+## Changed global argument
+
+A reviewer separate from the editor reconstructed the new argument in Sections 5–7. At a five-cut with `m` missing root edges, the sum of the side densities is at least `m+3`. When both sides have density at least two, the larger side can provide every missing root edge and the smaller side supplies two compatible helpers. With a low opposite side, the heavy density is at least `m+9+ρ(G)`. This stronger, still variable expression is needed before fixing the exact density.
+
+The proof minimizes the pair (order, edge count). If `ρ(G)≥−6`, deleting an edge keeps the density hypothesis. In a new dense bifragment, removing the restored edge's end from the first fragment keeps that fragment nonempty. At boundary five the original side density was at least three, so the shortened side is still heavy whenever needed. The second fragment has at least two vertices before restoration. These checks justify the use of minimality at equal order. Every subsequent graph reduction lowers order. The reviewer checked the revised three-vertex side, the common-vertex case of the two external triples, the degree-six and degree-seven endpoints, and the model projection through the degree-four attachments in the sharpness examples.
+
+## Five-connected equality proof
+
+A reviewer separate from the construction independently reconstructed the whole of [Section 8](fiveconnected.tex) at the hash above. An additional reconstruction checked the two successive density-gaining contractions and the use of the earlier end lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
+
+1. On eight vertices the two surviving four-edge complements are four disjoint edges and a four-cycle with four isolates. Only the former is five-connected. Splitting one of its vertices in a five-connected graph at the required density yields at least four of its six old neighbours at each end and nine incidences in total. The two ends can absorb vertices from distinct fully seen pairs. Only the third pair can remain missing.
+2. At a five-cut the side densities sum to `m+2`. The rooted table leaves exactly two heavy balances: three against three for the missing graph consisting of a triangle and a disjoint edge, and six against six for five independent roots. In either balance, a side supplies all missing root edges or two disjoint paths for a single chosen missing edge. The unique-neighbour contraction preserves internal connectivity and gives the claimed density and root contacts. The opposite model supplies every other missing edge on the same five labels. The retained side is five-connected after this substitution. In the three-against-three case, if the smaller graph is the exception, its two root vertices complete to the retained triangle are fixed. Choosing a different missing edge excludes the exception on the next substitution.
+3. Heavy disjoint anticomplete sides are excluded using a five-linkage and the two-helper theorem. Every five-cut then has precisely two components. A low side containing two components already supplies two helpers adjacent to all five roots, while its heavy opposite supplies the clique. The possible three-component boundary with one missing edge can fill that edge using one component and retain the other two.
+4. A contraction at a degree-five vertex with at most two common neighbours raises the density to at least `−7`. If the quotient lacks the target, the 4-bilight theorem gives two positive fragments. They lift to distinct anticomplete five-fragments and a low one has no common neighbour of the contracted ends. A two-vertex proper five-fragment must have two adjacent degree-five vertices sharing three neighbours. A second contraction forces another such pair. Both pairs are genuinely low, even if the choice of side used only the uniqueness of a neighbour. Their four vertices form a diamond with five external neighbours and density `−1`. Each of two disjoint adjacent edges of the diamond sees all five roots. The opposite side provides the clique and yields a full seven-bag model.
+5. Without this outcome every eligible neighbour of the degree-five vertex leaves two anticomplete pairs on deleting it from the neighbourhood. The resulting matching-neighbourhood conclusion rules out all two-vertex fragments. The three-vertex proof checks connected paths and triangles when a degree-five vertex is present and uses the eight-vertex edge count otherwise. In the last end argument both sides of each of the two chosen cuts have order at least four. A strictly nested nontrivial fragment would contradict minimality or meet the exclusion of disjoint heavy fragments. A singleton cannot have both ends of the chosen triangle-free edge in its neighbourhood. If the chosen end contains only vertices of degree at least six, the rooted-star argument uses just those degrees, and a switch to a common degree-five neighbour gives a strict density gain if required. The corner inequalities use exactly these local facts. No global assumption excluding all singleton fragments is needed.
+6. The join of a triangle with a cycle is five-connected, has `4n−9` edges, and excludes the target at every order from six. Four bags missing the triangle would give at least five adjacencies in a minor of a cycle. The separate 24-edge example is exactly the eight-vertex exceptional graph.
+
+The written argument uses Dvořák's rooted target theorem, the stated Dvořák–Norin–Rahman tools, Mader's atom theorem and the stated disjoint-paths theorem. The final colouring implication uses Dvořák–Norin–Rahman Theorem 1.6. Chang, Deng, Tang and Yang's Theorem 3.3 gives the same helper input; their Theorem 1.1 concerns two independent deleted edges. The proof uses no computational census. The [Lean project](lean/README.md) has a separate list of formalized results and remaining formal hypotheses.
+
+## Historical review of the September manuscript
+
+The following part of the audit identifies the earlier 16-page version at Git revision `f47fe6919563e22b74bd0dd01e2237c5b3dd3fd3`. Its version-specific findings are preserved here.
+
+### September artifact hashes
 
 The audited manuscript is the following frozen source and its compiled
 16-page PDF. SHA-256 values identify the exact files.
