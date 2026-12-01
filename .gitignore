@@ -12,5 +12,6 @@ archive/runtime_cache/
 # generating scripts and mathematical summaries are versioned instead.
 archive/*.json
 
-# Project-local virtual environments are reproducible developer state.
+# Project-local virtual environments and local distribution bundles are reproducible state.
 .venv/
+dist/
