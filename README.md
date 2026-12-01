@@ -1,105 +1,53 @@
-# Towards Hadwiger's conjecture for seven
+# Hadwiger's Conjecture at $t=7$ and $K_7^-$-Minor-Free Graphs
 
-Research on graph colouring and graph minors, focused on the first open
-case of Hadwiger's conjecture.
+Research on six-colourability and extremal edge bounds for graphs excluding $K_7$ and its spanning subgraphs as minors, by Cavit Erginsoy.
 
-**[Read the main paper (PDF)](paper/k7minus-six-colour/main.pdf)** ·
-[LaTeX source](paper/k7minus-six-colour/main.tex) ·
-[All manuscripts](paper/README.md)
+**[Principal Paper (PDF)](paper/k7minus-six-colour/main.pdf)** · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md) · [All Manuscripts](paper/README.md) · [Research Ledger](RESEARCH_LEDGER.md)
 
-## The problem
+## Principal Results: Graphs with No $K_7^-$ Minor
 
-A proper vertex colouring assigns colours so that adjacent vertices have
-different colours. A **graph minor** is obtained by deleting vertices or
-edges and contracting edges. The **complete graph** $K_t$ has $t$ vertices,
-with an edge between every pair.
+**Status:** Written computation-free proofs with hash-pinned separate internal audits (not external peer review).
 
-In its general form, Hadwiger's conjecture asserts that every finite simple
-graph with no $K_t$ minor can be coloured with at most $t-1$ colours.
-The case studied here is:
+Write $K_7^-$ for $K_7$ with one edge deleted. Building on the rooted-density and reducible-fragment machinery of [Dvořák](https://arxiv.org/abs/2609.13818v1) and [Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1), the 24-page [principal manuscript](paper/k7minus-six-colour/main.pdf) establishes:
 
-> Can every graph with no $K_7$ minor be coloured with at most six colours?
+1. **Six-colourability (Norin–Totschnig Conjecture 21):** Every finite simple graph with no $K_7^-$ minor is six-colourable, strengthening the six-colourability theorems for $K_7^\vee$ ([Norin–Totschnig 2025](https://arxiv.org/abs/2507.03244v1)) and $K_7^=$ ([Dvořák–Norin–Rahman 2026](https://arxiv.org/abs/2609.17760v1)).
+2. **Sharp $4$-bilight density bound (Dvořák–Norin–Rahman Conjecture 1.5):** Every $4$-bilight graph on $n \ge 3$ vertices with at least $4n-7$ edges contains a $K_7^-$ minor; for every $n \ge 8$, $4$-bilight graphs with $4n-8$ edges avoid $K_7^-$ ([note](results/hc7minus_sharp_bilight_density.md)).
+3. **Exact five-connected extremal characterisation:** Every five-connected graph on $n \ge 6$ vertices with at least $4n-8$ edges contains a $K_7^-$ minor unless it is isomorphic to $K_{2,2,2,2}$ ($24$ edges on $8$ vertices). Outside $K_{2,2,2,2}$, the maximum number of edges in a five-connected $K_7^-$-minor-free graph is $4n-9$ at every order $n \ge 6$, attained by $K_3 \vee C_{n-3}$—one edge above the $4n-9$ threshold for $K_7^=$ ([Chang–Deng–Tang–Yang 2026](https://arxiv.org/abs/2609.26041v1); [source](paper/k7minus-six-colour/fiveconnected.tex)).
 
-The seven refers to the excluded complete graph; the graphs being coloured
-may have any number of vertices. This case, abbreviated `HC7` or `HC_7`,
-is not proved.
+**Formal verification scope:** The [Lean 4 package](paper/k7minus-six-colour/lean/README.md) (`0` `sorry`s, explicit theorem parameters for remaining manuscript and literature inputs) verifies both all-order extremal families, the eight-vertex classification, the inverse split of $K_{2,2,2,2}$, the nine-vertex degree-seven quotient, and the fragment-end crossing lemmas.
 
-OpenAI's counterexample to the general conjecture has a public Lean
-formalisation. Its arbitrarily large graphs have independence number at
-most two and sufficiently large members already contain a $K_7$ by
-Ramsey's theorem. The fixed case above remains open.
-[Counterexample and formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) ·
-[October release review](archive/openai_math_review_2026-10-07/README.md)
+## Independent Specialist Papers
 
-## Main result
+Both manuscripts have self-contained computation-free proofs and separate internal audits; see [paper/README.md](paper/README.md) for scope reviews and preserved precursors.
 
-Let $K_7^-$ be the complete graph on seven vertices with one edge deleted.
-The principal manuscript, by Cavit Erginsoy, gives a proof of the following:
+- **[A matroid proof of bipartite contractibility](paper/bipartite-contractibility/main.pdf)** ([TeX](paper/bipartite-contractibility/main.tex)) — Proves via matroid union that every scheme of every finite simple bipartite graph $H$ contains an $H$-minor rooted at all prescribed terminals, with a sharp intrinsic-radius-two refinement for paths of length at most three (answering Kündgen–Pelsmajer–Ramamurthi Section 8 and repairing Biswal–Lee–Rao Lemma 3.2).
+- **[Paired clique minors from connected regions](paper/paired-clique-regions/main.pdf)** ([TeX](paper/paired-clique-regions/main.tex)) — Establishes sharp necessary and sufficient conditions and a polynomial-time construction for $K_t$ minors whose branch sets each pair vertices across two prescribed terminal sets.
 
-> Every finite simple graph with no $K_7^-$ minor is six-colourable.
+## Open Target: Hadwiger's Conjecture for $t=7$ (`HC_7`)
 
-This covers fewer graphs than the full conjecture: a graph may contain a
-$K_7^-$ minor without containing a $K_7$ minor.
+**Status:** Conjectural target.
 
-The proof uses rooted-minor and separation tools of
-[Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1).
-It develops new minor constructions and an edge-count theorem, applying to
-graphs of arbitrary size. The proof does not require a computer check.
+`HC_7` is not proved: whether every finite simple $K_7$-minor-free graph is six-colourable remains open. Counterexamples to the general Hadwiger conjecture for large $t$ ([Lean formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) · [review](archive/openai_math_review_2026-10-07/README.md)) satisfy $\alpha(G) \le 2$ and contain $K_7$ at large orders, while seven-connected double-apex planar triangulations reach $5n-15$ edges without a $K_7$ minor, placing `HC_7` beyond $4n-O(1)$ edge-density methods alone. Ongoing work combines proper-minor six-colourings with spanning $K_7^-$ models provided by C21; see the [research ledger](RESEARCH_LEDGER.md) and [active index](active/INDEX.md).
 
-The revised manuscript gives two sharp density bounds. In the 4-bilight
-class, $4n-7$ edges force the minor, and $4n-8$ edges are attainable
-without it for every $n\ge8$. In five-connected graphs on $n\ge6$
-vertices, $4n-8$ forces the minor except for $K_{2,2,2,2}$. Outside
-this exception, a triangle joined to a cycle attains the maximum $4n-9$.
-[Five-connected theorem](paper/k7minus-six-colour/fiveconnected.tex) ·
-[4-bilight theorem](results/hc7minus_sharp_bilight_density.md) ·
-[Lean verification](paper/k7minus-six-colour/lean/README.md)
+## Repository Structure & Verification
 
-The manuscript has separate internal proof reviews; external mathematical
-review remains outstanding. See its [proof reviews and verification instructions](paper/k7minus-six-colour/README.md)
-and the [research ledger](RESEARCH_LEDGER.md) for the exact status.
-
-## Two further papers
-
-- **[A matroid proof of bipartite contractibility](paper/bipartite-contractibility/main.pdf).**
-  Shows how suitable systems of overlapping paths yield bipartite minors
-  while retaining prescribed vertices. Gives an independent proof of an
-  earlier assertion by Biswal, Lee and Rao, and a sharp distance bound for
-  short paths.
-- **[Paired clique minors from connected regions](paper/paired-clique-regions/main.pdf).**
-  Gives sharp conditions for constructing a complete-graph minor whose
-  connected parts each contain one vertex from each of two specified
-  terminal sets.
-
-These are independent specialist papers. The structural, even-subdivision
-and complete-bipartite precursor drafts are preserved in the
-[manuscript collection](paper/README.md).
-
-## Finding your way around
-
-| Resource | What to find there |
+| Path | Role |
 |---|---|
-| [Research ledger](RESEARCH_LEDGER.md) | Authoritative current status, exact claims and review records |
-| [Current research](active/INDEX.md) | Open questions and active proof work |
-| [Supporting results](results/README.md) | Theorem statements, proofs and their internal audits |
-| [Counterexamples](barriers/) | Constructions refuting proposed intermediate claims |
-| [Archive](archive/) | Superseded drafts, failed approaches and research history |
+| [RESEARCH_LEDGER.md](RESEARCH_LEDGER.md) | Sole authoritative record of claim status, scope and audit pins |
+| [active/INDEX.md](active/INDEX.md) | Navigation map for active `HC_7` targets and conditional routes |
+| [paper/](paper/README.md) | Principal and specialist LaTeX manuscripts, PDFs and manuscript audits |
+| [results/](results/README.md) | Promoted theorem proofs paired with hash-pinned `_audit.md` reviews |
+| [barriers/](barriers/) | Explicit constructions refuting intermediate conjectures or mechanisms |
+| [archive/](archive/) | Preserved historical snapshots, superseded routes and provenance |
+| [AGENTS.md](AGENTS.md) | Research workflow, claim-labelling rules and verification standards |
 
-## Working with the repository
-
-Read [AGENTS.md](AGENTS.md) before contributing. Python experiments use
-[uv](https://docs.astral.sh/uv/). To install the locked dependencies and
-check the research records:
+Python tooling runs through [uv](https://docs.astral.sh/uv/) (documented in [tools/README.md](tools/README.md)):
 
 ```sh
 uv sync --locked
 uv run python3 tools/research_index.py check
 uv run python3 tools/research_index.py report
 ```
-
-[Tool documentation](tools/README.md) covers searching the proof library,
-checking dependencies and reproducing computations. Internal audits and
-finite checks record their scope and the exact revisions they cover.
 
 ## Licence
 
