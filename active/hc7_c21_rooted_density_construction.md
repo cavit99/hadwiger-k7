@@ -139,6 +139,99 @@ uses the same rank at minimum degrees seven, eight and nine.
 [Proof and explicit tests of the rank](../results/hc7_spanning_deficient_shores.md) ·
 [Separate audit](../results/hc7_spanning_deficient_shores_audit.md)
 
+**A path with an interior.** Write `I` for the path interior, `R` for
+the fifth row, and `T=N(I)∩R`. Among the other four rows and the opposite
+shore there is a unique bag `D` such that two vertices of `R` separate
+`T` inside the row from every contact with the other four bags. Five
+disjoint paths from the interior force this conclusion. A connected
+piece that preserves the remaining contacts can be given to the opposite
+shore to obtain the missing edge, or to a private row so that its
+endpoint can be removed. This move keeps the reduced fifth row adjacent
+to an interior vertex. The full boundary in the host includes at least
+three vertices in `D`. If `D` is the opposite shore, it too has an
+interior and the two paths share the same fifth row.
+[Separator proof](../results/hc7_interior_path_two_gates.md) ·
+[Separate audit](../results/hc7_interior_path_two_gates_audit.md)
+
+The unresolved transfer has to keep the fifth row connected through
+the two separator vertices and retain one contact with `I`, while
+freeing another connection from `I` to `D`. Deleting a component of
+the row can remove the only connection between the separator vertices
+or the only surviving contact with `I`. Contracting one consecutive
+triple of the path gives a six-colouring of a proper minor. If a colour
+appearing at the middle vertex could be freed by a two-colour switch
+while the two ends keep the contracted colour, the path would extend.
+The same separator vertex in that colour can lie in several such
+two-colour components. Counting five colours supplies no five disjoint
+paths across the separator. This is an unresolved inference.
+
+**Any pair on one path.** Choose distinct vertices `x,y` on the same
+nonsingleton path, put `J=G−{x,y}` and let `C` be their common
+neighbourhood. The four private rows and the opposite shore form a
+`K5` model in `J−C`. If any subset of `C` separates `J`, or some
+vertex of `C` has four neighbours in `C`, a rooted
+four-bag construction leaves a fifth bag adjacent to both `x,y`.
+All five bags meet both vertices and can be grown to span `J`.
+Adjacent `x,y` then complete `K7`. Nonadjacent `x,y` give a strictly
+smaller spanning model with sorted pair `(1,1)`. In a surviving minimum
+model `G[C]` is subcubic and excludes a `K4` minor. In particular
+`C` is three-colourable as an induced graph. Those three colours
+need not extend over `J`.
+[Common-neighbour theorem](../results/hc7_edge_shore_common_neighbour_separator.md) ·
+[Separate reconstruction](../results/hc7_edge_shore_common_neighbour_separator_audit.md)
+
+**An edge shore.** For `A=xy`, the neighbourhoods of the two ends have
+common vertices only in a shared row. In every colouring of `G/xy` each
+end sees all five other colours. Removing the contracted colour class
+leaves the same induced graph for both ends. A four-colouring there
+would extend to five colours on the quotient, and then the original
+edge could be split using a sixth colour. Thus the remaining graph is
+five-chromatic. In any five-colouring of it, both ends see all five
+colours: restore the removed exterior vertices with a sixth colour and
+give that colour to the opposite end. These restrictions do not assign
+the five colours to five disjoint connected bags adjacent to both ends.
+
+If `J=G−{x,y}` is five-chromatic, its common neighbours meet every
+colour in every optimal colouring. If `J` also splits as a complete
+join, each factor has chromatic number at most four and its common
+neighbours meet every colour in every optimal factor colouring. The
+rooted Hadwiger theorem through four supplies that many pairwise adjacent
+bags meeting the common neighbours in each factor. The join combines
+them into five bags adjacent to both edge ends. For a six-chromatic
+join, a clique model on one factor together with the adjacent ends can
+have *both* ends as separate singleton bags. A model from another
+factor touching one singleton does not establish contact with the
+other. The remaining construction must preserve these two contacts
+simultaneously or find a different clique model. The separate Kempe
+components also lack the incidence conditions of a single rooted
+bipartite scheme, which are needed before applying contractibility.
+[Common-neighbour recolouring, Theorem 2.3](../results/hc7_leaf_rooted_chromatic_drop.md#theorem-23-uniform-common-neighbour-rooted-composition)
+
+**Two singleton shores.** If the complement of the six-chromatic
+core is disconnected, its join factors have disjoint optimal palettes.
+Testing both roots in one factor when necessary, and merging two local
+minor bags at a single root, gives a six-colouring or seven actual bags.
+This applies to every nonadjacent pair in the original minimum host.
+The seven-connected graph obtained by joining an edge to the
+icosahedron takes the six-colour outcome. Nonadjacent roots there are
+icosahedral vertices and the two apices persist after their deletion.
+[Two-root join theorem](../results/hc7_two_root_join_reduction.md) ·
+[Separate audit](../results/hc7_two_root_join_reduction_audit.md)
+
+The exact attachment search closed fifteen labelled cores and row
+partitions at host orders from 13 to 28. Each threshold-six dossier
+exhausted its master without using a connectivity clause. A
+17-vertex example has a six-chromatic core with connected complement
+and no `K7` minor, yet deleting either root permits six colours and
+the full graph contains `K7`. On its particular row partition a
+singleton row and a degree-six core vertex force two root edges
+that lift the minor. More generally, a connected core set seeing
+both roots can absorb them by contraction. Its bag then contacts
+every outside core vertex of degree at most six when the host has
+minimum degree seven. This gives a minor test in the original host.
+It does not yet force a complete model for an arbitrary core.
+[Witness table, explicit bags and reproducible certificates](experiments/hc7_step3/README.md)
+
 **Earlier degree-seven constructions.** The following material retains
 the conditional conclusions and barriers of the degree-seven programme.
 

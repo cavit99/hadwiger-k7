@@ -33,6 +33,84 @@ kind = "uses"
 note = "Five rooted branch sets and two helpers are joined to a rooted clique on the opposite side."
 
 [[claims]]
+id = "hc7.deficient_path_common_neighbour_separator"
+title = "Common-neighbour separators for two vertices of a deficient shore"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_edge_shore_common_neighbour_separator.md"
+audit = "results/hc7_edge_shore_common_neighbour_separator_audit.md"
+expected_source_sha256 = "168b1746f69b4f9360e6590cf8e47c3e9c1509c24dc986a6f59cae434c0b0506"
+active = true
+scope = "two arbitrary poles whose deletion is five-connected and whose common-neighbour deletion there still contains a K5 model; applies to every pair on a minimized nonsingleton deficient path"
+strict_parameter = "a nonadjacent pole pair gives sorted pair (1,1) in the original host; adjacent poles directly complete K7"
+label_fidelity = "four bags receive distinct selected common neighbours and the disjoint fifth bag meets both poles; all five grow to span the pole deletion"
+conclusions = ["no subset of the common neighbours separates the pole deletion for a surviving path pair", "the common neighbourhood is subcubic and K4-minor-free"]
+does_not_prove = ["that the common-neighbour conditions fail for every path", "the general singleton-root case", "HC7"]
+keywords = ["common neighbours", "rooted K4", "separator", "five-connected", "spanning model", "deficient path"]
+
+[[relations]]
+source = "hc7.deficient_path_common_neighbour_separator"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "Private endpoint contacts put four private rows and the opposite shore in the complement of the common neighbourhood of every pair on one path."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.deficient_path_common_neighbour_separator"
+kind = "uses"
+note = "A common-neighbour separator or high degree in the common neighbourhood gives K7 or a spanning descent to two singleton shores."
+
+[[claims]]
+id = "hc7.interior_path_two_gates"
+title = "Two fifth-row vertices separate the path interior from four external bags"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_interior_path_two_gates.md"
+audit = "results/hc7_interior_path_two_gates_audit.md"
+expected_source_sha256 = "8f058da8823cbe8742860072c52d1f4b36d2434f4d585561e9dfe354af1a1995"
+active = true
+scope = "every deficient path with an interior in a globally minimized spanning K7-minus model of a seven-connected K7-minor-free graph"
+strict_parameter = "a prohibited fifth-row transfer would create K7 or shorten the path by one while fixing the opposite shore"
+label_fidelity = "residual flow retains four different designated terminal copies when it supplies a fifth disjoint path"
+conclusions = ["two vertices in the fifth row separate the interior neighbours from four external bags", "the exceptional bag is unique and has at least three actual neighbours of the separated region"]
+does_not_prove = ["an upper bound of seven on the full separator order", "a strict reduction for every nonsingleton path", "HC7"]
+keywords = ["deficient path", "row separator", "connected branch sets", "Menger", "disjoint paths"]
+
+[[relations]]
+source = "hc7.interior_path_two_gates"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "The two private endpoint pairs and the single row carrying every interior neighbour enable the branch-set transfer."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.interior_path_two_gates"
+kind = "uses"
+note = "Every deficient path with an interior gives this actual two-vertex separator inside its fifth row. The exceptional bag still has unbounded attachment."
+
+[[claims]]
+id = "hc7.two_root_join_reduction"
+title = "Two nonadjacent roots over a complete join"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_two_root_join_reduction.md"
+audit = "results/hc7_two_root_join_reduction_audit.md"
+expected_source_sha256 = "ec37b03c343eb1fcbe1654fabd44928e82334724684119fa49c55f009e28715b"
+active = true
+scope = "finite graphs in which deleting two nonadjacent vertices gives a six-chromatic core with disconnected complement"
+colour_compatibility = "optimal factor colourings use disjoint palettes; when both roots need the same factor they are tested there together"
+label_fidelity = "every bag outside the sole possible singleton root meets the join factor; the larger factor models can overlap only at the root whose bags are merged"
+conclusions = ["the host is six-colourable or has a K7 minor", "in a minimum HC7 counterexample the complement stays connected after deleting the ends of any of its edges"]
+does_not_prove = ["the singleton-shore case for cores with connected complement", "a strict shortening of both deficient paths", "HC7"]
+keywords = ["two roots", "six-chromatic core", "complete join", "complement", "separator", "clique minor"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.two_root_join_reduction"
+kind = "uses"
+note = "Every pair of nonadjacent vertices in a minimum host has a six-chromatic deletion. This addresses all such deletions with disconnected complement, including at two singleton shores."
+
+[[claims]]
 id = "hc7.spanning_deficient_shores"
 title = "The two deficient branch sets in a minimal spanning K7-minus model"
 kind = "theorem"
@@ -21901,7 +21979,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "3d2c9ba034ccdeb96500d261d2791b05bdfb56aaa1157004850985ef3aec5c80"
+expected_source_sha256 = "e3bb07bebf93258d292148a8cb141ba581f6f3338ade9f78fe8ebc1cf9071e07"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

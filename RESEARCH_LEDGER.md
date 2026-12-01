@@ -38,16 +38,30 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
    anticomplete branch sets over spanning models of the original graph.
    Both are induced paths. A nonsingleton path reserves at least two
    common branch sets at each end, and every interior vertex has all its
-   outside neighbours in the same fifth branch set.
+   outside neighbours in the same fifth branch set. Two vertices of that
+   fifth row separate the interior's row neighbours from contacts with
+   four of the other five bags. The unique remaining bag contributes at
+   least three distinct neighbours to the boundary in the original graph.
+   For any two vertices on the same nonsingleton path, their common
+   neighbourhood is subcubic and has no `K4` minor. Deleting any subset
+   of it after deleting the two vertices leaves a connected graph.
    [Two-path deduction and colouring consequences](results/hc7_spanning_deficient_shores.md) ·
-   [Separate internal audit](results/hc7_spanning_deficient_shores_audit.md)
+   [Two-vertex separator](results/hc7_interior_path_two_gates.md) ·
+   [Separate separator audit](results/hc7_interior_path_two_gates_audit.md) ·
+   [Common-neighbour theorem](results/hc7_edge_shore_common_neighbour_separator.md) ·
+   [Separate common-neighbour audit](results/hc7_edge_shore_common_neighbour_separator_audit.md)
 3. **Immediate laboratory.** In a six-colouring of a single path
    contraction, restore the path or use its forced odd interval to
    shorten the model while retaining all branch-set contacts. At two
-   singleton shores, a common colouring must omit a colour at both
-   roots, or their two separate witnesses must construct a complete
-   minor. The construction applies at minimum degrees seven, eight
-   and nine. [Technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+   singleton shores, every six-chromatic core whose complement is
+   disconnected now gives a six-colouring of the host or a complete
+   minor. Consequently the complement of a minimum counterexample stays
+   connected after deleting the ends of any of its edges. For the remaining
+   cores the two root omissions must still be realized in one colouring,
+   or the seven bags constructed. These conclusions cover minimum degrees
+   seven, eight and nine. [Two-root proof](results/hc7_two_root_join_reduction.md) ·
+   [Separate audit](results/hc7_two_root_join_reduction_audit.md) ·
+   [Technical frontier and finite search](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
 
 ## Completed five-connected equality theorem
 

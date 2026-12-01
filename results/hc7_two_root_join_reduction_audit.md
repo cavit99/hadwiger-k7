@@ -1,0 +1,15 @@
+# Audit of two nonadjacent roots over a complete join
+
+## Verdict
+
+GREEN.
+
+The audited [proof](hc7_two_root_join_reduction.md) has SHA-256 `ec37b03c343eb1fcbe1654fabd44928e82334724684119fa49c55f009e28715b`. A reviewer separate from the author reconstructed the argument from the theorem statement before reading this revision.
+
+For the reconstruction, take all the components of the complement of $J$ as join factors. Their chromatic numbers sum to six. Each is between one and five, so ordinary Hadwiger through order six applies both to a factor and to a factor requiring one more colour after roots are added. A clique minor one larger than the chromatic number in any single factor gives seven bags by adjoining ordinary clique minors in all the others. This also covers a one-colour factor.
+
+A root can be placed in a factor's palette exactly when one optimal colouring of the factor misses a colour on that root's neighbourhood. Distinct factors witnessing this for the two roots give a colouring of $G$ because their colour names can be chosen disjointly, so every cross edge, including a root edge into another factor, is proper. If a root has no such factor, every factor together with that root has a clique minor one larger. After the preceding larger-minor test, each enlarged model uses the root. The root bags share that one vertex, so their union is connected. The other bags lie entirely in their own factors, give six disjoint bags in total, and all touch the merged bag.
+
+If both roots have a witnessing factor and cannot use different ones, their two sets of witnessing factors are the same singleton. Test that one factor with both roots together. A colouring in its optimal palette extends over all the other factors. Otherwise Hadwiger supplies the extra clique-minor bag there. The potential ownership problem is a bag carried entirely by the two roots. It must be a singleton, since the roots are nonadjacent, and there cannot be two such singleton bags in a clique model. Every remaining bag has a vertex in the chosen factor, even if it also contains the other root. If a singleton root bag occurs, that root has no witnessing factor elsewhere. Use the enlarged local model separately in each other factor and unite the bags at the singleton root. The other root never belongs to these new models. Old contacts at the singleton persist, contact with every new bag comes from its local model, and all remaining cross contacts use ordinary factor vertices. If there is no singleton root bag, the ordinary models in the other factors already suffice. The two-factor proof in the audited revision makes exactly these constructions.
+
+Finally any nonadjacent pair in a minimum counterexample can receive the same fresh colour after a five-colouring of its deletion. The deletion is a six-colourable proper minor and therefore has chromatic number exactly six. Applying the theorem proves the stated connectedness of its complement. The conclusion holds for arbitrary root neighbourhoods and does not require a preselected minor model.
