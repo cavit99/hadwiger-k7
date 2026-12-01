@@ -71,6 +71,12 @@ private def Fold.host {G : Graph} {x y : Fin G.n} (F : Fold G x y) : Graph where
     symm := by rintro i j ⟨n,a,b,ha,hb,e⟩; exact ⟨n.symm,b,a,hb,ha,e.symm⟩
     loopless := fun i h => h.1 rfl }
 
+/-- The labelled quotient graph obtained by identifying x with y. Its
+vertices are the surviving vertices, enumerated by a finite equivalence;
+distinct labels are adjacent exactly when their fibres have an edge. -/
+noncomputable def edgeContraction {G : Graph} {x y : Fin G.n} (edge : G.graph.Adj x y) : Graph :=
+  (makeFold G edge.ne).host
+
 private theorem Fold.same {G : Graph} {x y a b : Fin G.n} (F : Fold G x y)
     (h : F.q a = F.q b) : a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := by
   by_cases ha : a = x
@@ -225,26 +231,75 @@ theorem contractEdge {G : Graph} {x y : Fin G.n} (edge : G.graph.Adj x y)
   let F := makeFold G edge.ne
   exact ⟨F.host,F.order,F.minor edge,F.connected conn,F.count⟩
 
-/-- If an edge contraction in a five-connected graph fails bilightness,
-the preimage of a witnessing shore has boundary exactly five. Both ends
-of the prescribed edge occur on that very boundary. -/
-theorem contractEdgeBilightOrBoundary {G : Graph} {x y : Fin G.n}
+/-- Every incident edge in the quotient has a lift incident to the preimage
+shore. If w belongs to the shore and sees both contracted ends, the edge xw
+can be omitted from the lifts: yw has the same image. -/
+private theorem Fold.incident_lift {G : Graph} {x y : Fin G.n} (F : Fold G x y)
+    (A : Finset (Fin F.n)) : F.host.incident A ≤ G.incident (F.pre A) ∧
+    ∀ w ∈ F.pre A, G.graph.Adj x w → G.graph.Adj y w →
+      F.host.incident A < G.incident (F.pre A) := by
+  classical
+  let I := incidentEdges G.graph (F.pre A)
+  let J := incidentEdges F.host.graph A
+  have image_le (K : Finset (Sym2 (Fin G.n)))
+      (surj : ∀ i j, F.host.graph.Adj i j → i ∈ A ∨ j ∈ A →
+        ∃ e ∈ K, Sym2.map F.q e = s(i,j)) : J.card ≤ K.card := by
+    have sub : J ⊆ K.image (Sym2.map F.q) := by
+      intro e
+      induction e using Sym2.inductionOn with
+      | _ i j =>
+        intro he
+        obtain ⟨edge,z,hz,hit⟩ := (mem_incidentEdges _ _ _).mp he
+        rcases Sym2.mem_iff.mp hit with rfl | rfl
+        · exact Finset.mem_image.mpr (surj _ _ edge (.inl hz))
+        · exact Finset.mem_image.mpr (surj _ _ edge (.inr hz))
+    exact (Finset.card_le_card sub).trans Finset.card_image_le
+  have lifted {i j : Fin F.n} (h : F.host.graph.Adj i j) (touch : i ∈ A ∨ j ∈ A) :
+      ∃ e ∈ I, Sym2.map F.q e = s(i,j) := by
+    obtain ⟨_,a,b,rfl,rfl,edge⟩ := h
+    refine ⟨s(a,b),(mem_incidentEdges _ _ _).mpr ⟨edge,?_⟩,rfl⟩
+    rcases touch with h | h
+    · exact ⟨a,by simpa [Fold.pre] using h,Sym2.mem_mk_left _ _⟩
+    · exact ⟨b,by simpa [Fold.pre] using h,Sym2.mem_mk_right _ _⟩
+  refine ⟨image_le I (fun _ _ => lifted),?_⟩
+  intro w hw xw yw
+  have present : s(x,w) ∈ I := (mem_incidentEdges _ _ _).mpr ⟨xw,w,hw,Sym2.mem_mk_right _ _⟩
+  have bound := image_le (I.erase s(x,w)) (by
+    intro i j edge touch
+    obtain ⟨e,he,eq⟩ := lifted edge touch
+    by_cases erased : e = s(x,w)
+    · subst e
+      have different : s(y,w) ≠ s(x,w) := by
+        intro h
+        rcases Sym2.eq_iff.mp h with h | h
+        · exact F.distinct h.1.symm
+        · exact yw.ne h.1
+      have inside : s(y,w) ∈ I := (mem_incidentEdges _ _ _).mpr ⟨yw,w,hw,Sym2.mem_mk_right _ _⟩
+      exact ⟨s(y,w),Finset.mem_erase.mpr ⟨different,inside⟩,
+        (show s(F.q y,F.q w) = s(F.q x,F.q w) by rw [F.fold]).trans eq⟩
+    · exact ⟨e,Finset.mem_erase.mpr ⟨erased,he⟩,eq⟩)
+  have card := Finset.card_erase_add_one present
+  change J.card < I.card
+  omega
+
+/-- One contraction and one preimage operation for all its shores. A small
+boundary in the quotient lifts to five vertices including both contracted
+ends. The shore keeps its order and all incident edges, with a strict gain
+if it contains any common neighbour of the ends. -/
+theorem contractEdgeWithShoreLift {G : Graph} {x y : Fin G.n}
     (edge : G.graph.Adj x y) (conn : KConnected 5 G) :
-    (∃ H : Graph, H.n + 1 = G.n ∧ H.Minor G ∧ H.Bilight ∧
-      G.edges ≤ H.edges + 1 + G.trianglesOn x y) ∨
-    ∃ A B : Finset (Fin G.n), A.Nonempty ∧ B.Nonempty ∧ G.Separated A B ∧
-      (G.boundary A).card = 5 ∧ x ∈ G.boundary A ∧ y ∈ G.boundary A := by
+    ∃ (H : Graph) (pre : Finset (Fin H.n) → Finset (Fin G.n)),
+      H = edgeContraction edge ∧ H.n + 1 = G.n ∧ H.Minor G ∧ KConnected 4 H ∧
+      G.edges ≤ H.edges + 1 + G.trianglesOn x y ∧
+      ∀ A B, A.Nonempty → B.Nonempty → H.Separated A B → (H.boundary A).card ≤ 4 →
+        (pre A).card = A.card ∧ B.card ≤ (pre B).card ∧ G.Separated (pre A) (pre B) ∧
+        (G.boundary (pre A)).card = 5 ∧ x ∈ G.boundary (pre A) ∧ y ∈ G.boundary (pre A) ∧
+        H.incident A ≤ G.incident (pre A) ∧
+        ∀ w ∈ pre A, G.graph.Adj x w → G.graph.Adj y w → H.incident A < G.incident (pre A) := by
   classical
   let F := makeFold G edge.ne
-  by_cases bilight : F.host.Bilight
-  · exact Or.inl ⟨F.host,F.order,F.minor edge,bilight,F.count⟩
-  right
-  obtain ⟨A,B,ha,hb,sep,small⟩ :
-      ∃ A B : Finset (Fin F.n), A.Nonempty ∧ B.Nonempty ∧ F.host.Separated A B ∧
-        (F.host.boundary A).card ≤ 4 := by
-    by_contra no
-    apply bilight
-    exact fun A B ha hb sep small _ _ _ => no ⟨A,B,ha,hb,sep,small⟩
+  refine ⟨F.host,F.pre,rfl,F.order,F.minor edge,F.connected conn,F.count,?_⟩
+  intro A B ha hb sep small
   obtain ⟨ha',hb',sep',sub⟩ := F.liftSeparated ha hb sep
   let S := G.boundary (F.pre A)
   have lower : 5 ≤ S.card := conn.2 _ _ ha' hb' sep'
@@ -263,7 +318,59 @@ theorem contractEdgeBilightOrBoundary {G : Graph} {x y : Fin G.n}
     have bound : S.card ≤ (F.host.boundary A).card :=
       Finset.card_le_card_of_injOn F.q (fun _ hz => maps hz) injective
     omega
-  exact ⟨F.pre A,F.pre B,ha',hb',sep',by change S.card = 5; omega,both⟩
+  have card_le (C : Finset (Fin F.n)) : C.card ≤ (F.pre C).card := by
+    exact Finset.card_le_card_of_injOn F.rep
+      (fun i hi => by simpa [Fold.pre,F.section_q] using hi)
+      (fun i _ j _ h => by simpa [F.section_q] using congrArg F.q h)
+  have outside := ((mem_vertexBoundary _ _ _).mp both.1).1
+  have card_upper : (F.pre A).card ≤ A.card := Finset.card_le_card_of_injOn F.q
+    (fun u hu => by simpa [Fold.pre] using hu) (by
+      intro u hu v hv eq
+      rcases F.same eq with same | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · exact same
+      · exact (outside hu).elim
+      · exact (outside hv).elim)
+  exact ⟨Nat.le_antisymm card_upper (card_le A),card_le B,sep',by change S.card = 5; omega,
+    both.1,both.2,F.incident_lift A⟩
+
+/-- The actual edge contraction, with simultaneous preimages of both sides
+of every separation whose first shore has boundary at most four. Five-connectivity
+forces both ends of the edge onto the five-vertex boundary of that preimage. -/
+theorem contractEdgeWithCutLift {G : Graph} {x y : Fin G.n}
+    (edge : G.graph.Adj x y) (conn : KConnected 5 G) :
+    ∃ H : Graph, H = edgeContraction edge ∧ H.n + 1 = G.n ∧ H.Minor G ∧ KConnected 4 H ∧
+      G.edges ≤ H.edges + 1 + G.trianglesOn x y ∧
+      ∀ A B : Finset (Fin H.n), A.Nonempty → B.Nonempty → H.Separated A B →
+        (H.boundary A).card ≤ 4 →
+        ∃ U V : Finset (Fin G.n), A.card ≤ U.card ∧ B.card ≤ V.card ∧
+          G.Separated U V ∧ (G.boundary U).card = 5 ∧
+          x ∈ G.boundary U ∧ y ∈ G.boundary U := by
+  obtain ⟨H,pre,heq,order,minor,four,count,lift⟩ := contractEdgeWithShoreLift edge conn
+  refine ⟨H,heq,order,minor,four,count,?_⟩
+  intro A B ha hb sep small
+  obtain ⟨ca,cb,s,bd,hx,hy,_⟩ := lift A B ha hb sep small
+  exact ⟨pre A,pre B,ca.ge,cb,s,bd,hx,hy⟩
+
+/-- If an edge contraction in a five-connected graph fails bilightness,
+the preimage of a witnessing shore has boundary exactly five. Both ends
+of the prescribed edge occur on that very boundary. -/
+theorem contractEdgeBilightOrBoundary {G : Graph} {x y : Fin G.n}
+    (edge : G.graph.Adj x y) (conn : KConnected 5 G) :
+    (∃ H : Graph, H.n + 1 = G.n ∧ H.Minor G ∧ H.Bilight ∧
+      G.edges ≤ H.edges + 1 + G.trianglesOn x y) ∨
+    ∃ A B : Finset (Fin G.n), A.Nonempty ∧ B.Nonempty ∧ G.Separated A B ∧
+      (G.boundary A).card = 5 ∧ x ∈ G.boundary A ∧ y ∈ G.boundary A := by
+  classical
+  obtain ⟨H,_,order,minor,_,count,lift⟩ := contractEdgeWithCutLift edge conn
+  by_cases hil : H.Bilight
+  · exact Or.inl ⟨H,order,minor,hil,count⟩
+  right
+  by_contra no
+  apply hil
+  intro A B ha hb sep small _ _ _
+  obtain ⟨U,V,cu,cv,apart,bound,ends⟩ := lift A B ha hb sep small
+  exact no ⟨U,V,Finset.card_pos.mp ((Finset.card_pos.mpr ha).trans_le cu),
+    Finset.card_pos.mp ((Finset.card_pos.mpr hb).trans_le cv),apart,bound,ends⟩
 
 /-- Deleting an edge in a six-connected host cannot create two anticomplete
 nonempty sets with boundary at most four. This gives the same-order step

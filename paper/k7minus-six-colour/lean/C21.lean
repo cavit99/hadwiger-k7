@@ -9,6 +9,7 @@ import C21.CycleJoin
 import C21.SmallOrder
 import C21.RootedSeparation
 import C21.SixConnectivity
+import C21.BilightGlobal
 
 namespace C21.Graph
 
@@ -49,6 +50,14 @@ theorem sharp_and_C21_of_fragments (dnr : DNR16) (rst : DegreeSix.FourTerminalBo
   exact SixConnectivity.minBad_six_connected G minimal (five G minimal) targets helpers
     (large G minimal) (noHeavy G minimal) (low G minimal)
 
+/-- The sharp 4-bilight bound and six-colourability from the named literature
+inputs and the five-root helper theorem. -/
+theorem sharp_and_C21_of_literature (dnr : DNR16) (rst : DegreeSix.FourTerminalBound)
+    (targets : RootedSeparation.RootedTargets) (helpers : RootedSeparation.RootedHelpers)
+    (reduction : RootedSeparation.DNR_Reduction) (extract : RootedSeparation.DNR_Extraction) :
+    Extremal 7 ∧ ColourConclusion :=
+  sharp_and_C21 dnr (BilightGlobal.structureAt_seven targets helpers extract reduction) rst
+
 end C21.Graph
 
 #print axioms C21.Model.comp
@@ -76,3 +85,47 @@ end C21.Graph
 #print axioms C21.Graph.minimalFailure
 #print axioms C21.Graph.sharp_and_C21
 #print axioms C21.Graph.sharp_and_C21_of_fragments
+
+#print axioms C21.SmallOrder.seven_le_order
+#print axioms C21.Linkage.menger
+#print axioms C21.Linkage.menger_paths
+#print axioms C21.Graph.FanBags.initial
+#print axioms C21.Graph.FanBags.cover
+#print axioms C21.Graph.FanBags.component_size
+#print axioms C21.Graph.LocalRooted.rootedStar
+#print axioms C21.Graph.SmallRooted.rootedAtMostTwo
+#print axioms C21.Graph.SmallRooted.rootedTriangle
+#print axioms C21.Graph.LocalRooted.rootedDart
+#print axioms C21.Graph.contractEdgeWithShoreLift
+#print axioms C21.Graph.LocalRooted.no_crossing_unique
+#print axioms C21.Graph.LocalRooted.quasiFiveContraction
+#print axioms C21.Graph.LocalRooted.QuasiFiveConnected.bilight
+#print axioms C21.Graph.HeavyLinkage.noHeavy
+#print axioms C21.Graph.BilightGlobal.noPositivePair
+#print axioms C21.Graph.BilightGlobal.minimumLowCut
+#print axioms C21.Graph.BilightGlobal.min_deg_five
+#print axioms C21.Graph.BilightGlobal.five
+#print axioms C21.Graph.BilightGlobal.exact_edges_of_five
+#print axioms C21.Graph.BilightGlobal.exact_edges
+#print axioms C21.Graph.BilightGlobal.restriction_count
+#print axioms C21.Graph.BilightGlobal.fullComponent
+#print axioms C21.Graph.BilightGlobal.fillMissingEdgeLabelled
+#print axioms C21.Graph.neighbourhoodQuotient
+#print axioms C21.Graph.BilightGlobal.cliqueNeighbourhood
+#print axioms C21.Graph.DegreeFive.contractionLowShore
+#print axioms C21.Graph.DegreeFive.splitOffPair
+#print axioms C21.Graph.DegreeFive.cycleImpossible
+#print axioms C21.Graph.DegreeFive.minDegreeSix
+#print axioms C21.Graph.LowSide.double_incident
+#print axioms C21.Graph.LowSide.low_vertex
+#print axioms C21.Graph.LowSide.small_heavy
+#print axioms C21.Graph.LowSide.helpersAt
+#print axioms C21.Graph.LowSide.lowSideEdge_of_opposite
+#print axioms C21.Graph.LowSide.lowSideEdge
+#print axioms C21.Graph.BilightGlobal.large_of_degree
+#print axioms C21.Graph.BilightGlobal.min_deg_six
+#print axioms C21.Graph.BilightGlobal.large
+#print axioms C21.Graph.BilightGlobal.noHeavy
+#print axioms C21.Graph.BilightGlobal.low
+#print axioms C21.Graph.BilightGlobal.structureAt_seven
+#print axioms C21.Graph.sharp_and_C21_of_literature

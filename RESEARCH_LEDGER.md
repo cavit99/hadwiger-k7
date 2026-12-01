@@ -100,8 +100,11 @@ cannot spoil the final cut argument. This is a written proof with
 a separate reconstruction on the exact source. The 4-bilight maximum
 remains `4n−8` at every order from eight.
 Lean verifies both avoiding families at every stated order and the
-fragment-end argument. The formal C21 implication still takes the
-six-connectivity of a minimum 4-bilight counterexample as an input.
+fragment-end argument. Lean now derives six-connectivity of a minimum
+4-bilight counterexample from the labelled rooted targets, the two-helper
+theorem and the DNR replacement and extraction rules. Together with the
+DNR critical-graph and four-terminal inputs, this gives the sharp
+`4n−7` bound and the C21 colouring conclusion.
 Its finite classification uses three checks evaluated by Lean's native
 compiler. The general five-connected upper bound has a written proof
 and a partial formalisation.

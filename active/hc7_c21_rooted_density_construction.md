@@ -95,6 +95,14 @@ proof and the extent of kernel verification are recorded separately.
 [Manuscript audit](../paper/k7minus-six-colour/main_audit.md) ·
 [Lean project](../paper/k7minus-six-colour/lean/README.md)
 
+**Lean verification of the sharp bound.** The formal proof now derives
+`StructureAt 7`, including five-connectivity, the four-vertex fragment
+bound, the exclusion of separated heavy shores and the low-side edge.
+Finite vertex Menger supplies the required linkages. The top-level
+sharp bound and C21 implication have six explicit mathematical inputs,
+including the five-root helper theorem.
+[Formal statements and remaining parameters](../paper/k7minus-six-colour/lean/README.md)
+
 ## 3. Barriers remain valid
 
 - A [boundary-star replacement](../barriers/five_root_star_replacement.md)

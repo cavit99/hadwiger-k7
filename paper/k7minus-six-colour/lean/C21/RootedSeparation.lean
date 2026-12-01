@@ -228,7 +228,7 @@ theorem opposite_separated (P : FiveCut G) (b : Bool) :
   · intro x hx y hy e
     exact diff (P.noCross ((in_open _ _ _).mp hx) ((in_open _ _ _).mp hy) e)
 
-private theorem vertex_count (P : FiveCut G) (b : Bool) :
+theorem vertex_count (P : FiveCut G) (b : Bool) :
     (P.openSide b).card + (P.openSide (!b)).card + 5 = G.n := by
   let A := P.openSide b
   let B := P.openSide (!b)
@@ -272,7 +272,7 @@ private theorem vertex_incident {A : Finset (Fin G.n)} {x y : Fin G.n} :
     · exact ⟨edge,x,h,.inl rfl⟩
     · exact ⟨edge,y,h,.inr rfl⟩
 
-private theorem edge_count (P : FiveCut G) (b : Bool) :
+theorem edge_count (P : FiveCut G) (b : Bool) :
     G.incident (P.openSide b) + G.incident (P.openSide (!b)) +
       edgeCount (rootGraph G P.roots) = G.edges := by
   classical
@@ -434,6 +434,12 @@ def SmallRootExtraction : Prop := ∀ (G : Graph) (E X : Finset (Fin G.n)),
   ∀ (r : Fin 5 ↪ Fin G.n) (A : Finset (Fin G.n)), Side G r A →
   A ⊆ E → rootSet r ⊆ E ∪ X → ∀ i j : Fin 7, i ≠ j →
   RootedModel (helperGraph i j) G r A rootSlot → ∃ Y ⊆ E, A ⊆ Y ∧ LocallyReducible G Y
+
+/-- The DNR maximal reducible-fragment replacement input (Lemma 3.3). -/
+abbrev DNR_Reduction := MaximalReduction
+
+/-- The DNR small-root extraction input (Corollary 4.2). -/
+abbrev DNR_Extraction := SmallRootExtraction
 
 theorem no_reducible (reduction : MaximalReduction) (minimal : MinBad 7 G) :
     ∀ Y, ¬Reducible G Y := by

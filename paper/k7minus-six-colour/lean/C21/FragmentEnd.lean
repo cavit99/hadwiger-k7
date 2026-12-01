@@ -23,12 +23,12 @@ variable {G : Graph}
 def Cut.part (P : Cut G) (i : Region) : Finset (Fin G.n) :=
   Finset.univ.filter (fun x => P.region x = i)
 
-@[simp] private theorem mem_part (P : Cut G) (i : Region) (x : Fin G.n) :
+@[simp] theorem mem_part (P : Cut G) (i : Region) (x : Fin G.n) :
     x ∈ P.part i ↔ P.region x = i := by simp [Cut.part]
 
-private def cell (P Q : Cut G) (i j : Region) : Finset (Fin G.n) := P.part i ∩ Q.part j
+def cell (P Q : Cut G) (i j : Region) : Finset (Fin G.n) := P.part i ∩ Q.part j
 
-@[simp] private theorem mem_cell (P Q : Cut G) (i j : Region) (x : Fin G.n) :
+@[simp] theorem mem_cell (P Q : Cut G) (i j : Region) (x : Fin G.n) :
     x ∈ cell P Q i j ↔ P.region x = i ∧ Q.region x = j := by simp [cell]
 
 private theorem part_disjoint (P : Cut G) {i j : Region} (h : i ≠ j) :
@@ -60,19 +60,19 @@ private theorem split_card (s : Finset (Fin G.n)) (Q : Cut G) :
     _ = _ := by rw [Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨ac,bc⟩),
                      Finset.card_union_of_disjoint ab]
 
-private theorem row_card (P Q : Cut G) (i : Region) :
+theorem row_card (P Q : Cut G) (i : Region) :
     (P.part i).card = (cell P Q i (shore false)).card + (cell P Q i separator).card +
       (cell P Q i (shore true)).card := split_card _ _
 
-private theorem column_card (P Q : Cut G) (j : Region) :
+theorem column_card (P Q : Cut G) (j : Region) :
     (Q.part j).card = (cell P Q (shore false) j).card + (cell P Q separator j).card +
       (cell P Q (shore true) j).card := by
   simpa only [cell, Finset.inter_comm] using split_card (Q.part j) P
 
-private def cornerCover (P Q : Cut G) (i j : Bool) : Finset (Fin G.n) :=
+def cornerCover (P Q : Cut G) (i j : Bool) : Finset (Fin G.n) :=
   (cell P Q (shore i) separator ∪ cell P Q separator separator) ∪ cell P Q separator (shore j)
 
-private theorem cover_card (P Q : Cut G) (i j : Bool) :
+theorem cover_card (P Q : Cut G) (i j : Bool) :
     (cornerCover P Q i j).card = (cell P Q (shore i) separator).card +
       (cell P Q separator separator).card + (cell P Q separator (shore j)).card := by
   have disj₁ := part_disjoint P (by cases i <;> decide : shore i ≠ separator)
@@ -86,7 +86,7 @@ private theorem cover_card (P Q : Cut G) (i j : Bool) :
 
 /-- Any actual neighbour of the open corner outside it is in one of the
 three cells adjoining it along the two separators. -/
-private theorem boundary_subset_cover (P Q : Cut G) (i j : Bool) :
+theorem boundary_subset_cover (P Q : Cut G) (i j : Bool) :
     G.boundary (cell P Q (shore i) (shore j)) ⊆ cornerCover P Q i j := by
   intro x hx
   obtain ⟨outside,a,ha,edge⟩ := (mem_vertexBoundary _ _ _).mp hx
@@ -103,7 +103,7 @@ private theorem boundary_subset_cover (P Q : Cut G) (i j : Bool) :
   simp only [cornerCover, Finset.mem_union, mem_cell]
   tauto
 
-private theorem separated_from_opposite (P Q : Cut G) (i j : Bool) :
+theorem separated_from_opposite (P Q : Cut G) (i j : Bool) :
     G.Separated (cell P Q (shore i) (shore j)) (P.part (shore (!i))) := by
   refine ⟨?_,?_⟩
   · exact (part_disjoint P (by cases i <;> decide : shore i ≠ shore (!i))).mono
@@ -112,7 +112,7 @@ private theorem separated_from_opposite (P Q : Cut G) (i j : Bool) :
     have bad := P.noCross ((mem_cell _ _ _ _ _).mp ha).1 ((mem_part _ _ _).mp hb) e
     cases i <;> contradiction
 
-private theorem corner_lower (P Q : Cut G) (hc : KConnected 5 G) (i j : Bool)
+theorem corner_lower (P Q : Cut G) (hc : KConnected 5 G) (i j : Bool)
     (ho : (P.part (shore (!i))).Nonempty) (hn : (cell P Q (shore i) (shore j)).Nonempty) :
     5 ≤ (cornerCover P Q i j).card :=
   (hc.2 _ _ hn ho (separated_from_opposite P Q i j)).trans

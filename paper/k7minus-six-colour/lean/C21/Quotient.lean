@@ -25,11 +25,11 @@ def quotient (G : Graph) (v : Fin G.n) (D : Finset (Fin G.n)) : SimpleGraph (Slo
   symm := by rintro (r|_|_) (s|_|_) e <;> first | exact e | exact e.symm
   loopless := by rintro (r|_|_) e <;> first | exact e | exact G.graph.loopless _ e
 
-/-- Interior of the contracted component, seven fixed singletons, the centre and every contact
+/-- The contracted exterior component, all neighbour singletons, the centre and every contact
 are retained in one branch model in the original arbitrarily large host. -/
-theorem degreeSevenQuotient (G : Graph) (order : 9 ≤ G.n) (conn : KConnected 6 G)
-    (v : Fin G.n) (degree : G.deg v = 7) : ∃ D : Finset (Fin G.n), D ⊆ G.neighbours v ∧
-    6 ≤ D.card ∧ IsMinor (G.quotient v D) G.graph := by
+theorem neighbourhoodQuotient (G : Graph) {k : ℕ} (conn : KConnected k G)
+    (v : Fin G.n) (order : G.deg v + 1 < G.n) : ∃ D : Finset (Fin G.n), D ⊆ G.neighbours v ∧
+    k ≤ D.card ∧ IsMinor (G.quotient v D) G.graph := by
   classical
   let outside (w : Fin G.n) : Prop := w ≠ v ∧ ¬G.graph.Adj v w
   have outsideExists : ∃ w, outside w := by
@@ -42,7 +42,7 @@ theorem degreeSevenQuotient (G : Graph) (order : 9 ≤ G.n) (conn : KConnected 6
     have card := Finset.card_le_card h
     have bound := Finset.card_insert_le v (G.neighbours v)
     rw [Finset.card_univ, Fintype.card_fin] at card
-    rw [card_neighbours,degree] at bound
+    rw [card_neighbours] at bound
     omega
   obtain ⟨s,hs⟩ := outsideExists
   let C := Finset.univ.filter (fun w => Within G.graph outside s w)
@@ -58,7 +58,7 @@ theorem degreeSevenQuotient (G : Graph) (order : 9 ≤ G.n) (conn : KConnected 6
       exact ((inC w).mp hw).finish.2 (ev ▸ e.symm)
   have base : s ∈ C := (inC s).mpr (.refl hs)
   let D := vertexBoundary G.graph C
-  have count : 6 ≤ D.card := conn.2 C {v} ⟨s,base⟩ ⟨v,Finset.mem_singleton_self _⟩ separated
+  have count : k ≤ D.card := conn.2 C {v} ⟨s,base⟩ ⟨v,Finset.mem_singleton_self _⟩ separated
   have sub : D ⊆ G.neighbours v := by
     intro w hw
     obtain ⟨miss,z,hz,edge⟩ := (mem_vertexBoundary G.graph C w).mp hw
@@ -101,6 +101,11 @@ theorem degreeSevenQuotient (G : Graph) (order : 9 ≤ G.n) (conn : KConnected 6
       exact ⟨x,t.val,hx,rfl,edge⟩
     · exact False.elim e
     · exact False.elim e
+
+theorem degreeSevenQuotient (G : Graph) (order : 9 ≤ G.n) (conn : KConnected 6 G)
+    (v : Fin G.n) (degree : G.deg v = 7) : ∃ D : Finset (Fin G.n), D ⊆ G.neighbours v ∧
+    6 ≤ D.card ∧ IsMinor (G.quotient v D) G.graph :=
+  neighbourhoodQuotient G conn v (by omega)
 
 /-- The remaining finite classification consists of finding one labelled profile
 inside the nine-vertex quotient; the profiles themselves are kernel-verified. -/

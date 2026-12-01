@@ -61,7 +61,7 @@ private theorem part_iff (P : Cut G) (s : Region) (v : Fin G.n) :
 
 /-- The separator labelling preserves the fragment, its prescribed external
 neighbours, and a nonempty opposite shore. -/
-private theorem realize (A : Finset (Fin G.n)) (h : ProperFiveFragment G A) :
+theorem realize (A : Finset (Fin G.n)) (h : ProperFiveFragment G A) :
     ∃ P : FiveCut G, P.openSide false = A ∧ P.toCut.part separator = G.boundary A ∧
       ∀ b, (P.openSide b).Nonempty := by
   classical

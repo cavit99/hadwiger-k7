@@ -36,10 +36,26 @@ theorem eightUpperOfChecks (checked : TransitionsValid) (H : SimpleGraph (Fin 8)
   have no19 : r ≠ 19 := by rintro rfl; have := exceptionalWeight.2; omega
   exact (normalModel r no14 no19).trans ⟨Model.ofInjectiveHom e.symm e.symm.injective (fun h => e.symm.map_rel_iff.mpr h)⟩
 
+/-- The edge count alone puts every graph at the sharp threshold on at least
+seven vertices. This part of the order bound uses only the complete-graph count. -/
+theorem seven_le_order (G : Graph) (lo : 3 ≤ G.n) (dense : 4*G.n ≤ G.edges+7) : 7 ≤ G.n := by
+  classical
+  obtain ⟨n,H⟩ := G
+  change 4*n ≤ H.edgeFinset.card + 7 at dense
+  change 3 ≤ n at lo
+  change 7 ≤ n
+  by_contra small
+  have maxEdges := H.card_edgeFinset_le_card_choose_two
+  simp only [Fintype.card_fin] at maxEdges
+  have slots : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by omega
+  rcases slots with rfl|rfl|rfl|rfl <;> norm_num [Nat.choose] at maxEdges dense <;> omega
+
 theorem denseSmallOfChecks (checked : TransitionsValid) (G : Graph) (lo : 3 ≤ G.n)
     (hi : G.n ≤ 8) (dense : 4*G.n ≤ G.edges+7) : IsMinor k7minus G.graph := by
   classical
+  have bound := seven_le_order G lo dense
   obtain ⟨n,H⟩ := G
+  change 7 ≤ n at bound
   change 4*n ≤ H.edgeFinset.card + 7 at dense
   change 3 ≤ n at lo
   change n ≤ 8 at hi
@@ -53,10 +69,7 @@ theorem denseSmallOfChecks (checked : TransitionsValid) (G : Graph) (lo : 3 ≤ 
       (Finset.eq_of_subset_of_card_le (SimpleGraph.edgeFinset_mono le_top) (by omega))
     rw [all]
     exact ⟨Model.ofInjectiveHom id Function.injective_id (fun h => h.1)⟩
-  have maxEdges := H.card_edgeFinset_le_card_choose_two
-  simp only [Fintype.card_fin] at maxEdges
-  have slots : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by omega
-  rcases slots with rfl|rfl|rfl|rfl <;> norm_num [Nat.choose] at maxEdges dense <;> omega
+  omega
 
 private theorem exceptionalCut : ¬Graph.KConnected 5 ⟨8,shape 14⟩ := by
   let A : Finset (Fin 8) := {0,3}
