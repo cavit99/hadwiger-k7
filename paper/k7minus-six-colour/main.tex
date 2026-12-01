@@ -149,16 +149,16 @@ Gemini~4 Carbon to explore proof strategies, check intermediate cases, and
 assist with drafting and internal verification; the author verified all
 proofs by hand, edited the exposition, and takes full responsibility for
 the mathematical correctness and exposition of the manuscript, whose proofs
-are human-readable and computation-free. Companion Lean~4 formalisations of the
-finite classifications, crossing-cut lemmas, and all-order extremal
-constructions (Lemmas~\ref{eq:eight}, \ref{gl:end}, \ref{eq:split-o}
-and~\ref{lem:quotient}, and the $4$-bilight and $K_3\vee C_{n-3}$ families)
-are available at
-\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}};
-the conditional top-level $4$-bilight theorem there takes six-connectivity
-of a minimum counterexample alongside the external literature inputs, while
-the general five-connected $4n-8$ upper bound is established by the written
-proof in Section~\ref{sec:five-equality}.
+are human-readable and computation-free. A companion Lean~4 formalisation
+available at
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
+verifies all main results of this paper (Theorems~\ref{thm:colour},
+\ref{eq:five-connected-theorem}, \ref{thm:bilight} and~\ref{thm:helper},
+together with both all-order sharpness families, finite vertex Menger and
+Mader's atom theorem) with zero \texttt{sorry}s and zero custom axioms,
+taking only the cited external literature results as explicit theorem
+parameters (and using Lean's native evaluation for three finite certificate
+checks in Lemmas~\ref{eq:eight} and~\ref{lem:quotient}).
 
 \bibliographystyle{amsplain}
 \begingroup

@@ -6,7 +6,7 @@
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `9d9b69a1f2afde42d4c01765872c0901c7fa300cc79429fef97e58ee2f54eeab` |
+| [main.tex](main.tex) | `2c0070270d881cf7e4f385efcab2f4e633c7e0b364b45cfc06eca88312ac0d85` |
 | [preliminaries.tex](preliminaries.tex) | `9c377ac4f38320866530c488ee042e345cc344793637a3b4dc6e11ab1a744f0c` |
 | [rooted.tex](rooted.tex) | `28e5e000c0c733e8c52aeb7563d245bf716251ceb1f17d096fabf173d361af2c` |
 | [global.tex](global.tex) | `2790207d02c579500e9b191bc563bd8d12b0f60bd00981f06c76ca17c54f0fde` |
@@ -14,7 +14,7 @@
 | [finite.tex](finite.tex) | `51ddb23ddf33e6e6b942d55860f4e6578831b82e01affc9488b05d4fc4818faf` |
 | [deg5_figure.tex](deg5_figure.tex) | `6bd3067d3f1e95a3884dbaeac0dd345d66b8953d8666bc72282c62fa804204ee` |
 | [references.bib](references.bib) | `d4d327e01d565efe8dfa0d11ca62fe3f4243bf297d8cade5f0921f12a200b168` |
-| [main.pdf](main.pdf) | `5ff6541e24bd9eff70739624c4a48ade10b055536430c9837958bbbc65ec5f9b` |
+| [main.pdf](main.pdf) | `40aff8bdc9d792e21bf417d0a8c25cbbb064d5478d20986ef87ea10571586c66` |
 
 The unified manuscript has 16 A4 pages (consolidated from 24 pages by sharing the eight-vertex classification, five-cut connectivity criterion, local crossing-cut lemma, and minimum-degree-six elimination across the $4n-7$ and $4n-8$ regimes without dropping any proof step). All 16 pages were inspected from rendered PNGs, including Theorems 1.1 and 1.2 on page 1, Theorem 2.1 on page 2, the rooted target tables on pages 3 and 13, Figure 1 (the two-panel TikZ illustration of the local degree-five four-cycle and diamond configurations) on page 12, Section 7 (`fiveconnected.tex`), Appendix A on page 15, and the Use of AI and formal verification note and References on page 16. Tectonic and BibTeX completed with zero LaTeX warnings and zero overfull or underfull boxes. All `\ref`, `\eqref`, and `\cite` targets resolved cleanly.
 
@@ -68,7 +68,7 @@ A reviewer separate from the construction independently reconstructed the whole 
 5. Without this outcome every eligible neighbour of the degree-five vertex leaves two anticomplete pairs on deleting it from the neighbourhood. The resulting matching-neighbourhood conclusion rules out all two-vertex fragments. The three-vertex proof checks connected paths and triangles when a degree-five vertex is present and uses the eight-vertex edge count otherwise. In the last end argument both sides of each of the two chosen cuts have order at least four. A strictly nested nontrivial fragment would contradict minimality or meet the exclusion of disjoint heavy fragments. A singleton cannot have both ends of the chosen triangle-free edge in its neighbourhood. If the chosen end contains only vertices of degree at least six, the rooted-star argument uses just those degrees, and a switch to a common degree-five neighbour gives a strict density gain if required. The corner inequalities use exactly these local facts. No global assumption excluding all singleton fragments is needed.
 6. The join of a triangle with a cycle is five-connected, has `4n−9` edges, and excludes the target at every order from six. Four bags missing the triangle would give at least five adjacencies in a minor of a cycle. The separate 24-edge example is exactly the eight-vertex exceptional graph.
 
-The written argument uses Dvořák's rooted target theorem, the stated Dvořák–Norin–Rahman tools, Mader's atom theorem and the stated disjoint-paths theorem. The final colouring implication uses Dvořák–Norin–Rahman Theorem 1.6. Chang, Deng, Tang and Yang's Theorem 3.3 gives the same helper input; their Theorem 1.1 concerns two independent deleted edges. The proof uses no computational census. The [Lean project](lean/README.md) has a separate list of formalized results and remaining formal hypotheses.
+The written argument uses Dvořák's rooted target theorem, the stated Dvořák–Norin–Rahman tools, Mader's atom theorem and the stated disjoint-paths theorem. The final colouring implication uses Dvořák–Norin–Rahman Theorem 1.6. Chang, Deng, Tang and Yang's Theorem 3.3 gives the same helper input; their Theorem 1.1 concerns two independent deleted edges. The proof uses no computational census. The [Lean 4 companion](lean/README.md) (85 modules, `0` `sorry`s, `0` `axiom`s) formally verifies all four main theorems of the manuscript and both all-order sharpness families (plus finite vertex Menger and Mader's atom theorem), taking only the named external literature inputs as explicit theorem parameters (with three finite certificate checks via `native_decide`); the `Use of AI and formal verification` note on page 16 of `main.tex` was updated solely to reflect this completed formalisation without altering any mathematical text, and page 16 was re-inspected from rendered PNG with zero LaTeX warnings and zero overfull or underfull boxes.
 
 ## Historical review of the September manuscript
 

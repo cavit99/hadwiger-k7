@@ -11,9 +11,11 @@ minor and gives avoiding examples with `4n−8` edges for all `n≥8`.
 For five-connected graphs of order `n≥6`, the unique exception at
 `4n−8` is `K2,2,2,2`. Outside that exception a triangle joined to
 a cycle attains the maximum `4n−9` edges at every order.
-The written arguments are computation-free. The Lean project records
-which proofs the kernel checks, its three native finite computations
-and the remaining mathematical hypotheses. [Formal verification](lean/README.md)
+The written arguments are computation-free. The Lean 4 companion
+(85 modules, `0` `sorry`s, `0` `axiom`s) formally verifies all four main
+theorems of the manuscript and both all-order sharpness families from only
+the named external literature inputs, with three finite checks evaluated
+by Lean's native compiler. [Formal verification](lean/README.md)
 
 ## Source map and provenance
 
