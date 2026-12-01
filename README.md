@@ -2,7 +2,7 @@
 
 Research on six-colourability and extremal edge bounds for graphs excluding $K_7$ and its spanning subgraphs as minors, by Cavit Erginsoy.
 
-**[Principal Paper (PDF)](paper/k7minus-six-colour/main.pdf)** · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md) · [All Manuscripts](paper/README.md) · [Research Ledger](RESEARCH_LEDGER.md)
+**[Principal Paper (PDF)](paper/k7minus-six-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24720654](https://doi.org/10.5281/zenodo.24720654) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md) · [All Manuscripts](paper/README.md) · [Research Ledger](RESEARCH_LEDGER.md)
 
 ## Principal Results: Graphs with No K₇⁻ Minor
 

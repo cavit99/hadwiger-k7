@@ -2,7 +2,7 @@
 
 **Author:** Cavit Erginsoy. **Revised:** 1 December 2026.
 
-[PDF](main.pdf) · [LaTeX entry point](main.tex) ·
+[PDF](main.pdf) · [Zenodo DOI: 10.5281/zenodo.24720654](https://doi.org/10.5281/zenodo.24720654) · [LaTeX entry point](main.tex) ·
 [separate internal audit](main_audit.md).
 
 Every finite simple `K7^-`-minor-free graph is six-colourable.

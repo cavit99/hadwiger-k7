@@ -14,32 +14,35 @@
 
 Selected audited inputs:
 
-- [Two-vertex separations of the complement](../results/hc7_adjacent_root_join_reduction.md).
-  A minimum counterexample already has a spanning model with two singleton
-  deficient bags whenever its complement fails three-connectivity.
-- [Two induced paths at the missing edge and their actual contraction colourings](../results/hc7_spanning_deficient_shores.md).
-  This deduction obtains the initial model from C21. After minimizing the two
-  deficient branch sets, all exterior neighbours of the interior of either
-  path belong to a single common branch set.
-- [Two vertices of the fifth row separate an interior from four bags](../results/hc7_interior_path_two_gates.md).
-  The separated region has neighbours in a unique fifth external bag,
-  including at least three different vertices of that bag.
-- [Common neighbours of any pair on a deficient path](../results/hc7_edge_shore_common_neighbour_separator.md).
-  A separating subset or a vertex with four neighbours inside the common
-  neighbourhood gives seven complete bags or a spanning model with both
-  deficient shores singletons.
-- [Two nonadjacent roots over a complete join](../results/hc7_two_root_join_reduction.md).
-  In a minimum counterexample the complement stays connected after deleting
-  the ends of any of its edges. This excludes an entire class of singleton
-  cores for all root attachments.
+- [Minimum spanning model and contraction colourings](../results/hc7_spanning_deficient_shores.md).
+  The deficient bags are induced paths with a forced odd list obstruction.
+- [Complement separators and edge-contraction colour classes](../results/hc7_stable_set_join_reduction.md).
+  Clique separators are excluded. Clique-minus-one-edge separators give rank `(1,1)`.
+- [Distinct fifth rows](../results/hc7_distinct_interior_rows.md).
+  The exceptional bag at each interior is endpoint-private.
+- [Short-interior linear forest](../results/hc7_short_interior_linear_forest.md)
+  and [induced gated row path](../results/hc7_gated_row_spine.md).
+  Paths of length two or three have a linear forest on their row neighbours
+  and, after row minimization, at least four private-row neighbours of the gated region.
+- [Common-neighbour separators](../results/hc7_edge_shore_common_neighbour_separator.md).
+  The codegree set of a path pair is subcubic, excludes a `K4` minor
+  and contains no separator of the pair deletion.
+- [Edge-shore rank change](../results/hc7_edge_shore_three_connections.md)
+  and [codegree and rooted density](../results/hc7_edge_shore_codegree_density.md).
+  Among ranks `(1,2)` and `(2,2)`, a five-chromatic edge deletion survives
+  only at `(1,2)` and minimum degree seven or eight.
+- [Seven-cut structure and disk-side extension](../results/hc7_seven_cut_components.md).
+  Each cut leaves exactly two components. A nonsingleton disk side at nonadjacent roots gives a colouring.
+- [Bipartite-component exclusion](../results/hc7_seven_cut_bipartite_components.md)
+  and [triangle-free odd-cycle exclusion](../results/hc7_seven_cut_triangle_free_odd_cycle.md).
+  Together they force a triangle in each nonsingleton seven-cut component.
 
 Immediate barriers:
 
-A shorter model or an extending colouring of the original graph is still
-required. At two singleton shores the remaining six-chromatic core has
-connected complement. Its colouring must omit a colour at each root, or its
-attachments must give seven clique-minor bags. The [technical frontier](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
-gives the precise open inference and the scope of the rank examples.
+- [Dense singleton core with a five-cut](../barriers/hc7_dense_singleton_core.md).
+  Density and a disjoint near-complete minor can coexist with a five-cut and a six-colouring.
+- [Prescribed singleton pivot](../barriers/hc7_edge_shore_prescribed_pivot.md).
+  Universal palettes in one quotient colouring alone do not force either prescribed pair.
 
 ## Conditional routes
 

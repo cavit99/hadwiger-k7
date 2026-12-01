@@ -40,7 +40,7 @@ status = "audited-green"
 source = "results/hc7_adjacent_root_join_reduction.md"
 audit = "results/hc7_adjacent_root_join_reduction_audit.md"
 expected_source_sha256 = "df8f04a29da27f0497fcde3ea0b5cd77bd07561f91f72c18084bbb31529ca582"
-active = true
+active = false
 scope = "three-connected hosts in which deleting an adjacent pair leaves a complete join with chromatic number at most six; global corollary in every minimum HC7 counterexample"
 strict_parameter = "a newly constructed spanning model with both deficient shores singleton has absolute minimum sorted pair"
 colour_compatibility = "a factor admits one pole if an optimal factor colouring extends to it; distinct factor palettes and the colourful-set theorem through order four control the paired restrictions"
@@ -60,12 +60,6 @@ source = "hc7.adjacent_root_join_reduction"
 target = "hc7.spanning_deficient_shores"
 kind = "uses"
 note = "The global application uses the minimum-host hypotheses and compares the new singleton pair with the original spanning rank."
-
-[[relations]]
-source = "hc7.target.hadwiger7"
-target = "hc7.adjacent_root_join_reduction"
-kind = "uses"
-note = "The nonsingleton branch of the global target can be restricted to hosts whose complement is three-connected."
 
 [[claims]]
 id = "hc7.deficient_path_common_neighbour_separator"
@@ -103,7 +97,7 @@ status = "audited-green"
 source = "results/hc7_interior_path_two_gates.md"
 audit = "results/hc7_interior_path_two_gates_audit.md"
 expected_source_sha256 = "8f058da8823cbe8742860072c52d1f4b36d2434f4d585561e9dfe354af1a1995"
-active = true
+active = false
 scope = "every deficient path with an interior in a globally minimized spanning K7-minus model of a seven-connected K7-minor-free graph"
 strict_parameter = "a prohibited fifth-row transfer would create K7 or shorten the path by one while fixing the opposite shore"
 label_fidelity = "residual flow retains four different designated terminal copies when it supplies a fifth disjoint path"
@@ -117,12 +111,6 @@ target = "hc7.spanning_deficient_shores"
 kind = "uses"
 note = "The two private endpoint pairs and the single row carrying every interior neighbour enable the branch-set transfer."
 
-[[relations]]
-source = "hc7.target.hadwiger7"
-target = "hc7.interior_path_two_gates"
-kind = "uses"
-note = "Every deficient path with an interior gives this actual two-vertex separator inside its fifth row. The exceptional bag still has unbounded attachment."
-
 [[claims]]
 id = "hc7.two_root_join_reduction"
 title = "Two nonadjacent roots over a complete join"
@@ -131,19 +119,13 @@ status = "audited-green"
 source = "results/hc7_two_root_join_reduction.md"
 audit = "results/hc7_two_root_join_reduction_audit.md"
 expected_source_sha256 = "ec37b03c343eb1fcbe1654fabd44928e82334724684119fa49c55f009e28715b"
-active = true
+active = false
 scope = "finite graphs in which deleting two nonadjacent vertices gives a six-chromatic core with disconnected complement"
 colour_compatibility = "optimal factor colourings use disjoint palettes; when both roots need the same factor they are tested there together"
 label_fidelity = "every bag outside the sole possible singleton root meets the join factor; the larger factor models can overlap only at the root whose bags are merged"
 conclusions = ["the host is six-colourable or has a K7 minor", "in a minimum HC7 counterexample the complement stays connected after deleting the ends of any of its edges"]
 does_not_prove = ["the singleton-shore case for cores with connected complement", "a strict shortening of both deficient paths", "HC7"]
 keywords = ["two roots", "six-chromatic core", "complete join", "complement", "separator", "clique minor"]
-
-[[relations]]
-source = "hc7.target.hadwiger7"
-target = "hc7.two_root_join_reduction"
-kind = "uses"
-note = "Every pair of nonadjacent vertices in a minimum host has a six-chromatic deletion. This addresses all such deletions with disconnected complement, including at two singleton shores."
 
 [[claims]]
 id = "hc7.spanning_deficient_shores"
@@ -179,6 +161,352 @@ source = "hc7.target.hadwiger7"
 target = "hc7.spanning_deficient_shores"
 kind = "uses"
 note = "The global construction starts with the two minimized paths in the same critical host. Eliminating their simultaneous model and colouring obstruction is open."
+
+[[claims]]
+id = "hc7.stable_set_join_reduction"
+title = "Complement clique separators and edge-contraction colour classes"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_stable_set_join_reduction.md"
+audit = "results/hc7_stable_set_join_reduction_audit.md"
+expected_source_sha256 = "717cb18ab76444da4a162543d839e5c93fc84f3b110e3b61551a7c20d0cda80c"
+active = true
+scope = "arbitrary attachments of an independent set to a join of chromatic number at most six, or of one edge and isolates to a join of chromatic number at most five; global minimum-host applications"
+conclusions = ["no clique separates the complement of a minimum HC7 host", "a separator inducing a clique minus one edge gives singleton deficient bags", "the five-chromatic remainder of every edge-contraction colouring has connected complement"]
+does_not_prove = ["singleton-shore completion", "shortening arbitrary paths"]
+keywords = ["complete join", "clique separator", "edge contraction", "colourful set", "spanning model"]
+
+[[claims]]
+id = "hc7.distinct_interior_rows"
+title = "Deficient path interiors use different rows"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_distinct_interior_rows.md"
+audit = "results/hc7_distinct_interior_rows_audit.md"
+expected_source_sha256 = "3a0fde6d96a271235d65fc752a25e3000d0484a9f10dea0c579de545baaf71ec"
+active = true
+scope = "every minimum-rank spanning model in a seven-connected K7-minor-free graph"
+label_fidelity = "each gate separates its own two foreign labels; three middle fan paths touch three distinct actual vertices of the exceptional bag"
+strict_parameter = "transferring a row part preserves a neighbour of the interior in the retained row and allows an endpoint to leave the deficient path"
+conclusions = ["the exceptional bag is endpoint-private", "two deficient paths with interiors use different fifth rows", "the two prescribed paths on the gated row cannot be disjoint"]
+does_not_prove = ["every long shore can be shortened", "HC7"]
+keywords = ["deficient path", "individual gates", "private rows", "two disjoint paths"]
+
+[[claims]]
+id = "hc7.short_interior_linear_forest"
+title = "The row neighbours of short deficient path interiors form a linear forest"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_short_interior_linear_forest.md"
+audit = "results/hc7_short_interior_linear_forest_audit.md"
+expected_source_sha256 = "1e334eebf9ab931aeb4f83fbd7a6f723a18346eb362aad57074b4bce4accb8cd"
+active = true
+scope = "every minimum-rank model with a deficient path of length two or three in a seven-connected K7-minor-free graph"
+separator_order = "removing the two ends of a skipped edge and the original deficient path uses at most six vertices"
+colour_compatibility = "a proper colouring after contracting an independent triple through a degree-seven interior vertex lifts to the host"
+conclusions = ["all interior row neighbours together induce a linear forest", "in a minimum counterexample every such interior vertex has degree at least eight"]
+does_not_prove = ["that a two-colouring of the forest is compatible with the exterior", "HC7"]
+keywords = ["deficient path", "linear forest", "disk order", "two paths", "degree seven"]
+
+[[claims]]
+id = "hc7.gated_row_spine"
+title = "Cutvertices of the fifth row and exclusion of three private-row neighbours"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_gated_row_spine.md"
+audit = "results/hc7_gated_row_spine_audit.md"
+expected_source_sha256 = "d5f3de21744d08d97a8fbb3e7ffbca2117874909ab88efe32d020cfa0fbb6b68"
+active = true
+scope = "minimum-rank spanning models with fifth-row order minimized for fixed shores; the colouring conclusion uses six-colourability of proper minors"
+strict_parameter = "a transfer shortens the shore with the other fixed or reduces the fifth-row order with both shores fixed"
+colour_compatibility = "independent boundary vertices are identified in actual disjoint contractions and the two restored paths use compatible colours at the gates and private neighbours"
+conclusions = ["each gated contact with the private bag separates the two gates", "unmarked components touch at least five actual shore vertices", "three private neighbours of the intervening induced row path suffice for a host colouring or clique minor"]
+does_not_prove = ["that four or more private neighbours always allow colour restoration", "absence of unmarked components for long shores", "HC7"]
+keywords = ["deficient path", "cutvertices", "private neighbours", "two-path colouring", "spanning model"]
+
+[[claims]]
+id = "hc7.edge_shore_three_connections"
+title = "Changing the deficient pair at an edge shore"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_edge_shore_three_connections.md"
+audit = "results/hc7_edge_shore_three_connections_audit.md"
+expected_source_sha256 = "cc0f924a50496750fb6948e5ba798dab8e8cccc4a595ce48fdabad24b519d286"
+active = true
+scope = "minimum spanning models of rank (2,2) or (1,2) in seven-connected K7-minor-free graphs"
+strict_parameter = "the new rank (1,m) precedes (2,2) for every positive private-row order m"
+label_fidelity = "a shared-row end piece joins the opposite shore, a pole joins its private row, and the other private row becomes deficient"
+conclusions = ["at rank (2,2) either edge has at most two common neighbours", "in a minimum counterexample deleting either edge shore at that rank leaves a six-chromatic graph"]
+does_not_prove = ["general descent from (1,2)", "exclusion of (2,2) with six-chromatic deletions"]
+keywords = ["edge shore", "three disjoint paths", "spanning model", "sorted rank"]
+
+[[claims]]
+id = "hc7.edge_shore_codegree_density"
+title = "Rooted density and common neighbours in the absence of singleton shores"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_edge_shore_codegree_density.md"
+audit = "results/hc7_edge_shore_codegree_density_audit.md"
+expected_source_sha256 = "0675f41d271ea384eb7e5e32ffc4a7227cd142eee32a49f52ca018a1a9fc7761"
+active = true
+scope = "seven-connected K7-minor-free graphs without a spanning model with two deficient singletons"
+label_fidelity = "five distinct common neighbours are prescribed as roots in the actual two-vertex deletion"
+conclusions = ["at minimum degree at least eight all pairs of codegree at least five intersect", "at minimum degree at least nine at most one such pair exists and it is nonadjacent", "at minimum degree nine an edge-shore deletion in a minimum counterexample is six-chromatic and the common nonneighbours contain an edge"]
+does_not_prove = ["a five-chromatic deletion is impossible at minimum degree seven or eight and rank (1,2)", "all six-chromatic deletions give a pivot"]
+keywords = ["codegree", "rooted K5", "degree surplus", "edge shore", "two-vertex deletion"]
+
+[[claims]]
+id = "hc7.seven_cut_components"
+title = "Components of seven-cuts and the five-cut sides of a two-root core"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_seven_cut_components.md"
+audit = "results/hc7_seven_cut_components_audit.md"
+expected_source_sha256 = "e89de2a206d1cc2291175192338975f358ff319b2d8be823245738ee9cd4c343"
+active = true
+scope = "seven-connected graphs with six-colourable proper minors, with the K7 alternative allowed"
+conclusions = ["every seven-cut of a minimum host leaves exactly two components, neither of order two", "no five-cut after a nonadjacent pair deletion has a nonsingleton component drawable in a disk with all five boundary roots on the rim after deleting boundary edges", "at minimum degree eight each component supplies a wheel rooted at any five of the seven boundary vertices"]
+does_not_prove = ["six-connectivity of every two-root core", "a common hub or matching rim orders in the two wheels"]
+keywords = ["seven-cut", "five-cut", "two paths theorem", "precolouring", "two-vertex component", "rooted wheel"]
+
+[[claims]]
+id = "hc7.seven_cut_tree_components"
+title = "Every nonsingleton component behind a seven-cut contains a cycle"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_seven_cut_tree_components.md"
+audit = "results/hc7_seven_cut_tree_components_audit.md"
+expected_source_sha256 = "fac74b651c8f25aaaf87df8b5fb146e627112552e093f7d259431698f19e0bab"
+active = false
+scope = "a tree component of any order at least two behind a seven-vertex cut of a seven-connected graph with six-colourable proper minors"
+colour_compatibility = "boundary identifications inside the tree preserve the actual exterior colouring and leave two colours for the whole restored tree"
+conclusions = ["the original graph is six-colourable or has a K7 minor", "every nonsingleton component behind a five-cut after two nonadjacent deletions in a minimum host contains a cycle"]
+does_not_prove = ["exclusion of a singleton component", "exclusion of all cyclic components"]
+keywords = ["tree", "seven-cut", "five-cut", "independent triple", "eleven-vertex finite lemma"]
+
+[[claims]]
+id = "hc7.seven_cut_bipartite_components"
+title = "Bipartite components behind a seven-cut have order one in a minimum host"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_seven_cut_bipartite_components.md"
+audit = "results/hc7_seven_cut_bipartite_components_audit.md"
+expected_source_sha256 = "616dbd9994f930ab293e9708fab19ac5173633d8e9b0fa34fef0076cc4b25b19"
+active = true
+scope = "every seven-cut of a seven-connected finite graph with six-colourable proper minors and a nonsingleton bipartite component"
+strict_parameter = "minimum order of a nonsingleton bipartite component over all seven-cuts of the same host"
+colour_compatibility = "disjoint connected sets in the actual component force at most four boundary colours and leave two colours for the original bipartition"
+conclusions = ["a six-colouring or a K7 minor", "each nonsingleton component behind a five-cut after any two deletions in a minimum host has an odd cycle"]
+keywords = ["bipartite component", "seven-cut", "five-cut", "four-cycle", "boundary colouring"]
+
+[[claims]]
+id = "hc7.seven_cut_triangle_free_odd_cycle"
+title = "A triangle-free component containing an odd cycle behind a seven-cut"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_seven_cut_triangle_free_odd_cycle.md"
+audit = "results/hc7_seven_cut_triangle_free_odd_cycle_audit.md"
+expected_source_sha256 = "281ac7ed31716999b98e013d1689fb580de5471a90a698a234ba482f3bdf5d90"
+active = true
+scope = "every seven-cut of a seven-connected finite graph with six-colourable proper minors and a triangle-free component containing an odd cycle"
+label_fidelity = "five consecutive connected pieces of an odd cycle, seven literal boundary vertices and a disjoint full component have separate preimages"
+conclusions = ["a six-colouring or a K7 minor", "together with the bipartite theorem each nonsingleton seven-cut component in a minimum host contains a triangle"]
+does_not_prove = ["elimination of two components containing triangles", "six-connectivity of the two-root core"]
+keywords = ["triangle-free component", "seven-cut", "five-cut", "odd cycle", "clique model certificates"]
+
+[[claims]]
+id = "hc7.barrier.dense_singleton_core"
+title = "A dense singleton-shore core with an eight-edge five-cut"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_dense_singleton_core.md"
+expected_source_sha256 = "ea223f0ba5ac7fc4e890cf1c26c08d6abe411ef74489f18a4bd4329414610e9e"
+active = true
+scope = "explicit 40-vertex seven-connected six-colourable graph with two nonadjacent singleton shores"
+satisfies = ["the core is six-chromatic and has 165 edges on 38 vertices and a K7-minus minor","no set inducing at most one edge disconnects the complement on deletion","a five-cut in the core spans eight edges","all proper minors are six-colourable"]
+lacks = ["non-six-colourability of the full host"]
+refutes = ["these static singleton-core conditions force six-connectivity of the core or a K7 minor in the host"]
+
+[[claims]]
+id = "hc7.barrier.edge_shore_prescribed_pivot"
+title = "A sixth-colour vertex can fail both prescribed singleton pivots"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_edge_shore_prescribed_pivot.md"
+expected_source_sha256 = "89d9f62762c8c18e3528c058a130f5616e7fe8dcabf29cc9f73cfaac28248dd4"
+active = true
+scope = "one explicit 34-vertex two-apex six-chromatic host with an exhibited rank (1,2) model and minimum rank (1,1)"
+conclusions = ["both poles see every colour in every five-colouring of the same core, but neither prescribed pivot exists"]
+does_not_prove = ["failure in a seven-chromatic critical host", "failure at minimum rank (1,2)", "a counterexample with universal palettes and all five two-colour connections in the same colouring"]
+keywords = ["prescribed singleton", "edge shore", "two-apex", "quotient colouring"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.barrier.dense_singleton_core"
+kind = "guarded_by"
+note = "Density, a disjoint near-complete model and a dense five-cut can coexist with a six-colourable seven-connected host."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.barrier.edge_shore_prescribed_pivot"
+kind = "guarded_by"
+note = "The common five-chromatic core need not provide either of the two prescribed new singleton pairs."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.distinct_interior_rows"
+kind = "uses"
+note = "The exceptional bag in every model of minimum shore orders is private, and the simultaneous common-row branch is excluded."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.edge_shore_codegree_density"
+kind = "uses"
+note = "The high-codegree pair restrictions exclude five-chromatic edge-shore deletions at minimum degree nine."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.edge_shore_three_connections"
+kind = "uses"
+note = "Three common neighbours give a strict rank descent when both deficient shores are edges."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.gated_row_spine"
+kind = "uses"
+note = "For short shores the entire gated row is a path after secondary minimization and the case of exactly three private neighbours is excluded."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.seven_cut_bipartite_components"
+kind = "uses"
+note = "Each nonsingleton component at a five-cut of the two-root core contains an odd cycle."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.seven_cut_components"
+kind = "uses"
+note = "Any five-cut of the two-root core has two components and a nonsingleton disk side would extend the exterior colouring."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.seven_cut_triangle_free_odd_cycle"
+kind = "uses"
+note = "Every remaining nonsingleton component must contain a literal triangle."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.short_interior_linear_forest"
+kind = "uses"
+note = "At path lengths two and three, the original neighbourhood graph and the degrees of its interior vertices are restricted in every minimum-rank model."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.stable_set_join_reduction"
+kind = "uses"
+note = "This restricts the original complement and the actual five-chromatic graph left by any contracted-edge colour class."
+
+[[relations]]
+source = "hc7.distinct_interior_rows"
+target = "hc7.interior_path_two_gates"
+kind = "uses"
+note = "The path partition from the actual five-path fan retains the distinct foreign vertices needed to compare the two shores."
+
+[[relations]]
+source = "hc7.distinct_interior_rows"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "Each deficient path interior has its outside neighbours in a single row."
+
+[[relations]]
+source = "hc7.edge_shore_three_connections"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "Each endpoint has two private rows, so the common neighbours all lie in a single remaining row."
+
+[[relations]]
+source = "hc7.gated_row_spine"
+target = "hc7.deficient_path_common_neighbour_separator"
+kind = "uses"
+note = "When a triangle sees the whole intervening path, its four-connected deletion has a K5 model and hence a K4 model rooted at four row vertices by the four-roots lemma."
+
+[[relations]]
+source = "hc7.gated_row_spine"
+target = "hc7.distinct_interior_rows"
+kind = "uses"
+note = "The exceptional bag is private and the separate gate components retain both pairs of foreign contacts."
+
+[[relations]]
+source = "hc7.gated_row_spine"
+target = "hc7.interior_path_two_gates"
+kind = "uses"
+note = "The original five-path fan provides three middle contacts and two disjoint paths to the gates."
+
+[[relations]]
+source = "hc7.seven_cut_bipartite_components"
+target = "hc7.seven_cut_tree_components"
+kind = "uses"
+note = "The proof excludes a tree and uses the eleven-vertex finite lemma for three connected pieces of a bipartite component."
+
+[[relations]]
+source = "hc7.seven_cut_components"
+target = "hc7.k7minus_three_component_seven_cut_exclusion"
+kind = "related_to"
+note = "The arbitrary-boundary proof extends the component-count restriction to the K7-minor-free host."
+
+[[relations]]
+source = "hc7.seven_cut_components"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "The minimum-host application takes its seven-connectivity and proper-minor colourability from the uniform model setup."
+
+[[relations]]
+source = "hc7.seven_cut_components"
+target = "rooted_minors.five_root_relative_degree_six_wheel"
+kind = "uses"
+note = "After two boundary vertices are omitted, at minimum degree eight both sides meet the relative degree and boundary hypotheses."
+
+[[relations]]
+source = "hc7.seven_cut_tree_components"
+target = "hc7.k7minus_forest_shore_four_colour_extension"
+kind = "related_to"
+note = "Both lift four-colour boundaries through a tree. The eleven-vertex reduction also handles degree seven and assumes no K7-minus exclusion."
+
+[[relations]]
+source = "hc7.seven_cut_tree_components"
+target = "hc7.seven_cut_components"
+kind = "uses"
+note = "The two-vertex component case includes the case of true twins."
+
+[[relations]]
+source = "hc7.seven_cut_triangle_free_odd_cycle"
+target = "hc7.seven_cut_bipartite_components"
+kind = "related_to"
+note = "The disjoint cases together exclude every nonsingleton triangle-free component behind a seven-cut."
+
+[[relations]]
+source = "hc7.short_interior_linear_forest"
+target = "hc7.distinct_interior_rows"
+kind = "uses"
+note = "The literal gate terminals and the absent pair of disjoint paths allow application of Seymour's disk characterization."
+
+[[relations]]
+source = "hc7.stable_set_join_reduction"
+target = "hc7.adjacent_root_join_reduction"
+kind = "uses"
+note = "The separator of order two with adjacent poles is the zero-isolate case."
+
+[[relations]]
+source = "hc7.stable_set_join_reduction"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "Global applications use seven-connectivity and the growth of five bags to a spanning model with two singleton shores."
+
+[[relations]]
+source = "hc7.stable_set_join_reduction"
+target = "hc7.two_root_join_reduction"
+kind = "strengthens"
+note = "The independent attachment set can have any order."
 
 [[claims]]
 id = "hc7.k7minus_sharp_bilight_density"
@@ -17144,6 +17472,101 @@ kind = "uses"
 note = "At exact packing (1,2), the open target reduces to detaching a complete operated support with a full remainder and terminalizing its separator, or producing a common partition or named exceptional anti-neighbourhood descent."
 
 [[verifiers]]
+id = "hc7-dense-singleton-core"
+path = "active/experiments/hc7_dense_singleton_core_verify.py"
+sha256 = "0abef41e04d624032f0f8b3f6ac0963b7cd18b4d02e9d3b44b3219b690493048"
+timeout = 30
+expected_stdout = [
+  "PASS: 40 vertices, 179 edges, 165 core edges, eight-edge five-cut and two minor models",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-bipartite"
+path = "active/hc7_seven_cut_bipartite_verify.py"
+sha256 = "84ebab7e52e086d0cb61457aaa364ffcf36e156d099dda5bc67da7e090c27aa2"
+timeout = 30
+expected_stdout = [
+  "Independence at most two: 34485 boundaries, 25 row types, 862117 allocations, 8 models",
+  "Fixed triple and pair: 127240 allocations, 4 models",
+  "PASS",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-bipartite-independent"
+path = "active/hc7_seven_cut_bipartite_independent.py"
+sha256 = "579d36d7cfc949fee53cc0963c960a672c463b51417c921fad1d100f5d20bc52"
+timeout = 60
+expected_stdout = [
+  "PASS: 25 column multisets, 109 residual labelled boundaries, 95 checked models",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-odd-cycle"
+path = "active/hc7_seven_cut_odd_cycle_verify.py"
+sha256 = "76fb657dcd1b7cb34598690e59dcd55e0d78d16711ebf90d4114d3be0b6ceab0"
+timeout = 90
+expected_stdout = [
+  "clique: 4084101 attachments, 14 models",
+  "triangle_edge: 4084101 attachments, 88 models",
+  "cycle: 4084101 attachments, 80 models",
+  "matching: 1361367 attachments, 97 models",
+  "13613670 attachments, 279 models, PASS",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-odd-cycle-independent"
+path = "active/hc7_seven_cut_odd_cycle_independent.py"
+sha256 = "c19f01bf7d3a1ee97b2fae46d43ba8230a75fba8c777dbbe9f90c00804f3621b"
+timeout = 60
+expected_stdout = [
+  "clique: 4084101 assignments covered",
+  "triangle_edge: 4084101 assignments covered",
+  "cycle: 4084101 assignments covered",
+  "matching: 1361367 assignments covered",
+  "Total assignments: 13613670",
+  "PASS",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-tree"
+path = "active/hc7_seven_cut_tree_verify.py"
+sha256 = "661a1b32d91bde4e5d90b53e67d01c50db6638626283e6e9b92fca0f5044e080"
+timeout = 60
+expected_stdout = [
+  "Labelled minimal boundaries: 1743",
+  "Unlabelled minimal boundaries: 6",
+  "Initial boundary and attachment cases: 3276",
+  "Verified clique models: 3514",
+  "Verified pair allocations with all three children covered: 119",
+  "PASS",
+]
+
+[[verifiers]]
+id = "hc7-seven-cut-tree-independent"
+path = "active/hc7_seven_cut_tree_independent.py"
+sha256 = "bd6a3193dd3b69474a516d289262242a908834a25e5307fc528cade10ba58b8c"
+timeout = 90
+expected_stdout = [
+  "Triangle-free complements: 107 unlabelled, 133501 labelled",
+  "Maximal triangle-free complements: 6 unlabelled, 1743 labelled",
+  "Cases: 58422, pair allocations: 37033, clique models: 21389",
+  "PASS",
+]
+
+[[verifiers]]
+id = "hc7-edge-shore-prescribed-pivot"
+path = "active/hc7_edge_shore_prescribed_pivot_verify.py"
+sha256 = "40d107c5cd1856b4a892d0bc3ba4b4587ad581930540575337db964e4c174ca0"
+timeout = 30
+requires = ["networkx==3.6.1"]
+expected_stdout = [
+  "order 34; connectivity 7; complement connectivity 3; degree(z) 7",
+  "spanning ranks (1,2) and (1,1); both prescribed edge additions two-apex",
+  "chi(G)=chi(J)=6; S6={z}; chi(H)=5; both neighbourhoods universally colourful",
+  "joining colours i in the two displayed (i,6) tests: [4] and [1, 2, 3, 4, 5]",
+]
+
+[[verifiers]]
 id = "k7minus-static-two-split-profile-barrier"
 path = "barriers/hc7_k7minus_static_two_split_profile_barrier_verify.py"
 sha256 = "b2b65ccf1a47a7e9baeeccec68babc08a08845a45cd27222fd690b3f2d33f991"
@@ -22014,7 +22437,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "253467933f656037f78e1b4fda5a7d9bd898543307d5ce50dedff05051a4dcf3"
+expected_source_sha256 = "fe6c8315fcb832397938aac7e17be8a9b733a37bedeffb3ccce901c0cf528c34"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

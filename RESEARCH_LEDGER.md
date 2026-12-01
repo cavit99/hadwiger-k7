@@ -32,42 +32,52 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
 ## Three-level frontier
 
 1. **Global obligation.** Prove that every `K7`-minor-free graph is
-   six-colourable. C21 supplies a spanning model missing only one
-   adjacency in every hypothetical minimum counterexample. If its
-   complement has a vertex separator of order at most two, the host
-   already has a spanning model with two singleton deficient bags.
-   Thus any minimum model with a nonsingleton deficient shore occurs
-   in a host whose complement is three-connected.
-   [Global complement reduction](results/hc7_adjacent_root_join_reduction.md) ·
-   [Separate audit](results/hc7_adjacent_root_join_reduction_audit.md)
-2. **Conditional refinement.** Minimize the sorted sizes of the two
-   anticomplete branch sets over spanning models of the original graph.
-   Both are induced paths. A nonsingleton path reserves at least two
-   common branch sets at each end, and every interior vertex has all its
-   outside neighbours in the same fifth branch set. Two vertices of that
-   fifth row separate the interior's row neighbours from contacts with
-   four of the other five bags. The unique remaining bag contributes at
-   least three distinct neighbours to the boundary in the original graph.
-   For any two vertices on the same nonsingleton path, their common
-   neighbourhood is subcubic and has no `K4` minor. Deleting any subset
-   of it after deleting the two vertices leaves a connected graph.
-   [Two-path deduction and colouring consequences](results/hc7_spanning_deficient_shores.md) ·
-   [Two-vertex separator](results/hc7_interior_path_two_gates.md) ·
-   [Separate separator audit](results/hc7_interior_path_two_gates_audit.md) ·
-   [Common-neighbour theorem](results/hc7_edge_shore_common_neighbour_separator.md) ·
-   [Separate common-neighbour audit](results/hc7_edge_shore_common_neighbour_separator_audit.md)
-3. **Immediate laboratory.** In a six-colouring of a single path
-   contraction, restore the path or use its forced odd interval to
-   shorten the model while retaining all branch-set contacts. At two
-   singleton shores, every six-chromatic core whose complement is
-   disconnected now gives a six-colouring of the host or a complete
-   minor. Consequently the complement of a minimum counterexample stays
-   connected after deleting the ends of any of its edges. For the remaining
-   cores the two root omissions must still be realized in one colouring,
-   or the seven bags constructed. These conclusions cover minimum degrees
-   seven, eight and nine. [Two-root proof](results/hc7_two_root_join_reduction.md) ·
-   [Separate audit](results/hc7_two_root_join_reduction_audit.md) ·
-   [Technical frontier and finite search](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+   six-colourable. In a hypothetical minimum counterexample, C21 gives a
+   spanning model with one missing adjacency. Its complement has no
+   clique separator, and a separator inducing a clique minus one edge
+   gives two singleton deficient shores. Above singleton rank the
+   complement is three-connected.
+   [Complement-separator theorem](results/hc7_stable_set_join_reduction.md)
+2. **Conditional refinement.** Minimize the sorted shore orders in the
+   original host. The shores are induced paths. Any two interiors use
+   distinct fifth rows, and each gated interior has an endpoint-private
+   exceptional bag. At length two or three the interior row neighbours
+   induce a linear forest. After minimizing the fifth-row order with the
+   shores fixed, its gated part is an induced path with at least four
+   neighbours in the exceptional bag. At rank `(2,2)` both edge deletions
+   are six-chromatic. At rank `(1,2)` a five-chromatic edge deletion
+   survives only at minimum degree seven or eight.
+   [Minimum spanning model](results/hc7_spanning_deficient_shores.md) ·
+   [Technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+3. **Immediate laboratory.** Preserve branch-set contacts while shortening
+   a path or extending its actual contraction colouring. At an edge
+   shore the shared palette alone does not force a prescribed singleton
+   pivot. With two singleton shores, their six-chromatic core is
+   five-connected. Any five-cut after deleting a pair leaves two sides,
+   each a singleton or containing a triangle. At nonadjacent roots a
+   nonsingleton disk side extends the exterior colouring. The remaining
+   case needs simultaneous colour omissions at both roots or seven
+   clique-minor bags. The dense-core example admits a six-colouring despite
+   its near-complete minor and five-cut.
+   [Edge-shore barrier](barriers/hc7_edge_shore_prescribed_pivot.md) ·
+   [Singleton-core barrier](barriers/hc7_dense_singleton_core.md)
+
+## Integrated `HC_7` claims
+
+| Claim | Status and scope |
+|---|---|
+| [Complement separators and edge contractions](results/hc7_stable_set_join_reduction.md) | Audited written proof. Independent deletions and contracted-edge colour-class deletions leave connected complement under the stated hypotheses. |
+| [Distinct interior rows](results/hc7_distinct_interior_rows.md) | Audited written proof. The exceptional bag is endpoint-private, and the two interiors use different rows. |
+| [Short-interior linear forest](results/hc7_short_interior_linear_forest.md) | Audited written proof. At lengths two and three the interior row neighbours induce a linear forest, and critical-host interior degrees are at least eight. |
+| [Induced gated row path](results/hc7_gated_row_spine.md) | Audited written proof. With the shores fixed and the row minimized, the short case gives a path between the gates and at least four neighbours in the private bag. |
+| [Seven-cut and five-cut structure](results/hc7_seven_cut_components.md) | Audited written proof. Exactly two components survive. Neither has order two. The disk-side extension uses nonadjacent deleted roots. |
+| [Tree components](results/hc7_seven_cut_tree_components.md) | Audited written proof with an eleven-vertex finite lemma. Used by the bipartite theorem. |
+| [Bipartite components](results/hc7_seven_cut_bipartite_components.md) | Audited written proof with finite checks. Every nonsingleton seven-cut component contains an odd cycle. |
+| [Triangle-free components with an odd cycle](results/hc7_seven_cut_triangle_free_odd_cycle.md) | Audited written proof with finite certificates. Together with the bipartite result, every nonsingleton seven-cut component contains a triangle. |
+| [Edge-shore rank change](results/hc7_edge_shore_three_connections.md) | Audited written proof. At rank `(2,2)` each edge has at most two common neighbours. |
+| [Edge-shore codegree and density](results/hc7_edge_shore_codegree_density.md) | Audited written proof. At minimum degree at least eight, pairs of codegree at least five intersect pairwise. At nine or more at most one such pair survives, and it is a nonedge. |
+| [Dense singleton core](barriers/hc7_dense_singleton_core.md) | Explicit 40-vertex barrier, with a finite construction check. |
+| [Prescribed singleton pivot](barriers/hc7_edge_shore_prescribed_pivot.md) | Explicit 34-vertex barrier, with finite colouring and connectivity checks. |
 
 ## Completed five-connected equality theorem
 
@@ -336,9 +346,10 @@ critical-host results. It is navigation, not a second status ledger.
 
 **Principal manuscript, revised 1 December 2026:**
 [Every graph with no K7-minus minor is six-colourable](paper/k7minus-six-colour/main.pdf),
-by Cavit Erginsoy, with [source](paper/k7minus-six-colour/main.tex),
-[separate internal manuscript audit](paper/k7minus-six-colour/main_audit.md)
-and [build and verification instructions](paper/k7minus-six-colour/README.md).
+by Cavit Erginsoy. [Zenodo DOI: 10.5281/zenodo.24720654](https://doi.org/10.5281/zenodo.24720654) ·
+[Source](paper/k7minus-six-colour/main.tex) ·
+[Separate internal manuscript audit](paper/k7minus-six-colour/main_audit.md) ·
+[Build and verification instructions](paper/k7minus-six-colour/README.md).
 The 16-page draft includes the C21 argument, the sharp 4-bilight theorem,
 the five-connected equality theorem and the elementary nine-vertex lemma.
 The linked audit identifies the exact sources, external inputs and PDF.
