@@ -166,22 +166,22 @@ disjoint, nonadjacent proper five-fragments $Y,Z$ of $G$ of sizes at least two
 with $\{x,y\}\subseteq N_G(Y)\cap N_G(Z)$, at least one of which is low of
 density one and avoids $N_G(x)\cap N_G(y)$.
 
-Now let $d_G(v)=5$, put $S=N_G(v)$, and let $F$ be the complement of $G[S]$. For
-any $x\in S$ with $d_F(x)\geq2$, we have $t(vx)=4-d_F(x)\leq2$; in the lifted
-fragments $Y,Z$ of $G/vx$, the sets $P=S\cap Y$ and $Q=S\cap Z$ are nonempty,
-disjoint and anticomplete subsets of $S\setminus\{x\}$, with the low side also
-missing $x$.
-
 \begin{lemma}\label{eq:diamond}
-For every $v$ with $d_G(v)=5$ and $x\in N_G(v)$ with $d_F(x)\geq2$, we have
-$|P|=|Q|=2$; consequently $\Delta(G[N_G(v)])\leq1$.
+Every vertex $v$ of degree five in $G$ satisfies $\Delta(G[N_G(v)])\leq1$.
 \end{lemma}
 
 \begin{proof}
-Suppose $|P|=1$ or $|Q|=1$. Selecting a low side with a unique $v$-neighbour $a$
-when possible (where $a$ misses $x$ and the other side's roots, else $a$ misses
-at least two roots on the low other side), we obtain a side, say $Y$, with
-$S\cap Y=\{a\}$ and $d_F(a)\geq2$, so $t(va)\leq2$. If $|Y|\geq3$,
+Put $S=N_G(v)$ and let $F$ be the complement of $G[S]$. Call $x\in S$
+\emph{eligible} if $d_F(x)\geq2$, so $t(vx)=4-d_F(x)\leq2$. For any eligible $x$
+and any lifted bifragment $Y,Z$ of $G/vx$ (with $Y$ low), the sets $P=S\cap Y$
+and $Q=S\cap Z$ are nonempty, disjoint and anticomplete subsets of
+$S\setminus\{x\}$, with $P$ also missing $x$ in $G$.
+
+We claim that $|P|=|Q|=2$. Suppose instead that $|P|=1$ or $|Q|=1$. If
+$P=\{a\}$, then $a$ misses both $x$ and the nonempty set $Q$, giving
+$d_F(a)\geq2$; otherwise $|P|\geq2$ and $Q=\{a\}$ misses all of $P$, again
+giving $d_F(a)\geq2$. Thus some side, relabelled $Y$, satisfies $S\cap Y=\{a\}$
+and $t(va)=4-d_F(a)\leq2$. If $|Y|\geq3$,
 Lemma~\ref{lem:quasi} makes $G/va$ quasi-five-connected (hence $4$-bilight) with
 $\rho(G/va)\geq-7$, contradicting Theorem~\ref{thm:bilight}. Thus $|Y|=2$; by
 Lemma~\ref{eq:two-vertices}, $Y=\{a,c\}$ is low (so $ax\notin E(G)$ and $x$ sees

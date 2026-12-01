@@ -43,15 +43,18 @@ with a global elimination of degree-five vertices and five-vertex cuts.
 
 \section{Introduction}
 All graphs in this paper are finite and simple. Hadwiger's conjecture
-asserts that every graph with no $K_t$ minor is $(t-1)$-colourable. The
-conjecture holds for $t\leq6$, culminating in the theorem of Robertson,
-Seymour and Thomas~\cite{RST1993} for $t=6$, whereas the case $t=7$
-remains open. Recent progress toward $t=7$ has established
-six-colourability when proper spanning subgraphs of $K_7$ are excluded as
-minors: Norin and Totschnig~\cite{NT2025} proved that every graph with no
-$K_7^{\vee}$ minor ($K_7$ minus two incident edges) is six-colourable, and
-Dvo\v r\'ak, Norin and Rahman~\cite{DNR2026} proved the analogous theorem
-for $K_7^{=}$ ($K_7$ minus two independent edges).
+asserts that every graph with no $K_t$ minor is $(t-1)$-colourable.
+Although the conjecture has recently been disproved for sufficiently large
+$t$ via graphs of independence number two~\cite{OpenAI2026}, it holds for
+$t\leq6$, culminating in the theorem of Robertson, Seymour and
+Thomas~\cite{RST1993} for $t=6$, and the first open case $t=7$ is
+unaffected by large-order $\alpha\leq2$ constructions since $R(3,7)=23$.
+Recent progress toward $t=7$ has established six-colourability when proper
+spanning subgraphs of $K_7$ are excluded as minors: Norin and
+Totschnig~\cite{NT2025} proved that every graph with no $K_7^{\vee}$ minor
+($K_7$ minus two incident edges) is six-colourable, and Dvo\v r\'ak, Norin
+and Rahman~\cite{DNR2026} proved the analogous theorem for $K_7^{=}$
+($K_7$ minus two independent edges).
 
 Write $\Kminus$ for $K_7$ with one edge deleted. We establish the common
 strengthening of both results, posed as Conjecture~21 by Norin and
@@ -62,10 +65,9 @@ Every graph with no $\Kminus$ minor is six-colourable.
 \end{theorem}
 
 By the critical-graph reduction of Dvo\v r\'ak, Norin and
-Rahman~\cite[Theorem~1.6]{DNR2026} (with the density bound also obtained
-independently in~\cite[Corollary~3]{Erginsoy2026critical}), any
-minor-minimal non-six-colourable graph with no $\Kminus$ minor is
-seven-connected and has at least $4n-2$ edges. Dvo\v r\'ak, Norin and
+Rahman~\cite[Theorem~1.6]{DNR2026}, any minor-minimal non-six-colourable
+graph with no $\Kminus$ minor is seven-connected and has at least $4n-2$
+edges. Dvo\v r\'ak, Norin and
 Rahman conjectured that $4n-2$ edges already force a $\Kminus$ minor in
 every five-connected graph on $n\geq6$ vertices~\cite[Conjecture~1.5]{DNR2026}.
 Working in their broader class of $4$-bilight graphs (defined in
@@ -138,12 +140,18 @@ degree-five neighbourhood to have maximum degree at most one.
 \appendix
 \input{finite}
 
-\section*{Use of AI}
+\section*{Use of AI and formal verification}
 Large language models (OpenAI and Google Gemini) were used to explore proof
 strategies, check intermediate cases, and assist with drafting and internal
 verification. All proofs in this paper are human-readable and
 computation-free, and the author takes full responsibility for the
-mathematical correctness and exposition of the manuscript.
+mathematical correctness and exposition of the manuscript. Companion
+Lean~4 formalisations of the finite classifications, crossing-cut lemmas,
+and extremal constructions (Lemmas~\ref{eq:eight}, \ref{gl:end},
+\ref{eq:split-o} and~\ref{lem:quotient}, and the all-order $4$-bilight and
+$K_3\vee C_{n-3}$ families, with external literature inputs treated as
+explicit hypotheses) are available at
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
 
 \bibliographystyle{amsplain}
 \begingroup
