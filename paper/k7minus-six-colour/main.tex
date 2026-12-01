@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{microtype}
 \usepackage[margin=1in,bottom=0.94in]{geometry}
+\usepackage{tikz}
 \usepackage[unicode,hidelinks]{hyperref}
 \emergencystretch=1em
 
@@ -25,19 +26,15 @@
 \begin{abstract}
 Let $K_7^{-}$ denote the graph obtained from $K_7$ by deleting one edge.
 We prove that every graph with no $K_7^{-}$ minor is six-colourable,
-settling a conjecture of Norin and Totschnig. The proof rests on sharp
-edge-density bounds forcing a $K_7^{-}$ minor. In the class of
-$4$-bilight graphs, $4n-7$ edges suffice for $n\geq3$, while $4n-8$ edges
-do not suffice for any $n\geq8$; in particular, this settles a conjecture
-of Dvo\v r\'ak, Norin and Rahman for five-connected graphs with five
-edges to spare. In the five-connected class itself, we show that every
-graph on $n\geq6$ vertices with at least $4n-8$ edges contains a $K_7^{-}$
-minor unless it is isomorphic to $K_{2,2,2,2}$, and that for every
-$n\geq6$ the maximum number of edges in any other $K_7^{-}$-minor-free
-five-connected graph is $4n-9$, attained by $K_3\vee C_{n-3}$. The argument
-combines a five-rooted density theorem producing two additional branch sets
-with at most one missing adjacency with a global elimination of degree-five
-vertices and five-vertex cuts.
+settling a conjecture of Norin and Totschnig. To do so, we establish
+sharp edge-density bounds forcing a $K_7^{-}$ minor. In the class of
+$4$-bilight graphs, $4n-7$ edges suffice for all $n\geq3$, and this bound
+is tight for every $n\geq8$. In the class of five-connected graphs on
+$n\geq6$ vertices, $4n-8$ edges force a $K_7^{-}$ minor unless the graph
+is isomorphic to $K_{2,2,2,2}$, settling a conjecture of Dvo\v r\'ak,
+Norin and Rahman with five edges to spare; among all other five-connected
+$K_7^{-}$-minor-free graphs, the maximum number of edges is $4n-9$,
+attained at every order by $K_3\vee C_{n-3}$.
 \end{abstract}
 \maketitle
 
@@ -46,15 +43,15 @@ All graphs in this paper are finite and simple. Hadwiger's conjecture
 asserts that every graph with no $K_t$ minor is $(t-1)$-colourable. The
 conjecture holds for $t\leq6$, culminating in the theorem of Robertson,
 Seymour and Thomas~\cite{RST1993} for $t=6$, whereas the case $t=7$
-remains open. Recent work toward $t=7$ has established six-colourability
-when proper spanning subgraphs of $K_7$ are excluded as minors: Norin and
-Totschnig~\cite{NT2025} proved that every graph with no $K_7^{\vee}$ minor
-($K_7$ with two incident edges deleted) is six-colourable, and
-Dvo\v r\'ak, Norin and Rahman~\cite{DNR2026} proved the corresponding
-theorem for $K_7^{=}$ ($K_7$ with two independent edges deleted).
+remains open. Recent progress toward $t=7$ has established
+six-colourability when proper spanning subgraphs of $K_7$ are excluded as
+minors: Norin and Totschnig~\cite{NT2025} proved that every graph with no
+$K_7^{\vee}$ minor ($K_7$ minus two incident edges) is six-colourable, and
+Dvo\v r\'ak, Norin and Rahman~\cite{DNR2026} proved the analogous theorem
+for $K_7^{=}$ ($K_7$ minus two independent edges).
 
-Write $\Kminus$ for $K_7$ with a single edge deleted. We prove the common
-strengthening of both theorems, posed as Conjecture~21 by Norin and
+Write $\Kminus$ for $K_7$ with one edge deleted. We establish the common
+strengthening of both results, posed as Conjecture~21 by Norin and
 Totschnig~\cite{NT2025}.
 
 \begin{theorem}\label{thm:colour}
@@ -62,31 +59,22 @@ Every graph with no $\Kminus$ minor is six-colourable.
 \end{theorem}
 
 By the critical-graph reduction of Dvo\v r\'ak, Norin and
-Rahman~\cite[Theorem~1.6]{DNR2026} (with the density bound obtained
-independently in our earlier work~\cite[Corollary~3]{Erginsoy2026critical}),
-any minor-minimal non-six-colourable graph with no $\Kminus$ minor is
+Rahman~\cite[Theorem~1.6]{DNR2026} (with the density bound also obtained
+independently in~\cite[Corollary~3]{Erginsoy2026critical}), any
+minor-minimal non-six-colourable graph with no $\Kminus$ minor is
 seven-connected and has at least $4n-2$ edges. Dvo\v r\'ak, Norin and
 Rahman conjectured that $4n-2$ edges already force a $\Kminus$ minor in
 every five-connected graph on $n\geq6$ vertices~\cite[Conjecture~1.5]{DNR2026}.
-Working in their
-broader class of $4$-bilight graphs (defined in
-Section~\ref{sec:preliminaries}, and containing all five-connected graphs),
-we establish in Theorem~\ref{thm:bilight} that $4n-7$ edges force a
-$\Kminus$ minor for all $n\geq3$, and show that this threshold is exact for
-every $n\geq8$ by attaching independent vertices of degree four to a
-four-clique of $K_{2,2,2,2}$. Specialising to five-connected graphs settles
-\cite[Conjecture~1.5]{DNR2026} with five edges to spare.
-
-\begin{corollary}\label{thm:five-connected}
-Every five-connected graph on $n\geq6$ vertices with at least $4n-7$
-edges contains a $\Kminus$ minor.
-\end{corollary}
-
-For $n\geq9$, these $4$-bilight extremal examples at $4n-8$ edges rely on
-vertices of degree four and four-vertex cuts. Requiring five-connectivity
-eliminates all four-cuts and leaves $K_{2,2,2,2}$ ($24$ edges on
-eight vertices) as a single sporadic exception. One edge lower, we obtain
-the exact extremal function at every order.
+Working in their broader class of $4$-bilight graphs (defined in
+Section~\ref{sec:preliminaries} and containing all five-connected graphs),
+we prove in Theorem~\ref{thm:bilight} that $4n-7$ edges force a $\Kminus$
+minor for every $n\geq3$, while attaching independent vertices of degree
+four to a four-clique of $K_{2,2,2,2}$ gives $4$-bilight graphs with
+$4n-8$ edges and no $\Kminus$ minor for every $n\geq8$. When
+five-connectivity is imposed, four-vertex cuts are excluded, leaving
+$K_{2,2,2,2}$ ($24$ edges on eight vertices) as the unique exception at
+$4n-8$ edges and settling~\cite[Conjecture~1.5]{DNR2026} with five edges
+to spare.
 
 \begin{theorem}\label{eq:five-connected-theorem}
 Every five-connected graph on $n\geq6$ vertices with at least $4n-8$
@@ -96,82 +84,48 @@ $K_{2,2,2,2}$ and with no $\Kminus$ minor, the maximum number of edges
 is $4n-9$, attained at every order by $K_3\vee C_{n-3}$.
 \end{theorem}
 
-Theorem~\ref{eq:five-connected-theorem} sits exactly one edge above the
-sharp threshold for $K_7^{=}$: settling~\cite[Conjecture~1.4]{DNR2026},
-Chang, Deng, Tang and Yang~\cite[Theorem~1.1]{CDTY2026} proved that every
-five-connected graph on $n\geq7$ vertices with at least $4n-9$ edges
-contains a $K_7^{=}$ minor. Indeed, $K_{2,2,2,2}$ yields $K_7^{=}$ upon
-contracting one edge, and for every $n\geq7$ partitioning $C_{n-3}$ into
-four nonempty consecutive arcs contracts $K_3\vee C_{n-3}$ to
-$K_3\vee C_4\cong K_7^{=}$, while both families avoid $\Kminus$. At the
-same time, $\Kminus$ marks the limit of $4n-O(1)$ extremal bounds toward
-Hadwiger's conjecture for $K_7$: joining an edge to a five-connected
-planar triangulation produces seven-connected $K_7$-minor-free graphs with
-$5n-15$ edges, so Theorem~\ref{thm:colour} does not settle the case $t=7$,
-where chromatic structure must enter beyond edge density.
+Theorem~\ref{eq:five-connected-theorem} lies just one edge above the sharp
+five-connected threshold for $K_7^{=}$: settling~\cite[Conjecture~1.4]{DNR2026},
+Chang, Deng, Tang and Yang~\cite[Theorem~1.1]{CDTY2026} showed that
+$4n-9$ edges force a $K_7^{=}$ minor in every five-connected graph on
+$n\geq7$ vertices. Indeed, contracting one edge of $K_{2,2,2,2}$ or
+partitioning $C_{n-3}$ ($n\geq7$) into four consecutive nonempty arcs in
+$K_3\vee C_{n-3}$ produces $K_7^{=}$, whereas both graphs avoid $\Kminus$.
+At the same time, $\Kminus$ marks the natural limit of $4n-O(1)$ extremal
+methods toward Hadwiger's conjecture for $K_7$: joining an edge to a
+five-connected planar triangulation yields seven-connected $K_7$-minor-free
+graphs with $5n-15$ edges, so Theorem~\ref{thm:colour} does not settle the
+case $t=7$.
 
-We now outline the proof. Our argument builds on the rooted density and
-reducible-fragment machinery of Dvo\v r\'ak~\cite{Dvorak2026} and
-Dvo\v r\'ak, Norin and Rahman~\cite{DNR2026}. Under their rooted density
-hypothesis, \cite[Theorem~2.9]{DNR2026} gives five prescribed-root
-branch sets accompanied by two nonroot helper branch sets missing at most
-two of their eleven possible helper--root and helper--helper adjacencies;
-even when the five root branch sets are pairwise adjacent, two missing
-contacts need not yield $\Kminus$. In
-Theorem~\ref{thm:helper} we prove that rooted four-density at least two in
-a $4$-light five-rooted graph leaves at most one missing helper adjacency.
-Chang, Deng, Tang and Yang~\cite[Theorem~3.3]{CDTY2026} independently
-established the same rooted statement. In our proof, internal connectivity
-reductions ensure that any edge contraction violating $4$-lightness arises
-from a density-one fragment with a five-vertex boundary; a rooted-star
-lemma resolves low-weight neighbourhoods, and an auxiliary clique padding
-reduces the remaining configuration to Mader's atom theorem~\cite{KS2017}
-without using the added clique in any minor model.
+Our proofs build on the rooted-density and reducible-fragment machinery of
+Dvo\v r\'ak~\cite{Dvorak2026} and Dvo\v r\'ak, Norin and
+Rahman~\cite{DNR2026}, which at sufficient density yields five
+prescribed-root branch sets and two nonroot helpers missing at most two of
+their eleven incident adjacencies~\cite[Theorem~2.9]{DNR2026}. Two missing
+helper adjacencies do not suffice for $\Kminus$ even when the five root
+branch sets form a clique. In Section~\ref{sec:helper} we prove
+Theorem~\ref{thm:helper}, also obtained independently by Chang, Deng, Tang
+and Yang~\cite[Theorem~3.3]{CDTY2026}, reducing the defect to at most one
+missing helper adjacency whenever the rooted four-density is at least two,
+via a rooted-star lemma and an application of Mader's atom
+theorem~\cite{KS2017} in an auxiliary clique-padded graph.
 
-Passing from the rooted theorem to an unrooted $\Kminus$ minor requires all
-ten adjacencies among the five root branch sets to hold simultaneously
-across a five-separation, alongside the elimination of sides of rooted
-density at most one. In a minimum $4$-bilight counterexample at $4n-7$
-edges, every five-separation has one low side of density at most one and
-one heavy side of density at least $m+2$, where $m$ is the number of
-missing edges on the boundary; the heavy side therefore supplies a rooted
-$K_5$. Degree-five vertices are excluded by split-offs and a local
-quasi-five-connected contraction lemma. Every low side then contains an
-edge in at most three triangles, and choosing an inclusion-minimal
-low fragment yields a crossing contradiction that establishes
-six-connectivity. Edge contractions then force minimum neighbourhood degree
-at least four, while $e(G)=4v(G)-7$ guarantees a vertex of degree six or
-seven. Degree six is ruled out using the two-paths theorem of Robertson,
-Seymour and Thomas~\cite{RST1993} following~\cite{NT2025}, and degree
-seven reduces to an elementary nine-vertex complement classification in
-Appendix~\ref{sec:finite}, keeping the entire proof computation-free.
-
-To reach the five-connected threshold $4n-8$ in
-Theorem~\ref{eq:five-connected-theorem}, two new obstacles must be
-overcome. First, two balanced five-cuts escape Dvo\v r\'ak's rooted target
-table~\cite{Dvorak2026}: missing boundary graph $K_3\mathbin{\dot\cup}K_2$
-with side densities $(3,3)$, and five independent roots with side densities
-$(6,6)$. We resolve both by replacing one side with a rooted $K_5-f$ while
-preserving two internally disjoint paths between the ends of $f$ in the
-opposite side to retain five-connectivity; if the resulting minor is
-$K_{2,2,2,2}$, switching to a second missing edge $f'\neq f$ breaks the
-symmetry of its unique complete root pair. Second, minimum degree five can
-no longer be excluded before five-cuts. Instead, contracting low-triangle
-edges at a degree-five vertex raises the density into the $4n-7$ regime; a
-second contraction either exposes a four-vertex diamond whose opposite side
-completes a full $K_7$ minor, or forces every degree-five neighbourhood to
-have maximum degree at most one. We can then select a triangle-free edge
-and a minimal nonsingleton fragment so that singleton five-fragments elsewhere
-in the graph cannot disrupt the final crossing count.
-
-Section~\ref{sec:preliminaries} collects definitions and the external
-rooted-density and extraction results. Section~\ref{sec:helper} proves the
-rooted two-helper theorem, and
-Sections~\ref{sec:global-orientations}--\ref{sec:global-terminal} prove
-Theorem~\ref{thm:bilight}, Corollary~\ref{thm:five-connected} and
-Theorem~\ref{thm:colour}. Section~\ref{sec:five-equality} proves
-Theorem~\ref{eq:five-connected-theorem}, and Appendix~\ref{sec:finite}
-proves the nine-vertex lemma for the degree-seven case.
+To pass from the rooted helper theorem to the unrooted $4$-bilight bound
+(Sections~\ref{sec:global-terminal}--\ref{sec:global-orientations}), we
+must supply all ten adjacencies among the five root branch sets across
+each five-separation while eliminating sides of rooted density at most one.
+At $4n-7$ edges, split-offs and quasi-five-connected contractions exclude
+degree-five vertices, after which a crossing-cut contradiction on minimal
+low-density fragments forces six-connectivity; the remaining degree-six
+and degree-seven cases follow from the two-paths theorem~\cite{RST1993,NT2025}
+and an elementary nine-vertex classification (Appendix~\ref{sec:finite}).
+At the five-connected threshold $4n-8$ (Section~\ref{sec:five-equality}),
+two balanced five-cuts escape Dvo\v r\'ak's rooted target table and
+minimum degree five can no longer be ruled out beforehand; we resolve the
+balanced cuts by substituting $K_5-f$ across a preserved two-path linkage,
+and resolve degree five by using high-gain contractions into Theorem~\ref{thm:bilight}
+either to exhibit a four-vertex diamond yielding $K_7$ or to force every
+degree-five neighbourhood to have maximum degree at most one.
 
 \input{preliminaries}
 \input{rooted}

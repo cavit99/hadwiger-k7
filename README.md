@@ -8,7 +8,7 @@ Research on six-colourability and extremal edge bounds for graphs excluding $K_7
 
 **Status:** Written computation-free proofs with hash-pinned separate internal audits (not external peer review).
 
-Write $K_7^-$ for $K_7$ with one edge deleted. Building on the rooted-density and reducible-fragment machinery of [Dvořák](https://arxiv.org/abs/2609.13818v1) and [Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1), the 24-page [principal manuscript](paper/k7minus-six-colour/main.pdf) establishes:
+Write $K_7^-$ for $K_7$ with one edge deleted. Building on the rooted-density and reducible-fragment machinery of [Dvořák](https://arxiv.org/abs/2609.13818v1) and [Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1), the 16-page [principal manuscript](paper/k7minus-six-colour/main.pdf) establishes:
 
 1. **Six-colourability (Norin–Totschnig Conjecture 21):** Every finite simple graph with no $K_7^-$ minor is six-colourable, strengthening the six-colourability theorems for $K_7^\vee$ ([Norin–Totschnig 2025](https://arxiv.org/abs/2507.03244v1)) and $K_7^=$ ([Dvořák–Norin–Rahman 2026](https://arxiv.org/abs/2609.17760v1)).
 2. **Sharp $4$-bilight density bound (Dvořák–Norin–Rahman Conjecture 1.5):** Every $4$-bilight graph on $n \ge 3$ vertices with at least $4n-7$ edges contains a $K_7^-$ minor; for every $n \ge 8$, $4$-bilight graphs with $4n-8$ edges avoid $K_7^-$ ([note](results/hc7minus_sharp_bilight_density.md)).

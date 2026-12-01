@@ -6,23 +6,21 @@
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `8dc6da0a1cad00157284337a16594242af62494bfbc7db25a7140e1e7d1949b4` |
-| [preliminaries.tex](preliminaries.tex) | `58bd6f0428a8aa6e92954b3b9e24e32b521643b193dadf961a5945b2a53ce4e5` |
-| [rooted.tex](rooted.tex) | `850470da79df0157db15e85d3be402c60ac67bfcddd3b9b99d73028d6c0f183c` |
-| [global.tex](global.tex) | `ceffae7b7b3187418d242d1bdd7836265ce85846711d26ba34cb011809ac22c0` |
-| [fiveconnected.tex](fiveconnected.tex) | `9b460d9cb6454989e05f1c3bc64f4639d90644c092a6467c4fcfeef22f1c7b90` |
-| [finite.tex](finite.tex) | `c80c2e949ec79629cb69dbda289f5d8bc24e1f41ce2326a7fc514ff634cba55c` |
-| [references.bib](references.bib) | `2ed3baccef131d54a5c0b5318d31ed5e3256c48bf04173512e52875235c6b405` |
-| [main.pdf](main.pdf) | `a4841eb18c63341d7e1f909fdcb085b5df9bdfb751e928329b5d08ce7dcb78f8` |
+| [main.tex](main.tex) | `f86e476843932a1cc733d80f373ebab9e1219c039bb9486390c852d0097b677d` |
+| [preliminaries.tex](preliminaries.tex) | `55483d86c87e434c9dcf1be9c3ec1bf499270d10f746f031176cc15c089b731e` |
+| [rooted.tex](rooted.tex) | `3063599d51a564bc9bea7823be301e5bc92a42afffef7c4e49a517a3ecb5202a` |
+| [global.tex](global.tex) | `603ed818677abd2e8cb462e24c794d756c5f6539f6d50fb9eb942bc2c2987efe` |
+| [fiveconnected.tex](fiveconnected.tex) | `54538c1adec35c975a915a064c266e5a5cbb5d855bb187e779cdf0a8110c10ec` |
+| [finite.tex](finite.tex) | `51ddb23ddf33e6e6b942d55860f4e6578831b82e01affc9488b05d4fc4818faf` |
+| [deg5_figure.tex](deg5_figure.tex) | `6bd3067d3f1e95a3884dbaeac0dd345d66b8953d8666bc72282c62fa804204ee` |
+| [references.bib](references.bib) | `220d385a58156bb11588a89305f24853561d285dc954717d039d8c09a41a0e16` |
+| [main.pdf](main.pdf) | `9c86ea6e9cd59285466e801d5fea248663bf5571d647815b9be7b016376a35e0` |
 
-The revised PDF has 24 A4 pages. The editor inspected all 24 pages from
-150 dpi renders, including Theorem 1.1, Corollary 1.2 and Theorem 1.3 on
-page 1, the rooted target tables, the opening of Section 8, Appendix A
-and the References. Tectonic 0.17.0 and BibTeX completed without warnings
-or overfull or underfull boxes. All 129 `\ref` and `\eqref` calls and all
-41 citation calls resolved to PDF destinations. The `amsplain` bibliography
-contains eight entries and ten distinct clickable links from the `note`
-fields. Appendix A's table and its introduction now share a page.
+The unified manuscript has 16 A4 pages (consolidated from 24 pages by sharing the eight-vertex classification, five-cut connectivity criterion, local crossing-cut lemma, and minimum-degree-six elimination across the $4n-7$ and $4n-8$ regimes without dropping any proof step). All 16 pages were inspected from rendered PNGs, including Theorems 1.1 and 1.2 on page 1, Theorem 2.1 on page 2, the rooted target tables on pages 3 and 12, Figure 1 (the two-panel TikZ illustration of the local degree-five four-cycle and diamond configurations) on page 11, Section 7 (`fiveconnected.tex`), Appendix A on page 15, and the Use of AI and References on page 16. Tectonic and BibTeX completed with zero LaTeX warnings and zero overfull or underfull boxes. All `\ref`, `\eqref`, and `\cite` targets resolved cleanly.
+
+### Cold reconstruction audit of the unified 16-page rewrite
+
+An independent read-only reconstruction audit checked every quantifier, density inequality, connectivity claim, contraction preimage lift, cross-reference, external citation, and all 189 bag-pair checks of Appendix A across `main.tex`, `preliminaries.tex`, `rooted.tex`, `global.tex`, `fiveconnected.tex`, `finite.tex`, and `references.bib`, returning **PASS** with zero proof gaps. Three minor local precision improvements flagged during that pass were applied before sealing the hashes above: explicit handling of $e(D)\le1$ and at-most-one remaining nonedge in Lemma 2.2 (`preliminaries.tex`), allowing $|A\cup D|\ge5$ boundary branch sets in Lemma 4.5 (`rooted.tex`), and stating $N_G(U)=R\cup D$ directly for the four-cycle $U$ in Lemma 6.3 (`global.tex`).
 
 ### Citation and editorial check
 
@@ -71,7 +69,7 @@ The proof minimizes the pair (order, edge count). If `ρ(G)≥−6`, deleting an
 
 ## Five-connected equality proof
 
-A reviewer separate from the construction independently reconstructed the whole of [Section 8](fiveconnected.tex) in the prior proof revision, with source SHA-256 `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1`. An additional reconstruction checked the two successive density-gaining contractions and the use of the earlier end lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
+A reviewer separate from the construction independently reconstructed the whole of [Section 7](fiveconnected.tex) (`54538c1adec35c975a915a064c266e5a5cbb5d855bb187e779cdf0a8110c10ec`, consolidating the prior Section 8 revision `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1`). An additional reconstruction checked the two successive density-gaining contractions and the use of the localized crossing-cut lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
 
 1. On eight vertices the two surviving four-edge complements are four disjoint edges and a four-cycle with four isolates. Only the former is five-connected. Splitting one of its vertices in a five-connected graph at the required density yields at least four of its six old neighbours at each end and nine incidences in total. The two ends can absorb vertices from distinct fully seen pairs. Only the third pair can remain missing.
 2. At a five-cut the side densities sum to `m+2`. The rooted table leaves exactly two heavy balances: three against three for the missing graph consisting of a triangle and a disjoint edge, and six against six for five independent roots. In either balance, a side supplies all missing root edges or two disjoint paths for a single chosen missing edge. The unique-neighbour contraction preserves internal connectivity and gives the claimed density and root contacts. The opposite model supplies every other missing edge on the same five labels. The retained side is five-connected after this substitution. In the three-against-three case, if the smaller graph is the exception, its two root vertices complete to the retained triangle are fixed. Choosing a different missing edge excludes the exception on the next substitution.

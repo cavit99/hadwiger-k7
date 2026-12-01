@@ -1,562 +1,253 @@
-\section{The five-connected equality case}
-\label{sec:five-equality}
+\section{The five-connected equality case}\label{sec:five-equality}
 
-Put $O=K_{2,2,2,2}$. To prove Theorem~\ref{eq:five-connected-theorem},
-we first establish the following restrictions on a smallest
-counterexample to its first assertion.
+Put $O=K_{2,2,2,2}$. For the lower bound of Theorem~\ref{eq:five-connected-theorem},
+observe that for every $n\geq6$ the join $L=K_3\vee C_{n-3}$ has $4n-9$ edges,
+is five-connected (deleting at most four vertices either spares a universal
+triangle vertex or deletes at most one vertex of $C_{n-3}$), and has no
+$\Kminus$ minor: any seven-bag model places at least four connected branch sets
+inside $C_{n-3}$, spanning at most four edges whereas any four vertices of
+$\Kminus$ span at least five.
 
-\begin{proposition}\label{eq:main-reduction}
-If the assertion fails, let $G$ be a counterexample with the fewest
-vertices. Then $v(G)\geq9$, $e(G)=4v(G)-8$, and $\delta(G)=5$.
-For every vertex $v$ of degree five, the missing edges of $G[N_G(v)]$
-neither all have a common end nor form a matching.
-\end{proposition}
-
-The minimum here is over all five-connected counterexamples, including
-those of minimum degree five. In particular, contractions in the proof
-may lower the minimum degree from six to five.
-
-The examples for the second assertion exist at every order.
-For $n\geq6$ let $L$ be the join of a triangle and a cycle on $n-3$
-vertices. It has $4n-9$ edges. After deleting at most four vertices,
-either a vertex of the triangle survives or at most one cycle vertex
-was deleted. Thus $L$ is five-connected. In a model of $\Kminus$ at
-least four bags would avoid the triangle. Four such bags would give
-at least five edges between four connected sets of the cycle, whereas
-every minor of a cycle has maximum degree at most two. Hence $L$
-has no $\Kminus$ minor.
-
-\subsection{Small orders and contractions}
-
-\begin{lemma}\label{eq:eight}
-An eight-vertex graph with at least $25$ edges contains a $\Kminus$
-minor. Among the eight-vertex graphs with $24$ edges, the only ones
-without this minor have as the nonisolated part of their complement
-$4K_2$ or $C_4$. Only the former is five-connected.
-\end{lemma}
-\begin{proof}
-With at most three missing edges, delete a vertex incident with two
-of them, if possible. For a matching of two or three missing edges
-contract an edge joining vertices of two different missing pairs.
-With at most one missing edge, any seven vertices suffice.
-
-Suppose there are exactly four missing edges, forming a graph $D$.
-A vertex of degree at least three in $D$ can be deleted. Otherwise
-$D$ is a union of paths and cycles. If two components contain edges
-and one contains a degree-two vertex, contract this vertex with an
-endpoint of an edge in the other component. They are adjacent in the
-original graph and have disjoint sets of nonneighbours, so the
-contraction removes at least three missing edges. If there is one
-component with edges, it is $C_4$ or a path $x_1\cdots x_5$.
-Contracting $x_2x_4$ in the original graph leaves only the nonedge
-from the merged vertex to $x_3$. This leaves the two listed complements.
-
-The complement $4K_2$ gives $O$. Seven singleton bags miss three
-edges, and one two-vertex bag can meet only two of its four parts,
-leaving at least two missing edges between singletons. For $C_4$ the
-graph is $K_4\vee (2K_2)$. Four universal vertices form a cut.
-Any seven-bag model has at least three bags avoiding that cut. Three
-connected bags in $2K_2$ have at most one mutual adjacency, while
-every three vertices of $\Kminus$ have at least two. Finally $O$ is
-six-connected.
-\end{proof}
-
-At order six the hypothesis is impossible. At order seven it gives
-at least twenty edges. Together with Lemma~\ref{eq:eight} and
-Theorem~\ref{thm:bilight}, this gives $v(G)\geq9$ and
-$\rho(G)=-8$ for the rest of the proof. We write $t(xy)$ for the
-number of common neighbours of $x$ and $y$.
+Suppose the first assertion of Theorem~\ref{eq:five-connected-theorem} fails,
+and choose a five-connected counterexample $G\not\cong O$ of minimum order. By
+Lemma~\ref{eq:eight} and Theorem~\ref{thm:bilight}, we have $v(G)\geq9$ and
+$e(G)=4v(G)-8$, so $\rho(G)=-8$.
 
 \begin{lemma}\label{eq:split-o}
-Let $G'$ be five-connected with $e(G')\geq4v(G')-8$. If $G'/xy=O$,
-then $G'$ contains a $\Kminus$ minor.
+If $G'$ is five-connected with $e(G')\geq4v(G')-8$ and $G'/xy\cong O$, then
+$G'$ contains a $\Kminus$ minor.
 \end{lemma}
+
 \begin{proof}
-Let $w$ be the mate of the merged vertex in $O$. Neither $x$ nor $y$
-sees $w$ in $G'$. The other six vertices form three pairs of
-nonadjacent mates. Each of $x,y$ sees at least four of these six by
-minimum degree five. They see all six between them, and
-$e(G')=25+t(xy)\geq28$. Hence one sees at least five, so it sees
-both vertices of at least two pairs. The other sees both vertices of
-at least one pair. Choose distinct pairs fully seen by $x$ and $y$,
-respectively. Add one vertex of each chosen pair to its assigned
-branch set $\{x\}$ or $\{y\}$. The other five old vertices are
-singletons. The two enlarged bags are adjacent by $xy$, each
-contacts its absorbed vertex's mate by its assigned centre, and
-all its other singleton contacts use its absorbed vertex. Only the
-untouched pair of mates is missing.
+Let $w$ be the nonneighbour of the merged vertex in $O$, so neither $x$ nor $y$
+sees $w$ in $G'$, and the remaining six vertices of $O$ form three pairs of
+nonadjacent mates. Since $\delta(G')\geq5$, each of $x,y$ sees at least four of
+those six vertices, while $e(G')=25+t(xy)\geq28$ gives $t(xy)\geq3$; thus one
+end (say $x$) sees at least five of the six vertices (covering at least two full
+pairs) and $y$ covers at least one pair. Absorbing one vertex from each of two
+distinct fully covered pairs into $\{x\}$ and $\{y\}$, respectively, and keeping
+the other five vertices of $O$ as singletons leaves only the third mate pair
+nonadjacent.
 \end{proof}
 
-In particular every edge $xy$ of $G$ with $t(xy)\leq3$ belongs to a
-five-cut, in the sense that both ends lie in the cut. Otherwise $G/xy$
-would be five-connected. Indeed any cut of order at most four must
-use the merged vertex, and replacing it by $x,y$ gives a cut of $G$.
-The quotient has $\rho(G/xy)=-8+3-t(xy)\geq-8$. Minimality and
-Lemma~\ref{eq:split-o} exclude it.
+Consequently, every edge $xy\in E(G)$ with $t(xy)\leq3$ has both ends in some
+five-cut; otherwise $G/xy$ would be five-connected with $\rho(G/xy)\geq-8$,
+contradicting minimality and Lemma~\ref{eq:split-o}.
 
-\subsection{Orienting a five-cut at equality}
-
-Let $S$ be a five-cut, and let $A,B$ partition $V(G)\setminus S$
-into two nonempty anticomplete sets. Every component of $G-S$ has
-neighbours at all five roots, by five-connectivity. Both closed
-sides are internally five-connected rooted at $S$, since any nonempty
-root-free set with fewer than five neighbours would be cut off from
-the opposite side. In particular both are $4$-light. Write $F$ for
-the graph of missing edges on $S$ and put $m=e(F)$. The side
-densities $a=\rho_G(A)$ and $b=\rho_G(B)$ satisfy
+\subsection{Orienting five-cuts at equality}
+For any five-cut $S$ partitioning $V(G)\setminus S$ into nonempty anticomplete
+sets $A,B$, both $(G[A\cup S],S)$ and $(G[B\cup S],S)$ are internally
+five-connected (hence $4$-light). Letting $F$ be the complement of $G[S]$ and
+$m=e(F)$, the densities $a=\rho_G(A)$ and $b=\rho_G(B)$ satisfy
 \begin{equation}\label{eq:sum}
-a+b=\rho(G)+20-e(G[S])=m+2.
+ a+b=\rho(G)+20-e(G[S])=m+2.
 \end{equation}
-Call a side heavy if its density is at least two, and low otherwise.
 
 \begin{lemma}\label{eq:orientation}
-Every five-cut of $G$ has $m\geq1$. For every partition into two
-open sides one side is low, and the other has density at least $m+1$.
+Every five-cut of $G$ has $m\geq1$, and for every partition into two open sides,
+one side is low ($\rho\leq1$) and the other has density at least $m+1$.
 \end{lemma}
-\begin{proof}
-If $m=0$, the five singleton roots and one component of $G-S$ in each
-open side model $\Kminus$. This also covers the density split $(1,1)$.
-For $m\geq1$, equation~\eqref{eq:sum} gives at least one heavy side.
-Suppose both are heavy and relabel so that $a\geq b$.
-Theorem~\ref{thm:helper} on $B$ supplies two root-free bags and five root
-bags with at most one missing adjacency incident with the former.
-Given a rooted model of $F$ on $A$, combine bags at the same root
-and retain the original edges of $G[S]$ to obtain the minor.
 
-For clarity the table of Theorem~\ref{thm:rooted-targets}
-gives the following minimum density of the larger side and its
-guaranteed targets. A number in the last row means every labelled
-graph of at most that many edges. The asterisk omits
-$K_3\mathbin{\dot\cup}K_2$.
+\begin{proof}
+If $m=0$, five singletons on $S$ and one component from each side give
+$\Kminus$, ruling out $(a,b)=(1,1)$ as well. Suppose both sides are heavy, with
+$a\geq b\geq2$. Side $B$ supplies the two-helper model of
+Theorem~\ref{thm:helper}, so $G$ contains $\Kminus$ whenever side $A$ (of
+density $a\geq\lceil(m+2)/2\rceil$) realizes $F$. Comparing $\lceil(m+2)/2\rceil$
+with Theorem~\ref{thm:rooted-targets},
 \[
+\renewcommand{\arraystretch}{1.18}
+\setlength{\arraycolsep}{6pt}
 \begin{array}{c|rrrrrrrrr}
 m&2&3&4&5&6&7&8&9&10\\ \hline
 \lceil(m+2)/2\rceil&2&3&3&4&4&5&5&6&6\\
-\text{target size}&3&4^*&4^*&6&6&8&8&9&9
+\mathcal T_{\lceil(m+2)/2\rceil}&\mathcal S_{5,3}&\mathcal S_{5,4}^{-}&
+\mathcal S_{5,4}^{-}&\mathcal S_{5,6}&\mathcal S_{5,6}&\mathcal S_{5,8}&
+\mathcal S_{5,8}&\mathcal S_{5,9}&\mathcal S_{5,9}
 \end{array}
 \]
-For $m=1$ equation~\eqref{eq:sum} forbids two heavy sides.
-Thus the only remaining cases are $m=4$, $F=K_3\mathbin{\dot\cup}K_2$,
-$a=b=3$, and $m=10$, $F=K_5$, $a=b=6$. In both cases either side
-supplies $F-f$ for every chosen $f\in E(F)$, by the same table.
+eliminates every case except the two balanced configurations $(m,F,a,b)=(4,K_3\mathbin{\dot\cup}K_2,3,3)$
+and $(10,K_5,6,6)$, in both of which $A$ realizes $F-f$ for every $f\in E(F)$.
 
-Fix the side $B$. We claim that either it supplies all of $F$ or
-there is an edge $f=xy$ of $F$ with two internally disjoint $x$--$y$
-paths whose interiors are entirely in $B$. If $G[B]$ is disconnected,
-two of its components give the paths for every pair. If $G[B]$ is
-connected with a cutvertex, take two leaf blocks and remove the unique
-cutvertex of the whole graph $G[B]$ lying in each. The resulting
-vertex sets are nonempty, connected and disjoint, and each meets by
-edges at least four roots, since it has at most one other external
-neighbour. Their root-neighbour sets have at least three common
-vertices. Both exceptional graphs $F$ have independence number at
-most two, so two common roots are ends of an edge of $F$.
+In either balanced case, we claim that either $(G[B\cup S],S)$ realizes $F$ or
+some $f=xy\in E(F)$ admits two internally disjoint $x$--$y$ paths with interiors
+in $B$. If $G[B]$ is disconnected, two components route every pair; if $G[B]$
+is connected with a cutvertex, deleting the unique whole-graph cutvertex from
+each of two leaf blocks of $G[B]$ leaves disjoint connected sets each seeing at
+least four roots, hence sharing at least three roots, two of which span an edge
+of $F$ since $\alpha(F)\leq2$. Since $b\geq3$ excludes $|B|=1$, we may assume
+$G[B]$ is two-connected or $K_2$. Let $X\subseteq S$ be the triangle of $F$ when
+$m=4$ and all of $S$ when $m=10$. If every root in $X$ has at least two
+neighbours in $B$, any edge of $F[X]$ has two internally disjoint paths through
+$B$. Otherwise some $x\in X$ has a unique neighbour $z\in B$; contracting $xz$
+into $x$ preserves internal five-connectivity (with no parallel edges to
+$B\setminus\{z\}$) and yields rooted density $b+3-c$, where
+$c=|N_G(z)\cap(S\setminus\{x\})|$. Theorem~\ref{thm:rooted-targets} then
+supplies the remaining edges of $F$: for $c\leq2$ the density rises to at least
+$b+1$; for $c=3$ it remains $b$ while $z$ supplies at least one edge of $F$ at
+$x$ (where $d_F(x)\geq2$), leaving at most $m-1$ edges; and for $c=4$ all
+$d_F(x)$ edges at $x$ are supplied, leaving at most two or six edges at density
+two or five.
 
-A singleton has density at most one. It remains that $G[B]$ is
-two-connected or is $K_2$. Let $X$ consist of the triangle roots when
-$m=4$, and all five roots when $m=10$. If each root in $X$ has at
-least two neighbours in $B$, choose two joined by an edge of $F$.
-Adding these two roots with their edges to the two-connected $G[B]$
-gives two internally disjoint paths between them. For $G[B]=K_2$
-use its two vertices as the separate interiors.
-
-Otherwise a root $x\in X$ has a unique neighbour $z\in B$. Contract
-$xz$ into the root $x$. This preserves internal five-connectivity
-of the rooted side. The only neighbour of $x$ in $B$ has been
-contracted, and any surviving nonempty root-free set seeing $z$ sees
-the new $x$ in its place, with no duplicate lost. If $c$ other roots
-see $z$, the rooted density is now $b+3-c$. In computing it we ignore
-all root--root edges, including the $c$ contacts just made at $x$.
-For $c\leq2$ the new density is at least four for $m=4$, and at least
-seven for $m=10$. The table supplies $F$. For $c=3$ the density
-stays $b$. Among the three new contacts is at least one required edge
-of $F$, since $x$ has at least two neighbours in $F$. The remaining
-three or nine edges are targets. For $c=4$ every edge incident with
-$x$ has been supplied. At most two or six required edges remain,
-respectively, and the new density is two or five. Again the table
-supplies them. Keeping the new contacts and lifting the root bag
-proves the claim.
-
-If $B$ supplies $F$, use the helpers on $A$. Otherwise fix the
-edge $f=xy$ with the two paths. The rooted $F-f$ model on $A$ lets
-us replace $A$ by edges on $S$, keeping $B$ intact and making $S$
-induce exactly $K_5-f$. Call the resulting minor $J$. Formally the
-connected preimage of a root is its bag in $A\cup S$, and each vertex
-of $B$ has its singleton preimage. Retain the original edges of
-$G[S]$, add the model edges and delete any surplus edges. Then $J$
-is five-connected. After at most four vertices are deleted, each
-component meets a surviving root by internal five-connectivity.
-The surviving roots can fail to be connected among themselves only
-when they are exactly $x,y$. In that case three deleted vertices are
-roots, and at most one vertex of $B$ is deleted. The two paths
-ensure connectivity.
-
-Here $v(J)=|B|+5<v(G)$ and $\rho(J)=b+9-20=b-11$. When $b=6$,
-Theorem~\ref{thm:bilight} already gives $\Kminus$. When $b=3$,
-minimality forces $J=O$ if the minor has not been found. The roots
-in $O$ inducing $K_5-f$ then have part sizes $2,1,1,1$, and $x,y$
-are the doubled part. Hence $B$ is a triangle, $x,y$ are complete
-to $B$, and each of the other three roots has exactly two neighbours
-there. Every root pair consequently has the two required paths
-through $B$. Repeat the construction with a different $f'\in E(F)$.
-If the new minor were $O$, its two roots complete to $B$ would be
-the ends of $f'$. The incidences with $B$ were unchanged and those
-two roots are exactly $x,y$. Minimality now gives $\Kminus$.
-This excludes both balanced cases and proves the orientation.
+If $B$ realizes $F$, Theorem~\ref{thm:helper} on $A$ finishes. Otherwise choose
+$f=xy\in E(F)$ routed by two internally disjoint paths through $B$, and use the
+rooted $F-f$ model on $A$ to replace $A$ by edges on $S$ making $S$ induce
+$K_5-f$. By Lemma~\ref{lem:cut-five-conn}(2), the resulting minor $J$
+($v(J)=|B|+5<v(G)$) is five-connected, with $\rho(J)=b+9-20=b-11$. When $b=6$,
+Theorem~\ref{thm:bilight} gives $\Kminus$. When $b=3$, $\rho(J)=-8$, so
+minimality forces $J\cong O$: then $|B|=3$, $G[B]=K_3$, $x$ and $y$ are the
+unique two roots complete to $B$, and each root in $S\setminus\{x,y\}$ has two
+neighbours in $B$. Every $f'\in E(F)\setminus\{f\}$ therefore also has two
+disjoint paths through $B$; repeating the substitution for $f'$ yields a
+five-connected minor $J'$ in which the unique root pair complete to $B$ is still
+$\{x,y\}$ rather than $V(f')$, so $J'\not\cong O$ and minimality yields $\Kminus$.
 \end{proof}
 
-There cannot be two disjoint anticomplete proper five-fragments $U,W$
-that are both heavy. By Lemma~\ref{eq:orientation} the closed side
-of $U$, rooted at $N_G(U)$, has density at least
-$m_U+1\geq\lceil(m_U+3)/2\rceil$, where $m_U\geq1$ counts the
-missing boundary edges. It supplies a rooted clique, by
-Corollary~\ref{thm:rooted-clique}. The side of $W$ supplies the two
-helpers of Theorem~\ref{thm:helper}. Five-connectivity and Menger's
-theorem give five disjoint paths between the two boundaries. Shared
-roots use trivial paths because all the vertices of each five-set are
-endpoints of the linkage. Thus no path has an interior vertex on
-either boundary, or in $U$ or $W$, since it would have to cross the
-corresponding boundary again. Joining corresponding root bags along
-the paths, with the helpers unchanged, gives $\Kminus$.
+By Lemma~\ref{eq:orientation} (since $m+1\geq\lceil(m+3)/2\rceil$ for $m\geq1$)
+and a five-path Menger linkage between boundaries, no two disjoint, nonadjacent
+proper five-fragments are both heavy.
 
 \begin{lemma}\label{eq:two-components}
-Deleting any five-cut of $G$ leaves exactly two components.
+Deleting any five-cut $S$ of $G$ leaves exactly two components, and $\delta(G)=5$.
 \end{lemma}
+
 \begin{proof}
-A low side cannot contain two components of $G-S$. The heavy
-opposite side supplies a rooted $K_5$ by
-Lemma~\ref{eq:orientation} and Corollary~\ref{thm:rooted-clique},
-and each of the two components contacts all five roots. The only
-missing edge of the resulting model is between those components.
-Thus we cannot partition the components into two groups of at
-least two. If there are exactly three components, each is low, since
-its complement contains the other two. Each pair of components is
-heavy. The densities of anticomplete components add, so all three
-densities equal one. Equation~\eqref{eq:sum} now gives $m=1$.
-Absorb one component into an endpoint of the missing edge and use
-the other two components as the extra branch sets. This again
-gives $\Kminus$.
+A low side of $S$ cannot contain two components (which would pair with an
+$S$-rooted $K_5$ on the heavy opposite side to give $\Kminus$), ruling out four
+or more components; if $G-S$ had three components, each single component would
+be low and each pair heavy, forcing all three densities to equal one and $m=1$
+by~\eqref{eq:sum}, where absorbing one component into an end of the missing edge
+gives $\Kminus$. Finally, Proposition~\ref{gl:no-min-deg-six} rules out
+$\delta(G)\geq6$, forcing $\delta(G)=5$.
 \end{proof}
 
-\subsection{Eliminating minimum degree six in the induction}
+\subsection{Degree-five neighbourhoods and high-gain contractions}
 
-Suppose $\delta(G)\geq6$. We first show that every proper fragment
-$A$ with boundary $S$ of order five has at least four vertices.
-For $h=|A|$,
-\[
- a=\rho_G(A)=\sum_{v\in A}d_G(v)-e(G[A])-4h
- \geq 2h-\binom h2 .
-\]
-A singleton is impossible. If $h=2$, the two vertices are adjacent
-and each sees all of $S$. Thus $a=3$ and
-Lemma~\ref{eq:orientation} gives $m\leq2$. The seven local vertices
-already give $\Kminus$ for $m\leq1$. For $m=2$ a component of the
-opposite side touches all of $S$. Absorb it into an endpoint of one
-missing edge to obtain a seven-vertex model with at most one
-missing adjacency.
+\begin{lemma}\label{eq:main-reduction}
+For every vertex $v$ of degree five in $G$, the missing edges on $S=N_G(v)$
+neither share a common endpoint nor form a matching.
+\end{lemma}
 
-If $h=3$ then $a\geq3$. Write $b$ for the opposite density, so
-$b\leq1$ and $G[A\cup S]$ has $24-b$ edges. For $b<0$ apply
-Lemma~\ref{eq:eight}. For $b=0$ add one missing edge through a
-component of the opposite side as above. If $b=1$ and two missing
-edges have a common end, absorbing such a component there adds both
-and gives at least $25$ edges. Otherwise $F$ is a matching and
-$m=a-1\geq2$, hence $m=2$ and $a=3$. Equality in the displayed
-degree bound makes $A$ a triangle of degree-six vertices. Each misses
-exactly one root. Fill either boundary nonedge, deleting surplus new
-edges. In the complementary four-edge graph the three vertices of
-$A$ all have degree one, excluding $C_4$. If two miss the same root
-this also excludes $4K_2$. If they miss three distinct roots, retain
-a boundary nonedge incident with at least one of these roots. Such
-a choice exists among the two original boundary nonedges, since at
-most one is the pair of unused roots. The four nonedges again fail
-to be a matching. Lemma~\ref{eq:eight} completes the small cases.
-
-By the degree bound, a low proper five-fragment has at least five
-vertices (at order four the lower bound is two). Every such fragment
-$A$ contains an end of an edge $e$ with $t(e)\leq3$. Indeed the
-proof of Lemma~\ref{gl:low-edge} through the construction of its five
-root bags and two helpers uses just $\delta(G)\geq6$, $|A|\geq5$,
-$\rho_G(A)\leq1$ and internal five-connectivity. In its final step
-the present opposite side supplies the rooted clique because its
-density is at least $m+1\geq\lceil(m+3)/2\rceil$ by
-Lemma~\ref{eq:orientation}. This gives the same contradiction if
-every edge incident with $A$ has at least four common neighbours.
-
-Let $\mathcal E$ consist of the edges with at most three common
-neighbours. Suppose a five-cut exists. Its low side meets an edge
-of $\mathcal E$, and both ends of that edge belong to an actual
-five-cut by Lemma~\ref{eq:split-o} and the contraction argument
-following it. An open low side of the latter cut is an
-$\mathcal E$-fragment in the sense of Lemma~\ref{gl:end}. Choose an
-inclusion-minimal low $\mathcal E$-fragment $A$. Any heavy proper
-$\mathcal E$-fragment contained strictly in $A$ would be disjoint
-and anticomplete to the heavy opposite side of $A$, excluded above.
-Thus $A$ is an $\mathcal E$-end. It meets an edge of $\mathcal E$
-with both ends in $A\cup N_G(A)$ and in a five-cut. Since every
-proper five-fragment has at least four vertices,
-Lemma~\ref{gl:end} forbids this. We conclude that $G$ is six-connected.
-
-It follows that every edge has at least four common neighbours.
-The average degree is $8-16/v(G)<8$. A degree-six vertex contradicts
-Lemma~\ref{gl:degree-six-terminal}, which gives $\rho(G)\leq-9$
-under these hypotheses. If $v$ has degree seven then $G[N_G(v)]$
-has minimum degree at least four. A component outside $N_G[v]$
-exists since $v(G)\geq9$, and six-connectivity gives it at least six
-neighbours in $N_G(v)$. Contract the component and delete the other
-exterior vertices. Lemma~\ref{lem:quotient} yields a $\Kminus$ minor.
-Hence $\delta(G)=5$.
-
-\subsection{Degree-five neighbourhoods}
-
-Let $v$ have degree five, let $S=N_G(v)$ and let
-$B=V(G)\setminus N_G[v]$. Write $F$ for the missing graph on $S$.
-If $F$ is empty we have already excluded the clique cut. If all its
-edges meet a root $x$, contract $vx$. The resulting root set $S$ is
-a clique, and $B$ is internally five-connected rooted at $S$. These
-facts give five-connectivity. Since $t(vx)=4-d_F(x)\leq3$, the
-contraction argument rules this out.
-
-It remains to exclude $F=2K_2$ together with an isolated root.
-Call a missing pair $xy$ robust if two internally disjoint $x$--$y$
-paths have interiors in $B$. If a pair is robust, contract $v$ into
-an endpoint of the other missing pair. The new $S$ is $K_5-xy$, and
-the connectivity argument in Lemma~\ref{eq:orientation} gives a
-five-connected quotient. Again the contracted edge has $t=3$.
-
-Suppose neither missing pair is robust. Each component of $G[B]$
-meets every root, so $G[B]$ is connected. For one missing pair $xy$,
-Menger's theorem gives a vertex $z\in B$ whose deletion kills all
-$x$--$y$ paths through $B$. Each component of $G[B]-z$ misses at
-least one of $x,y$, and its other neighbours are roots or $z$.
-Internal five-connectivity forces it to have neighbours at all three
-roots outside $\{x,y\}$. If $G[B]-z$ has two components, they give
-the two paths for the other missing pair. Thus $G[B]-z$ is connected
-and one of $x,y$, say $x$, has $z$ as its unique neighbour in $B$.
-Here $|B|\geq3$, so $B-z$ is nonempty.
-
-Contract $xz$ into $x$, retaining $v$. As in the proof of
-Lemma~\ref{eq:orientation}, the surviving interior $B-z$ is
-internally five-connected rooted at $S$. The merged $x$ retains the
-edges of $S$, and $v$ sees every root. After at most four vertices
-are deleted, every component of the quotient meets a surviving root.
-If $v$ survives it joins all these roots. If $v$ is deleted and at
-least three roots survive, they induce a connected graph because
-$F$ is a matching. If only two survive, the other three deletions
-were roots. A component of $B-z$ has neighbours at all five roots
-by internal five-connectivity, so it joins the surviving pair.
-Thus the quotient is five-connected. The only possible common
-neighbours of $x,z$ before contraction are among the three neighbours
-of $x$ in $G[S]$, giving $t(xz)\leq3$. This final contradiction
-proves Proposition~\ref{eq:main-reduction}.
-
-\subsection{Contractions gaining an edge in the density bound}
-
-We continue with the same minimum counterexample. We shall use the
-following two facts about its small fragments and its contractions.
+\begin{proof}
+Put $B=V(G)\setminus N_G[v]$, and let $F$ be the complement of $G[S]$, with
+$e(F)=m\geq1$. If all edges of $F$ meet a root $x\in S$, contracting $vx$
+($t(vx)=4-d_F(x)\leq3$) makes $S$ a clique, yielding a five-connected minor
+by Lemma~\ref{lem:cut-five-conn}(1), a contradiction. It remains to exclude
+$F=2K_2\mathbin{\dot\cup}K_1$. If one missing pair $xy$ has two internally
+disjoint paths through $B$, contracting $v$ into an end of the other missing
+pair ($t=3$) leaves $K_5-xy$ on $S$ and yields a five-connected minor by
+Lemma~\ref{lem:cut-five-conn}(2). Otherwise $G[B]$ is connected (by
+Lemma~\ref{eq:two-components}), and Menger's theorem gives $z\in B$ separating
+the ends of a missing pair $xy$ in $G[B\cup\{x,y\}]$. Every component of
+$G[B]-z$ misses $x$ or $y$ and thus sees all three roots of $S\setminus\{x,y\}$;
+if $G[B]-z$ had two components, they would route the other missing pair, so
+$G[B]-z$ is connected and one of $x,y$, say $x$, has $z$ as its unique neighbour
+in $B$. Since $|B|=v(G)-6\geq3$, contracting $xz$ into $x$ ($t(xz)\leq3$, keeping
+$v$) gives a five-connected minor by Lemma~\ref{lem:cut-five-conn}(3), a
+contradiction.
+\end{proof}
 
 \begin{lemma}\label{eq:two-vertices}
-Every proper five-fragment of order two consists of adjacent vertices
-of degree five with three common neighbours, and has density one.
+Every proper five-fragment of order two in $G$ has density one and consists of
+two adjacent degree-five vertices sharing three common neighbours.
 \end{lemma}
+
 \begin{proof}
-Let $Y$ be such a fragment and $m$ the number of missing boundary
-edges. If $Y$ is heavy, then $\rho_G(Y)\geq m+1$ by
-Lemma~\ref{eq:orientation}. Its seven closed vertices span at least
-$8+(m+1)+10-m=19$ edges. Since $m\geq1$, a component of the
-opposite side can add one missing boundary edge to give $\Kminus$.
-If $Y$ is low, the degree sum of its two vertices less $8+e(G[Y])$
-is at most one. Minimum degree five forces adjacency, degrees five
-and equality. Each has four external neighbours and their union
-has size five, so they share three.
+If a two-vertex proper five-fragment $Y$ were heavy, Lemma~\ref{eq:orientation}
+would give $\rho_G(Y)\geq m+1$ ($m\geq1$), spanning at least $8+(m+1)+(10-m)=19$
+edges on $Y\cup N_G(Y)$, so absorbing the opposite component into an end of a
+missing boundary edge would yield $\Kminus$. Thus $\rho_G(Y)\leq1$, and
+$\delta(G)=5$ forces an edge of degree-five vertices sharing three neighbours.
 \end{proof}
 
-If $e=xy$ has $t(e)\leq2$, then $\rho(G/e)\geq-7$. By
-Theorem~\ref{thm:bilight} there are two disjoint anticomplete
-positive fragments of $G/e$, each with boundary of order at most
-four. The contraction observation preceding Lemma~\ref{gl:degree-six}
-applies to this five-connected $G$. The fragments lift to
-disjoint anticomplete proper five-fragments $Y,Z$ whose boundaries
-each contain $x,y$. Each has at least two vertices. The density of
-either lifted fragment is its old density plus its number of common
-neighbours of $x,y$. At least one is low by the disjoint-heavy
-conclusion following Lemma~\ref{eq:orientation}. Each low member
-has density one and avoids all common neighbours of $x,y$.
+Whenever $e=xy\in E(G)$ satisfies $t(e)\leq2$, we have $\rho(G/e)\geq-7$; by
+Theorem~\ref{thm:bilight}, a dense small-boundary bifragment of $G/e$ lifts to
+disjoint, nonadjacent proper five-fragments $Y,Z$ of $G$ of sizes at least two
+with $\{x,y\}\subseteq N_G(Y)\cap N_G(Z)$, at least one of which is low of
+density one and avoids $N_G(x)\cap N_G(y)$.
 
-Take a vertex $v$ of degree five, put $S=N_G(v)$, and let $F$ be
-its missing graph. For $x\in S$ with $d_F(x)\geq2$ we have
-$t(vx)=4-d_F(x)\leq2$. For the lifted fragments $Y,Z$ obtained by
-contracting $vx$, define $P=N_G(v)\cap Y$ and $Q=N_G(v)\cap Z$.
-These are nonempty disjoint subsets of $S\setminus\{x\}$ since
-$v$ lies in both boundaries. All edges between $P$ and $Q$ are
-missing. If $Y$ is low, its vertices in $P$ also miss $x$.
-
-Suppose that $|P|=1$ or $|Q|=1$. A side having a unique neighbour
-$a$ of $v$ can be chosen so that $d_F(a)\geq2$. Indeed, choose a
-low side with a unique neighbour when possible. That neighbour
-misses $x$ and a root in the other side. In the remaining case the
-unique neighbour misses at least two roots in the other side.
-If the chosen side has at least three vertices, the opposite side
-of its boundary has at least two, because it contains the other
-lifted fragment. Lemma~\ref{lem:quasi} gives a quasi-five-connected
-$G/va$. This quotient is $4$-bilight and has density at least $-7$,
-contradicting Theorem~\ref{thm:bilight}. Thus the chosen side has
-two vertices. By Lemma~\ref{eq:two-vertices} it is low, so its
-density did not increase on lifting.
+Now let $d_G(v)=5$, put $S=N_G(v)$, and let $F$ be the complement of $G[S]$. For
+any $x\in S$ with $d_F(x)\geq2$, we have $t(vx)=4-d_F(x)\leq2$; in the lifted
+fragments $Y,Z$ of $G/vx$, the sets $P=S\cap Y$ and $Q=S\cap Z$ are nonempty,
+disjoint and anticomplete subsets of $S\setminus\{x\}$, with the low side also
+missing $x$.
 
 \begin{lemma}\label{eq:diamond}
-The two-vertex outcome in the preceding paragraph is impossible.
+For every $v$ with $d_G(v)=5$ and $x\in N_G(v)$ with $d_F(x)\geq2$, we have
+$|P|=|Q|=2$; consequently $\Delta(G[N_G(v)])\leq1$.
 \end{lemma}
+
 \begin{proof}
-Write its vertices as $a,c$, where $a$ is the unique neighbour of
-$v$ there. Both $v,x$ meet the side, and it avoids their common
-neighbours. Thus $x$ sees $c$ only. Lemma~\ref{eq:two-vertices} gives
-\[
- N(a)=\{v,c\}\cup R,\qquad N(c)=\{a,x\}\cup R,\qquad |R|=3.
-\]
-The root $a$ misses $x$ and every root in the other lifted fragment,
-so $t(va)\leq2$. Consider the two positive fragments of $G/va$
-given by Theorem~\ref{thm:bilight}, and lift them as above. Regard
-$a$ as the vertex of degree five, with $v$ the chosen neighbour at
-which we contracted. Their boundaries contain $a,v$, and each side
-contains a neighbour of $a$. Neither side can contain $c$: every
-other possible neighbour of $a$ on the opposite side belongs to $R$
-and is adjacent to $c$. All the neighbours of $a$ in the two open
-sides therefore belong to the same three-element set $R$. Some
-side contains a unique such neighbour. The preceding argument with
-$a,v$ interchanged, including the quasi-five-connected contraction,
-gives a two-vertex low side $\{r,d\}$, where $r\in R$ sees $a$
-and $d$ sees $v$. The low side avoids common neighbours of $a,v$,
-so $vr$ and $ad$ are absent.
+Suppose $|P|=1$ or $|Q|=1$. Selecting a low side with a unique $v$-neighbour $a$
+when possible (where $a$ misses $x$ and the other side's roots, else $a$ misses
+at least two roots on the low other side), we obtain a side, say $Y$, with
+$S\cap Y=\{a\}$ and $d_F(a)\geq2$, so $t(va)\leq2$. If $|Y|\geq3$,
+Lemma~\ref{lem:quasi} makes $G/va$ quasi-five-connected (hence $4$-bilight) with
+$\rho(G/va)\geq-7$, contradicting Theorem~\ref{thm:bilight}. Thus $|Y|=2$; by
+Lemma~\ref{eq:two-vertices}, $Y=\{a,c\}$ is low (so $ax\notin E(G)$ and $x$ sees
+$c$), with $d_G(a)=d_G(c)=5$, $N_G(a)=\{v,c\}\cup R$ and $N_G(c)=\{a,x\}\cup R$
+($|R|=3$).
 
-The two degree-five vertices $r,d$ have only one private external
-neighbour each, namely $a$ and $v$ respectively. Since $c$ sees
-$r$ and differs from $a,v$, it also sees $d$. Now
-$N(c)=\{a,x\}\cup R$ and every member of $R$ sees $a$, whereas
-$d$ does not. It follows that $d=x$.
+Applying the same contraction argument to $G/va$ with $a$ in place of $v$ gives
+lifted fragments $Y',Z'$ avoiding $c$ (since $c$ is complete to $R$, whereas $a$
+must meet both $Y'$ and $Z'$ inside $R$); thus $|R|=3$ forces a unique
+$a$-neighbour $r\in R$ on one side, which again must be a two-vertex low side
+$\{r,d\}$ with $r\in R$, $d\in N_G(v)$, and $vr,ad\notin E(G)$. By
+Lemma~\ref{eq:two-vertices}, $r$ and $d$ share three common neighbours outside
+$\{a,v\}$; since $c\in N_G(r)\setminus\{a,v\}$, we have $cd\in E(G)$, and since
+every vertex of $R$ sees $a$ whereas $d$ does not, $N_G(c)=\{a,x\}\cup R$ forces
+$d=x$. Writing $T=R\setminus\{r\}$ and $U=(N_G(r)\cap N_G(x))\setminus\{c\}$,
+the diamond $\{a,c,r,x\}$ ($K_4-ax$, degree five at each vertex; Figure~\ref{fig:deg5}(b))
+has boundary $S'=\{v\}\cup T\cup U$. Five-connectivity (with $v(G)\geq9$) forces
+$T\cap U=\varnothing$, so $|S'|=5$ and $\rho_G(\{a,c,r,x\})=15-16=-1$. By~\eqref{eq:sum},
+its nonempty opposite side has density $m'+3$, supplying an $S'$-rooted $K_5$
+that combines with $\{a,r\}$ and $\{c,x\}$ to form $K_7$, a contradiction.
 
-Put $T=R\setminus\{r\}$ and let $U$ consist of the two common
-external neighbours of $r,x$ other than $c$. We have
-\[
-\begin{array}{ll}
- N(a)=\{c,r,v\}\cup T, & N(c)=\{a,r,x\}\cup T,\\
- N(r)=\{a,c,x\}\cup U, & N(x)=\{c,r,v\}\cup U.
-\end{array}
-\]
-The four vertices $a,c,r,x$ induce $K_4-ax$. Their boundary is
-$\{v\}\cup T\cup U$. If the two pairs $T,U$ meet, this boundary
-has at most four vertices, with another vertex outside since
-$v(G)\geq9$, contrary to five-connectivity. Hence the boundary has
-five vertices, and the four-vertex side has density $20-5-16=-1$.
-With $m$ missing boundary edges the opposite density is $m+3$ by
-the edge count in~\eqref{eq:sum}. The calculation also shows that
-the opposite is nonempty, since the empty side contributes zero.
-Its rooted clique follows from Corollary~\ref{thm:rooted-clique}.
-The adjacent connected sets $\{a,r\}$ and $\{c,x\}$ both contact
-$v$, both roots of $T$ and both roots of $U$, so the model gives
-$K_7$.
+Thus $|P|=|Q|=2$ for every eligible $x$, so $\Delta(G[S]-x)\leq1$ and the two
+roots on the low side also satisfy $d_F\geq3$. Since Lemma~\ref{eq:main-reduction}
+provides at least one eligible $x$, at least three roots in $S$ satisfy
+$d_F\geq2$; deleting a distinct eligible root rules out $\Delta(G[S])\geq3$,
+making all five roots eligible, and deleting a nonneighbour then rules out
+degree two in $G[S]$ as well.
 \end{proof}
 
-\begin{lemma}\label{eq:matching-neighbourhood}
-For each vertex $v$ of degree five, $G[N_G(v)]$ has maximum degree
-at most one.
-\end{lemma}
-\begin{proof}
-Write $D=G[N_G(v)]$ and $F=\overline D$. Proposition
-~\ref{eq:main-reduction} rules out $F$ a matching, so some $x$ has
-$d_F(x)\geq2$. For every such choice, Lemma~\ref{eq:diamond} and
-the unique-neighbour argument force $|P|=|Q|=2$. These two
-anticomplete pairs partition $S\setminus\{x\}$, so
-$\Delta(D-x)\leq1$. Moreover, the two members of the pair on the
-low side miss $x$ and both opposite roots. They therefore also have
-degree at least two in $F$. There are at least three choices for
-$x$. If $D$ had a vertex of degree at least three, deleting a
-different one of these choices would leave degree at least two.
-Thus $\Delta(D)\leq2$, which makes all five roots eligible choices
-of $x$. A vertex of degree two in $D$ has a nonneighbour distinct
-from it, whose deletion would preserve its degree two. This proves
-the lemma.
-\end{proof}
-
-\subsection{The remaining five-cuts}
-
-Every nonsingleton proper five-fragment has at least four vertices.
-Indeed Lemma~\ref{eq:two-vertices} would give an edge with three
-common neighbours at a degree-five vertex, excluded by
-Lemma~\ref{eq:matching-neighbourhood}. A three-vertex side is
-connected by Lemma~\ref{eq:two-components}. If its three degrees
-in $G$ are at least six, the eight-vertex argument in the proof of
-Proposition~\ref{eq:main-reduction} applies: the lower degree bound
-there was used only on this side. Otherwise fix a degree-five
-vertex in it. If the side is a triangle, two adjacent vertices
-have at least three neighbours each among the five roots, and
-already share the third vertex of the triangle. If it is a path,
-each leaf has at least four root neighbours and its centre has at
-least three. In either case an internal edge incident with the
-degree-five vertex has two common neighbours. This contradicts
-Lemma~\ref{eq:matching-neighbourhood}.
+\subsection{Eliminating the remaining five-cuts}
 
 \begin{proof}[Proof of Theorem~\ref{eq:five-connected-theorem}]
-As before let $\mathcal E=\{e:t(e)\leq3\}$. Every degree-five
-vertex is incident with an edge in no triangle, since five is odd
-and its neighbourhood has maximum degree one. Contracting such
-an edge gives the two positive fragments described above. Both
-lifts have at least two vertices, and at least one is low. Thus
-there exists a nonsingleton low $\mathcal E$-fragment. Choose such
-a fragment $A$ inclusion-minimal, put $S=N_G(A)$, and let $C$ be
-its opposite side. Both $A$ and $C$ have at least four vertices.
-Indeed $C$ is heavy, and a singleton five-fragment has density one.
-No nonsingleton proper $\mathcal E$-fragment lies strictly inside
-$A$. A low one contradicts the choice of $A$, while a heavy one
-is disjoint and anticomplete to the heavy side $C$.
+We first check that every nonsingleton proper five-fragment $B$ has $|B|\geq4$.
+Lemma~\ref{eq:two-vertices} and Lemma~\ref{eq:diamond} exclude $|B|=2$. If
+$|B|=3$, then $G[B]$ is connected by Lemma~\ref{eq:two-components}: if every
+vertex of $B$ has degree at least six, the $h=3$ calculation in the proof of
+Proposition~\ref{gl:no-min-deg-six} (which uses $\delta\geq6$ only on $B$) gives
+$\Kminus$; if $B$ contains a degree-five vertex $v$, whether $G[B]$ is $K_3$ or
+$P_3$, pigeonhole on root neighbours gives an edge of $G[B]$ at $v$ with
+$t\geq2$, contradicting Lemma~\ref{eq:diamond}.
 
-We choose an edge $e\in\mathcal E$ meeting $A$ and a five-cut $L$
-containing both its ends, with the following two properties. The
-two components of $G-L$ each have at least four vertices, and no
-proper five-fragment strictly inside $A$ has both ends of $e$ in
-its boundary.
+Let $\mathcal E=\{e\in E(G):t(e)\leq3\}$. By Lemma~\ref{eq:two-components} and
+Lemma~\ref{eq:diamond}, $G$ contains a degree-five vertex $v$, and since $5$ is
+odd with $\Delta(G[N_G(v)])\leq1$, $v$ has an incident edge $vx$ with
+$t(vx)=0$; lifting $G/vx$ supplies a nonsingleton low five-fragment whose
+boundary contains $vx$. Choose an inclusion-minimal nonsingleton low
+five-fragment $A$ whose boundary $S=N_G(A)$ contains both ends of an edge of
+$\mathcal E$, and let $C$ be its opposite side; then $|A|,|C|\geq4$ (as $C$ is
+heavy, hence nonsingleton), and no nonsingleton proper five-fragment strictly
+inside $A$ has an edge of $\mathcal E$ in its boundary.
 
-If $A$ contains a degree-five vertex, take for $e$ an incident edge
-in no triangle. Such an edge cannot belong to the boundary of a
-singleton, as that vertex would be a common neighbour of its ends.
-Some five-cut $L$ contains $e$ by the contraction argument following
-Lemma~\ref{eq:split-o}. Its two components are nonsingletons. This
-gives both properties, by the minimal choice of $A$ and the size
-bound just proved.
-
-If $A$ contains no degree-five vertex, each of its vertices has
-degree at least six. The proof of Lemma~\ref{gl:low-edge} still
-provides an edge $az\in\mathcal E$ with $a\in A$. Its degree count
-only uses degrees in $G$ of vertices of $A$. Its final rooted clique
-is provided by Lemma~\ref{eq:orientation}, since $m\geq1$ and
-$m+1\geq\lceil(m+3)/2\rceil$. If $a,z$ have no common neighbour
-of degree five, choose $e=az$. Any five-cut containing its ends
-has two nonsingleton components. If $a,z$ have a common neighbour
-$w$ of degree five, choose $e=aw$. Its endpoints have at most one
-common neighbour by Lemma~\ref{eq:matching-neighbourhood}.
-Contracting $aw$ therefore gives the two positive fragments whose
-lifts have at least two vertices. The boundary of one lift is a
-five-cut $L$ containing both ends of $aw$, with the other lift
-in its opposite side. By Lemma~\ref{eq:two-components} its two
-components are nonsingletons. This constructs $e,L$ in both
-subcases. There is no singleton five-fragment inside $A$ at all
-in the present case, since each vertex of $A$ has degree at least
-six. It follows again that both required properties hold.
-
-Apply the corner count in the proof of Lemma~\ref{gl:end} to
-$A,S,C$ and the two open sides of $L$. We check its hypotheses
-locally because singleton five-fragments can occur elsewhere in
-$G$. The four open sides $A,C$ and the components of $G-L$ have
-at least four vertices. The edge $e$ meets $A$, has both ends in
-$A\cup S$, and has both ends in $L$. In the proof of
-Lemma~\ref{gl:end}, a nonempty corner on the $A$ side with
-containing boundary of order five would be a proper subset of
-$A$ with both ends of this very edge $e$ in its boundary.
-Our second property excludes precisely that event. A smaller
-boundary is impossible by five-connectivity. All the subsequent
-corner inequalities of that lemma use only these four side
-sizes and five-connectivity. They yield the same contradiction.
-Thus no minimum counterexample exists. The cycle joins above
-give the lower bound outside $O$, and Lemma~\ref{eq:eight} verifies
-the exception itself.
+We select $e\in\mathcal E$ meeting $A$ with $V(e)\subseteq A\cup S$ and a
+five-cut $L$ containing $V(e)$ whose two components in $G-L$ are nonsingletons
+(hence of size at least four) such that no proper five-fragment strictly inside
+$A$ has $V(e)$ in its boundary:
+\begin{itemize}
+\item If $A$ contains a degree-five vertex $v$, choose $e=vx$ with $t(vx)=0$; no
+singleton five-fragment can have both $v$ and $x$ as neighbours, so any five-cut
+$L$ containing $V(e)$ has nonsingleton components and no singleton inside $A$
+has $V(e)$ in its boundary.
+\item If every vertex of $A$ has degree at least six, $A$ contains no singleton
+five-fragment at all, and Lemma~\ref{gl:low-edge} gives an edge
+$az\in\mathcal E$ with $a\in A$. If $a,z$ have no common neighbour of degree
+five, take $e=az$; if they share a degree-five common neighbour $w\in S$, take
+$e=aw$, which satisfies $t(aw)\leq1$ by Lemma~\ref{eq:diamond} and therefore
+lifts $G/aw$ to a five-cut $L$ separating two fragments of sizes at least two.
+\end{itemize}
+Applying Lemma~\ref{gl:end} to $A,S,C$ and $L$ yields the final contradiction.
 \end{proof}

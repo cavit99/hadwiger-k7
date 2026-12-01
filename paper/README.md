@@ -21,7 +21,7 @@ update does not revise the manuscripts or extend their audit coverage.
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
 [separate manuscript audit](k7minus-six-colour/main_audit.md) and
 [build and verification instructions](k7minus-six-colour/README.md).
-Its 24 pages contain the C21 proof, the sharp 4-bilight edge bound, the
+Its 16 pages contain the C21 proof, the sharp 4-bilight edge bound, the
 five-connected equality theorem and the elementary nine-vertex lemma.
 The [Lean project](k7minus-six-colour/lean/README.md) records formal coverage. The
 [original proof package](../results/hc7_k7minus_bilight_extremal.md)

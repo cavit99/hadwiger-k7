@@ -1,0 +1,70 @@
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+    edge/.style={line width=0.72pt, line cap=round},
+    boundary/.style={draw=black!65, line width=0.5pt, rounded corners=2.5pt,
+      dash pattern=on 1.6pt off 1.4pt, align=center,
+      inner xsep=4.5pt, inner ysep=2pt, minimum width=32pt, font=\footnotesize},
+    vertex label/.style={font=\small, inner sep=0pt},
+    panel text/.style={font=\footnotesize, inner sep=0pt}
+  ]
+    % (a) Four-cycle U = {a,c,b,v} in Lemma 6.3
+    \begin{scope}[xshift=-3.65cm]
+      \coordinate (a) at (-0.95, 0.72);
+      \coordinate (c) at (-0.95,-0.92);
+      \coordinate (b) at ( 0.95,-0.92);
+      \coordinate (v) at ( 0.95, 0.72);
+      \node[boundary] (R) at (-2.18,-0.10) {$R$\\[-2pt]$|R|=3$};
+      \node[boundary] (D) at ( 2.18,-0.10) {$D$\\[-2pt]$|D|=3$};
+
+      \draw[edge] (a) -- (c) -- (b) -- (v) -- cycle;
+      \draw[edge] (a) -- ([yshift=5pt]R.east) (c) -- ([yshift=-5pt]R.east)
+                  (v) -- ([yshift=5pt]D.west) (b) -- ([yshift=-5pt]D.west);
+      \foreach \u in {a,c,b,v}
+        \fill (\u) circle[radius=1.9pt];
+      \node[vertex label, above=3.5pt] at (a) {$a$};
+      \node[vertex label, above=3.5pt] at (v) {$v$};
+      \node[vertex label, below=3.5pt] at (c) {$c$};
+      \node[vertex label, below=3.5pt] at (b) {$b$};
+
+      \node[panel text] at (0, 1.92) {(a) Lemma~\ref{gl:degree-six}: $U=\{a,c,b,v\}$};
+      \node[panel text] at (0,-1.58) {$N_G(U)=R\cup D$};
+    \end{scope}
+
+    % (b) Diamond {a,c,r,x} = K_4 - ax in Lemma 7.6
+    \begin{scope}[xshift=3.65cm]
+      \coordinate (a) at (-0.95, 0.48);
+      \coordinate (c) at (-0.95,-0.92);
+      \coordinate (r) at ( 0.95,-0.92);
+      \coordinate (x) at ( 0.95, 0.48);
+      \coordinate (v) at ( 0.00, 1.18);
+      \node[boundary] (T) at (-2.18,-0.22) {$T$\\[-2pt]$|T|=2$};
+      \node[boundary] (U) at ( 2.18,-0.22) {$U$\\[-2pt]$|U|=2$};
+
+      \draw[edge] (a) -- (c) -- (r) -- (x);
+      \draw[edge] (c) -- (x);
+      \draw[white, line width=3.0pt] (-0.13,-0.124) -- (0.13,-0.316);
+      \draw[edge] (a) -- (r);
+      \draw[edge] (a) -- (v) -- (x);
+      \draw[edge] (a) -- ([yshift=5pt]T.east) (c) -- ([yshift=-5pt]T.east)
+                  (x) -- ([yshift=5pt]U.west) (r) -- ([yshift=-5pt]U.west);
+      \foreach \u in {a,c,r,x}
+        \fill (\u) circle[radius=1.9pt];
+      \draw[edge, fill=white] (v) circle[radius=1.9pt];
+      \node[vertex label, above left=2.5pt] at (a) {$a$};
+      \node[vertex label, above right=2.5pt] at (x) {$x$};
+      \node[vertex label, below=3.5pt] at (c) {$c$};
+      \node[vertex label, below=3.5pt] at (r) {$r$};
+      \node[vertex label, above=3.5pt] at (v) {$v$};
+
+      \node[panel text] at (0, 1.92) {(b) Lemma~\ref{eq:diamond}: $\{a,c,r,x\}\cong K_4-ax$};
+      \node[panel text] at (0,-1.58) {$S'=\{v\}\cup T\cup U\quad(|S'|=5)$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Local degree-five configurations in~(a) Lemma~\ref{gl:degree-six}
+    ($4n-7$) and~(b) Lemma~\ref{eq:diamond} ($4n-8$). Filled vertices have
+    degree five in $G$, and lines to a dashed box indicate completeness to that
+    subset. In~(a), the adjacent branch sets $\{a,v\}$ and $\{c,b\}$ each see
+    $R\cup D$ (which may overlap); in~(b), $\{a,r\}$ and $\{c,x\}$ are adjacent
+    and each sees all five vertices of $S'$.}\label{fig:deg5}
+\end{figure}

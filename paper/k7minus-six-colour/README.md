@@ -25,6 +25,7 @@ and the remaining mathematical hypotheses. [Formal verification](lean/README.md)
 | [global.tex](global.tex) | Separation consistency, degree-five and five-cut elimination, terminal cases and colouring. |
 | [fiveconnected.tex](fiveconnected.tex) | Exact five-connected bound, the exceptional eight-vertex graph and sharpness at every order. |
 | [finite.tex](finite.tex) | The nine-vertex lemma: five complement types and explicit minor models. |
+| [deg5_figure.tex](deg5_figure.tex) | Two-panel TikZ figure for the local degree-five four-cycle and diamond configurations. |
 | [references.bib](references.bib) | Primary sources with version-specific theorem numbering. |
 
 The original draft consolidated the proof package at Git revision

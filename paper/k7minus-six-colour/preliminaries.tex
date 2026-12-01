@@ -1,80 +1,125 @@
 \section{Preliminaries}\label{sec:preliminaries}
 
-\subsection{Minors and densities}
-Write $v(G)=|V(G)|$, $e(G)=|E(G)|$ and $\rho(G)=e(G)-4v(G)$.
-An $H$-minor model in $G$ consists of pairwise disjoint, nonempty
-connected vertex sets $B_h\subseteq V(G)$, one for each $h\in V(H)$,
-such that $B_h$ and $B_{h'}$ are adjacent whenever $hh'\in E(H)$.
-The sets $B_h$ are the \emph{branch sets} of the model. A graph
-$(G,X)$ with a prescribed root set $X$ is \emph{$k$-rooted} if
-$|X|=k$. A rooted model contains each root in its corresponding
-branch set, and no branch set contains two roots. Additional edges
-between branch sets are allowed.
-We allow an empty root set and interpret its rooted clique $K_0$ as
-the empty model.
+\subsection{Minors, densities and small graphs}
+For a graph $G$, write $v(G)=|V(G)|$, $e(G)=|E(G)|$ and $\rho(G)=e(G)-4v(G)$.
+An \emph{$H$-minor model} in $G$ is a family of pairwise disjoint, nonempty
+connected \emph{branch sets} $(B_h)_{h\in V(H)}$ in $V(G)$ such that $B_h$
+and $B_{h'}$ are adjacent whenever $hh'\in E(H)$. A \emph{$k$-rooted graph}
+$(G,X)$ is a graph $G$ together with a root set $X\subseteq V(G)$ of size $k$;
+a \emph{rooted model} places the roots of $X$ into distinct prescribed branch
+sets (we allow $X=\varnothing$, whose rooted clique $K_0$ is the empty model).
+Throughout our minimum-counterexample arguments we minimise $(v(G),e(G))$
+lexicographically, lifting minor models from quotients by replacing each
+contracted vertex with its fixed connected preimage.
 
-For a nonempty set $Y\subseteq V(G)$, let $N_G(Y)$ be its external
-neighbourhood, and put
+For a nonempty set $Y\subseteq V(G)$, we call $Y$ a \emph{fragment},
+$N_G(Y)$ its \emph{boundary}, and $V(G)\setminus(Y\cup N_G(Y))$ its
+\emph{opposite side}; $Y$ is \emph{proper} if its opposite side is nonempty,
+and is a \emph{five-fragment} if $|N_G(Y)|=5$. Set
 \[
  \rho_G(Y)=e(G[Y])+e_G(Y,N_G(Y))-4|Y|.
 \]
-We call $Y$ a \emph{fragment}, its neighbourhood its \emph{boundary},
-and $V(G)\setminus(Y\cup N_G(Y))$ its \emph{opposite side}.
-A fragment is \emph{proper} if its opposite side is nonempty.
-In a rooted graph, fragments are required to avoid the roots. Set
+In a rooted graph $(G,X)$, fragments are required to be disjoint from $X$,
+and the \emph{rooted four-density} is
 \[
- \rho_4(G,X)=e(G)-e(G[X])-4|V(G)\setminus X|.
+ \rho_4(G,X)=e(G)-e(G[X])-4|V(G)\setminus X|,
 \]
-Thus $\rho_4(G[Y\cup N_G(Y)],N_G(Y))=\rho_G(Y)$.
-
-A $k$-rooted graph $(G,X)$ is \emph{$4$-light} if
-$\rho_G(Y)\leq0$ for every root-free fragment whose boundary has
-fewer than $k$ vertices. Thus, for five roots, the condition applies
-to boundaries of order at most four. The graph is \emph{internally $k$-connected}
-if every nonempty root-free set has at least $k$ external neighbours.
-
-Two disjoint fragments with no edge between them form a
-\emph{bifragment}; it is \emph{dense} if both fragments have positive
-density. An unrooted graph is
-\emph{$4$-bilight} if it has no dense bifragment with both boundary
-orders at most four. Every five-connected graph is $4$-bilight. Our main
-extremal theorem is as follows.
+so that $\rho_4(G[Y\cup N_G(Y)],N_G(Y))=\rho_G(Y)$. We say that $(G,X)$ is
+\emph{$4$-light} if $\rho_G(Y)\leq0$ for every root-free fragment $Y$ with
+$|N_G(Y)|<|X|$, and \emph{internally $k$-connected} if $|N_G(Y)|\geq k$ for
+every nonempty $Y\subseteq V(G)\setminus X$. Two disjoint, nonadjacent
+fragments form a \emph{bifragment}, which is \emph{dense} if both fragments
+have positive density. An unrooted graph is \emph{$4$-bilight} if it contains
+no dense bifragment whose two boundaries each have order at most four. Every
+five-connected graph is $4$-bilight.
 
 \begin{theorem}\label{thm:bilight}
-Every $4$-bilight graph $G$ with $v(G)\geq3$ and
-$e(G)\geq4v(G)-7$ contains a $K_7^{-}$ minor.
-For every $n\geq8$, there is a $4$-bilight graph on $n$ vertices with
-$4n-8$ edges and no $K_7^{-}$ minor.
+Every $4$-bilight graph $G$ with $v(G)\geq3$ and $e(G)\geq4v(G)-7$ contains
+a $\Kminus$ minor. For every $n\geq8$, there exists a $4$-bilight graph on
+$n$ vertices with $4n-8$ edges and no $\Kminus$ minor.
 \end{theorem}
 
-A separation $(A,B)$ has $A\cup B=V(G)$ and no edge between
-$A\setminus B$ and $B\setminus A$; its order is $|A\cap B|$.
-It is proper if both open sides are nonempty. For a root separation
-we also require $X\subseteq A$. Its right-hand side is $G[B]$
-rooted at $A\cap B$. When a linkage carries these boundary roots
-back to $X$, its paths are disjoint and their interiors avoid $B$.
-Roots already on the boundary use trivial paths. Appending each path
-to the corresponding branch set preserves disjointness and adjacencies.
+A \emph{separation} of $G$ is a pair $(A,B)$ with $A\cup B=V(G)$ and no edge
+between $A\setminus B$ and $B\setminus A$; it has \emph{order} $|A\cap B|$ and
+is \emph{proper} if $A\setminus B$ and $B\setminus A$ are nonempty. In a rooted
+graph $(G,X)$, a \emph{root separation} additionally satisfies $X\subseteq A$,
+with right-hand side $(G[B],A\cap B)$.
 
-When working in a minor, we fix a connected preimage for each vertex;
-these preimages are pairwise disjoint. A model in the minor lifts to
-the original graph by taking the union of the preimages in each branch
-set. This preserves connectivity, adjacencies and prescribed roots.
-Our minimal-counterexample arguments minimise $(v(G),e(G))$
-lexicographically.
+We record the characterization of dense graphs of order at most eight and a
+standard five-cut connectivity criterion used repeatedly below.
 
-\subsection{Rooted density theorems}
-Let $\mathcal S_{5,j}$ be the class of graphs on five vertices with
-at most $j$ edges, and let $\mathcal S_{5,4}^{-}$ omit
-$K_3\mathbin{\dot\cup}K_2$ from $\mathcal S_{5,4}$.
-The following form of Dvo\v r\'ak's theorem~\cite[Theorem~4]{Dvorak2026}
-is reproduced in~\cite[Theorem~2.6]{DNR2026}.
+\begin{lemma}\label{eq:eight}
+Every graph on $n\in\{7,8\}$ vertices with at least $4n-7$ edges contains a
+$\Kminus$ minor. An eight-vertex graph with $24$ edges has no $\Kminus$ minor
+if and only if the nonisolated vertices of its complement induce $4K_2$
+(yielding $K_{2,2,2,2}$) or $C_4$ (yielding $K_4\vee 2K_2$); only the former
+is five-connected.
+\end{lemma}
+
+\begin{proof}
+At $n=7$ the bound forces $K_7$. Let $G$ have eight vertices and let $D$ be
+its complement. If $e(D)\leq1$, deleting a vertex leaves at most one nonedge;
+if $2\leq e(D)\leq3$, either two edges of $D$ share an end (deleting it leaves
+at most one nonedge) or $D$ is a matching and contracting an edge of $G$
+between distinct edges of $D$ leaves at most one nonedge on seven branch sets.
+
+Suppose now that $e(D)=4$. Deleting a vertex of degree at least three in $D$
+again leaves at most one nonedge, so assume $\Delta(D)\leq2$. If $D$ has at
+least two nontrivial components and one contains a vertex $u$ of degree two,
+contracting $u$ with an endpoint $w$ of another component (adjacent to $u$ in
+$G$, with $N_D(u)\cap N_D(w)=\varnothing$) removes at least three edges of $D$.
+If $D$ has a single nontrivial component, it is $C_4$ or a five-vertex path
+$x_1\cdots x_5$; in the latter case, contracting $x_2x_4$ in $G$ leaves only
+the nonedge to $x_3$. This leaves $4K_2$ and $C_4$ (plus isolates).
+
+In $K_{2,2,2,2}$ (six-connected), seven singleton branch sets miss three
+edges, while a model using all eight vertices merges one adjacent pair across
+two parts and still misses the two untouched parts. In $K_4\vee 2K_2$, the
+$K_4$ is a four-cut, and any seven-bag model places at least three connected
+branch sets inside $2K_2$, spanning at most one edge whereas every three
+vertices of $\Kminus$ span at least two.
+\end{proof}
+
+\begin{lemma}\label{lem:cut-five-conn}
+Let $S$ be a five-vertex set in a graph $J$ with $B=V(J)\setminus S\neq\varnothing$
+such that $(J,S)$ is internally five-connected. Then $J$ is five-connected in
+each of the following cases:
+\begin{enumerate}
+\item $J[S]$ is complete;
+\item $J[S]=K_5-xy$, and $J$ contains two internally disjoint $x$--$y$ paths
+with interiors in $B$;
+\item the complement of $J[S]$ is a matching, and $B$ contains a vertex $v$
+complete to $S$ such that $B\setminus\{v\}\neq\varnothing$ and $(J-v,S)$ is
+internally five-connected.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $Z\subseteq V(J)$ have $|Z|\leq4$. In (1) and (2), internal
+five-connectivity ensures that every component of $J-Z$ meets $S\setminus Z$.
+In (1), $S\setminus Z$ is a clique. In (2), $J[S\setminus Z]$ is connected
+unless $S\setminus Z=\{x,y\}$, in which case $|Z\cap S|=3$, so $|Z\cap B|\leq1$
+and one of the two $x$--$y$ paths survives in $J-Z$. In (3), every component
+of $(J-v)-Z$ meets $S\setminus Z$; if $v\notin Z$ then $v$ joins all of
+$S\setminus Z$, while if $v\in Z$ then either $|S\setminus Z|\geq3$ (making
+$J[S\setminus Z]$ connected under the matching condition) or
+$|S\setminus Z|=2$ and $Z\cap(B\setminus\{v\})=\varnothing$, so any component
+of $B\setminus\{v\}$ sees all five roots of $S$ and joins the surviving pair.
+\end{proof}
+
+\subsection{Rooted density theorems and reducible fragments}
+Let $\mathcal S_{5,j}$ be the class of five-vertex graphs with at most $j$
+edges, and let $\mathcal S_{5,4}^{-}$ omit $K_3\mathbin{\dot\cup}K_2$ from
+$\mathcal S_{5,4}$. We use Dvo\v r\'ak's rooted extremal
+theorem~\cite[Theorem~4]{Dvorak2026}, reproduced in~\cite[Theorem~2.6]{DNR2026}.
 
 \begin{theorem}\label{thm:rooted-targets}
-If $(G,X)$ is a $4$-light five-rooted graph and $t=\rho_4(G,X)$,
-then it has a rooted model of every labelled graph in $\mathcal T_t$,
-where
+If $(G,X)$ is a $4$-light five-rooted graph with $t=\rho_4(G,X)$, then $G$
+contains a rooted model of every labelled graph in $\mathcal T_t$ (with each
+target vertex assigned to a prescribed root), where
 \[
+\renewcommand{\arraystretch}{1.25}
+\setlength{\arraycolsep}{6pt}
 \begin{array}{c|cccccccc}
 t&\leq0&1&2&3&4&5&6&\geq7\\ \hline
 \mathcal T_t&\mathcal S_{5,0}&\mathcal S_{5,1}&\mathcal S_{5,3}&
@@ -82,88 +127,44 @@ t&\leq0&1&2&3&4&5&6&\geq7\\ \hline
 \mathcal S_{5,9}&\mathcal S_{5,10}
 \end{array}
 \]
-The labelling prescribes the root for each target vertex.
 \end{theorem}
 
+Retaining existing edges of $G[X]$ immediately yields the rooted clique bound.
+
 \begin{corollary}[{\cite[Lemma~5.6]{DNR2026}}]\label{thm:rooted-clique}
-Let $(G,X)$ be $4$-light with five roots, and put $m=10-e(G[X])$.
-If $\rho_4(G,X)\geq\lceil(m+3)/2\rceil$, then $G$ has a rooted
-$K_5$ minor.
+If $(G,X)$ is a $4$-light five-rooted graph, $m=10-e(G[X])$ and
+$\rho_4(G,X)\geq\lceil(m+3)/2\rceil$, then $G$ has a rooted $K_5$ minor.
 \end{corollary}
-\begin{proof}
-At this threshold and above, the target class contains every
-five-vertex graph with $m$ edges. Apply
-Theorem~\ref{thm:rooted-targets} to the missing edges of $G[X]$,
-then retain the existing root edges.
-\end{proof}
 
-A \emph{dart} has four roots, two root edges forming a three-vertex
-path, and one nonroot adjacent to all four roots. The fourth root
-is isolated in the root-induced graph. Dvo\v r\'ak's small-root
-theorem~\cite[Corollary~13]{Dvorak2026}, together with
-\cite[Lemma~3.1]{DNR2026}, implies that a $4$-light
-$k$-rooted graph of positive rooted density contains a rooted $K_k$
-if $k\leq3$, and a rooted dart if $k=4$.
-
-\subsection{Reducible fragments and extraction}
-A fragment $Y$ with boundary $S$ of order at most four is
-\emph{reducible} if $\rho_G(Y)\leq0$ and $G[Y\cup S]$, rooted
-at $S$, contains either a rooted clique on $S$, or a rooted dart
-when $|S|=4$ and $|Y|\geq2$. For an unrooted ambient graph we
-also require $|V(G)\setminus Y|\geq3$.
-
-A \emph{reducent} replaces $Y$ by such a clique or dart, retaining
-the graph outside $Y$. The replacement is a minor: the rooted model
-provides disjoint connected preimages for the boundary vertices and,
-for a dart, its additional vertex. In both cases the order strictly decreases.
+A \emph{dart} has four roots spanning a three-vertex path plus an isolated
+root, together with one nonroot adjacent to all four roots. A fragment $Y$
+with boundary $S$ of order at most four is \emph{reducible} if $\rho_G(Y)\leq0$
+and $(G[Y\cup S],S)$ contains either a rooted clique on $S$, or a rooted dart
+when $|S|=4$ and $|Y|\geq2$; in an unrooted graph we also require
+$|V(G)\setminus Y|\geq3$. Replacing $Y$ by such a clique or dart strictly
+decreases $v(G)$.
 
 \begin{lemma}[{\cite[Lemma~3.3]{DNR2026}}]\label{lem:reduction}
-Replacing an inclusion-maximal reducible fragment preserves
-$4$-bilightness and does not decrease $\rho$ in an unrooted
-$4$-bilight graph. In a $4$-light five-rooted graph, it preserves
-$4$-lightness and does not decrease $\rho_4$. All original roots
-are retained in their prescribed, distinct branch sets.
+Replacing an inclusion-maximal reducible fragment preserves $4$-bilightness
+and does not decrease $\rho$ in an unrooted $4$-bilight graph; in a $4$-light
+five-rooted graph, it preserves $4$-lightness, does not decrease $\rho_4$, and
+retains all original roots in distinct branch sets.
 \end{lemma}
 
-For the extraction step, two weaker patterns from~\cite{DNR2026}
-are useful. Each has five independent roots and two nonroots.
-In the first, the nonroots are adjacent and each misses at most
-one root, with distinct missed roots if both omissions occur.
-In the second, the nonroots are nonadjacent and both are adjacent to every
-root; this is $K_{2,5}$ rooted at its five-vertex part.
+Following~\cite{DNR2026}, we also use two five-rooted patterns with five
+independent roots and two nonroots: in the first, the two nonroots are
+adjacent and miss at most one (and distinct) roots; in the second ($K_{2,5}$),
+the two nonroots are nonadjacent and complete to all five roots. By
+\cite[Observation~4.1]{DNR2026}, restricting either pattern to any nonempty
+proper subset $Z$ of its roots yields a rooted clique if $|Z|\leq3$ and a
+rooted dart if $|Z|=4$. Moreover, by the root-forgetting observation
+\cite[Observation~5.2]{DNR2026}, if $(G,X)$ is $4$-light with $|X|\leq4$ and
+$\rho_4(G,X)\leq0$, then $(G,X')$ remains $4$-light with $\rho_4(G,X')\leq0$
+for every $X'\subseteq X$.
 
 \begin{lemma}[{\cite[Corollary~4.2]{DNR2026}}]\label{lem:extraction}
-Let $(G,X)$ be $4$-light, with $|X|\leq4$ and $\rho_4(G,X)\leq0$.
-Suppose a root five-separation $(A,B)$ has a right-hand side containing
-one of the two weaker patterns. Then $G$ has a reducible fragment
-$Y$ containing $B\setminus A$.
+Let $(G,X)$ be $4$-light with $|X|\leq4$ and $\rho_4(G,X)\leq0$. If a root
+five-separation $(A,B)$ has right-hand side containing either of the two
+patterns above, then $(G,X)$ has a reducible fragment $Y$ containing
+$B\setminus A$.
 \end{lemma}
-
-We recall the extraction argument, which we also use for five roots.
-Restrict either pattern to a proper subset $Z$ of its roots by deleting
-the other root vertices. The remaining graph contains a rooted clique
-if $|Z|\leq3$, or a dart if $|Z|=4$~\cite[Observation~4.1]{DNR2026}.
-If five disjoint paths do not link the original roots to the boundary,
-Menger's theorem gives an isolating separator of order at most four,
-linked to a proper subset of the boundary. The clique or dart lifts
-along this linkage. The isolated side has at least two interior vertices,
-since it contains both nonroot branch sets. Lightness gives nonpositive
-density when the separator is smaller than the root set. When its order
-equals the root count, take the separation $(X,V(G))$ instead; its density is
-$\rho_4(G,X)\leq0$ by assumption.
-This gives the reducible fragment. To use it in an unrooted graph,
-we must also check that at least three vertices remain outside it.
-
-We also use the root-forgetting rule~\cite[Observation~5.2]{DNR2026}:
-if $|X|\leq4$, $(G,X)$ is $4$-light and $\rho_4(G,X)\leq0$, then
-the same is true after replacing $X$ by any subset $X'$. To see the
-density bound, put $M=X\setminus X'$. For a set $Y$ tested in the
-new rooted graph, or its entire nonroot set, put $Y'=Y\setminus M$.
-The old hypotheses give $\rho_G(Y')\leq0$, interpreting the empty
-set as having density zero. At most $4|M\cap Y|$ additional incident
-edges are counted when $M\cap Y$ is restored: each such vertex has
-possible neighbours, outside $Y'$, only in $M\cap Y$ or $N_G(Y)$,
-and $|M|+|N_G(Y)|\leq4$. Hence
-\[
- \rho_G(Y)\leq\rho_G(Y')+4|M\cap Y|-4|M\cap Y|\leq0.
-\]
