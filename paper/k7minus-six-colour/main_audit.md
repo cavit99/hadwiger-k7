@@ -6,16 +6,62 @@
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `e9661bb432b67445d61cdfc73ebac1f72429b6d09a117ac967bb4e2b76dafe81` |
+| [main.tex](main.tex) | `8dc6da0a1cad00157284337a16594242af62494bfbc7db25a7140e1e7d1949b4` |
 | [preliminaries.tex](preliminaries.tex) | `58bd6f0428a8aa6e92954b3b9e24e32b521643b193dadf961a5945b2a53ce4e5` |
 | [rooted.tex](rooted.tex) | `850470da79df0157db15e85d3be402c60ac67bfcddd3b9b99d73028d6c0f183c` |
 | [global.tex](global.tex) | `ceffae7b7b3187418d242d1bdd7836265ce85846711d26ba34cb011809ac22c0` |
-| [fiveconnected.tex](fiveconnected.tex) | `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1` |
-| [finite.tex](finite.tex) | `8ed1f5f2b8cdc0dd328045d5c57e4c267ccf779ffff28f360092fbe28205be44` |
-| [references.bib](references.bib) | `535bd298e15d443095eb1dc17201729c88e1f549391e05acceb8f157c1eee43b` |
-| [main.pdf](main.pdf) | `e24351224b1bed6acea22cefd8a2f5e5ebdfd5c7dab35b5e4cbbea7ecad2f5e5` |
+| [fiveconnected.tex](fiveconnected.tex) | `9b460d9cb6454989e05f1c3bc64f4639d90644c092a6467c4fcfeef22f1c7b90` |
+| [finite.tex](finite.tex) | `c80c2e949ec79629cb69dbda289f5d8bc24e1f41ce2326a7fc514ff634cba55c` |
+| [references.bib](references.bib) | `2ed3baccef131d54a5c0b5318d31ed5e3256c48bf04173512e52875235c6b405` |
+| [main.pdf](main.pdf) | `a4841eb18c63341d7e1f909fdcb085b5df9bdfb751e928329b5d08ce7dcb78f8` |
 
-The revised PDF has 23 A4 pages. The final TeX and bibliography build completed, and the editor inspected all rendered pages, including the rooted target tables, Theorem 8.1, the last cut argument and Appendix A. The earlier rooted construction and finite appendix retain their September source hashes.
+The revised PDF has 24 A4 pages. The editor inspected all 24 pages from
+150 dpi renders, including Theorem 1.1, Corollary 1.2 and Theorem 1.3 on
+page 1, the rooted target tables, the opening of Section 8, Appendix A
+and the References. Tectonic 0.17.0 and BibTeX completed without warnings
+or overfull or underfull boxes. All 129 `\ref` and `\eqref` calls and all
+41 citation calls resolved to PDF destinations. The `amsplain` bibliography
+contains eight entries and ten distinct clickable links from the `note`
+fields. Appendix A's table and its introduction now share a page.
+
+### Citation and editorial check
+
+The editor checked the eight bibliography records and all 30 citation
+locators against the primary texts. ArXiv v1 remained the sole posted
+version for all six arXiv sources as of 1 December 2026. The published
+metadata for the two journal articles was checked against the publishers
+and Crossref. The Norin–Totschnig entry follows the paper's byline,
+including the accent in Agnès.
+
+- Conjectures 1.4 and 1.5, Theorems 1.6, 2.6 and 2.9, Lemmas 3.1, 3.3,
+  4.10 and 5.6, Observations 4.1 and 5.2, Corollary 4.2 and its proof, and
+  Section 5. The introduction explicitly notes the rooted density hypothesis
+  of Theorem 2.9. [Dvořák–Norin–Rahman v1](https://arxiv.org/html/2609.17760v1)
+- Theorem 4 and Corollary 13 for the rooted density inputs, Theorems 1.1
+  and 3.3 for the comparison results, and Lemma 1 for the quasi-five
+  crossing argument. [Dvořák v1](https://arxiv.org/html/2609.13818v1),
+  [Chang–Deng–Tang–Yang v1](https://arxiv.org/html/2609.26041v1),
+  [Kou et al. v1](https://arxiv.org/html/2509.25809v1)
+- Conjecture 21, Section 3 and Theorem 13, with the latter reproducing
+  (2.4) in the Robertson–Seymour–Thomas paper. The bibliography uses
+  the publisher's volume 13. The authors' copy gives volume 14 on its
+  cover. [Norin–Totschnig v1](https://arxiv.org/html/2507.03244v1),
+  [Robertson–Seymour–Thomas, authors' copy](https://thomas.math.gatech.edu/PAP/hadwiger.pdf),
+  [Combinatorica](https://doi.org/10.1007/BF01202354)
+- Theorem 5 for Mader's atom theorem. It retains that number in the journal
+  article. [Kriesell–Schmidt v1](https://arxiv.org/pdf/1610.09093v1),
+  [Journal of Graph Theory](https://onlinelibrary.wiley.com/doi/abs/10.1002/jgt.22243)
+- Corollary 3 proves the edge bound under the seven-connectivity
+  hypothesis. The introduction now attributes the density bound
+  specifically to this earlier work. [Erginsoy, 1 August revision](https://raw.githubusercontent.com/cavit99/hadwiger-k7/2f78c8b46afc4ace5e7148f1e1d1f61314573689/results/hc7_k7minus_two_literal_k5_exclusion.md)
+
+The independent proof review below applies to the mathematics at Git
+revision `75ccd736fede6a5b94989415755d5454e5ee142b`. This editorial check
+compared the moved equality statement and proof opening and found the
+same hypotheses and conclusions. The Appendix A change is pagination only.
+The Introduction refers specifically to the constructed degree-four
+4-bilight extremal examples (`these 4-bilight extremal examples`), avoiding
+any overclaim about minimum degree five 4-clique sums at `4n-8`.
 
 ## Changed global argument
 
@@ -25,7 +71,7 @@ The proof minimizes the pair (order, edge count). If `ρ(G)≥−6`, deleting an
 
 ## Five-connected equality proof
 
-A reviewer separate from the construction independently reconstructed the whole of [Section 8](fiveconnected.tex) at the hash above. An additional reconstruction checked the two successive density-gaining contractions and the use of the earlier end lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
+A reviewer separate from the construction independently reconstructed the whole of [Section 8](fiveconnected.tex) in the prior proof revision, with source SHA-256 `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1`. An additional reconstruction checked the two successive density-gaining contractions and the use of the earlier end lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
 
 1. On eight vertices the two surviving four-edge complements are four disjoint edges and a four-cycle with four isolates. Only the former is five-connected. Splitting one of its vertices in a five-connected graph at the required density yields at least four of its six old neighbours at each end and nine incidences in total. The two ends can absorb vertices from distinct fully seen pairs. Only the third pair can remain missing.
 2. At a five-cut the side densities sum to `m+2`. The rooted table leaves exactly two heavy balances: three against three for the missing graph consisting of a triangle and a disjoint edge, and six against six for five independent roots. In either balance, a side supplies all missing root edges or two disjoint paths for a single chosen missing edge. The unique-neighbour contraction preserves internal connectivity and gives the claimed density and root contacts. The opposite model supplies every other missing edge on the same five labels. The retained side is five-connected after this substitution. In the three-against-three case, if the smaller graph is the exception, its two root vertices complete to the retained triangle are fixed. Choosing a different missing edge excludes the exception on the next substitution.

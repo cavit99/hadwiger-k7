@@ -319,7 +319,7 @@ critical-host results. It is navigation, not a second status ledger.
 by Cavit Erginsoy, with [source](paper/k7minus-six-colour/main.tex),
 [separate internal manuscript audit](paper/k7minus-six-colour/main_audit.md)
 and [build and verification instructions](paper/k7minus-six-colour/README.md).
-The 23-page draft includes the C21 argument, the sharp 4-bilight theorem,
+The 24-page draft includes the C21 argument, the sharp 4-bilight theorem,
 the five-connected equality theorem and the elementary nine-vertex lemma.
 The linked audit identifies the exact sources, external inputs and PDF.
 
