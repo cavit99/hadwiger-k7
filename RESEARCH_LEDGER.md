@@ -68,6 +68,7 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
 
 | Claim | Status and scope |
 |---|---|
+| [Three rooted responses in the degree-seven neighbourhood H₂](results/hc7_h2_three_pairs_facial_paths.md) | Audited unbounded implication. Covering each of 0,1,2 gives a seven-clique minor if one union of the three response paths and trees is planar after contracting 56 and adding 34. Whether all such unions can be nonplanar in a seven-connected host excluding the minor remains open. |
 | [Bipartite components outside two roots' common neighbourhood](results/hc7_two_root_independent_omissions.md) | Audited unbounded case closure. In particular, two nonadjacent roots cannot both have independent sets of nonneighbours in their deletion core in a counterexample. |
 | [Two-root Kempe minimum](barriers/hc7_two_root_kempe_minimum.md) | Audited 34-vertex barrier. One marked neighbour, a maximum omitted class of size six among minimizers, all locks in the same colouring and a shortest two-exchange extension. |
 | [All five paths at one fixed edge class](barriers/hc7_fixed_edge_colour_class.md) | Audited 36-vertex barrier at codegree four. Every five-colouring of the fixed remainder has all the paths, and a different class allows an extension. |

@@ -665,12 +665,87 @@ are distinct from theirs. In the graph induced by the exterior and
 touches both members of `A−{x}`. If one path kept all three contacts, this
 component, the two adjacent pieces of the path containing its separate ends,
 the three singleton vertices of `A` and `{u}` would give seven bags.
-Changing `x` may change the path. There is no proved exchange retaining
-the first two contacts. In exact `H3` a 4–5 path must leave a component at
+Changing `x` may change the path. The three-response theorem below gives
+a common path when the selected paths and trees admit the specified planar
+embedding. In exact `H3` a 4–5 path must leave a component at
 6 touching all four clique vertices for the construction with four
 singleton leaves and the path as one bag. The four-leaf Kempe star can
 separate 4 from 5. The `H4` example likewise separates its repeated pair
 even though vertex 0 is adjacent to four of the five roots.
+
+#### Three rooted responses on a common exterior
+
+**Written proof, separately audited.** For `H2`, coverage of the three
+vertices of `A={0,1,2}` suffices for the following alternative at every
+host order. Delete `u` and `A`, and contract `56` to `b`. The response
+omitting `i` and either `5` or `6` gives a `3–4` path and a disjoint
+tree containing `b` whose preimage touches both other vertices of `A`.
+Select any such path and tree for each of the three indices. If their
+union is planar after adding `34`, two fixed paths on the faces incident
+with that edge suffice. One avoids the trees of two distinct indices.
+Their union at `b` touches all of `A`. Its preimage, the two pieces of
+the path and the four singleton bags `0,1,2,u` give `K7`. Thus every selection
+in a host excluding `K7` must already give a nonplanar union after adding
+`34`. The proof uses bare rooted models and allows disconnected unions.
+[Three-response theorem](../results/hc7_h2_three_pairs_facial_paths.md) ·
+[Independent audit](../results/hc7_h2_three_pairs_facial_paths_audit.md)
+
+**Oracle outcome.** No seven-connected example satisfying coverage and
+excluding `K7` was obtained. Such an example would refute the
+Kawarabayashi–Toft two-apex conjecture. For `H2,H3`, even adding a
+single vertex to an arbitrary `K6`-minor-free base is excluded by
+coverage. If the deleted vertex is a neighbour of `u`, add `u` to
+the five bags for a pair covering it. If it lies outside `N[u]`, add
+`u` to the local five bags. These are `0,1,2,35,46` for `H2`
+and `0,1,2,3,456` for `H3`, where a string denotes one bag. For
+deletion of `u` itself, append any exterior component to the same
+five bags. Such a component exists and sees all seven neighbours by
+seven-connectivity.
+[Niu and Zhang, Question 1.4](https://math.wvu.edu/~cqzhang/Publication-files/my-paper/DM-2009-Apex.pdf#page=2)
+
+Three explicit seven-cut gluings pass every rooted test on their respective
+neighbourhoods but already contain `K8`. Take the 27-vertex `H2`, `H3`
+or `H4` example as the first
+piece, use the `H3` example as the second, and identify precisely the
+equally labelled vertices 8 through 14. Keep all edges. In the second
+piece relabel 0 through 7 as 27 through 34 and 15 through 26 as
+35 through 46. Each 47-vertex graph stays connected after six deletions
+because both pieces stay connected and still intersect. The first centre,
+7, has degree seven. Here are seven mutually adjacent bags in root order
+0 through 6, all avoiding 7.
+
+| First piece | Seven bags |
+|---|---|
+| `H2` | `{0}, {1}, {2,9}, {3,10,19,18}, {4,8}, {5,11,27}, {6,13,14,29}` |
+| `H3` | `{0}, {1,10,18,19,20,21}, {2}, {3,11,29}, {4,9,27}, {5,12,13}, {6,14,15,16,8}` |
+| `H4` | `{0,8,27}, {1}, {2,9,17,18,29}, {3,12}, {4,16,20,25,26}, {5,11}, {6,13,14}` |
+
+Deleting any two bags gives the requested five roots for that pair.
+Retaining all seven and adjoining the centre gives the larger minor.
+These are failed constructions for the oracle.
+[Piece definitions and adjacency generator](../barriers/hc7_degree7_three_kempe_models_verify.py)
+
+**Remaining inference.** Nonplanarity of the augmented union supplies
+neither a real `3–4` path avoiding a tree with all three contacts nor
+a different seven-bag allocation. A linkage in the augmented graph
+could use the added edge itself. In `H3` there is a different simultaneous
+obligation. Contract `56` after deleting `u,0,1,2,3`. Seek disjoint
+connected sets at `4` and at `56` touching `{2,3}` and `{0,1}`,
+respectively. Each pair `(i,6)` gives this construction with just the
+contact at `i` omitted. Indeed, retain its bags at 4 and 5, give each
+the path up to the appropriate contact root inside that root's bag,
+leaving the root itself free, and restore 6 at 5. A common allocation
+would complete the four clique singletons with these two bags and `u`.
+The four choices can use different paths.
+
+Seven-connectivity guarantees five-connectivity after deleting `x,y`
+and four-connectivity after deleting `u,x,y`. In the certified `H3`
+response for `45`, deleting 8,14,15,16 after the triple deletion
+isolates 6. A fifth unit in the critical host would need another
+argument. The unrooted minor theorems do not prescribe these bags, and
+the rooted frame theorem requires a pointed frame at the specified roots.
+[Lo, Theorem 1.3](https://arxiv.org/html/2603.27973v1) ·
+[Kawarabayashi and Simon, Theorem 10](https://arxiv.org/html/2611.12172v1)
 
 #### Next attack: the split-clique neighbourhood
 

@@ -867,6 +867,21 @@ does_not_prove = ["arbitrary triangle-containing shores", "cells with other boun
 keywords = ["seven-boundary cell", "triangle-free", "five-fan", "boundary roots", "outside clique", "complete family closure"]
 
 [[claims]]
+id = "hc7.h2_three_pairs_facial_paths"
+title = "Three rooted responses at the triangle of the degree-seven neighbourhood H2"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_h2_three_pairs_facial_paths.md"
+audit = "results/hc7_h2_three_pairs_facial_paths_audit.md"
+expected_source_sha256 = "e379042c3fc650361cc5285f9cc8d9cfecbff628651e0d07991ed9006643c5ed"
+active = false
+scope = "arbitrary finite simple hosts with the specified H2 edges and a five-root model for each of three omitted pairs covering 0,1,2"
+label_fidelity = "the final path avoids the merged 56 vertex, its component lifts along the actual edge 56 and the three triangle roots remain singletons"
+conclusions = ["a K7 in the original host or nonplanarity of every selected union of the three paths and trees after contracting 56 and adding 34"]
+does_not_prove = ["exclusion of the nonplanar alternative in a seven-connected host", "unrestricted H2 closure", "minimum degree eight"]
+keywords = ["H2", "degree seven", "three rooted responses", "cofacial vertices", "facial paths", "rooted K5"]
+
+[[claims]]
 id = "hc7.two_triangle_spanning_family"
 title = "Degree-seven neighbourhoods containing a universal neighbour and two disjoint triangles"
 kind = "theorem"
@@ -22583,7 +22598,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "49711217b35ebfdb436fa44f84815323db242791776ec0103f5170926939d3a1"
+expected_source_sha256 = "4471a9d4ea2dee47409d6b52842acb2e2d953e0fd9fbdfe57f30ab9001db822c"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

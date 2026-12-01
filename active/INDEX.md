@@ -54,7 +54,8 @@ Immediate barriers:
 
 - [Degree-seven neighbourhood families](hc7_c21_rooted_density_construction.md#which-supergraphs-of-the-four-minimal-neighbourhoods-are-excluded)
   and the [split-clique construction](hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood).
-  The two-triangle theorem allows arbitrary cross edges. All four edge-minimal families remain open.
+  The two-triangle theorem allows arbitrary cross edges. The [three-response theorem for H₂](../results/hc7_h2_three_pairs_facial_paths.md)
+  forces nonplanarity on every selected union of paths and trees after the specified edge addition. All four edge-minimal families remain open.
 - [Five-connected equality theorem](../paper/k7minus-six-colour/fiveconnected.tex)
   and [complete manuscript](../paper/k7minus-six-colour/main.pdf).
   The unique five-connected exception at `4n−8` edges is `K2,2,2,2`.
