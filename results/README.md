@@ -45,6 +45,18 @@ refute triangle-free sufficiency and hereditary canonical-test sufficiency.
 Every subgraph of each target passes the canonical two-copy test, while an
 explicit scheme has no fully rooted minor. The bipartite theorem is unaffected.
 
+## Spanning `K_7^-` reductions towards `HC_7`
+
+These audited reductions apply to a hypothetical minimum counterexample to `HC_7` (via C21) or to general graphs under their stated hypotheses; `HC_7` itself remains open.
+
+| Theorem | Proof and audit | Exact scope |
+|---|---|---|
+| Deficient shores of a minimum spanning `K_7^-` model | [Proof](hc7_spanning_deficient_shores.md) · [Audit](hc7_spanning_deficient_shores_audit.md) | Minimizing sorted shore sizes makes both deficient branch sets induced paths; a nonsingleton path reserves two private rows per endpoint and sends all interior outside edges to the fifth row. |
+| Two nonadjacent roots over a complete join | [Proof](hc7_two_root_join_reduction.md) · [Audit](hc7_two_root_join_reduction_audit.md) | If `J=G-{a,b}` (`ab` nonadjacent) has `χ(J)=6` and disconnected complement, `G` is six-colourable or contains `K_7`; hence `G-{a,b}` has connected complement in any minimum `HC_7` counterexample. |
+| Two adjacent roots over a complete join | [Proof](hc7_adjacent_root_join_reduction.md) · [Audit](hc7_adjacent_root_join_reduction_audit.md) | If `J=G-{x,y}` (`xy` an edge) has `χ(J)≤6` and disconnected complement in three-connected `G`, then `G` is six-colourable, contains `K_7`, or has a spanning `K_7^-` model with singleton deficient shores; thus any minimum `HC_7` counterexample without singleton shores has three-connected complement. |
+| Two fifth-row gates for a deficient path interior | [Proof](hc7_interior_path_two_gates.md) · [Audit](hc7_interior_path_two_gates_audit.md) | For a deficient induced path of length `k≥2`, two vertices in the fifth row separate its interior's row neighbours from four of the five foreign bags, forcing at least three distinct neighbours in the unique remaining foreign bag. |
+| Common-neighbour separators and `K_4`-minor exclusion | [Proof](hc7_edge_shore_common_neighbour_separator.md) · [Audit](hc7_edge_shore_common_neighbour_separator_audit.md) | For any two vertices `x,y` on a nonsingleton deficient path, `C=N(x)∩N(y)` contains no separator of `G-{x,y}`, has `Δ(G[C])≤3`, excludes `K_4` as a minor, and is three-colourable. |
+
 ## Structural results for the `K_7^-` critical host
 
 These results are preserved inputs and earlier checkpoints; the complete

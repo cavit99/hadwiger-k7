@@ -14,16 +14,31 @@
 
 Selected audited inputs:
 
+- [Two-vertex separations of the complement](../results/hc7_adjacent_root_join_reduction.md).
+  A minimum counterexample already has a spanning model with two singleton
+  deficient bags whenever its complement fails three-connectivity.
 - [Two induced paths at the missing edge and their actual contraction colourings](../results/hc7_spanning_deficient_shores.md).
   This deduction obtains the initial model from C21. After minimizing the two
   deficient branch sets, all exterior neighbours of the interior of either
   path belong to a single common branch set.
+- [Two vertices of the fifth row separate an interior from four bags](../results/hc7_interior_path_two_gates.md).
+  The separated region has neighbours in a unique fifth external bag,
+  including at least three different vertices of that bag.
+- [Common neighbours of any pair on a deficient path](../results/hc7_edge_shore_common_neighbour_separator.md).
+  A separating subset or a vertex with four neighbours inside the common
+  neighbourhood gives seven complete bags or a spanning model with both
+  deficient shores singletons.
+- [Two nonadjacent roots over a complete join](../results/hc7_two_root_join_reduction.md).
+  In a minimum counterexample the complement stays connected after deleting
+  the ends of any of its edges. This excludes an entire class of singleton
+  cores for all root attachments.
 
 Immediate barriers:
 
 A shorter model or an extending colouring of the original graph is still
-required. At two singleton shores, a six-colouring of their common complement
-must omit a colour at each shore. The [technical frontier](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
+required. At two singleton shores the remaining six-chromatic core has
+connected complement. Its colouring must omit a colour at each root, or its
+attachments must give seven clique-minor bags. The [technical frontier](hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
 gives the precise open inference and the scope of the rank examples.
 
 ## Conditional routes

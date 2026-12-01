@@ -27,7 +27,7 @@ Both manuscripts have self-contained computation-free proofs and separate intern
 
 **Status:** Conjectural target.
 
-`HC_7` is not proved: whether every finite simple $K_7$-minor-free graph is six-colourable remains open. Counterexamples to the general Hadwiger conjecture for large $t$ ([Lean formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) · [review](archive/openai_math_review_2026-10-07/README.md)) satisfy $\alpha(G) \le 2$ and contain $K_7$ at large orders, while seven-connected double-apex planar triangulations reach $5n-15$ edges without a $K_7$ minor, placing `HC_7` beyond $4n-O(1)$ edge-density methods alone. Ongoing work combines proper-minor six-colourings with spanning $K_7^-$ models provided by C21; see the [research ledger](RESEARCH_LEDGER.md) and [active index](active/INDEX.md).
+`HC_7` is not proved: whether every finite simple $K_7$-minor-free graph is six-colourable remains open. Counterexamples to the general Hadwiger conjecture for large $t$ ([Lean formalisation](https://github.com/EdouardBonnet/hadwiger-counterexample) · [review](archive/openai_math_review_2026-10-07/README.md)) satisfy $\alpha(G) \le 2$ and contain $K_7$ at large orders, while seven-connected double-apex planar triangulations reach $5n-15$ edges without a $K_7$ minor, placing `HC_7` beyond $4n-O(1)$ edge-density methods alone. Using C21 to supply spanning $K_7^-$ models in a hypothetical minimum counterexample, audited reductions restrict any nonsingleton deficient shore to an induced path over a three-connected complement with two fifth-row interior gates and subcubic $K_4$-minor-free common neighbourhoods; see the [research ledger](RESEARCH_LEDGER.md) and [active index](active/INDEX.md).
 
 ## Repository Structure & Verification
 
