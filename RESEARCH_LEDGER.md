@@ -33,7 +33,13 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
 
 1. **Global obligation.** Prove that every `K7`-minor-free graph is
    six-colourable. C21 supplies a spanning model missing only one
-   adjacency in every hypothetical minimum counterexample.
+   adjacency in every hypothetical minimum counterexample. If its
+   complement has a vertex separator of order at most two, the host
+   already has a spanning model with two singleton deficient bags.
+   Thus any minimum model with a nonsingleton deficient shore occurs
+   in a host whose complement is three-connected.
+   [Global complement reduction](results/hc7_adjacent_root_join_reduction.md) ·
+   [Separate audit](results/hc7_adjacent_root_join_reduction_audit.md)
 2. **Conditional refinement.** Minimize the sorted sizes of the two
    anticomplete branch sets over spanning models of the original graph.
    Both are induced paths. A nonsingleton path reserves at least two

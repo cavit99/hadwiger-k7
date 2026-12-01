@@ -33,6 +33,41 @@ kind = "uses"
 note = "Five rooted branch sets and two helpers are joined to a rooted clique on the opposite side."
 
 [[claims]]
+id = "hc7.adjacent_root_join_reduction"
+title = "Two singleton shores or three-connected complement"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_adjacent_root_join_reduction.md"
+audit = "results/hc7_adjacent_root_join_reduction_audit.md"
+expected_source_sha256 = "df8f04a29da27f0497fcde3ea0b5cd77bd07561f91f72c18084bbb31529ca582"
+active = true
+scope = "three-connected hosts in which deleting an adjacent pair leaves a complete join with chromatic number at most six; global corollary in every minimum HC7 counterexample"
+strict_parameter = "a newly constructed spanning model with both deficient shores singleton has absolute minimum sorted pair"
+colour_compatibility = "a factor admits one pole if an optimal factor colouring extends to it; distinct factor palettes and the colourful-set theorem through order four control the paired restrictions"
+label_fidelity = "when two distinct pure pole bags cannot be merged, five factor-meeting bags can instead receive a new nonadjacent singleton pair"
+conclusions = ["a six-colouring, a K7 minor or a spanning model with two singleton deficient shores", "unless the singleton pair is already attainable, a minimum counterexample has three-connected complement"]
+does_not_prove = ["a contradiction from singleton shores", "every path shortens in a host with three-connected complement", "HC7"]
+keywords = ["complement separator", "two adjacent roots", "complete join", "spanning model", "singleton shores", "colourful set"]
+
+[[relations]]
+source = "hc7.adjacent_root_join_reduction"
+target = "hc7.two_root_join_reduction"
+kind = "uses"
+note = "The nonadjacent case excludes a separating pair that is an edge of the complement, supplying the other half of the global corollary."
+
+[[relations]]
+source = "hc7.adjacent_root_join_reduction"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "The global application uses the minimum-host hypotheses and compares the new singleton pair with the original spanning rank."
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.adjacent_root_join_reduction"
+kind = "uses"
+note = "The nonsingleton branch of the global target can be restricted to hosts whose complement is three-connected."
+
+[[claims]]
 id = "hc7.deficient_path_common_neighbour_separator"
 title = "Common-neighbour separators for two vertices of a deficient shore"
 kind = "theorem"
@@ -21979,7 +22014,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "e3bb07bebf93258d292148a8cb141ba581f6f3338ade9f78fe8ebc1cf9071e07"
+expected_source_sha256 = "253467933f656037f78e1b4fda5a7d9bd898543307d5ce50dedff05051a4dcf3"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

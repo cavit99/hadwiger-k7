@@ -14,6 +14,9 @@
 
 Selected audited inputs:
 
+- [Two-vertex separations of the complement](../results/hc7_adjacent_root_join_reduction.md).
+  A minimum counterexample already has a spanning model with two singleton
+  deficient bags whenever its complement fails three-connectivity.
 - [Two induced paths at the missing edge and their actual contraction colourings](../results/hc7_spanning_deficient_shores.md).
   This deduction obtains the initial model from C21. After minimizing the two
   deficient branch sets, all exterior neighbours of the interior of either

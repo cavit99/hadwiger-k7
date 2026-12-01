@@ -197,15 +197,25 @@ join, each factor has chromatic number at most four and its common
 neighbours meet every colour in every optimal factor colouring. The
 rooted Hadwiger theorem through four supplies that many pairwise adjacent
 bags meeting the common neighbours in each factor. The join combines
-them into five bags adjacent to both edge ends. For a six-chromatic
-join, a clique model on one factor together with the adjacent ends can
-have *both* ends as separate singleton bags. A model from another
-factor touching one singleton does not establish contact with the
-other. The remaining construction must preserve these two contacts
-simultaneously or find a different clique model. The separate Kempe
-components also lack the incidence conditions of a single rooted
-bipartite scheme, which are needed before applying contractibility.
+them into five bags adjacent to both edge ends.
 [Common-neighbour recolouring, Theorem 2.3](../results/hc7_leaf_rooted_chromatic_drop.md#theorem-23-uniform-common-neighbour-rooted-composition)
+
+For a six-chromatic join, both adjacent poles can occur as separate
+singleton bags of the same local clique model. The last case has a
+bipartite factor and a four-chromatic factor. Adding one vertex of the
+bipartite factor to the four-chromatic factor and the poles gives a
+six-chromatic subgraph. A six-bag model there either retains both poles
+and can be completed, or leaves five bags touching two different
+nonadjacent vertices. These five bags grow to span the complement
+of the new singleton pair. The argument works for any adjacent pair
+whose deletion leaves a nontrivial complete join. Together with the
+nonadjacent-pair theorem below this proves that a minimum host with
+a complement separator of order at most two already admits two
+singleton shores. For a host with three-connected complement, a general
+edge-shore contraction still has no guaranteed lift. Separate Kempe components need not supply the
+incidences of one rooted bipartite scheme.
+[Adjacent-root theorem and global corollary](../results/hc7_adjacent_root_join_reduction.md) ·
+[Separate audit](../results/hc7_adjacent_root_join_reduction_audit.md)
 
 **Two singleton shores.** If the complement of the six-chromatic
 core is disconnected, its join factors have disjoint optimal palettes.
