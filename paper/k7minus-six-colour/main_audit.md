@@ -6,21 +6,21 @@
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `f86e476843932a1cc733d80f373ebab9e1219c039bb9486390c852d0097b677d` |
+| [main.tex](main.tex) | `37749d4b6fc822cb25d13fb9cad1538087463c4f4731480bfbaaa34d386a3901` |
 | [preliminaries.tex](preliminaries.tex) | `55483d86c87e434c9dcf1be9c3ec1bf499270d10f746f031176cc15c089b731e` |
-| [rooted.tex](rooted.tex) | `3063599d51a564bc9bea7823be301e5bc92a42afffef7c4e49a517a3ecb5202a` |
+| [rooted.tex](rooted.tex) | `7684db84168795733042ab1b175fc97bed05ca030d209da8bc59b4aab574978f` |
 | [global.tex](global.tex) | `603ed818677abd2e8cb462e24c794d756c5f6539f6d50fb9eb942bc2c2987efe` |
 | [fiveconnected.tex](fiveconnected.tex) | `54538c1adec35c975a915a064c266e5a5cbb5d855bb187e779cdf0a8110c10ec` |
 | [finite.tex](finite.tex) | `51ddb23ddf33e6e6b942d55860f4e6578831b82e01affc9488b05d4fc4818faf` |
 | [deg5_figure.tex](deg5_figure.tex) | `6bd3067d3f1e95a3884dbaeac0dd345d66b8953d8666bc72282c62fa804204ee` |
 | [references.bib](references.bib) | `220d385a58156bb11588a89305f24853561d285dc954717d039d8c09a41a0e16` |
-| [main.pdf](main.pdf) | `9c86ea6e9cd59285466e801d5fea248663bf5571d647815b9be7b016376a35e0` |
+| [main.pdf](main.pdf) | `b5b7a1df33eafd96d0b37bfdc08a761959d4a876aae488ed1ef72d590fd3b458` |
 
 The unified manuscript has 16 A4 pages (consolidated from 24 pages by sharing the eight-vertex classification, five-cut connectivity criterion, local crossing-cut lemma, and minimum-degree-six elimination across the $4n-7$ and $4n-8$ regimes without dropping any proof step). All 16 pages were inspected from rendered PNGs, including Theorems 1.1 and 1.2 on page 1, Theorem 2.1 on page 2, the rooted target tables on pages 3 and 12, Figure 1 (the two-panel TikZ illustration of the local degree-five four-cycle and diamond configurations) on page 11, Section 7 (`fiveconnected.tex`), Appendix A on page 15, and the Use of AI and References on page 16. Tectonic and BibTeX completed with zero LaTeX warnings and zero overfull or underfull boxes. All `\ref`, `\eqref`, and `\cite` targets resolved cleanly.
 
 ### Cold reconstruction audit of the unified 16-page rewrite
 
-An independent read-only reconstruction audit checked every quantifier, density inequality, connectivity claim, contraction preimage lift, cross-reference, external citation, and all 189 bag-pair checks of Appendix A across `main.tex`, `preliminaries.tex`, `rooted.tex`, `global.tex`, `fiveconnected.tex`, `finite.tex`, and `references.bib`, returning **PASS** with zero proof gaps. Three minor local precision improvements flagged during that pass were applied before sealing the hashes above: explicit handling of $e(D)\le1$ and at-most-one remaining nonedge in Lemma 2.2 (`preliminaries.tex`), allowing $|A\cup D|\ge5$ boundary branch sets in Lemma 4.5 (`rooted.tex`), and stating $N_G(U)=R\cup D$ directly for the four-cycle $U$ in Lemma 6.3 (`global.tex`).
+An independent read-only reconstruction audit checked every quantifier, density inequality, connectivity claim, contraction preimage lift, cross-reference, external citation, and all 189 bag-pair checks of Appendix A across `main.tex`, `preliminaries.tex`, `rooted.tex`, `global.tex`, `fiveconnected.tex`, `finite.tex`, and `references.bib`, returning **PASS** with zero proof gaps. Three minor local precision improvements flagged during that pass were applied before sealing the hashes above: explicit handling of $e(D)\le1$ and at-most-one remaining nonedge in Lemma 2.2 (`preliminaries.tex`), allowing $|A\cup D|\ge5$ boundary branch sets in Lemma 4.5 (`rooted.tex`), and stating $N_G(U)=R\cup D$ directly for the four-cycle $U$ in Lemma 6.3 (`global.tex`). A final editorial pass re-attached "with five edges to spare" specifically to the exception-free $4n-7$ bound in the Abstract and Section 1, restored the closing proof-method sentence in the Abstract, and improved paragraph pacing and variable naming in Lemmas 3.2–3.3 without changing any mathematical inference.
 
 ### Citation and editorial check
 

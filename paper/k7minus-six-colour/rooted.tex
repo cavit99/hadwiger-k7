@@ -33,25 +33,27 @@ degree at least four, then $(R,S)$ contains a rooted triangle minor.
 Any three distinct vertices $a,b,c$ of a two-connected graph admit a rooted
 triangle minor: a cycle through $a,b$ together with a two-fan from $c$ (if
 $c$ is off the cycle) forms either a cycle through $a,b,c$ or a theta whose
-three internally disjoint paths contain $a,b,c$ separately, and assigning the
-two poles of the theta to the $a$- and $b$-paths gives three pairwise adjacent
-connected branch sets.
+three internally disjoint paths contain $a,b,c$ separately. Assigning the
+two poles of the theta to the $a$- and $b$-paths gives three pairwise
+adjacent connected branch sets.
 
-In the block-cut tree of $R$ (mapping cutvertex roots to their cutvertex nodes
-and other roots to their unique blocks), if the median of the three root nodes
-is a block, the three disjoint root paths to that two-connected block lift a
-rooted triangle minor on their attachments. If the median were a cutvertex $c$,
-each component of $R-c$ would contain at most one root; internal
-three-connectivity forces every component of $R-c$ to contain no nonroots,
-making $c$ the sole nonroot and contradicting $d_R(c)\ge4$.
+Consider the block-cut tree of $R$, mapping each root to its cutvertex node
+if it is a cutvertex and to its unique block otherwise. If the median of
+the three root nodes is a block, the three disjoint root paths into that
+two-connected block lift a rooted triangle minor on their attachments.
+If the median is a cutvertex $c$, each component of $R-c$ contains at most
+one root; internal three-connectivity then forces every component of $R-c$
+to contain no nonroots, leaving $c$ as the sole nonroot and contradicting
+$d_R(c)\ge4$.
 \end{proof}
 
-To construct a rooted dart on four independent roots $Z$, we use the terminal
-step from the proof of~\cite[Lemma~3.1]{DNR2026} (which requires no density
-hypothesis): if $T$ is a tree with leaf set $Z$ chosen to minimise the distance
-between its two branching vertices $v_1,v_2$ (possibly $v_1=v_2$), then $R$
-contains a $Z$-rooted dart unless $\{v_1,v_2\}$ separates two roots of $Z$
-from the other two.
+To construct a rooted dart on four independent roots $Z$ in a four-rooted
+graph $(F,Z)$, we use the terminal step from the proof
+of~\cite[Lemma~3.1]{DNR2026} (which requires no density hypothesis): if $T$
+is a tree in $F$ with leaf set $Z$ chosen to minimise the distance between
+its two branching vertices $v_1,v_2$ (possibly $v_1=v_2$), then $(F,Z)$
+contains a rooted dart unless $\{v_1,v_2\}$ separates two roots of $Z$ from
+the other two.
 
 \begin{lemma}[Rooted dart]\label{lem:dart}
 Every internally four-connected four-rooted graph $(F,Z)$ with at least two
@@ -61,25 +63,27 @@ nonroots and nonroot minimum degree at least five contains a rooted dart.
 \begin{proof}
 We induct on $|V(F)|$, deleting all edges inside $Z$ without affecting nonroot
 degrees or internal four-connectivity. For any partition of $Z$ into two pairs,
-Menger's theorem supplies two disjoint paths between the pairs; otherwise a
+Menger's theorem supplies two disjoint paths between the pairs: otherwise a
 cut of size at most one together with either pair would bound a nonempty
 nonroot shore by at most three vertices, contradicting internal
 four-connectivity and $|V(F)\setminus Z|\ge2$.
 
 Each component of $F-Z$ sees all four roots and thus contains a tree with leaf
 set $Z$. Choose one minimising the distance between its branching vertices
-$v_1,v_2$. Since a one-vertex separation between root pairs is impossible, we
-have a rooted dart unless $v_1\neq v_2$ and $F$ admits a separation $(B_1,B_2)$
-with $B_1\cap B_2=\{v_1,v_2\}$ and $|Z\cap B_1|=|Z\cap B_2|=2$. Put
-$Z_i=(Z\cap B_i)\cup\{v_1,v_2\}$ and $W_i=B_i\setminus Z_i$. If
+$v_1,v_2$. Since a one-vertex separation between root pairs is impossible,
+$(F,Z)$ has a rooted dart unless $v_1\neq v_2$ and $F$ admits a separation
+$(B_1,B_2)$ with $B_1\cap B_2=\{v_1,v_2\}$ and $|Z\cap B_1|=|Z\cap B_2|=2$.
+
+Put $Z_i=(Z\cap B_i)\cup\{v_1,v_2\}$ and $W_i=B_i\setminus Z_i$. If
 $W_1=W_2=\varnothing$, then $d_F(v_i)\ge5$ makes $v_1,v_2$ adjacent to each
 other and complete to $Z$, so $\{v_1\}$ as helper and $v_2$ absorbed into a
-root give a rooted dart. Otherwise some $W_i$ is nonempty; then $|W_i|\ge2$
-by the degree bound, and $(F[B_i],Z_i)$ is internally four-connected of smaller
-order, so induction yields a $Z_i$-rooted dart. Taking two disjoint paths in $F$
-between $Z\cap B_1$ and $Z\cap B_2$, their terminal segments from their last
-visits to $\{v_1,v_2\}$ into $Z\setminus B_i$ extend the branch sets at
-$v_1,v_2$ to the two opposite roots.
+root yield a rooted dart. Otherwise some $W_i$ is nonempty; then $|W_i|\ge2$
+by the nonroot degree bound, and since $N_F(W_i)\subseteq Z_i$ the smaller
+instance $(F[B_i],Z_i)$ remains internally four-connected, so induction gives
+a $Z_i$-rooted dart. Taking two disjoint paths in $F$ between $Z\cap B_1$ and
+$Z\cap B_2$, their terminal segments from their last visits to $\{v_1,v_2\}$
+into $Z\setminus B_i$ extend the branch sets at $v_1,v_2$ to the two opposite
+roots.
 \end{proof}
 
 A graph is \emph{quasi-five-connected} if it is four-connected and has no
