@@ -99,19 +99,21 @@ nontrivial five-fragment can then be chosen so that singleton fragments
 cannot spoil the final cut argument. This is a written proof with
 a separate reconstruction on the exact source. The 4-bilight maximum
 remains `4n−8` at every order from eight.
-Lean verifies both avoiding families at every stated order and the
-fragment-end argument. Lean now derives six-connectivity of a minimum
-4-bilight counterexample from the labelled rooted targets, the two-helper
-theorem and the DNR replacement and extraction rules. Together with the
-DNR critical-graph and four-terminal inputs, this gives the sharp
-`4n−7` bound and the C21 colouring conclusion.
-Its finite classification uses three checks evaluated by Lean's native
-compiler. The general five-connected upper bound has a written proof
-and a partial formalisation.
+Lean now verifies all four main theorems of the manuscript (`0` `sorry`s,
+`0` `axiom`s across 85 modules): the five-rooted two-helper theorem
+(`C21.Graph.rootedHelpers`, including finite Menger and Mader's atom theorem,
+using only `[propext, Classical.choice, Quot.sound]`), the sharp `4n−7`
+4-bilight bound (`extremal_seven_complete`), the C21 six-colourability
+theorem (`sharp_and_C21_complete`), and the arbitrary-order five-connected
+`4n−8` equality theorem with unique exception `K2,2,2,2`
+(`fiveConnectedException_complete`), together with both all-order avoiding
+families. The complete top-level theorems take only the named published
+external literature theorems as explicit parameters, and use three finite
+checks evaluated by Lean's native compiler (`Lean.ofReduceBool`).
 [Manuscript equality theorem](paper/k7minus-six-colour/fiveconnected.tex) ·
 [Manuscript audit](paper/k7minus-six-colour/main_audit.md) ·
 [4-bilight proof](results/hc7minus_sharp_bilight_density.md) ·
-[Lean verification and remaining hypotheses](paper/k7minus-six-colour/lean/README.md)
+[Lean verification and external parameters](paper/k7minus-six-colour/lean/README.md)
 
 ## Earlier degree-seven construction
 

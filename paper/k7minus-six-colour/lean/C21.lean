@@ -10,11 +10,13 @@ import C21.SmallOrder
 import C21.RootedSeparation
 import C21.SixConnectivity
 import C21.BilightGlobal
+import C21.RootedHelpers
+import C21.FiveConnected
 
 namespace C21.Graph
 
-/-- The full five-connected equality statement. The component proofs below
-include the inverse split of the exceptional graph and the all-order lower witness. -/
+/-- The full five-connected equality statement (Theorem 1.2), proved in
+`fiveConnectedException` and `fiveConnectedException_complete`. -/
 def FiveConnectedException : Prop := ∀ G : Graph, KConnected 5 G →
   4*G.n ≤ G.edges+8 → IsMinor k7minus G.graph ∨ Nonempty (G.graph ≃g crossPolytope)
 
@@ -57,6 +59,35 @@ theorem sharp_and_C21_of_literature (dnr : DNR16) (rst : DegreeSix.FourTerminalB
     (reduction : RootedSeparation.DNR_Reduction) (extract : RootedSeparation.DNR_Extraction) :
     Extremal 7 ∧ ColourConclusion :=
   sharp_and_C21 dnr (BilightGlobal.structureAt_seven targets helpers extract reduction) rst
+
+/-- Theorem 2.1. The sharp 4-bilight 4n - 7 bound from the named external literature inputs alone. -/
+theorem extremal_seven_complete (rst : DegreeSix.FourTerminalBound)
+    (targets : RootedSeparation.RootedTargets)
+    (reduction : RootedSeparation.DNR_Reduction)
+    (rootedReduction : HelperReductions.RootedReduction)
+    (extract : RootedSeparation.DNR_Extraction) :
+    Extremal 7 :=
+  FiveConn.extremal rst targets (rootedHelpers targets rootedReduction) reduction extract
+
+/-- Theorems 1.1 and 2.1. The sharp 4-bilight bound and six-colourability of K7^- -minor-free
+graphs from the named external literature inputs alone. -/
+theorem sharp_and_C21_complete (dnr : DNR16) (rst : DegreeSix.FourTerminalBound)
+    (targets : RootedSeparation.RootedTargets)
+    (reduction : RootedSeparation.DNR_Reduction)
+    (rootedReduction : HelperReductions.RootedReduction)
+    (extract : RootedSeparation.DNR_Extraction) :
+    Extremal 7 ∧ ColourConclusion :=
+  sharp_and_C21_of_literature dnr rst targets (rootedHelpers targets rootedReduction) reduction extract
+
+/-- Theorem 1.2. The five-connected 4n - 8 bound with unique exception K_{2,2,2,2}
+from the named external literature inputs alone. -/
+theorem fiveConnectedException_complete (rst : DegreeSix.FourTerminalBound)
+    (targets : RootedSeparation.RootedTargets)
+    (reduction : RootedSeparation.DNR_Reduction)
+    (rootedReduction : HelperReductions.RootedReduction)
+    (extract : RootedSeparation.DNR_Extraction) :
+    FiveConnectedException :=
+  fiveConnectedException rst targets (rootedHelpers targets rootedReduction) reduction extract
 
 end C21.Graph
 
@@ -129,3 +160,10 @@ end C21.Graph
 #print axioms C21.Graph.BilightGlobal.low
 #print axioms C21.Graph.BilightGlobal.structureAt_seven
 #print axioms C21.Graph.sharp_and_C21_of_literature
+#print axioms C21.Graph.HelperAtom.maderAtom
+#print axioms C21.Graph.HelperIsolator.fiveRootIsolator
+#print axioms C21.Graph.rootedHelpers
+#print axioms C21.Graph.extremal_seven_complete
+#print axioms C21.Graph.sharp_and_C21_complete
+#print axioms C21.Graph.fiveConnectedException
+#print axioms C21.Graph.fiveConnectedException_complete

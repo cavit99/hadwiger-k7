@@ -1,21 +1,30 @@
-# Lean verification of the C21 density argument
+# Lean verification of the C21 density and five-connected theorems
 
-The project uses Lean 4.19.0 and mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`. It proves the structural argument for the sharp 4-bilight bound, the all-order lower constructions, the eight-vertex classification and the terminal degree arguments. [Top-level declarations](C21.lean).
+The project uses Lean 4.19.0 and mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b` (85 Lean files, `0` `sorry`s, `0` `axiom`s). It formalizes all four main theorems of the manuscript — six-colourability of `K₇⁻`-minor-free graphs (Theorem 1.1), the five-connected `4n−8` equality theorem with unique exception `K₂,₂,₂,₂` (Theorem 1.2), the sharp 4-bilight `4n−7` bound (Theorem 2.1), and the five-rooted two-helper theorem (Theorem 4.1) — together with both all-order sharpness families, the eight-vertex classification, finite vertex Menger, and Mader's atom theorem. [Top-level declarations](C21.lean).
 
-## The sharp upper bound and C21
+## Main theorems and external literature inputs
 
-`C21.Graph.sharp_and_C21_of_literature` proves `Extremal 7 ∧ ColourConclusion`. Every 4-bilight graph of order `n ≥ 3` with at least `4n−7` edges contains a `K₇` minus an edge minor, and every graph excluding that minor is six-colourable. The theorem has six explicit mathematical parameters. [Theorem](C21.lean).
+The complete top-level entry points in [C21.lean](C21.lean) take **only** named published external literature theorems as explicit parameters:
 
-| Parameter | Mathematical input |
+- `C21.Graph.rootedHelpers : RootedSeparation.RootedHelpers` (Theorem 4.1) takes `RootedTargets` and `HelperReductions.RootedReduction`.
+- `C21.Graph.extremal_seven_complete : Extremal 7` (Theorem 2.1) takes `FourTerminalBound`, `RootedTargets`, `DNR_Reduction`, `RootedReduction`, and `DNR_Extraction`.
+- `C21.Graph.sharp_and_C21_complete : Extremal 7 ∧ ColourConclusion` (Theorems 1.1 and 2.1) adds `DNR16` for the six-colourability implication.
+- `C21.Graph.fiveConnectedException_complete : FiveConnectedException` (Theorem 1.2) takes `FourTerminalBound`, `RootedTargets`, `DNR_Reduction`, `RootedReduction`, and `DNR_Extraction` (no `DNR16` needed).
+
+| Parameter | Published external literature input |
 | --- | --- |
-| `DNR16` | A minor-minimal counterexample to six-colourability excluding the target is seven-connected and has at least `4n−2` edges. [Dvořák, Norin and Rahman, Theorem 1.6](https://arxiv.org/html/2609.17760v1#S1) · [Lean statement](C21/Reduction.lean) |
-| `DegreeSix.FourTerminalBound` | Four distinct ordered terminals in an induced graph on `W` give a disjunction. There are crossing disjoint paths, there is a terminal-free shore of size at least two with at most three external neighbours in `W`, or the edge count is at most `3n−7` for `n = W.card`. This combines Robertson–Seymour–Thomas (2.4) with the disc edge count. [Lean statement](C21/DegreeSix.lean) |
+| `DNR16` | A minor-minimal counterexample to six-colourability excluding `K₇⁻` is seven-connected and has at least `4n−2` edges. Used only for `ColourConclusion`. [Dvořák, Norin and Rahman, Theorem 1.6](https://arxiv.org/html/2609.17760v1#S1) · [Lean statement](C21/Reduction.lean) |
+| `DegreeSix.FourTerminalBound` | Four distinct ordered terminals in an induced graph on `W` give crossing disjoint paths, a terminal-free shore of size at least two with at most three external neighbours in `W`, or at most `3n−7` edges for `n = W.card` (Robertson–Seymour–Thomas (2.4) plus planar disc edge count). [Lean statement](C21/DegreeSix.lean) |
 | `RootedSeparation.RootedTargets` | A 4-light five-rooted side contains every prescribed labelled target in the class allowed by its density. [Dvořák, Theorem 4](https://arxiv.org/abs/2609.13818v1) · [Labelled targets](C21/RootedSeparation.lean) |
-| `RootedSeparation.RootedHelpers` | A 4-light five-rooted side of density at least two supplies five root bags and two helpers with at least ten of the eleven helper contacts. This is the Package B input. [Chang, Deng, Tang and Yang, Theorem 3.3](https://arxiv.org/abs/2609.26041v1) · [Lean statement](C21/RootedSeparation.lean) |
-| `RootedSeparation.DNR_Reduction` | Replacing a maximal reducible fragment yields a smaller 4-bilight minor of order at least three with at least the original global density. This is `MaximalReduction`. [DNR, Lemma 3.3](https://arxiv.org/abs/2609.17760v1) · [Replacement hypotheses](C21/RootedSeparation.lean) |
-| `RootedSeparation.DNR_Extraction` | In a 4-light rooted side of nonpositive density with at most four roots, the specified enclosed five-root helper model gives a locally reducible fragment containing its open shore. This is `SmallRootExtraction`. [DNR, Corollary 4.2](https://arxiv.org/abs/2609.17760v1) · [Extraction hypotheses](C21/RootedSeparation.lean) |
+| `RootedSeparation.DNR_Reduction` | Replacing a maximal reducible fragment yields a smaller 4-bilight minor of order at least three with at least the original global density (`MaximalReduction`). [DNR, Lemma 3.3](https://arxiv.org/abs/2609.17760v1) · [Replacement hypotheses](C21/RootedSeparation.lean) |
+| `HelperReductions.RootedReduction` | Five-rooted specialization of DNR Lemma 3.3: replacing a maximal locally reducible fragment in a 4-light five-rooted side yields a smaller 4-light five-rooted side with at least the original density and a supported rooted minor. [DNR, Lemma 3.3](https://arxiv.org/abs/2609.17760v1) · [Lean statement](C21/HelperReductions.lean) |
+| `RootedSeparation.DNR_Extraction` | In a 4-light rooted side of nonpositive density with at most four roots, the specified enclosed five-root helper model gives a locally reducible fragment containing its open shore (`SmallRootExtraction`). [DNR, Corollary 4.2](https://arxiv.org/abs/2609.17760v1) · [Extraction hypotheses](C21/RootedSeparation.lean) |
 
 The global reduction proves transitivity of branch-set models and shows that every proper finite minor decreases vertex count or preserves vertex count and decreases edge count. It selects a lexicographically minimum critical minor and proves the final degree split and colouring implication. Contraction of a single edge has an explicit model, connectivity estimate and edge count. [Branch sets](C21/Model.lean), [critical descent](C21/Reduction.lean) and [edge contraction](C21/EdgeContraction.lean).
+
+### Five-rooted two-helper theorem (Theorem 4.1)
+
+`C21.Graph.rootedHelpers` proves `RootedSeparation.RootedHelpers` directly from `RootedTargets` and `HelperReductions.RootedReduction`, using only `[propext, Classical.choice, Quot.sound]` (no `native_decide`). It formalizes the minimum-counterexample reduction, internal five-connectivity, the five-root isolator via finite Menger, weighted-vertex and degree-five split-off reductions, contraction blockers, and a direct finite proof of Mader's atom theorem (`C21.Graph.HelperAtom.maderAtom`) to close the clique-padded case. [Rooted helpers assembly](C21/RootedHelpers.lean) · [Five-root isolator](C21/HelperIsolator.lean) · [Mader's atom theorem](C21/HelperAtom.lean) · [Degree-five elimination](C21/HelperDegreeFive.lean).
 
 ### From a minimum counterexample to six-connectivity
 
@@ -40,7 +49,9 @@ In a six-connected host of order at least nine, a degree-seven vertex with at le
 - For every `k ≥ 0`, the join of a triangle and a cycle gives a five-connected graph on `6+k` vertices with `4(6+k)−9` edges, excluding the target and different from the exceptional graph. [Cycle joins](C21/CycleJoin.lean).
 - Both the general five-cut end lemma and the localized version used by the equality argument are proved on concrete graph cuts. [Fragment-end proofs](C21/FragmentEnd.lean).
 
-`FiveConnectedException` states the full five-connected `4n−8` upper bound with its exceptional graph. The written proof has a separate internal audit. Its arbitrary-order upper-bound proof remains to be formalized in Lean. [Manuscript section](../fiveconnected.tex) and [audit](../main_audit.md#five-connected-equality-proof).
+### Five-connected equality theorem (Theorem 1.2)
+
+`C21.Graph.fiveConnectedException_complete` proves `FiveConnectedException`: every five-connected graph with at least `4n−8` edges contains a `K₇⁻` minor or is isomorphic to `K₂,₂,₂,₂`. The formal proof covers the minimum-order reduction, the balanced five-cut orientation and replacement cases, degree-five contraction diamonds forcing a full `K₇`, matching-neighbourhood forcing, eligible triangle-free edges, and minimal five-fragment end elimination. [Five-connected assembly](C21/FiveConnected.lean) · [Balanced five-cuts](C21/FiveConnBalancedOrientation.lean) · [Degree-five diamond](C21/FiveConnDegFiveDiamond.lean) · [End elimination](C21/FiveConnEnd.lean) · [Manuscript section](../fiveconnected.tex).
 
 ## Reproduction and trust
 
@@ -53,7 +64,7 @@ lake env lean C21.lean
 
 The toolchain and Lake manifest pin the revisions. For a fresh installation, the targeted mathlib cache consists of `Mathlib.Combinatorics.SimpleGraph.Coloring`, `DegreeSum`, `Circulant` and `DeleteEdges` from the same namespace, plus `Mathlib.Tactic.NormNum` and `Mathlib.Tactic.FinCases`.
 
-From the repository root, run `uv run python3 paper/k7minus-six-colour/lean/tools/make_nine_certificate.py` and `uv run python3 paper/k7minus-six-colour/lean/tools/make_eight_certificate.py` to regenerate the certificates. Both use the Python standard library and their generated data is untrusted input to the proved checkers. The standard build uses Lean's `native_decide` for three finite computations. It therefore trusts the Lean native compiler through `Lean.ofReduceBool`. This dependency propagates to the degree-seven result, the small-order classification, `BilightGlobal.structureAt_seven` and `sharp_and_C21_of_literature`. The graph reductions, finite-checker soundness and explicit branch-model proofs are checked as ordinary Lean proof terms. Finite Menger, the rooted constructions and the heavy-pair exclusion use only `propext`, `Classical.choice` and `Quot.sound`. For the six-connectivity and literature theorems, `#print axioms` reports `[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]`.
+From the repository root, run `uv run python3 paper/k7minus-six-colour/lean/tools/make_nine_certificate.py` and `uv run python3 paper/k7minus-six-colour/lean/tools/make_eight_certificate.py` to regenerate the certificates. Both use the Python standard library and their generated data is untrusted input to the proved checkers. The standard build uses Lean's `native_decide` for three finite computations. It therefore trusts the Lean native compiler through `Lean.ofReduceBool`. This dependency propagates to the degree-seven result, the small-order classification, `BilightGlobal.structureAt_seven`, `extremal_seven_complete`, `sharp_and_C21_complete`, and `fiveConnectedException_complete`. The graph reductions, finite-checker soundness, explicit branch-model proofs, finite Menger, Mader's atom theorem, the five-root isolator, and the entire rooted two-helper theorem (`C21.Graph.rootedHelpers`) use only `[propext, Classical.choice, Quot.sound]`. For `extremal_seven_complete`, `sharp_and_C21_complete`, and `fiveConnectedException_complete`, `#print axioms` reports `[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]`.
 
 The three computation declarations are `C21.CoverageCheck.tablesValid`, `C21.ProfileEncoding.mappingsValid` and `C21.EightCases.transitionsValid`. Printing the first and third shows `propext, Lean.ofReduceBool`. Printing the second also shows `Quot.sound`. For example, the proof that a valid classification yields the full eight-vertex exclusion, `C21.SmallOrder.eightFreeIffOfChecks`, uses only `propext, Classical.choice, Quot.sound`. The final command above prints the trust dependencies of the main results. [Decision tree](C21/TableVerification.lean), [profile maps](C21/MappingVerification.lean) and [eight-vertex transitions](C21/EightVerification.lean).
 

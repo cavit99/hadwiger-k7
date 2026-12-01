@@ -95,13 +95,15 @@ proof and the extent of kernel verification are recorded separately.
 [Manuscript audit](../paper/k7minus-six-colour/main_audit.md) ·
 [Lean project](../paper/k7minus-six-colour/lean/README.md)
 
-**Lean verification of the sharp bound.** The formal proof now derives
-`StructureAt 7`, including five-connectivity, the four-vertex fragment
-bound, the exclusion of separated heavy shores and the low-side edge.
-Finite vertex Menger supplies the required linkages. The top-level
-sharp bound and C21 implication have six explicit mathematical inputs,
-including the five-root helper theorem.
-[Formal statements and remaining parameters](../paper/k7minus-six-colour/lean/README.md)
+**Complete Lean 4 verification of the `K7^-` manuscript.** All four main
+theorems of the principal manuscript are now formally verified in Lean 4
+(`0` `sorry`s, `0` `axiom`s across 85 modules): `C21.Graph.rootedHelpers`
+(Theorem 4.1, including finite vertex Menger and Mader's atom theorem),
+`C21.Graph.extremal_seven_complete` (Theorem 2.1),
+`C21.Graph.sharp_and_C21_complete` (Theorems 1.1 and 2.1), and
+`C21.Graph.fiveConnectedException_complete` (Theorem 1.2), taking only the
+named published external literature theorems as explicit parameters.
+[Formal statements and external parameters](../paper/k7minus-six-colour/lean/README.md)
 
 ## 3. Barriers remain valid
 
