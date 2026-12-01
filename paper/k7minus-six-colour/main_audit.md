@@ -7,16 +7,16 @@
 | File | SHA-256 |
 |---|---|
 | [main.tex](main.tex) | `9d9b69a1f2afde42d4c01765872c0901c7fa300cc79429fef97e58ee2f54eeab` |
-| [preliminaries.tex](preliminaries.tex) | `55483d86c87e434c9dcf1be9c3ec1bf499270d10f746f031176cc15c089b731e` |
-| [rooted.tex](rooted.tex) | `42e8122dcec787b4d2f13b58594fd1b43d618963a455da252680b20d141b941b` |
+| [preliminaries.tex](preliminaries.tex) | `9c377ac4f38320866530c488ee042e345cc344793637a3b4dc6e11ab1a744f0c` |
+| [rooted.tex](rooted.tex) | `28e5e000c0c733e8c52aeb7563d245bf716251ceb1f17d096fabf173d361af2c` |
 | [global.tex](global.tex) | `2790207d02c579500e9b191bc563bd8d12b0f60bd00981f06c76ca17c54f0fde` |
-| [fiveconnected.tex](fiveconnected.tex) | `0af138d8f112aab4bf9270b2a23ea33831160b2cac48e8c4672c9181556ad08f` |
+| [fiveconnected.tex](fiveconnected.tex) | `dbbb35a9921cfd5f6993269e2b316105c075a9c2735d47095318df861ea4629e` |
 | [finite.tex](finite.tex) | `51ddb23ddf33e6e6b942d55860f4e6578831b82e01affc9488b05d4fc4818faf` |
 | [deg5_figure.tex](deg5_figure.tex) | `6bd3067d3f1e95a3884dbaeac0dd345d66b8953d8666bc72282c62fa804204ee` |
 | [references.bib](references.bib) | `d4d327e01d565efe8dfa0d11ca62fe3f4243bf297d8cade5f0921f12a200b168` |
-| [main.pdf](main.pdf) | `07c22a9d72fb8422b177714cee32195639dfba384e96de51b9fa6d412c420f26` |
+| [main.pdf](main.pdf) | `5ff6541e24bd9eff70739624c4a48ade10b055536430c9837958bbbc65ec5f9b` |
 
-The unified manuscript has 16 A4 pages (consolidated from 24 pages by sharing the eight-vertex classification, five-cut connectivity criterion, local crossing-cut lemma, and minimum-degree-six elimination across the $4n-7$ and $4n-8$ regimes without dropping any proof step). All 16 pages were inspected from rendered PNGs, including Theorems 1.1 and 1.2 on page 1, Theorem 2.1 on page 2, the rooted target tables on pages 3 and 12, Figure 1 (the two-panel TikZ illustration of the local degree-five four-cycle and diamond configurations) on page 11, Section 7 (`fiveconnected.tex`), Appendix A on page 15, and the Use of AI and formal verification note and References on page 16. Tectonic and BibTeX completed with zero LaTeX warnings and zero overfull or underfull boxes. All `\ref`, `\eqref`, and `\cite` targets resolved cleanly.
+The unified manuscript has 16 A4 pages (consolidated from 24 pages by sharing the eight-vertex classification, five-cut connectivity criterion, local crossing-cut lemma, and minimum-degree-six elimination across the $4n-7$ and $4n-8$ regimes without dropping any proof step). All 16 pages were inspected from rendered PNGs, including Theorems 1.1 and 1.2 on page 1, Theorem 2.1 on page 2, the rooted target tables on pages 3 and 13, Figure 1 (the two-panel TikZ illustration of the local degree-five four-cycle and diamond configurations) on page 12, Section 7 (`fiveconnected.tex`), Appendix A on page 15, and the Use of AI and formal verification note and References on page 16. Tectonic and BibTeX completed with zero LaTeX warnings and zero overfull or underfull boxes. All `\ref`, `\eqref`, and `\cite` targets resolved cleanly.
 
 ### Cold reconstruction audit of the unified 16-page rewrite
 
@@ -59,7 +59,7 @@ The proof minimizes the pair (order, edge count). If `ρ(G)≥−6`, deleting an
 
 ## Five-connected equality proof
 
-A reviewer separate from the construction independently reconstructed the whole of [Section 7](fiveconnected.tex) (`0af138d8f112aab4bf9270b2a23ea33831160b2cac48e8c4672c9181556ad08f`, consolidating the prior Section 8 revision `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1`). An additional reconstruction checked the two successive density-gaining contractions and the use of the localized crossing-cut lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
+A reviewer separate from the construction independently reconstructed the whole of [Section 7](fiveconnected.tex) (`dbbb35a9921cfd5f6993269e2b316105c075a9c2735d47095318df861ea4629e`, consolidating the prior Section 8 revision `0bde35268b4f51a0fe2db8b786ce416b81a7dcda91577e7a5b0347e4f7f920d1`). An additional reconstruction checked the two successive density-gaining contractions and the use of the localized crossing-cut lemma. The induction is on order among all five-connected counterexamples outside the eight-vertex exception.
 
 1. On eight vertices the two surviving four-edge complements are four disjoint edges and a four-cycle with four isolates. Only the former is five-connected. Splitting one of its vertices in a five-connected graph at the required density yields at least four of its six old neighbours at each end and nine incidences in total. The two ends can absorb vertices from distinct fully seen pairs. Only the third pair can remain missing.
 2. At a five-cut the side densities sum to `m+2`. The rooted table leaves exactly two heavy balances: three against three for the missing graph consisting of a triangle and a disjoint edge, and six against six for five independent roots. In either balance, a side supplies all missing root edges or two disjoint paths for a single chosen missing edge. The unique-neighbour contraction preserves internal connectivity and gives the claimed density and root contacts. The opposite model supplies every other missing edge on the same five labels. The retained side is five-connected after this substitution. In the three-against-three case, if the smaller graph is the exception, its two root vertices complete to the retained triangle are fixed. Choosing a different missing edge excludes the exception on the next substitution.
