@@ -125,7 +125,10 @@ A five-rooted graph $(G,X)$ has the \emph{helper property} if it admits five
 branch sets at the prescribed roots together with two nonempty connected
 root-free helper branch sets, all pairwise disjoint, realizing at least ten of
 the eleven possible helper--root and helper--helper adjacencies (no root--root
-adjacencies are required).
+adjacencies are required). The next theorem was also obtained independently
+in~\cite[Theorem~3.3]{CDTY2026} (whose initial reductions~\cite[Lemmas~3.5--3.6]{CDTY2026}
+parallel Lemma~\ref{rh:basic}); we finish via degree-five elimination and
+Mader's atom theorem.
 
 \begin{theorem}\label{thm:helper}
 Every $4$-light five-rooted graph $(G,X)$ with $\rho_4(G,X)\ge2$ has the
@@ -166,10 +169,10 @@ helper model would either extend to $X$ or produce a reducible fragment by the
 five-root isolator observation above, contradicting (1).
 
 For (3), the component densities of $G-X$ sum to $\rho_4(G,X)\ge2$. Every
-positive-density component is complete to $X$ by $4$-lightness; two such
+positive-density component sees every root of $X$ by $4$-lightness; two such
 components would immediately serve as helpers missing only their mutual edge,
 and any nonpositive component alongside a single component of density at least
-two would violate (2). Thus $G-X$ is connected and complete to $X$. If some
+two would violate (2). Thus $G-X$ is connected with $N_G(G-X)=X$. If some
 $z\notin X$ saw $d\ge4$ roots, the components $Q_i$ of $G-(X\cup\{z\})$ would
 satisfy $\sum_i\rho_G(Q_i)=\rho_4(G,X)+4-d$. For $d=5$, $\{z\}$ and a positive
 component $Q_i$ give adjacent helpers with at least ten contacts. For $d=4$, let
@@ -316,9 +319,9 @@ an edge of $E_0$.
 \begin{proof}
 Suppose $t(vu)\ge4$ for every $u\in N_G(v)$. Put $H=G[N_G(v)]$,
 $X_0=N_G(v)\cap X$ and $r=|X_0|$; then $X_0$ is independent, $v(H)+r\le9$,
-$d_H(u)\ge4$ for $u\notin X_0$, and $d_H(x)\ge5-r$ for $x\in X_0$. Five
-disjoint paths in $G-v$ link $X$ to a five-element subset $Z\subseteq N_G(v)$
-containing $X_0$. Applying Lemma~\ref{lem:star} to $(H,Z)$ gives a connected
+$d_H(u)\ge4$ for $u\notin X_0$, and $d_H(x)\ge5-r$ for $x\in X_0$. Five disjoint paths in $G-v$ internally disjoint from $N_G(v)$ link $X$ to a
+five-element subset $Z\subseteq N_G(v)$ containing $X_0$ (using trivial paths on
+$X_0$). Applying Lemma~\ref{lem:star} to $(H,Z)$ gives a connected
 set $C=(N_G(v)\setminus Z)\cup\{z\}$ ($z\in Z\setminus X_0$) adjacent to all
 four vertices of $Z\setminus\{z\}$; taking $C$ and $\{v\}$ as helpers and
 removing $z$ from its linkage path yields the helper property, a contradiction.

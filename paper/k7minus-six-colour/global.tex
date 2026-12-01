@@ -28,8 +28,8 @@ contradiction that $t(vu)\geq4$ for every $u\in N_G(v)$. Let $H$ be $G[N_G(v)]$
 with all edges inside $X_0=N_G(v)\cap S$ deleted; then $v(H)+|X_0|\leq8$,
 $d_H(u)\geq4$ for $u\notin X_0$, and $d_H(x)\geq5-|X_0|$ for $x\in X_0$. Since
 $(G[A\cup S],S)$ is internally five-connected, five disjoint paths in
-$G[A\cup S]-v$ link $S$ to a five-element subset $Z\subseteq N_G(v)$ containing
-$X_0$ (using trivial paths on $X_0$). Lemma~\ref{lem:star} applied to $(H,Z)$
+$G[A\cup S]-v$ internally disjoint from $N_G(v)$ link $S$ to a five-element
+subset $Z\subseteq N_G(v)$ containing $X_0$ (using trivial paths on $X_0$). Lemma~\ref{lem:star} applied to $(H,Z)$
 gives a connected set $C=(N_G(v)\setminus Z)\cup\{z\}$ ($z\in Z\setminus X_0$)
 adjacent to all of $Z\setminus\{z\}$; taking $C$ and $\{v\}$ as helpers and
 trimming $z$ from its path yields a helper model on $(G[A\cup S],S)$. Since the
@@ -306,11 +306,13 @@ $|R\cap D|\geq2$, $|N_G(U)|\leq4$ contradicts five-connectivity (as $v(G)\geq9$)
 If $|R\cap D|=1$, then $|R\cup D|=5$, $\rho_G(U)=0$, and the opposite side $W$
 has $\rho_G(W)=m+3\geq3$, supplying a rooted $K_5$ that combines with $\{a,v\}$
 and $\{c,b\}$ to give $K_7$. Finally, if $R\cap D=\varnothing$, every five-cut
-containing $a,v$ also contains $c,b$ (else removing $a$ or $v$ leaves a
-four-cut). Contracting $av$ ($t(av)=0$) lifts a positive side $B$ containing a
-unique $r\in R$ and meeting $D$: $|B|=2$ would bound $d_G(r)\leq4$, while
-$|B|\geq3$ makes $G/ar$ ($t(ar)\leq3$) quasi-five-connected by
-Lemma~\ref{lem:quasi}, contradicting minimality.
+containing $a,v$ also contains $c,b$ (if $c$ missed the cut, all surviving
+neighbours of $a$ would lie on $c$'s side, so removing $a$ from the cut would
+leave a four-cut; similarly for $b,v$). Contracting $av$ ($t(av)=0$) lifts a
+positive side $B$ containing a unique $r\in R$ and meeting $D$: $|B|=2$ would
+bound $d_G(r)\leq4$ (as $r$ misses $b,v$), while $|B|\geq3$ makes $G/ar$
+($t(ar)\leq3$) quasi-five-connected by Lemma~\ref{lem:quasi}, contradicting
+minimality.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bilight} and Theorem~\ref{thm:colour}]

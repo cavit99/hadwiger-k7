@@ -9,8 +9,9 @@ inside $C_{n-3}$, spanning at most four edges whereas any four vertices of
 $\Kminus$ span at least five.
 
 Suppose the first assertion of Theorem~\ref{eq:five-connected-theorem} fails,
-and choose a five-connected counterexample $G\not\cong O$ of minimum order. By
-Lemma~\ref{eq:eight} and Theorem~\ref{thm:bilight}, we have $v(G)\geq9$ and
+and choose a five-connected counterexample $G\not\cong O$ of minimum order.
+Since $e(G)\geq20=\binom{7}{2}-1$ forces $\Kminus$ at $v(G)=7$,
+Lemma~\ref{eq:eight} and Theorem~\ref{thm:bilight} give $v(G)\geq9$ and
 $e(G)=4v(G)-8$, so $\rho(G)=-8$.
 
 \begin{lemma}\label{eq:split-o}
@@ -72,8 +73,8 @@ and $(10,K_5,6,6)$, in both of which $A$ realizes $F-f$ for every $f\in E(F)$.
 In either balanced case, we claim that either $(G[B\cup S],S)$ realizes $F$ or
 some $f=xy\in E(F)$ admits two internally disjoint $x$--$y$ paths with interiors
 in $B$. If $G[B]$ is disconnected, two components route every pair; if $G[B]$
-is connected with a cutvertex, deleting the unique whole-graph cutvertex from
-each of two leaf blocks of $G[B]$ leaves disjoint connected sets each seeing at
+is connected with a cutvertex, deleting from each of two leaf blocks of $G[B]$
+its unique cutvertex of $G[B]$ leaves disjoint connected sets each seeing at
 least four roots, hence sharing at least three roots, two of which span an edge
 of $F$ since $\alpha(F)\leq2$. Since $b\geq3$ excludes $|B|=1$, we may assume
 $G[B]$ is two-connected or $K_2$. Let $X\subseteq S$ be the triangle of $F$ when
@@ -191,7 +192,9 @@ $c$), with $d_G(a)=d_G(c)=5$, $N_G(a)=\{v,c\}\cup R$ and $N_G(c)=\{a,x\}\cup R$
 Applying the same contraction argument to $G/va$ with $a$ in place of $v$ gives
 lifted fragments $Y',Z'$ avoiding $c$ (since $c$ is complete to $R$, whereas $a$
 must meet both $Y'$ and $Z'$ inside $R$); thus $|R|=3$ forces a unique
-$a$-neighbour $r\in R$ on one side, which again must be a two-vertex low side
+$a$-neighbour $r\in R$ on one side (selecting the low side if both
+$R$-intersections are singletons, so $r$ misses at least two vertices of
+$N_G(a)$ and $t(ar)\leq2$), which again must be a two-vertex low side
 $\{r,d\}$ with $r\in R$, $d\in N_G(v)$, and $vr,ad\notin E(G)$. By
 Lemma~\ref{eq:two-vertices}, $r$ and $d$ share three common neighbours outside
 $\{a,v\}$; since $c\in N_G(r)\setminus\{a,v\}$, we have $cd\in E(G)$, and since
