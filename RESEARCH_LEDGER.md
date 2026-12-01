@@ -49,23 +49,28 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
    survives only at minimum degree seven or eight.
    [Minimum spanning model](results/hc7_spanning_deficient_shores.md) ·
    [Technical frontier](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7)
-3. **Immediate laboratory.** Preserve branch-set contacts while shortening
-   a path or extending its actual contraction colouring. At an edge
-   shore the shared palette alone does not force a prescribed singleton
-   pivot. With two singleton shores, their six-chromatic core is
-   five-connected. Any five-cut after deleting a pair leaves two sides,
-   each a singleton or containing a triangle. At nonadjacent roots a
-   nonsingleton disk side extends the exterior colouring. The remaining
-   case needs simultaneous colour omissions at both roots or seven
-   clique-minor bags. The dense-core example admits a six-colouring despite
-   its near-complete minor and five-cut.
-   [Edge-shore barrier](barriers/hc7_edge_shore_prescribed_pivot.md) ·
-   [Singleton-core barrier](barriers/hc7_dense_singleton_core.md)
+3. **Immediate laboratory.** At nonadjacent singleton shores, separate
+   omitted colour classes leave a five-chromatic graph after deleting
+   their union in any counterexample. Outside the common neighbourhood,
+   the bipartite case closes when the roots are connected there or all
+   components disjoint from them are singletons. Minimizing the number
+   of marked neighbours can leave one, with all five two-colour paths,
+   even when a second Kempe exchange extends both roots. At a sparse edge,
+   all five paths can persist in every five-colouring of a fixed remainder
+   while a different quotient class frees an endpoint. The open step is
+   a joint extension or a single model with all 21 contacts in the
+   original host.
+   [Two-root theorem](results/hc7_two_root_independent_omissions.md) ·
+   [Extremal nonedge barrier](barriers/hc7_two_root_kempe_minimum.md) ·
+   [Fixed-class edge barrier](barriers/hc7_fixed_edge_colour_class.md)
 
 ## Integrated `HC_7` claims
 
 | Claim | Status and scope |
 |---|---|
+| [Bipartite components outside two roots' common neighbourhood](results/hc7_two_root_independent_omissions.md) | Audited unbounded case closure. In particular, two nonadjacent roots cannot both have independent sets of nonneighbours in their deletion core in a counterexample. |
+| [Two-root Kempe minimum](barriers/hc7_two_root_kempe_minimum.md) | Audited 34-vertex barrier. One marked neighbour, a maximum omitted class of size six among minimizers, all locks in the same colouring and a shortest two-exchange extension. |
+| [All five paths at one fixed edge class](barriers/hc7_fixed_edge_colour_class.md) | Audited 36-vertex barrier at codegree four. Every five-colouring of the fixed remainder has all the paths, and a different class allows an extension. |
 | [Complement separators and edge contractions](results/hc7_stable_set_join_reduction.md) | Audited written proof. Independent deletions and contracted-edge colour-class deletions leave connected complement under the stated hypotheses. |
 | [Distinct interior rows](results/hc7_distinct_interior_rows.md) | Audited written proof. The exceptional bag is endpoint-private, and the two interiors use different rows. |
 | [Short-interior linear forest](results/hc7_short_interior_linear_forest.md) | Audited written proof. At lengths two and three the interior row neighbours induce a linear forest, and critical-host interior degrees are at least eight. |
@@ -134,6 +139,20 @@ every bag, or an apex planar graph. The original host either extends that
 model to `K7` or admits a six-colouring. No proper-minor criticality is
 transferred, and no finite computation is used. This is one complete
 unbounded neighbourhood case, not the whole degree-seven case or HC7.
+
+The [spanning-family theorem](results/hc7_two_triangle_spanning_family.md)
+now permits arbitrary edges between the two triangles, with a
+[separate internal audit](results/hc7_two_triangle_spanning_family_audit.md).
+After the known degree restrictions on the boundary complement, this
+also excludes one, two or three independent cross edges. These three
+neighbourhoods belong to both the split-clique and spindle families of
+spanning supergraphs. All four edge-minimal neighbourhoods remain open.
+The [non-bipartite complement examples](barriers/hc7_degree7_three_kempe_models.md)
+realize the proposed Kempe paths and five bags in seven-connected,
+six-colourable hosts. A [split-clique example](barriers/hc7_split_clique_all_responses.md)
+realizes all twelve contraction responses in a four-connected host.
+The exact remaining path and branch-set requirements are in the
+[degree-seven frontier](active/hc7_c21_rooted_density_construction.md#which-supergraphs-of-the-four-minimal-neighbourhoods-are-excluded).
 
 The [previous concentrated attack](active/hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood)
 is the other exceptional neighbourhood, `K3 dotunion K4`. Its original

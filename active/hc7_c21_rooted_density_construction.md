@@ -147,6 +147,154 @@ each root, or replaced by a complete minor construction.
 [Complement-separator and edge-contraction theorem](../results/hc7_stable_set_join_reduction.md) ·
 [Separate audit](../results/hc7_stable_set_join_reduction_audit.md)
 
+#### Simultaneous colour omissions at two roots
+
+The component theorem and the two explicit barriers below have separate
+internal audits. The other deductions in this subsection are working
+arguments; the icosahedral enumeration is a finite diagnostic.
+
+**Exact colouring test.** For nonadjacent roots write $J=G-\{a,b\}$ and
+$U_v=V(J)\setminus N(v)$. A common root colour is possible exactly when
+some independent $S\subseteq U_a\cap U_b$ leaves $J-S$ five-colourable.
+Different root colours are possible exactly when there are independent
+$S\subseteq U_a$ and $T\subseteq U_b$ with $J-(S\cup T)$ four-colourable.
+For the latter lift give $a$ and $S$ one new colour and $b$ and $T-S$
+another. Conversely take the actual root colour classes in a joint
+extension. In particular, take omitted classes $S,T$ from *two separate*
+one-root extensions. In a minimum counterexample $J-(S\cup T)$ is exactly
+five-chromatic: the colouring omitting $S$ gives the upper bound and the
+different-colour lift excludes four. The stable-deletion theorem gives
+connected complement for $J$ and for $G-(S\cup\{a\})$. It does not by
+itself apply to $J-I$ for arbitrary independent $I\subseteq J$, since
+$I\cup\{a,b\}$ may contain edges.
+
+**An unbounded case with a lift.** Let $D=N(a)\cap N(b)$. If $G-D$ is
+bipartite and the roots are connected there, a path and five bags in $D$
+give the minor whenever six colours fail. If the roots are separated and
+all other components are singletons, contracting the components attached
+to the roots gives either a five-colouring that lifts using the sixth
+colour on the correct bipartition sides, or a six-bag model to which one
+of the original roots can be appended. In particular, making $a$ and
+$b$ complete outside their respective omitted classes $S,T$ cannot
+generate a $K_7$-minor-free example with disjoint extension sets.
+In any remaining bipartite case a component containing an edge misses
+both roots, and $D$ separates them. Also $D$ contains a $K_5$ minor
+but every such model uses all of $D$: a spare $d\in D$ would give the
+two further bags $\{a,d\}$ and $\{b\}$. Contracting a component disjoint
+from the roots can leave its bag adjacent to neither pole; colouring its
+contracted vertex with the sixth colour does not colour its internal edges.
+[Common-neighbourhood theorem](../results/hc7_two_root_independent_omissions.md) ·
+[Separate audit](../results/hc7_two_root_independent_omissions_audit.md)
+
+**Extremal Kempe exchanges.** Minimize $|S\cap N(b)|$ over the colourings
+and named omissions at $a$. A positive minimum excludes a shared root
+colour but leaves the different-colour test above. In the 34-vertex
+example the minimum is one. Even after maximizing $|S|$ among minimizers,
+one colouring realizes the ten ordinary locks, both locks for each of the
+five remaining pairs, and an actual two-colour path between the roots for
+every such pair. Every five-colouring of $J-S$ is colourful at $b$.
+The roots are the actual singleton shores. From the displayed colouring,
+no single pair exchange extends both roots, but two single-component
+exchanges keeping a colour missing at $a$ suffice. Thus neither a strict
+decrease of the marked count nor a minor extracted from the locks is
+forced. A different extremum, minimizing $|S|$ among the count minimizers,
+makes *each* $s\in S$ colourful on $J-S$ in every five-colouring.
+Otherwise restore that colouring and move $s$ to its missed colour,
+decreasing the count or its tie-breaker. Compatibility of all these
+neighbourhoods with five disjoint bags remains open.
+[Nonedge barrier and both swaps](../barriers/hc7_two_root_kempe_minimum.md)
+
+For a count-minimizing colouring write $B_i=N(b)\cap\varphi^{-1}(i)$
+and $m=|B_1|>0$, with colour 1 missing at $a$. In each $(1,c)$-component
+$K$ avoiding the colour-$c$ neighbours of $a$ one has
+$|K\cap B_c|\ge |K\cap B_1|$: interchanging on $K$ preserves the
+omission and changes the count by the difference. If no component for
+$c$ joins $B_1$ to a colour-$c$ neighbour of $a$, sum this inequality
+over all components meeting $B_1$ to obtain $|B_c|\ge m$. For each of
+the other $r$ colours there is a two-colour path between the roots
+and $|B_c|\ge1$ by nonextendability. Hence
+$$d(b)\ \ge\ (6-r)m+r.$$
+In particular, if $d(b)\le9$ and none of the five colours gives such a
+path, then $m=1$. In that case at least two of the other five colours occur just
+once at $b$. For each, swapping the component containing the marked
+vertex transfers the mark to that unique neighbour while preserving the
+omission at $a$. These are alternative colourings; the swaps need not
+preserve one another's components or provide disjoint paths.
+
+**Testing actual disjointness.** On the join of an icosahedron and an
+edge, complete two new nonadjacent roots outside two intersecting
+independent triples, respectively. Of the ten six-colour partitions of
+the core, two extend at the first root only, two at the second only and
+none at both. Every bichromatic graph is connected, so single-component
+exchanges permute colour names and the two extension sets have infinite
+Kempe distance. The seven-connected augmented host contains an explicit
+$K_7$ minor, already after deleting the second root. This finite
+diagnostic precludes assuming a finite minimum distance from the
+individual extensions and core minor exclusion alone. Its augmented host
+fails proper-minor criticality.
+[Construction, enumeration and seven bags](experiments/hc7_icosahedral_two_root_colours.py)
+
+There is also a direct lift when the two one-root deletions of the
+seven-connected host become planar on deleting the same two further
+vertices $s,t$. The plane graph $J-\{s,t\}$ is three-connected. By
+uniqueness of its sphere embedding, the remaining neighbours of each
+root lie on one face in the same embedding. If the faces differ, insert
+both roots in their faces and four-colour. If they agree, insert a single
+vertex adjacent to the union on that face, four-colour, and give the two
+nonadjacent roots its colour. Fresh colours for $s,t$ finish the lift.
+Proper-minor six-colourability does not supply a common planarizing pair.
+[Whitney's embedding theorem, modern proof](https://arxiv.org/abs/2005.04895)
+
+**Sparse edges.** Albar–Gonçalves, Theorem 4 at $r=7$, supplies an edge
+$xy$ with $d(x)\le9$ and codegree at most four. A five-colouring of its
+vertex deletion would miss a colour on the common neighbours. Moving
+the $x$-neighbours of that colour to a fresh sixth colour and assigning
+the vacated colour to $x$ and the sixth colour to $y$ would colour $G$.
+Thus the deletion is six-chromatic, including when no deficient model
+has an edge bag at $xy$. For a quotient colouring let $S$ be the other
+vertices with the contracted colour, and $H=G-(S\cup\{x,y\})$.
+In a critical host the five two-colour paths between $x,y$ must exist
+for every five-colouring of $H$ and every feasible $S$: if one path
+fails, interchange the component containing $x$ in $G-xy$.
+For each $z\in S$ the *same* colouring on deleting $x,z$ omits the
+contracted colour at $z$, with $y$ its unique representative at $x$.
+Hence a global minimum of one is attained for some nonadjacent pair in
+any minimum host. This does not prescribe either deficient singleton.
+[Albar–Gonçalves, Theorem 4](https://arxiv.org/pdf/1304.5468)
+
+There is an exact cut test for the paths at this fixed $S$. For a partition
+$S=U\mathbin{\dot\cup}V$, consider the vertices of $H$ with a neighbour
+in each of $\{x\}\cup U$ and $\{y\}\cup V$. In a given five-colouring
+the path for colour $i$ exists exactly when this set contains colour $i$
+for every partition. A path must cross every such partition via a vertex
+of colour $i$. Conversely, if no path exists, put the sixth-colour vertices
+reachable from $x$ in the bichromatic graph on its side of the partition.
+The test keeps the whole class available and does not assert that the
+paths for different colours have disjoint sixth-colour vertices.
+
+At codegree four, a 36-vertex seven-connected double-apex graph has all
+five paths for **every** five-colouring with one fixed $S$, with connected
+complement on $H$. Another quotient class allows the original edge to be
+restored. The example rules out a fixed-class extraction, leaving the
+all-classes condition and minimum-rank codegree-two case open.
+[Fixed-class barrier](../barriers/hc7_fixed_edge_colour_class.md) ·
+[Audit with a second quotient class](../barriers/hc7_fixed_edge_colour_class_audit.md)
+
+**Equal-root identification.** In a counterexample of minimum order,
+identifying $a,b$ gives a smaller graph with chromatic number seven: its
+colourings lift with equal roots and $J$ has a six-colouring. It must
+contain a $K_7$ model. The bag containing the identified vertex splits
+on lifting; any component of that preimage contains one of the two
+roots, so there are exactly two pieces. Otherwise the model lifts.
+The six other bags lie in $J$. This conclusion uses only the failure
+of an equal-colour extension. The 34-vertex barrier already excludes
+that extension, admits a different-colour extension and has singleton
+shores. An unused path joining the two pieces while avoiding the other
+six bags would lift the model. Neither the quotient nor the Kempe
+paths supply such a path.
+
+#### Deficient paths and pair deletions
+
 **Shores of length at least two.** Write `A=x₀…xₖ`, `I` for its
 interior, `R` for its fifth row, and `T=N_G(I)∩R`. Two row vertices
 `r,s` separate `T` from contacts with four of the other five bags,
@@ -452,6 +600,78 @@ by excluding the cells themselves. The following older response and
 allocation gaps are historical route nonclosures, not gaps in this
 case-closure theorem.
 
+#### Which supergraphs of the four minimal neighbourhoods are excluded
+
+The [spanning two-triangle theorem](../results/hc7_two_triangle_spanning_family.md)
+and its [independent audit](../results/hc7_two_triangle_spanning_family_audit.md)
+allow every set of cross edges between the triangles. For a cross edge
+`pq`, delete `u,r,p,q` and root at the other four vertices. Every
+order-three separation has a root on both open sides by seven-connectivity.
+A rooted four-clique extends with `{u},{r},{p,q}`. Without it, restoring
+`u` gives a planar graph. A four-colouring then either extends to a
+six-colouring of the host by recolouring one independent class, or
+forces four bags meeting the common neighbourhood of the triangle `r,p,q`.
+
+In complement notation the spanning family consists precisely of the
+spanning subgraphs of `K3,3 ⊔ K1`. In a hypothetical critical host,
+the [degree-seven complement theorem](../results/hc7_degree7_aligned_near_k7_model.md)
+also excludes degree one and permits at most one isolated vertex.
+Consequently the candidates in this family under those restrictions
+are `(K3,3 − M) ⊔ K1` for a matching `M` of size zero through three.
+The old induced theorem applies at size zero. The three positive sizes
+correspond to one, two or three independent cross edges.
+
+All four candidates are spanning subgraphs of the split complement
+`K3,4`. The positive sizes are also subgraphs of the spindle complement.
+In the labels of the [certificates](../barriers/hc7_degree7_three_kempe_models.md),
+deleting vertex 0 there gives `K3,3` minus one edge on parts `{1,2,5}`
+and `{3,4,6}`. The spindle complement cannot contain `K3,3` itself.
+Its degree-two vertex must be omitted and the remaining graph has eight
+edges. Each candidate contains a six-cycle, since one may extend the
+deleted matching to a perfect matching before taking its complement in
+`K3,3`. Neither of the other two maximal complements contains a six-cycle.
+In `F2` every cycle consists of two of the four internally disjoint
+5–6 paths of lengths 2,2,2,3. In `F3` the two four-cycles share vertex
+6, and the extra edge 4–5 makes only five-cycles. All four edge-minimal
+neighbourhoods themselves remain open.
+
+One remaining neighbourhood with a universal neighbour `r` has a
+pentagon on the other six vertices, with one vertex doubled into an
+adjacent pair. In cyclic order write its parts as `{a,a′},b,c,d,e`.
+In `G−{u,r}` the triangle `a,a′,b` admits an immediate partition of
+its complement into two connected sets each adjacent to all three
+triangle vertices: the exterior and the path `c,d,e`. The exterior
+already contains every unmarked vertex. Maximizing its size leaves
+the middle vertex `d` as a cutvertex of the path. This prevents the
+block argument for a second triangle from yielding five bags meeting
+the six roots. A `b`–`e` path disjoint from two paths matching
+`{a,a′}` to `{c,d}`, all internally exterior, would give the required
+model: split the first path between its ends and join the interiors of
+the other two to the bag `{c,d}`, retaining `a,a′` as singletons.
+Pairwise path existence does not supply this simultaneous linkage.
+
+**Recorded route nonclosure.** For each exact non-bipartite complement
+there is a [seven-connected 27-vertex example](../barriers/hc7_degree7_three_kempe_models.md)
+with the designated contraction colouring, all its Kempe paths and five
+rooted bags avoiding its repeated colour. Every minor is six-colourable,
+including the host. Its two-apex structure excludes a `K7` minor. The
+examples for `H2,H3` realize five of the nine possible repeated pairs.
+The other four cannot supply the rooted minor in those hosts.
+
+For exact `H2`, let `A={0,1,2}`. With any `x∈A` repeated with 5, the
+3–4 Kempe path avoids both legs from 6 to `A−{x}` because its colours
+are distinct from theirs. In the graph induced by the exterior and
+`{5,6}` after deleting the path, the component at the edge 5–6 therefore
+touches both members of `A−{x}`. If one path kept all three contacts, this
+component, the two adjacent pieces of the path containing its separate ends,
+the three singleton vertices of `A` and `{u}` would give seven bags.
+Changing `x` may change the path. There is no proved exchange retaining
+the first two contacts. In exact `H3` a 4–5 path must leave a component at
+6 touching all four clique vertices for the construction with four
+singleton leaves and the path as one bag. The four-leaf Kempe star can
+separate 4 from 5. The `H4` example likewise separates its repeated pair
+even though vertex 0 is adjacent to four of the five roots.
+
 #### Next attack: the split-clique neighbourhood
 
 **Open construction target:** exclude `G[N(u)]=K3 dotunion K4` in the
@@ -470,6 +690,14 @@ they give the required `K7`. This partition is not yet proved to exist.
 The attack must choose the two parts, root ownership and proper-minor
 colourings together; models obtained for different choices of `r` cannot
 be combined without a valid ownership argument. All final bags may change.
+
+A [30-vertex split example](../barriers/hc7_split_clique_all_responses.md)
+realizes all twelve choices of the repeated pair and all 72 required
+Kempe paths. In the same graph every `J_r` has the five-bag model above,
+and deleting `P` leaves a four-connected graph with a literal `K5`.
+There is no `K7` minor. Its connectivity is four and its chromatic
+number is five. A proof using those models still needs to use the
+original host conditions to choose the two connected sets together.
 
 The current [whole-host contraction attempt](hc7_split_clique_global_colour_lifts.md#contracting-an-independent-anti-neighbourhood)
 chooses v in P and contracts the independent set `I=C-N(v)` into

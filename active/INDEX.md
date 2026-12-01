@@ -18,6 +18,8 @@ Selected audited inputs:
   The deficient bags are induced paths with a forced odd list obstruction.
 - [Complement separators and edge-contraction colour classes](../results/hc7_stable_set_join_reduction.md).
   Clique separators are excluded. Clique-minus-one-edge separators give rank `(1,1)`.
+- [Two roots outside their common neighbourhood](../results/hc7_two_root_independent_omissions.md).
+  The bipartite case closes when the roots are connected there or every component missing both is a singleton.
 - [Distinct fifth rows](../results/hc7_distinct_interior_rows.md).
   The exceptional bag at each interior is endpoint-private.
 - [Short-interior linear forest](../results/hc7_short_interior_linear_forest.md)
@@ -39,6 +41,10 @@ Selected audited inputs:
 
 Immediate barriers:
 
+- [Extremal two-root Kempe colouring](../barriers/hc7_two_root_kempe_minimum.md).
+  A globally minimizing colouring has all five two-colour paths and needs two exchanges to extend.
+- [All five edge paths on a fixed quotient class](../barriers/hc7_fixed_edge_colour_class.md).
+  Recolouring the entire five-chromatic remainder can preserve all five locks.
 - [Dense singleton core with a five-cut](../barriers/hc7_dense_singleton_core.md).
   Density and a disjoint near-complete minor can coexist with a five-cut and a six-colouring.
 - [Prescribed singleton pivot](../barriers/hc7_edge_shore_prescribed_pivot.md).
@@ -46,8 +52,9 @@ Immediate barriers:
 
 ## Conditional routes
 
-- [Degree-seven constructions and the split neighbourhood](hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood).
-  The two-triangle case is closed. The four-contact split-clique case remains open.
+- [Degree-seven neighbourhood families](hc7_c21_rooted_density_construction.md#which-supergraphs-of-the-four-minimal-neighbourhoods-are-excluded)
+  and the [split-clique construction](hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood).
+  The two-triangle theorem allows arbitrary cross edges. All four edge-minimal families remain open.
 - [Five-connected equality theorem](../paper/k7minus-six-colour/fiveconnected.tex)
   and [complete manuscript](../paper/k7minus-six-colour/main.pdf).
   The unique five-connected exception at `4n−8` edges is `K2,2,2,2`.

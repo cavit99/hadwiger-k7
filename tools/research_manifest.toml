@@ -315,6 +315,65 @@ does_not_prove = ["elimination of two components containing triangles", "six-con
 keywords = ["triangle-free component", "seven-cut", "five-cut", "odd cycle", "clique model certificates"]
 
 [[claims]]
+id = "hc7.two_root_independent_omissions"
+title = "Colouring bipartite components outside two nonadjacent roots' common neighbourhood"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_two_root_independent_omissions.md"
+audit = "results/hc7_two_root_independent_omissions_audit.md"
+expected_source_sha256 = "31043e6d2241e0a9013d8565bc19f66d9fd074a21ec4865792a69e47e5e0ad91"
+active = true
+scope = "arbitrary finite simple graphs with two nonadjacent roots, bipartite outside their common neighbourhood, where the roots are connected there or all components missing both are singletons"
+colour_compatibility = "a five-colouring of the contracted components lifts on the root-neighbour sides; the other sides and both roots receive the fresh sixth colour"
+label_fidelity = "preimages of contracted vertices are disjoint connected components; the root appended to a six-bag model sees its possible unique bag missing the common neighbourhood"
+conclusions = ["a six-colouring or a K7 minor", "in a counterexample at least one root of each nonedge misses both ends of an edge in its two-root deletion"]
+does_not_prove = ["unrestricted simultaneous root extension", "lifting a model after saturating omitted colour classes by adding edges"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.two_root_independent_omissions"
+kind = "uses"
+note = "Closes the stated bipartite component case at arbitrary nonadjacent roots, including pairs of singleton shores."
+
+[[claims]]
+id = "hc7.barrier.two_root_kempe_minimum"
+title = "All simultaneous Kempe locks at a globally minimum marked count"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_two_root_kempe_minimum.md"
+audit = "barriers/hc7_two_root_kempe_minimum_audit.md"
+expected_source_sha256 = "4c1aa94360a78664f780ead2805a5f4e09541472abf2f967664a86eb1399c5d2"
+active = true
+scope = "one 34-vertex seven-connected double-apex host with the displayed roots as singleton deficient bags"
+conclusions = ["one marked neighbour is globally minimum, with maximum class size six at that minimum", "all ten ordinary locks and both locks and root paths for each other colour occur in the same colouring", "exactly two single-component exchanges are needed from the displayed colouring"]
+does_not_prove = ["disjointness of the two root extension sets"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.barrier.two_root_kempe_minimum"
+kind = "guarded_by"
+note = "Global optimization of a shared omitted colour and the full simultaneous locks do not force a K7 minor or a decrease in the marked count."
+
+[[claims]]
+id = "hc7.barrier.fixed_edge_colour_class"
+title = "All five Kempe paths persist for every recolouring of a fixed edge remainder"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_fixed_edge_colour_class.md"
+audit = "barriers/hc7_fixed_edge_colour_class_audit.md"
+expected_source_sha256 = "32f8034b7db0b090cc779575f490478534ed331fd9a04e882f69c9bf3c87fd7c"
+active = true
+scope = "one 36-vertex seven-connected double-apex host with a codegree-four edge and six-chromatic pair deletion"
+conclusions = ["all five joining paths in every five-colouring of one quotient remainder with connected complement", "a different quotient class allows the original edge to be restored"]
+does_not_prove = ["persistence at every quotient class", "a minimum model with a codegree-two edge shore"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.barrier.fixed_edge_colour_class"
+kind = "guarded_by"
+note = "Even an entire fixed quotient class can retain the edge locks in a six-colourable host."
+
+[[claims]]
 id = "hc7.barrier.dense_singleton_core"
 title = "A dense singleton-shore core with an eight-edge five-cut"
 kind = "barrier"
@@ -806,6 +865,51 @@ strict_parameter = "direct construction in the original graph; no induction or q
 conclusions = ["a K7 minor if every shore vertex has at least five boundary neighbours", "a K7 minor if the shore is triangle-free, without an order bound"]
 does_not_prove = ["arbitrary triangle-containing shores", "cells with other boundary patterns", "the whole split-clique neighbourhood case", "HC7"]
 keywords = ["seven-boundary cell", "triangle-free", "five-fan", "boundary roots", "outside clique", "complete family closure"]
+
+[[claims]]
+id = "hc7.two_triangle_spanning_family"
+title = "Degree-seven neighbourhoods containing a universal neighbour and two disjoint triangles"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_two_triangle_spanning_family.md"
+audit = "results/hc7_two_triangle_spanning_family_audit.md"
+expected_source_sha256 = "d46ca71ddc36db83c73261b4767612a985b30f57063d4052ba36650449dc64f8"
+active = false
+scope = "finite simple seven-connected graphs of chromatic number at least seven, for every cross-edge pattern between the two triangles"
+conclusions = ["a K7 minor in the original graph"]
+does_not_prove = ["exclusion of the four edge-minimal neighbourhoods", "minimum degree eight"]
+
+[[relations]]
+source = "hc7.two_triangle_spanning_family"
+target = "hc7.two_triangle_case_closure"
+kind = "uses"
+note = "The anticomplete case invokes the original-host theorem with its induced-neighbourhood hypothesis."
+
+[[claims]]
+id = "hc7.barrier.degree7_three_kempe_models"
+title = "The selected five bags and contraction colouring can coexist with seven-connectivity and K7 exclusion"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_degree7_three_kempe_models.md"
+expected_source_sha256 = "e33466ea129e3cbc8312bfe5a5ab83c15c88252d5bbf79a2c3a423bfef4cd650"
+active = false
+scope = "three explicit 27-vertex two-apex graphs with the specified exact degree-seven neighbourhoods"
+refutes = ["the designated contraction colouring and its five prescribed-root bags force a K7 minor under seven-connectivity"]
+satisfies = ["seven-connectivity", "six-colourability of every minor", "the designated contraction colouring, all its bichromatic paths, and five prescribed-root bags"]
+lacks = ["chromatic number seven", "the full collection of responses at all nonedges"]
+
+[[claims]]
+id = "hc7.barrier.split_clique_all_responses"
+title = "All twelve split-clique contraction responses can coexist without a K7 minor"
+kind = "barrier"
+status = "barrier"
+source = "barriers/hc7_split_clique_all_responses.md"
+expected_source_sha256 = "bf2a3f30dfc20865f41e20eb38803d1a8ecd4e9ec7e8602e7f37a1bbcfcbf856"
+active = false
+scope = "one 30-vertex two-apex graph with neighbourhood K3 disjoint union K4"
+refutes = ["all twelve split-clique contraction responses and the four triangle-meeting K5 models together force a K7 minor"]
+satisfies = ["all twelve contraction colourings and their complete Kempe schemes", "all four two-triangle five-bag models", "a four-connected five-chromatic triangle deletion"]
+lacks = ["seven-connectivity", "chromatic number seven"]
 
 [[claims]]
 id = "hc7.two_triangle_case_closure"
@@ -17472,6 +17576,24 @@ kind = "uses"
 note = "At exact packing (1,2), the open target reduces to detaching a complete operated support with a full remainder and terminalizing its separator, or producing a common partition or named exceptional anti-neighbourhood descent."
 
 [[verifiers]]
+id = "hc7-degree7-three-kempe-models"
+path = "barriers/hc7_degree7_three_kempe_models_verify.py"
+sha256 = "4483dc54e3646790c366f025be2b225a2b7d3c665e2f03b60be5133ec0ebbbb8"
+timeout = 30
+expected_stdout = [
+  "H2: 296010 six-sets, 6 paths for designated pair, rooted K5, separated pair, 5 certified pair colourings: PASS",
+  "H3: 296010 six-sets, 4 paths for designated pair, rooted K5, separated pair, 5 certified pair colourings: PASS",
+  "H4: 296010 six-sets, 6 paths for designated pair, rooted K5, separated pair, 1 certified pair colourings: PASS",
+]
+
+[[verifiers]]
+id = "hc7-split-clique-all-responses"
+path = "barriers/hc7_split_clique_all_responses_verify.py"
+sha256 = "288aeeaea25348a99a89e0019aa38e5a03a1f210f0539151df81220d1544dd44"
+timeout = 30
+expected_stdout = ["PASS: 30 vertices, 12 contraction colourings, 72 Kempe paths"]
+
+[[verifiers]]
 id = "hc7-dense-singleton-core"
 path = "active/experiments/hc7_dense_singleton_core_verify.py"
 sha256 = "0abef41e04d624032f0f8b3f6ac0963b7cd18b4d02e9d3b44b3219b690493048"
@@ -17552,6 +17674,30 @@ expected_stdout = [
   "Cases: 58422, pair allocations: 37033, clique models: 21389",
   "PASS",
 ]
+
+[[verifiers]]
+id = "hc7-two-root-kempe-minimum"
+path = "active/hc7_two_root_kempe_minimum_verify.py"
+sha256 = "1d4b3acc449d65d2af3dd73fb044fadf31e0a49a9c8e5420875550527f0d8b7e"
+timeout = 30
+requires = ["networkx==3.6.1"]
+expected_stdout = ["PASS: 34 vertices, 284 base partitions, minimum one marked neighbour, maximum class size six,", "all five Type-A paths and both locks, ten other locks, two swaps to extension"]
+
+[[verifiers]]
+id = "hc7-fixed-edge-colour-class"
+path = "active/hc7_fixed_edge_colour_class_verify.py"
+sha256 = "38538a9384bcab5ea562df85166a457c07537e47b32059b391e66a5077de5a82"
+timeout = 30
+requires = ["networkx==3.6.1"]
+expected_stdout = ["order 36; connectivity 7; complement connectivity 3; codegree 4", "18 labelled three-colourings; all five paths for every five-colouring of H", "chi(G)=chi(J)=6; connected complement of H; spanning singleton shores 0 and 2"]
+
+[[verifiers]]
+id = "hc7-icosahedral-two-root-colours"
+path = "active/experiments/hc7_icosahedral_two_root_colours.py"
+sha256 = "6fed4f8c2b041d94d80ab874455a0540afd788a223243508f47859f39c09a3e2"
+timeout = 30
+requires = ["networkx==3.6.1"]
+expected_stdout = ["10 partitions, every bichromatic subgraph connected", "2 extend only at a, 2 extend only at b, 0 extend at both", "7-connected host, one marked neighbour, explicit K7 minor"]
 
 [[verifiers]]
 id = "hc7-edge-shore-prescribed-pivot"
@@ -22437,7 +22583,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "fe6c8315fcb832397938aac7e17be8a9b733a37bedeffb3ccce901c0cf528c34"
+expected_source_sha256 = "49711217b35ebfdb436fa44f84815323db242791776ec0103f5170926939d3a1"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
