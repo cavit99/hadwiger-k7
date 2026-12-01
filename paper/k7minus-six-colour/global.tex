@@ -45,7 +45,8 @@ on the four open sides of the two cuts under consideration.
 Let $J$ be five-connected, let $A$ be a proper five-fragment with boundary
 $S=N_J(A)$ and opposite side $C=V(J)\setminus(A\cup S)$, and let $e\in E(J)$
 meet $A$ with $V(e)\subseteq A\cup S$. If $T$ is a five-cut containing $V(e)$
-such that $J-T$ partitions into two sets $B,D$ with $|A|,|B|,|C|,|D|\geq4$, then
+such that $J-T$ partitions into two anticomplete sets $B,D$ with
+$|A|,|B|,|C|,|D|\geq4$, then
 some proper five-fragment strictly contained in $A$ contains $V(e)$ in its
 boundary.
 \end{lemma}
@@ -147,16 +148,20 @@ of $S$ yields seven vertices with one nonedge. If $h=3$, then
 $a+b=\rho(G)+10+m\geq m+2$, so $e(G[A\cup S])=12+a+(10-m)\geq24-b$. For
 $b\leq0$, absorbing a component of $B$ into an end of a missing edge of $S$
 gives an eight-vertex minor with at least $25$ edges (Lemma~\ref{eq:eight}).
-For $b=1$, we have $m\geq a-1\geq2$; if two missing edges of $S$ share an end,
-absorbing a component of $B$ there again yields at least $25$ edges on eight
-vertices. Otherwise the complement of $G[S]$ is a matching of size $m=2$, forcing
-$a=3$, so $G[A]=K_3$ and each vertex of $A$ has degree six (missing one root of
-$S$). Filling one of the two missing edges of $S$ via $B$ (and deleting surplus
-new edges) produces a $24$-edge eight-vertex minor whose four-edge complement
-$D$ gives each vertex of $A$ degree one, ruling out $C_4$; if the three
-vertices of $A$ miss distinct roots, at least one of the two missing edges of
-$S$ meets those roots, and filling the other leaves a vertex of degree two in
-$D$, ruling out $4K_2$ as well and yielding $\Kminus$ by Lemma~\ref{eq:eight}.
+For $b=1$, if $a\geq m+2$ then $e(G[A\cup S])=22+a-m\geq24$ and filling a
+missing edge of $S$ via $B$ again gives at least $25$ edges; hence
+$a=m+1\geq3$ and $m=a-1\geq2$. If two missing edges of $S$ share an end,
+absorbing a component of $B$ there yields at least $25$ edges on eight
+vertices. Otherwise the complement of $G[S]$ is a matching of size $m=2$,
+so $a=3$, $G[A]=K_3$, and each vertex of $A$ has degree six (missing one
+root of $S$). Filling one of the two missing edges of $S$ via $B$ (and
+deleting surplus new edges) produces a $24$-edge eight-vertex minor whose
+four-edge complement $D$ gives each vertex of $A$ degree one, ruling out
+$C_4$. If two vertices of $A$ miss the same root, that root has degree at
+least two in $D$, ruling out $4K_2$; if the three vertices of $A$ miss
+distinct roots, at least one of the two missing edges of $S$ meets those
+roots, and filling the other again leaves a vertex of degree two in $D$,
+ruling out $4K_2$ and yielding $\Kminus$ by Lemma~\ref{eq:eight}.
 
 Now put $\mathcal E=\{e\in E(G):t(e)\leq3\}$. If $G$ had a five-cut, its low
 side would meet $\mathcal E$ by Lemma~\ref{gl:low-edge}, so (3) supplies low

@@ -198,10 +198,11 @@ $\{a,v\}$; since $c\in N_G(r)\setminus\{a,v\}$, we have $cd\in E(G)$, and since
 every vertex of $R$ sees $a$ whereas $d$ does not, $N_G(c)=\{a,x\}\cup R$ forces
 $d=x$. Writing $T=R\setminus\{r\}$ and $U=(N_G(r)\cap N_G(x))\setminus\{c\}$,
 the diamond $\{a,c,r,x\}$ ($K_4-ax$, degree five at each vertex; Figure~\ref{fig:deg5}(b))
-has boundary $S'=\{v\}\cup T\cup U$. Five-connectivity (with $v(G)\geq9$) forces
-$T\cap U=\varnothing$, so $|S'|=5$ and $\rho_G(\{a,c,r,x\})=15-16=-1$. By~\eqref{eq:sum},
-its nonempty opposite side has density $m'+3$, supplying an $S'$-rooted $K_5$
-that combines with $\{a,r\}$ and $\{c,x\}$ to form $K_7$, a contradiction.
+has boundary $S'=\{v\}\cup T\cup U$. Five-connectivity (with $v(G)\geq9$) forces $T\cap U=\varnothing$, so
+$|S'|=5$ and $\rho_G(\{a,c,r,x\})=15-16=-1$. Its opposite side is nonempty
+(since $15+e(G[S'])\leq25<4v(G)-8$) and by~\eqref{eq:sum} has density $m'+3$,
+supplying an $S'$-rooted $K_5$ that combines with $\{a,r\}$ and $\{c,x\}$ to
+form $K_7$, a contradiction.
 
 Thus $|P|=|Q|=2$ for every eligible $x$, so $\Delta(G[S]-x)\leq1$ and the two
 roots on the low side also satisfy $d_F\geq3$. Since Lemma~\ref{eq:main-reduction}

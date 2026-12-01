@@ -47,8 +47,8 @@ asserts that every graph with no $K_t$ minor is $(t-1)$-colourable.
 Although the conjecture has recently been disproved for sufficiently large
 $t$ via graphs of independence number two~\cite{OpenAI2026}, it holds for
 $t\leq6$, culminating in the theorem of Robertson, Seymour and
-Thomas~\cite{RST1993} for $t=6$, and the first open case $t=7$ is
-unaffected by large-order $\alpha\leq2$ constructions since $R(3,7)=23$.
+Thomas~\cite{RST1993} for $t=6$, and remains open for $t=7$ (where every
+counterexample must have $\alpha(G)\geq3$~\cite[Remark~1.7]{Bosse2019}).
 Recent progress toward $t=7$ has established six-colourability when proper
 spanning subgraphs of $K_7$ are excluded as minors: Norin and
 Totschnig~\cite{NT2025} proved that every graph with no $K_7^{\vee}$ minor
@@ -141,17 +141,21 @@ degree-five neighbourhood to have maximum degree at most one.
 \input{finite}
 
 \section*{Use of AI and formal verification}
-Large language models (OpenAI and Google Gemini) were used to explore proof
-strategies, check intermediate cases, and assist with drafting and internal
-verification. All proofs in this paper are human-readable and
-computation-free, and the author takes full responsibility for the
-mathematical correctness and exposition of the manuscript. Companion
-Lean~4 formalisations of the finite classifications, crossing-cut lemmas,
-and extremal constructions (Lemmas~\ref{eq:eight}, \ref{gl:end},
-\ref{eq:split-o} and~\ref{lem:quotient}, and the all-order $4$-bilight and
-$K_3\vee C_{n-3}$ families, with external literature inputs treated as
-explicit hypotheses) are available at
-\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
+During the preparation of this work the author used OpenAI Astra~6.2 and
+Gemini~4 Carbon to explore proof strategies, check intermediate cases, and
+assist with drafting and internal verification; the author reviewed and
+edited the content and takes full responsibility for the mathematical
+correctness and exposition of the manuscript, whose proofs are
+human-readable and computation-free. Companion Lean~4 formalisations of the
+finite classifications, crossing-cut lemmas, and all-order extremal
+constructions (Lemmas~\ref{eq:eight}, \ref{gl:end}, \ref{eq:split-o}
+and~\ref{lem:quotient}, and the $4$-bilight and $K_3\vee C_{n-3}$ families)
+are available at
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}};
+the conditional top-level $4$-bilight theorem there takes six-connectivity
+of a minimum counterexample alongside the external literature inputs, while
+the general five-connected $4n-8$ upper bound is established by the written
+proof in Section~\ref{sec:five-equality}.
 
 \bibliographystyle{amsplain}
 \begingroup
