@@ -70,6 +70,7 @@ Immediate barriers:
   and [audited H₂/H₃ degree and induced-path bounds](../results/hc7_h2_h3_degree_and_path_bounds.md)
   force `d(0),d(1),d(2)≥9`, `d(3),d(4)≥8` in H₂ and `≥8,8,9,9` on the four-clique in H₃. All four edge-minimal families remain open.
 - [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md),
+  [generalized Jørgensen-$K_7$ finite census ($n\le14/15$)](experiments/hc7_jorgensen7_census/FINDINGS.md),
   [adjacent-apex disk & flat-torus probe](experiments/hc7_rung1_disk_probe/README.md),
   [Rung 2 vortex-vs-nest reconnaissance](hc7_rung2_vortex_nest_working.md),
   [Klein-bottle & projective-plane tangle notes](hc7_n2_tangle_elimination_working.md),
