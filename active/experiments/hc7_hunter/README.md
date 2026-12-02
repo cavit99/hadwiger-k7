@@ -9,15 +9,13 @@ standing of the unbounded problems.
 
 ## Build and run
 
-From the repository root on OC2, export the existing repository fixtures and
-sync the sources. All C++ compilation and campaigns run on Cavit's Mac.
+From the repository root, export the existing repository fixtures and build the
+C++20 binary on a local build directory (e.g. `~/hc7-hunter`).
 
 ```sh
-ssh cavit-mbp 'mkdir -p ~/hc7-hunter/src ~/hc7-hunter/runs'
-rsync -a active/experiments/hc7_hunter/ cavit-mbp:hc7-hunter/src/
-uv run python3 active/experiments/hc7_hunter/fixtures.py |
-  ssh cavit-mbp 'cat > ~/hc7-hunter/src/fixtures.txt'
-ssh cavit-mbp
+mkdir -p ~/hc7-hunter/src ~/hc7-hunter/runs
+rsync -a active/experiments/hc7_hunter/ ~/hc7-hunter/src/
+uv run python3 active/experiments/hc7_hunter/fixtures.py > ~/hc7-hunter/src/fixtures.txt
 cd ~/hc7-hunter
 export DEVELOPER_DIR=/Library/Developer/CommandLineTools
 git clone --depth 1 https://github.com/arminbiere/cadical.git
@@ -40,11 +38,11 @@ set -e
 ../hc7_hunter --1a-surface fixtures.txt ../runs/1a-surface 25 16 > ../runs/1a-surface.txt
 ```
 
-The run used Apple clang 21 on the 16-core M3 Max and Boost 1.90 headers.
+The run used Apple clang 21 on a 16-core Apple Silicon host with Boost 1.90 headers.
 CaDiCaL was built from `e4d9bd93af444c6575a908a24da2c4130cb2a1c7`. The
-`DEVELOPER_DIR` export selects the installed Command Line Tools for this
-shell. Each campaign requires a fresh output directory. The final runnable
-binary is `cavit-mbp:~/hc7-hunter/hc7_hunter`.
+`DEVELOPER_DIR` export selects the installed Command Line Tools when needed.
+Each campaign requires a fresh output directory, and the compiled binary is
+placed at `~/hc7-hunter/hc7_hunter`.
 
 For a single graph, the input format is `n m` followed by one zero-based
 `u v` pair per edge.
@@ -173,8 +171,8 @@ For each eligible labelled host, one edge was selected with
 $d(x)\le9$, $|N(x)\cap N(y)|\le4$ and
 (chi(G-\{x,y\})=6). The host was seven-connected and two-apex.
 The independent checker verified the unlocked word and missing path
-for each of the 682 samples. The tested graph-and-colouring pairs are at
-`cavit-mbp:~/hc7-hunter/runs/1c/tested.txt`. Whether every eligible
+for each of the 682 samples. The tested graph-and-colouring pairs are written
+to `runs/1c/tested.txt` in the local run directory. Whether every eligible
 two-apex graph and edge admits an unlocked quotient class remains open.
 
 ## Campaign 1B
@@ -278,14 +276,14 @@ reached the limit, and those proposals were not accepted.
 
 The exploratory 1A run took 405.03 s. Its Cayley retries and its local and
 surface follow-ups brought the three campaigns to about 15 minutes of
-remote compute. The direct Cayley and surface model files are in
-`cavit-mbp:~/hc7-hunter/runs/1a-sweep-resolved/direct_models.txt` and
-`cavit-mbp:~/hc7-hunter/runs/1a-surface/direct_models.txt`.
+compute. The direct Cayley and surface model files are written to
+`runs/1a-sweep-resolved/direct_models.txt` and
+`runs/1a-surface/direct_models.txt` in the local run directory.
 
 ## Wave 2
 
 **Computer-assisted finite results.** All five modules ran with sixteen
-workers on `cavit-mbp`. The A–D searches are bounded by elapsed time.
+workers. The A–D searches are bounded by elapsed time.
 E uses a quota of 10,000 distinct labelled hosts. The measured module
 and follow-up sweep times sum to 18 min 24.66 s before verification
 and replays. Graph counts denote
