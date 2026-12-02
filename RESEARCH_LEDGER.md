@@ -29,10 +29,14 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    clique separator, and a separator inducing a clique minus one edge gives two
    singleton deficient shores; above singleton rank the complement is
    three-connected. Every six-chromatic two-vertex deletion (including every
-   nonedge) leaves Euler genus at least three, and whenever `delta(G) >= 8`,
-   `G` has logarithmic treewidth `tw(G) <= c log(n + 1)`.
+   nonedge) leaves Euler genus at least three, every `n`-vertex minimum host
+   unconditionally satisfies **`tw(G) <= c_0 log(n + 1)`** (at all minimum
+   degrees, including `delta(G) = 7`), and every nondegenerate Dvořák–Thomas
+   piece on `N_1` or `N_2` satisfies `|V(F_i)| <= 7|X_i|` (in particular
+   `X_i != empty`).
    [Complement-separator theorem](results/hc7_stable_set_join_reduction.md) ·
-   [Surface & treewidth theorem](results/hc7_surface_precolouring_and_treewidth.md)
+   [Surface & treewidth theorem](results/hc7_surface_precolouring_and_treewidth.md) ·
+   [Unconditional logarithmic treewidth](results/hc7_unconditional_log_treewidth.md)
 2. **Conditional refinement.** Minimize the sorted shore orders in the
    original host. The shores are induced paths. Any two interiors use distinct
    fifth rows, each gated interior has an endpoint-private exceptional bag, and
@@ -49,9 +53,9 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    Minimising marked neighbours can leave one, with all five two-colour paths;
    at a sparse edge, all five paths can persist across every five-colouring of
    a fixed remainder while a different quotient class frees an endpoint. The
-   open step is a global colouring/minor reduction closing both the
-   logarithmic-treewidth (`delta >= 8`) and adjacent-apex planar-disk
-   (`delta = 7`) regimes.
+   open step is a global vortex/nest or structural reduction pushing
+   unconditional `tw(G) <= c_0 log(n + 1)` down to constant treewidth `O(1)`
+   (or directly closing large seven-connected `K_7`-minor-free hosts).
    [Two-root theorem](results/hc7_two_root_independent_omissions.md) ·
    [Extremal nonedge barrier](barriers/hc7_two_root_kempe_minimum.md) ·
    [Fixed-class edge barrier](barriers/hc7_fixed_edge_colour_class.md)
@@ -61,23 +65,35 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
 Rather than accumulating further local degree-seven or single-colouring shore
 lemmas, current `HC_7` work follows the global decomposition bridge opened by
 [hc7_surface_precolouring_and_treewidth.md](results/hc7_surface_precolouring_and_treewidth.md)
-(exploiting that `K_7` embeds on both the torus `S_1` and `N_3`, restricting
-Dvořák–Thomas pieces strictly to `{S_0, N_1, N_2}` with zero major apices on
-`N_1` and `N_2`):
+and [hc7_unconditional_log_treewidth.md](results/hc7_unconditional_log_treewidth.md)
+(exploiting that `K_7` embeds on both `S_1` and `N_3`, restricting
+Dvořák–Thomas Theorem 12 pieces strictly to `{S_0, N_1, N_2}` with zero major
+apices on `N_1` and `N_2`):
 
-1. **Rung 1 (Immediate target — unconditional logarithmic treewidth):** Close
-   Corollary 3.2's sole surviving `delta(G) = 7` adjacent-apex planar-disk
-   branch (mixed `{1,2,3,4}`-list subcubic `K_4`-free `D_int` plus
-   `{1,2,3,4,5}`/`{1,2,3,4,6}`-list `A`, combined with planar-disk degree-seven
-   discharging), upgrading Corollary 3.2b to **`tw(G) <= c log(n + 1)` for every
-   minor-minimal `HC_7` counterexample**.
-2. **Rung 2 (Asymptotic `HC_7` — bounded treewidth and finitely many
-   counterexamples):** Eliminate unbounded-perimeter vortices / deep nests on
-   `{S_0, N_1, N_2}` in a seven-connected minor-minimal seven-chromatic host to
-   push `tw(G) <= c log(n + 1)` down to **`tw(G) <= C`**, which via
-   linked-treewidth Pigeonhole immediately yields **`|V(G)| <= N(C)`** (finitely
-   many minor-minimal counterexamples to `HC_7`, and every sufficiently large
-   seven-connected `K_7`-minor-free graph is six-colourable).
+1. **Rung 1 (CLOSED — GREEN audited):** Adjacent-apex planar-disk discharging
+   plus an 8-line two-star contraction excluding adjacent interior degree-five
+   vertices proves `|W| <= 109|C| - 324` even at `delta(G) = 7`, closing
+   Corollary 3.2(ii) completely and yielding **unconditional
+   `tw(G) <= c_0 log(n + 1)` for every `n`-vertex minimum `HC_7` host**,
+   together with an explicit bounded-treewidth order bound `N(W)` (via lean
+   tree decompositions), the linear piece-to-vortex bound `|V(F_i)| <= 7|X_i|`
+   on `N_1` and `N_2`, and explicit mixed-list parity-strip and disk-Kempe
+   barriers.
+   [Proof](results/hc7_unconditional_log_treewidth.md) ·
+   [GREEN audit](results/hc7_unconditional_log_treewidth_audit.md) ·
+   [Exact checker](results/hc7_rung1_discharging_check.py) ·
+   [Computational flat-torus & strip probe](active/experiments/hc7_rung1_disk_probe/README.md)
+2. **Rung 2 (Active target — constant treewidth `tw(G) <= C` via vortex/nest
+   collapse):** Eliminate fixed-depth `h`-nests against long bounded-depth
+   vortices `X_i` on `{S_0, N_1, N_2}` (starting on the clean zero-major-apex
+   `N_1, N_2` laboratory where `|V(F_i)| <= 7|X_i|`, and testing whether a
+   linear piece-to-vortex bound also holds on `S_0`). Note that Graph Minors XX
+   already gives non-constructive finiteness of minor-minimal hosts as a minor
+   antichain, and finiteness of minor-minimal hosts does not automatically
+   six-colour all large seven-connected `K_7`-minor-free graphs; Rung 2 seeks a
+   constructive, quantitatively controlled width bound `tw(G) <= C` (giving the
+   explicit order bound `N(C)` from Theorem 3) or a direct large-order
+   structural reduction.
 3. **Rung 3 (All-order `HC_7`):** Close the remaining finite-order gap or
    replace the GMST/Dvořák–Thomas dependence with a direct all-order structural
    reduction to two-apex graphs.
@@ -86,6 +102,7 @@ Dvořák–Thomas pieces strictly to `{S_0, N_1, N_2}` with zero major apices on
 
 | Claim | Status and scope |
 |---|---|
+| [Unconditional logarithmic treewidth, adjacent-apex disk bound, explicit `N(W)` and `N_1/N_2` piece bound](results/hc7_unconditional_log_treewidth.md) | Audited written proof ([GREEN audit](results/hc7_unconditional_log_treewidth_audit.md), verified [exact rational checker](results/hc7_rung1_discharging_check.py)). Proves `|W| <= 109|C| - 324` in Corollary 3.2's adjacent-apex planar disk at all `delta(G) >= 7` via a two-star contraction and two-hop discharging, giving **`tw(G) <= c_0 log(n + 1)` unconditionally for every `n`-vertex minimum `HC_7` host**; proves an explicit order bound `N(W)` at bounded treewidth via Bellenbaum–Diestel lean tree decompositions; proves `|V(F_i)| <= 7|X_i|` in every nondegenerate `N_1` or `N_2` piece (forcing `X_i != empty`); and proves explicit mixed-list parity-strip, padded degree-floor, and disk-Kempe barriers. Accompanied by the [adjacent-apex disk computational & torus-equality probe](active/experiments/hc7_rung1_disk_probe/README.md). |
 | [Surface precolouring, low-genus obstructions and logarithmic treewidth at δ≥8](results/hc7_surface_precolouring_and_treewidth.md) | Audited written proof ([GREEN audit](results/hc7_surface_precolouring_and_treewidth_audit.md), verified [certificate checker](results/hc7_w2_surface_certificates.py)). Closes `HC_7` unconditionally whenever one vertex deletion leaves Euler genus `≤2` or an arbitrary independent deletion leaves a projective-planar graph; forces Euler genus `≥3` after any six-chromatic two-vertex deletion (covering every nonedge); proves `τ_{K₆}≥2, τ_{K₅}≥4, τ_{K₆⁻}≥3, τ_{K₃,₄}≥3` and `Δ(G[N(a)∩N(b)])≤3`; via Postle–Thomas Theorem 3.17 and Dvořák–Thomas Theorem 12 proves `tw(G)≤c log(n+1)` or a large adjacent-apex planar disk; and by disk Gauss–Bonnet kills that disk whenever `δ(G)≥8`, proving **`tw(G)≤c log(n+1)` for every minimum `HC_7` counterexample with `δ(G)≥8`**. Also proves explicit `K_{3,3,4}` (`μ=7`) and projective-plane packing barriers. |
 | [Exact H₂ and H₃ degree and induced-path bounds](results/hc7_h2_h3_degree_and_path_bounds.md) | Audited written proof ([GREEN audit](results/hc7_h2_h3_degree_and_path_bounds_audit.md)). In exact H₂, each of `0,1,2` has degree `≥9` with all exterior neighbours on one nonseparating induced `3`–`4` path, `d(3),d(4)≥8`, at most one neighbour of `u` has degree `7`, and synchronised `i5`/`i6` colourings force crossed `3`–`6` and `4`–`5` paths. In exact H₃, the four-clique has degrees `≥8,8,9,9`. Both neighbourhood exclusions remain open. |
 | [Three rooted responses in H₂](results/hc7_h2_three_pairs_facial_paths.md) | Audited unbounded implication: covering each of `0,1,2` gives `K_7` if one union of the three response paths and trees is planar after contracting `56` and adding `34`. |

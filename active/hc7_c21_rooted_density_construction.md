@@ -136,24 +136,33 @@ noting that `K_7` embeds on `S_1` (torus) and `N_3` (Euler genus 3), so every
 non-null surface piece in Dvořák–Thomas Theorem 12 lies in `{S_0, N_1, N_2}`
 with `0` major apices on `N_1` and `N_2`:
 
-1. **Rung 1 (Step 1 active — unconditional `tw(G) <= c log(n + 1)`):** Eliminate
-   Corollary 3.2 Outcome (ii) at `delta(G) = 7` (a large simple plane disk `W'`
-   bounded by cycle `C` behind two adjacent major apices `a, b`, with
-   `D_int = int(W) cap N(a) cap N(b)` subcubic and `K_4`-free carrying list
-   `{1,2,3,4}` and `d_{W'} >= 5`, and `A = int(W) \ D_int` carrying lists
-   `{1,2,3,4,5}`, `{1,2,3,4,6}` or `[6]` and `d_{W'} >= 6`). Test both:
-   - *(1A)* Mixed `(4-subcubic, 5-list)` planar hyperbolicity (SAT/C++ transfer-gadget
-     probe plus discharging/Postle–Thomas analysis);
-   - *(1B)* Planar-disk degree-seven neighbourhood classification (`alpha(N_G(v)) <= 2`,
-     `M_a, M_b` cliques, audited `H_0/H_1/H_2/H_3` exclusions and degree bounds)
-     and curvature discharging inside `W'`.
-2. **Rung 2 (Asymptotic `HC_7` — `tw(G) <= C` and `|V(G)| <= N_0`):** Show that
-   a seven-connected minor-minimal seven-chromatic `K_7`-minor-free host cannot
-   support unbounded-perimeter vortices / arbitrarily deep nests on
-   `{S_0, N_1, N_2}` (combining KNTW 2012 vortex/cross elimination with
-   Postle–Thomas Theorem 3.17). Constant treewidth immediately implies bounded
-   order via Thomas's linked tree decomposition and Pigeonhole over six-colouring
-   boundary extension sets.
+1. **Rung 1 (CLOSED — GREEN audited, 2 December 2026):**
+   [Unconditional logarithmic treewidth](../results/hc7_unconditional_log_treewidth.md)
+   ([GREEN audit](../results/hc7_unconditional_log_treewidth_audit.md),
+   [exact rational checker](../results/hc7_rung1_discharging_check.py)) eliminates
+   Corollary 3.2 Outcome (ii) at all `delta(G) >= 7` via an 8-line two-star
+   contraction excluding adjacent interior degree-five vertices and two-hop
+   discharging (`|W| <= 109|C| - 324 < 132|C|`), proving **`tw(G) <= c_0 log(n + 1)`
+   for every `n`-vertex minimum `HC_7` host**, an explicit lean-tree-decomposition
+   order bound `N(W)` at bounded width, and `|V(F_i)| <= 7|X_i|` for every
+   nondegenerate `N_1` or `N_2` piece (forcing `X_i != empty`). The companion
+   [computational & algebraic disk probe](experiments/hc7_rung1_disk_probe/README.md)
+   proves that every zero-curvature flat torus under the local rules requires
+   adjacent degree-five vertices in `D`, and both investigations exhibit the
+   exact parity-path strip barrier refuting unrestricted mixed-list subgraph
+   hyperbolicity.
+2. **Rung 2 (Active target — constant treewidth `tw(G) <= C` via vortex/nest
+   collapse):** Eliminate fixed-depth `h`-nests against long bounded-depth
+   vortices `X_i` in Dvořák–Thomas Theorem 12 pieces on `{S_0, N_1, N_2}`
+   (starting with the zero-major-apex `N_1, N_2` laboratory where
+   `|V(F_i)| <= 7|X_i|`, folding single-cross `N_1`-vortices into `N_2`, and
+   checking whether a global linear piece-to-vortex bound also holds on `S_0`).
+   Note that Graph Minors XX already gives non-constructive finiteness of
+   minor-minimal hosts as an antichain, and finiteness of minor-minimal hosts
+   does not automatically imply six-colourability of arbitrary large
+   seven-connected `K_7`-minor-free graphs; Rung 2 targets a constructive
+   constant treewidth bound `tw(G) <= C` (giving explicit order bound `N(C)`)
+   or a direct large-order structural reduction.
 3. **Rung 3 (All-order `HC_7`):** Close all orders either by bypassing GMST
    with a direct structural reduction to two-apex graphs or by resolving the
    bounded-order residue.

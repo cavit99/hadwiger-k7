@@ -40,6 +40,8 @@ Selected audited inputs:
   Together they force a triangle in each nonsingleton seven-cut component.
 - [Surface precolouring, low-genus obstructions and logarithmic treewidth at δ≥8](../results/hc7_surface_precolouring_and_treewidth.md).
   Closes 1-apex Euler genus `≤2` and projective-planar-plus-independent-set hosts, forces Euler genus `≥3` after any nonedge deletion, and proves `tw(G)≤c log(n+1)` whenever `δ(G)≥8`.
+- [Unconditional logarithmic treewidth, adjacent-apex disk bound and `N_1/N_2` piece bound](../results/hc7_unconditional_log_treewidth.md).
+  Closes the `δ=7` adjacent-apex planar disk (`|W|≤109|C|−324`), proving `tw(G)≤c_0 log(n+1)` unconditionally for every minimum host, an explicit order bound `N(W)` at bounded width, and `|V(F_i)|≤7|X_i|` on `N_1` and `N_2`.
 
 Immediate barriers:
 
@@ -59,7 +61,8 @@ Immediate barriers:
   The two-triangle theorem allows arbitrary cross edges. The [three-response theorem for H₂](../results/hc7_h2_three_pairs_facial_paths.md)
   and [audited H₂/H₃ degree and induced-path bounds](../results/hc7_h2_h3_degree_and_path_bounds.md)
   force `d(0),d(1),d(2)≥9`, `d(3),d(4)≥8` in H₂ and `≥8,8,9,9` on the four-clique in H₃. All four edge-minimal families remain open.
-- [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md)
+- [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md),
+  [adjacent-apex disk & flat-torus probe](experiments/hc7_rung1_disk_probe/README.md),
   and remaining Wave 1–2 unaudited working drafts:
   [short shores & δ=9](hc7_higher_rank_shores_working.md),
   [structural H₁](hc7_w2_h1_structural_working.md),

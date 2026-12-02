@@ -371,6 +371,41 @@ kind = "uses"
 note = "Applies Theorem 2 to the six-chromatic edge-shore deletions at sorted ranks (2,2) and (1,2) (at delta >= 9)."
 
 [[claims]]
+id = "hc7.unconditional_log_treewidth"
+title = "Adjacent-apex disk bound, unconditional logarithmic treewidth, explicit bounded-width order bound, and N1/N2 piece-to-vortex bound"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_unconditional_log_treewidth.md"
+audit = "results/hc7_unconditional_log_treewidth_audit.md"
+expected_source_sha256 = "35018e9267fa47893a8629ba2db8f802b5f5019c7239a7dee4c3741387a88f86"
+active = true
+scope = "every minor-minimal non-six-colourable K7-minor-free host G (Theorems 1 and 3, Corollary 1.1, Propositions 4.1-4.2) and explicit mixed-list / disk-Kempe barriers (Section 2)"
+strict_parameter = "two-star contraction deletes four vertices in G (forbidding adjacent interior deg-5 to clean interior deg-5); two-hop discharging bounds |W| <= 109|C| - 324 < 132|C|; lean tree decomposition branch/adhesion contractions strictly decrease vertex count"
+colour_compatibility = "two-star contraction restores two disjoint nonadjacent pairs in their image colours, leaving <=5 colours at u and <=4+1 colours at v; lean-adhesion contraction aligns identical ordered-trace extension sets and lifts six-colourings directly"
+label_fidelity = "ordinary K7 minor models lift through inclusion or star/path preimages; Theorem 12(d) facial triangles control off-boundary adhesion vertices on N1 and N2"
+conclusions = ["|W| <= 109|C| - 324 in any adjacent-apex planar disk of a minimum HC7 host (Theorem 1)", "tw(G) <= c_0 log(n+1) unconditionally for every n-vertex minimum HC7 host, including delta(G) = 7 (Corollary 1.1)", "explicit order bound |V(G)| <= N(W) at bounded treewidth W via Bellenbaum-Diestel lean tree decompositions (Theorem 3)", "Dvorak-Thomas Theorem 12 non-null surfaces lie in {S_0, N_1, N_2} with <=2 major apices on S_0 and 0 on N_1, N_2 (Proposition 4.1)", "|V(F_i)| <= 7|X_i| in every nondegenerate N_1 or N_2 piece, forcing X_i != empty (Proposition 4.2)", "explicit mixed-(4,5)-list parity-strip, padded degree-floor, and disk-Kempe barriers (Section 2)"]
+does_not_prove = ["constant treewidth tw(G) <= C", "a six-colouring of all large seven-connected K7-minor-free graphs", "HC7"]
+keywords = ["adjacent-apex disk", "two-star contraction", "discharging", "unconditional logarithmic treewidth", "lean tree decomposition", "Dvorak-Thomas", "vortex boundary", "Klein bottle", "projective plane"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.unconditional_log_treewidth"
+kind = "uses"
+note = "Closes the delta=7 adjacent-apex planar disk, proves tw(G) <= c_0 log(n+1) unconditionally for every minimum HC7 host, gives an explicit bounded-width order bound N(W), and proves |V(F_i)| <= 7|X_i| on N1 and N2."
+
+[[relations]]
+source = "hc7.unconditional_log_treewidth"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Uses Proposition 4 (Delta(G[N(a) cap N(b)]) <= 3) in Theorem 1 and Corollary 3.2 (with beta >= 11, B >= 132) in Corollary 1.1."
+
+[[relations]]
+source = "hc7.unconditional_log_treewidth"
+target = "hc7.degree7_aligned_near_k7"
+kind = "uses"
+note = "Uses the audited absence of degree-one vertices in the complement of a degree-seven neighbourhood to reduce clean degree-five rims to four exact types."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22633,7 +22668,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "4a6f89b3f63973f050c8fa2f5f9bd6136ada5db731dd3bdb8aeb8c214b22999c"
+expected_source_sha256 = "7b1400be60d8ed183d36b82f238d8e73819380aa623b12a246d68694309b5ec5"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
