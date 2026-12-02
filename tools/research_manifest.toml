@@ -523,6 +523,53 @@ kind = "uses"
 note = "Uses the audited minimum-host seven-connectivity setup (Mader) for the minimum-host specialization of Theorem B."
 
 [[claims]]
+id = "hc7.constant_treewidth_and_bounded_order"
+title = "WQO-free computable constant treewidth and bounded order for HC7, structural delta>=8 treewidth bound, and dispersed two-apex planarity"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_constant_treewidth_and_bounded_order.md"
+audit = "results/hc7_constant_treewidth_and_bounded_order_audit.md"
+expected_source_sha256 = "b8af69e3140be3228c5b2229c3ece677b366196666fc99822e7dc09e8e4f5d52"
+active = true
+scope = "all minor-minimal non-six-colourable K7-minor-free hosts including delta(G)=7 (Theorems 1 and A), and all finite simple seven-connected K7-minor-free graphs (Lemma 2, Theorem 3, Propositions 4-5, Examples 6-7, Lemmas 8 and A.1, Corollary A.3, Theorem 9)"
+strict_parameter = "uniform WQO-free computable constants C and N (Theorem A via anchored internally four-connected plane torso + Fabila-Monroy-Wood Theorem 9 facial cover + exact 2|S| Euler face-length cancellation in multi-pair two-star discharging, plus Arnon-free GSW Flat Mesh Theorem 6.2 + KTW 11.4 post-Claim-1 initial portrayal); explicit linear nested-triangle two-apex patch bound |W| <= K|T| via Bellenbaum-Diestel lean tree decompositions (Theorem 1)"
+colour_compatibility = "multi-pair two-star reductions preserve six-colouring lifts across both adjacent and nonadjacent apex pairs without invoking WQO; Corollary A.3, Theorem 3, Proposition 4, and Theorem 9 are purely structural"
+label_fidelity = "anchored torso minor lifts preserve literal vertices of the planted one-label grid K and exact rotations away from the bounded marked set E; Theorem 3 roots K_5 plus both apices via Yu Theorem (2.2) and Dvorak-Thomas Theorem 27; Theorem 9 combines KNTW Theorem 1.8, DeVos-Seymour Theorem 3.1, and GST Corollary 1"
+conclusions = ["WQO-free, unconditionally computable uniform constants C and N such that every minor-minimal non-six-colourable K7-minor-free graph (including delta(G)=7) satisfies tw(G) <= C and |V(G)| <= N (Theorem A)", "purely structurally, every seven-connected K7-minor-free graph with delta(G) >= 8 satisfies tw(G) <= C (Corollary A.3)", "purely structurally, two dispersed apices on a high-order spherical core Q force global two-apex planarity (Theorem 3), linear nested-triangle two-apex patch bound (Theorem 1), 97 common-neighbour bound for any four vertices (Proposition 4), and single-dispersed-vertex dichotomy (Theorem 9)"]
+does_not_prove = ["all-order HC7 (eliminating the finite threshold N)", "global two-apex planarity in the concentrated spherical tangle case", "global two-apex planarity at bounded treewidth"]
+keywords = ["constant treewidth", "bounded order", "WQO-free", "computable constants", "GSW Flat Mesh", "Fabila-Monroy-Wood", "two-star discharging", "dispersed apices", "two-apex planar", "KNTW", "delta>=8"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.constant_treewidth_and_bounded_order"
+kind = "uses"
+note = "Proves WQO-free, unconditionally computable constant treewidth tw(G) <= C and bounded order |V(G)| <= N for every minimum HC7 host (including delta(G) = 7), plus purely structural tw(G) <= C at delta(G) >= 8 and global two-apex planarity for two dispersed apices on S_0."
+
+[[relations]]
+source = "hc7.constant_treewidth_and_bounded_order"
+target = "hc7.projective_plane_tangle_elimination"
+kind = "uses"
+note = "Uses Theorem B (sphere-only high-order tangles), Proposition 6 (vortex-cut conformal core Q on S_0), and Lemma 1 (low-contact component count) as the spherical starting core."
+
+[[relations]]
+source = "hc7.constant_treewidth_and_bounded_order"
+target = "hc7.spherical_piece_and_vortex_bounds"
+kind = "uses"
+note = "Uses the audited spherical discharging Lemma 1.1 and five-rim pentagon classification for Theorem 1 and Lemma A.2."
+
+[[relations]]
+source = "hc7.constant_treewidth_and_bounded_order"
+target = "hc7.unconditional_log_treewidth"
+kind = "uses"
+note = "Uses the explicit lean-tree-decomposition bounded-treewidth order theorem N(C) in Theorem A."
+
+[[relations]]
+source = "hc7.constant_treewidth_and_bounded_order"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Uses Mader seven-connectivity and surface precolouring Corollary 3.2 for minimum-host reductions."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22785,7 +22832,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "32b0d994d6b710846eb9971297258ec5897aa15e22b7d48ef85fd070e8e6c8d2"
+expected_source_sha256 = "4ed794d73d96556e45b51381e382ba2938765dbf7b4980940d2dfe3b6a0e3d77"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

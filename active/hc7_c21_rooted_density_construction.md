@@ -151,32 +151,38 @@ with `0` major apices on `N_1` and `N_2`:
    adjacent degree-five vertices in `D`, and both investigations exhibit the
    exact parity-path strip barrier refuting unrestricted mixed-list subgraph
    hyperbolicity.
-2. **Rung 2 (Non-spherical tangles CLOSED — `N_2` and `N_1` both eliminated;
-   spherical constant treewidth `tw(G) <= C` remains open):**
-   [Projective-plane tangle elimination](../results/hc7_projective_plane_tangle_elimination.md)
+2. **Rung 2 (CLOSED — GREEN audited):**
+   [Constant treewidth and bounded order for `HC_7`](../results/hc7_constant_treewidth_and_bounded_order.md)
+   ([GREEN audit](../results/hc7_constant_treewidth_and_bounded_order_audit.md),
+   [charge verifier](experiments/hc7_s0_constant_tw_probe/verify_charges.py),
+   [family verifier](experiments/hc7_s0_constant_tw_probe/verify_families.py))
+   closes Rung 2 completely: it proves **WQO-free, unconditionally computable
+   uniform constants `C, N`** (bypassing KTW 2.8 via GSW Flat Mesh Theorem 6.2 +
+   KTW 11.4 post-Claim-1) such that **every minor-minimal counterexample to
+   `HC_7` (at all minimum degrees, including `delta(G) = 7`) satisfies
+   `tw(G) <= C` and `|V(G)| <= N`** (Theorem A), via anchored internally
+   4-connected torso + Fabila-Monroy–Wood Theorem 9 facial cover (Lemma A.1) and
+   multi-pair two-star discharging with exact `2|S|` Euler face-length
+   cancellation (Lemma A.2). Purely structurally, it proves **`tw(G) <= C` for
+   every seven-connected `K_7`-minor-free graph with `delta(G) >= 8`**
+   (Corollary A.3), **global two-apex planarity for two dispersed apices on
+   `S_0`** (Theorem 3), linear nested-triangle two-apex patch bounds (Theorem 1),
+   the four-vertex common-neighbour bound `97` (Proposition 4), and the
+   single-dispersed-vertex dichotomy (Theorem 9). Its non-spherical prerequisites
+   are [Projective-plane tangle elimination](../results/hc7_projective_plane_tangle_elimination.md)
    ([GREEN audit](../results/hc7_projective_plane_tangle_elimination_audit.md),
-   [finite cuff checker](experiments/hc7_n1_tangle_probe/verify_cuff_model.py))
-   constructs a fixed projective-plane triangulation `P` such that every
-   seven-connected graph with a `P` minor contains `K_7` (Theorem A, giving a
-   fixed representativity threshold `R_1`). Combined with
+   [finite cuff checker](experiments/hc7_n1_tangle_probe/verify_cuff_model.py)),
    [Klein-bottle tangle elimination](../results/hc7_klein_bottle_tangle_elimination.md)
-   ([GREEN audit](../results/hc7_klein_bottle_tangle_elimination_audit.md)),
-   **every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement
-   of every seven-connected `K_7`-minor-free graph (and every minimum `HC_7`
-   host) lives strictly on the sphere `S_0`** (Theorem B), which is structurally
-   sharp by `K_2 \vee H` for five-connected planar grids `H`. Together with
+   ([GREEN audit](../results/hc7_klein_bottle_tangle_elimination_audit.md)), and
    [spherical piece & vortex bounds](../results/hc7_spherical_piece_and_vortex_bounds.md)
-   ([GREEN audit](../results/hc7_spherical_piece_and_vortex_bounds_audit.md)),
-   which proves `|V(F_i)| <= C_0|X_i|` and `X_i != empty` across all
-   nondegenerate pieces plus bounded-crossing order bounds and sharp `(3,2,1)`
-   exterior-path thresholds, the remaining Rung 2 obligation is localized
-   purely to global (non-trace-preserving) six-colouring reductions on deep
-   planar-plus-`<=2`-apex disks on `S_0`. Additional reconnaissance is preserved
-   in [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md)
-   and [hc7_n2_tangle_elimination_working.md](hc7_n2_tangle_elimination_working.md).
-3. **Rung 3 (All-order `HC_7`):** Close all orders either by bypassing GMST
-   with a direct structural reduction to two-apex graphs or by resolving the
-   bounded-order residue.
+   ([GREEN audit](../results/hc7_spherical_piece_and_vortex_bounds_audit.md)).
+   Additional reconnaissance is preserved in
+   [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md) and
+   [hc7_n2_tangle_elimination_working.md](hc7_n2_tangle_elimination_working.md).
+3. **Rung 3 (Full Norin–Thomas 2010 & All-order `HC_7`):** Close the remaining
+   concentrated spherical tangle and bounded-treewidth halves of Norin–Thomas
+   (2010), map small-order seven-connected `K_7`-minor-free exceptions, and
+   push from bounded order `N` to all-order `HC_7` without GMST.
 
 **Wave 1–2 synthesis, 2 December.** Six coordinated investigations (finite
 oracles plus five mathematical campaigns) updated the `HC7` frontier without

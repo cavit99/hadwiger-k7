@@ -48,6 +48,8 @@ Selected audited inputs:
   Proves a fixed 4-connected Klein-bottle triangulation `T` forces `N_2`-embeddability or `K_7` in weakly 4-connected hosts, eliminating `N_2` completely from all high-order tangles of 7-connected `K_7`-minor-free graphs, plus bounded order after arbitrary fixed independent+edge deletions to fixed genus.
 - [Projective-plane tangle elimination and sphere-only high-order tangles](../results/hc7_projective_plane_tangle_elimination.md).
   Proves a fixed projective-plane triangulation `P` is excluded from every 7-connected `K_7`-minor-free graph, giving a fixed representativity threshold `R_1` and restricting every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every 7-connected `K_7`-minor-free graph (and minimum `HC_7` host) strictly to the sphere `S_0` (sharp by `K_2 \vee H`).
+- [Constant treewidth and bounded order for `HC_7`, structural `δ≥8` width bound, and dispersed two-apex planarity](../results/hc7_constant_treewidth_and_bounded_order.md).
+  Proves WQO-free, unconditionally computable constants `C, N` (bypassing KTW 2.8 via GSW 6.2 + KTW 11.4 post-Claim-1) such that every minimum `HC_7` host (including `δ=7`) has `tw(G)≤C` and `|V(G)|≤N` (Theorem A), every 7-connected `K_7`-minor-free graph with `δ≥8` has `tw(G)≤C` (Corollary A.3), and two dispersed apices on `S_0` force global two-apex planarity (Theorem 3), plus linear nested-triangle patch bounds (Theorem 1), 4-vertex common-neighbour cap `97` (Proposition 4), and the single-dispersed-vertex dichotomy (Theorem 9).
 
 Immediate barriers:
 

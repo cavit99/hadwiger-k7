@@ -26,7 +26,12 @@
    - **Combined Sphere-Only Tangle Theorem:** **Every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every 7-connected $K_7$-minor-free graph (and every minimum $HC_7$ host) has surface strictly $S_0$** (Theorem B) — structurally sharp by $K_2 \vee H$ for 5-connected cylindrical planar triangulations $H$ of unbounded treewidth.
    - **Bounded independent deletions:** $|V(G)| \le N(g, h, k)$ for minimum hosts embedding in arbitrary fixed Euler genus $g$ after deleting an independent set of size $\le h$ and $\le k$ edges.
 
-5. **Sharp boundaries & explicit barriers:**
+5. **WQO-free computable constant treewidth & bounded order for $HC_7$, plus structural $\delta \ge 8$ treewidth bound and dispersed two-apex planarity** (`results/hc7_constant_treewidth_and_bounded_order.md`):
+   - **Theorem A (WQO-free, unconditionally computable $C, N$):** Every minor-minimal counterexample to $HC_7$ (at all minimum degrees, including $\delta(G) = 7$) satisfies $\operatorname{tw}(G) \le C$ and $|V(G)| \le N$, via anchored internally 4-connected plane torso + Fabila-Monroy–Wood Theorem 9 facial cover (Lemma A.1), multi-pair two-star discharging with exact $2|S|$ Euler face-length cancellation (Lemma A.2), and an Arnon-free effective initial portrayal from GSW Flat Mesh Theorem 6.2 + KTW 11.4 post-Claim-1 (verified by `verify_charges.py` and `verify_families.py`).
+   - **Corollary A.3 (purely structural):** Every 7-connected $K_7$-minor-free graph with $\delta(G) \ge 8$ satisfies $\operatorname{tw}(G) \le C$.
+   - **Theorem 3 (purely structural):** Two dispersed apices on $S_0$ force global 2-apex planarity ($G - \{a, b_0\}$ planar); accompanied by linear nested-triangle two-apex patch bounds (Theorem 1), 4-vertex common-neighbour cap $97$ (Proposition 4), and the single-dispersed-vertex dichotomy (Theorem 9).
+
+6. **Sharp boundaries & explicit barriers:**
    - Sharp $(3,2,1)$ metric-separated exterior-path thresholds on $(S_0, N_1, N_2)$ (including $N_1 + 1$ edge obstruction), 4-connected $N_1 + 1$ edge one-enlargement barrier, and twin-freeness counterexample.
    - Tight local flat-torus equality characterization (`active/experiments/hc7_rung1_disk_probe/curvature.md`), mixed-list parity-strip & padded degree-floor barriers, 14-vertex 7-connected $K_2 \vee I_{12}$ multicuff/cross-packing-1 barrier, unrooted high-face-width $N_2$ cross barrier, and arbitrarily deep degree-9 forced-trace disk barrier (proving fixed-trace local reductions cannot beat $\Theta(\log n)$).
 
