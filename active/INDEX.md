@@ -38,6 +38,8 @@ Selected audited inputs:
 - [Bipartite-component exclusion](../results/hc7_seven_cut_bipartite_components.md)
   and [triangle-free odd-cycle exclusion](../results/hc7_seven_cut_triangle_free_odd_cycle.md).
   Together they force a triangle in each nonsingleton seven-cut component.
+- [Surface precolouring, low-genus obstructions and logarithmic treewidth at δ≥8](../results/hc7_surface_precolouring_and_treewidth.md).
+  Closes 1-apex Euler genus `≤2` and projective-planar-plus-independent-set hosts, forces Euler genus `≥3` after any nonedge deletion, and proves `tw(G)≤c log(n+1)` whenever `δ(G)≥8`.
 
 Immediate barriers:
 
@@ -58,11 +60,10 @@ Immediate barriers:
   and [audited H₂/H₃ degree and induced-path bounds](../results/hc7_h2_h3_degree_and_path_bounds.md)
   force `d(0),d(1),d(2)≥9`, `d(3),d(4)≥8` in H₂ and `≥8,8,9,9` on the four-clique in H₃. All four edge-minimal families remain open.
 - [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md)
-  and Wave 1–2 unaudited working drafts:
+  and remaining Wave 1–2 unaudited working drafts:
   [short shores & δ=9](hc7_higher_rank_shores_working.md),
   [structural H₁](hc7_w2_h1_structural_working.md),
-  [reconfiguration & two-root bipartite closure](hc7_w2_reconfig_edgelock_working.md),
-  [surface precolouring & genus-≥3 deletions](hc7_w2_cross_paradigm_working.md).
+  [reconfiguration & two-root bipartite closure](hc7_w2_reconfig_edgelock_working.md).
 - [Five-connected equality theorem](../paper/k7minus-six-colour/fiveconnected.tex)
   and [complete manuscript](../paper/k7minus-six-colour/main.pdf).
   The unique five-connected exception at `4n−8` edges is `K2,2,2,2`.

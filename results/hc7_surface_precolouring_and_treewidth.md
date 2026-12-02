@@ -123,6 +123,28 @@ As in the width argument following Lemma 13 of Dvořák–Thomas, tracing the bo
 
 A logarithmic width bound does not prove six-colourability. The other outcome entails many neighbours common to an actual **adjacent** pair, precisely where the equal-colour reduction is unavailable. The external list-colouring conclusion of Dvořák–Thomas uses seven colours in this specialization. Only their structure and width statements are used here.
 
+**Corollary 3.2b (logarithmic treewidth at minimum degree at least eight).** Enlarging the absolute constant of Theorem 3 so that $\beta\ge3$ (whence $B=\beta(\beta+1)\ge12$), there is an absolute constant $c$ such that every $n$-vertex minimum host $G$ with $\delta(G)\ge8$ satisfies $\operatorname{tw}(G)\le c\log(n+1)$.
+
+**Proof.** Suppose the second outcome of Corollary 3.2 holds for a closed disk $W$ bounded by a cycle $C$ of $F_i$, with $|W|>B|C|\ge12|C|$ and two adjacent major apices $a,b\in V(G)\setminus W$. Form the graph $W'=(G[W]-E(G[V(C)]))\cup C$. Because $G[W]-E(G[V(C)])$ has no edge with both ends in $V(C)$ and embeds in the closed disk bounded by the simple cycle $C\subseteq F_i$, the union $W'$ is a simple plane graph embedded in that closed disk with outer boundary cycle $C$. Put $\operatorname{int}(W)=W\setminus V(C)$, $D_{\mathrm{int}}=\operatorname{int}(W)\cap N_G(a)\cap N_G(b)$ and $A=\operatorname{int}(W)\setminus D_{\mathrm{int}}$.
+
+Every host edge from $\operatorname{int}(W)$ to $V(G)\setminus W$ ends at $a$ or $b$, and no edge incident with $\operatorname{int}(W)$ was deleted in forming $W'$. Since $\delta(G)\ge8$, every $v\in D_{\mathrm{int}}$ has $d_{W'}(v)\ge6$ and every $u\in A$ has $d_{W'}(u)\ge7$ (hence $d_{W'}(u)-6\ge1$ and $d_{W'}(u)\le7(d_{W'}(u)-6)$). Every vertex of $C$ has $d_{W'}(c)\ge2$. Because $W'$ is simple with minimum degree at least two, every face other than the outer face of length $|C|$ has boundary walk length at least three (even if $W'$ has bridges or multiple components, each interior component has minimum degree at least six). Counting edge-sides gives $3(F-1)+|C|\le 2E$, where $V=|W|$, $E=|E(W')|$ and $F$ is the number of faces of $W'$. By Euler's formula for $k\ge1$ components, $V-E+F=1+k\ge2$, so $F-1\ge E-V+1$ and hence $6V-2E-2|C|\ge6$. Substituting $V=|\operatorname{int}(W)|+|C|$ and $2E=\sum_{v\in\operatorname{int}(W)}d_{W'}(v)+\sum_{c\in C}d_{W'}(c)$ yields
+\[
+ \sum_{v\in\operatorname{int}(W)}(6-d_{W'}(v))+\sum_{c\in C}(4-d_{W'}(c))\ge6.
+\]
+Since $6-d_{W'}(v)\le0$ on $D_{\mathrm{int}}$, rearranging gives
+\[
+ \sum_{u\in A}(d_{W'}(u)-6)+\sum_{c\in C}(d_{W'}(c)-2)\le 2|C|-6.
+\]
+In particular $|A|\le 2|C|-6$. Every edge of $W'$ inside $D_{\mathrm{int}}$ is an actual edge of $G$. Because $ab\in E(G)$, Proposition 4 (Section 4 below, which does not depend on Section 3) shows that every triangle $\{a,b,x\}$ ($x\in D_{\mathrm{int}}$) has at most three common neighbours in $G$, so $\Delta(W'[D_{\mathrm{int}}])\le3$. Each $v\in D_{\mathrm{int}}$ therefore sends at least $6-3=3$ edges of $W'$ into $A\cup V(C)$. Each vertex $c\in V(C)$ sends $d_{W'}(c)-2$ edges of $W'$ into $\operatorname{int}(W)$. Double-counting edges between $D_{\mathrm{int}}$ and $A\cup V(C)$ gives
+\[
+ 3|D_{\mathrm{int}}|\le \sum_{u\in A}d_{W'}(u)+\sum_{c\in C}(d_{W'}(c)-2)\le 7\sum_{u\in A}(d_{W'}(u)-6)+\sum_{c\in C}(d_{W'}(c)-2)\le 7(2|C|-6).
+\]
+Consequently $|D_{\mathrm{int}}|\le \frac{14}{3}|C|-14$, and hence
+\[
+ |W|=|C|+|A|+|D_{\mathrm{int}}|\le |C|+(2|C|-6)+\frac{14}{3}|C|-14=\frac{23}{3}|C|-20<8|C|,
+\]
+contradicting $|W|>B|C|\ge12|C|$. Thus the first outcome of Corollary 3.2 must hold. $\square$
+
 ### The obstruction at an adjacent pair
 
 **Counterexample to a subgraph-extension shortcut.** There is no order bound in terms of the number of marked vertices and the genus for preserving all ordinary four-colour extensions by a subgraph, even for planar graphs with two marks. For $m\ge5$, $m\equiv1\bmod4$, join $x_i,x_j$ when $1\le|i-j|\le3$ on $x_1,\ldots,x_m$. Start with $K_4$ and insert each new vertex in the face on the last three, proving planarity. Every four consecutive vertices form a clique, so every four-colouring has period four. The assignment $x_1=1,x_m=2$ fails. Every subgraph containing both marks with fewer than $1+(m-1)/3$ vertices leaves them disconnected by the distance bound. Its components are four-colourable, and independent colour permutations realize the assignment. This example allows four *identical* lists. It does not rule out a terminal-preserving minor replacement.

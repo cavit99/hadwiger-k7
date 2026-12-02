@@ -336,6 +336,41 @@ kind = "uses"
 note = "Closes the stated bipartite component case at arbitrary nonadjacent roots, including pairs of singleton shores."
 
 [[claims]]
+id = "hc7.surface_precolouring_and_treewidth"
+title = "Surface precolouring extension, low-genus obstructions and logarithmic treewidth at minimum degree at least eight"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_surface_precolouring_and_treewidth.md"
+audit = "results/hc7_surface_precolouring_and_treewidth_audit.md"
+expected_source_sha256 = "14e9c400ad0f1548a8810e840c9c06e2dd9c334c4b0568736ad7c364b39323b1"
+active = true
+scope = "finite simple K7-minor-free graphs (Theorem 1, Proposition 3.3) and minor-minimal non-six-colourable K7-minor-free hosts (Theorems 2-3, Corollaries 3.1, 3.2, 3.2b and Proposition 4)"
+strict_parameter = "host vertex count strictly decreases under both induced deletion and equal-pattern path contraction in Theorem 3; Corollary 3.2b bounds closed-disk order by (23/3)|C|-20 < 8|C| < B|C|"
+colour_compatibility = "distinct-pattern and equal-pattern boundary colourings on T (and D) extend via Postle-Thomas Theorem 3.17 with five-lists; contracting an internal a-b path avoids Q and lifts equal-colour root extensions"
+label_fidelity = "ordinary K7 minor models lift through inclusion or by expanding the contracted path vertex p inside its unique branch set; Proposition 4 supplies rooted K4 and three-root models in deletions of size at most three"
+conclusions = ["HC7 holds when one vertex deletion leaves Euler genus <= 2 or an arbitrary independent deletion leaves a projective-planar graph", "every six-chromatic two-vertex deletion (in particular every nonedge deletion) leaves Euler genus >= 3", "every minimum host has tau_{K6} >= 2, tau_{K5} >= 4, tau_{K6^-} >= 3, tau_{K3,4} >= 3 and Delta(G[N(a) cap N(b)]) <= 3", "every n-vertex minimum host either has tw(G) <= c log(n+1) or contains a large adjacent-apex planar disk in a Dvorak-Thomas spherical piece", "every n-vertex minimum host with delta(G) >= 8 satisfies tw(G) <= c log(n+1)"]
+does_not_prove = ["logarithmic treewidth at delta(G) = 7", "a six-colouring from logarithmic treewidth alone", "HC7"]
+keywords = ["Euler genus", "surface precolouring", "Postle-Thomas", "Dvorak-Thomas", "logarithmic treewidth", "Gauss-Bonnet", "clique-minor transversal", "Klein bottle", "torus"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Closes low-genus 1-apex and projective-planar-plus-independent-set hosts, forces Euler genus >= 3 after nonedge deletions, and proves tw(G) <= c log(n+1) for every minimum counterexample with delta(G) >= 8."
+
+[[relations]]
+source = "hc7.surface_precolouring_and_treewidth"
+target = "hc7.spanning_deficient_shores"
+kind = "uses"
+note = "Applies the C21 spanning deficient-shore model to intersect all five row bags with the connected six-chromatic separator S of Corollary 3.1."
+
+[[relations]]
+source = "hc7.surface_precolouring_and_treewidth"
+target = "hc7.edge_shore_codegree_density"
+kind = "uses"
+note = "Applies Theorem 2 to the six-chromatic edge-shore deletions at sorted ranks (2,2) and (1,2) (at delta >= 9)."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22598,7 +22633,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "f0db9a0f28e1a7ecc1856ee61246f0c9d52e122b5cc2c287093dae31c920b3b4"
+expected_source_sha256 = "26aa03b7c3b0f3f6b6006103ac195ed24bd783b919749dcc1ad0161145144ddc"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
