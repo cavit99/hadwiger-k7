@@ -127,6 +127,37 @@ stronger local placement assertions are not automatically proved.
 
 ## 4. What remains towards HC7
 
+**Current three-rung strategic path (2 December 2026).** Pure edge-density
+(`P ∨ K_2` reaches `5n - 15`), isolated degree-seven casework, and single-colouring
+local shore repairs have reached diminishing returns. Current `HC_7` research
+focuses on the global decomposition path opened by the cold-audited
+[surface precolouring and treewidth package](../results/hc7_surface_precolouring_and_treewidth.md),
+noting that `K_7` embeds on `S_1` (torus) and `N_3` (Euler genus 3), so every
+non-null surface piece in Dvořák–Thomas Theorem 12 lies in `{S_0, N_1, N_2}`
+with `0` major apices on `N_1` and `N_2`:
+
+1. **Rung 1 (Step 1 active — unconditional `tw(G) <= c log(n + 1)`):** Eliminate
+   Corollary 3.2 Outcome (ii) at `delta(G) = 7` (a large simple plane disk `W'`
+   bounded by cycle `C` behind two adjacent major apices `a, b`, with
+   `D_int = int(W) cap N(a) cap N(b)` subcubic and `K_4`-free carrying list
+   `{1,2,3,4}` and `d_{W'} >= 5`, and `A = int(W) \ D_int` carrying lists
+   `{1,2,3,4,5}`, `{1,2,3,4,6}` or `[6]` and `d_{W'} >= 6`). Test both:
+   - *(1A)* Mixed `(4-subcubic, 5-list)` planar hyperbolicity (SAT/C++ transfer-gadget
+     probe plus discharging/Postle–Thomas analysis);
+   - *(1B)* Planar-disk degree-seven neighbourhood classification (`alpha(N_G(v)) <= 2`,
+     `M_a, M_b` cliques, audited `H_0/H_1/H_2/H_3` exclusions and degree bounds)
+     and curvature discharging inside `W'`.
+2. **Rung 2 (Asymptotic `HC_7` — `tw(G) <= C` and `|V(G)| <= N_0`):** Show that
+   a seven-connected minor-minimal seven-chromatic `K_7`-minor-free host cannot
+   support unbounded-perimeter vortices / arbitrarily deep nests on
+   `{S_0, N_1, N_2}` (combining KNTW 2012 vortex/cross elimination with
+   Postle–Thomas Theorem 3.17). Constant treewidth immediately implies bounded
+   order via Thomas's linked tree decomposition and Pigeonhole over six-colouring
+   boundary extension sets.
+3. **Rung 3 (All-order `HC_7`):** Close all orders either by bypassing GMST
+   with a direct structural reduction to two-apex graphs or by resolving the
+   bounded-order residue.
+
 **Wave 1–2 synthesis, 2 December.** Six coordinated investigations (finite
 oracles plus five mathematical campaigns) updated the `HC7` frontier without
 closing `HC7`:

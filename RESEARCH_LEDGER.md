@@ -56,6 +56,32 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    [Extremal nonedge barrier](barriers/hc7_two_root_kempe_minimum.md) ·
    [Fixed-class edge barrier](barriers/hc7_fixed_edge_colour_class.md)
 
+### Current strategic path to `HC_7` (three-rung programme)
+
+Rather than accumulating further local degree-seven or single-colouring shore
+lemmas, current `HC_7` work follows the global decomposition bridge opened by
+[hc7_surface_precolouring_and_treewidth.md](results/hc7_surface_precolouring_and_treewidth.md)
+(exploiting that `K_7` embeds on both the torus `S_1` and `N_3`, restricting
+Dvořák–Thomas pieces strictly to `{S_0, N_1, N_2}` with zero major apices on
+`N_1` and `N_2`):
+
+1. **Rung 1 (Immediate target — unconditional logarithmic treewidth):** Close
+   Corollary 3.2's sole surviving `delta(G) = 7` adjacent-apex planar-disk
+   branch (mixed `{1,2,3,4}`-list subcubic `K_4`-free `D_int` plus
+   `{1,2,3,4,5}`/`{1,2,3,4,6}`-list `A`, combined with planar-disk degree-seven
+   discharging), upgrading Corollary 3.2b to **`tw(G) <= c log(n + 1)` for every
+   minor-minimal `HC_7` counterexample**.
+2. **Rung 2 (Asymptotic `HC_7` — bounded treewidth and finitely many
+   counterexamples):** Eliminate unbounded-perimeter vortices / deep nests on
+   `{S_0, N_1, N_2}` in a seven-connected minor-minimal seven-chromatic host to
+   push `tw(G) <= c log(n + 1)` down to **`tw(G) <= C`**, which via
+   linked-treewidth Pigeonhole immediately yields **`|V(G)| <= N(C)`** (finitely
+   many minor-minimal counterexamples to `HC_7`, and every sufficiently large
+   seven-connected `K_7`-minor-free graph is six-colourable).
+3. **Rung 3 (All-order `HC_7`):** Close the remaining finite-order gap or
+   replace the GMST/Dvořák–Thomas dependence with a direct all-order structural
+   reduction to two-apex graphs.
+
 ## Integrated `HC_7` claims
 
 | Claim | Status and scope |
