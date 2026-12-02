@@ -151,18 +151,19 @@ with `0` major apices on `N_1` and `N_2`:
    adjacent degree-five vertices in `D`, and both investigations exhibit the
    exact parity-path strip barrier refuting unrestricted mixed-list subgraph
    hyperbolicity.
-2. **Rung 2 (Active target — constant treewidth `tw(G) <= C` via vortex/nest
-   collapse):** Eliminate fixed-depth `h`-nests against long bounded-depth
-   vortices `X_i` in Dvořák–Thomas Theorem 12 pieces on `{S_0, N_1, N_2}`
-   (starting with the zero-major-apex `N_1, N_2` laboratory where
-   `|V(F_i)| <= 7|X_i|`, folding single-cross `N_1`-vortices into `N_2`, and
-   checking whether a global linear piece-to-vortex bound also holds on `S_0`).
-   Note that Graph Minors XX already gives non-constructive finiteness of
-   minor-minimal hosts as an antichain, and finiteness of minor-minimal hosts
-   does not automatically imply six-colourability of arbitrary large
-   seven-connected `K_7`-minor-free graphs; Rung 2 targets a constructive
-   constant treewidth bound `tw(G) <= C` (giving explicit order bound `N(C)`)
-   or a direct large-order structural reduction.
+2. **Rung 2 (Probed — open wall; constant treewidth `tw(G) <= C`):**
+   [Spherical piece & vortex bounds](../results/hc7_spherical_piece_and_vortex_bounds.md)
+   ([GREEN audit](../results/hc7_spherical_piece_and_vortex_bounds_audit.md))
+   proves `|V(F_i)| <= max{650, 2 beta(beta+1)}|X_i|` for every nondegenerate
+   spherical piece (completing the uniform linear bound and `X_i != empty`
+   across all `{S_0, N_1, N_2}`), explicit bounded-crossing whole-host order
+   bounds, sharp `(3,2,1)` metric-separated exterior-path thresholds, and
+   explicit multicuff (`K_2 \vee I_{12}`), unrooted high-face-width cuff-cross,
+   and arbitrarily deep degree-9 forced-trace barriers. Additional conditional
+   reconnaissance is preserved in
+   [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md).
+   Closing `tw(G) <= C` remains open (aligned with the cut-and-contract gap in
+   Seymour §10.7–10.8 and Norin–Thomas's unpublished two-apex announcement).
 3. **Rung 3 (All-order `HC_7`):** Close all orders either by bypassing GMST
    with a direct structural reduction to two-apex graphs or by resolving the
    bounded-order residue.

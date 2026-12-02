@@ -32,11 +32,13 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    nonedge) leaves Euler genus at least three, every `n`-vertex minimum host
    unconditionally satisfies **`tw(G) <= c_0 log(n + 1)`** (at all minimum
    degrees, including `delta(G) = 7`), and every nondegenerate Dvořák–Thomas
-   piece on `N_1` or `N_2` satisfies `|V(F_i)| <= 7|X_i|` (in particular
-   `X_i != empty`).
+   piece across all permitted surfaces `{S_0, N_1, N_2}` satisfies
+   `|V(F_i)| <= C_0 |X_i|` (`<= 7|X_i|` on `N_1, N_2`; `<= max{650, 2 beta(beta+1)}|X_i|`
+   on `S_0`, forcing `X_i != empty`).
    [Complement-separator theorem](results/hc7_stable_set_join_reduction.md) ·
    [Surface & treewidth theorem](results/hc7_surface_precolouring_and_treewidth.md) ·
-   [Unconditional logarithmic treewidth](results/hc7_unconditional_log_treewidth.md)
+   [Unconditional logarithmic treewidth](results/hc7_unconditional_log_treewidth.md) ·
+   [Spherical piece & vortex bounds](results/hc7_spherical_piece_and_vortex_bounds.md)
 2. **Conditional refinement.** Minimize the sorted shore orders in the
    original host. The shores are induced paths. Any two interiors use distinct
    fifth rows, each gated interior has an endpoint-private exceptional bag, and
@@ -83,17 +85,23 @@ apices on `N_1` and `N_2`):
    [GREEN audit](results/hc7_unconditional_log_treewidth_audit.md) ·
    [Exact checker](results/hc7_rung1_discharging_check.py) ·
    [Computational flat-torus & strip probe](active/experiments/hc7_rung1_disk_probe/README.md)
-2. **Rung 2 (Active target — constant treewidth `tw(G) <= C` via vortex/nest
-   collapse):** Eliminate fixed-depth `h`-nests against long bounded-depth
-   vortices `X_i` on `{S_0, N_1, N_2}` (starting on the clean zero-major-apex
-   `N_1, N_2` laboratory where `|V(F_i)| <= 7|X_i|`, and testing whether a
-   linear piece-to-vortex bound also holds on `S_0`). Note that Graph Minors XX
-   already gives non-constructive finiteness of minor-minimal hosts as a minor
-   antichain, and finiteness of minor-minimal hosts does not automatically
-   six-colour all large seven-connected `K_7`-minor-free graphs; Rung 2 seeks a
-   constructive, quantitatively controlled width bound `tw(G) <= C` (giving the
-   explicit order bound `N(C)` from Theorem 3) or a direct large-order
-   structural reduction.
+2. **Rung 2 (Probed — open wall; constant treewidth `tw(G) <= C`):**
+   [Spherical piece & vortex bounds](results/hc7_spherical_piece_and_vortex_bounds.md)
+   ([GREEN audit](results/hc7_spherical_piece_and_vortex_bounds_audit.md))
+   extends the linear piece-to-vortex bound to all nondegenerate spherical
+   pieces (`|V(F_i)| <= max{650, 2 beta(beta+1)}|X_i|`, completing all
+   `{S_0, N_1, N_2}`), proves linear order bounds for bounded-crossing hosts
+   and sharp `(3,2,1)` metric-separated exterior-path thresholds, and records
+   explicit multicuff, cross-packing-1, unrooted high-representativity, and
+   deep degree-9 forced-trace barriers. Remaining conditional reconnaissance
+   (isolated tame KNTW societies, free-terminal same-cuff cross on `N_2`,
+   Theorem 21 segregation, short-noose cuts) is preserved in
+   [hc7_rung2_vortex_nest_working.md](active/hc7_rung2_vortex_nest_working.md).
+   Pushing `tw(G) = O(log n)` to `O(1)` runs into the open cut-and-contract
+   gap (Seymour survey §10.7–10.8) and Norin–Thomas's unpublished two-apex
+   announcement; Graph Minors XX already gives non-constructive finiteness of
+   minor-minimal hosts as an antichain without bounding all large
+   seven-connected `K_7`-minor-free graphs.
 3. **Rung 3 (All-order `HC_7`):** Close the remaining finite-order gap or
    replace the GMST/Dvořák–Thomas dependence with a direct all-order structural
    reduction to two-apex graphs.
@@ -102,6 +110,7 @@ apices on `N_1` and `N_2`):
 
 | Claim | Status and scope |
 |---|---|
+| [Spherical piece-to-vortex bound, bounded-crossing order bounds, sharp exterior-path thresholds & Rung 2 barriers](results/hc7_spherical_piece_and_vortex_bounds.md) | Audited written proof ([GREEN audit](results/hc7_spherical_piece_and_vortex_bounds_audit.md)). Extends Rung 1 discharging globally to surfaces of Euler genus `<= 2` (Lemma 1.1) and proves `|V(F_i)| <= max{650, 2 beta(beta+1)}|X_i|` in every nondegenerate spherical piece (Theorem 1), completing the uniform linear bound and `X_i != empty` across all `{S_0, N_1, N_2}` (Corollary 1.2). Also proves explicit linear order bounds for bounded-crossing hosts (Theorem 2), sharp `(3,2,1)` metric-separated exterior-path thresholds on `{S_0, N_1, N_2}` including an explicit `N_1 + 1` edge obstruction (Theorem 3), and three explicit Rung 2 barriers: 14-vertex 7-connected `K_2 \vee I_{12}` (multicuff & cross-packing-1), unrooted high-face-width `N_2/N_1` cuff-cross, and arbitrarily deep degree-9 forced-trace planar disks (Propositions 4.1–4.3). |
 | [Unconditional logarithmic treewidth, adjacent-apex disk bound, explicit `N(W)` and `N_1/N_2` piece bound](results/hc7_unconditional_log_treewidth.md) | Audited written proof ([GREEN audit](results/hc7_unconditional_log_treewidth_audit.md), verified [exact rational checker](results/hc7_rung1_discharging_check.py)). Proves `|W| <= 109|C| - 324` in Corollary 3.2's adjacent-apex planar disk at all `delta(G) >= 7` via a two-star contraction and two-hop discharging, giving **`tw(G) <= c_0 log(n + 1)` unconditionally for every `n`-vertex minimum `HC_7` host**; proves an explicit order bound `N(W)` at bounded treewidth via Bellenbaum–Diestel lean tree decompositions; proves `|V(F_i)| <= 7|X_i|` in every nondegenerate `N_1` or `N_2` piece (forcing `X_i != empty`); and proves explicit mixed-list parity-strip, padded degree-floor, and disk-Kempe barriers. Accompanied by the [adjacent-apex disk computational & torus-equality probe](active/experiments/hc7_rung1_disk_probe/README.md). |
 | [Surface precolouring, low-genus obstructions and logarithmic treewidth at δ≥8](results/hc7_surface_precolouring_and_treewidth.md) | Audited written proof ([GREEN audit](results/hc7_surface_precolouring_and_treewidth_audit.md), verified [certificate checker](results/hc7_w2_surface_certificates.py)). Closes `HC_7` unconditionally whenever one vertex deletion leaves Euler genus `≤2` or an arbitrary independent deletion leaves a projective-planar graph; forces Euler genus `≥3` after any six-chromatic two-vertex deletion (covering every nonedge); proves `τ_{K₆}≥2, τ_{K₅}≥4, τ_{K₆⁻}≥3, τ_{K₃,₄}≥3` and `Δ(G[N(a)∩N(b)])≤3`; via Postle–Thomas Theorem 3.17 and Dvořák–Thomas Theorem 12 proves `tw(G)≤c log(n+1)` or a large adjacent-apex planar disk; and by disk Gauss–Bonnet kills that disk whenever `δ(G)≥8`, proving **`tw(G)≤c log(n+1)` for every minimum `HC_7` counterexample with `δ(G)≥8`**. Also proves explicit `K_{3,3,4}` (`μ=7`) and projective-plane packing barriers. |
 | [Exact H₂ and H₃ degree and induced-path bounds](results/hc7_h2_h3_degree_and_path_bounds.md) | Audited written proof ([GREEN audit](results/hc7_h2_h3_degree_and_path_bounds_audit.md)). In exact H₂, each of `0,1,2` has degree `≥9` with all exterior neighbours on one nonseparating induced `3`–`4` path, `d(3),d(4)≥8`, at most one neighbour of `u` has degree `7`, and synchronised `i5`/`i6` colourings force crossed `3`–`6` and `4`–`5` paths. In exact H₃, the four-clique has degrees `≥8,8,9,9`. Both neighbourhood exclusions remain open. |

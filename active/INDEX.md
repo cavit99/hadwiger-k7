@@ -42,6 +42,8 @@ Selected audited inputs:
   Closes 1-apex Euler genus `≤2` and projective-planar-plus-independent-set hosts, forces Euler genus `≥3` after any nonedge deletion, and proves `tw(G)≤c log(n+1)` whenever `δ(G)≥8`.
 - [Unconditional logarithmic treewidth, adjacent-apex disk bound and `N_1/N_2` piece bound](../results/hc7_unconditional_log_treewidth.md).
   Closes the `δ=7` adjacent-apex planar disk (`|W|≤109|C|−324`), proving `tw(G)≤c_0 log(n+1)` unconditionally for every minimum host, an explicit order bound `N(W)` at bounded width, and `|V(F_i)|≤7|X_i|` on `N_1` and `N_2`.
+- [Spherical piece-to-vortex bound, bounded-crossing bounds, sharp exterior-path thresholds and Rung 2 barriers](../results/hc7_spherical_piece_and_vortex_bounds.md).
+  Proves `|V(F_i)|≤max{650,2β(β+1)}|X_i|` on `S_0` (completing `X_i≠∅` across all `{S_0,N_1,N_2}`), linear order bounds for bounded-crossing hosts, sharp `(3,2,1)` metric-separated exterior-path thresholds, and explicit multicuff, unrooted-cross and deep degree-9 forced-trace barriers.
 
 Immediate barriers:
 
@@ -63,6 +65,7 @@ Immediate barriers:
   force `d(0),d(1),d(2)≥9`, `d(3),d(4)≥8` in H₂ and `≥8,8,9,9` on the four-clique in H₃. All four edge-minimal families remain open.
 - [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md),
   [adjacent-apex disk & flat-torus probe](experiments/hc7_rung1_disk_probe/README.md),
+  [Rung 2 vortex-vs-nest reconnaissance](hc7_rung2_vortex_nest_working.md),
   and remaining Wave 1–2 unaudited working drafts:
   [short shores & δ=9](hc7_higher_rank_shores_working.md),
   [structural H₁](hc7_w2_h1_structural_working.md),

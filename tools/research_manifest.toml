@@ -406,6 +406,47 @@ kind = "uses"
 note = "Uses the audited absence of degree-one vertices in the complement of a degree-seven neighbourhood to reduce clean degree-five rims to four exact types."
 
 [[claims]]
+id = "hc7.spherical_piece_and_vortex_bounds"
+title = "Spherical linear piece-to-vortex bound, bounded-crossing host order bounds, sharp exterior-path thresholds, and Rung 2 barriers"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_spherical_piece_and_vortex_bounds.md"
+audit = "results/hc7_spherical_piece_and_vortex_bounds_audit.md"
+expected_source_sha256 = "a10f0d328a087130366346f4ac16ea6ca7c0a17bfb5424e8eb303a017ea3d326"
+active = true
+scope = "every minor-minimal non-six-colourable K7-minor-free host G (Lemma 1.1, Theorems 1-2, Corollary 1.2), 2-cell embedded cores on {S_0, N_1, N_2} (Theorem 3), and explicit Rung 2 structural and chromatic barriers (Propositions 4.1-4.3)"
+strict_parameter = "surface adjacent-apex discharging bounds |W| <= 325|T| + 324(g-2) for g <= 2; planar bipartite edge counting bounds off-cuff adhesion set |U| <= |X| giving |V(F_i)| <= max{650, 2*beta*(beta+1)}|X_i| on S_0"
+colour_compatibility = "two-star contraction and two-hop discharging lift six-colourings globally under local facial-triangle rotations; 0/1/2-nonadjacent apices apply Theorem 3 surface precolouring compression"
+label_fidelity = "Dvorak-Thomas Theorem 12(d) facial triangles control off-cuff adhesion vertices and local rotations; Theorem 3(1) roots Bokal-Fijavz-Mohar Fig. 6 via Dvorak-Thomas Theorem 27"
+conclusions = ["|W| <= 325|T| + 324(g-2) under local facial-triangle rotations for adjacent apices on Euler genus g <= 2 (Lemma 1.1)", "|V(F_i)| <= max{650, 2*beta*(beta+1)}|X_i| in every nondegenerate spherical piece (Theorem 1), completing uniform linear piece-to-vortex bounds and X_i != empty across all {S_0, N_1, N_2} (Corollary 1.2)", "explicit linear order bounds for minimum hosts after deleting b edges or <=2 vertices plus k crossings on Euler genus g <= 2 (Theorem 2)", "sharp (3,2,1) metric-separated exterior-path thresholds forcing K7 on {S_0, N_1, N_2}, with complete proof that N_1 + 1 edge never creates K7 (Theorem 3)", "explicit 14-vertex 7-connected K_2 vee I_12 multicuff and cross-packing-1 barrier, unrooted high-face-width N_2/N_1 cuff-cross barrier, and arbitrarily deep degree-9 forced-trace planar disk barrier (Propositions 4.1-4.3)"]
+does_not_prove = ["constant treewidth tw(G) <= C", "free-terminal rooted access for thin non-rural cuff societies", "HC7"]
+keywords = ["spherical piece", "vortex boundary", "planar bipartite", "bounded crossings", "Dvorak-Thomas Theorem 12(d)", "Dvorak-Thomas Theorem 27", "Bokal-Fijavz-Mohar", "Rung 2 barriers", "forced-trace disk"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.spherical_piece_and_vortex_bounds"
+kind = "uses"
+note = "Completes the uniform linear piece-to-vortex bound |V(F_i)| <= C_0|X_i| (and X_i != empty) across all permitted surfaces {S_0, N_1, N_2}, proves linear bounded-crossing host bounds and sharp (3,2,1) exterior-path thresholds, and establishes explicit Rung 2 barriers."
+
+[[relations]]
+source = "hc7.spherical_piece_and_vortex_bounds"
+target = "hc7.unconditional_log_treewidth"
+kind = "uses"
+note = "Uses Propositions 4.1-4.2 (permitted surfaces, major-apex caps, and N_1/N_2 linear piece bound) in Theorem 1 and Corollary 1.2."
+
+[[relations]]
+source = "hc7.spherical_piece_and_vortex_bounds"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Uses Theorem 3 (0/1/2-nonadjacent surface precolouring compression) and Proposition 4 (Delta(G[D]) <= 3) in Lemma 1.1 and Theorems 1-2."
+
+[[relations]]
+source = "hc7.spherical_piece_and_vortex_bounds"
+target = "hc7.degree7_aligned_near_k7"
+kind = "uses"
+note = "Uses the audited absence of degree-one vertices in the complement of a degree-seven neighbourhood in Lemma 1.1."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22668,7 +22709,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "7b1400be60d8ed183d36b82f238d8e73819380aa623b12a246d68694309b5ec5"
+expected_source_sha256 = "c3b288b7288cd95bf669e42f5eab1ac7df811356cb13b5084ef1da13a17b676a"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
