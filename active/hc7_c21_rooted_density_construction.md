@@ -151,25 +151,28 @@ with `0` major apices on `N_1` and `N_2`:
    adjacent degree-five vertices in `D`, and both investigations exhibit the
    exact parity-path strip barrier refuting unrestricted mixed-list subgraph
    hyperbolicity.
-2. **Rung 2 (Active progress — Klein bottle eliminated; `N_1` and constant
-   treewidth `tw(G) <= C` next):**
+2. **Rung 2 (Non-spherical tangles CLOSED — `N_2` and `N_1` both eliminated;
+   spherical constant treewidth `tw(G) <= C` remains open):**
+   [Projective-plane tangle elimination](../results/hc7_projective_plane_tangle_elimination.md)
+   ([GREEN audit](../results/hc7_projective_plane_tangle_elimination_audit.md),
+   [finite cuff checker](experiments/hc7_n1_tangle_probe/verify_cuff_model.py))
+   constructs a fixed projective-plane triangulation `P` such that every
+   seven-connected graph with a `P` minor contains `K_7` (Theorem A, giving a
+   fixed representativity threshold `R_1`). Combined with
    [Klein-bottle tangle elimination](../results/hc7_klein_bottle_tangle_elimination.md)
-   ([GREEN audit](../results/hc7_klein_bottle_tangle_elimination_audit.md))
-   eliminates the Klein bottle `N_2` completely from all high-order tangles of
-   seven-connected `K_7`-minor-free graphs (and minimum `HC_7` hosts) via
-   Hegde–Thomas Theorem 2.1 on a flat equilateral Klein-bottle mesh (Theorems
-   1–2, reducing top-level Dvořák–Thomas Theorem 28 surfaces strictly to
-   `{S_0, N_1}`), proves bounded order after arbitrary fixed independent vertex
-   and edge deletions to any fixed Euler genus (Proposition 4), and records the
-   4-connected `N_1 + 1` edge one-enlargement barrier and two-defect closure
-   (Propositions 5.1–5.3). Together with
+   ([GREEN audit](../results/hc7_klein_bottle_tangle_elimination_audit.md)),
+   **every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement
+   of every seven-connected `K_7`-minor-free graph (and every minimum `HC_7`
+   host) lives strictly on the sphere `S_0`** (Theorem B), which is structurally
+   sharp by `K_2 \vee H` for five-connected planar grids `H`. Together with
    [spherical piece & vortex bounds](../results/hc7_spherical_piece_and_vortex_bounds.md)
    ([GREEN audit](../results/hc7_spherical_piece_and_vortex_bounds_audit.md)),
    which proves `|V(F_i)| <= C_0|X_i|` and `X_i != empty` across all
    nondegenerate pieces plus bounded-crossing order bounds and sharp `(3,2,1)`
-   exterior-path thresholds, the immediate active target is eliminating
-   projective-plane (`N_1`) high-order tangles too. Additional reconnaissance
-   is preserved in [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md)
+   exterior-path thresholds, the remaining Rung 2 obligation is localized
+   purely to global (non-trace-preserving) six-colouring reductions on deep
+   planar-plus-`<=2`-apex disks on `S_0`. Additional reconnaissance is preserved
+   in [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md)
    and [hc7_n2_tangle_elimination_working.md](hc7_n2_tangle_elimination_working.md).
 3. **Rung 3 (All-order `HC_7`):** Close all orders either by bypassing GMST
    with a direct structural reduction to two-apex graphs or by resolving the

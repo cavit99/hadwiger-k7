@@ -35,14 +35,15 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    piece across all permitted surfaces `{S_0, N_1, N_2}` satisfies
    `|V(F_i)| <= C_0 |X_i|` (`<= 7|X_i|` on `N_1, N_2`; `<= max{650, 2 beta(beta+1)}|X_i|`
    on `S_0`, forcing `X_i != empty`), and **no seven-connected `K_7`-minor-free
-   graph has a sufficiently representative Klein-bottle minor**—restricting
-   every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement
-   strictly to **`{S_0, N_1}` (Euler genus at most 1)**.
+   graph has a sufficiently representative Klein-bottle or projective-plane
+   minor**—restricting every sufficiently high-order Dvořák–Thomas Theorem 28
+   tangle arrangement strictly to **the sphere `S_0` (Euler genus `0`)**.
    [Complement-separator theorem](results/hc7_stable_set_join_reduction.md) ·
    [Surface & treewidth theorem](results/hc7_surface_precolouring_and_treewidth.md) ·
    [Unconditional logarithmic treewidth](results/hc7_unconditional_log_treewidth.md) ·
    [Spherical piece & vortex bounds](results/hc7_spherical_piece_and_vortex_bounds.md) ·
-   [Klein-bottle tangle elimination](results/hc7_klein_bottle_tangle_elimination.md)
+   [Klein-bottle tangle elimination](results/hc7_klein_bottle_tangle_elimination.md) ·
+   [Projective-plane tangle elimination](results/hc7_projective_plane_tangle_elimination.md)
 2. **Conditional refinement.** Minimize the sorted shore orders in the
    original host. The shores are induced paths. Any two interiors use distinct
    fifth rows, each gated interior has an endpoint-private exceptional bag, and
@@ -89,21 +90,32 @@ apices on `N_1` and `N_2`):
    [GREEN audit](results/hc7_unconditional_log_treewidth_audit.md) ·
    [Exact checker](results/hc7_rung1_discharging_check.py) ·
    [Computational flat-torus & strip probe](active/experiments/hc7_rung1_disk_probe/README.md)
-2. **Rung 2 (Active progress — Klein bottle eliminated; `N_1` and constant
-   treewidth `tw(G) <= C` next):**
+2. **Rung 2 (Non-spherical tangles CLOSED — `N_2` and `N_1` both eliminated;
+   spherical constant treewidth `tw(G) <= C` remains open):**
+   - [Projective-plane tangle elimination](results/hc7_projective_plane_tangle_elimination.md)
+     ([GREEN audit](results/hc7_projective_plane_tangle_elimination_audit.md),
+     [finite cuff checker](active/experiments/hc7_n1_tangle_probe/verify_cuff_model.py))
+     proves purely structurally (via low-contact component bounds, Möbius-band
+     rooted `K_5` routing with Liu–Thomas Theorems 5.2 and 5.8, projective-plane
+     Euler diameter collapse, and Thilikos–Wiederrecht Lemmas 28 and 31 vortex
+     surgery) that there is a fixed projective-plane triangulation `P` excluded
+     from **every seven-connected `K_7`-minor-free graph** (Theorem A), giving a
+     fixed representativity threshold `R_1`. Combined with the Klein-bottle
+     exclusion, **every sufficiently high-order Dvořák–Thomas Theorem 28 tangle
+     arrangement of every seven-connected `K_7`-minor-free graph (and every
+     minimum `HC_7` host) has surface strictly `S_0`** (Theorem B), which is
+     structurally sharp by `K_2 \vee H` for 5-connected planar grids `H`.
    - [Klein-bottle tangle elimination](results/hc7_klein_bottle_tangle_elimination.md)
      ([GREEN audit](results/hc7_klein_bottle_tangle_elimination_audit.md))
      proves via Hegde–Thomas Theorem 2.1 on a flat equilateral Klein-bottle
      mesh that there is a fixed 4-connected Klein-bottle triangulation `T`
      whose every weakly 4-connected host embeds in `N_2` or contains `K_7`
-     (Theorem 1). Consequently, **no seven-connected `K_7`-minor-free graph
-     has a sufficiently representative Klein-bottle minor**, restricting every
-     sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of a
-     minimum host strictly to **`{S_0, N_1}` (Euler genus `<= 1`)** (Theorem 2).
-     Also proves bounded order after arbitrary fixed independent vertex and
-     edge deletions to any fixed Euler genus `g` (Proposition 4), and gives an
-     explicit 4-connected barrier to repeating a single enlargement on `N_1`
-     alongside a two-defect closure (Propositions 5.1–5.3).
+     (Theorem 1), excluding high-representativity `N_2` minors for all
+     seven-connected `K_7`-minor-free graphs (Theorem 2). Also proves bounded
+     order after arbitrary fixed independent vertex and edge deletions to any
+     fixed Euler genus `g` (Proposition 4), and records the 4-connected
+     `N_1 + 1` edge one-enlargement barrier and two-defect closure
+     (Propositions 5.1–5.3).
    - [Spherical piece & vortex bounds](results/hc7_spherical_piece_and_vortex_bounds.md)
      ([GREEN audit](results/hc7_spherical_piece_and_vortex_bounds_audit.md))
      proves `|V(F_i)| <= max{650, 2 beta(beta+1)}|X_i|` in every nondegenerate
@@ -112,9 +124,11 @@ apices on `N_1` and `N_2`):
      and explicit Rung 2 barriers. Additional reconnaissance is preserved in
      [hc7_rung2_vortex_nest_working.md](active/hc7_rung2_vortex_nest_working.md)
      and [hc7_n2_tangle_elimination_working.md](active/hc7_n2_tangle_elimination_working.md).
-   - **Next active attack:** Eliminate projective-plane (`N_1`) high-order
-     tangles (via iterated Hegde–Thomas / two-defect access / `delta >= 7` +
-     `chi = 7`), forcing every high-order tangle onto the sphere `S_0`.
+   - **Remaining Rung 2 wall:** Purely structural 7-connected `K_7`-minor-free
+     theory is now sharp at `S_0` (since `K_2 \vee H` has unbounded treewidth).
+     Pushing unconditional `tw(G) <= c_0 log(n + 1)` to constant treewidth `O(1)`
+     and bounded order `|V(G)| <= N` requires a global (non-trace-preserving)
+     six-colouring reduction on deep planar-plus-`<=2`-apex disks on `S_0`.
 3. **Rung 3 (All-order `HC_7`):** Close the remaining finite-order gap or
    replace the GMST/Dvořák–Thomas dependence with a direct all-order structural
    reduction to two-apex graphs.
@@ -123,6 +137,7 @@ apices on `N_1` and `N_2`):
 
 | Claim | Status and scope |
 |---|---|
+| [Projective-plane tangle elimination and sphere-only high-order tangles](results/hc7_projective_plane_tangle_elimination.md) | Audited written proof ([GREEN audit](results/hc7_projective_plane_tangle_elimination_audit.md), verified [finite cuff checker](active/experiments/hc7_n1_tangle_probe/verify_cuff_model.py)). Proves purely structurally—combining a `97·2^{|A|}` low-contact component bound (Lemma 1), Möbius-band rooted `K_5` routing via Liu–Thomas Theorems 5.2 and 5.8 (Lemmas 2–4), pairwise common-neighbour Menger cuts with projective-plane Euler diameter collapse (Proposition 5), and tangle-preserving Thilikos–Wiederrecht Lemmas 28 and 31 vortex surgery (Proposition 6)—that there is a fixed projective-plane triangulation `P` such that **every seven-connected graph with a `P` minor contains `K_7`** (Theorem A), yielding a fixed representativity threshold `R_1`. Together with the Klein-bottle exclusion, **every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every seven-connected `K_7`-minor-free graph (and every minimum `HC_7` host) has surface strictly `S_0`** (Theorem B), which is structurally sharp by `K_2 \vee H` for 5-connected cylindrical triangulations `H` of unbounded treewidth. |
 | [Klein-bottle tangle elimination & bounded independent-deletion hosts](results/hc7_klein_bottle_tangle_elimination.md) | Audited written proof ([GREEN audit](results/hc7_klein_bottle_tangle_elimination_audit.md)). Proves via Hegde–Thomas Theorem 2.1 on a flat equilateral Klein-bottle mesh `T_j` (all 10 enlargement types reduced to Types 1, 3, 5, each giving `K_7` via Koman's 1-crossing drawing) that every weakly 4-connected host with a `T`-minor embeds in `N_2` or contains `K_7` (Theorem 1). Hence **no seven-connected `K_7`-minor-free graph has a sufficiently representative Klein-bottle minor**, restricting every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement strictly to **`{S_0, N_1}` (Euler genus `<= 1`)** (Theorem 2). Also proves `|V(G)| <= N(g,h,k)` for minimum hosts embedding in Euler genus `<= g` after deleting an independent set of size `<= h` and `<= k` edges (Proposition 4), and proves the 4-connected `N_1 + 1` edge one-enlargement barrier, 4-deletion Klein-mesh obstruction, and conditional two-defect `N_1` closure (Propositions 5.1–5.3). |
 | [Spherical piece-to-vortex bound, bounded-crossing order bounds, sharp exterior-path thresholds & Rung 2 barriers](results/hc7_spherical_piece_and_vortex_bounds.md) | Audited written proof ([GREEN audit](results/hc7_spherical_piece_and_vortex_bounds_audit.md)). Extends Rung 1 discharging globally to surfaces of Euler genus `<= 2` (Lemma 1.1) and proves `|V(F_i)| <= max{650, 2 beta(beta+1)}|X_i|` in every nondegenerate spherical piece (Theorem 1), completing the uniform linear bound and `X_i != empty` across all `{S_0, N_1, N_2}` (Corollary 1.2). Also proves explicit linear order bounds for bounded-crossing hosts (Theorem 2), sharp `(3,2,1)` metric-separated exterior-path thresholds on `{S_0, N_1, N_2}` including an explicit `N_1 + 1` edge obstruction (Theorem 3), and three explicit Rung 2 barriers: 14-vertex 7-connected `K_2 \vee I_{12}` (multicuff & cross-packing-1), unrooted high-face-width `N_2/N_1` cuff-cross, and arbitrarily deep degree-9 forced-trace planar disks (Propositions 4.1–4.3). |
 | [Unconditional logarithmic treewidth, adjacent-apex disk bound, explicit `N(W)` and `N_1/N_2` piece bound](results/hc7_unconditional_log_treewidth.md) | Audited written proof ([GREEN audit](results/hc7_unconditional_log_treewidth_audit.md), verified [exact rational checker](results/hc7_rung1_discharging_check.py)). Proves `|W| <= 109|C| - 324` in Corollary 3.2's adjacent-apex planar disk at all `delta(G) >= 7` via a two-star contraction and two-hop discharging, giving **`tw(G) <= c_0 log(n + 1)` unconditionally for every `n`-vertex minimum `HC_7` host**; proves an explicit order bound `N(W)` at bounded treewidth via Bellenbaum–Diestel lean tree decompositions; proves `|V(F_i)| <= 7|X_i|` in every nondegenerate `N_1` or `N_2` piece (forcing `X_i != empty`); and proves explicit mixed-list parity-strip, padded degree-floor, and disk-Kempe barriers. Accompanied by the [adjacent-apex disk computational & torus-equality probe](active/experiments/hc7_rung1_disk_probe/README.md). |

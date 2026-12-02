@@ -45,7 +45,9 @@ Selected audited inputs:
 - [Spherical piece-to-vortex bound, bounded-crossing bounds, sharp exterior-path thresholds and Rung 2 barriers](../results/hc7_spherical_piece_and_vortex_bounds.md).
   Proves `|V(F_i)|≤max{650,2β(β+1)}|X_i|` on `S_0` (completing `X_i≠∅` across all `{S_0,N_1,N_2}`), linear order bounds for bounded-crossing hosts, sharp `(3,2,1)` metric-separated exterior-path thresholds, and explicit multicuff, unrooted-cross and deep degree-9 forced-trace barriers.
 - [Klein-bottle tangle elimination and bounded independent-deletion hosts](../results/hc7_klein_bottle_tangle_elimination.md).
-  Proves a fixed 4-connected Klein-bottle triangulation `T` forces `N_2`-embeddability or `K_7` in weakly 4-connected hosts, eliminating `N_2` completely from all high-order tangles of 7-connected `K_7`-minor-free graphs (leaving only `{S_0,N_1}`), plus bounded order after arbitrary fixed independent+edge deletions to fixed genus.
+  Proves a fixed 4-connected Klein-bottle triangulation `T` forces `N_2`-embeddability or `K_7` in weakly 4-connected hosts, eliminating `N_2` completely from all high-order tangles of 7-connected `K_7`-minor-free graphs, plus bounded order after arbitrary fixed independent+edge deletions to fixed genus.
+- [Projective-plane tangle elimination and sphere-only high-order tangles](../results/hc7_projective_plane_tangle_elimination.md).
+  Proves a fixed projective-plane triangulation `P` is excluded from every 7-connected `K_7`-minor-free graph, giving a fixed representativity threshold `R_1` and restricting every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every 7-connected `K_7`-minor-free graph (and minimum `HC_7` host) strictly to the sphere `S_0` (sharp by `K_2 \vee H`).
 
 Immediate barriers:
 

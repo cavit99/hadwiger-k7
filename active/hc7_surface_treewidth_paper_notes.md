@@ -1,6 +1,6 @@
 # Held Draft Notes: Surface Obstructions, Logarithmic Treewidth, and Vortex Bounds for $HC_7$
 
-**Status:** Concept bullets only (held — not writing manuscript yet; waiting for a stronger Rung 2 / $N_2$–$N_1$ structural advance). All listed theorems below are audited `GREEN` on `main`.
+**Status:** Concept bullets only (held until paper architecture decision: split into Paper A [Pure Structure: $N_2 + N_1 \to S_0$] + Paper B [$HC_7$ Logarithmic Treewidth & Piece Bounds], or one combined flagship paper). All listed theorems below are audited `GREEN` on `main`.
 
 ## Core Storyline (Banked `GREEN` Ingredients)
 
@@ -20,15 +20,17 @@
    - Every nondegenerate piece has $X_i \neq \varnothing$ and linear embedded order in $|X_i|$: $|V(F_i)| \le 7|X_i|$ on $N_1, N_2$ and $|V(F_i)| \le \max\{650, 2\beta(\beta+1)\}|X_i|$ on $S_0$ (via Theorem 12(d) + planar bipartite $|U| \le |X|$ + global discharging Lemma 1.1).
    - Explicit linear order bounds for minimum hosts after deleting $b$ edges or $\le 2$ vertices + $k$ crossings on Euler genus $g \le 2$.
 
-4. **Complete Klein-bottle tangle elimination & bounded independent deletions** (`results/hc7_klein_bottle_tangle_elimination.md`):
-   - Fixed 4-connected flat Klein-bottle triangulation $T$: every weakly 4-connected host with a $T$ minor embeds in $N_2$ or contains $K_7$ (via Hegde–Thomas Theorem 2.1 + Koman 1-crossing drawing; Types 1, 3, 5 only).
-   - No 7-connected $K_7$-minor-free graph has any sufficiently representative Klein-bottle minor; every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement lives strictly on **$\{S_0, N_1\}$ (Euler genus $\le 1$)**.
-   - Bounded order $|V(G)| \le N(g, h, k)$ for minimum hosts embedding in arbitrary fixed Euler genus $g$ after deleting an independent set of size $\le h$ and $\le k$ edges.
-   - Sharp 4-connected $N_1 + 1$ edge one-enlargement barrier & conditional two-defect $N_1$ closure.
+4. **Complete non-spherical tangle elimination — Klein bottle ($N_2$) AND projective plane ($N_1$) $\implies$ sphere-only ($S_0$) high-order tangles** (`results/hc7_klein_bottle_tangle_elimination.md`, `results/hc7_projective_plane_tangle_elimination.md`):
+   - **Klein bottle ($N_2$):** Fixed 4-connected flat Klein-bottle triangulation $T$: every weakly 4-connected host with a $T$ minor embeds in $N_2$ or contains $K_7$ (via Hegde–Thomas Theorem 2.1 + Koman 1-crossing drawing; Types 1, 3, 5 only). Excludes high-representativity $N_2$ minors for all weakly 4-connected $K_7$-minor-free graphs with $\delta \ge 7$.
+   - **Projective plane ($N_1$):** Fixed projective-plane triangulation $P$: **every 7-connected graph with a $P$ minor contains $K_7$** (Theorem A), giving a fixed representativity threshold $R_1$ (via $97 \cdot 2^{|A|}$ low-contact component bound, Möbius-band rooted $K_5$ + Liu–Thomas Theorems 5.2 & 5.8, projective Euler diameter collapse, and Thilikos–Wiederrecht Lemmas 28 & 31 tangle-preserving vortex surgery; finite cuff model checked by `verify_cuff_model.py`).
+   - **Combined Sphere-Only Tangle Theorem:** **Every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every 7-connected $K_7$-minor-free graph (and every minimum $HC_7$ host) has surface strictly $S_0$** (Theorem B) — structurally sharp by $K_2 \vee H$ for 5-connected cylindrical planar triangulations $H$ of unbounded treewidth.
+   - **Bounded independent deletions:** $|V(G)| \le N(g, h, k)$ for minimum hosts embedding in arbitrary fixed Euler genus $g$ after deleting an independent set of size $\le h$ and $\le k$ edges.
 
 5. **Sharp boundaries & explicit barriers:**
-   - Sharp $(3,2,1)$ metric-separated exterior-path thresholds on $(S_0, N_1, N_2)$ (including $N_1 + 1$ edge obstruction).
+   - Sharp $(3,2,1)$ metric-separated exterior-path thresholds on $(S_0, N_1, N_2)$ (including $N_1 + 1$ edge obstruction), 4-connected $N_1 + 1$ edge one-enlargement barrier, and twin-freeness counterexample.
    - Tight local flat-torus equality characterization (`active/experiments/hc7_rung1_disk_probe/curvature.md`), mixed-list parity-strip & padded degree-floor barriers, 14-vertex 7-connected $K_2 \vee I_{12}$ multicuff/cross-packing-1 barrier, unrooted high-face-width $N_2$ cross barrier, and arbitrarily deep degree-9 forced-trace disk barrier (proving fixed-trace local reductions cannot beat $\Theta(\log n)$).
 
-## What Would Elevate This to a Landmark Paper
-- Eliminating $N_1$ high-order tangles too (forcing **every** high-order tangle onto the sphere $S_0$!), OR closing constant treewidth $\operatorname{tw}(G) \le C$ (Rung 2).
+## Recommended Publication Architecture
+- **Paper A (Purely Structural — Ready & Structurally Sharp):** *High-order tangles of 7-connected $K_7$-minor-free graphs are spherical* ($N_2$ + $N_1$ exclusions $\implies S_0$-only high-order tangles + $K_2 \vee H$ sharpness; zero colouring/discharging dependencies).
+- **Paper B (Chromatic / $HC_7$ Treewidth — Hold if pushing Rung 2 further on $S_0$):** *Unconditional logarithmic treewidth and spherical piece bounds for minimum counterexamples to Hadwiger's conjecture for $K_7$* (citing Paper A cleanly).
+- *(Alternative: combine Paper A + Paper B into one flagship JCTB submission if pausing the spherical Rung 2 colouring attack here.)*

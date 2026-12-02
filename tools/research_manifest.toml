@@ -488,6 +488,41 @@ kind = "uses"
 note = "Builds directly on Theorem 3's N_1+1 edge obstruction and Bokal-Fijavz-Mohar Fig. 6 analysis for Propositions 5.1-5.3."
 
 [[claims]]
+id = "hc7.projective_plane_tangle_elimination"
+title = "Projective-plane tangle elimination and sphere-only high-order tangles for seven-connected K7-minor-free graphs"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_projective_plane_tangle_elimination.md"
+audit = "results/hc7_projective_plane_tangle_elimination_audit.md"
+expected_source_sha256 = "9dad335ada0d35e64da69de63923f779e5c0db37f71f38d6a2fdef129b8bdc47"
+active = true
+scope = "all finite simple seven-connected K7-minor-free graphs (Theorems A and B, Lemmas 1-4 and 7, Propositions 5-6), minor-minimal non-six-colourable K7-minor-free hosts (Theorem B corollary), and explicit two-apex / cuff / freeness tests (Section 5)"
+strict_parameter = "Lemma 1 bounds <=3-contact components by 97*2^{|A|}; Proposition 5 excises pairwise common neighbours inside bounded nested zones via Menger <=5-cuts and collapses respectful diameter by simple projective-plane Euler (2e <= 6n); Proposition 6 cuts vortices inside disjoint nests via Thilikos-Wiederrecht Lemmas 28 and 31 preserving a literal high-order conformal core Q"
+colour_compatibility = "purely structural for Theorems A and B; minimum HC7 hosts enter via Mader seven-connectivity; sharpness tested by six-colourable seven-connected K_2 vee H joins of unbounded treewidth"
+label_fidelity = "Lemma 2-4 root K_5 in a cleared Mobius band via annulus rerouting (Diestel-Kawarabayashi-Wollan Lemma 5.1) and Liu-Thomas Theorems 5.2 and 5.8; Proposition 6 preserves literal edge witnesses of Q through Dvorak-Thomas Lemmas 32-36 and edge-ownership disk gluing; Theorem B lifts P through subdivided multigraph skeletons"
+conclusions = ["fixed projective-plane triangulation P such that every seven-connected graph with a P minor contains K_7, giving a fixed representativity threshold R_1 (Theorem A)", "fixed respectful-order threshold theta_1 such that every Dvorak-Thomas Theorem 28 arrangement of a seven-connected K7-minor-free graph (and every minimum HC7 host) of respectful order >= theta_1 has surface strictly S_0 (Theorem B)", "sharpness of S_0 for seven-connected K7-minor-free graphs via five-connected cylindrical triangulations H joined with K_2, plus verified finite C_6^2 hexagonal cuff K_7 model and twin-freeness counterexample (Section 5)"]
+does_not_prove = ["weakly four-connected projective-plane exclusion", "sphere-only restriction for arbitrary Dvorak-Thomas Theorem 12 recursive torsos", "constant treewidth tw(G) <= C for minimum HC7 hosts", "HC7"]
+keywords = ["projective plane", "N_1", "sphere-only tangles", "S_0", "Dvorak-Thomas Theorem 28", "Thilikos-Wiederrecht", "Liu-Thomas", "Mobius band", "rooted K5", "shallow vortex grid", "seven-connected"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.projective_plane_tangle_elimination"
+kind = "uses"
+note = "Purely structurally eliminates projective-plane high-order tangles for all seven-connected K7-minor-free graphs, restricting every sufficiently high-order Dvorak-Thomas Theorem 28 tangle arrangement strictly to the sphere S_0."
+
+[[relations]]
+source = "hc7.projective_plane_tangle_elimination"
+target = "hc7.klein_bottle_tangle_elimination"
+kind = "uses"
+note = "Uses the audited Klein-bottle tangle exclusion and multigraph subdivision bridge to reduce nonspherical Theorem 28 surfaces from {N_1, N_2} to N_1 before excluding N_1."
+
+[[relations]]
+source = "hc7.projective_plane_tangle_elimination"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Uses the audited minimum-host seven-connectivity setup (Mader) for the minimum-host specialization of Theorem B."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22750,7 +22785,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "cf83e8cf042d24fc5d5941759e2f82f52abf273ca533add45b7cf13450fcc8df"
+expected_source_sha256 = "32b0d994d6b710846eb9971297258ec5897aa15e22b7d48ef85fd070e8e6c8d2"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
