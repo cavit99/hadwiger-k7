@@ -16,12 +16,11 @@ Write $K_7^-$ for $K_7$ with one edge deleted. Building on the rooted-density an
 
 **Formal verification:** The [Lean 4 companion](paper/k7minus-six-colour/lean/README.md) (85 modules, `0` `sorry`s, `0` `axiom`s) formally verifies all four main theorems of the manuscript — six-colourability (Theorem 1.1), the five-connected $4n-8$ characterisation with unique exception $K_{2,2,2,2}$ (Theorem 1.2), the sharp $4$-bilight $4n-7$ bound (Theorem 2.1), and the five-rooted two-helper theorem (Theorem 4.1) — together with both all-order sharpness families, finite vertex Menger, and Mader's atom theorem, taking only the named published external literature theorems as explicit parameters (with three finite certificate checks via `native_decide`).
 
-## Independent Specialist Papers
+## Independent Specialist Paper
 
-Both manuscripts have self-contained computation-free proofs and separate internal audits; see [paper/README.md](paper/README.md) for scope reviews and preserved precursors.
+See [paper/README.md](paper/README.md) for scope reviews, additional parked drafts and preserved precursors.
 
-- **[A matroid proof of bipartite contractibility](paper/bipartite-contractibility/main.pdf)** ([TeX](paper/bipartite-contractibility/main.tex)) — Proves via matroid union that every scheme of every finite simple bipartite graph $H$ contains an $H$ minor rooted at all prescribed terminals, with a sharp intrinsic-radius-two refinement for paths of length at most three (answering Kündgen–Pelsmajer–Ramamurthi Section 8 and repairing Biswal–Lee–Rao Lemma 3.2).
-- **[Paired clique minors from connected regions](paper/paired-clique-regions/main.pdf)** ([TeX](paper/paired-clique-regions/main.tex)) — Establishes sharp necessary and sufficient conditions and a polynomial-time construction for $K_t$ minors whose branch sets each pair vertices across two prescribed terminal sets.
+- **[A matroid proof of bipartite contractibility](paper/bipartite-contractibility/main.pdf)** ([TeX](paper/bipartite-contractibility/main.tex)) — A six-page computation-free proof via Edmonds' matroid union theorem that every scheme of every finite simple bipartite graph $H$ contains an $H$ minor rooted at all prescribed terminals, with a sharp intrinsic-radius-two refinement for paths of length at most three (answering Kündgen–Pelsmajer–Ramamurthi Section 8, proving Kriesell–Mohr property $(*)$ for all bipartite graphs, and repairing Biswal–Lee–Rao Lemma 3.2).
 
 ## Open Target: Hadwiger's Conjecture for t = 7 (`HC_7`)
 

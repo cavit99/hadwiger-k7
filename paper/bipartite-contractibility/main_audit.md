@@ -1,6 +1,26 @@
 # Internal manuscript audit
 
-## Current disclosure revision — 21 September 2026
+## Editorial prose rewrite — 2 December 2026
+
+**Status:** editorial prose and layout rewrite by the editor (not yet separately
+re-audited against the 21 September baseline; all underlying theorem proofs in
+`results/` retain their separate GREEN audits below).
+
+| Current artifact | SHA-256 |
+|---|---|
+| [Source](main.tex), including bibliography | `84ce8d5adca9626ec42af8de0c24971c29d63832ab47ed10123fe067b6c4f9d3` |
+| [6-page PDF](main.pdf) | `b65b57d5b584ccde6bf1eea665149bb72ac9f637c93d68387c01a36a509cc259` |
+
+Compared with the 21 September revision (`02d771ae...`), this pass rewrote the
+prose into natural British-English journal style, aligned the A4 layout and
+computation-free AI disclosure with the principal $K_7^-$ manuscript, replaced
+a stray occurrence of "bag" with "branch set", and clarified the original-host
+edge wording in Theorem~5.1 without altering any theorem statement, hypothesis,
+quantifier, proof step or literature citation. Tectonic built all six pages
+with zero warnings and zero overfull/underfull boxes, and every rendered page
+was visually inspected.
+
+## Historical disclosure revision — 21 September 2026
 
 **Verdict: GREEN for the editorial change.** A reviewer separate from
 the editor checked the complete source diff against Git revision
