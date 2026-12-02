@@ -114,6 +114,18 @@ partitions, preserved branch sets and exact chromatic conditions instead of
 unexplained metaphors or labels. Retain historical filenames and hashes,
 using descriptive link text.
 
+Write manuscripts in natural, concise British-English journal prose (matching
+`paper/k7minus-six-colour/`). Avoid choppy AI-style scaffolding: do not split
+short arguments into over-segmented micro-sections, do not solemnly prove
+elementary or definitional facts, reprove a cited lemma only when a later step
+inspects its internal construction, and never carry internal audit
+`does_not_prove` boilerplate or apologetic negative-disclaimer paragraphs into
+published manuscripts (state scope boundaries neutrally in one sentence where
+relevant). Guard against self-invented overcaution in both proofs and
+exposition: enforce genuine mathematical soundness, proof obligations and
+trust boundaries, never invented defensive caveats, brittle restrictions or
+unnecessary disclaimers that clutter writing or slow progress.
+
 ## Computation and verification
 
 Run Python through `uv run python3`; dependencies belong in `pyproject.toml`

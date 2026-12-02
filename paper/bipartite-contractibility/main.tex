@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{amsart}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.88in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -38,20 +38,19 @@ example shows that radius one does not always suffice.
 
 \maketitle
 
-\section{Introduction and colour normalisation}
+\section{Introduction}
 
-All graphs in this paper are finite; targets and hosts are simple, whereas
-auxiliary multigraphs may have parallel edges. Following K\"undgen, Pelsmajer
-and Ramamurthi~\cite[Definitions~1.1 and~2.1]{KPR}, an \emph{$H$-scheme} in a
-graph $G$ consists of a family of distinct root vertices
-$(r_v : v\in V(H))$ in $G$ together with a simple $r_u$--$r_v$ path $P_{uv}$
-for each edge $uv\in E(H)$, such that no root other than $r_u$ and $r_v$ lies
-on $P_{uv}$ and any nonempty collection of paths sharing a vertex has a common
-endpoint in $H$. A \emph{rooted $H$-minor model} in $G$ is a family of pairwise
-disjoint, nonempty connected branch sets $(C_v : v\in V(H))$ with
-$r_v\in C_v$ for all $v\in V(H)$ such that $C_u$ and $C_v$ are adjacent
-whenever $uv\in E(H)$. A graph $H$ is \emph{contractible} if every $H$-scheme
-contains a rooted $H$-minor model.
+All graphs in this paper are finite and simple; auxiliary graphs formed by
+projection are multigraphs. Following K\"undgen, Pelsmajer and
+Ramamurthi~\cite[Definitions~1.1 and~2.1]{KPR}, an \emph{$H$-scheme} in a
+graph $G$ consists of distinct root vertices $(r_v : v\in V(H))$ in $G$
+together with a simple $r_u$--$r_v$ path $P_{uv}$ for each edge $uv\in E(H)$,
+such that no root other than $r_u$ and $r_v$ lies on $P_{uv}$ and any nonempty
+collection of paths sharing a vertex has a common endpoint in $H$. A
+\emph{rooted $H$-minor model} in $G$ is a family of pairwise disjoint, nonempty
+connected branch sets $(C_v : v\in V(H))$ with $r_v\in C_v$ for all $v\in V(H)$
+such that $C_u$ and $C_v$ are adjacent whenever $uv\in E(H)$. A graph $H$ is
+\emph{contractible} if every $H$-scheme contains a rooted $H$-minor model.
 
 \begin{theorem}\label{thm:main}
 Every finite simple bipartite graph is contractible.
@@ -59,21 +58,20 @@ Every finite simple bipartite graph is contractible.
 
 Theorem~\ref{thm:main} resolves the bipartite contractibility questions raised
 by K\"undgen, Pelsmajer and Ramamurthi~\cite[Section~8, Questions~2--4]{KPR},
-including $K_{2,4}$, $K_{3,3}$ and bipartite theta graphs. It also yields a
-complete proof of the bipartite-flow minor assertion of Biswal, Lee and
-Rao~\cite[Lemmas~3.2 and~3.4]{BLR}, whose prefix construction does not yield
-disjoint branch sets; we discuss that obstruction and its scope in
-Section~\ref{sec:flow}. When all paths of the scheme have length at most three,
-the same matroid-union induction sharpens Theorem~\ref{thm:main} to a tight
-bound on the intrinsic radius of every branch set from its root
+including $K_{2,4}$, $K_{3,3}$ and bipartite theta graphs. It also proves the
+bipartite-flow minor assertion of Biswal, Lee and Rao~\cite[Lemmas~3.2
+and~3.4]{BLR}, whose prefix construction does not yield disjoint branch sets
+(Section~\ref{sec:flow}). When all paths of the scheme have length at most
+three, the same induction sharpens Theorem~\ref{thm:main} to a tight bound on
+the intrinsic radius of every branch set from its root
 (Theorem~\ref{thm:radius}).
 
-A minor $Q$ of a rooted graph $G$ is \emph{root-preserving} if the vertices of
-$Q$ have pairwise disjoint connected preimages in $G$ and each root of $Q$ has
-a preimage containing the corresponding root of $G$. Replacing every vertex
-of a rooted $H$-minor model in $Q$ by its preimage in $G$ immediately lifts
-the model to $G$. Our starting point is the colour-normalisation step from the
-reduction of K\"undgen, Pelsmajer and Ramamurthi~\cite[Lemma~3.3]{KPR}.
+A minor $Q$ of a rooted graph $G$ is \emph{root-preserving} if its vertices
+have pairwise disjoint connected preimages in $G$ with each root's preimage
+containing the corresponding original root, so that any rooted $H$-minor model
+in $Q$ lifts to $G$. Our starting point is the colour-normalisation lemma
+of~\cite[Lemma~3.3]{KPR}; we include its short proof because
+Section~\ref{sec:radius} inspects the contracted monochromatic components.
 
 \begin{lemma}\label{lem:normalization}
 Every $H$-scheme in a graph $G$ admits a root-preserving minor whose underlying
@@ -83,42 +81,36 @@ and $v$.
 \end{lemma}
 
 \begin{proof}
-Discard every nonroot vertex and every edge not lying on any scheme path,
-retaining all prescribed roots (including those of isolated vertices of $H$).
-Assign each root $r_v$ its target label $v$, and assign each nonroot vertex a
-target vertex common to every edge of $H$ whose path visits it; the scheme
-intersection axiom guarantees that such a label exists, so every path $P_{uv}$
-uses only the labels $u$ and $v$.
-
-Now contract each connected component induced by a single label. Because
-distinct roots receive distinct labels, each contracted component contains at
-most one root, so the resulting quotient is a root-preserving minor properly
-coloured by the induced label map $f$. Each path $P_{uv}$ projects to a walk
-between the new roots $r_u$ and $r_v$ whose vertices all have colour $u$ or
-$v$. Erasing closed excursions turns this walk into a simple $r_u$--$r_v$ path
-that still uses only colours $u$ and $v$, and therefore avoids every other
-root. Any vertex shared by two or more resulting paths has its colour as a
-common endpoint of the corresponding edges of $H$, so after discarding unused
-nonroot vertices and edges we obtain a properly endpoint-coloured $H$-scheme.
+Discard all vertices and edges outside the scheme paths while retaining every
+prescribed root. Label each root $r_v$ by $v$ and each nonroot vertex by a
+target vertex common to every edge of $H$ whose path visits it; every path
+$P_{uv}$ then uses only the labels $u$ and $v$. Contracting each monochromatic
+component merges at most one root per component and yields a properly coloured
+root-preserving minor. Erasing closed excursions from the image of each
+$P_{uv}$ produces a simple $\{u,v\}$-coloured $r_u$--$r_v$ path (hence avoiding
+every other root), and any vertex shared by several resulting paths has its
+colour as a common endpoint of the corresponding edges of $H$. Discarding
+unused nonroot vertices and edges leaves the desired $H$-scheme.
 \end{proof}
 
 As observed in~\cite{KPR}, contractibility is equivalent to property~$(*)$ of
 Kriesell and Mohr~\cite[Definition~1]{KM}, which asks for a rooted $H$-minor
 whenever the roots form a transversal of a proper colouring and every edge
-$uv\in E(H)$ is joined by a $\{u,v\}$-coloured path: such paths automatically
-form an $H$-scheme, while Lemma~\ref{lem:normalization} reduces any $H$-scheme
-to this setting and lifts the resulting rooted model. Theorem~\ref{thm:main}
-therefore shows that every finite simple bipartite graph has property~$(*)$.
+$uv\in E(H)$ is joined by a $\{u,v\}$-coloured path: such paths form an
+$H$-scheme, while Lemma~\ref{lem:normalization} reduces any $H$-scheme to this
+setting. Theorem~\ref{thm:main} therefore establishes property~$(*)$ for every
+finite simple bipartite graph.
 
-\section{A matroid union equality}
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
-Let $(M_j : j\in J)$ be a finite family of multigraphs, each having distinct
-edge labels drawn from a subset $E_j$ of a finite ground set $E$. Extending
-the graphic matroid of $M_j$ to $E$ by declaring every element of
-$E\setminus E_j$ to be a loop yields a matroid whose rank function $r_j$
-satisfies $r_j(X)=|V(M_j)|-c_j(X)$, where $M_j(X)$ denotes the spanning
-subgraph of $M_j$ with edge labels in $X\cap E_j$ and $c_j(X)$ counts its
-connected components (including isolated vertices).
+We first record the equality condition in Edmonds' matroid union rank formula
+for edge-labelled multigraphs. Let $(M_j : j\in J)$ be a finite family of
+multigraphs, each having distinct edge labels drawn from a subset $E_j$ of a
+finite ground set $E$. Extending the graphic matroid of $M_j$ to $E$ by
+declaring every element of $E\setminus E_j$ to be a loop yields a matroid whose
+rank function $r_j$ satisfies $r_j(X)=|V(M_j)|-c_j(X)$, where $M_j(X)$ is the
+spanning subgraph of $M_j$ with edge labels in $X\cap E_j$ and $c_j(X)$ counts
+its connected components (including isolated vertices).
 
 \begin{lemma}\label{lem:union}
 Let $R$ be the maximum of $\sum_{j\in J}|I_j|$ over all families of pairwise
@@ -127,7 +119,7 @@ Then there exists $X\subseteq E$ satisfying
 \begin{equation}\label{eq:union}
  R = |E\setminus X| + \sum_{j\in J} r_j(X).
 \end{equation}
-Moreover, for every maximising family $(I_j)_{j\in J}$ and every subset $X$
+Moreover, for every maximising family $(I_j)_{j\in J}$ and every $X$
 attaining~\eqref{eq:union}, the forest $I_j\cap X$ spans every connected
 component of $M_j(X)$ for each $j\in J$.
 \end{lemma}
@@ -138,43 +130,38 @@ pp.~202--203]{Edmonds},
 \[
  R = \min_{X\subseteq E}\biggl(|E\setminus X| + \sum_{j\in J} r_j(X)\biggr).
 \]
-For any minimising set $X\subseteq E$ and any maximising disjoint family
+For any minimising $X\subseteq E$ and any maximising disjoint family
 $(I_j)_{j\in J}$, the sets $I_j\setminus X$ are pairwise disjoint subsets of
-$E\setminus X$, while each $I_j\cap X$ is independent in the graphic matroid of
-$M_j(X)$ and thus has size at most $r_j(X)$. Hence
+$E\setminus X$ and each $I_j\cap X$ is acyclic in $M_j(X)$, so
 \[
  R = \sum_{j\in J} |I_j\setminus X| + \sum_{j\in J} |I_j\cap X|
    \leq |E\setminus X| + \sum_{j\in J} r_j(X) = R.
 \]
 Equality forces $|I_j\cap X|=r_j(X)$ for every $j\in J$, so $I_j\cap X$
-restricts to a spanning tree on every nontrivial connected component of
-$M_j(X)$.
+restricts to a spanning tree on every nontrivial component of $M_j(X)$.
 \end{proof}
 
-\section{Simultaneous component contraction}\label{sec:contraction}
-
-Let $H$ be a bipartite graph with bipartition $(A,B)$, and let $G$ be the union
-of a properly endpoint-coloured $H$-scheme (with colouring $f\colon V(G)\to
-V(H)$ as in Lemma~\ref{lem:normalization}) and its isolated roots. Set
+Now let $H$ be a bipartite graph with bipartition $(A,B)$, and let $G$ be the
+union of a properly endpoint-coloured $H$-scheme (with colouring
+$f\colon V(G)\to V(H)$ as in Lemma~\ref{lem:normalization}) and its isolated
+roots. Set
 \[
  W_a = f^{-1}(a) \quad (a\in A), \qquad
  E = f^{-1}(B)\setminus\{r_b : b\in B\}.
 \]
 For each $a\in A$, define an edge-labelled multigraph $M_a$ on vertex set $W_a$
-as follows. Whenever a nonroot vertex $x\in E$ of colour $b=f(x)$ appears on a
-scheme path $P_{ab}$ (where necessarily $ab\in E(H)$), its two neighbours on
-$P_{ab}$ are distinct vertices of $W_a$ because $P_{ab}$ is simple and
-alternates between colours $a$ and $b$; add an edge labelled $x$ joining those
-two neighbours in $M_a$. Since $f(x)$ uniquely determines $b$ and $H$ is
-simple, each label $x\in E$ appears on at most one path $P_{ab}$ for fixed $a$
-and therefore at most once in $M_a$. Denote the set of edge labels occurring in
-$M_a$ by $E_a\subseteq E$.
+as follows: whenever a nonroot vertex $x\in E$ of colour $b=f(x)$ appears on a
+scheme path $P_{ab}$ ($ab\in E(H)$), its two neighbours on $P_{ab}$ are
+distinct vertices of $W_a$ because $P_{ab}$ is simple and alternates between
+colours $a$ and $b$; join those two neighbours in $M_a$ by an edge labelled
+$x$. Since $b=f(x)$ and $H$ is simple, each label $x\in E$ appears on at most
+one path $P_{ab}$ for fixed $a$ and hence at most once in $M_a$. Let
+$E_a\subseteq E$ be the set of edge labels in $M_a$.
 
-For every edge $ab\in E(H)$, suppressing the internal $B$-coloured vertices of
-$P_{ab}$ and removing its endpoint $r_b$ yields a path in $M_a$ starting at
-$r_a$. Because every vertex of $W_a$ lies on some path $P_{ab}$ (or equals
-$r_a$ if $a$ is isolated in $H$), these projected paths cover all vertices and
-edges of $M_a$; in particular, $M_a$ is connected.
+Suppressing the internal $B$-coloured vertices of $P_{ab}$ and removing $r_b$
+yields a path in $M_a$ starting at $r_a$. Because every vertex of $W_a$ lies on
+some path $P_{ab}$ (or equals $r_a$ if $a$ is isolated in $H$), these projected
+paths cover $M_a$; in particular, $M_a$ is connected.
 
 \begin{lemma}\label{lem:reduction}
 Suppose $X\subseteq E$ admits pairwise disjoint forests
@@ -192,43 +179,42 @@ For each $a\in A$ and each connected component $K$ of $M_a(X)$, set
 \[
  D_{a,K} = V(K) \cup \{x\in F_a : \text{the edge labelled } x \text{ belongs to } K\}.
 \]
-Since every edge $x\in F_a$ of $K$ corresponds to a two-edge path through $x$
-joining its two endpoints in $V(K)$, the spanning tree $F_a\cap E(K)$ makes
-$D_{a,K}$ connected in $G$ (isolated vertices of $M_a(X)$ yield singletons).
-These sets are pairwise disjoint because the colour classes $W_a$ are disjoint
-and the forests $F_a$ are pairwise disjoint; moreover, each $D_{a,K}$ avoids
-all $B$-roots and contains at most one $A$-root.
+Every edge $x\in F_a$ of $K$ corresponds to a two-edge path through $x$ joining
+its endpoints in $V(K)$, so the spanning tree $F_a\cap E(K)$ makes $D_{a,K}$
+connected in $G$ (isolated vertices of $M_a(X)$ yield singletons). These sets
+are pairwise disjoint because the classes $W_a$ and the forests $F_a$ are
+pairwise disjoint; each $D_{a,K}$ avoids all $B$-roots and contains at most one
+$A$-root.
 
-Form a minor $Q$ of $G$ by contracting each set $D_{a,K}$ to a single vertex
-$d_{a,K}$, deleting every vertex of $X\setminus\bigcup_{a\in A} F_a$, and
-retaining all $B$-roots together with $E\setminus X$ as singleton vertices. Keep
-precisely those edges between a vertex $d_{a,K}$ and a surviving $B$-coloured
-vertex $y\in \{r_b : b\in B\}\cup(E\setminus X)$ that are witnessed by an edge
-of $G$ from $V(K)$ to $y$, discarding all other edges and parallel copies.
-Assigning each $d_{a,K}$ colour $a$ and keeping the original colours on all
-surviving $B$-vertices yields a proper $V(H)$-colouring of $Q$ in which the
-root for $a\in A$ is the vertex $d_{a,K}$ with $r_a\in V(K)$ and every $B$-root
-is unchanged. Thus $Q$ is a root-preserving minor of $G$.
+Form a minor $Q$ of $G$ by contracting each $D_{a,K}$ to a vertex $d_{a,K}$,
+deleting every vertex of $X\setminus\bigcup_{a\in A} F_a$, and retaining all
+$B$-roots together with $E\setminus X$ as singletons. Keep precisely those
+edges between a vertex $d_{a,K}$ and a surviving $B$-coloured vertex
+$y\in \{r_b : b\in B\}\cup(E\setminus X)$ witnessed by an edge of $G$ from
+$V(K)$ to $y$, discarding all other edges and parallel copies. Giving each
+$d_{a,K}$ colour $a$ and retaining original colours on all surviving
+$B$-vertices defines a proper $V(H)$-colouring of $Q$ in which the root for
+$a\in A$ is the vertex $d_{a,K}$ with $r_a\in V(K)$ and every $B$-root is
+unchanged, so $Q$ is a root-preserving minor of $G$.
 
-To build an $H$-scheme in $Q$, fix an edge $ab\in E(H)$. Starting from the
-vertex sequence of $P_{ab}$, replace each $A$-coloured vertex by its component
-vertex $d_{a,K}$, omit every vertex in $X$, and suppress consecutive identical
-entries. Crucially, whenever a vertex $x\in X$ is omitted from a consecutive
-triple $u\,x\,v$ along $P_{ab}$, the edge labelled $x$ belongs to $M_a(X)$ and
-thus places $u$ and $v$ in the same component $K$ of $M_a(X)$; consequently $u$
-and $v$ map to the same vertex $d_{a,K}$ regardless of whether $x$ was
-allocated to $F_a$, allocated to another forest $F_{a'}$ or deleted. Every
-remaining transition in the sequence is therefore witnessed by an original edge
-of $P_{ab}$ between a vertex of some $V(K)$ and a surviving $B$-coloured
-vertex, giving a walk in $Q$ between the new roots of $a$ and $b$ that uses
-only colours $a$ and $b$. Erasing closed excursions produces a simple path
-avoiding all foreign roots (no foreign $A$-root has colour $a$, and $r_b$ is
-the only $B$-root on $P_{ab}$). Since any vertex shared by several resulting
-paths has its colour as a common target endpoint, these paths form an
-$H$-scheme in $Q$.
+To build an $H$-scheme in $Q$, fix $ab\in E(H)$. Starting from the vertex
+sequence of $P_{ab}$, replace each $A$-coloured vertex by its component vertex
+$d_{a,K}$, omit every vertex in $X$ and suppress consecutive identical entries.
+Crucially, whenever $x\in X$ is omitted from a consecutive triple $u\,x\,v$
+along $P_{ab}$, the edge labelled $x$ lies in $M_a(X)$ and places $u$ and $v$
+in the same component $K$ of $M_a(X)$; thus $u$ and $v$ map to the same vertex
+$d_{a,K}$ regardless of whether $x$ was allocated to $F_a$, allocated to
+another forest $F_{a'}$ or deleted. Every remaining step is witnessed by an
+original edge of $P_{ab}$ between a vertex of some $V(K)$ and a surviving
+$B$-coloured vertex, giving a $\{a,b\}$-coloured walk in $Q$ between the new
+roots of $a$ and $b$. Erasing closed excursions gives a simple path avoiding
+all foreign roots (no foreign $A$-root has colour $a$, and $r_b$ is the only
+$B$-root on $P_{ab}$), and any vertex shared by several resulting paths has its
+colour as a common endpoint in $H$. Hence these paths form an $H$-scheme in
+$Q$.
 
 Finally, $Q$ has $\sum_{a\in A} c_a(X) + |B| + |E\setminus X|$ vertices,
-whereas $|V(G)|=\sum_{a\in A}|W_a|+|B|+|E|$, so
+whereas $|V(G)|=\sum_{a\in A}|W_a|+|B|+|E|$, giving
 \[
  |V(G)| - |V(Q)| = |X| + \sum_{a\in A}\bigl(|W_a|-c_a(X)\bigr)
  = |X| + \sum_{a\in A} r_a(X),
@@ -236,21 +222,18 @@ whereas $|V(G)|=\sum_{a\in A}|W_a|+|B|+|E|$, so
 which is strictly positive whenever $X\neq\varnothing$.
 \end{proof}
 
-\section{Proof of Theorem~\ref{thm:main}}
-
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Isolated vertices of $H$ may be removed along with their roots and restored at
-the end as original singleton branch sets; in particular, the theorem holds
-immediately when $H$ is edgeless. Fix a bipartite graph $H$ with at least one
+Isolated vertices of $H$ may be removed along with their roots and restored as
+original singleton branch sets afterwards; in particular, the theorem is
+immediate when $H$ is edgeless. Fix a bipartite graph $H$ with at least one
 edge and induct strongly on $|V(G)|$.
 
 Given an $H$-scheme in $G$, Lemma~\ref{lem:normalization} produces a
 root-preserving minor $K$ of $G$ on at most $|V(G)|$ vertices supporting a
 properly endpoint-coloured $H$-scheme. Orient the bipartition $(A,B)$ of $H$
 so that the number $N_A$ of nonroot vertices of $K$ with colours in $A$ is at
-most the number $N_B$ of nonroot vertices with colours in $B$. Construct the
-projection multigraphs $(M_a : a\in A)$ of Section~\ref{sec:contraction} for
-$K$. Since every $M_a$ is connected,
+most the number $N_B$ with colours in $B$, and form the connected projection
+multigraphs $(M_a : a\in A)$ for $K$. Then
 \[
  \sum_{a\in A} r_a(E) = \sum_{a\in A} (|W_a|-1) = N_A
  \qquad\text{and}\qquad |E| = N_B.
@@ -258,41 +241,34 @@ $K$. Since every $M_a$ is connected,
 Choose pairwise disjoint forests $(I_a)_{a\in A}$ with $I_a\subseteq E_a$
 maximising $R=\sum_{a\in A}|I_a|$.
 
-If $R=N_A$, then $|I_a|=|W_a|-1$ for every $a\in A$, so each $I_a$ is a
-spanning tree of $M_a$. Setting
+If $R=N_A$, then each $I_a$ is a spanning tree of $M_a$. Setting
 \[
  C_a = W_a \cup I_a \quad (a\in A)
  \qquad\text{and}\qquad
  C_b = \{r_b\} \quad (b\in B)
 \]
-gives pairwise disjoint branch sets in $K$ containing all prescribed roots.
-Each $C_a$ is connected in $K$ because the edges of $I_a$ lift to two-edge
-paths through their label vertices, and for every edge $ab\in E(H)$ the final
-edge of $P_{ab}$ joins $W_a$ to $r_b$, witnessing adjacency between $C_a$ and
-$C_b$.
+gives pairwise disjoint branch sets in $K$ containing all prescribed roots:
+each $C_a$ is connected via the two-edge paths lifting $I_a$, and for every
+edge $ab\in E(H)$ the final edge of $P_{ab}$ joins $W_a$ to $r_b$.
 
 Otherwise $R < N_A \leq N_B = |E|$. Let $X\subseteq E$ attain the minimum in
-Lemma~\ref{lem:union}. Since the right-hand side of~\eqref{eq:union} equals
-$|E|>R$ at $X=\varnothing$, we must have $X\neq\varnothing$. Moreover, the
-disjoint forests $F_a = I_a\cap X$ span every component of $M_a(X)$ for all
-$a\in A$. Lemma~\ref{lem:reduction} therefore supplies a root-preserving minor
-$Q$ of $K$ containing an $H$-scheme with $|V(Q)| < |V(K)| \leq |V(G)|$. By the
-induction hypothesis, $Q$ contains a rooted $H$-minor model. In either case,
-replacing every vertex of the model by its disjoint connected preimage lifts a
-rooted $H$-minor model back to $G$, completing the induction.
+Lemma~\ref{lem:union}. Since~\eqref{eq:union} equals $|E|>R$ at
+$X=\varnothing$, we have $X\neq\varnothing$, and the disjoint forests
+$F_a = I_a\cap X$ span every component of $M_a(X)$ for all $a\in A$.
+Lemma~\ref{lem:reduction} therefore gives a root-preserving minor $Q$ of $K$
+containing an $H$-scheme with $|V(Q)| < |V(K)| \leq |V(G)|$. Applying the
+induction hypothesis to $Q$ and lifting the resulting rooted $H$-minor model
+back to $G$ completes the proof. (Note that the orientation of $(A,B)$ may
+reverse between recursive steps, so branch sets on both shores may expand in
+the lifted model.)
 \end{proof}
-
-Note that the bipartition $(A,B)$ may reverse between recursive steps as the
-nonroot counts change, so branch sets on both shores of $H$ may expand in the
-lifted model.
 
 \section{A sharp radius bound for short paths}\label{sec:radius}
 
 Given a rooted $H$-minor model $(C_v : v\in V(H))$ in a host graph $G_0$, we
-say that a branch set $C_v$ has \emph{intrinsic radius at most $r$ at its root}
-if every vertex of $C_v$ lies at distance at most $r$ from $r_v$ in the induced
-subgraph $G_0[C_v]$ (distances are measured within the branch set in the
-original host, not in an intermediate quotient).
+say that $C_v$ has \emph{intrinsic radius at most $r$ at its root} if every
+vertex of $C_v$ lies at distance at most $r$ from $r_v$ in the induced subgraph
+$G_0[C_v]$.
 
 \begin{theorem}\label{thm:radius}
 Let $H$ be a finite simple bipartite graph. Every $H$-scheme whose paths each
@@ -305,7 +281,7 @@ the bound two cannot be replaced by one.
 Let $G_0$ be the union of the scheme paths together with all isolated roots,
 and run the proof of Theorem~\ref{thm:main} while tracking the disjoint
 connected preimages in $G_0$ of all vertices in the current minor. We maintain
-the following three-part invariant:
+the following invariant:
 \begin{enumerate}
 \item every nonroot vertex of the current minor is an uncontracted singleton
 from $G_0$, whereas each root image has a preimage in $G_0$ of intrinsic radius
@@ -318,20 +294,20 @@ with every surviving nonroot retaining its initial colour.
 \end{enumerate}
 
 First apply Lemma~\ref{lem:normalization} to $G_0$. On any original scheme path
-of at most three edges, every monochromatic edge has at least one endpoint at
-distance at most one from the root of that colour along the same path, so both
-endpoints admit a monochromatic path of length at most two to that root. Hence
-every nontrivial monochromatic component contains its unique prescribed root
-and has intrinsic radius at most two at that root, while all other preimages
-are singletons. Because a properly bichromatic simple path between differently
+of at most three edges, every monochromatic edge has an endpoint at distance at
+most one from the root of that colour along the same path, so both endpoints
+admit a monochromatic path of length at most two to that root. Hence every
+nontrivial monochromatic component contains its unique prescribed root and has
+intrinsic radius at most two at that root, while all other preimages are
+singletons. Because a properly bichromatic simple path between differently
 coloured roots has odd length, every reduced path of length greater than one
 must still have length three, retaining all three original edges and both
 original singleton internal vertices. This establishes the invariant after
 normalisation.
 
-At any subsequent step, orient the bipartition $(A,B)$ as in the proof of
-Theorem~\ref{thm:main}. By part~(2) of the invariant, every current scheme path
-of length greater than one is the image of an original three-edge path
+At any subsequent step, orient $(A,B)$ as in Section~\ref{sec:proof}. By
+part~(2) of the invariant, every current scheme path of length greater than one
+is the image of an original three-edge path
 \[
  r_a\,x\,y\,r_b \qquad\bigl(f(x)=b,\ f(y)=a\bigr)
 \]
@@ -344,31 +320,29 @@ from that centre to $y$.
 For any $X\subseteq E$, every nontrivial component of $M_a(X)$ therefore
 contains the root image of $a$, and any spanning forest $F_a\subseteq E_a\cap X$
 allocates to each absorbed nonroot leaf $y$ a single label $x\in F_a$ joining
-$y$ to the centre. In the original graph $G_0$, each newly absorbed label $x$
-is adjacent directly to the original root $r_a$, and each newly absorbed leaf
-$y$ reaches $r_a$ via the two-edge path $r_a\,x\,y$ inside the updated root
-preimage. All previously absorbed vertices retain their existing paths of
-length at most two to $r_a$, and no nonroot preimage ever grows; hence part~(1)
-of the invariant is preserved.
+$y$ to the centre. In $G_0$, each newly absorbed label $x$ is adjacent directly
+to the original root $r_a$, and each newly absorbed leaf $y$ reaches $r_a$ via
+the two-edge path $r_a\,x\,y$ inside the updated root preimage. Previously
+absorbed vertices retain their existing paths of length at most two to $r_a$,
+and no nonroot preimage ever grows, preserving part~(1).
 
 Part~(2) is also preserved under Lemma~\ref{lem:reduction}. For a current
 three-edge path $r_a\,x\,y\,r_b$, if $x\in X$, then its projected edge puts the
 root image of $a$ and $y$ in the same component of $M_a(X)$ (regardless of
 whether $x$ is allocated to $F_a$, allocated elsewhere or deleted), so the
-retained original edge $yr_b$ becomes a root--root edge in $Q$. The same
-happens if $x\notin X$ while $y$ is absorbed into the root component of $a$ via
-another label in $X$. Otherwise both $x$ and $y$ survive as singletons and the
+retained original edge $yr_b$ becomes a root--root edge in $Q$. The same occurs
+if $x\notin X$ while $y$ is absorbed into the root component of $a$ via another
+label in $X$. Otherwise both $x$ and $y$ survive as singletons and the
 three-edge path persists unchanged. Existing root--root edges survive by the
 retained-edge rule, and surviving nonroots keep their colours, preserving
-parts~(2) and~(3). The argument is symmetric under reversing the shores
-$(A,B)$.
+parts~(2) and~(3). The argument is symmetric under reversing $(A,B)$.
 
 In the deficient-packing case ($R<N_A$), Lemma~\ref{lem:reduction} strictly
 decreases vertex order while preserving the invariant. In the full-packing case
 ($R=N_A$), every projection star $M_a$ is absorbed completely into its root
-image by the exact same two-edge witnesses in $G_0$, yielding a rooted
-$H$-minor model in $G_0$ whose branch sets all have intrinsic radius at most
-two at their prescribed roots (isolated roots remain singletons).
+image by the same two-edge witnesses in $G_0$, yielding a rooted $H$-minor
+model in $G_0$ whose branch sets all have intrinsic radius at most two at their
+prescribed roots (isolated roots remain singletons).
 
 For sharpness, let $H$ be the two-edge path with edges $ab,ac$, and let $G_0$
 have six vertices $a,b,c,a',b',c'$ and precisely the edges of the two
@@ -396,14 +370,14 @@ vertex-disjoint, then $G$ contains an $H$-minor rooted at every terminal.
 
 \begin{proof}
 Any pairwise intersecting family of edges in a bipartite graph shares a common
-endpoint, because after two incident edges $ab$ and $ac$, a third edge meeting
-both while avoiding $a$ would be $bc$, forming a triangle. Thus every
-collection of chosen paths sharing a vertex has a common endpoint in $H$.
-Moreover, no terminal $r_v$ can lie internally on a path $P_{ab}$ with
+endpoint (otherwise three pairwise intersecting edges would form a triangle),
+so every collection of chosen paths sharing a vertex has a common endpoint in
+$H$. Moreover, no terminal $r_v$ can lie internally on a path $P_{ab}$ with
 $v\notin\{a,b\}$: since $H$ is bipartite and $d_H(v)\geq2$, at most one of
-$a,b$ is adjacent to $v$, so $v$ has a neighbour $w\notin\{a,b\}$, and $P_{vw}$
-would then meet $P_{ab}$ at $r_v$ despite $vw$ and $ab$ being vertex-disjoint
-in $H$. Hence the paths form an $H$-scheme, and Theorem~\ref{thm:main} applies.
+$a,b$ is adjacent to $v$, leaving a neighbour $w\notin\{a,b\}$ of $v$ whose
+path $P_{vw}$ meets $P_{ab}$ at $r_v$ despite $vw$ and $ab$ being
+vertex-disjoint in $H$. Hence the paths form an $H$-scheme, and
+Theorem~\ref{thm:main} applies.
 \end{proof}
 
 Biswal, Lee and Rao~\cite[Lemma~3.2]{BLR} asserted the minor-existence
@@ -418,32 +392,30 @@ contain an added root, restricting a rooted model of the augmented scheme back
 to the original branch sets recovers a rooted $H$-minor model in the original
 host.
 
-We also note two issues in the published argument of~\cite{BLR}. First, the
-crossing condition in the journal version~\cite[p.~13:10]{BLR} appears to
-reverse the preprint convention: paths for vertex-disjoint demand edges must be
+Two issues occur in the published argument of~\cite{BLR}. First, the crossing
+condition in the journal version~\cite[p.~13:10]{BLR} appears to reverse the
+preprint convention: paths for vertex-disjoint demand edges must be
 vertex-disjoint. Second, even under the intended convention, the prefix
 construction~\cite[p.~13:11]{BLR} fails to produce disjoint branch sets. Indeed,
 in the properly coloured $K_{2,2}$-scheme on eight distinct vertices
 \[
  P_{ij} = a_i\,b'_j\,a'_i\,b_j \qquad \bigl(i,j\in\{0,1\}\bigr),
 \]
-the left prefixes of the construction are the singletons $\{a_i\}$, forcing the
-proposed right sets to be $\{b_j,b'_j,a'_0,a'_1\}$, which overlap at $a'_0$ and
-$a'_1$. This refutes~\cite[Lemma~3.6]{BLR}, though not the intended minor
-conclusion: $\{a_0,b'_0\}$, $\{a_1,b'_1\}$, $\{b_0,a'_1\}$, $\{b_1,a'_0\}$ is a
-rooted $K_{2,2}$-minor model for $(a_0,a_1,b_0,b_1)$.
+the left prefixes are the singletons $\{a_i\}$, forcing the proposed right sets
+to be $\{b_j,b'_j,a'_0,a'_1\}$, which overlap at $a'_0$ and $a'_1$. This
+refutes~\cite[Lemma~3.6]{BLR}, though not the intended minor conclusion:
+$\{a_0,b'_0\}$, $\{a_1,b'_1\}$, $\{b_0,a'_1\}$, $\{b_1,a'_0\}$ is a rooted
+$K_{2,2}$-minor model for $(a_0,a_1,b_0,b_1)$.
 
-Lee~\cite[Lemma~3.3]{Lee} later invoked the bipartite-flow assertion of~\cite{BLR}
-for region intersection graphs. In a different direction, Kolbe and
-Spalding-Jamieson~\cite[Lemma~3.11 and Proposition~3.4]{KSJ}, building on
-Korhonen and Lokshtanov~\cite[Lemmas~4.3--4.4]{KL}, bypass the disputed
-extraction step for clique-flow eigenvalue bounds by selecting a tailored
-bounded-degree demand graph for each clique order and extracting an unrooted
-clique minor; that bypass does not establish contractibility for arbitrary
-bipartite targets. Our proof supplies no new spectral, separator or general
-bounded-depth estimates: Theorem~\ref{thm:radius} establishes the sharp
-intrinsic radius two for schemes of path length at most three, and does not
-address the general ambient-diameter depth assertion of~\cite[Lemma~3.13]{BLR}.
+Lee~\cite[Lemma~3.3]{Lee} later invoked the bipartite-flow assertion
+of~\cite{BLR} for region intersection graphs, while Kolbe and
+Spalding-Jamieson~\cite[Lemma~3.11 and Proposition~3.4]{KSJ} (using Korhonen
+and Lokshtanov~\cite[Lemmas~4.3--4.4]{KL}) bypass the extraction step for
+clique-flow eigenvalue bounds by constructing an unrooted clique minor from a
+tailored bounded-degree demand graph. Theorem~\ref{thm:radius} gives the sharp
+intrinsic radius two only for schemes of path length at most three; whether the
+general ambient-diameter depth bound of~\cite[Lemma~3.13]{BLR} holds remains
+outside the present argument.
 
 \section*{Use of AI}
 During the preparation of this work the author used OpenAI and Gemini models to

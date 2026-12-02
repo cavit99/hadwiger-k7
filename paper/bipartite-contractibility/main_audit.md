@@ -8,17 +8,19 @@ re-audited against the 21 September baseline; all underlying theorem proofs in
 
 | Current artifact | SHA-256 |
 |---|---|
-| [Source](main.tex), including bibliography | `84ce8d5adca9626ec42af8de0c24971c29d63832ab47ed10123fe067b6c4f9d3` |
-| [6-page PDF](main.pdf) | `b65b57d5b584ccde6bf1eea665149bb72ac9f637c93d68387c01a36a509cc259` |
+| [Source](main.tex), including bibliography | `3793c87ae4c8d3751460e7b081083761caf5903305e864768f94aa182234b07d` |
+| [6-page PDF](main.pdf) | `e6b3c9bb13efd4735aee4382c85f9af26ea1e76967eb9278f3c8e9abdc7967a9` |
 
 Compared with the 21 September revision (`02d771ae...`), this pass rewrote the
-prose into natural British-English journal style, aligned the A4 layout and
-computation-free AI disclosure with the principal $K_7^-$ manuscript, replaced
-a stray occurrence of "bag" with "branch set", and clarified the original-host
-edge wording in Theorem~5.1 without altering any theorem statement, hypothesis,
-quantifier, proof step or literature citation. Tectonic built all six pages
-with zero warnings and zero overfull/underfull boxes, and every rendered page
-was visually inspected.
+prose into natural British-English journal style, consolidated the former
+Sections 2--4 into a single Section 2 (four sections total), removed redundant
+definitional remarks and apologetic negative-disclaimer boilerplate, aligned
+the A4 layout and computation-free AI disclosure with the principal $K_7^-$
+manuscript, replaced a stray occurrence of "bag" with "branch set", and
+clarified the original-host edge wording in Theorem 3.1 without altering any
+theorem statement, hypothesis, quantifier, proof step or literature citation.
+Tectonic built all six pages with zero warnings and zero overfull/underfull
+boxes, and every rendered page was visually inspected.
 
 ## Historical disclosure revision — 21 September 2026
 
