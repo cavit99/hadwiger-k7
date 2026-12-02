@@ -9,6 +9,9 @@ checks, failed approaches and commits are checkpoints, not substitutes for
 the requested theorem. Continue through plausible repairs and alternative
 global constructions; report unresolved gaps and comparative significance
 honestly. Do not force a preferred route when the evidence favours another.
+Distinguish major structural advances from incremental local lemmas; when a
+line reaches diminishing returns, say so plainly and recommend pivoting or
+pausing rather than accumulating low-impact variants.
 
 Prioritise complete case closures and reductions with a valid induction and
 lift. If repeated attempts reach the same gap, reassess the route before
@@ -22,7 +25,9 @@ other agents' work; distinguish each task's mathematical mechanism, not just
 its wording. Share decisive findings promptly and redirect overlapping work
 that reaches the same unsupported step. Use available concurrency where it
 adds independent mathematical work, rather than filling slots with variants
-of an already blocked approach.
+of an already blocked approach. After parallel campaigns, actively test
+recombinations across separate workers' conclusions and existing proved
+theorems before dispatching further isolated attacks.
 
 Keep the main effort on constructions, deductions and mathematical
 progress. Reserve independent checks, including separate reconstruction
@@ -90,9 +95,11 @@ barrier/counterexample to an intermediate claim.
   For reductions, verify all retained roots, colouring constraints and
   branch-set ownership, closure of the induction class, a genuinely
   decreasing well-founded parameter and a valid lift.
-- Inspect primary statements and hypotheses before applying literature;
-  cite the exact theorem or lemma where practical. Distinguish external
-  input from new deductions and substantiate novelty or significance claims.
+- Inspect primary statements and hypotheses directly before applying
+  literature; never cite an external theorem from memory or secondary
+  summaries when its primary text is accessible. Record the exact theorem
+  or lemma number and any verified edge-case hypotheses, distinguish external
+  input from new deductions, and substantiate novelty or significance claims.
 - Independent audits should attack the strongest inference, not merely
   exposition. Internal audits are not external peer review. Promotion to
   `results/` requires an adjacent `_audit.md`; unaudited drafts and legacy
