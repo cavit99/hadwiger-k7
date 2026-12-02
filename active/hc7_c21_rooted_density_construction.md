@@ -127,6 +127,53 @@ stronger local placement assertions are not automatically proved.
 
 ## 4. What remains towards HC7
 
+**Wave 1–2 synthesis, 2 December.** Six coordinated investigations (finite
+oracles plus five mathematical campaigns) updated the `HC7` frontier without
+closing `HC7`:
+
+- **Audited GREEN promotion:** [Exact H₂ and H₃ degree and induced-path bounds](../results/hc7_h2_h3_degree_and_path_bounds.md)
+  ([separate audit](../results/hc7_h2_h3_degree_and_path_bounds_audit.md))
+  proves that in exact H₂ every triangle vertex `i∈{0,1,2}` has `d(i)≥9` with
+  all exterior neighbours on a single nonseparating induced `3`–`4` path,
+  `d(3),d(4)≥8`, at most one degree-seven neighbour of `u`, and synchronized
+  `i5`/`i6` colourings force crossed `3`–`6` and `4`–`5` paths; in exact H₃
+  the four-clique has degrees `≥8,8,9,9`.
+- **Computer-assisted finite oracles:** The [native C++20/CaDiCaL suite](experiments/hc7_hunter/README.md)
+  found zero counterexamples to `HC7`, Kawarabayashi–Toft, or Jørgensen across
+  350M+ Abelian/dihedral Cayley sets (`n≤55`), 30.87M voltage-lift,
+  nonabelian-Cayley (`43` groups), and genus-2/`N₃` evaluations (`n≤64`), and
+  3.8B+ local proposals. All `20,000/20,000` sparse edges (`codeg=2,4`) across
+  `10,000` eligible 7-connected double-apex hosts unlocked across all quotient
+  classes; no 7-connected 2-apex planar graph contains an exact H₁ vertex; and
+  H₂/H₃ 2-apex rooted coverage is capped at `5/9` at every order.
+- **Unaudited working drafts (retained in `active/`, pending audit decisions):**
+  - [Short deficient shores and δ=9 codegree reductions](hc7_higher_rank_shores_working.md)
+    (with [5-private-window checker](experiments/hc7_five_private_window.cpp)):
+    excludes `|P|=4,5` for `k=2,3` (`|P|≥6,7,10` at `δ=7,8,9`, `≥11` at `δ=9`
+    above rank `(1,·)`), forces singleton `B` at `k=2, d(x₁)=8`, proves global
+    `codeg(edge)≤3`, `codeg(nonedge)≤4`, no literal `K₅`, and `C₄`-free
+    7-cuts at `δ=9` above rank `(1,·)`, and closes uniformly `3K₃` 9-regular hosts.
+  - [Colouring-free structural H₁ subcases](hc7_w2_h1_structural_working.md):
+    closes subcubic/cactus exteriors and 3-apex planar deletions where `z` sees
+    all of `D−{r}`, and proves an unconditional 6-path packing for any five
+    exterior terminals; unrestricted 7-connected H₁ remains open.
+  - [Reconfiguration, edge locks and bipartite two-root closure](hc7_w2_reconfig_edgelock_working.md):
+    closes the bipartite two-root case unconditionally across all `δ` (forcing
+    an odd cycle outside `N(a)∩N(b)` for every nonedge), proves single-vertex
+    recolouring exposes an unlocked edge fixing two prescribed vertices, and
+    gives a 2-line unconditional `codeg(edge)≤4` proof at `δ=9` (any rank).
+  - [Surface precolouring extension and low-genus obstructions](hc7_w2_cross_paradigm_working.md)
+    (with [surface certificate checker](hc7_w2_surface_certificates.py)):
+    closes `HC7` when one deletion leaves Euler genus `≤2` or an independent
+    deletion leaves projective-planar; forces Euler genus `≥3` after any
+    nonedge deletion; proves `τ_{K₆}≥2, τ_{K₅}≥4, τ_{K₆⁻}≥3, τ_{K₃,₄}≥3`;
+    and via Postle–Thomas + Dvořák–Thomas forces either `tw(G)≤c log(n+1)` or a
+    large planar disk with two adjacent major apices. *(Coordinator
+    recombination note, unaudited: combining Corollary 3.2 with `Δ(G[D])≤3`
+    from Proposition 4 and disk Gauss–Bonnet yields `|W|<15|C|` whenever
+    `δ(G)≥8`, ruling out the large-disk outcome and unconditionally forcing
+    `tw(G)≤c log(n+1)` for every hypothetical minimum host with `δ(G)≥8`.)*
+
 **Primary construction, 1 December.** Let `G` be a minor-minimal
 non-six-colourable graph with no `K7` minor, and minimize the lexicographically
 sorted orders of the two deficient bags of a spanning `K7^-` model supplied

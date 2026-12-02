@@ -1,6 +1,6 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 1 December 2026. This is the sole authority for current
+**Last updated:** 2 December 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
 **Standing:** `HC_7` and T44 are not proved. Norin–Totschnig Conjecture 21
@@ -68,7 +68,10 @@ their minor and avoid `K7^-`. [External comparison](https://arxiv.org/html/2609.
 
 | Claim | Status and scope |
 |---|---|
+| [Exact H₂ and H₃ degree and induced-path bounds](results/hc7_h2_h3_degree_and_path_bounds.md) | Audited written proof ([GREEN audit](results/hc7_h2_h3_degree_and_path_bounds_audit.md)). In exact H₂, each of `0,1,2` has degree `≥9` with all exterior neighbours on one nonseparating induced `3`–`4` path, `d(3),d(4)≥8`, at most one neighbour of `u` has degree `7`, and synchronized `i5`/`i6` colourings force crossed `3`–`6` and `4`–`5` paths. In exact H₃, the four-clique has degrees `≥8,8,9,9`. Both neighbourhood exclusions remain open. |
 | [Three rooted responses in the degree-seven neighbourhood H₂](results/hc7_h2_three_pairs_facial_paths.md) | Audited unbounded implication. Covering each of 0,1,2 gives a seven-clique minor if one union of the three response paths and trees is planar after contracting 56 and adding 34. Whether all such unions can be nonplanar in a seven-connected host excluding the minor remains open. |
+| [Native HC₇, Kawarabayashi–Toft and Jørgensen oracle sweeps](active/experiments/hc7_hunter/README.md) | Computer-assisted finite results (2 December 2026, 16-core C++20/CaDiCaL). Zero counterexamples across 350M+ Cayley/dihedral sets (`n≤55`), 30.87M voltage-lift / nonabelian-Cayley / genus-2 & `N₃` evaluations (`n≤64`), and 3.8B+ local proposals. All `20,000/20,000` tested sparse edges (`codeg=2,4`) across `10,000` eligible double-apex hosts unlocked across all quotient classes. No seven-connected 2-apex planar graph contains an exact H₁ vertex; H₂/H₃ 2-apex rooted coverage is capped at `5/9` at every order. |
+| [Wave 1–2 unaudited HC₇ working drafts](active/hc7_c21_rooted_density_construction.md#4-what-remains-towards-hc7) | Four unaudited working drafts recorded in `active/`: [short shores & δ=9 reductions](active/hc7_higher_rank_shores_working.md), [colouring-free H₁ subcases](active/hc7_w2_h1_structural_working.md), [bipartite two-root closure & reconfiguration](active/hc7_w2_reconfig_edgelock_working.md), and [surface precolouring extension & low-genus bounds](active/hc7_w2_cross_paradigm_working.md). None settles HC₇; none is promoted to `results/` prior to separate audit. |
 | [Bipartite components outside two roots' common neighbourhood](results/hc7_two_root_independent_omissions.md) | Audited unbounded case closure. In particular, two nonadjacent roots cannot both have independent sets of nonneighbours in their deletion core in a counterexample. |
 | [Two-root Kempe minimum](barriers/hc7_two_root_kempe_minimum.md) | Audited 34-vertex barrier. One marked neighbour, a maximum omitted class of size six among minimizers, all locks in the same colouring and a shortest two-exchange extension. |
 | [All five paths at one fixed edge class](barriers/hc7_fixed_edge_colour_class.md) | Audited 36-vertex barrier at codegree four. Every five-colouring of the fixed remainder has all the paths, and a different class allows an extension. |

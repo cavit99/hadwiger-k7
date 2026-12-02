@@ -55,11 +55,18 @@ Immediate barriers:
 - [Degree-seven neighbourhood families](hc7_c21_rooted_density_construction.md#which-supergraphs-of-the-four-minimal-neighbourhoods-are-excluded)
   and the [split-clique construction](hc7_c21_rooted_density_construction.md#next-attack-the-split-clique-neighbourhood).
   The two-triangle theorem allows arbitrary cross edges. The [three-response theorem for H₂](../results/hc7_h2_three_pairs_facial_paths.md)
-  forces nonplanarity on every selected union of paths and trees after the specified edge addition. All four edge-minimal families remain open.
+  and [audited H₂/H₃ degree and induced-path bounds](../results/hc7_h2_h3_degree_and_path_bounds.md)
+  force `d(0),d(1),d(2)≥9`, `d(3),d(4)≥8` in H₂ and `≥8,8,9,9` on the four-clique in H₃. All four edge-minimal families remain open.
+- [Native HC₇ / KT / Jørgensen oracle suite](experiments/hc7_hunter/README.md)
+  and Wave 1–2 unaudited working drafts:
+  [short shores & δ=9](hc7_higher_rank_shores_working.md),
+  [structural H₁](hc7_w2_h1_structural_working.md),
+  [reconfiguration & two-root bipartite closure](hc7_w2_reconfig_edgelock_working.md),
+  [surface precolouring & genus-≥3 deletions](hc7_w2_cross_paradigm_working.md).
 - [Five-connected equality theorem](../paper/k7minus-six-colour/fiveconnected.tex)
   and [complete manuscript](../paper/k7minus-six-colour/main.pdf).
   The unique five-connected exception at `4n−8` edges is `K2,2,2,2`.
-- [Lean verification and outstanding formal hypotheses](../paper/k7minus-six-colour/lean/README.md).
+- [Lean 4 complete formalisation](../paper/k7minus-six-colour/lean/README.md) (`85` modules, `0` `sorry`s, `0` custom axioms).
 
 ## Completed theorem and current application laboratory
 
