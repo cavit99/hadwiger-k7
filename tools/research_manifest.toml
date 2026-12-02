@@ -447,6 +447,47 @@ kind = "uses"
 note = "Uses the audited absence of degree-one vertices in the complement of a degree-seven neighbourhood in Lemma 1.1."
 
 [[claims]]
+id = "hc7.klein_bottle_tangle_elimination"
+title = "Elimination of Klein-bottle high-order tangles for seven-connected K7-minor-free graphs and minimum HC7 hosts"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_klein_bottle_tangle_elimination.md"
+audit = "results/hc7_klein_bottle_tangle_elimination_audit.md"
+expected_source_sha256 = "4c029084eb8b6426c23790abfca7a4d7a2ceb673c28048f4b2ea339b8c8a290f"
+active = true
+scope = "weakly 4-connected K7-minor-free graphs (Theorem 1), 7-connected K7-minor-free graphs and minor-minimal non-six-colourable K7-minor-free hosts (Theorem 2, Corollary 2.1, Proposition 4), and N_1 structural boundary barriers/extensions (Propositions 5.1-5.3)"
+strict_parameter = "Hegde-Thomas Theorem 2.1 restricts every non-N_2 weakly 4-connected host containing a fixed 4-connected flat equilateral Klein-bottle triangulation T to enlargement Types 1, 3, 5, each forcing K7; Proposition 4 groups bounded independent vertices by codegree gap and closes via Postle-Thomas Theorem 3.17"
+colour_compatibility = "Corollary 2.1 combines Theorem 2 with Dvorak-Thomas Theorem 28 and Proposition 4.1 of hc7_unconditional_log_treewidth; Proposition 4 reduces arbitrary fixed independent plus edge deletions on Euler genus g to bounded order via Postle-Thomas Theorem 3.17"
+label_fidelity = "Koman's 1-crossing Klein-bottle K7 drawing roots K7 inside Types 1, 3, and 5; simple subdivision C* bridges Dvorak-Thomas Theorem 28 multigraph cell skeletons cleanly back to simple T-models; Proposition 5.3 embeds Bokal-Fijavz-Mohar Fig. 6 with two disjoint-access N_1 defects"
+conclusions = ["fixed 4-connected Klein-bottle triangulation T such that every weakly 4-connected graph with a T-minor embeds in N_2 or contains K7 (Theorem 1)", "no weakly 4-connected K7-minor-free graph with delta(G) >= 7 has a T-minor (Corollary 1.1)", "no 7-connected K7-minor-free graph has a sufficiently representative or high-respectful-order N_2 minor; every sufficiently high-order Dvorak-Thomas Theorem 28 tangle arrangement of a minimum HC7 host lives strictly on {S_0, N_1} (Theorem 2, Corollary 2.1)", "explicit bounded order |V(G)| <= N(g, h, k) for any minimum HC7 host embedding in Euler genus g after deleting an independent set of size <= h and <= k edges (Proposition 4)", "explicit 4-connected K7-minor-free N_1+1 edge barrier at delta <= 6, 4-deletion (1-deletion) bound on single N_1 enlargements, and conditional two-defect N_1 closure via Bokal-Fijavz-Mohar Fig. 6 (Propositions 5.1-5.3)"]
+does_not_prove = ["elimination of projective-plane (N_1) tangles", "constant treewidth tw(G) <= C", "HC7"]
+keywords = ["Klein bottle", "N_2", "Hegde-Thomas", "enlargement", "Koman", "tangle elimination", "Dvorak-Thomas Theorem 28", "Euler genus <= 1", "projective plane", "Postle-Thomas"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.klein_bottle_tangle_elimination"
+kind = "uses"
+note = "Unconditionally eliminates all sufficiently high-order Klein-bottle (N_2) tangles for 7-connected K7-minor-free graphs and minimum HC7 hosts, restricting high-order Dvorak-Thomas Theorem 28 surfaces strictly to {S_0, N_1}."
+
+[[relations]]
+source = "hc7.klein_bottle_tangle_elimination"
+target = "hc7.surface_precolouring_and_treewidth"
+kind = "uses"
+note = "Uses Postle-Thomas Theorem 3.17 precolouring setup and Proposition 3.3 / surface-genus bounds in Corollary 2.1 and Proposition 4."
+
+[[relations]]
+source = "hc7.klein_bottle_tangle_elimination"
+target = "hc7.unconditional_log_treewidth"
+kind = "uses"
+note = "Uses Proposition 4.1 (permitted surfaces {S_0, N_1, N_2} and 0 major apices on N_1, N_2) to drop the Klein bottle from Corollary 2.1."
+
+[[relations]]
+source = "hc7.klein_bottle_tangle_elimination"
+target = "hc7.spherical_piece_and_vortex_bounds"
+kind = "uses"
+note = "Builds directly on Theorem 3's N_1+1 edge obstruction and Bokal-Fijavz-Mohar Fig. 6 analysis for Propositions 5.1-5.3."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22709,7 +22750,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "c3b288b7288cd95bf669e42f5eab1ac7df811356cb13b5084ef1da13a17b676a"
+expected_source_sha256 = "cf83e8cf042d24fc5d5941759e2f82f52abf273ca533add45b7cf13450fcc8df"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
