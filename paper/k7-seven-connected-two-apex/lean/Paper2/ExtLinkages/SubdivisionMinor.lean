@@ -22,7 +22,9 @@ private theorem simple_adj_of_link {e : Sym2 V} {x y : V}
   obtain ⟨rfl, he⟩ := h
   exact he
 
-private theorem connected_induced_of_graphConnected {K : Graph V (Sym2 V)}
+/-- Read a connected labelled subgraph as a connected induced set in the
+ambient simple graph. -/
+theorem connected_induced_of_graphConnected {K : Graph V (Sym2 V)}
     (hK : K ≤ Graph.ofSimpleGraph G) (h : GraphConnected K) :
     (G.induce V(K)).Connected := by
   let f : K.toSimpleGraph →g G.induce V(K) := {

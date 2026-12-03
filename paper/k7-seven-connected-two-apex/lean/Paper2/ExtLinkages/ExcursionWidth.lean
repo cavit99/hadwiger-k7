@@ -1,0 +1,225 @@
+module
+
+public import Paper2.ExtLinkages.ExcursionBlocking
+public import Paper2.Basic
+import Paper2.ExtLinkages.ExcursionReturns
+import Paper2.ExtLinkages.ScreenWidth
+import Paper2.ExtLinkages.SubdivisionMinor
+import GraphMinor.GM03.Section4a
+import GraphMinor.GM01.SubdivisionConnected
+import GraphMinor.GM09.Section10c
+
+/-! The screen bound for clean returns of a linkage in a nested society.
+This is the path-only case of the excursion bound in KNTW (10.2). -/
+
+@[expose] public section
+
+namespace Paper2.ExtLinkages
+
+open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09 GraphMinor.Surface
+open Topology
+
+/-- A return of one linkage path to the inner boundary, with its pocket
+inside the outer disc. -/
+structure LinkageReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N)
+    {r : ℕ} (F : Fin r → Graph V E) where
+  index : Fin r
+  graph : Graph V E
+  a : V
+  b : V
+  sub : graph ≤ F index
+  path : IsGraphPathWithEnds N.G graph a b
+  ne : a ≠ b
+  a_mem : a ∈ N.Ω₀.bar
+  b_mem : b ∈ N.Ω₀.bar
+  disjoint_inner : Disjoint (V(graph) \ {a, b}) N.Ω₀.bar
+  pocket : Set EuclideanPlane
+  nearArc : Set EuclideanPlane
+  farArc : Set EuclideanPlane
+  ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ graph) pocket nearArc farArc
+    (vertexPt D.Γ a) (vertexPt D.Γ b)
+  pocket_inside : pocket ⊆ interior D.Δ
+
+private theorem path_drop_first {V E : Type} {G P : Graph V E} {a b : V}
+    (hP : IsGraphPathWithEnds G P a b) (hne : a ≠ b) :
+    ∃ R ≤ P, ∃ u, IsGraphPathWithEnds G R u b ∧ V(R) = V(P) \ {a} := by
+  obtain ⟨hPG, W, hW, hVP, _⟩ := hP
+  cases W with
+  | nil _ => exact (hne rfl).elim
+  | @cons _ u _ e hlink rest =>
+    have h : a ∉ rest.support ∧ rest.support.Nodup := List.nodup_cons.mp hW
+    refine ⟨walkSubgraph rest, walkSubgraph_le rest, u,
+      (isGraphPathWithEnds_walkSubgraph h.2).mono hPG, ?_⟩
+    rw [vertexSet_walkSubgraph, hVP]
+    ext v
+    simp only [mem_ofPred_eq, GraphWalk.support_cons, List.mem_cons, mem_sdiff, mem_singleton_iff]
+    exact ⟨fun hv => ⟨Or.inr hv, fun he => h.1 (he ▸ hv)⟩, fun hv => hv.1.resolve_left hv.2⟩
+
+private theorem connected_return_interior {V E : Type} {G P : Graph V E} {a b : V}
+    (hP : IsGraphPathWithEnds G P a b) (hne : a ≠ b)
+    (hinner : (V(P) \ {a, b}).Nonempty) :
+    ∃ R ≤ P, GraphConnected R ∧ V(R) = V(P) \ {a, b} := by
+  obtain ⟨R, hRP, u, hR, hRv⟩ := path_drop_first hP hne
+  have hne' : b ≠ u := by
+    rintro rfl
+    obtain ⟨x, hx, hn⟩ := hinner
+    have hxR : x ∈ V(R) := hRv ▸ ⟨hx, fun h => hn (Or.inl h)⟩
+    rw [hR.eq_of_same_ends.1, mem_singleton_iff] at hxR
+    exact hn (Or.inr hxR)
+  obtain ⟨T, hTR, _, hT, hTv⟩ := path_drop_first hR.symm hne'
+  exact ⟨T, hTR.trans hRP, GM01.graphConnected_of_isGraphPath hT, by
+    rw [hTv, hRv, Set.sdiff_sdiff, singleton_union]⟩
+
+private theorem connected_ring {V E : Type} {G C : Graph V E} (h : IsGraphCircuit G C) :
+    GraphConnected C := by
+  obtain ⟨_, u, W, _, _, hV, hE⟩ := h
+  have heq : walkSubgraph W = C :=
+    (Compatible.of_le_le (walkSubgraph_le W) le_rfl).ext
+      ((vertexSet_walkSubgraph W).trans hV.symm) ((edgeSet_walkSubgraph W).trans hE.symm)
+  exact heq ▸ GM03.graphConnected_walkSubgraph W
+
+/-- A bounded-treewidth host has a minimum linkage whose clean returns
+meet none of the rings of index at least twice the width bound.
+Rings here are numbered from zero, starting at the inner boundary. -/
+theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
+    {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hcomp : S.IsComposition S₀ N)
+    {D : Presentation N} (hclean : IsCleanPresentation D)
+    {s r w : ℕ} {C : Fin s → Graph V (Sym2 V)} (hC : N.IsNest D C)
+    (K : Fin s → Set EuclideanPlane) (hK : ∀ j, IsClosedDisc (K j))
+    (hbd : ∀ j, discBd (K j) = graphDrawingSubgraphU D.Γ (C j))
+    (hinner : ∀ j, D.Δ₀ ⊆ interior (K j)) (houter : ∀ j, Disjoint V(C j) N.Ω.bar)
+    (hnest : ∀ j k : Fin s, j < k → K j ⊆ interior (K k))
+    (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
+    (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
+    (hex : ∃ F : Fin r → Graph V (Sym2 V),
+      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
+      Pairwise (fun i j => Disjoint V(F i) V(F j))) :
+    ∃ F : Fin r → Graph V (Sym2 V),
+      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
+      Pairwise (fun i j => Disjoint V(F i) V(F j)) ∧
+      ∀ (P : LinkageReturn D F) (j : Fin s), 2 * w ≤ j.val → Disjoint V(P.graph) V(C j) := by
+  classical
+  obtain ⟨F, hF, hd, hstep⟩ := exists_linkage_with_nested_returns hcomp hclean hC a b ha hb hex
+  refine ⟨F, hF, hd, ?_⟩
+  intro P j hj
+  by_contra hn
+  obtain ⟨q, hqP, hqC⟩ := not_disjoint_iff_nonempty_inter.mp hn
+  let R := LinkageReturn D F
+  have hNG := hcomp.1.1.2.1.trans hSG
+  have onRing (k : Fin s) (v : V) (hv : v ∈ V(C k)) : vertexPt D.Γ v ∈ discBd (K k) :=
+    hbd k ▸ vertexPt_mem_subgraphU D.Γ hv (hC.1 k).1
+  have hCi (k : Fin s) : Disjoint V(C k) N.Ω₀.bar := by
+    refine disjoint_left.mpr fun z hz hz₀ => ?_
+    have hi := hinner k (Surface.discBd_subset _ (hclean.vertexPt_mem_discBd hz₀))
+    rw [interior_eq_discInt_plane (hK k)] at hi
+    exact hi.2 (onRing k z hz)
+  have earlier {l k : Fin s} (h : l < k) {v : V} (hv : v ∈ V(C k)) :
+      vertexPt D.Γ v ∉ K l := by
+    intro hvK
+    have hi := hnest l k h hvK
+    rw [interior_eq_discInt_plane (hK k)] at hi
+    exact hi.2 (onRing k v hv)
+  have pocket_open (T : R) {v : V} (hv : v ∈ V(T.graph) \ {T.a, T.b}) :
+      vertexPt D.Γ v ∈ T.pocket \ D.Δ₀ :=
+    ⟨T.ear.c_subset_L (vertexPt_mem_subgraphU D.Γ hv.1 T.path.le),
+      hclean.vertexPt_not_mem (T.path.le.vertexSet_mono hv.1)
+        (disjoint_left.mp T.disjoint_inner hv)⟩
+  have meet_before (T : R) {k l : Fin s} (hlk : l ≤ k) (v : V)
+      (hvT : v ∈ V(T.graph)) (hvk : v ∈ V(C k)) :
+      ((V(T.graph) \ {T.a, T.b}) ∩ V(C l)).Nonempty := by
+    have hmeet : (V(T.graph) ∩ V(C l)).Nonempty := by
+      by_cases e : l = k
+      · subst l
+        exact ⟨v, hvT, hvk⟩
+      · have hav : graphDrawingVertexSet D.Γ T.a ⊆ K l := by
+          rw [vertexSet_eq_vertexPt D.Γ (N.bar₀_subset T.a_mem), singleton_subset_iff]
+          exact interior_subset (hinner l (Surface.discBd_subset _ (hclean.vertexPt_mem_discBd T.a_mem)))
+        have hvout : ¬ graphDrawingVertexSet D.Γ v ⊆ K l := by
+          rw [vertexSet_eq_vertexPt D.Γ (T.path.le.vertexSet_mono hvT), singleton_subset_iff]
+          exact earlier (lt_of_le_of_ne hlk e) hvk
+        obtain ⟨Q, hQT, _, hQ⟩ := T.path.exists_subpath T.path.left_mem hvT
+        exact (contact_between_inside_and_outside D.Γ (hK l) (hC.1 l).1 (hbd l) hQ hav hvout).mono
+          (inter_subset_inter_left _ hQT.vertexSet_mono)
+    obtain ⟨z, hz, hzC⟩ := hmeet
+    refine ⟨z, ⟨hz, ?_⟩, hzC⟩
+    rintro (rfl | rfl)
+    · exact disjoint_left.mp (hCi l) hzC T.a_mem
+    · exact disjoint_left.mp (hCi l) hzC T.b_mem
+  have chains (n : ℕ) : ∀ (T : R) (k : Fin s), w + n ≤ k.val →
+      (V(T.graph) ∩ V(C k)).Nonempty →
+      ∃ M : Fin (n + 1) → R, (∀ t, (M t).pocket ⊆ T.pocket) ∧
+        Pairwise (fun t u => Disjoint
+          (V((M t).graph) \ {(M t).a, (M t).b}) (V((M u).graph) \ {(M u).a, (M u).b})) ∧
+        ∀ t (l : Fin (w + 1)), ∃ (hl : l.val < s),
+          ((V((M t).graph) \ {(M t).a, (M t).b}) ∩ V(C ⟨l.val, hl⟩)).Nonempty := by
+    induction n with
+    | zero =>
+      intro T k hk hmeet
+      obtain ⟨v, hvT, hvk⟩ := hmeet
+      refine ⟨fun _ => T, fun _ => Subset.rfl, ?_, ?_⟩
+      · intro t u h
+        exact (h (Fin.ext (by have := t.isLt; have := u.isLt; omega))).elim
+      · intro _ l
+        have hl : l.val < s := by have := l.isLt; have := k.isLt; omega
+        exact ⟨hl, meet_before T (l := ⟨l.val, hl⟩) (show l.val ≤ k.val by
+          have := l.isLt
+          omega) v hvT hvk⟩
+    | succ n ih =>
+      intro T k hk hmeet
+      obtain ⟨v, hvT, hvk⟩ := hmeet
+      let l : Fin s := ⟨k.val - 1, by have := k.isLt; omega⟩
+      have hl : l < k := show k.val - 1 < k.val by omega
+      obtain ⟨i, _, Q, x, y, hQF, hmeetQ, hQ, hxy, hx, hy, hQd, L, A, B, hear, hLT, hLi⟩ :=
+        hstep T.index l T.path T.sub hvT (earlier hl hvk) (hK l) (hbd l) (hinner l)
+          (houter l) T.pocket_inside T.ear
+      let U : R := ⟨i, Q, x, y, hQF, hQ, hxy, hx, hy, hQd, L, A, B, hear,
+        hLT.trans T.pocket_inside⟩
+      obtain ⟨M, hML, hdis, hM⟩ := ih U l (show w + n ≤ k.val - 1 by omega) hmeetQ
+      have hfirst : ∀ u, Disjoint (V(T.graph) \ {T.a, T.b})
+          (V((M u).graph) \ {(M u).a, (M u).b}) := by
+        intro u
+        refine disjoint_left.mpr fun z hzT hzM => ?_
+        have hout := pocket_open (M u) hzM
+        have hi := hLi ⟨hML u hout.1, hout.2⟩
+        rw [interior_eq_discInt_plane T.ear.disc] at hi
+        exact hi.2 (T.ear.bdL ▸ Or.inr (vertexPt_mem_subgraphU D.Γ hzT.1 T.path.le))
+      refine ⟨Fin.cases T M, ?_, ?_, ?_⟩
+      · intro t
+        refine Fin.cases Subset.rfl (fun t => (hML t).trans hLT) t
+      · intro t u h
+        refine Fin.cases ?_ (fun t => ?_) t u h
+        · exact Fin.cases (fun h => (h rfl).elim) (fun u _ => hfirst u)
+        · exact Fin.cases (fun _ => (hfirst t).symm) (fun u h => hdis (fun e => h (congrArg Fin.succ e)))
+      · intro t
+        refine Fin.cases ?_ hM t
+        intro i
+        have hi : i.val < s := by have := i.isLt; have := k.isLt; omega
+        exact ⟨hi, meet_before T (l := ⟨i.val, hi⟩) (show i.val ≤ k.val by
+          have := i.isLt
+          omega) v hvT hvk⟩
+  obtain ⟨M, _, hMd, hMeet⟩ := chains w P j (by omega) ⟨q, hqP, hqC⟩
+  have hwS : w < s := by have := j.isLt; omega
+  let k (l : Fin (w + 1)) : Fin s := ⟨l.val, l.isLt.trans_le hwS⟩
+  let R₁ (l : Fin (w + 1)) := V(C (k l))
+  let R₂ (t : Fin (w + 1)) := V((M t).graph) \ {(M t).a, (M t).b}
+  have hk : Function.Injective k := fun _ _ h =>
+    Fin.ext (congrArg (fun z : Fin s => z.val) h)
+  have hR₁ (l) : (G.induce (R₁ l)).Connected :=
+    connected_induced_of_graphConnected ((hC.1 (k l)).1.trans hNG) (connected_ring (hC.1 (k l)))
+  have hR₂ (t) : (G.induce (R₂ t)).Connected := by
+    obtain ⟨_, h⟩ := hMeet t 0
+    obtain ⟨A, hA, hc, heq⟩ := connected_return_interior (M t).path (M t).ne
+      (h.mono inter_subset_left)
+    change (G.induce (V((M t).graph) \ {(M t).a, (M t).b})).Connected
+    rw [← heq]
+    exact connected_induced_of_graphConnected (hA.trans ((M t).path.le.trans hNG)) hc
+  have hh := min_le_treewidth_plus_one_of_crossing_families G R₁ R₂ hR₁ hR₂
+    (fun _ _ h => hC.2.1 (hk.ne h)) hMd (by
+      intro l t
+      obtain ⟨_, z, hz₁, hz₂⟩ := hMeet t l
+      exact ⟨z, hz₂, hz₁⟩)
+  rw [min_self] at hh
+  exact (Nat.not_succ_le_self w) (hh.trans hwidth)
+
+end Paper2.ExtLinkages

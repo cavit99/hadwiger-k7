@@ -173,7 +173,9 @@ theorem exists_ring_arc_in_ear {V E : Type} {G C P : Graph V E}
   exact ⟨x, y, hxy, Q, hQC, hQ, hQP, hd, hline.subset_closure_diff.trans
     (closure_minimal (hinside.trans interior_subset) ear.disc.isCompact.isClosed)⟩
 
-private theorem contact_between_inside_and_outside {V E : Type} {G C P : Graph V E}
+/-- A path between a vertex inside a disc and a vertex outside it meets
+the circuit drawn on its boundary. -/
+theorem contact_between_inside_and_outside {V E : Type} {G C P : Graph V E}
     (Γ : GraphDrawing G EuclideanPlane) {D : Set EuclideanPlane} (hD : IsClosedDisc D)
     (hCG : C ≤ G) (hbd : discBd D = graphDrawingSubgraphU Γ C)
     {a b : V} (hP : IsGraphPathWithEnds G P a b)
