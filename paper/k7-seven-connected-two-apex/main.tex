@@ -4,6 +4,7 @@
 \usepackage{microtype}
 \usepackage[margin=1in,bottom=0.94in]{geometry}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[unicode,hidelinks]{hyperref}
 \emergencystretch=1em
 
@@ -32,14 +33,17 @@
 We prove that there exists an absolute constant $N_7$ such that every
 seven-connected graph on at least $N_7$ vertices with no $K_7$ minor becomes
 planar upon deleting at most two vertices. This establishes the seven-clique
-case of the large-graph structural theorem announced by Norin and Thomas,
-without using well-quasi-ordering. As immediate consequences, only finitely
-many seven-connected $K_7$-minor-free graphs have minimum degree at least
-eight; every sufficiently large seven-connected $K_7$-minor-free graph has at
-most $5n-15$ edges, with equality only for the join of an edge with a
-five-connected planar triangulation; and, via the Four Colour Theorem, every
-minor-minimal counterexample to Hadwiger's conjecture for $t=7$ has fewer
-than $N_7$ vertices.
+case of the large-graph structural theorem announced by Norin and Thomas, as
+well as Conjecture~8.12 (the large-graph case of Conjecture~8.3) of
+Kawarabayashi and Mohar, without using well-quasi-ordering. As immediate
+consequences, only finitely many seven-connected $K_7$-minor-free graphs have
+minimum degree at least eight; every sufficiently large seven-connected
+$K_7$-minor-free graph has at most $5n-15$ edges, with equality only for the
+join of an edge with a five-connected planar triangulation; and, via the Four
+Colour Theorem, every minor-minimal counterexample to Hadwiger's conjecture
+for $t=7$ has fewer than $N_7$ vertices, giving a well-quasi-ordering-free
+proof of the finiteness in Conjecture~8.4 of Kawarabayashi and Mohar with an
+explicit order bound.
 
 The argument splits at a large constant treewidth threshold into two
 complementary parts. For high-order tangles, we first exclude high-representativity
@@ -78,10 +82,14 @@ Wollan~\cite{KNTWlarge,KNTWbdtw} subsequently established J\o rgensen's
 conjecture for all sufficiently large graphs: every six-connected
 $K_6$-minor-free graph of sufficiently large order is apex.
 
-Around 2010, Norin and Thomas announced a general asymptotic structural
-theorem for arbitrary~$t$: for every integer $t\geq6$, there should exist a
-constant $N_t$ such that every $t$-connected $K_t$-minor-free graph on at
-least $N_t$ vertices is $(t-5)$-apex (see~\cite{ThomasSlides,KNTWlarge}). No
+At $t=7$, Kawarabayashi and Mohar~\cite[Conjectures~8.3, 8.4 and~8.12]{KM2007}
+conjectured that every (or every sufficiently large) seven-connected
+$K_7$-minor-free graph is two-apex, and noted that there are only finitely
+many minor-minimal counterexamples to Hadwiger's conjecture for $t=7$. Around
+2010, Norin and Thomas announced a general asymptotic structural theorem for
+arbitrary~$t$: for every integer $t\geq6$, there should exist a constant $N_t$
+such that every $t$-connected $K_t$-minor-free graph on at least $N_t$
+vertices is $(t-5)$-apex (see~\cite{ThomasSlides,KNTWlarge}). No
 proof for $t\geq7$ has appeared in print. Meanwhile, although Hadwiger's
 conjecture has recently been disproved for sufficiently large~$t$ via dense
 graphs of independence number two~\cite{OpenAI2026}, the small cases starting
@@ -116,7 +124,8 @@ formula.
 
 \begin{corollary}\label{cor:hc7}
 Every minor-minimal non-six-colourable graph with no $K_7$ minor has fewer than
-$N_7$ vertices.
+$N_7$ vertices. In particular, this gives a well-quasi-ordering-free proof of
+finiteness (cf.~\cite[Conjecture~8.4]{KM2007}) with an explicit order bound.
 \end{corollary}
 
 \begin{proof}

@@ -409,8 +409,104 @@ directed union of end pieces, collar routes, and restored segments, every vertex
 has indegree and outdegree at most~$1$, equal everywhere except at the two
 nominated sources and two nominated sinks. Following the directed paths from the
 two sources (discarding any directed cycles) yields the two required
-vertex-disjoint paths.
+vertex-disjoint paths (Figure~\ref{fig:returns}).
 \end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.86,
+  every node/.style={font=\scriptsize}
+]
+% End graphs
+\fill[black!5] (0,0) rectangle (1.50,3.25);
+\fill[black!5] (11.70,0) rectangle (13.20,3.25);
+\draw[black!45] (0,0) rectangle (1.50,3.25);
+\draw[black!45] (11.70,0) rectangle (13.20,3.25);
+\node at (0.75,2.85) {End $G_L$};
+\node at (12.45,2.85) {End $G_R$};
+
+% Collar frames
+\draw[black!35] (1.50,0) rectangle (4.85,3.25);
+\draw[black!35] (8.35,0) rectangle (11.70,3.25);
+
+% Clean even sections inside each collar
+\fill[black!13] (2.65,0) rectangle (3.60,3.25);
+\draw[dashed,black!55] (2.65,0) -- (2.65,3.25) (3.60,0) -- (3.60,3.25);
+\node[align=center] at (3.12,3.62) {clean even\\section};
+
+\fill[black!13] (9.60,0) rectangle (10.55,3.25);
+\draw[dashed,black!55] (9.60,0) -- (9.60,3.25) (10.55,0) -- (10.55,3.25);
+\node[align=center] at (10.08,3.62) {clean even\\section};
+
+% Vertical portals and interface I
+\draw[line width=0.9pt,black!70] (4.85,-0.10) -- (4.85,3.35);
+\draw[line width=0.9pt,black!70] (8.35,-0.10) -- (8.35,3.35);
+\draw[dashed,line width=0.9pt,black!80] (6.60,-0.10) -- (6.60,3.35);
+\node[below,align=center] at (4.85,-0.14) {near inner\\portal};
+\node[below,align=center] at (6.60,-0.14) {interface\\$I$};
+\node[below,align=center] at (8.35,-0.14) {far inner\\portal};
+\node[below] at (3.18,-0.92) {left collar ($2q+1$ sections)};
+\node[below] at (10.02,-0.92) {right collar ($2q+1$ sections)};
+
+% Protected rails (top 3: nominated X, Y + extra protected)
+\foreach \y/\lbl in {2.70/$X$, 2.10/$Y$, 1.50/prot.}{
+  \draw[line width=0.75pt,black!65] (1.50,\y) -- (4.85,\y);
+  \draw[line width=0.75pt,black!65] (8.35,\y) -- (11.70,\y);
+  \draw[dotted,line width=0.85pt,black!45] (4.85,\y) -- (8.35,\y);
+  \draw[line width=0.85pt] (6.52,\y-0.08) -- (6.68,\y+0.08)
+                           (6.52,\y+0.08) -- (6.68,\y-0.08);
+  \node[anchor=east,black!70] at (4.76,\y+0.15) {\lbl};
+}
+
+% Unprotected rails (bottom 2)
+\foreach \y in {0.88, 0.36}{
+  \draw[line width=0.7pt,black!60] (1.50,\y) -- (11.70,\y);
+  \fill[white] (6.60,\y) circle (2.0pt);
+  \draw[black!75] (6.60,\y) circle (2.0pt);
+}
+\node[anchor=east,black!70] at (4.76,0.62) {unprot.};
+
+% Nominated terminals (filled squares) and transferred incidences (filled circles)
+\foreach \x in {4.85, 8.35}{
+  \foreach \y in {2.70, 2.10}{
+    \node[rectangle,draw,fill=black,minimum size=4.2pt,inner sep=0pt] at (\x,\y) {};
+  }
+  \fill[black!80] (\x,0.88) circle (2.0pt) (\x,0.36) circle (2.0pt);
+}
+
+% Return path 1 (solid): X_L -> left clean -> G_L -> unprot 1 -> across I -> right clean -> X_R
+\draw[->,very thick,black]
+  (4.85,2.70) -- (3.42,2.70) -- (2.82,1.50) -- (1.50,1.50)
+  .. controls (0.45,1.50) and (0.45,0.88) .. (1.50,0.88)
+  -- (4.85,0.88);
+\draw[->,very thick,black] (4.85,0.88) -- (8.35,0.88);
+\draw[->,very thick,black]
+  (8.35,0.88) -- (9.78,0.88) -- (10.35,2.70) -- (8.35,2.70);
+
+% Return path 2 (dashed, white halo at schematic crossings so non-incidences are explicit)
+\draw[line width=2.8pt,white] (3.42,2.10) -- (3.00,0.36);
+\draw[line width=2.8pt,white] (10.35,1.50) -- (9.80,2.10);
+\draw[->,very thick,dashed,black!80]
+  (4.85,2.10) -- (3.42,2.10) -- (3.00,0.36) -- (4.85,0.36);
+\draw[->,very thick,dashed,black!80] (4.85,0.36) -- (8.35,0.36);
+\draw[->,very thick,dashed,black!80]
+  (8.35,0.36) -- (11.70,0.36)
+  .. controls (12.75,0.36) and (12.75,1.50) .. (11.70,1.50)
+  -- (10.35,1.50) -- (9.80,2.10) -- (8.35,2.10);
+\end{tikzpicture}
+\caption{Geometry of the Return Lemma (Lemma~\ref{lem:returns}): deleting the
+$f$ protected vertices on the interface~$I$ (marked~$\times$) leaves two
+Menger paths between the nominated terminals (filled squares) on the inner
+collar portals. Transferring piece incidences from~$I$ to the inner collar
+portals, rerouting each moving component's $s\leq q$ pairs inside its collar
+(where any candidate separator of size $<s$ misses some clean even section,
+shaded), and restoring the unprotected segments across~$I$ yields two
+vertex-disjoint return paths meeting the protected middle segments (dotted)
+only at the four nominated terminals. Broken line crossings inside collars are
+non-incidences.}\label{fig:returns}
+\end{figure}
 
 \begin{lemma}\label{lem:aux-graph}
 Restricting to a suitable subinterval of $L$ consecutive sections, the following
@@ -439,7 +535,115 @@ Lemma~\ref{lem:returns}; inside each of the first three portions, add one $XY$
 connection (making that pair adjacent) and one swap so that a seventh bag $R$
 touching $X$ both before and after the swap sees both bags of that pair, plus one
 final swap if needed to match the return pairing. Every pair of distinct bags
-among $A,B,C,R$ is adjacent, giving~$K_7$.
+among $A,B,C,R$ is adjacent, giving~$K_7$ (Figure~\ref{fig:handoff}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.86,
+  every node/.style={font=\scriptsize}
+]
+% Panel (a): Twist as handoff (left) and twist as swap (right)
+\begin{scope}[yshift=3.15cm]
+  \node[font=\footnotesize] at (2.3,1.86) {\textbf{(a)} Twist as handoff};
+  \draw[line width=1.2pt,black] (0,1.0) -- (1.4,1.0);
+  \draw[line width=1.2pt,black!55] (0,0.0) -- (1.4,0.0);
+  \draw[line width=1.2pt,dashed,black] (3.2,1.0) -- (4.6,1.0);
+  \draw[line width=1.2pt,dashed,black!55] (3.2,0.0) -- (4.6,0.0);
+  % Straight edges across cut
+  \draw[line width=0.65pt,black!65] (1.4,1.0) -- (3.2,1.0);
+  \draw[line width=0.65pt,black!65] (1.4,0.0) -- (3.2,0.0);
+  % Crossed twist paths x1-y1 and x2-y2 (white halo marks non-incidence)
+  \draw[line width=0.95pt,black] (1.4,1.0) -- (3.2,0.0);
+  \draw[line width=2.8pt,white] (2.0,0.33) -- (2.6,0.67);
+  \draw[line width=0.95pt,black!55] (3.2,1.0) -- (1.4,0.0);
+  \foreach \x/\y/\lbl/\pos in {1.4/1.0/$x_1$/above, 3.2/1.0/$x_2$/above, 1.4/0.0/$y_2$/below, 3.2/0.0/$y_1$/below}{
+    \fill (\x,\y) circle (2.0pt);
+    \node[\pos=1pt] at (\x,\y) {\lbl};
+  }
+  \node[left] at (0,1.0) {$A_1$};
+  \node[left] at (0,0.0) {$A_2$};
+  \node[right] at (4.6,1.0) {$B_1$};
+  \node[right] at (4.6,0.0) {$B_2$};
+  \node[black!70] at (2.3,-0.55) {all $4$ adjacencies $\{A_1,A_2\}\times\{B_1,B_2\}$};
+\end{scope}
+
+\begin{scope}[xshift=7.0cm, yshift=3.15cm]
+  \node[font=\footnotesize] at (2.6,1.86) {\textbf{(b)} Twist as swap with $R$-contacts};
+  % Seventh bag R above X
+  \draw[line width=1.3pt,black!75,rounded corners=3pt] (0.5,1.42) -- (4.7,1.42);
+  \node[right] at (4.75,1.42) {$R$};
+  % Rail X and Y segments swapping (white halo marks non-incidence)
+  \draw[line width=1.2pt,black] (0,1.0) -- (1.7,1.0) -- (3.5,0.0) -- (5.2,0.0);
+  \draw[line width=3.0pt,white] (2.3,0.33) -- (2.9,0.67);
+  \draw[line width=1.2pt,black!50] (0,0.0) -- (1.7,0.0) -- (3.5,1.0) -- (5.2,1.0);
+  % Contacts from R to X before and after swap
+  \draw[line width=0.75pt,black!75] (0.95,1.42) -- (0.95,1.0);
+  \draw[line width=0.75pt,black!75] (4.25,1.42) -- (4.25,1.0);
+  \fill (0.95,1.0) circle (1.8pt) (4.25,1.0) circle (1.8pt);
+  \fill (1.7,1.0) circle (1.8pt) (3.5,1.0) circle (1.8pt)
+        (1.7,0.0) circle (1.8pt) (3.5,0.0) circle (1.8pt);
+  \node[left] at (0,1.0) {$A_1$};
+  \node[left] at (0,0.0) {$A_2$};
+  \node[right] at (5.2,1.0) {$A_2$};
+  \node[right] at (5.2,0.0) {$A_1$};
+  \node[black!70] at (2.6,-0.55) {$R$ touches $X$ twice, seeing both $A_1,A_2$};
+\end{scope}
+
+% Panel (c): Global three-handoff K_7 chain
+\begin{scope}[yshift=-0.1cm]
+  \node[font=\footnotesize] at (6.3,2.15) {\textbf{(c)} Three-handoff $K_7$ minor on $(A,B,C,A)$ with seventh bag $R$};
+
+  % Seventh bag R spanning above X (covering every R-contact cleanly)
+  \draw[line width=1.4pt,black!80] (0.45,1.72) -- (11.8,1.72);
+  \node[left] at (0.40,1.72) {$R$};
+
+  % Horizontal rail labels cleanly above the left entry arrows
+  \node[above] at (-0.25,1.22) {$X$};
+  \node[above] at (-0.18,0.30) {$Y$};
+
+  % Four regions: A, B, C, A'
+  \foreach \x/\lbl in {0.1/{$A$}, 3.4/{$B$}, 6.7/{$C$}, 10.0/{$A$}}{
+    \draw[fill=black!6,draw=black!50,rounded corners=3pt] (\x,0.05) rectangle (\x+2.4,1.35);
+    \node[font=\footnotesize] at (\x+1.2,0.70) {\lbl};
+  }
+  % Inside first three regions: tiny rung + swap marker + two R contacts
+  \foreach \x in {0.1, 3.4, 6.7}{
+    \draw[line width=0.7pt,black!75] (\x+0.55,1.72) -- (\x+0.55,1.35);
+    \draw[line width=0.7pt,black!75] (\x+1.85,1.72) -- (\x+1.85,1.35);
+    \fill (\x+0.55,1.35) circle (1.6pt) (\x+1.85,1.35) circle (1.6pt);
+    \node[font=\tiny,black!70] at (\x+1.2,0.24) {rung $+$ swap};
+  }
+
+  % Three handoff gadgets between consecutive regions (white halo at non-incidence crossings)
+  \foreach \x in {2.5, 5.8, 9.1}{
+    \draw[line width=0.7pt,black!65] (\x,1.15) -- (\x+0.9,1.15) (\x,0.25) -- (\x+0.9,0.25);
+    \draw[line width=0.9pt,black] (\x,1.15) -- (\x+0.9,0.25);
+    \draw[line width=2.6pt,white] (\x+0.30,0.55) -- (\x+0.60,0.85);
+    \draw[line width=0.9pt,black] (\x,0.25) -- (\x+0.9,1.15);
+    \node[above=1pt,font=\tiny,black!75] at (\x+0.45,1.15) {handoff};
+  }
+
+  % Two exterior return arcs from right A back to left A
+  \draw[->,line width=0.95pt,black]
+    (12.4,1.15) .. controls (13.35,1.15) and (13.35,-0.55) .. (11.5,-0.55)
+    -- (1.0,-0.55)
+    .. controls (-0.75,-0.55) and (-0.75,1.15) .. (0.1,1.15);
+  \draw[->,line width=0.95pt,dashed,black!80]
+    (12.4,0.25) .. controls (13.0,0.25) and (13.0,-0.92) .. (11.5,-0.92)
+    -- (1.0,-0.92)
+    .. controls (-0.45,-0.92) and (-0.45,0.25) .. (0.1,0.25);
+  \node[below,black!75] at (6.3,-0.95) {two exterior returns from Lemma~\ref{lem:returns} (joining right~$A$ to left~$A$, with optional final swap)};
+\end{scope}
+\end{tikzpicture}
+\caption{The three-handoff $K_7$ construction in Lemma~\ref{lem:aux-graph}:
+(a)~a twist used as a handoff supplies all four cross-adjacencies between two
+incoming bags and two outgoing bags; (b)~a twist used as a swap lets a seventh
+bag~$R$ touching~$X$ before and after the swap see both bags; (c)~chaining
+three handoffs along $(A,B,C,A)$ and closing~$A$ with two exterior returns from
+Lemma~\ref{lem:returns} yields a $K_7$ minor on $A\cup B\cup C\cup\{R\}$.}\label{fig:handoff}
+\end{figure}
 
 Notice that any set $U$ of at most $3$ advancing rails has an adjacent rail $R$
 outside $U$ in $\Gamma$ (otherwise the strict interior of $U$ and its attached
@@ -493,14 +697,19 @@ one leaf. For each leaf $X$, let the \emph{page} $P_X$ consist of $O$, $X$, and
 all bridges between them. Mark in order along $O$ all vertices $x_1,\dots,x_m$
 that have a bridge attachment to another leaf ($Y$ or $Z$); there are at least
 two marks per grouped section. Adjoin a dummy path $z_0z_1\cdots z_m$ and edges
-$x_i z_{i-1},x_i z_i$ ($1\leq i\leq m$). In these three ordered paths (dummy,
-$O$, $X$), all bridges are stable. No vertex cut of size at most~$3$ avoiding
-the six endpoints separates an internal pocket: a pocket cannot meet both $O$
-and the dummy path (each requires two separator vertices); meeting a mark off
-the dummy path needs both dummy neighbours plus two separator vertices on $O$;
-meeting the dummy path off $O$ exposes an internal $z_i$ with two distinct marks
-plus two dummy separator vertices; and avoiding both the dummy path and all
-marks isolates the pocket in $G$, contradicting seven-connectivity.
+$x_i z_{i-1},x_i z_i$ ($1\leq i\leq m$). In these three ordered paths (dummy, $O$, $X$), all bridges are stable. No
+vertex set $W$ of size at most~$3$ (even allowing endpoints) separates a
+component $K$ disjoint from the six endpoints $\{z_0,z_m,u_O,v_O,u_X,v_X\}$:
+for each of the three pairwise disjoint paths that $K$ meets, walking toward
+its two distinct endpoints hits two distinct vertices of $W$ on that path, so
+$K$ meets at most one of the three paths; if $K$ contains a mark $x_i$ on $O$
+(hence avoids the dummy path), both $z_{i-1}$ and $z_i$ lie in $W\setminus V(O)$
+alongside two vertices of $W\cap V(O)$; if $K$ meets the dummy path (hence
+avoids $O$), it contains an internal vertex $z_i$ ($1\leq i\leq m-1$) whose two
+distinct neighbours $x_i,x_{i+1}\in V(O)$ lie in $W\setminus V(\text{dummy})$
+alongside two vertices of $W$ on the dummy path; and otherwise $K$ avoids the
+dummy path, all marks on $O$, and all four real endpoints, so $W\cap V(P_X)$
+separates $K$ from $Y\cup Z$ in $G$, contradicting seven-connectivity.
 
 Apply~\cite[Lemma~2.3]{KNTWbdtw} to these three paths. There is no jump from the
 dummy path to $X$; the dummy-side ordering forbids a dummy-side twist; a real
@@ -642,31 +851,74 @@ would form $K_7$. In particular, every individual rail has at most $3$ stationar
 neighbours.
 \end{itemize}
 
-Now delete all stationary vertices, and inside each section take the segments of
-our advancing component together with the interiors of all bridges attaching to
-them. By Lemmas~\ref{lem:normalise} and~\ref{lem:aux-graph}, every bridge in this
-\emph{section graph} is stable and attaches to exactly two adjacent rails of the
-component. Moreover, no vertex cut $Z$ of size at most~$3$ avoiding all portal
-endpoints separates a nonempty pocket in the section graph: any pocket meeting
-two rails requires at least two separator vertices on each rail, so the pocket
-meets at most one rail $P$ (or lies inside a single bridge touching some rail
-$P$), whence all its stationary neighbours lie among the at most $3$ stationary
-neighbours of $P$, and together with $Z$ they form a cut of size at most~$6$ in
-$G$, contradicting seven-connectivity. The jump alternative of
-\cite[Lemmas~2.3 and~2.4]{KNTWbdtw} is ruled out by the path or cycle structure
-of the component, and their twist, tunnel, and $3$-rail bridge alternatives are
-ruled out by Lemma~\ref{lem:aux-graph}. Gluing the resulting section drawings
-along ordered portals therefore embeds the entire component across the $L$
-sections either in an annulus (when the component is a cycle) or in a closed
-plane disc with its extreme rails $P_1,P_t$ on opposite long sides (when the
-component is a path $P_1,\dots,P_t$ with $t\geq2$).
+Now delete all stationary vertices, discard the first and last grouped sections
+of the $L$-section interval (leaving $L'=L-2>H_*$ interior grouped sections),
+and inside each remaining grouped section~$s$ take the segments of our
+advancing component (with left portals $u_1,\dots,u_t$ and right portals
+$v_1,\dots,v_t$, $t\geq2$) together with the interiors of all bridges attaching
+to them. By Lemmas~\ref{lem:normalise} and~\ref{lem:aux-graph}, every bridge
+in this \emph{section graph} $H_{\mathrm{sec}}$ is stable and attaches to
+exactly two adjacent rails of the component. We claim that no vertex set
+$Z\subseteq V(H_{\mathrm{sec}})$ of size at most~$3$ (even allowing portal
+endpoints) separates a nonempty component $K$ of $H_{\mathrm{sec}}\setminus Z$
+disjoint from $U=\{u_1,\dots,u_t,v_1,\dots,v_t\}$. Indeed, suppose such $Z$ and
+$K$ exist, and let $S_K$ be the set of stationary neighbours of $K$ in~$G$.
+Since $V(K)\cap U=\varnothing$, every neighbour of $K$ in~$G$ lies in
+$Z\cup S_K$, while $U\setminus Z\neq\varnothing$ (as $|U|=2t\geq4>3\geq|Z|$);
+seven-connectivity of~$G$ therefore forces $|N_G(K)|\geq7$. Combined with
+$|Z|\leq3$ and the bound $|S_K|\leq4$ above, this forces
+$N_G(K)=Z\mathbin{\dot\cup}S_K$ with $|Z|=3$ and $S_K=S_0=\{s_1,s_2,s_3,s_4\}$,
+so every vertex of $Z$ is adjacent to $K$ and $K$ sees all four stationary
+neighbours of the component. For each rail $P_i$ met by $K$, walking along
+$P_i$ toward $u_i$ and toward $v_i$ hits two distinct vertices of $Z\cap V(P_i)$
+(as $u_i\neq v_i$ and $u_i,v_i\notin V(K)$), so $K$ meets at most one rail.
+\begin{itemize}
+\item If $K$ meets a unique rail $P_i$, let $z_L,z_R$ be the leftmost and
+rightmost vertices of $Z\cap V(P_i)$ along $P_i$, and pick any other rail
+$P_j$ ($j\neq i$); then $R_L=u_iP_iz_L$ and $R_R=v_iP_iz_R$ are disjoint paths
+in $H_{\mathrm{sec}}\setminus(V(K)\cup V(P_j))$ joining $u_i,v_i$ to
+$N_{H_{\mathrm{sec}}}(K)$.
+\item Otherwise $K$ meets no rail, so $K$ lies strictly inside a single bridge
+$B$ attaching to two adjacent rails $P_i,P_{i+1}$. Let
+$A_B=V(B)\cap(V(P_i)\cup V(P_{i+1}))$. Since any set $T\subseteq V(B)\setminus
+V(K)$ of size at most~$2$ separating $N_B(K)$ from $A_B$ in $B-K$ would yield a
+cut $T\cup S_K$ of size at most~$6$ separating $K$ from $U\setminus T$ in~$G$,
+Menger's theorem gives three vertex-disjoint paths in $B-K$ from $N_B(K)$ to
+$A_B$. Stopping each at its first vertex on $V(P_i)\cup V(P_{i+1})$, by
+pigeonhole one of the two rails (relabel them as $P_i$ and $P_j$) receives at
+least two of these three endpoints, say $a_1$ before $a_2$ along $P_i$ from
+$u_i$ to $v_i$, via paths $Q_1,Q_2$. Then $R_L=u_iP_ia_1\cup Q_1$ and
+$R_R=v_iP_ia_2\cup Q_2$ are disjoint paths in
+$H_{\mathrm{sec}}\setminus(V(K)\cup V(P_j))$ joining $u_i,v_i$ to
+$N_{H_{\mathrm{sec}}}(K)$.
+\end{itemize}
+In either case, inside the preceding grouped section $s-1$ (which has
+$g=100(w+2)^2$ fine sections) take three disjoint blocks merged into
+$s_1,s_2,s_3$ respectively to complete $S_0$ to a $K_4$, together with a fourth
+disjoint block $B_L$ at the right end of $s-1$ seeing all of $S_0$ and
+containing $u_i,u_j$; inside section $s+1$ take a block $B_R$ at its left end
+seeing all of $S_0$ and containing $v_i,v_j$. Then
+$B_5=B_L\cup R_L\cup(P_j-v_j)$, $B_6=K$, and $B_7=B_R\cup R_R$ are three
+pairwise disjoint connected branch sets forming a triangle ($R_L,R_R$ meet
+$N(K)$, and the final edge of $P_j$ joins $P_j-v_j$ to $v_j\in B_R$), each
+adjacent to all of $S_0$, yielding~$K_7$, a contradiction.
+
+The jump alternative of \cite[Lemmas~2.3 and~2.4]{KNTWbdtw} is ruled out by the
+path or cycle structure of the component, and their twist, tunnel, and $3$-rail
+bridge alternatives are ruled out by Lemma~\ref{lem:aux-graph}. Gluing the
+resulting section drawings along ordered portals therefore embeds the entire
+component across the $L'=L-2$ interior sections either in an annulus (when the
+component is a cycle) or in a closed plane disc with its extreme rails
+$P_1,P_t$ on opposite long sides (when the component is a path $P_1,\dots,P_t$
+with $t\geq2$).
 
 \emph{Cyclic component.} Each grouped section contains a rooted $C_t$-minor model
 containing both portals on each rail (realising successive cyclic adjacencies in
 disjoint fine sections), and after deleting the stationary vertices no other
 advancing component attaches to this component in the interior of the interval.
-Thus we have a drawn cylindrical portion of length $L>H_*$ in $G-S$ ($|S|\leq w$,
-$t\leq w$), so Theorem~\ref{thm:cylinders}(1) implies that $G$ is two-apex.
+Thus we have a drawn cylindrical portion of length $L'=L-2>H_*$ in $G-S$
+($|S|\leq w$, $t\leq w$), so Theorem~\ref{thm:cylinders}(1) implies that $G$ is
+two-apex.
 
 \emph{Path component.} Let the rails in path order be $P_1,\dots,P_t$ ($t\geq2$).
 We first observe a general pinwheel consequence: if two stationary vertices
@@ -687,16 +939,17 @@ $f+2\leq 5=7-2$. If the two returns pair the ends of $X$ and $Y$ without
 twisting, we obtain a literal subdivision of the $104$-rung circular ladder with
 a feasible two-pinwheel mould on $\{a,b\}$; since $G$ is seven-connected and
 $K_7$-minor-free, Theorem~(10.2) of Norin and Thomas~\cite{NT2016} forces
-$G-\{a,b\}$ to be planar. If the returns twist $X$ and $Y$, keep $12$
-consecutive rungs ($6$ of them marked even rungs), deleting the remaining rungs
+$G-\{a,b\}$ to be planar. If the returns twist $X$ and $Y$, keep $24$
+consecutive rungs ($12$ of them marked even rungs), deleting the remaining rungs
 and contracting the unused rail tails, contract each marked rung interior
 together with its link interiors onto a subdivided vane (keeping $a,b$ separate),
-and contract intervening rail intervals to obtain the $12$-rung M\"obius
-two-pinwheel drawn in~\cite[Fig.~8]{NT2016}, which contains $K_7$,
-a contradiction.
+and contract intervening rail intervals to obtain the M\"obius two-pinwheel
+with $12$ vanes ($24$ rungs) of~\cite[p.~54 and Fig.~8]{NT2016}, which contains
+$K_7$, a contradiction.
 
-Next partition the interior of our $L$-section interval (discarding $100(w+2)^2$
-sections at each end) into disjoint blocks of $e=(2t+2)^2+3(2t+2)+5$ consecutive
+Next partition the interior of our drawn $L'$-section interval (discarding
+$100(w+2)^2$ sections at each end) into disjoint blocks of
+$e=(2t+2)^2+3(2t+2)+5$ consecutive
 sections alternating with unused blocks of the same length. In each block, add
 one exterior fan vertex beside $P_1$ adjacent to all of $P_1$ and one beside
 $P_t$ adjacent to all of $P_t$; every vertex of the block other than the $2t$ end
