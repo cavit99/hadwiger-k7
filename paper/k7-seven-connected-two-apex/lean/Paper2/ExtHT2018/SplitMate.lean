@@ -64,7 +64,7 @@ private theorem flip_lift_vert [DecidableEq U] (C : F.Subgraph) {a : Option U}
   rw [S.flip_endpoint (C.adj_sub hxy)]
   exact ⟨(x,y),hxy,rfl⟩
 
-private theorem flip_lift_vert_iff [DecidableEq U] (C : F.Subgraph) {a : Option U} :
+theorem flip_lift_vert_iff [DecidableEq U] (C : F.Subgraph) {a : Option U} :
     a ∈ (S.flip.lift C).verts ↔ Equiv.swap none (some v) a ∈ (S.lift C).verts := by
   refine ⟨S.flip_lift_vert C, fun h => ?_⟩
   have h' : Equiv.swap none (some v) a ∈ (S.flip.flip.lift C).verts := S.flip_flip.symm ▸ h

@@ -83,3 +83,14 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.nonconformingSplitMinor_descends
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_conforming_subdivision_of_minor
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_maximal_conforming_subdivision
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.split_minor_of_three_routes
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.split_minor_of_adjacent_segments
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.attachments_of_interior_in_triangle
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.no_inner_of_segment_bridges
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_locallyPlanar_of_no_split_minor
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_expansionProjection
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.addEdge_of_projected_carriers
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_bridge_assignment_after_projection
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Split.moveContact_isMinor
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_from_split_mate
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_one_split_jump

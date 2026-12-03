@@ -13,12 +13,13 @@ open SimpleGraph Set
 variable {U V : Type} {F : SimpleGraph U} {G : SimpleGraph V}
 variable (M : Subdivision F G)
 
-private inductive Carrier (x : V) : Set U → Prop
+/-- The branch vertex, or the two segment ends, that may own a subdivision point. -/
+inductive Carrier (x : V) : Set U → Prop
   | branch (u : U) : x = M.branch u → Carrier x {u}
   | segment {u v : U} (h : F.Adj u v) :
       x ∈ (M.path h).support → x ≠ M.branch u → x ≠ M.branch v → Carrier x {u, v}
 
-private theorem exists_carrier {x : V} (hx : x ∈ (M.image ⊤).verts) :
+theorem exists_carrier {x : V} (hx : x ∈ (M.image ⊤).verts) :
     ∃ A : Set U, M.Carrier x A := by
   by_cases hb : x ∈ range M.branch
   · obtain ⟨u, hu⟩ := hb
@@ -28,7 +29,7 @@ private theorem exists_carrier {x : V} (hx : x ∈ (M.image ⊤).verts) :
     · exact ⟨{u, v}, .segment ((⊤ : F.Subgraph).adj_sub h) hp
         (fun h => hb ⟨u, h.symm⟩) (fun h => hb ⟨v, h.symm⟩)⟩
 
-private theorem Carrier.isClique {M : Subdivision F G} {x : V} {A : Set U} (h : M.Carrier x A) :
+theorem Carrier.isClique {M : Subdivision F G} {x : V} {A : Set U} (h : M.Carrier x A) :
     F.IsClique A := by
   cases h with
   | branch u _ =>
@@ -43,6 +44,35 @@ private theorem Carrier.isClique {M : Subdivision F G} {x : V} {A : Set U} (h : 
     · exact huv
     · exact huv.symm
     · exact (hne rfl).elim
+
+theorem Carrier.unique {M : Subdivision F G} {x : V} {A B : Set U}
+    (hA : M.Carrier x A) (hB : M.Carrier x B) : A = B := by
+  cases hA with
+  | branch a ha =>
+    subst x
+    cases hB with
+    | branch b he => rw [M.branch.injective he]
+    | segment hab hx h1 h2 =>
+      rcases M.no_inner_branch hab a hx with rfl | rfl
+      · exact (h1 rfl).elim
+      · exact (h2 rfl).elim
+  | @segment a b hab hp hxa hxb =>
+    cases hB with
+    | branch w hw =>
+      subst x
+      rcases M.no_inner_branch hab w hp with rfl | rfl
+      · exact (hxa rfl).elim
+      · exact (hxb rfl).elim
+    | @segment c d hcd hq hxc hxd =>
+      have he : s(a,b) = s(c,d) := by
+        by_contra hn
+        obtain ⟨v,hv,hv',_⟩ := M.disjoint_paths hab hcd hn x hp hq
+        exact hv'.elim (fun h => hxa (hv.trans (congrArg M.branch h)))
+          (fun h => hxb (hv.trans (congrArg M.branch h)))
+      rcases Sym2.eq_iff.mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · rfl
+      · ext z
+        simp [or_comm]
 
 private theorem Carrier.mem_image {M : Subdivision F G} {x : V} {A : Set U} (h : M.Carrier x A)
     {C : F.Subgraph} (hv : A ⊆ C.verts)
@@ -148,36 +178,14 @@ private theorem Carrier.mem_bag [LinearOrder U] {M : Subdivision F G}
     · apply hsegment hab.symm (hfirst a (Or.inl rfl) hab.ne.symm) x _ hxa
       rwa [M.reverse hab, Walk.support_reverse, List.mem_reverse]
 
-/-- If the disks are cliques and every clique is contained with its edges
-in a disk, a jump at any two points of a subdivision gives a type 1
-enlargement of the base graph. The endpoints may lie inside segments. -/
-theorem enlargement_of_jump_of_clique_disks [Finite U] {D : Disks F}
-    (hfaces : ∀ C ∈ D, F.IsClique C.verts)
-    (hclique : ∀ A : Set U, F.IsClique A →
-      ∃ C ∈ D, A ⊆ C.verts ∧ ∀ a ∈ A, ∀ b ∈ A, F.Adj a b → C.Adj a b)
-    {x y : V} (hx : x ∈ (M.image ⊤).verts) (hy : y ∈ (M.image ⊤).verts)
-    (hxy : x ≠ y) (p : G.Walk x y)
-    (hpath : ∀ z ∈ p.dropLast.support, z ∈ (M.image ⊤).verts → z = x)
-    (hjump : ¬ Confluent (M.image '' D) x y) :
-    ∃ (W : Type) (E : SimpleGraph W), Enlargement D E ∧ IsMinor E G := by
+/-- Choose the two nonadjacent carrier ends as branch owners and use
+the clean walk for their extra contact. -/
+theorem isMinor_addEdge_of_carriers [Finite U] {x y : V} {A B : Set U}
+    (hA : M.Carrier x A) (hB : M.Carrier y B) {u v : U} (hu : u ∈ A) (hv : v ∈ B)
+    (huv : u ≠ v) (hnonadj : ¬ F.Adj u v) (hxy : x ≠ y) (p : G.Walk x y)
+    (hpath : ∀ z ∈ p.dropLast.support, z ∈ (M.image ⊤).verts → z = x) :
+    IsMinor (addEdge F u v) G := by
   classical
-  obtain ⟨A, hA⟩ := M.exists_carrier hx
-  obtain ⟨B, hB⟩ := M.exists_carrier hy
-  have hgap : ∃ u ∈ A, ∃ v ∈ B, u ≠ v ∧ ¬ F.Adj u v := by
-    by_contra! hgap
-    have hc : F.IsClique (A ∪ B) := by
-      rintro a (ha | ha) b (hb | hb) hab
-      · exact hA.isClique ha hb hab
-      · exact hgap a ha b hb hab
-      · exact (hgap b hb a ha hab.symm).symm
-      · exact hB.isClique ha hb hab
-    obtain ⟨C, hC, hcv, hce⟩ := hclique (A ∪ B) hc
-    exact hjump ⟨M.image C, mem_image_of_mem _ hC,
-      hA.mem_image (fun {_} h => hcv (Or.inl h))
-        (fun a ha b hb => hce a (Or.inl ha) b (Or.inl hb)),
-      hB.mem_image (fun {_} h => hcv (Or.inr h))
-        (fun a ha b hb => hce a (Or.inr ha) b (Or.inr hb))⟩
-  obtain ⟨u, hu, v, hv, huv, hnonadj⟩ := hgap
   let label := Finite.equivFin U
   let priority (w : U) : ℕ := if w = u ∨ w = v then 0 else Nat.card U
   let sort (w : U) : ℕ := priority w + (label w).val
@@ -216,8 +224,41 @@ theorem enlargement_of_jump_of_clique_disks [Finite U] {D : Disks F}
     have he := hpath z hz ((hN i).2 hzi)
     exact Set.disjoint_left.mp (N.disjoint hi) (he ▸ hzi) hNx
   obtain ⟨N', _⟩ := exists_minorModel_addEdgeAlong N hNx hNy hxy p havoid
+  exact ⟨N'⟩
+
+/-- If the disks are cliques and every clique is contained with its edges
+in a disk, a jump at any two points of a subdivision gives a type 1
+enlargement of the base graph. The endpoints may lie inside segments. -/
+theorem enlargement_of_jump_of_clique_disks [Finite U] {D : Disks F}
+    (hfaces : ∀ C ∈ D, F.IsClique C.verts)
+    (hclique : ∀ A : Set U, F.IsClique A →
+      ∃ C ∈ D, A ⊆ C.verts ∧ ∀ a ∈ A, ∀ b ∈ A, F.Adj a b → C.Adj a b)
+    {x y : V} (hx : x ∈ (M.image ⊤).verts) (hy : y ∈ (M.image ⊤).verts)
+    (hxy : x ≠ y) (p : G.Walk x y)
+    (hpath : ∀ z ∈ p.dropLast.support, z ∈ (M.image ⊤).verts → z = x)
+    (hjump : ¬ Confluent (M.image '' D) x y) :
+    ∃ (W : Type) (E : SimpleGraph W), Enlargement D E ∧ IsMinor E G := by
+  classical
+  obtain ⟨A, hA⟩ := M.exists_carrier hx
+  obtain ⟨B, hB⟩ := M.exists_carrier hy
+  have hgap : ∃ u ∈ A, ∃ v ∈ B, u ≠ v ∧ ¬ F.Adj u v := by
+    by_contra! hgap
+    have hc : F.IsClique (A ∪ B) := by
+      rintro a (ha | ha) b (hb | hb) hab
+      · exact hA.isClique ha hb hab
+      · exact hgap a ha b hb hab
+      · exact (hgap b hb a ha hab.symm).symm
+      · exact hB.isClique ha hb hab
+    obtain ⟨C, hC, hcv, hce⟩ := hclique (A ∪ B) hc
+    exact hjump ⟨M.image C, mem_image_of_mem _ hC,
+      hA.mem_image (fun {_} h => hcv (Or.inl h))
+        (fun a ha b hb => hce a (Or.inl ha) b (Or.inl hb)),
+      hB.mem_image (fun {_} h => hcv (Or.inr h))
+        (fun a ha b hb => hce a (Or.inr ha) b (Or.inr hb))⟩
+  obtain ⟨u, hu, v, hv, huv, hnonadj⟩ := hgap
+  have hminor := M.isMinor_addEdge_of_carriers hA hB hu hv huv hnonadj hxy p hpath
   have hnc : ¬ Confluent D u v := fun ⟨C, hC, hCu, hCv⟩ =>
     hnonadj (hfaces C hC hCu hCv huv)
-  exact ⟨U, addEdge F u v, .jump u v huv hnc, ⟨N'⟩⟩
+  exact ⟨U, addEdge F u v, .jump u v huv hnc, hminor⟩
 
 end Paper2.Surfaces.HegdeThomas.Subdivision

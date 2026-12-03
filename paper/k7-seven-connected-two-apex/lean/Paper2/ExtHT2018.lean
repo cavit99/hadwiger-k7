@@ -23,6 +23,11 @@ public import Paper2.ExtHT2018.FreeRim
 public import Paper2.ExtHT2018.TriangleRim
 public import Paper2.ExtHT2018.FreeCrossOrder
 public import Paper2.ExtHT2018.FreeCrossPatch
+public import Paper2.ExtHT2018.SplitRoutes
+public import Paper2.ExtHT2018.SaturatedTriangles
+public import Paper2.ExtHT2018.ExpansionProjection
+public import Paper2.ExtHT2018.ProjectedBridge
+public import Paper2.ExtHT2018.OneSplitJump
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -34,4 +39,9 @@ For subdivisions of the fixed Klein mesh, jumps, crosses on four-vertex facial
 rims and free crosses on facial rims of arbitrary length give complete minors
 of order seven. The free-cross argument uses a fourth rooted region obtained
 from an escape past the three branch vertices of the face.
+
+If the fixed mesh admits no split minor in a weakly four-connected host,
+the split obstruction and three-connectivity reduce the subdivision to a
+literal subgraph. For a one-step conforming expansion, every nonconfluent
+added edge yields a complete minor of order seven.
 -/
