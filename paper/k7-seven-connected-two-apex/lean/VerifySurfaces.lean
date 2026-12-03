@@ -44,3 +44,30 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.ArrangementSkeleton.isMinor
 #check_surface_axioms Paper2.Surfaces.theorem_3_8_of_triangulations
 #check_surface_axioms Paper2.Surfaces.spherical_skeleton_of_high_tangle
+
+#check_surface_axioms Paper2.Surfaces.projectiveFaces_vertex_links
+#check_surface_axioms Paper2.Surfaces.jump_ray_disjoint
+#check_surface_axioms Paper2.Surfaces.doubleSplitRay_nonintersecting
+#check_surface_axioms Paper2.Surfaces.doubleSplitRay_misses_split_vertices
+
+#check_surface_axioms Paper2.Surfaces.attachPrefixes
+#check_surface_axioms Paper2.Surfaces.rooted_five_of_prefixes
+#check_surface_axioms Paper2.Surfaces.ncard_uncovered_after_cuts
+#check_surface_axioms Paper2.Surfaces.ball_cover_with_singletons
+#check_surface_axioms Paper2.Surfaces.LiteralDrawing.boundary_uses_whole_edges
+#check_surface_axioms Paper2.Surfaces.VortexCutResult.disc_portion
+#check_surface_axioms Paper2.Surfaces.cell_interior_empty
+#check_surface_axioms Paper2.Surfaces.excludes_shallow_vortex_grid
+
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.hit_card_le
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.hit_mono
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.inHost_connected
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.inHost_avoids
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.inHost_nested
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.isTangle
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.hostTangle
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.model_in_induced
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.no_planar_large_shore
+
+#check_surface_axioms Paper2.Surfaces.projective_core_order_of_cut_regions
+#check_surface_axioms Paper2.Surfaces.spherical_skeleton_of_hasTangle

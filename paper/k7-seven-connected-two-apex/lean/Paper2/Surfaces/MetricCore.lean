@@ -128,6 +128,60 @@ theorem ncard_high_degree_of_euler [Finite V] (S : Set V)
   change P.ncard ≤ _
   omega
 
+/-- The surviving vertices needing singletons after the Menger deletions
+consist of the exceptional set and the vertices seeing no apex. The latter
+are bounded by the degree deficit of the former. -/
+theorem ncard_uncovered_after_cuts [Finite V] {R N : Set V} (S : Set R)
+    {budget : ℕ} (hS : S.ncard ≤ budget)
+    (hEuler : 2 * edgeCount (G.induce R) ≤ 6 * order R)
+    (hmin : ∀ v : R, v ∉ S → 6 ≤ degree (G.induce R) v)
+    (hhigh : ∀ v : R, v ∉ S → v.val ∉ N → 7 ≤ degree (G.induce R) v) :
+    (R \ N).ncard ≤ 7 * budget := by
+  let P : Set R := {v | v ∉ S ∧ 7 ≤ degree (G.induce R) v}
+  have hP : P.ncard ≤ 6 * S.ncard := ncard_high_degree_of_euler S hEuler hmin
+  have hsub : R \ N ⊆ Subtype.val '' (S ∪ P) := by
+    rintro v ⟨hv, hn⟩
+    refine ⟨⟨v, hv⟩, ?_, rfl⟩
+    by_cases hx : (⟨v, hv⟩ : R) ∈ S
+    · exact Or.inl hx
+    · exact Or.inr ⟨hx, hhigh ⟨v, hv⟩ hx hn⟩
+  have hcard := Set.ncard_le_ncard hsub
+  rw [Set.ncard_image_of_injective _ Subtype.val_injective] at hcard
+  have hu := Set.ncard_union_le S P
+  omega
+
+/-- Supplement an existing cover by at most `b` singleton classes. -/
+theorem ball_cover_with_singletons [Finite V] [Nonempty V] (d : V → V → ℕ)
+    (hzero : ∀ v, d v v = 0) {m b radius : ℕ} (center : Fin m → V)
+    (exception : Set V) (hsize : exception.ncard ≤ b)
+    (hcover : ∀ v, v ∉ exception → ∃ i, d v (center i) ≤ radius) :
+    ∃ c : Fin (m + b) → V, ∀ v, ∃ i, d v (c i) ≤ radius := by
+  classical
+  let := Fintype.ofFinite exception
+  let f := Fintype.equivFin exception
+  have hb : Fintype.card exception ≤ b := by
+    simpa [Set.fintypeCard_eq_ncard] using hsize
+  let label : exception → Fin b := fun v => Fin.castLE hb (f v)
+  have hlabel : Function.Injective label := fun _ _ he =>
+    f.injective (Fin.ext (congrArg (fun i : Fin b => i.val) he))
+  let extra : Fin b → V := fun i =>
+    if h : ∃ v, label v = i then h.choose.val else Classical.choice ‹Nonempty V›
+  have hextra (v : exception) : extra (label v) = v.val := by
+    have hv : ∃ u, label u = label v := ⟨v, rfl⟩
+    simp only [extra, dite_eq_left hv]
+    exact congrArg Subtype.val (hlabel hv.choose_spec)
+  let c : Fin (m + b) → V := Fin.addCases center extra
+  refine ⟨c, fun v => ?_⟩
+  by_cases hv : v ∈ exception
+  · refine ⟨Fin.natAdd m (label ⟨v, hv⟩), ?_⟩
+    change d v (Fin.addCases center extra (Fin.natAdd m (label ⟨v, hv⟩))) ≤ radius
+    rw [Fin.addCases_right, hextra, hzero]
+    exact Nat.zero_le _
+  · obtain ⟨j, hj⟩ := hcover v hv
+    refine ⟨Fin.castAdd b j, ?_⟩
+    change d v (Fin.addCases center extra (Fin.castAdd b j)) ≤ radius
+    rwa [Fin.addCases_left]
+
 /-- The last metric step of Proposition 3.6. The cover is the union of the
 enlarged apex balls and the surviving exceptional singleton classes. -/
 theorem projective_core_order_of_cover (hconn : G.Connected)
@@ -142,5 +196,33 @@ theorem projective_core_order_of_cover (hconn : G.Connected)
   obtain ⟨y, hy⟩ := hfar x
   have hbound := diameter_of_ball_cover hconn d hzero hsymm htriangle hedge center hcover x y
   exact hy.trans (Nat.add_le_add_right hbound 4)
+
+/-- The quantitative conclusion of Proposition 3.6 once the apex balls
+and the deleted regions have been obtained. Here `R` is the retained
+vertex set, `N` is the set of apex neighbours and `S` is the union of the
+surviving contacts and cut vertices. -/
+theorem projective_core_order_of_cut_regions [Finite V] (hconn : G.Connected)
+    (d : V → V → ℕ) (hzero : ∀ x, d x x = 0) (hsymm : ∀ x y, d x y = d y x)
+    (htriangle : ∀ x y z, d x z ≤ d x y + d y z)
+    {a u radius θ : ℕ} (hedge : ∀ ⦃x y⦄, G.Adj x y → d x y ≤ 4)
+    {R N : Set V} (S : Set R) (hS : S.ncard ≤ u + 25 * a.choose 2)
+    (hEuler : 2 * edgeCount (G.induce R) ≤ 6 * order R)
+    (hmin : ∀ v : R, v ∉ S → 6 ≤ degree (G.induce R) v)
+    (hhigh : ∀ v : R, v ∉ S → v.val ∉ N → 7 ≤ degree (G.induce R) v)
+    (center : Fin (5 * a) → V)
+    (hcover : ∀ v, v ∉ R ∨ v ∈ N → ∃ i, d v (center i) ≤ radius)
+    (hfar : ∀ x, ∃ y, θ ≤ d x y + 4) :
+    θ ≤ (5 * a + 7 * (u + 25 * a.choose 2) + 1) * (2 * radius + 4) + 4 := by
+  have := hconn.nonempty
+  have hrest := ncard_uncovered_after_cuts S hS hEuler hmin hhigh
+  have hcover' : ∀ v, v ∉ R \ N → ∃ i, d v (center i) ≤ radius := by
+    intro v hv
+    apply hcover
+    by_cases hr : v ∈ R
+    · right
+      exact not_not.mp (fun hn => hv ⟨hr, hn⟩)
+    · exact Or.inl hr
+  obtain ⟨fullCenter, hfull⟩ := ball_cover_with_singletons d hzero center (R \ N) hrest hcover'
+  exact projective_core_order_of_cover hconn d hzero hsymm htriangle hedge fullCenter hfull hfar
 
 end Paper2.Surfaces

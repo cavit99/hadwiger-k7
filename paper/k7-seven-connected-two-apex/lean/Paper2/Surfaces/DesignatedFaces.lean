@@ -46,6 +46,32 @@ def IncidenceOutsideFaces (major : Set V) (designated : Set (Set s.Space)) : Pro
     (∀ f ∈ designated, (Q.drawing.vertex x).val ∉ closure f) →
     ∃ z : Q.vertices, z.val = y ∧ Q.graph.Adj x z
 
+/-- If the boundary of the disc traces a union of closed edge arcs,
+each open edge is either used in full or disjoint from the boundary. -/
+theorem boundary_uses_whole_edges {Δ : Set s.Space} {boundary : Set Q.graph.edgeSet}
+    (hBoundary : frontier Δ = ⋃ e ∈ boundary, closure (Q.drawing.edge e).val) :
+    ∀ e : Q.graph.edgeSet, (Q.drawing.edge e).val ⊆ frontier Δ ∨
+      Disjoint (Q.drawing.edge e).val (frontier Δ) := by
+  classical
+  intro e
+  by_cases he : e ∈ boundary
+  · left
+    intro x hx
+    rw [hBoundary]
+    exact mem_iUnion.2 ⟨e, mem_iUnion.2 ⟨he, subset_closure hx⟩⟩
+  · right
+    refine Set.disjoint_left.2 ?_
+    intro x hx hFront
+    rw [hBoundary] at hFront
+    obtain ⟨f, hf, hxf⟩ := mem_iUnion₂.mp hFront
+    have hnV : x ∉ Q.drawing.drawing.V := ((Q.drawing.edge e).property.2.1 hx).2
+    have hxOld : x ∈ (Q.drawing.edge f).val := by
+      rw [← Q.drawing.drawing.closure_diff_V (Q.drawing.edge f).property]
+      exact ⟨hxf, hnV⟩
+    have heq := Q.drawing.drawing.edge_eq_of_mem
+      (Q.drawing.edge e).property (Q.drawing.edge f).property hx hxOld
+    exact he ((Q.drawing.edge.injective (Subtype.ext heq)).symm ▸ hf)
+
 /-- Every edge incident with a strictly interior vertex of a disc avoiding
 the designated faces is a literal edge drawn entirely in the disc.
 The boundary hypothesis says that each open edge is either used by the

@@ -2,6 +2,7 @@ module
 
 public import Paper2.Surfaces.Drawings
 public import Paper2.Surfaces.GraphArguments
+public import Paper2.Surfaces.Templates
 
 /-! Published inputs currently used by the formalisation. All fields are
 explicit hypotheses. The arrangement theorem is used through its linked
@@ -11,7 +12,7 @@ skeleton projection, with the original exceptional set and minor ownership. -/
 
 namespace Paper2.Surfaces
 
-open GraphMinor SimpleGraph Set
+open GraphMinor SimpleGraph Set Topology Surface
 
 /-- A tangle in the fixed host, with its orientation retained. -/
 structure HostTangle {V : Type} [Finite V] (G : SimpleGraph V) where
@@ -38,6 +39,18 @@ structure SurfaceExternalInputs : Prop where
       ∃ Θ α : ℕ, α < Θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V)
         (T : HostTangle G), Θ ≤ T.order → ¬ HasK7Minor G →
         ∃ C : ArrangementSkeleton G, C.apices.ncard ≤ α ∧ φ C.apices.ncard ≤ C.respectful.order
+  /-- Koman §2.2, Table 13 and Figure 5, with the crossed edges labelled
+  01 and 23. Cutting their unique crossing gives these four rim contacts. -/
+  Koman1969 :
+    HasSurfaceEmbedding .klein kleinMissing ∧
+      ∃ (D : SimpleDrawing .klein kleinCut) (Δ : Set SurfaceKind.klein.Space),
+        IsClosedDisc Δ ∧
+        Δ ∩ D.drawing.U = range (fun i : Fin 4 => (D.vertex (Fin.natAdd 7 i)).val) ∧
+        ∃ (rim : Circle ≃ₜ frontier Δ) (angle : Fin 4 → ℝ),
+          StrictMono angle ∧ (∀ i, angle i < angle 0 + 2 * Real.pi) ∧
+          ∀ i, (rim (Circle.exp (angle i))).val = (D.vertex (Fin.natAdd 7 i)).val
+  /-- Thilikos–Wiederrecht §1.3 and §3.4. -/
+  TW2022_K7 : HasK7Minor (shallowVortexGrid 18)
   /-- Euler's edge bound for finite simple graphs on the Klein bottle. -/
   kleinEuler :
     ∀ {V : Type} [Finite V] {G : SimpleGraph V},

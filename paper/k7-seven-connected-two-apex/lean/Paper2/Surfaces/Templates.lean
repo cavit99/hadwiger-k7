@@ -62,6 +62,10 @@ def kleinMeshJumpModel : MinorModel (clique 7) kleinMeshJump :=
     step := by decide
     contact := by decide }
 
+/-- The other Koman template, with marked ends 0 and 1 of the omitted edge. -/
+def kleinMissing : SimpleGraph (Fin 7) :=
+  fromRel fun u v => u < v ∧ (u, v) ≠ (0, 1)
+
 /-- The two rim edges reinstating the crossed edges in the cut-open Koman
 template join terminal 7 to 9 and terminal 8 to 10. -/
 def kleinCutRelation (u v : Fin 11) : Prop :=
@@ -105,6 +109,24 @@ theorem projectiveFaces_edge_incidence :
       (projectiveFaces.filter fun f => decide (u ∈ faceVertices f ∧ v ∈ faceVertices f)).length =
         2 := by decide
 
+/-- Neighbours around each vertex of the six-vertex triangulation. -/
+def projectiveLink (v : Fin 6) : Fin 5 → Fin 6 :=
+  ![![1, 3, 2, 4, 5], ![0, 3, 4, 2, 5], ![0, 3, 5, 1, 4],
+    ![0, 1, 4, 5, 2], ![0, 2, 1, 3, 5], ![0, 1, 2, 3, 4]] v
+
+/-- Each vertex link is a single five-cycle. Its edges are precisely the
+pairs that form a facial triangle with the link vertex. -/
+theorem projectiveFaces_vertex_links :
+    (∀ v : Fin 6, Function.Injective (projectiveLink v)) ∧
+    ∀ (v : Fin 6) (a b : Fin 6), a ≠ b → a ≠ v → b ≠ v →
+      ((projectiveFaces.any fun f => decide (v ∈ faceVertices f ∧ a ∈ faceVertices f ∧
+        b ∈ faceVertices f)) = true ↔
+      (∃ i : Fin 5, (a, b) = (projectiveLink v i, projectiveLink v (i + 1)) ∨
+        (b, a) = (projectiveLink v i, projectiveLink v (i + 1)))) := by
+  constructor
+  · exact (show ∀ (v : Fin 6) (i j : Fin 5), projectiveLink v i = projectiveLink v j → i = j by decide)
+  · decide
+
 /-- In the punctured projective plane the six retained core vertices are
 labelled so the removed triangle is `0, 1, 2` and the collar has boundary
 `0, 3, 1, 4, 2, 5`. Vertices 6–11 form the square of this boundary cycle
@@ -136,5 +158,14 @@ def projectiveCuffModel : MinorModel (clique 7) projectiveCuff :=
 theorem kleinMeshJump_hasK7Minor : HasK7Minor kleinMeshJump := ⟨kleinMeshJumpModel⟩
 theorem kleinCutCompleted_hasK7Minor : HasK7Minor kleinCutCompleted := ⟨kleinCutCompletedModel⟩
 theorem projectiveCuff_hasK7Minor : HasK7Minor projectiveCuff := ⟨projectiveCuffModel⟩
+
+/-- The shallow vortex grid of Thilikos–Wiederrecht Definition 1.
+The first coordinate is the path coordinate, and the second runs around
+the cycle. The two diagonals in each block of four are on row zero. -/
+def shallowVortexGrid (r : ℕ) : SimpleGraph (Fin r × Fin (4 * r)) :=
+  fromRel fun u v =>
+    (u.2 = v.2 ∧ u.1.val + 1 = v.1.val) ∨
+    (u.1 = v.1 ∧ (u.2.val + 1) % (4 * r) = v.2.val) ∨
+    (u.1.val = 0 ∧ v.1.val = 0 ∧ u.2.val % 4 < 2 ∧ u.2.val + 2 = v.2.val)
 
 end Paper2.Surfaces

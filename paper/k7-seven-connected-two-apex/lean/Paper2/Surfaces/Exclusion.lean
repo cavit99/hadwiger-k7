@@ -117,4 +117,19 @@ theorem spherical_skeleton_of_high_tangle (ext : SurfaceExternalInputs)
   exact ⟨C, onlySphere G C hconn hfree ((le_max_right _ _).trans hC), hA,
     (le_max_left _ _).trans hC⟩
 
+/-- The existential surface restriction at the shared `Paper2.HasTangle`
+interface. -/
+theorem spherical_skeleton_of_hasTangle (ext : SurfaceExternalInputs)
+    (hKlein : KleinTriangulationExclusion) (hProjective : ProjectiveTriangulationExclusion)
+    (φ : ℕ → ℕ) (hmono : Monotone φ) (hpos : ∀ a, 1 ≤ φ a) :
+    ∃ Θ α : ℕ, α < Θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V),
+      IsSevenConnected G → ¬ HasK7Minor G → (∃ t ≥ Θ, HasTangle G t) →
+      ∃ C : ArrangementSkeleton G, C.surface = .sphere ∧ C.apices.ncard ≤ α ∧
+        φ C.apices.ncard ≤ C.respectful.order := by
+  obtain ⟨Θ, α, hΘ, h⟩ := spherical_skeleton_of_high_tangle ext hKlein hProjective φ hmono hpos
+  refine ⟨Θ, α, hΘ, ?_⟩
+  intro V _ G hconn hfree ht
+  obtain ⟨t, ht', orientation, hOrientation⟩ := ht
+  exact h G ⟨t, orientation, hOrientation⟩ ht' hconn hfree
+
 end Paper2.Surfaces
