@@ -33,3 +33,5 @@ public import Paper2.ExtDT2014.RadialCuffWalk
 public import Paper2.ExtDT2014.CuffMetric
 public import Paper2.ExtDT2014.K7Surface
 public import Paper2.ExtDT2014.CappedNormalArc
+public import Paper2.ExtDT2014.CellDiscSlope
+public import Paper2.ExtDT2014.CappedCircuitDiscs

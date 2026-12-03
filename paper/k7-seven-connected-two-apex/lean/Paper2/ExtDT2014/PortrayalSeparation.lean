@@ -111,4 +111,45 @@ theorem cellPartition_small_iff (π : Portrayal G)
   · intro hsmall
     exact hsmall.mono hT (cellsUnion_mono π hIJ) (hord I subset_rfl hIJ)
 
+/-- Moving a curve past cells preserves the orientation if the old interface and
+the nodes of every cell that changes sides fit in a common attachment budget. -/
+theorem cellPartition_small_iff_of_changed_cells (π : Portrayal G)
+    {T : Set (Hypergraph V E × Hypergraph V E)} {θ p : ℕ} (hT : IsTangle G θ T)
+    (hcentral : π.IsCentral T) (hw : π.warp ≤ p)
+    {I J : Set (Set π.S)} (hI : I ⊆ π.Γ.C) (hJ : J ⊆ π.Γ.C)
+    {X : Set π.S} (hX : X ⊆ π.Γ.N) (hbudget : X.ncard + X.ncard * p < θ)
+    (hcut : ∀ c ∈ I, ∀ d ∈ π.Γ.C \ I, tilde c ∩ tilde d ⊆ X)
+    (hchanged : ∀ c ∈ (I \ J) ∪ (J \ I), tilde c ⊆ X) :
+    IsSmallWrt T (π.cellsUnion I) ↔ IsSmallWrt T (π.cellsUnion J) := by
+  classical
+  let : T2Space π.S := π.isSurface.2.1
+  let Y := X ∩ bd π.S
+  have hfinite := π.Γ.finite_N.subset hX
+  have hycard : Y.ncard ≤ X.ncard := ncard_le_ncard inter_subset_left hfinite
+  have hord (P : Set (Set π.S)) (h₁ : I ∩ J ⊆ P) (h₂ : P ⊆ I ∪ J) :
+      (attachments G (π.cellsUnion P)).ncard < θ := by
+    have hP := h₂.trans (union_subset hI hJ)
+    have hc (c : Set π.S) (hc : c ∈ P) (d : Set π.S) (hd : d ∈ π.Γ.C \ P) :
+        tilde c ∩ tilde d ⊆ X := by
+      by_cases hci : c ∈ I
+      · by_cases hdi : d ∈ I
+        · exact inter_subset_right.trans (hchanged d (Or.inl ⟨hdi, fun hdj => hd.2 (h₁ ⟨hdi, hdj⟩)⟩))
+        · exact hcut c hci d ⟨hd.1, hdi⟩
+      · exact inter_subset_left.trans (hchanged c (Or.inr ⟨(h₂ hc).resolve_left hci, hci⟩))
+    obtain ⟨hsep, hn⟩ := cellPartition_separation_order π hw (union_sdiff_cancel hP)
+      disjoint_sdiff_self_right hfinite hc (Y := Y) (inter_subset_inter_left _ hX)
+      (fun c hcp d hdp hb _ n hn => by
+        obtain ⟨u, v, _, he, _, _, hu, hv⟩ := π.Γ.border_cell_exists_ends (hP hcp) hb
+        refine ⟨hc c hcp d hdp hn, ?_⟩
+        rcases (he ▸ hn.1 : n ∈ ({u, v} : Set π.S)) with h | h
+        · exact h ▸ hu.2
+        · exact (mem_singleton_iff.mp h) ▸ hv.2)
+    exact ((ncard_attachments_le_separationOrder hsep).trans hn).trans_lt
+      ((Nat.add_le_add_left (Nat.mul_le_mul_right p hycard) _).trans_lt hbudget)
+  have hsmallI := cellPartition_small_iff π hT hcentral inter_subset_left hI
+    (fun P h₁ h₂ => hord P h₁ (h₂.trans subset_union_left))
+  have hsmallJ := cellPartition_small_iff π hT hcentral inter_subset_right hJ
+    (fun P h₁ h₂ => hord P h₁ (h₂.trans subset_union_right))
+  exact hsmallI.symm.trans hsmallJ
+
 end Paper2.ExtDT2014

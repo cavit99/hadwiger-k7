@@ -81,3 +81,11 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.exists_small_disc_across_cap
 #print axioms Paper2.ExtDT2014.exists_radial_with_cuff_hubs
 #print axioms Paper2.ExtDT2014.radial_circuit_visits_at_most_one_cuff
+#print axioms Paper2.ExtDT2014.portrayalGraphAt
+#print axioms Paper2.ExtDT2014.eq_small_cell_discs
+#print axioms Paper2.ExtDT2014.isSlope_of_small_cell_discs
+#print axioms Paper2.ExtDT2014.captures_radial_face_of_small_closure
+#print axioms Paper2.ExtDT2014.cellPartition_small_iff_of_changed_cells
+#print axioms Paper2.ExtDT2014.small_cell_disc_pullback
+#print axioms Paper2.ExtDT2014.exists_small_capped_disc_of_closed_normal_curve
+#print axioms Paper2.ExtDT2014.exists_small_capped_disc_of_normal_arc_and_chord
