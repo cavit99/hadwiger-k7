@@ -192,36 +192,96 @@ private theorem some_bag_contains (h : S.IsLinearDecomposition t X) {v : V} (hv 
   obtain ⟨_, ⟨i, rfl⟩, hi⟩ := mem_iUnion₂.mp hv
   exact ⟨i, hi⟩
 
-private theorem exists_cross_span (h : S.IsLinearDecomposition t X) (C : OrderedCross S t) :
-    ∃ a b : Fin n, a ≤ b ∧ (C.vertices ∩ V(X a)).Nonempty ∧ (C.vertices ∩ V(X b)).Nonempty ∧
-      ∀ i, (C.vertices ∩ V(X i)).Nonempty → a ≤ i ∧ i ≤ b := by
+private theorem exists_support_span (h : S.IsLinearDecomposition t X)
+    {A : Set V} (hA : A ⊆ V(S.G)) (hne : A.Nonempty) :
+    ∃ a b : Fin n, a ≤ b ∧ (A ∩ V(X a)).Nonempty ∧ (A ∩ V(X b)).Nonempty ∧
+      ∀ i, (A ∩ V(X i)).Nonempty → a ≤ i ∧ i ≤ b := by
   classical
-  let B := Finset.univ.filter fun i => (C.vertices ∩ V(X i)).Nonempty
+  let B := Finset.univ.filter fun i => (A ∩ V(X i)).Nonempty
+  have hBmem (i : Fin n) : i ∈ B ↔ (A ∩ V(X i)).Nonempty := by simp [B]
   have hB : B.Nonempty := by
-    refine ⟨C.index 0, ?_⟩
-    simpa only [B, Finset.mem_filter, Finset.mem_univ, true_and] using
-      (show (C.vertices ∩ V(X (C.index 0))).Nonempty from
-        ⟨_, Or.inl C.first_clean.1.1.left_mem, h.mem_vertexSet _⟩)
-  have hBmem (i : Fin n) : i ∈ B ↔ (C.vertices ∩ V(X i)).Nonempty := by simp [B]
+    obtain ⟨x, hx⟩ := hne
+    obtain ⟨i, hi⟩ := some_bag_contains h (hA hx)
+    exact ⟨i, (hBmem i).mpr ⟨x, hx, hi⟩⟩
   let a := B.min' hB
   let b := B.max' hB
   exact ⟨a, b, B.min'_le _ (B.max'_mem hB), (hBmem _).mp (B.min'_mem hB),
     (hBmem _).mp (B.max'_mem hB),
     fun i hi => ⟨B.min'_le _ ((hBmem _).mpr hi), B.le_max' _ ((hBmem _).mpr hi)⟩⟩
 
-private theorem cross_meets_cut_in_span (h : S.IsLinearDecomposition t X) (C : OrderedCross S t)
-    {a b : Fin n} (ha : (C.vertices ∩ V(X a)).Nonempty) (hb : (C.vertices ∩ V(X b)).Nonempty)
-    {L R : Graph V E} (hsep : IsGraphSeparation S.G L R) {q : ℕ}
-    (hl : ∀ i : Fin n, i.val < q → X i ≤ L) (hr : ∀ i : Fin n, q ≤ i.val → X i ≤ R)
-    (haq : a.val < q) (hqb : q ≤ b.val) :
-    (C.vertices ∩ (V(L) ∩ V(R))).Nonempty := by
-  by_contra! hn
-  have hdis := Set.disjoint_iff_inter_eq_empty.mpr hn
-  rcases cross_stays_on_one_side h C hsep hl hr hdis with hL | hR
-  · obtain ⟨x, hxC, hxB⟩ := hb
-    exact Set.disjoint_left.mp hdis hxC ⟨hL hxC, (hr b hqb).vertexSet_mono hxB⟩
-  · obtain ⟨x, hxC, hxA⟩ := ha
-    exact Set.disjoint_left.mp hdis hxC ⟨(hl a haq).vertexSet_mono hxA, hR hxC⟩
+private theorem support_packing_or_transversal (m : ℕ) {d : ℕ} {ι : Type}
+    (h : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (F : ι → Set V) (hF : ∀ c, F c ⊆ V(S.G))
+    (hspan : ∀ c, ∃ a b : Fin n, a < b ∧ (F c ∩ V(X a)).Nonempty ∧ (F c ∩ V(X b)).Nonempty)
+    (hside : ∀ (c : ι) {L R : Graph V E}, IsGraphSeparation S.G L R → ∀ {q : ℕ},
+      (∀ i : Fin n, i.val < q → X i ≤ L) → (∀ i : Fin n, q ≤ i.val → X i ≤ R) →
+      Disjoint (F c) (V(L) ∩ V(R)) → F c ⊆ V(L) ∨ F c ⊆ V(R)) :
+    (∃ C : Fin m → ι, (∀ i j : Fin m, i < j → ∀ a b : Fin n,
+      (F (C i) ∩ V(X a)).Nonempty → (F (C j) ∩ V(X b)).Nonempty → a < b) ∧
+      Pairwise fun i j => Disjoint (F (C i)) (F (C j))) ∨
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧ ∀ c, (F c ∩ Z).Nonempty := by
+  classical
+  have spans (c : ι) := exists_support_span h (hF c)
+    (let ⟨_, _, _, ha, _⟩ := hspan c; ha.mono inter_subset_left)
+  choose lo hi hle hlo hhi hlim using spans
+  rcases interval_packing_or_transversal m (fun c => (lo c).val) (fun c => (hi c).val) hle with
+    ⟨C, hC⟩ | ⟨K, hK, hhK⟩
+  · have horder (i j : Fin m) (hij : i < j) (a b : Fin n)
+        (ha : (F (C i) ∩ V(X a)).Nonempty) (hb : (F (C j) ∩ V(X b)).Nonempty) : a < b :=
+      lt_of_le_of_lt (hlim (C i) a ha).2 (lt_of_lt_of_le (hC i j hij) (hlim (C j) b hb).1)
+    refine Or.inl ⟨C, horder, ?_⟩
+    have disj {i j : Fin m} (hij : i < j) : Disjoint (F (C i)) (F (C j)) := by
+      rw [Set.disjoint_left]
+      intro v hv hw
+      obtain ⟨b, hb⟩ := some_bag_contains h (hF (C i) hv)
+      exact (lt_irrefl b) (horder i j hij b b ⟨v, hv, hb⟩ ⟨v, hw, hb⟩)
+    intro i j hij
+    rcases lt_or_gt_of_ne hij with hij | hij
+    · exact disj hij
+    · exact (disj hij).symm
+  · have hcuts (q : ℕ) := exists_bag_separation_at_linear_gap h hd q
+    choose L R hg hl hr hcard using hcuts
+    have hf (q : ℕ) : (V(L q) ∩ V(R q)).Finite :=
+      S.finite_V.subset (inter_subset_left.trans (hg q).1.vertexSet_mono)
+    let cut (q : ℕ) := (hf q).toFinset
+    let Y (q : ℕ) := cut q ∪ cut (q + 1)
+    let Z := K.biUnion Y
+    have hcut (q : ℕ) : (cut q).card ≤ d := by
+      rw [← Set.ncard_coe_finset, Finite.coe_toFinset]
+      exact hcard q
+    have hY (q : ℕ) : (Y q).card ≤ 2 * d :=
+      (Finset.card_union_le _ _).trans (by have := hcut q; have := hcut (q + 1); omega)
+    have hZS : (Z : Set V) ⊆ V(S.G) := by
+      intro v hv
+      obtain ⟨q, _, hv⟩ := Finset.mem_biUnion.mp hv
+      rcases Finset.mem_union.mp hv with hp | hp
+      · exact (hg q).1.vertexSet_mono ((Finite.mem_toFinset _).mp hp).1
+      · exact (hg (q + 1)).1.vertexSet_mono ((Finite.mem_toFinset _).mp hp).1
+    refine Or.inr ⟨Z, hZS, ?_, ?_⟩
+    · rw [ncard_coe_finset]
+      exact (Finset.card_biUnion_le_card_mul K Y (2 * d) (fun q _ => hY q)).trans
+        (Nat.mul_le_mul_right _ (by omega))
+    · intro c
+      obtain ⟨q, hq, hal, hbr⟩ := hhK c
+      obtain ⟨a, b, hab, ha, hb⟩ := hspan c
+      have hlt : (lo c).val < (hi c).val :=
+        lt_of_le_of_lt (hlim c a ha).1 (lt_of_lt_of_le hab (hlim c b hb).2)
+      have hits {k : ℕ} (hlo' : (lo c).val < k) (hhi' : k ≤ (hi c).val) :
+          ∃ x ∈ F c, x ∈ cut k := by
+        by_contra! hn
+        have hdis : Disjoint (F c) (V(L k) ∩ V(R k)) :=
+          Set.disjoint_left.mpr fun x hx hx' => hn x hx ((Finite.mem_toFinset _).mpr hx')
+        rcases hside c (hg k) (hl k) (hr k) hdis with hL | hR
+        · obtain ⟨x, hxC, hxB⟩ := hhi c
+          exact Set.disjoint_left.mp hdis hxC ⟨hL hxC, (hr k _ hhi').vertexSet_mono hxB⟩
+        · obtain ⟨x, hxC, hxA⟩ := hlo c
+          exact Set.disjoint_left.mp hdis hxC ⟨(hl k _ hlo').vertexSet_mono hxA, hR hxC⟩
+      by_cases ha' : (lo c).val < q
+      · obtain ⟨x, hxC, hxSep⟩ := hits ha' hbr
+        exact ⟨x, hxC, Finset.mem_biUnion.mpr ⟨q, hq, Finset.mem_union.mpr (Or.inl hxSep)⟩⟩
+      · obtain ⟨x, hxC, hxSep⟩ := hits (k := q + 1) (by omega) (by omega)
+        exact ⟨x, hxC, Finset.mem_biUnion.mpr ⟨q, hq, Finset.mem_union.mpr (Or.inr hxSep)⟩⟩
 
 private theorem three_consecutive_of_ordered_crosses
     (h : S.IsLinearDecomposition t X) (C : Fin 3 → OrderedCross S t)
@@ -289,84 +349,107 @@ theorem turtle_or_cross_transversal {d : ℕ} (h : S.HasLinearDecompositionOfDep
       ∀ P Q, S.IsCross P Q → ((V(P) ∪ V(Q)) ∩ Z).Nonempty := by
   classical
   obtain ⟨n, t, X, h, hd⟩ := h
-  have spans (C : OrderedCross S t) := exists_cross_span h C
-  choose lo hi hle hlo hhi hlim using spans
-  rcases interval_packing_or_transversal 3 (fun C => (lo C).val) (fun C => (hi C).val) hle with hP | hZ
-  · obtain ⟨C, hC⟩ := hP
-    apply Or.inl
-    apply hasTurtle_of_threeConsecutiveCrosses (three_consecutive_of_ordered_crosses h C ?_ ?_)
-    · intro i j hij a b
-      have mark (K : OrderedCross S t) (c : Fin 4) :
-          (K.vertices ∩ V(X (K.index c))).Nonempty := by
-        refine ⟨t (K.index c), ?_, h.mem_vertexSet _⟩
-        fin_cases c
-        · exact Or.inl K.first_clean.1.1.left_mem
-        · exact Or.inr K.second_clean.1.1.left_mem
-        · exact Or.inl K.first_clean.1.1.right_mem
-        · exact Or.inr K.second_clean.1.1.right_mem
-      exact lt_of_le_of_lt (hlim (C i) _ (mark (C i) a)).2
-        (lt_of_lt_of_le (hC i j hij) (hlim (C j) _ (mark (C j) b)).1)
-    · have disj {i j : Fin 3} (hij : i < j) : Disjoint (C i).vertices (C j).vertices := by
-        rw [Set.disjoint_left]
-        intro v hv hw
-        have hvS : v ∈ V(S.G) := hv.elim
-          (fun hv => (C i).first_clean.1.1.le.vertexSet_mono hv)
-          (fun hv => (C i).second_clean.1.1.le.vertexSet_mono hv)
-        obtain ⟨b, hb⟩ := some_bag_contains h hvS
-        have h₁ := (hlim (C i) b ⟨v, hv, hb⟩).2
-        have h₂ := (hlim (C j) b ⟨v, hw, hb⟩).1
-        exact (not_lt_of_ge (h₂.trans h₁)) (hC i j hij)
+  have marks (C : OrderedCross S t) (c : Fin 4) :
+      (C.vertices ∩ V(X (C.index c))).Nonempty := by
+    refine ⟨t (C.index c), ?_, h.mem_vertexSet _⟩
+    fin_cases c
+    · exact Or.inl C.first_clean.1.1.left_mem
+    · exact Or.inr C.second_clean.1.1.left_mem
+    · exact Or.inl C.first_clean.1.1.right_mem
+    · exact Or.inr C.second_clean.1.1.right_mem
+  rcases support_packing_or_transversal 3 h hd OrderedCross.vertices
+    (fun C => union_subset C.first_clean.1.1.le.vertexSet_mono C.second_clean.1.1.le.vertexSet_mono)
+    (fun C => ⟨C.index 0, C.index 2, C.increasing (by decide), marks C 0, marks C 2⟩)
+    (fun C {_L _R} hs {_q} hl hr => cross_stays_on_one_side h C hs hl hr) with
+    ⟨C, horder, hdis⟩ | ⟨Z, hZ, hsize, hhit⟩
+  · exact Or.inl (hasTurtle_of_threeConsecutiveCrosses (three_consecutive_of_ordered_crosses h C
+      (fun i j hij a b => horder i j hij _ _ (marks (C i) a) (marks (C j) b)) hdis))
+  · refine Or.inr ⟨Z, hZ, by omega, ?_⟩
+    intro P Q hPQ
+    obtain ⟨C, hC⟩ := exists_ordered_cross_in_cross h hPQ
+    exact (hhit C).mono (inter_subset_inter_left _ hC)
+
+/-- Pairwise disjoint bumps whose pairs of feet occur consecutively and
+in order on the boundary. -/
+def HasGooseBump (S : Society V E) (m : ℕ) : Prop :=
+  ∃ (f : Fin (2 * m) → V) (P : Fin m → Graph V E),
+    S.Ω.IsClockwiseSeq (List.ofFn f) ∧
+    (∀ i : Fin m, IsBump S (P i) (f ⟨2 * i.val, by omega⟩) (f ⟨2 * i.val + 1, by omega⟩)) ∧
+    Pairwise fun i j => Disjoint V(P i) V(P j)
+
+private structure OrderedBump (S : Society V E) (t : Fin n → V) where
+  path : Graph V E
+  left : Fin n
+  right : Fin n
+  order : left < right
+  bump : IsBump S path (t left) (t right)
+
+private theorem exists_ordered_bump (h : S.IsLinearDecomposition t X)
+    {P : Graph V E} {a b : V} (hp : IsBump S P a b) :
+    ∃ C : OrderedBump S t, C.path = P := by
+  obtain ⟨i, rfl⟩ := h.range_t.symm ▸ hp.1.2.2.1
+  obtain ⟨j, rfl⟩ := h.range_t.symm ▸ hp.1.2.2.2
+  have hne : i ≠ j := fun he => hp.1.2.1 (congrArg t he)
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · exact ⟨⟨P, i, j, hlt, hp⟩, rfl⟩
+  · exact ⟨⟨P, j, i, hlt, Society.IsOmegaPathWithEnds.symm S hp.1,
+      (pair_comm _ _) ▸ hp.2⟩, rfl⟩
+
+/-- The goose-bump alternative of KNTW Lemma 6.1 with the two cuts
+adjacent to each selected bag charged to the transversal. -/
+theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositionOfDepthLE d) :
+    HasGooseBump S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
+      ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
+  obtain ⟨n, t, X, h, hd⟩ := h
+  have markLeft (C : OrderedBump S t) : (V(C.path) ∩ V(X C.left)).Nonempty :=
+    ⟨_, C.bump.1.1.left_mem, h.mem_vertexSet _⟩
+  have markRight (C : OrderedBump S t) : (V(C.path) ∩ V(X C.right)).Nonempty :=
+    ⟨_, C.bump.1.1.right_mem, h.mem_vertexSet _⟩
+  rcases support_packing_or_transversal m h hd (fun C : OrderedBump S t => V(C.path))
+    (fun C => C.bump.1.1.le.vertexSet_mono)
+    (fun C => ⟨C.left, C.right, C.order, markLeft C, markRight C⟩)
+    (fun C {_L _R} hs {_q} _ _ => path_stays_on_one_side hs C.bump.1.1) with
+    ⟨C, horder, hdis⟩ | ⟨Z, hZ, hsize, hhit⟩
+  · let block (i : Fin (2 * m)) : Fin m := ⟨i.val / 2, by omega⟩
+    let u (i : Fin (2 * m)) : Fin n :=
+      if i.val % 2 = 0 then (C (block i)).left else (C (block i)).right
+    have hu : StrictMono u := by
       intro i j hij
-      rcases lt_or_gt_of_ne hij with hij | hij
-      · exact disj hij
-      · exact (disj hij).symm
-  · obtain ⟨K, hK, hhK⟩ := hZ
-    have hcuts (q : ℕ) := exists_bag_separation_at_linear_gap h hd q
-    choose L R hg hl hr hcard using hcuts
-    have hf (q : ℕ) : (V(L q) ∩ V(R q)).Finite :=
-      S.finite_V.subset (inter_subset_left.trans (hg q).1.vertexSet_mono)
-    let cut (q : ℕ) := (hf q).toFinset
-    let Y (q : ℕ) := cut q ∪ cut (q + 1)
-    let Z := K.biUnion Y
-    have hcut (q : ℕ) : (cut q).card ≤ d := by
-      rw [← Set.ncard_coe_finset, Finite.coe_toFinset]
-      exact hcard q
-    have hY (q : ℕ) : (Y q).card ≤ 2 * d :=
-      (Finset.card_union_le _ _).trans (by have := hcut q; have := hcut (q + 1); omega)
-    have hZS : (Z : Set V) ⊆ V(S.G) := by
-      intro v hv
-      obtain ⟨q, _, hv⟩ := Finset.mem_biUnion.mp hv
-      rcases Finset.mem_union.mp hv with hp | hp
-      · exact (hg q).1.vertexSet_mono ((Finite.mem_toFinset _).mp hp).1
-      · exact (hg (q + 1)).1.vertexSet_mono ((Finite.mem_toFinset _).mp hp).1
-    refine Or.inr ⟨Z, hZS, ?_, ?_⟩
-    · rw [ncard_coe_finset]
-      exact (Finset.card_biUnion_le_card_mul K Y (2 * d) (fun q _ => hY q)).trans
-        ((Nat.mul_le_mul_right _ (show K.card ≤ 2 by omega)).trans (by omega))
-    · intro P Q hPQ
-      obtain ⟨C, hC⟩ := exists_ordered_cross_in_cross h hPQ
-      obtain ⟨q, hq, hal, hbr⟩ := hhK C
-      have hlt : (lo C).val < (hi C).val := by
-        have low (i : Fin 4) : (lo C).val ≤ (C.index i).val := by
-          apply (hlim C _ ?_).1
-          refine ⟨t (C.index i), ?_, h.mem_vertexSet _⟩
-          fin_cases i
-          · exact Or.inl C.first_clean.1.1.left_mem
-          · exact Or.inr C.second_clean.1.1.left_mem
-          · exact Or.inl C.first_clean.1.1.right_mem
-          · exact Or.inr C.second_clean.1.1.right_mem
-        have high : (C.index 2).val ≤ (hi C).val :=
-          (hlim C _ ⟨_, Or.inl C.first_clean.1.1.right_mem, h.mem_vertexSet _⟩).2
-        exact lt_of_le_of_lt (low 0) (lt_of_lt_of_le (C.increasing (by decide)) high)
-      by_cases ha : (lo C).val < q
-      · obtain ⟨x, hxC, hxSep⟩ := cross_meets_cut_in_span h C (hlo C) (hhi C)
-          (hg q) (hl q) (hr q) ha hbr
-        exact ⟨x, hC hxC, Finset.mem_biUnion.mpr ⟨q, hq,
-          Finset.mem_union.mpr (Or.inl ((Finite.mem_toFinset _).mpr hxSep))⟩⟩
-      · have he : q = (lo C).val := by omega
-        obtain ⟨x, hxC, hxSep⟩ := cross_meets_cut_in_span h C (hlo C) (hhi C)
-          (hg (q + 1)) (hl (q + 1)) (hr (q + 1)) (by omega) (by omega)
-        exact ⟨x, hC hxC, Finset.mem_biUnion.mpr ⟨q, hq,
-          Finset.mem_union.mpr (Or.inr ((Finite.mem_toFinset _).mpr hxSep))⟩⟩
+      have hij' : i.val < j.val := hij
+      have hblk : block i ≤ block j := show i.val / 2 ≤ j.val / 2 by omega
+      rcases hblk.lt_or_eq with hh | hh
+      · unfold u
+        split <;> split
+        · exact horder _ _ hh _ _ (markLeft _) (markLeft _)
+        · exact horder _ _ hh _ _ (markLeft _) (markRight _)
+        · exact horder _ _ hh _ _ (markRight _) (markLeft _)
+        · exact horder _ _ hh _ _ (markRight _) (markRight _)
+      · have he := congrArg Fin.val hh
+        change i.val / 2 = j.val / 2 at he
+        have hmod : i.val % 2 = 0 ∧ j.val % 2 ≠ 0 := by omega
+        simpa only [u, ite_eq_left hmod.1, ite_eq_right hmod.2, hh] using (C (block j)).order
+    refine Or.inl ⟨t ∘ u, fun i => (C i).path, ?_, ?_, hdis⟩
+    · apply h.clockwise_t.sublist
+      rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+      let e : Fin (List.ofFn (t ∘ u)).length ↪o Fin (List.ofFn t).length :=
+        ((Fin.castOrderIso (List.length_ofFn (f := t ∘ u))).toOrderEmbedding.trans
+          (OrderEmbedding.ofStrictMono u hu)).trans
+            (Fin.castOrderIso (List.length_ofFn (f := t)).symm).toOrderEmbedding
+      exact ⟨e, fun i => by simp only [List.get_ofFn]; rfl⟩
+    · intro i
+      have h₀ : block ⟨2 * i.val, by omega⟩ = i := by
+        apply Fin.ext
+        change 2 * i.val / 2 = i.val
+        omega
+      have h₁ : block ⟨2 * i.val + 1, by omega⟩ = i := by
+        apply Fin.ext
+        change (2 * i.val + 1) / 2 = i.val
+        omega
+      have hm₀ : (2 * i.val) % 2 = 0 := by omega
+      have hm₁ : (2 * i.val + 1) % 2 ≠ 0 := by omega
+      simpa only [Function.comp_apply, u, ite_eq_left hm₀, ite_eq_right hm₁, h₀, h₁] using (C i).bump
+  · refine Or.inr ⟨Z, hZ, hsize, fun P a b hp => ?_⟩
+    obtain ⟨C, rfl⟩ := exists_ordered_bump h hp
+    exact hhit C
 
 end Paper2.ExtKNTW18
