@@ -16,7 +16,7 @@ the cap contraction when the connector attaches to two combed bumps. -/
 
 namespace Paper2.ExtLinkages
 
-open Set Graph SimpleGraph GraphMinor GraphMinor.GM09
+open Set Graph SimpleGraph GraphMinor GraphMinor.GM09 SectionRailBoundary
 
 private theorem insert_around {V : Type} {Ω : CyclicPerm V} {p x q a : V} {L R : List V}
     (h : Ω.IsClockwiseSeq (L ++ [p, x, q] ++ R))
@@ -158,8 +158,9 @@ private theorem crossIndex_classify :
 private theorem crossFirst_ne_last : ∀ i : Fin 4, crossFirst i ≠ crossLast i := by decide
 
 /-- The eight feet are in the order of the two crossed pairs. The connector
-may meet the first and third bumps at interior points or at their first
-feet. Absorb its ends along the bumps while keeping all eight feet. -/
+may meet the first and third bumps or their first rim bags. This also
+allows connector feet on extra rails already merged with their
+neighbouring bump rails. -/
 theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph V}
     (R : MinorModel (ringGrid 3 8) G) {X : Set V} (hR : ∀ k, R.bag k ⊆ X)
     (f : Fin 8 → V) (hf : ∀ k, f k ∈ R.bag (toLex (0, k)))
@@ -169,7 +170,8 @@ theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph 
     (hPX : ∀ i, V(P i) ∩ X = {f (![0, 1, 4, 5] i), f (![2, 3, 6, 7] i)})
     (hPd : Pairwise fun i j => Disjoint V(P i) V(P j))
     (hQ : IsGraphPathWithEnds (Graph.ofSimpleGraph G) Q a b)
-    (ha : a ∈ V(P 0) \ {f 2}) (hb : b ∈ V(P 2) \ {f 6})
+    (ha : a ∈ (V(P 0) \ {f 2}) ∪ R.bag (toLex (0, 0)))
+    (hb : b ∈ (V(P 2) \ {f 6}) ∪ R.bag (toLex (0, 4)))
     (hQi : Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i)))
     (hQX : Disjoint (V(Q) \ {a, b}) X) : IsMinor (clique 6) G := by
   classical
@@ -187,17 +189,6 @@ theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph 
       exact h.elim id (fun he => (hzLast he).elim)
     · rintro rfl
       exact ⟨⟨(hP i).left_mem, hfInj.ne (crossFirst_ne_last i)⟩, hR _ (hf _)⟩
-  have haA : a ∈ A 0 := ha
-  have hbA : b ∈ A 2 := hb
-  have hab : a ≠ b := fun he => Set.disjoint_left.mp (hPd (show (0 : Fin 4) ≠ 2 by decide))
-    ha.1 (he ▸ hb.1)
-  let D := V(Q) \ {b}
-  obtain ⟨hDc, z, hzD, hzb⟩ := prefix_contact hQ hab
-  have haD : a ∈ D := ⟨hQ.left_mem, hab⟩
-  have hDinter {Y : Set V} {x : V} (hd : Disjoint (V(Q) \ {a, b}) Y)
-      (hx : x ∈ D ∩ Y) : x = a := by
-    by_contra h
-    exact Set.disjoint_left.mp hd ⟨hx.1.1, fun hm => hm.elim h hx.1.2⟩ hx.2
   have hAconn (i : Fin 4) := (prefix_contact (hP i) (hfInj.ne (crossFirst_ne_last i))).1
   let B (k : Fin 8) : Set V :=
     if k = crossFirst (crossIndex k) then A (crossIndex k) else {f k}
@@ -224,14 +215,54 @@ theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph 
         exact disjoint_left.mpr fun _ hx hy => hy.2 hx
       · exact (hne (hi'.trans hj'.symm)).elim
     · exact (hPd he).mono (hBsub i) (hBsub j)
-  have hBD {k : Fin 8} (hk : k ≠ 0) : Disjoint D (B k) := by
-    refine Set.disjoint_left.mpr fun x hxD hxB => ?_
-    have haEq := hDinter hQi ⟨hxD, mem_iUnion.mpr ⟨crossIndex k, hBsub k hxB⟩⟩
-    have haB : a ∈ B 0 := show a ∈ B (crossFirst 0) from (hBA 0).symm ▸ haA
-    exact Set.disjoint_left.mp (hBdisc hk) hxB (haEq.symm ▸ haB)
-  let C (k : Fin 8) : Set V := if k = 0 then B k ∪ D else B k
-  have hBC (k : Fin 8) : B k ⊆ C k := by
+  have hBX (k : Fin 8) : B k ∩ X = {f k} := by
+    rcases crossIndex_classify k with h | h
+    · rw [show B k = A (crossIndex k) from (congrArg B h).trans (hBA (crossIndex k)), hPX', ← h]
+    · rw [show B k = {f (crossLast (crossIndex k))} from (congrArg B h).trans (hBB (crossIndex k)), ← h]
+      exact inter_eq_left.mpr (singleton_subset_iff.mpr (hR _ (hf _)))
+  have hBroot (k : Fin 8) : f k ∈ B k := by
+    have h : f k ∈ B k ∩ X := (hBX k).symm ▸ mem_singleton _
+    exact h.1
+  let T (k : Fin 8) : Set V := B k ∪ R.bag (toLex (0, k))
+  have hTX (k : Fin 8) : T k ∩ X ⊆ R.bag (toLex (0, k)) := by
+    change (B k ∪ R.bag (toLex (0, k))) ∩ X ⊆ R.bag (toLex (0, k))
+    rw [union_inter_distrib_right, hBX]
+    exact union_subset (singleton_subset_iff.mpr (hf k)) inter_subset_left
+  have hTR {i : Fin 8} {k : CylinderCoordinate 3 8} (hne : toLex (0, i) ≠ k) :
+      Disjoint (T i) (R.bag k) := by
+    apply Set.disjoint_left.mpr
+    intro z hzT hzR
+    exact Set.disjoint_left.mp (R.disjoint hne) (hTX i ⟨hzT, hR k hzR⟩) hzR
+  have hTdisc {i j : Fin 8} (hne : i ≠ j) : Disjoint (T i) (T j) := by
+    have h : (toLex (0, i) : CylinderCoordinate 3 8) ≠ toLex (0, j) := by
+      intro he
+      exact hne (congrArg (fun x : CylinderCoordinate 3 8 => (ofLex x).2) he)
+    refine disjoint_union_right.mpr ⟨?_, hTR h⟩
+    exact (disjoint_union_left.mpr ⟨hBdisc hne, (hTR h.symm).symm.mono_right subset_union_left⟩)
+  have haT : a ∈ T 0 := ha.elim (fun h => Or.inl
+    (show a ∈ B (crossFirst 0) from (hBA 0).symm ▸ h)) Or.inr
+  have hbT : b ∈ T 4 := hb.elim (fun h => Or.inl
+    (show b ∈ B (crossFirst 2) from (hBA 2).symm ▸ h)) Or.inr
+  have hab : a ≠ b := fun he =>
+    Set.disjoint_left.mp (hTdisc (show (0 : Fin 8) ≠ 4 by decide)) haT (he ▸ hbT)
+  let D := V(Q) \ {b}
+  obtain ⟨hDc, z, hzD, hzb⟩ := prefix_contact hQ hab
+  have haD : a ∈ D := ⟨hQ.left_mem, hab⟩
+  have hDinter {Y : Set V} {x : V} (hd : Disjoint (V(Q) \ {a, b}) Y)
+      (hx : x ∈ D ∩ Y) : x = a := by
+    by_contra h
+    exact Set.disjoint_left.mp hd ⟨hx.1.1, fun hm => hm.elim h hx.1.2⟩ hx.2
+  have hTD {k : Fin 8} (hk : k ≠ 0) : Disjoint D (T k) := by
+    refine Set.disjoint_left.mpr fun x hxD hxT => ?_
+    have haEq : x = a := by
+      rcases hxT with hxB | hxR
+      · exact hDinter hQi ⟨hxD, mem_iUnion.mpr ⟨crossIndex k, hBsub k hxB⟩⟩
+      · exact hDinter hQX ⟨hxD, hR _ hxR⟩
+    exact Set.disjoint_left.mp (hTdisc hk) hxT (haEq.symm ▸ haT)
+  let C (k : Fin 8) : Set V := if k = 0 then T k ∪ D else T k
+  have hTC (k : Fin 8) : T k ⊆ C k := by
     by_cases h : k = 0 <;> simp [C, h, subset_union_left]
+  have hBC (k : Fin 8) : B k ⊆ C k := subset_union_left.trans (hTC k)
   let edges : List (Fin (8 + 0) × Fin (8 + 0)) := [(0, 2), (1, 3), (4, 6), (5, 7), (0, 4)]
   have hcontact (i : Fin 4) : ∃ x ∈ C (crossFirst i), ∃ y ∈ C (crossLast i), G.Adj x y := by
     obtain ⟨x, hx, hxy⟩ := (prefix_contact (hP i) (hfInj.ne (crossFirst_ne_last i))).2
@@ -244,28 +275,30 @@ theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph 
     · rw [show B k = {f (crossLast (crossIndex k))} from (congrArg B h).trans (hBB (crossIndex k))]
       let : Nonempty ({f (crossLast (crossIndex k))} : Set V) := ⟨⟨_, rfl⟩⟩
       exact Connected.of_subsingleton
+  have hTconn (k : Fin 8) : (G.induce (T k)).Connected :=
+    G.induce_union_connected (hconn k).preconnected (R.connected _).preconnected
+      ⟨f k, hBroot k, hf k⟩
   let M : MinorModel (capGraph edges) G := {
     bag := C
     connected := by
       intro k
       by_cases hk : k = 0
       · subst k
-        change (G.induce (B 0 ∪ D)).Connected
-        apply G.induce_union_connected (hconn 0).preconnected hDc.preconnected
-        exact ⟨a, show a ∈ B (crossFirst 0) from (hBA 0).symm ▸ haA, haD⟩
-      · rw [show C k = B k from ite_eq_right hk]
-        exact hconn k
+        change (G.induce (T 0 ∪ D)).Connected
+        exact G.induce_union_connected (hTconn 0).preconnected hDc.preconnected ⟨a, haT, haD⟩
+      · rw [show C k = T k from ite_eq_right hk]
+        exact hTconn k
     disjoint := by
       intro i j hne
       by_cases hi : i = 0
       · subst i
         simpa only [C, ↓reduceIte, ite_eq_right hne.symm, disjoint_union_left] using
-          And.intro (hBdisc hne) (hBD hne.symm)
+          And.intro (hTdisc hne) (hTD hne.symm)
       by_cases hj : j = 0
       · subst j
         simpa only [C, ↓reduceIte, ite_eq_right hi, disjoint_union_right] using
-          And.intro (hBdisc hne) (hBD hi).symm
-      · simpa only [C, ite_eq_right hi, ite_eq_right hj] using hBdisc hne
+          And.intro (hTdisc hne) (hTD hi).symm
+      · simpa only [C, ite_eq_right hi, ite_eq_right hj] using hTdisc hne
     contact := by
       intro i j hij
       have he : (i, j) ∈ edges ∨ (j, i) ∈ edges := hij.2
@@ -279,26 +312,130 @@ theorem separated_doublecross_minor_of_rooted_bumps {V : Type} {G : SimpleGraph 
         · exact hcontact 2
         · exact hcontact 3
         · exact ⟨z, by simp only [C, ↓reduceIte]; exact Or.inr hzD,
-            b, show b ∈ C (crossFirst 2) from hBC _ ((hBA 2).symm ▸ hbA), hzb⟩
+            b, hTC 4 hbT, hzb⟩
       rcases he with he | he
       · exact hc he
       · obtain ⟨y, hy, x, hx, hyx⟩ := hc he
         exact ⟨x, hx, y, hy, hyx.symm⟩ }
-  have hBX (k : Fin 8) : B k ∩ X = {f k} := by
-    rcases crossIndex_classify k with h | h
-    · rw [show B k = A (crossIndex k) from (congrArg B h).trans (hBA (crossIndex k)), hPX', ← h]
-    · rw [show B k = {f (crossLast (crossIndex k))} from (congrArg B h).trans (hBB (crossIndex k)), ← h]
-      exact inter_eq_left.mpr (singleton_subset_iff.mpr (hR _ (hf _)))
-  have hCX (k : Fin 8) : C k ∩ X = {f k} := by
-    by_cases hk : k = 0
-    · subst k
-      simp only [C, ↓reduceIte, union_inter_distrib_right, hBX]
-      refine union_eq_left.mpr fun x hx => ?_
-      have he := hDinter hQX hx
-      have haX : a ∈ A 0 ∩ X := ⟨haA, he ▸ hx.2⟩
-      exact he.symm ▸ (hPX' 0 ▸ haX)
-    · simpa only [C, ite_eq_right hk] using hBX k
-  exact minor_of_cap_on_rooted_model R M f hf hR hCX (fun i => Fin.elim0 i)
-    (eight_rail_doublecross_certificate 0 0)
+  have hcap (i : Fin (8 + 0)) : capVertex (rails := 8) (junctions := 0) i =
+      Sum.inl (toLex (0, i)) := by
+    have he : i = (show Fin 8 from i).castAdd 0 := rfl
+    conv_lhs => rw [he]
+    simp only [capVertex, Fin.addCases_left]
+  apply (eight_rail_doublecross_certificate 0 0).trans
+  refine cappedCylinder_minor_of_models R M (fun i => ⟨f i, hf i, hTC i (Or.inr (hf i))⟩) ?_
+  intro i k hne
+  have hne' : toLex (0, i) ≠ k := fun he => hne ((hcap i).trans (congrArg Sum.inl he))
+  by_cases hi : i = 0
+  · subst i
+    change Disjoint (R.bag k) (T 0 ∪ D)
+    refine disjoint_union_right.mpr ⟨(hTR hne').symm, ?_⟩
+    refine Set.disjoint_left.mpr fun x hxR hxD => ?_
+    have he := hDinter hQX ⟨hxD, hR _ hxR⟩
+    exact Set.disjoint_left.mp (hTR hne') haT (he ▸ hxR)
+  · change Disjoint (R.bag k) (C i)
+    rw [show C i = T i from ite_eq_right hi]
+    exact (hTR hne').symm
+
+/-- The two crossed pairs use eight rails. Each connector foot off the
+bumps adds one rail next to the first rail of its pair. -/
+def separatedDoublecrossRailCount (left right : Bool) : ℕ :=
+  8 + left.toNat + right.toNat
+
+/-- Merge an extra connector rail with the neighbouring first bump rail.
+The two rails in such a group can occur in either order. -/
+def separatedDoublecrossRailGroup (left right : Bool)
+    (k : Fin (separatedDoublecrossRailCount left right)) : Fin 8 :=
+  ((if left then [0, 0, 1, 2, 3] else [0, 1, 2, 3]) ++
+    (if right then [4, 4, 5, 6, 7] else [4, 5, 6, 7]))[k.val]?.getD 0
+
+private instance railAdjDecidable (n : ℕ) : DecidableRel (railCycle n).Adj := by
+  intro i j
+  unfold railCycle railCyclicNext railLinearNext
+  dsimp
+  infer_instance
+
+private theorem separated_doublecross_groups (left right : Bool) :
+    let group := separatedDoublecrossRailGroup left right
+    (∀ i, ∃ j, group j = i) ∧
+    (∀ i j, group i = group j → i ≠ j → (railCycle _).Adj i j) ∧
+    ∀ i j, (railCycle 8).Adj i j →
+      ∃ k l, group k = i ∧ group l = j ∧ (railCycle _).Adj k l := by
+  cases left <;> cases right <;> decide
+
+private def groupedRingModel {t : ℕ} (group : Fin t → Fin 8)
+    (hcover : ∀ i, ∃ j, group j = i)
+    (hwithin : ∀ i j, group i = group j → i ≠ j → (railCycle t).Adj i j)
+    (hbetween : ∀ i j, (railCycle 8).Adj i j →
+      ∃ k l, group k = i ∧ group l = j ∧ (railCycle t).Adj k l) :
+    MinorModel (ringGrid 3 8) (ringGrid 3 t) where
+  bag i := {j | (ofLex j).1 = (ofLex i).1 ∧ group (ofLex j).2 = (ofLex i).2}
+  connected i := by
+    obtain ⟨l, hl⟩ := hcover (ofLex i).2
+    let S : Set (CylinderCoordinate 3 t) :=
+      {j | (ofLex j).1 = (ofLex i).1 ∧ group (ofLex j).2 = (ofLex i).2}
+    let lo := toLex ((ofLex i).1, l)
+    let start : S := ⟨lo, rfl, hl⟩
+    refine (connected_iff_exists_forall_reachable ((ringGrid 3 t).induce S)).mpr ⟨start, ?_⟩
+    rintro ⟨k, hk, hkg⟩
+    by_cases h : l = (ofLex k).2
+    · have he : lo = k := ofLex.injective (Prod.ext hk.symm h)
+      have hs : start = (⟨k, hk, hkg⟩ : S) := Subtype.ext he
+      exact hs ▸ Reachable.rfl
+    · exact Adj.reachable (G := (ringGrid 3 t).induce S)
+        (Or.inl ⟨hk.symm, hwithin _ _ (hl.trans hkg.symm) h⟩)
+  disjoint := by
+    intro i j h
+    refine Set.disjoint_left.mpr fun k hki hkj => h ?_
+    exact ofLex.injective (Prod.ext (hki.1.symm.trans hkj.1) (hki.2.symm.trans hkj.2))
+  contact := by
+    intro i j hij
+    rcases hij with ⟨hij, hrow⟩ | ⟨hij, hcol⟩
+    · obtain ⟨k, l, hk, hl, hkl⟩ := hbetween _ _ hrow
+      exact ⟨toLex ((ofLex i).1, k), ⟨rfl, hk⟩, toLex ((ofLex j).1, l), ⟨rfl, hl⟩,
+        Or.inl ⟨hij, hkl⟩⟩
+    · obtain ⟨k, hk⟩ := hcover (ofLex i).2
+      exact ⟨toLex ((ofLex i).1, k), ⟨rfl, hk⟩, toLex ((ofLex j).1, k), ⟨rfl, hk.trans hij⟩,
+        Or.inr ⟨rfl, hcol⟩⟩
+
+/-- Lift the separated doublecross cap for all connector placements on a
+combed, cyclically ordered cylinder. A connector end belongs either to
+the allowed portion of a bump or to a rim bag in that bump's first group. -/
+theorem separated_doublecross_minor_of_ordered_rooted_cap {V : Type} {G : SimpleGraph V}
+    (left right : Bool) (R : MinorModel (ringGrid 3 (separatedDoublecrossRailCount left right)) G)
+    {X : Set V} (hR : ∀ k, R.bag k ⊆ X)
+    (f : Fin 8 → V) (rail : Fin 8 → Fin (separatedDoublecrossRailCount left right))
+    (hrail : ∀ k, separatedDoublecrossRailGroup left right (rail k) = k)
+    (hf : ∀ k, f k ∈ R.bag (toLex (0, rail k)))
+    (P : Fin 4 → Graph V (Sym2 V)) (Q : Graph V (Sym2 V)) (a b : V)
+    (hP : ∀ i, IsGraphPathWithEnds (Graph.ofSimpleGraph G) (P i)
+      (f (![0, 1, 4, 5] i)) (f (![2, 3, 6, 7] i)))
+    (hPX : ∀ i, V(P i) ∩ X = {f (![0, 1, 4, 5] i), f (![2, 3, 6, 7] i)})
+    (hPd : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (hQ : IsGraphPathWithEnds (Graph.ofSimpleGraph G) Q a b)
+    (ha : a ∈ V(P 0) \ {f 2} ∨
+      ∃ j, separatedDoublecrossRailGroup left right j = 0 ∧ a ∈ R.bag (toLex (0, j)))
+    (hb : b ∈ V(P 2) \ {f 6} ∨
+      ∃ j, separatedDoublecrossRailGroup left right j = 4 ∧ b ∈ R.bag (toLex (0, j)))
+    (hQi : Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i)))
+    (hQX : Disjoint (V(Q) \ {a, b}) X) : IsMinor (clique 6) G := by
+  let group := separatedDoublecrossRailGroup left right
+  obtain ⟨hcover, hwithin, hbetween⟩ := separated_doublecross_groups left right
+  let M := groupedRingModel group hcover hwithin hbetween
+  let R' := M.comp R
+  have hR' (k) : R'.bag k ⊆ X := by
+    rintro z ⟨j, _, hz⟩
+    exact hR j hz
+  have hkeep {i : Fin 8} {j : Fin (separatedDoublecrossRailCount left right)}
+      (h : group j = i) : R.bag (toLex (0, j)) ⊆ R'.bag (toLex (0, i)) :=
+    fun _ hz => ⟨toLex (0, j), ⟨rfl, h⟩, hz⟩
+  refine separated_doublecross_minor_of_rooted_bumps R' hR' f (fun i => hkeep (hrail i) (hf i))
+    P Q a b hP hPX hPd hQ ?_ ?_ hQi hQX
+  · rcases ha with ha | ⟨j, hj, ha⟩
+    · exact Or.inl ha
+    · exact Or.inr (hkeep hj ha)
+  · rcases hb with hb | ⟨j, hj, hb⟩
+    · exact Or.inl hb
+    · exact Or.inr (hkeep hj hb)
 
 end Paper2.ExtLinkages
