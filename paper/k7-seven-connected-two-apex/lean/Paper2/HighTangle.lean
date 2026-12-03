@@ -92,6 +92,8 @@ public import Paper2.HighTangle.ReceiverForest
 public import Paper2.HighTangle.ReceiverGateways
 public import Paper2.HighTangle.ReceiverLabelling
 public import Paper2.HighTangle.ReceiverPortMove
+public import Paper2.HighTangle.ReceiverPolygonalRegistration
+public import Paper2.HighTangle.ReceiverRailFeet
 public import Paper2.HighTangle.ReceiverSociety
 public import Paper2.HighTangle.RimOrder
 public import Paper2.HighTangle.ShortStar
@@ -108,6 +110,7 @@ public import Paper2.HighTangle.TorsoNeighbourhood
 public import Paper2.HighTangle.TorsoBramble
 public import Paper2.HighTangle.TorsoExceptionalAnchors
 public import Paper2.HighTangle.TorsoMarkExpansion
+public import Paper2.HighTangle.TorsoMixedAssembly
 public import Paper2.HighTangle.TorsoSingletonCover
 public import Paper2.HighTangle.TorsoStarLift
 public import Paper2.HighTangle.MixedSupportCover

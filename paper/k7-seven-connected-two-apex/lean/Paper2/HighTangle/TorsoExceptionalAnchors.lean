@@ -24,6 +24,7 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors_with_reservation [Finit
     ∃ E : Finset T.Vertex,
       E.card ≤ 4 * Sep.card + 291 * 2 ^ (((A : Set V) ∪ R) ∪ Sep).ncard + 97 * A.card.choose 4 + b ∧
       ∀ v ∉ E, F.neighborSet (T.anchor v) ⊆ range T.anchor ∧
+        inc (T.anchor v) ∉ Sep ∧
         (∀ y ∈ R, ¬ G.Adj (inc (T.anchor v)) y) ∧
         7 ≤ degree T.graph v + {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ∧
         {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ≤ 3 := by
@@ -131,8 +132,8 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors_with_reservation [Finit
     change 7 ≤ (G.neighborSet (a v)).ncard at hdeg
     change (G.neighborSet (a v)).ncard ≤ (T.graph.neighborSet v).ncard + labs.ncard at hle
     change ¬ 4 ≤ labs.ncard at h4
-    change _ ∧ _ ∧ (7 ≤ (T.graph.neighborSet v).ncard + labs.ncard) ∧ labs.ncard ≤ 3
-    exact ⟨hkeep, havoidR, by omega, by omega⟩
+    change _ ∧ _ ∧ _ ∧ (7 ≤ (T.graph.neighborSet v).ncard + labs.ncard) ∧ labs.ncard ≤ 3
+    exact ⟨hkeep, fun hs => (hE v hv).1 (Or.inl hs), havoidR, by omega, by omega⟩
 
 /-- The exceptional-anchor bound with no reserved vertices. -/
 theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
@@ -147,6 +148,6 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
         {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ≤ 3 := by
   obtain ⟨E, hE, hkeep⟩ := T.exists_bounded_exceptional_anchors_with_reservation inc hc hfree
     A Sep ∅ 0 (by simpa using houtside) (by simp) hlarge
-  exact ⟨E, by simpa using hE, fun v hv => ⟨(hkeep v hv).1, (hkeep v hv).2.2⟩⟩
+  exact ⟨E, by simpa using hE, fun v hv => ⟨(hkeep v hv).1, (hkeep v hv).2.2.2⟩⟩
 
 end Paper2.HighTangle

@@ -514,6 +514,12 @@ import Lean
 #print axioms Paper2.HighTangle.connected_receiver_for_bounded_polygonal_templates
 #print axioms Paper2.HighTangle.RailedAnnulus.combed_edge_on_rail
 #print axioms Paper2.HighTangle.RailedAnnulus.combed_vertex_on_unique_rail
+#print axioms Paper2.HighTangle.unique_inward_foot_of_rail
+#print axioms Paper2.HighTangle.RailedAnnulus.combed_inward_port_bound
+#print axioms Paper2.HighTangle.polygonalize_receiver_fixed_vertices
+#print axioms Paper2.HighTangle.receiver_polygonal_registration_of_topological_drawing
+#print axioms Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc
+#print axioms Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover
 
 open Lean Elab Command in
 run_cmd do
@@ -1029,7 +1035,13 @@ run_cmd do
       ``Paper2.HighTangle.exists_marks_avoiding_degree_three_neighbours,
       ``Paper2.HighTangle.connected_receiver_for_bounded_polygonal_templates,
       ``Paper2.HighTangle.RailedAnnulus.combed_edge_on_rail,
-      ``Paper2.HighTangle.RailedAnnulus.combed_vertex_on_unique_rail] do
+      ``Paper2.HighTangle.RailedAnnulus.combed_vertex_on_unique_rail,
+      ``Paper2.HighTangle.unique_inward_foot_of_rail,
+      ``Paper2.HighTangle.RailedAnnulus.combed_inward_port_bound,
+      ``Paper2.HighTangle.polygonalize_receiver_fixed_vertices,
+      ``Paper2.HighTangle.receiver_polygonal_registration_of_topological_drawing,
+      ``Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc,
+      ``Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
