@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtHT2018.CutContacts
+public import Paper2.ExtHT2018.SameFibreJump
 
 /-! Descend jumps that leave the two lifted faces through their projected
 edge on one side of a cut. -/
@@ -110,38 +111,34 @@ theorem fixed_mesh_K7_of_jump_outside_edge_faces [Finite V]
     rintro ⟨z,hz,he⟩
     exact hxA ((Subtype.ext he : z = x') ▸ hz)
 
-/-- In an arbitrary conforming expansion of the fixed mesh, the only
-branch jumps that can avoid producing a complete minor of order seven
-have both ends in one original vertex tree, or have ends on opposite
-lifted disks of the same original edge. -/
+/-- In an arbitrary conforming expansion of the fixed mesh, a branch
+jump that avoids producing a complete minor of order seven has ends
+on opposite lifted disks of the same original edge. -/
 theorem fixed_mesh_expansion_jump_cases {A : GraphWithDisks}
     (hexp : Relation.ReflTransGen ConformingStep
       ⟨Vertex 4,kleinMesh 4,TriangularDisks (kleinMesh 4)⟩ A) :
     ∃ (P : ExpansionProjection (kleinMesh 4) A.graph)
       (face : TriangularDisks (kleinMesh 4) → A.disks),
       (∀ C, P.Tracks C.val (face C).val) ∧
-      ∀ x y, ¬ Confluent A.disks x y → ¬ HasK7Minor (addEdge A.graph x y) →
-        P.project x = P.project y ∨
-          ∃ C D : TriangularDisks (kleinMesh 4), C ≠ D ∧
-            C.val.Adj (P.project x) (P.project y) ∧
-            D.val.Adj (P.project x) (P.project y) ∧
-            x ∈ (face C).val.verts ∧ y ∈ (face D).val.verts := by
+      ∀ x y, x ≠ y → ¬ Confluent A.disks x y → ¬ HasK7Minor (addEdge A.graph x y) →
+        ∃ C D : TriangularDisks (kleinMesh 4), C ≠ D ∧
+          C.val.Adj (P.project x) (P.project y) ∧
+          D.val.Adj (P.project x) (P.project y) ∧
+          x ∈ (face C).val.verts ∧ y ∈ (face D).val.verts := by
   classical
-  have hinc : ∀ C ∈ TriangularDisks (kleinMesh 4), ∀ a ∈ C.verts, ∃ b, C.Adj a b := by
-    intro C hC a ha
-    have hcard := hC.2.1
-    obtain ⟨b,hb,hne⟩ := Set.exists_ne_of_one_lt_ncard (show 1 < C.verts.ncard by omega) a
-    exact ⟨b,by rw [hC.1]; exact ⟨ha,hb,hC.2.2 ha hb hne.symm⟩⟩
-  obtain ⟨P,face,htree,_,hface,_⟩ := exists_expansionProjection_disks hexp hinc
+  obtain ⟨hC,hCover,_,_⟩ := triangular_disks (j := 4) le_rfl
+  obtain ⟨hCircuits,hCover'⟩ := circuit_double_cover_of_expansion hexp hC hCover
+  obtain ⟨P,face,htree,hsurj,hface,_⟩ :=
+    exists_expansionProjection_disks hexp (fun C hC' _ => (hC C hC').incident)
   have hmin : MinDegree (kleinMesh 4) 3 :=
     fun a => Nat.le_trans (by decide) (minDegree_of_connected (kleinMesh_fourConnected le_rfl) a)
   obtain ⟨hfinite,hdeg⟩ := finite_minDegree_of_expansion hexp hmin
   refine ⟨P,face,hface,?_⟩
-  intro x y hjump hfree
+  intro x y hne hjump hfree
   by_cases he : P.project x = P.project y
-  · exact Or.inl he
-  · right
-    have hxy : (kleinMesh 4).Adj (P.project x) (P.project y) := by
+  · exact (hfree (fixed_mesh_K7_of_jump_inside_fibre P hdeg hCircuits hCover' face hsurj hface
+      (htree (P.project y)) he rfl hne hjump)).elim
+  · have hxy : (kleinMesh 4).Adj (P.project x) (P.project y) := by
       by_contra hn
       exact hfree ((fixed_mesh_jump_hasK7Minor _ _ he hn).trans (P.addEdge_isMinor x y))
     have hx : ∃ C : TriangularDisks (kleinMesh 4),

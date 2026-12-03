@@ -34,6 +34,10 @@ public import Paper2.ExtHT2018.FibreCut
 public import Paper2.ExtHT2018.TreeCut
 public import Paper2.ExtHT2018.CutContacts
 public import Paper2.ExtHT2018.ExpansionJump
+public import Paper2.ExtHT2018.ExpandedCircuits
+public import Paper2.ExtHT2018.ExpandedDoubleCover
+public import Paper2.ExtHT2018.TreePairedCuts
+public import Paper2.ExtHT2018.SameFibreJump
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -53,8 +57,9 @@ added edge yields a complete minor of order seven.
 
 In an arbitrary conforming expansion, each original vertex has an induced
 tree fibre, and each lifted disk meets the fibre in a connected trace.
-Cutting a tree fibre reduces branch jumps to jumps within one original
-fibre and jumps between opposite lifted faces of one original edge.
+The lifted disks form a circuit double cover. Cutting a tree fibre
+reduces the remaining branch jumps to jumps between opposite lifted
+faces of one original edge.
 A weakly free cross based at a branch vertex of degree at least four
 forces a further split minor.
 -/

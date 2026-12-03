@@ -106,3 +106,9 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_face_separating_cut
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_outside_edge_faces
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_expansion_jump_cases
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Split.lift_isCircuit
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.circuit_double_cover_of_expansion
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.IsCircuit.exists_second_cut_edge
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.tree_cuts_at_nonadjacent_vertices
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_same_fibre_cut
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_inside_fibre
