@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.AnnulusDrawing
+import Paper2.HighTangle.DiscRouting
 import GraphMinor.Surface.DiscGrow
 import GraphMinor.Surface.Crossing
 import GraphMinor.Surface.SphereDisc
@@ -120,6 +121,40 @@ theorem shared_boundary_alternation (hS : IsClosedSurface S) (hSphere : IsSphere
   rw [← hB'bd]
   exact inward hB' hA' hB'A' (hB'bd.symm ▸ ha.2) (hB'bd.symm ▸ hc.2)
     (hB'bd.symm ▸ hb.2) (hB'bd.symm ▸ hd.2) (hA'bd.symm ▸ h)
+
+/-- A replacement disc missing a plane cycle in its interior retains the
+alternation of their shared contacts on either side of that cycle. -/
+theorem plane_taper_preserves_alternation {A F : Set ℂ} (hA : IsClosedDisc A) (hF : IsOArc F)
+    (havoids : Disjoint (discInt A) F) {a c b d : ℂ}
+    (ha : a ∈ discBd A) (hc : c ∈ discBd A) (hb : b ∈ discBd A) (hd : d ∈ discBd A)
+    (h : PairsCrossOn F a c b d) : PairsCrossOn (discBd A) a c b d := by
+  obtain ⟨_, _, _, _, hac, hbd, hab, had, hcb, hcd, _⟩ := id h
+  by_contra hn
+  obtain ⟨P, Q, hP, hQ, hPc, hQc, hPconn, hQconn, hap, hcp, hbq, hdq, hPQ⟩ :=
+    nonalternating_circle_pairs hA.isOArc_discBd ha hc hb hd hac hbd hab had hcb hcd hn
+  have hPA : P ⊆ A := hP.trans (Surface.discBd_subset A)
+  have hQA : Q ⊆ A := hQ.trans (Surface.discBd_subset A)
+  let J := isJordanParts hF.some
+  have hcover : discInt A ⊆ inner F ∪ outer F := by
+    rw [J.union_eq]
+    exact fun v hv hf => Set.disjoint_left.1 havoids hv hf
+  apply Set.not_disjoint_iff_nonempty_inter.2 _ hPQ
+  rcases IsPreconnected.subset_or_subset J.isOpen_inner J.isOpen_outer J.disjoint hcover
+      hA.isPreconnected_discInt with hin | hout
+  · have hsub : A ⊆ closedInner F := by
+      change A ⊆ inner F ∪ F
+      rw [← J.closure_inner]
+      exact hA.subset_closure_discInt.trans (closure_mono hin)
+    obtain ⟨hD, hDF⟩ := isClosedDisc_closedInner hF
+    exact disc_crossing _ _ _ _ _ _ _ hD (hPA.trans hsub) (hQA.trans hsub)
+      hPc hQc hPconn hQconn hap hcp hbq hdq (hDF.symm ▸ h)
+  · have hsub : A ⊆ (inner F)ᶜ := by
+      apply hA.subset_closure_discInt.trans ((closure_mono hout).trans ?_)
+      rw [J.closure_outer]
+      exact union_subset (fun _ z hz => Set.disjoint_left.1 J.disjoint hz z)
+        (fun _ z hz => J.inner_subset_compl hz z)
+    exact exterior_disc_crossing hF (hPA.trans hsub) (hQA.trans hsub) hPc hPconn.isPreconnected
+      hQconn.isPreconnected hap hcp hbq hdq h
 
 private theorem annular_alternation_one_way {F B : Set S}
     (hF : IsOArc F) (hB : IsClosedDisc B) (hFB : F ⊆ B)

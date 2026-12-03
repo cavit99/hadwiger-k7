@@ -105,6 +105,12 @@ theorem clear_bounded_diameter_groups (zone : DT2014_zone) (clear : DT2014_clear
           · exact Or.inl hf
         · exact Or.inr (Finset.mem_insert_of_mem hf)
 
+/-- The metric laws on the vertex atoms of a drawing. -/
+def VertexTangleDistance {S : Type} [TopologicalSpace S] (H : Drawing S) (d : Set S → Set S → ℕ) : Prop :=
+  let δ : H.V → H.V → ℕ := fun x y => d {x.val} {y.val}
+  (∀ x, δ x x = 0) ∧ (∀ x y, δ x y = δ y x) ∧
+    ∀ x y z, δ x z ≤ δ x y + δ y z
+
 /-- Clear the neighbourhood of one concentrated apex. Failure to obtain
 `m` dispersed roots bounds the number of new faces by `m - 1` and the
 total order loss by `(m - 1) * (4 * (4 * r + 4) + 2)`. -/

@@ -11,10 +11,12 @@ namespace Paper2.HighTangle
 
 open Set SimpleGraph GraphMinor.HP25 GraphMinor.Surface
 
-private theorem circle_match_ordered {k : ℕ} (s t : Fin k → ℝ)
+/-- Match two increasing lists of fractional angles without moving the
+base point of the circle. -/
+theorem circle_match_ordered {k : ℕ} (s t : Fin k → ℝ)
     (hs : StrictMono s) (ht : StrictMono t)
     (hs₀ : ∀ i, s i ∈ Ioo 0 1) (ht₀ : ∀ i, t i ∈ Ioo 0 1) :
-    ∃ σ : Circle ≃ₜ Circle, ∀ i, σ (ee (s i)) = ee (t i) := by
+    ∃ σ : Circle ≃ₜ Circle, σ 1 = 1 ∧ ∀ i, σ (ee (s i)) = ee (t i) := by
   obtain ⟨σ, hσ, hfix, hlist⟩ := GraphMinor.GM07.exists_slide_lists k (List.ofFn s) (List.ofFn t)
     0 1 (by simp) (by simp) (List.pairwise_ofFn.2 (fun _ _ h => hs h))
     (List.pairwise_ofFn.2 (fun _ _ h => ht h)) (List.forall_mem_ofFn_iff.2 hs₀)
@@ -23,8 +25,23 @@ private theorem circle_match_ordered {k : ℕ} (s t : Fin k → ℝ)
     rw [hfix 1 (fun h => lt_irrefl _ h.2), hfix 0 (fun h => lt_irrefl _ h.1), zero_add]
   obtain ⟨ρ, _, hρ⟩ := exists_circle_homeo σ.continuous.continuousOn (hσ.strictMonoOn _) hσ₁
   have hf : (fun i => σ (s i)) = t := List.ofFn_injective ((List.ofFn_comp' s σ).trans hlist)
-  refine ⟨ρ, fun i => ?_⟩
-  rw [hρ _ ⟨(hs₀ i).1.le, (hs₀ i).2.le⟩, congrFun hf i]
+  refine ⟨ρ, ?_, fun i => ?_⟩
+  · simpa only [hfix 0 (fun h => lt_irrefl _ h.1), ee, mul_zero, Circle.exp_zero]
+      using hρ 0 ⟨le_rfl, zero_le_one⟩
+  · rw [hρ _ ⟨(hs₀ i).1.le, (hs₀ i).2.le⟩, congrFun hf i]
+
+/-- A boundary homeomorphism extends to a continuous injective map of
+the whole closed disc. -/
+theorem extend_disc_boundary_homeo {A B : Set ℂ} (hA : IsClosedDisc A) (hB : IsClosedDisc B)
+    (θ : discBd A ≃ₜ discBd B) :
+    ∃ f : ℂ → ℂ, ContinuousOn f A ∧ InjOn f A ∧ MapsTo f A B ∧
+      ∀ x : discBd A, f x.val = (θ x).val := by
+  obtain ⟨g, h, hg, he⟩ := exists_bdMatch θ
+  obtain ⟨ψ, χ, hχ, hψ⟩ := exists_bdMatch_closedInner hA.isOArc_discBd hB.isOArc_discBd hg
+  have h₁ := eq_closedInner_of_discBd hA.isOArc_discBd hA rfl
+  have h₂ := eq_closedInner_of_discBd hB.isOArc_discBd hB rfl
+  rw [← h₁, ← h₂] at hχ
+  exact ⟨ψ, hχ.2.2.2.2.1, hχ.2.2.1.injOn, hχ.1, fun x => (hψ x.2).trans (he x)⟩
 
 /-- Put two boundary lists with the same cyclic order into correspondence
 and extend the correspondence across their closed discs. The charts are
@@ -35,15 +52,11 @@ theorem disc_match_ordered {A B : Set ℂ} (hA : IsClosedDisc A) (hB : IsClosedD
     (hs₀ : ∀ i, s i ∈ Ioo 0 1) (ht₀ : ∀ i, t i ∈ Ioo 0 1) :
     ∃ f : ℂ → ℂ, ContinuousOn f A ∧ InjOn f A ∧ MapsTo f A B ∧
       ∀ i, f (α (ee (s i))).val = (β (ee (t i))).val := by
-  obtain ⟨σ, hσ⟩ := circle_match_ordered s t hs ht hs₀ ht₀
+  obtain ⟨σ, _, hσ⟩ := circle_match_ordered s t hs ht hs₀ ht₀
   let θ := α.symm.trans (σ.trans β)
-  obtain ⟨g, h, hg, he⟩ := exists_bdMatch θ
-  obtain ⟨ψ, χ, hχ, hψ⟩ := exists_bdMatch_closedInner ⟨α⟩ ⟨β⟩ hg
-  have h₁ := eq_closedInner_of_discBd ⟨α⟩ hA rfl
-  have h₂ := eq_closedInner_of_discBd ⟨β⟩ hB rfl
-  rw [← h₁, ← h₂] at hχ
-  refine ⟨ψ, hχ.2.2.2.2.1, hχ.2.2.1.injOn, hχ.1, fun i => ?_⟩
-  rw [hψ (α (ee (s i))).2, he]
+  obtain ⟨ψ, hc, hi, hm, hψ⟩ := extend_disc_boundary_homeo hA hB θ
+  refine ⟨ψ, hc, hi, hm, fun i => ?_⟩
+  rw [hψ]
   change (β (σ (α.symm (α (ee (s i)))))).val = (β (ee (t i))).val
   rw [α.symm_apply_apply, hσ]
 

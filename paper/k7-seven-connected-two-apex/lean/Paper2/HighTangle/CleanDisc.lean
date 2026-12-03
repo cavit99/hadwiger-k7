@@ -1,7 +1,6 @@
 module
 
-public import Paper2.HighTangle.VortexHandoff
-public import Paper2.HighTangle.ZoneClearing
+public import Paper2.HighTangle.CleanDiscMetric
 import GraphMinor.GM11.Section5b
 import GraphMinor.GM11.Walks
 
@@ -83,18 +82,12 @@ def TrackedClearing.trans {H : Drawing S} {original : Set (Set S)} {b b' : ℕ}
       obtain ⟨g, hg, hfg⟩ := C'.carries f hfm
       exact mem_iUnion₂.2 ⟨g, hg, hfg hxf⟩
 
-/-- The metric laws on the vertex atoms of a drawing. -/
-def VertexTangleDistance (H : Drawing S) (d : Set S → Set S → ℕ) : Prop :=
-  let δ : H.V → H.V → ℕ := fun x y => d {x.val} {y.val}
-  (∀ x, δ x x = 0) ∧ (∀ x y, δ x y = δ y x) ∧
-    ∀ x y z, δ x z ≤ δ x y + δ y z
-
 /-- Clear one nondispersed set of labelled core vertices, preserving the order
 and face bounds needed for the second application of the dispersion test. -/
 theorem clear_nondispersed_and_track [T2Space S] (zone : DT2014_zone) (clear : DT2014_clear)
     (hS : IsClosedSurface S) {H : Drawing S} {θ : ℕ}
     {T : Set (Hypergraph S (Set S) × Hypergraph S (Set S))} {d : Set S → Set S → ℕ}
-    (hMetric : GM14.HasTangleMetric H θ T d) (hLaws : VertexTangleDistance H d) (r m b : ℕ) (X : Set H.V)
+    (hMetric : GM14.HasTangleMetric H θ T d) (r m b : ℕ) (X : Set H.V)
     (F : Finset (Set S)) (hF : (F : Set (Set S)) ⊆ H.R) (hb : F.card ≤ b)
     (horder : (m - 1) * (4 * (4 * r + 4) + 2) + 1 ≤ θ)
     (hpack : ∀ Y ⊆ X, Separated (fun x y : H.V => d {x.val} {y.val}) (2 * r + 1) Y → Y.ncard < m) :
@@ -102,7 +95,7 @@ theorem clear_nondispersed_and_track [T2Space S] (zone : DT2014_zone) (clear : D
       (T' : Set (Hypergraph S (Set S) × Hypergraph S (Set S))) (d' : Set S → Set S → ℕ),
       θ - (m - 1) * (4 * (4 * r + 4) + 2) ≤ θ' ∧
       GM14.HasTangleMetric C.drawing θ' T' d' ∧ Disjoint C.drawing.V (Subtype.val '' X) := by
-  obtain ⟨hrefl, hsymm, htri⟩ := hLaws
+  obtain ⟨hrefl, hsymm, htri⟩ := vertex_tangle_distance hS hMetric
   obtain ⟨H', θ', T', d', newFaces, hsub, hθ', hMetric', hfree, hcard, hnew, _⟩ :=
     clear_nondispersed_vertices zone clear hS hMetric r m X horder hrefl hsymm htri hpack
   obtain ⟨F', hF', hFaces, hcarry, hcover⟩ := carry_designated_faces_cover hsub F newFaces hF hnew
@@ -197,7 +190,7 @@ private theorem SphericalCut.clear_apex_neighbours (cut : SphericalCut T A₀ a�
     {H : Drawing SphereSpace} {θ : ℕ}
     {t : Set (Hypergraph SphereSpace (Set SphereSpace) × Hypergraph SphereSpace (Set SphereSpace))}
     {d : Set SphereSpace → Set SphereSpace → ℕ} (hMetric : GM14.HasTangleMetric H θ t d)
-    (hLaws : VertexTangleDistance H d) (a : Fin n) (r m b : ℕ)
+    (a : Fin n) (r m b : ℕ)
     (F : Finset (Set SphereSpace)) (hF : (F : Set (Set SphereSpace)) ⊆ H.R) (hb : F.card ≤ b)
     (horder : (m - 1) * (4 * (4 * r + 4) + 2) + 1 ≤ θ)
     (hn : ¬ cut.ApexDispersed H d r m a) :
@@ -205,7 +198,7 @@ private theorem SphericalCut.clear_apex_neighbours (cut : SphericalCut T A₀ a�
       (t' : Set (Hypergraph SphereSpace (Set SphereSpace) × Hypergraph SphereSpace (Set SphereSpace)))
       (d' : Set SphereSpace → Set SphereSpace → ℕ), θ - (m - 1) * (4 * (4 * r + 4) + 2) ≤ θ' ∧
       GM14.HasTangleMetric C.drawing θ' t' d' ∧ cut.apexNeighbours C.drawing a = ∅ := by
-  obtain ⟨C, θ', t', d', hlo, hMetric', hdis⟩ := clear_nondispersed_and_track zone clear hS hMetric hLaws
+  obtain ⟨C, θ', t', d', hlo, hMetric', hdis⟩ := clear_nondispersed_and_track zone clear hS hMetric
     r m b (cut.apexNeighbours H a) F hF hb horder
     (fun Y hY hsep => lt_of_not_ge (fun h => hn ⟨Y, hY, h, hsep⟩))
   refine ⟨C, θ', t', d', hlo, hMetric', Set.eq_empty_iff_forall_notMem.2 ?_⟩
@@ -224,9 +217,6 @@ theorem SphericalCut.clear_major_apices (cut : SphericalCut T A₀ a₁ u₁ b�
     (zone : DT2014_zone) (clear : DT2014_clear) (hS : IsClosedSurface SphereSpace)
     {d : Set SphereSpace → Set SphereSpace → ℕ}
     (hMetric : GM14.HasTangleMetric cut.coreDrawing.drawing cut.respectfulOrder cut.orientation d)
-    (metricLaws : ∀ {J : Drawing SphereSpace} {θ : ℕ}
-      {t : Set (Hypergraph SphereSpace (Set SphereSpace) × Hypergraph SphereSpace (Set SphereSpace))}
-      {δ : Set SphereSpace → Set SphereSpace → ℕ}, GM14.HasTangleMetric J θ t δ → VertexTangleDistance J δ)
     (r₁ m₁ r₂ m₂ reserve : ℕ) (hpos : 1 ≤ reserve)
     (htwoOrder : r₁ ≤ cut.respectfulOrder)
     (hbudget : apexClearingCost r₁ m₁ + max r₂ (apexClearingCost r₂ m₂ + reserve) ≤ cut.respectfulOrder)
@@ -272,7 +262,7 @@ theorem SphericalCut.clear_major_apices (cut : SphericalCut T A₀ a₁ u₁ b�
     · have hneed := (le_max_right r₂ (apexClearingCost r₂ m₂ + reserve)).trans ho
       have hb₂ : apexClearingCost r₂ m₂ + 1 ≤ θ := by omega
       obtain ⟨C', θ', t', d'', hθ', hm', hclear⟩ := cut.clear_apex_neighbours zone clear hS hMetric'
-        (metricLaws hMetric') a r₂ m₂ _ C.designated C.designated_faces C.bound hb₂ hdisp
+        a r₂ m₂ _ C.designated C.designated_faces C.bound hb₂ hdisp
       change θ - apexClearingCost r₂ m₂ ≤ θ' at hθ'
       refine Or.inr ⟨C.trans C', θ', t', d'', by omega, hm', fun c hc => ?_⟩
       by_cases he : c = a
@@ -299,7 +289,7 @@ theorem SphericalCut.clear_major_apices (cut : SphericalCut T A₀ a₁ u₁ b�
           have := le_max_right r₂ (apexClearingCost r₂ m₂ + reserve)
           omega
         obtain ⟨C, θ', t', d', hθ', hMetric', hclear⟩ := cut.clear_apex_neighbours zone clear hS hMetric
-          (metricLaws hMetric) v r₁ m₁ b₁ F hFfaces hFcard ho hv
+          v r₁ m₁ b₁ F hFfaces hFcard ho hv
         change cut.respectfulOrder - apexClearingCost r₁ m₁ ≤ θ' at hθ'
         let C₀ := (start b₁ le_rfl).trans C
         exact hlast C₀ hMetric' (by omega) w hw (fun y hy hyw => (hpair y hy hyw).symm ▸ hclear)

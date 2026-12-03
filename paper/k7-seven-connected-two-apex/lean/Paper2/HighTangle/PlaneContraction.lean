@@ -15,8 +15,8 @@ open Set Topology SimpleGraph GraphMinor.HP25 GraphMinor.Surface
 /-- Collapse a plane arc to one point while keeping every other fibre a
 singleton. The sphere collapse is put back into plane coordinates by
 moving the image of infinity to infinity. -/
-theorem plane_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
-    ∃ f : ℂ → ℂ, Continuous f ∧ ∀ x y,
+theorem plane_surjective_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
+    ∃ f : ℂ → ℂ, Continuous f ∧ Function.Surjective f ∧ ∀ x y,
       f x = f y ↔ x = y ∨ x ∈ range a ∧ y ∈ range a := by
   let T := OnePoint EuclideanPlane
   have hS : IsClosedSurface T := (GraphMinor.GM11.IsSphere.isClosedSurface
@@ -24,7 +24,7 @@ theorem plane_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
   let b := sph ∘ a
   have hb : IsArcMap b := ⟨isOpenEmbedding_sph.continuous.comp ha.1,
     isOpenEmbedding_sph.injective.comp ha.2⟩
-  obtain ⟨C, w, hC, _, hArc, hOutside, hInj, _⟩ := exists_collapse hS hb
+  obtain ⟨C, w, hC, _, hArc, hOutside, hInj, honto⟩ := exists_collapse hS hb
   have hinf : (OnePoint.infty : T) ∉ range b := by
     rintro ⟨r, hr⟩
     exact sph_ne_infty (a r) hr
@@ -50,7 +50,14 @@ theorem plane_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
   have hkg (x : ℂ) : sph (g (k x)) = k x := by
     obtain ⟨z, hz⟩ := hk x
     rw [← hz, hgs]
-  refine ⟨g ∘ k, hg.comp_continuous hkc hk, fun x y => ⟨?_, ?_⟩⟩
+  have hsurj : Function.Surjective (g ∘ k) := by
+    intro y
+    obtain ⟨z, hz⟩ := honto (e.symm (sph y))
+    have hzy : e (C (1, z)) = sph y := (congrArg e hz).trans (e.apply_symm_apply _)
+    rcases eq_infty_or_sph z with rfl | ⟨x, rfl⟩
+    · exact (sph_ne_infty y (hzy.symm.trans he)).elim
+    · exact ⟨x, isOpenEmbedding_sph.injective ((hkg x).trans hzy)⟩
+  refine ⟨g ∘ k, hg.comp_continuous hkc hk, hsurj, fun x y => ⟨?_, ?_⟩⟩
   · intro heq
     have hxy : C (1, sph x) = C (1, sph y) := e.injective (by
       change k x = k y
@@ -66,22 +73,31 @@ theorem plane_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
     · exact congrArg (fun z => g (e z))
         ((hArc _ ((hpre x).2 hx)).trans (hArc _ ((hpre y).2 hy)).symm)
 
+/-- A plane arc collapse with the prescribed fibres. -/
+theorem plane_arc_collapse {a : unitInterval → ℂ} (ha : IsArcMap a) :
+    ∃ f : ℂ → ℂ, Continuous f ∧ ∀ x y,
+      f x = f y ↔ x = y ∨ x ∈ range a ∧ y ∈ range a := by
+  obtain ⟨f, hf, _, hfibre⟩ := plane_surjective_arc_collapse ha
+  exact ⟨f, hf, hfibre⟩
+
 /-- Contract a drawn edge, retaining the labelled images of all vertices.
 Parallel edges in the quotient are represented by one original edge. -/
-theorem planar_edge_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
+theorem planar_edge_quotient_transport {V W : Type} [Finite V] {G : SimpleGraph V}
     (d : PlaneEmbedding G univ) {s t : V} (e : G.Adj s t) (p : V → W)
     (hsurj : Function.Surjective p)
     (hfibre : ∀ x y, p x = p y ↔ x = y ∨ x ∈ ({s, t} : Set V) ∧ y ∈ ({s, t} : Set V)) :
     ∃ (d' : PlaneEmbedding (quotientGraph G p) univ) (f : ℂ → ℂ),
-      Continuous f ∧ (∀ x, d'.pt (p x) = f (d.pt x)) ∧
-      ∀ x y, f x = f y ↔ x = y ∨ x ∈ d.line s t ∧ y ∈ d.line s t := by
+      Continuous f ∧ Function.Surjective f ∧ (∀ x, d'.pt (p x) = f (d.pt x)) ∧
+      (∀ x y, f x = f y ↔ x = y ∨ x ∈ d.line s t ∧ y ∈ d.line s t) ∧
+      ∀ u v, (quotientGraph G p).Adj u v →
+        ∃ a b, p a = u ∧ p b = v ∧ G.Adj a b ∧ d'.line u v = f '' d.line a b := by
   classical
   let K := quotientGraph G p
   let _ : Finite W := Finite.of_surjective p hsurj
   have hst : p s = p t := (hfibre s t).2 (Or.inr ⟨Or.inl rfl, Or.inr rfl⟩)
   have hline := d.isLine s (mem_univ _) t (mem_univ _) e
   obtain ⟨a, ha, haRange, ha₀, ha₁⟩ := hline.exists_arc
-  obtain ⟨f, hfc, hf⟩ := plane_arc_collapse ha
+  obtain ⟨f, hfc, honto, hf⟩ := plane_surjective_arc_collapse ha
   have hf' (x y : ℂ) : f x = f y ↔ x = y ∨ x ∈ d.line s t ∧ y ∈ d.line s t := by
     simpa only [haRange] using hf x y
   have onContracted (x : V) : d.pt x ∈ d.line s t ↔ x ∈ ({s, t} : Set V) := by
@@ -160,7 +176,7 @@ theorem planar_edge_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
     line_comm := ?_
     isLine := ?_
     inter := ?_
-    avoid := ?_ }, f, hfc, hpt, hf'⟩
+    avoid := ?_ }, f, hfc, honto, hpt, hf', fun _ _ h => rep h⟩
   · intro u v
     by_cases h : K.Adj u v
     · have he : (⟨s(u, v), h⟩ : K.edgeSet) = ⟨s(v, u), h.symm⟩ := Subtype.ext Sym2.eq_swap
@@ -198,5 +214,17 @@ theorem planar_edge_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
     have he' : f (d.pt (root w)) = f z := he.symm
     have h := incident eab (ha.symm ▸ hb.symm ▸ e.ne) hz he'
     simpa only [hroot w, ha, hb, mem_insert_iff, mem_singleton_iff] using h
+
+/-- Edge contraction preserves the drawn vertex labels and has exactly one
+non-singleton point fibre. -/
+theorem planar_edge_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
+    (d : PlaneEmbedding G univ) {s t : V} (e : G.Adj s t) (p : V → W)
+    (hsurj : Function.Surjective p)
+    (hfibre : ∀ x y, p x = p y ↔ x = y ∨ x ∈ ({s, t} : Set V) ∧ y ∈ ({s, t} : Set V)) :
+    ∃ (d' : PlaneEmbedding (quotientGraph G p) univ) (f : ℂ → ℂ),
+      Continuous f ∧ (∀ x, d'.pt (p x) = f (d.pt x)) ∧
+      ∀ x y, f x = f y ↔ x = y ∨ x ∈ d.line s t ∧ y ∈ d.line s t := by
+  obtain ⟨d', f, hf, _, hpt, hsame, _⟩ := planar_edge_quotient_transport d e p hsurj hfibre
+  exact ⟨d', f, hf, hpt, hsame⟩
 
 end Paper2.HighTangle

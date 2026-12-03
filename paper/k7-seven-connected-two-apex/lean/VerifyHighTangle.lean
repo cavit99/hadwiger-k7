@@ -184,6 +184,66 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_cosmopolitan_count
 #print axioms Paper2.HighTangle.k7_minor_of_labelled_k6
 #print axioms Paper2.HighTangle.k7_minor_of_wheel_and_cross
+#print axioms Paper2.HighTangle.circle_match_ordered
+#print axioms Paper2.HighTangle.extend_disc_boundary_homeo
+#print axioms Paper2.HighTangle.chart_of_registered_boundary
+#print axioms Paper2.HighTangle.disc_match_registered_boundaries
+#print axioms Paper2.HighTangle.plane_taper_preserves_alternation
+#print axioms Paper2.HighTangle.chain_of_between
+#print axioms Paper2.HighTangle.cycle_crossing_is_invariant
+#print axioms Paper2.HighTangle.orient_finite_rim_from_registration
+#print axioms Paper2.HighTangle.tapered_disc_along_tails
+#print axioms Paper2.HighTangle.tapered_disc_around_star
+#print axioms Paper2.HighTangle.tapered_disc_in_star_side
+#print axioms Paper2.HighTangle.plane_tapered_disc_at_hub
+#print axioms Paper2.HighTangle.planar_of_registered_bridge
+#print axioms Paper2.HighTangle.planar_of_replaced_bridge
+#print axioms Paper2.HighTangle.annular_cross_of_disc_bridge
+#print axioms Paper2.HighTangle.jordan_circle_chart
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.edge_label
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.labelled_walk
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.path_of_subdrawing
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.cycle_of_subdrawing
+#print axioms Paper2.HighTangle.reroute_labelled_annulus
+#print axioms Paper2.HighTangle.disc_drawing_of_planar_hub
+#print axioms Paper2.HighTangle.receiver_disc_bound_of_planar_hub
+#print axioms Paper2.HighTangle.receiver_protected_region_bound
+#print axioms Paper2.HighTangle.minimal_annular_cut_sees_exterior
+#print axioms Paper2.HighTangle.exists_small_minimal_annular_cut
+#print axioms Paper2.HighTangle.disjoint_paths_of_protected_receiver
+#print axioms Paper2.HighTangle.vertex_tangle_distance
+#print axioms Paper2.HighTangle.sphereSpace_isSphere
+#print axioms Paper2.HighTangle.sphereSpace_isClosedSurface
+#print axioms Paper2.HighTangle.SphericalCut.exists_tangle_metric
+#print axioms Paper2.HighTangle.templateEdgeIndex_pair
+#print axioms Paper2.HighTangle.TemplateSubdivision.replacement_isPath
+#print axioms Paper2.HighTangle.TemplateSubdivision.branch_mem_liftWalk
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_isPath
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_isCycle
+#print axioms Paper2.HighTangle.wall_row_path
+#print axioms Paper2.HighTangle.wall_row_detour
+#print axioms Paper2.HighTangle.wall_strip_path
+#print axioms Paper2.HighTangle.wall_rectangle_cycle
+#print axioms Paper2.HighTangle.wall_nested_rectangle_cycles
+#print axioms Paper2.HighTangle.wall_alternating_top_detours
+#print axioms Paper2.HighTangle.wall_translate_embedding
+#print axioms Paper2.HighTangle.plane_surjective_arc_collapse
+#print axioms Paper2.HighTangle.planar_edge_quotient_transport
+#print axioms Paper2.HighTangle.planar_connected_quotient_transport
+#print axioms Paper2.HighTangle.planar_minor_transport
+#print axioms Paper2.HighTangle.face_carried_by_plane_quotient
+#print axioms Paper2.HighTangle.sides_preserved_by_plane_quotient
+#print axioms Paper2.HighTangle.PlaneMinor.drawn_subset_image
+#print axioms Paper2.HighTangle.PlaneMinor.carries_face
+#print axioms Paper2.HighTangle.face_at_deleted_vertex
+#print axioms Paper2.HighTangle.PlaneMinor.cover_faces_at_deleted_vertices
+#print axioms Paper2.HighTangle.face_of_cycle_side_without_incident_edge
+#print axioms Paper2.HighTangle.PlaneMinor.lifts_literal_facial_cycle
+#print axioms Paper2.HighTangle.four_attachment_class_le
+#print axioms Paper2.HighTangle.discarded_component_contact_bound
+#print axioms Paper2.HighTangle.AnchoredTorso.exists_two_labelled_fan
+#print axioms Paper2.HighTangle.torso_euler_curvature_lower
+#print axioms Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds
 
 open Lean Elab Command in
 run_cmd do
@@ -369,7 +429,67 @@ run_cmd do
       ``Paper2.HighTangle.nonplanar_after_removing_three_edges,
       ``Paper2.HighTangle.receiver_cosmopolitan_count,
       ``Paper2.HighTangle.k7_minor_of_labelled_k6,
-      ``Paper2.HighTangle.k7_minor_of_wheel_and_cross] do
+      ``Paper2.HighTangle.k7_minor_of_wheel_and_cross,
+      ``Paper2.HighTangle.circle_match_ordered,
+      ``Paper2.HighTangle.extend_disc_boundary_homeo,
+      ``Paper2.HighTangle.chart_of_registered_boundary,
+      ``Paper2.HighTangle.disc_match_registered_boundaries,
+      ``Paper2.HighTangle.plane_taper_preserves_alternation,
+      ``Paper2.HighTangle.chain_of_between,
+      ``Paper2.HighTangle.cycle_crossing_is_invariant,
+      ``Paper2.HighTangle.orient_finite_rim_from_registration,
+      ``Paper2.HighTangle.tapered_disc_along_tails,
+      ``Paper2.HighTangle.tapered_disc_around_star,
+      ``Paper2.HighTangle.tapered_disc_in_star_side,
+      ``Paper2.HighTangle.plane_tapered_disc_at_hub,
+      ``Paper2.HighTangle.planar_of_registered_bridge,
+      ``Paper2.HighTangle.planar_of_replaced_bridge,
+      ``Paper2.HighTangle.annular_cross_of_disc_bridge,
+      ``Paper2.HighTangle.jordan_circle_chart,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.edge_label,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.labelled_walk,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.path_of_subdrawing,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.cycle_of_subdrawing,
+      ``Paper2.HighTangle.reroute_labelled_annulus,
+      ``Paper2.HighTangle.disc_drawing_of_planar_hub,
+      ``Paper2.HighTangle.receiver_disc_bound_of_planar_hub,
+      ``Paper2.HighTangle.receiver_protected_region_bound,
+      ``Paper2.HighTangle.minimal_annular_cut_sees_exterior,
+      ``Paper2.HighTangle.exists_small_minimal_annular_cut,
+      ``Paper2.HighTangle.disjoint_paths_of_protected_receiver,
+      ``Paper2.HighTangle.vertex_tangle_distance,
+      ``Paper2.HighTangle.sphereSpace_isSphere,
+      ``Paper2.HighTangle.sphereSpace_isClosedSurface,
+      ``Paper2.HighTangle.SphericalCut.exists_tangle_metric,
+      ``Paper2.HighTangle.templateEdgeIndex_pair,
+      ``Paper2.HighTangle.TemplateSubdivision.replacement_isPath,
+      ``Paper2.HighTangle.TemplateSubdivision.branch_mem_liftWalk,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_isPath,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_isCycle,
+      ``Paper2.HighTangle.wall_row_path,
+      ``Paper2.HighTangle.wall_row_detour,
+      ``Paper2.HighTangle.wall_strip_path,
+      ``Paper2.HighTangle.wall_rectangle_cycle,
+      ``Paper2.HighTangle.wall_nested_rectangle_cycles,
+      ``Paper2.HighTangle.wall_alternating_top_detours,
+      ``Paper2.HighTangle.wall_translate_embedding,
+      ``Paper2.HighTangle.plane_surjective_arc_collapse,
+      ``Paper2.HighTangle.planar_edge_quotient_transport,
+      ``Paper2.HighTangle.planar_connected_quotient_transport,
+      ``Paper2.HighTangle.planar_minor_transport,
+      ``Paper2.HighTangle.face_carried_by_plane_quotient,
+      ``Paper2.HighTangle.sides_preserved_by_plane_quotient,
+      ``Paper2.HighTangle.PlaneMinor.drawn_subset_image,
+      ``Paper2.HighTangle.PlaneMinor.carries_face,
+      ``Paper2.HighTangle.face_at_deleted_vertex,
+      ``Paper2.HighTangle.PlaneMinor.cover_faces_at_deleted_vertices,
+      ``Paper2.HighTangle.face_of_cycle_side_without_incident_edge,
+      ``Paper2.HighTangle.PlaneMinor.lifts_literal_facial_cycle,
+      ``Paper2.HighTangle.four_attachment_class_le,
+      ``Paper2.HighTangle.discarded_component_contact_bound,
+      ``Paper2.HighTangle.AnchoredTorso.exists_two_labelled_fan,
+      ``Paper2.HighTangle.torso_euler_curvature_lower,
+      ``Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

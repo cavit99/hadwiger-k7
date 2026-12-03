@@ -7,21 +7,65 @@ public import Paper2.Elementary
 
 namespace Paper2.HighTangle
 
-open Set SimpleGraph
+open GraphMinor.HP25 Set SimpleGraph
+
+private def pullPlaneEmbedding {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
+    (d : PlaneEmbedding G univ) (f : H →g G) (hf : Function.Injective f) : PlaneEmbedding H univ where
+  pt := d.pt ∘ f
+  line := fun u v => d.line (f u) (f v)
+  finite := by
+    let _ : Finite V := Finite.of_finite_univ d.finite
+    let _ : Finite W := Finite.of_injective f hf
+    exact finite_univ
+  injOn := fun _ _ _ _ h => hf (d.injOn trivial trivial h)
+  line_comm := fun u v => d.line_comm (f u) (f v)
+  isLine := fun _ _ _ _ h => d.isLine _ trivial _ trivial (f.map_adj h)
+  inter := by
+    intro a _ b _ c _ e _ hab hce hne z hz
+    have hne' : s(f a, f b) ≠ s(f c, f e) := by
+      intro h
+      exact hne (Sym2.map.injective hf h)
+    obtain ⟨x, ⟨hx₁, hx₂⟩, h⟩ := d.inter _ trivial _ trivial _ trivial _ trivial
+      (f.map_adj hab) (f.map_adj hce) hne' hz
+    rcases hx₁ with rfl | rfl
+    · exact ⟨a, ⟨Or.inl rfl, hx₂.imp (fun e => hf e) (fun e => hf e)⟩, h⟩
+    · exact ⟨b, ⟨Or.inr rfl, hx₂.imp (fun e => hf e) (fun e => hf e)⟩, h⟩
+  avoid := fun _ _ _ _ hab _ _ h =>
+    (d.avoid _ trivial _ trivial (f.map_adj hab) _ trivial h).imp (fun e => hf e) (fun e => hf e)
+
+/-- The drawn edges whose two ends have the same quotient vertex. -/
+def drawnFibreEdges {V W : Type} {G : SimpleGraph V}
+    (d : PlaneEmbedding G univ) (p : V → W) : Set ℂ :=
+  {z | ∃ a b, G.Adj a b ∧ p a = p b ∧ z ∈ d.line a b}
+
+/-- A graph quotient drawing and the continuous plane map that carries
+its vertices and edges. Point identifications are confined to the edges
+within the prescribed vertex fibres. -/
+structure PlaneQuotient {V W : Type} {G : SimpleGraph V}
+    (d : PlaneEmbedding G univ) (p : V → W) (H : SimpleGraph W) where
+  drawing : PlaneEmbedding H univ
+  pointMap : ℂ → ℂ
+  continuous : Continuous pointMap
+  surjective : Function.Surjective pointMap
+  points : ∀ v, drawing.pt (p v) = pointMap (d.pt v)
+  lines : ∀ u v, H.Adj u v → ∃ a b, p a = u ∧ p b = v ∧ G.Adj a b ∧
+    drawing.line u v = pointMap '' d.line a b
+  single : ∀ x ∉ drawnFibreEdges d p, ∀ y, pointMap x = pointMap y → x = y
 
 /-- A quotient of a finite planar graph by connected vertex sets is planar.
 Each induction step identifies the ends of an edge in one fibre. -/
-theorem planar_connected_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
-    (hG : IsPlanar G) (p : V → W) (hp : Function.Surjective p)
-    (hconn : ∀ w, (G.induce (p ⁻¹' {w})).Connected) : IsPlanar (quotientGraph G p) := by
-  suffices key : ∀ n, ∀ {U Z : Type} [Finite U] {H : SimpleGraph U}, IsPlanar H →
+theorem planar_connected_quotient_transport {V W : Type} [Finite V] {G : SimpleGraph V}
+    (d : PlaneEmbedding G univ) (p : V → W) (hp : Function.Surjective p)
+    (hconn : ∀ w, (G.induce (p ⁻¹' {w})).Connected) : Nonempty (PlaneQuotient d p (quotientGraph G p)) := by
+  suffices key : ∀ n, ∀ {U Z : Type} [Finite U] {H : SimpleGraph U} (d : PlaneEmbedding H univ),
       ∀ (f : U → Z), Function.Surjective f →
-        (∀ z, (H.induce (f ⁻¹' {z})).Connected) → order U = n → IsPlanar (quotientGraph H f) from
-    key (order V) hG p hp hconn rfl
+        (∀ z, (H.induce (f ⁻¹' {z})).Connected) → order U = n →
+          Nonempty (PlaneQuotient d f (quotientGraph H f)) from
+    key (order V) d p hp hconn rfl
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    intro U Z _ H hH f hf hconn horder
+    intro U Z _ H d f hf hconn horder
     classical
     by_cases hinj : Function.Injective f
     · let g : Z → U := Function.surjInv hf
@@ -37,7 +81,19 @@ theorem planar_connected_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
           have hb' := hinj ((hg z').trans hb.symm)
           change H.Adj (g z) (g z')
           rwa [ha', hb']⟩
-      exact hH.ofEmbedding inc
+      refine ⟨{
+        drawing := pullPlaneEmbedding d inc.toHom inc.injective
+        pointMap := id
+        continuous := continuous_id
+        surjective := Function.surjective_id
+        points := ?_
+        lines := ?_
+        single := fun _ _ _ h => h }⟩
+      · intro x
+        change d.pt (g (f x)) = d.pt x
+        rw [hinj (hg (f x))]
+      · intro u v h
+        exact ⟨g u, g v, hg u, hg v, inc.toHom.map_adj h, (image_id _).symm⟩
     obtain ⟨x, y, hxy, hne⟩ := Function.not_injective_iff.1 hinj
     let F := f ⁻¹' ({f x} : Set Z)
     obtain ⟨P⟩ := (hconn (f x)).preconnected (⟨x, rfl⟩ : F) ⟨y, hxy.symm⟩
@@ -91,8 +147,7 @@ theorem planar_connected_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
       apply ncard_lt_card
       intro h
       exact (show b ∈ ({b}ᶜ : Set U) from h.symm ▸ mem_univ b) rfl
-    obtain ⟨d⟩ := hH
-    obtain ⟨d', _, _, _, _⟩ := planar_edge_quotient d e q hq hpair
+    obtain ⟨d', c, hcc, hcs, hcp, hcf, hcl⟩ := planar_edge_quotient_transport d e q hq hpair
     have hrc (z : Z) : ((quotientGraph H q).induce (r ⁻¹' {z})).Connected := by
       have heq : q '' (f ⁻¹' {z}) = r ⁻¹' {z} := by
         ext u
@@ -115,13 +170,71 @@ theorem planar_connected_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
         have hqy := (hrq y).trans hy
         have hqne : q x ≠ q y := fun he => hne (hqx.symm.trans ((congrArg r he).trans hqy))
         exact ⟨hne, q x, q y, hqx, hqy, hqne, x, y, rfl, rfl, exy⟩
+    obtain ⟨P⟩ := ih (order U') hsmall d' r hr hrc rfl
     rw [← heq]
-    exact ih (order U') hsmall ⟨d'⟩ r hr hrc rfl
+    refine ⟨{
+      drawing := P.drawing
+      pointMap := P.pointMap ∘ c
+      continuous := P.continuous.comp hcc
+      surjective := P.surjective.comp hcs
+      points := ?_
+      lines := ?_
+      single := ?_ }⟩
+    · intro x
+      change P.drawing.pt (f x) = P.pointMap (c (d.pt x))
+      rw [← hrq x, P.points, hcp]
+    · intro u v h
+      obtain ⟨u', v', hu', hv', huv, hp⟩ := P.lines u v h
+      obtain ⟨a, b, ha, hb, hab, hl⟩ := hcl u' v' huv
+      refine ⟨a, b, (hrq a).symm.trans ((congrArg r ha).trans hu'),
+        (hrq b).symm.trans ((congrArg r hb).trans hv'), hab, ?_⟩
+      rw [hp, hl, image_comp]
+    · intro x hx y hxy
+      have hcSingle (z : ℂ) (h : c x = c z) : x = z := by
+        rcases (hcf x z).1 h with h | ⟨h, _⟩
+        · exact h
+        · exact (hx ⟨a, b, e, hab, h⟩).elim
+      have hx' : c x ∉ drawnFibreEdges d' r := by
+        rintro ⟨u, v, huv, hrv, hm⟩
+        obtain ⟨a, b, ha, hb, hab, hl⟩ := hcl u v huv
+        rw [hl] at hm
+        obtain ⟨z, hz, he⟩ := hm
+        have ha' : f a = r u := (hrq a).symm.trans (congrArg r ha)
+        have hb' : f b = r v := (hrq b).symm.trans (congrArg r hb)
+        exact hx ⟨a, b, hab, ha'.trans (hrv.trans hb'.symm), (hcSingle z he.symm).symm ▸ hz⟩
+      exact hcSingle y (P.single _ hx' _ hxy)
 
-/-- A finite planar graph's minor model induces a planar drawing of the
-modelled graph. Restrict to the union of the bags before taking the quotient. -/
-theorem planar_of_minor_model {V W : Type} [Finite V] {G : SimpleGraph V} {H : SimpleGraph W}
-    (hG : IsPlanar G) (M : MinorModel H G) : IsPlanar H := by
+/-- Quotienting the vertices of a finite planar graph by connected fibres
+preserves planarity. -/
+theorem planar_connected_quotient {V W : Type} [Finite V] {G : SimpleGraph V}
+    (hG : IsPlanar G) (p : V → W) (hp : Function.Surjective p)
+    (hconn : ∀ w, (G.induce (p ⁻¹' {w})).Connected) : IsPlanar (quotientGraph G p) := by
+  obtain ⟨d⟩ := hG
+  obtain ⟨P⟩ := planar_connected_quotient_transport d p hp hconn
+  exact ⟨P.drawing⟩
+
+/-- The drawn edges internal to the bags of a minor model. -/
+def drawnBagEdges {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
+    (d : PlaneEmbedding G univ) (M : MinorModel H G) : Set ℂ :=
+  {z | ∃ w, ∃ a ∈ M.bag w, ∃ b ∈ M.bag w, G.Adj a b ∧ z ∈ d.line a b}
+
+/-- A plane drawing inherited from a minor model, with its vertex and edge
+images recorded before any face comparisons. -/
+structure PlaneMinor {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
+    (d : PlaneEmbedding G univ) (M : MinorModel H G) where
+  drawing : PlaneEmbedding H univ
+  pointMap : ℂ → ℂ
+  continuous : Continuous pointMap
+  surjective : Function.Surjective pointMap
+  points : ∀ w v, v ∈ M.bag w → drawing.pt w = pointMap (d.pt v)
+  lines : ∀ u v, H.Adj u v → ∃ a ∈ M.bag u, ∃ b ∈ M.bag v, G.Adj a b ∧
+    drawing.line u v = pointMap '' d.line a b
+  single : ∀ x ∉ drawnBagEdges d M, ∀ y, pointMap x = pointMap y → x = y
+
+/-- A finite plane graph's minor model induces a drawing whose point map
+contracts only edges internal to branch sets. -/
+theorem planar_minor_transport {V W : Type} [Finite V] {G : SimpleGraph V} {H : SimpleGraph W}
+    (d : PlaneEmbedding G univ) (M : MinorModel H G) : Nonempty (PlaneMinor d M) := by
   classical
   let U := ⋃ w, M.bag w
   let f (v : U) : W := Classical.choose (mem_iUnion.1 v.2)
@@ -144,21 +257,49 @@ theorem planar_of_minor_model {V W : Type} [Finite V] {G : SimpleGraph V} {H : S
     apply (M.connected w).map inc
     intro v
     exact ⟨⟨v.val.val, (hfibre _ _).1 v.2⟩, Subtype.ext (Subtype.ext rfl)⟩
-  have hU : IsPlanar (G.induce U) := hG.ofEmbedding ⟨⟨Subtype.val, Subtype.val_injective⟩, Iff.rfl⟩
-  obtain ⟨d⟩ := planar_connected_quotient hU f hf hconn
+  let into : G.induce U →g G := ⟨Subtype.val, fun h => h⟩
+  let dU := pullPlaneEmbedding d into Subtype.val_injective
+  obtain ⟨P⟩ := planar_connected_quotient_transport dU f hf hconn
+  let b := P.drawing
   have hedge {u v : W} (h : H.Adj u v) : (quotientGraph (G.induce U) f).Adj u v := by
     obtain ⟨x, hx, y, hy, e⟩ := M.contact h
     let x' : U := ⟨x, mem_iUnion.2 ⟨u, hx⟩⟩
     let y' : U := ⟨y, mem_iUnion.2 ⟨v, hy⟩⟩
     exact ⟨h.ne, x', y', (hfibre x' u).2 hx, (hfibre y' v).2 hy, e⟩
-  exact ⟨{
-    pt := d.pt
-    line := d.line
-    finite := d.finite
-    injOn := d.injOn
-    line_comm := d.line_comm
-    isLine := fun u hu v hv e => d.isLine u hu v hv (hedge e)
-    inter := fun u hu v hv x hx y hy e e' hne => d.inter u hu v hv x hx y hy (hedge e) (hedge e') hne
-    avoid := fun u hu v hv e w hw => d.avoid u hu v hv (hedge e) w hw }⟩
+  let embedding : PlaneEmbedding H univ :=
+    { pt := b.pt
+      line := b.line
+      finite := b.finite
+      injOn := b.injOn
+      line_comm := b.line_comm
+      isLine := fun u hu v hv e => b.isLine u hu v hv (hedge e)
+      inter := fun u hu v hv x hx y hy e e' hne => b.inter u hu v hv x hx y hy (hedge e) (hedge e') hne
+      avoid := fun u hu v hv e w hw => b.avoid u hu v hv (hedge e) w hw }
+  refine ⟨{
+    drawing := embedding
+    pointMap := P.pointMap
+    continuous := P.continuous
+    surjective := P.surjective
+    points := ?_
+    lines := ?_
+    single := ?_ }⟩
+  · intro w x hx
+    let x' : U := ⟨x, mem_iUnion.2 ⟨w, hx⟩⟩
+    have he : f x' = w := (hfibre _ _).2 hx
+    exact he ▸ P.points x'
+  · intro u v h
+    obtain ⟨x, y, hx, hy, e, hl⟩ := P.lines u v (hedge h)
+    exact ⟨x.val, (hfibre _ _).1 hx, y.val, (hfibre _ _).1 hy, e, hl⟩
+  · intro z hz w hzw
+    apply P.single z ?_ w hzw
+    rintro ⟨x, y, e, hxy, h⟩
+    exact hz ⟨f x, x.val, owns x, y.val, (hfibre _ _).1 hxy.symm, e, h⟩
+
+/-- A minor of a finite planar graph is planar. -/
+theorem planar_of_minor_model {V W : Type} [Finite V] {G : SimpleGraph V} {H : SimpleGraph W}
+    (hG : IsPlanar G) (M : MinorModel H G) : IsPlanar H := by
+  obtain ⟨d⟩ := hG
+  obtain ⟨P⟩ := planar_minor_transport d M
+  exact ⟨P.drawing⟩
 
 end Paper2.HighTangle

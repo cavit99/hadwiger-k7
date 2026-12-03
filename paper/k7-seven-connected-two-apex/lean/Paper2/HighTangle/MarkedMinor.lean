@@ -286,7 +286,9 @@ private theorem marked_contraction_bound {W : Type} [Finite W] {H : SimpleGraph 
     exact mark_no hy.1 hi (sep_ne hRsub ⟨y, hyR⟩ i) r.val r.2 v hv hadj
 
 
-private theorem four_attachment_class_le {I : Type} [Finite I]
+/-- A family of disjoint non-adjacent connected sets with four fixed
+attachments and at most three other contacts has size at most ninety-seven. -/
+theorem four_attachment_class_le {I : Type} [Finite I]
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (U : Set V) (hU : U.ncard = 4)
     (D : I → Set V) (hD : ∀ i, (G.induce (D i)).Connected)
     (hdis : Pairwise fun i j => Disjoint (D i) (D j))

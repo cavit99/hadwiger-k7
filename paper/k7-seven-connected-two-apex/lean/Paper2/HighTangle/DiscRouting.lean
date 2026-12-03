@@ -31,7 +31,7 @@ theorem jordan_ring_contact {F K : Set ℂ}
   · obtain ⟨v, hv, hvin⟩ := hin
     exact Set.disjoint_left.1 J.disjoint hvin (ho hv)
 
-private theorem jordan_circle_chart {F : Set ℂ} (hF : IsOArc F) :
+theorem jordan_circle_chart {F : Set ℂ} (hF : IsOArc F) :
     ∃ H : ℂ ≃ₜ ℂ, H '' Metric.sphere 0 1 = F ∧ H '' Metric.ball 0 1 = inner F := by
   let e := complexPlane.toHomeomorph
   have hUnit : e '' Metric.sphere (0 : ℂ) 1 = UnitCircle := by
