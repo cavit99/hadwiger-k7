@@ -49,7 +49,9 @@ private theorem receiverLeafDrawing_support (R : WallRectangle n) (a : Fin q ↪
   · rintro ⟨i, rfl⟩
     exact Or.inl ⟨i, mem_univ _, rfl⟩
 
-private theorem vertical_membership {x h k : ℝ} (hk : k ≤ h) {z : ℂ}
+/-- A vertical segment stays in its fixed column between the two
+endpoint heights. -/
+theorem receiver_vertical_segment_coordinates {x h k : ℝ} (hk : k ≤ h) {z : ℂ}
     (hz : z ∈ segment ℝ (⟨x, h⟩ : ℂ) ⟨x, k⟩) : z.re = x ∧ k ≤ z.im ∧ z.im ≤ h := by
   obtain ⟨α, β, hα, hβ, hs, rfl⟩ := hz
   simp only [Complex.add_re, Complex.add_im, Complex.smul_re, Complex.smul_im, smul_eq_mul,
@@ -68,7 +70,9 @@ private theorem vertical_membership {x h k : ℝ} (hk : k ≤ h) {z : ℂ}
           exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hk hβ)
         _ = h := by rw [hs, one_mul]
 
-private theorem WallRectangle.holePlane_coordinates (R : WallRectangle n) (z : ℂ) :
+/-- Membership of the plane hole in terms of the real and imaginary
+coordinates. -/
+theorem WallRectangle.holePlane_coordinates (R : WallRectangle n) (z : ℂ) :
     z ∈ R.holePlane ↔ ((R.left : ℝ) + 1 < z.re ∧ z.re < R.right) ∧
       ((R.bottom.val : ℝ) < z.im ∧ z.im < R.top.val) := by
   have hz : receiverComplexCoordinates (z.re, z.im) = z := by
@@ -114,11 +118,11 @@ theorem WallRectangle.receiverShell_place (R : WallRectangle n) (a : Fin q ↪ �
   have onUpper {i : Fin q} {z : ℂ} (h : z ∈ segment ℝ (d.pt (gateway i)) (s.pt i)) :
       z.re = (a i : ℝ) ∧ t - 1 / 4 ≤ z.im ∧ z.im ≤ t := by
     rw [gatePoint, leafPoint] at h
-    exact vertical_membership (by linarith) h
+    exact receiver_vertical_segment_coordinates (by linarith) h
   have onLower {i : Fin q} {z : ℂ} (h : z ∈ segment ℝ (s.pt i) (catalogue.pt (slot i))) :
       z.re = (a i : ℝ) ∧ t - 1 / 2 ≤ z.im ∧ z.im ≤ t - 1 / 4 := by
     rw [leafPoint, atSlot] at h
-    exact vertical_membership (by linarith) h
+    exact receiver_vertical_segment_coordinates (by linarith) h
   have leavesAvoid : Disjoint d.U s.U := by
     refine disjoint_left.2 ?_
     intro z hz hs

@@ -41,7 +41,9 @@ private theorem unit_interval_meets_integer_interval {a b k : ℕ} {x : ℝ}
   · subst k
     exact Or.inr ⟨Nat.lt_succ_self _, wide⟩
 
-private theorem WallRectangle.lattice_in_hole_iff (R : WallRectangle n) (v : WallVertex n) :
+/-- A wall lattice point lies in the open rectangle exactly when it is
+one of the deleted vertices. -/
+theorem WallRectangle.lattice_in_hole_iff (R : WallRectangle n) (v : WallVertex n) :
     rectangularGridPoint v ∈ R.holeCoordinates ↔ v ∈ R.interior := by
   change ((R.left : ℝ) + 1 < (v.1.val : ℝ) ∧ (v.1.val : ℝ) < R.right) ∧
     ((R.bottom.val : ℝ) < (v.2.val : ℝ) ∧ (v.2.val : ℝ) < R.top.val) ↔

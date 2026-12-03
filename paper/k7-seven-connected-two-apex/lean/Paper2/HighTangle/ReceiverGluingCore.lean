@@ -13,8 +13,9 @@ open GraphMinor GraphMinor.Surface GraphMinor.GM09 Set Function Graph
 
 variable {V E S : Type} [TopologicalSpace S] [T2Space S]
 
-/-- Glue a clean rural presentation to the receiver interior along its registered rim. -/
-theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhood V E}
+/-- Glue a clean rural presentation to the receiver interior along its
+registered rim, keeping the map of the entire rural disc. -/
+theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : Neighborhood V E}
     [Nonempty S] (inside : GraphDrawing K S) (P : Presentation N)
     (clean : P.Γ.drawing.U ∩ subBd P.Δ = ⋃ v ∈ N.Ω.bar, graphDrawingVertexSet P.Γ v)
     (hK : K ≤ J) (hN : N.G ≤ J) (hv : V(K) ∪ V(N.G) = V(J))
@@ -25,10 +26,13 @@ theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhoo
     {ν : V → S} (e : discBd P.Δ ≃ₜ discBd B)
     (hregister : ∀ v : V(K), (inside.iso.vertexEquiv v).val = ν v.val)
     (align : ∀ v ∈ N.Ω.bar, ∀ z : discBd P.Δ, z.val = vertexPt P.Γ v → (e z).val = ν v) :
-    ∃ (outside : GraphDrawing N.G S) (joint : GraphDrawing J S),
+    ∃ (outside : GraphDrawing N.G S) (joint : GraphDrawing J S) (f : EuclideanPlane → S),
       outside.drawing.U ⊆ B ∧ joint.drawing.U = inside.drawing.U ∪ outside.drawing.U ∧
-      ∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
-        (inside.iso.vertexEquiv v).val := by
+      (∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
+        (inside.iso.vertexEquiv v).val) ∧
+      ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧ MapsTo f P.Δ B ∧ outside.drawing.U = f '' P.Γ.drawing.U ∧
+      ∀ v : V(N.G), (joint.iso.vertexEquiv ⟨v.val, hN.vertexSet_mono v.2⟩).val =
+        f (vertexPt P.Γ v.val) := by
   classical
   have νinj : InjOn ν V(K) := by
     intro x hx y hy eq
@@ -110,7 +114,29 @@ theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhoo
     exact ⟨u, hshared.symm ▸ hu, (τK u (bar_K hu)).trans eq⟩
   obtain ⟨joint, hj, hjregister⟩ :=
     GM09.GraphDrawing.glue hK hN hv he hd τinj inside outside inτ outτ meet
-  exact ⟨outside, joint, hout_B, hj, fun v =>
-    (hjregister ⟨v.val, hK.vertexSet_mono v.2⟩).trans (inτ v).symm⟩
+  exact ⟨outside, joint, f, hout_B, hj, (fun v =>
+    (hjregister ⟨v.val, hK.vertexSet_mono v.2⟩).trans (inτ v).symm), hc, f_inj, hf, hout,
+    fun v => (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (τN v.val v.2)⟩
+
+/-- Glue a clean rural presentation to the receiver interior along its registered rim. -/
+theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhood V E}
+    [Nonempty S] (inside : GraphDrawing K S) (P : Presentation N)
+    (clean : P.Γ.drawing.U ∩ subBd P.Δ = ⋃ v ∈ N.Ω.bar, graphDrawingVertexSet P.Γ v)
+    (hK : K ≤ J) (hN : N.G ≤ J) (hv : V(K) ∪ V(N.G) = V(J))
+    (he : E(K) ∪ E(N.G) = E(J)) (hd : Disjoint E(K) E(N.G))
+    (hshared : V(K) ∩ V(N.G) = N.Ω.bar)
+    (A : Set S) {B : Set S} (hB : IsClosedDisc B)
+    (hin : inside.drawing.U ⊆ A) (hab : A ∩ B ⊆ discBd B)
+    {ν : V → S} (e : discBd P.Δ ≃ₜ discBd B)
+    (hregister : ∀ v : V(K), (inside.iso.vertexEquiv v).val = ν v.val)
+    (align : ∀ v ∈ N.Ω.bar, ∀ z : discBd P.Δ, z.val = vertexPt P.Γ v → (e z).val = ν v) :
+    ∃ (outside : GraphDrawing N.G S) (joint : GraphDrawing J S),
+      outside.drawing.U ⊆ B ∧ joint.drawing.U = inside.drawing.U ∪ outside.drawing.U ∧
+      ∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
+        (inside.iso.vertexEquiv v).val := by
+  obtain ⟨outside, joint, _, hOut, hJoint, hInside, _⟩ :=
+    receiver_glue_registered_presentation_with_image inside P clean hK hN hv he hd hshared
+      A hB hin hab e hregister align
+  exact ⟨outside, joint, hOut, hJoint, hInside⟩
 
 end Paper2.HighTangle

@@ -74,6 +74,7 @@ public import Paper2.HighTangle.PlaneShortStar
 public import Paper2.HighTangle.PlaneStar
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
+public import Paper2.HighTangle.ReceiverCosmopolitan
 public import Paper2.HighTangle.ReceiverBand
 public import Paper2.HighTangle.ReceiverCollar
 public import Paper2.HighTangle.ReceiverCombing
@@ -84,12 +85,16 @@ public import Paper2.HighTangle.ReceiverObstructions
 public import Paper2.HighTangle.ReceiverBoundary
 public import Paper2.HighTangle.ReceiverBelt
 public import Paper2.HighTangle.ReceiverClearedDisc
+public import Paper2.HighTangle.ReceiverCap
+public import Paper2.HighTangle.ReceiverTruncationCap
 public import Paper2.HighTangle.ReceiverSphericalCut
 public import Paper2.HighTangle.ReceiverCatalogue
 public import Paper2.HighTangle.ReceiverGluing
 public import Paper2.HighTangle.ReceiverRuralOutcomes
 public import Paper2.HighTangle.ReceiverTurtle
-public import Paper2.HighTangle.ReceiverShellPlacement
+public import Paper2.HighTangle.ReceiverShellPlanting
+public import Paper2.HighTangle.ReceiverShellProtection
+public import Paper2.HighTangle.ReceiverShellCatalogue
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
 public import Paper2.HighTangle.ReceiverGateways

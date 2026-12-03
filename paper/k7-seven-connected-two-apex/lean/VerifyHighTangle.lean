@@ -532,6 +532,25 @@ import Lean
 #print axioms Paper2.HighTangle.WallRectangle.receiverShell_drawing
 #print axioms Paper2.HighTangle.receiver_matched_sum_drawing
 #print axioms Paper2.HighTangle.WallRectangle.receiverShell_place
+#print axioms Paper2.HighTangle.receiver_truncation_union_degrees
+#print axioms Paper2.HighTangle.receiver_cosmopolitan_of_capped_truncations
+#print axioms Paper2.HighTangle.receiver_planar_cap
+#print axioms Paper2.HighTangle.receiver_glue_registered_presentation_with_image
+#print axioms Paper2.HighTangle.receiver_glue_rural_neighborhood_with_image
+#print axioms Paper2.HighTangle.receiver_cap_of_planar_truncation
+#print axioms Paper2.HighTangle.receiver_cosmopolitan_of_glued_disc
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_no_isolated
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_degree
+#print axioms Paper2.HighTangle.WallRectangle.receiverCollar_degrees
+#print axioms Paper2.HighTangle.WallRectangle.plant_receiver_shell
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_gateways
+#print axioms Paper2.HighTangle.WallRectangle.receiverUpperBox_connected
+#print axioms Paper2.HighTangle.WallRectangle.receiverUpperBox_avoids_ring
+#print axioms Paper2.HighTangle.WallRectangle.receiverGateway_mem_upperBox
+#print axioms Paper2.HighTangle.WallRectangle.receiverCatalogue_in_hole
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_detours
+#print axioms Paper2.HighTangle.WallRectangle.drawn_receiverShell_enclosure
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_protected_path
 
 open Lean Elab Command in
 run_cmd do
@@ -1065,7 +1084,26 @@ run_cmd do
       ``Paper2.HighTangle.WallRectangle.receiverShell_line_avoids_hole,
       ``Paper2.HighTangle.WallRectangle.receiverShell_drawing,
       ``Paper2.HighTangle.receiver_matched_sum_drawing,
-      ``Paper2.HighTangle.WallRectangle.receiverShell_place] do
+      ``Paper2.HighTangle.WallRectangle.receiverShell_place,
+      ``Paper2.HighTangle.receiver_truncation_union_degrees,
+      ``Paper2.HighTangle.receiver_cosmopolitan_of_capped_truncations,
+      ``Paper2.HighTangle.receiver_planar_cap,
+      ``Paper2.HighTangle.receiver_glue_registered_presentation_with_image,
+      ``Paper2.HighTangle.receiver_glue_rural_neighborhood_with_image,
+      ``Paper2.HighTangle.receiver_cap_of_planar_truncation,
+      ``Paper2.HighTangle.receiver_cosmopolitan_of_glued_disc,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_no_isolated,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_degree,
+      ``Paper2.HighTangle.WallRectangle.receiverCollar_degrees,
+      ``Paper2.HighTangle.WallRectangle.plant_receiver_shell,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_gateways,
+      ``Paper2.HighTangle.WallRectangle.receiverUpperBox_connected,
+      ``Paper2.HighTangle.WallRectangle.receiverUpperBox_avoids_ring,
+      ``Paper2.HighTangle.WallRectangle.receiverGateway_mem_upperBox,
+      ``Paper2.HighTangle.WallRectangle.receiverCatalogue_in_hole,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_detours,
+      ``Paper2.HighTangle.WallRectangle.drawn_receiverShell_enclosure,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_protected_path] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
