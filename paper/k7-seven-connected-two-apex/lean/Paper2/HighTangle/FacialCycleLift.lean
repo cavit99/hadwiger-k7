@@ -116,18 +116,17 @@ theorem face_of_cycle_side_without_incident_edge (d : PlaneEmbedding G univ) (hc
   · exact (hs.antisymm hSf) ▸ hf
   · exact (Set.disjoint_left.1 hSU hz (hu hzf)).elim
 
-/-- A facial cycle whose vertices have retained all their literal edges
-lifts to a facial cycle on the original anchors. The side of the cycle is
-the same in both drawings. -/
-theorem PlaneMinor.lifts_literal_facial_cycle {d : PlaneEmbedding G univ} (hconn : G.Connected)
+/-- A cycle all of whose vertices retain their incident edges lifts to a
+literal cycle on the anchors, with no contracted points on its trace. -/
+theorem PlaneMinor.protects_literal_cycle {d : PlaneEmbedding G univ}
     {M : MinorModel B G} (P : PlaneMinor d M) (anchor : W ↪ V)
     (hanchor : ∀ u, anchor u ∈ M.bag u) {C : List W} (hC : IsCycleList B C)
     (hbag : ∀ u ∈ C, M.bag u = {anchor u})
-    (hfull : ∀ u ∈ C, G.neighborSet (anchor u) ⊆ range anchor)
-    (hactual : ∀ u v, G.Adj (anchor u) (anchor v) → B.Adj u v)
-    {q : Set ℂ} (hq : q ∈ P.drawing.faces) (hf : frontier q = P.drawing.cycleImage C) :
-    IsCycleList G (C.map anchor) ∧ ∃ r ∈ d.faces,
-      frontier r = d.cycleImage (C.map anchor) ∧ P.pointMap '' r = q := by
+    (hfull : ∀ u ∈ C, G.neighborSet (anchor u) ⊆ range anchor) :
+    IsCycleList G (C.map anchor) ∧ P.pointMap '' d.cycleImage (C.map anchor) = P.drawing.cycleImage C ∧
+      (∀ z ∈ d.cycleImage (C.map anchor), z ∉ drawnBagEdges d M) ∧
+      ∀ u ∈ C, ∀ v, B.Adj u v →
+        G.Adj (anchor u) (anchor v) ∧ P.drawing.line u v = P.pointMap '' d.line (anchor u) (anchor v) := by
   have line (u v : W) (hu : u ∈ C) (e : B.Adj u v) :
       G.Adj (anchor u) (anchor v) ∧ P.drawing.line u v = P.pointMap '' d.line (anchor u) (anchor v) := by
     obtain ⟨x, hx, y, hy, hxy, he⟩ := P.lines u v e
@@ -183,6 +182,22 @@ theorem PlaneMinor.lifts_literal_facial_cycle {d : PlaneEmbedding G univ} (hconn
       intro hbC
       exact e.ne (show a ∈ ({b} : Set V) from noCycle b hb hbC ▸ ha)
     exact Set.disjoint_left.1 (line_disjoint_cycle d hC₀ e haC hbC) h hx
+  exact ⟨hC₀, hcurve, hprotected, fun u hu v e => line u v hu e⟩
+
+/-- A facial cycle whose vertices retain their incident edges has a literal
+facial lift. Boundedness is preserved in the fixed plane drawings. -/
+theorem PlaneMinor.lifts_literal_facial_cycle_bounded {d : PlaneEmbedding G univ} (hconn : G.Connected)
+    {M : MinorModel B G} (P : PlaneMinor d M) (anchor : W ↪ V)
+    (hanchor : ∀ u, anchor u ∈ M.bag u) {C : List W} (hC : IsCycleList B C)
+    (hbag : ∀ u ∈ C, M.bag u = {anchor u})
+    (hfull : ∀ u ∈ C, G.neighborSet (anchor u) ⊆ range anchor)
+    (hactual : ∀ u v, G.Adj (anchor u) (anchor v) → B.Adj u v)
+    {q : Set ℂ} (hq : q ∈ P.drawing.faces) (hf : frontier q = P.drawing.cycleImage C) :
+    IsCycleList G (C.map anchor) ∧ ∃ r ∈ d.faces,
+      frontier r = d.cycleImage (C.map anchor) ∧ P.pointMap '' r = q ∧
+      (Bornology.IsBounded r ↔ Bornology.IsBounded q) := by
+  let C₀ := C.map anchor
+  obtain ⟨hC₀, hcurve, hprotected, line⟩ := P.protects_literal_cycle anchor hanchor hC hbag hfull
   let J := isJordanParts (d.isOArc_cycleImage hC₀ (fun _ _ => mem_univ _)).some
   let J' := isJordanParts (P.drawing.isOArc_cycleImage hC (fun _ _ => mem_univ _)).some
   have sides := sides_preserved_by_plane_quotient J J' P.continuous P.surjective hcurve
@@ -194,7 +209,7 @@ theorem PlaneMinor.lifts_literal_facial_cycle {d : PlaneEmbedding G univ} (hconn
     intro x hx y e
     obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hx
     obtain ⟨v, rfl⟩ := hfull u hu e
-    have hl := (line u v hu (hactual u v e)).2
+    have hl := (line u hu v (hactual u v e)).2
     refine Set.disjoint_left.2 ?_
     intro z hz hzS
     have hzQ : P.pointMap z ∈ q := hs ▸ ⟨z, hzS, rfl⟩
@@ -206,9 +221,23 @@ theorem PlaneMinor.lifts_literal_facial_cycle {d : PlaneEmbedding G univ} (hconn
   by_cases hqB : Bornology.IsBounded q
   · have hs := sides.1.trans (P.drawing.eq_inner_of_frontier J' hq hsub hf hqB).symm
     exact ⟨inner (d.cycleImage C₀), makeFace _ _ J.isOpen_inner J.isConnected_inner J.isOpen_outer
-      J.disjoint J.union_eq hs, J.frontier_inner, hs⟩
+      J.disjoint J.union_eq hs, J.frontier_inner, hs, ⟨fun _ => hqB, fun _ => J.isBounded_inner⟩⟩
   · have hs := sides.2.trans (P.drawing.eq_outer_of_frontier J' hq hsub hf hqB).symm
     exact ⟨outer (d.cycleImage C₀), makeFace _ _ J.isOpen_outer J.isConnected_outer J.isOpen_inner
-      J.disjoint.symm (union_comm .. |>.trans J.union_eq) hs, J.frontier_outer, hs⟩
+      J.disjoint.symm (union_comm .. |>.trans J.union_eq) hs, J.frontier_outer, hs,
+      ⟨fun h => (J.not_isBounded_outer h).elim, fun h => (hqB h).elim⟩⟩
+
+/-- The original facial lift with its literal frontier and image. -/
+theorem PlaneMinor.lifts_literal_facial_cycle {d : PlaneEmbedding G univ} (hconn : G.Connected)
+    {M : MinorModel B G} (P : PlaneMinor d M) (anchor : W ↪ V)
+    (hanchor : ∀ u, anchor u ∈ M.bag u) {C : List W} (hC : IsCycleList B C)
+    (hbag : ∀ u ∈ C, M.bag u = {anchor u})
+    (hfull : ∀ u ∈ C, G.neighborSet (anchor u) ⊆ range anchor)
+    (hactual : ∀ u v, G.Adj (anchor u) (anchor v) → B.Adj u v)
+    {q : Set ℂ} (hq : q ∈ P.drawing.faces) (hf : frontier q = P.drawing.cycleImage C) :
+    IsCycleList G (C.map anchor) ∧ ∃ r ∈ d.faces,
+      frontier r = d.cycleImage (C.map anchor) ∧ P.pointMap '' r = q := by
+  obtain ⟨hC₀, r, hr, hfr, himg, _⟩ := P.lifts_literal_facial_cycle_bounded hconn anchor hanchor hC hbag hfull hactual hq hf
+  exact ⟨hC₀, r, hr, hfr, himg⟩
 
 end Paper2.HighTangle

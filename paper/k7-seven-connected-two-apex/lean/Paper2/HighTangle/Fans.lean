@@ -234,8 +234,8 @@ private theorem reattach_blocks [Finite V] {k : ℕ} {center : Fin k → V}
 
 /-- The graph-theoretic part of Lemma 4.7, from the deletion-robust
 four-fan property and the external spider packing theorem. -/
-theorem pack_fans [Finite V] (lt : LT2019_3_5) (k : ℕ) :
-    ∃ budget : ℕ, ∀ {G : SimpleGraph V} {Y good : Set V} (star : V → Set V),
+theorem pack_fans_uniform (lt : LT2019_3_5) (k : ℕ) :
+    ∃ budget : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V} {Y good : Set V} (star : V → Set V),
       Disjoint good Y →
       (∀ x ∈ good, x ∈ star x ∧ G.neighborSet x ⊆ star x ∧ (star x).ncard ≤ 16) →
       (∀ H : Set V, H.ncard ≤ budget →
@@ -248,7 +248,7 @@ theorem pack_fans [Finite V] (lt : LT2019_3_5) (k : ℕ) :
   let m := 4 * k + 1
   obtain ⟨z, hz⟩ := lt m
   refine ⟨16 * k + z, ?_⟩
-  intro G Y good star hy hstar hrobust
+  intro V _ G Y good star hy hstar hrobust
   have choose_round :
       ∀ l ≤ k, ∃ (center : Fin l → V) (B : ∀ i, FanBlock G (center i)),
         (∀ i, center i ∈ good) ∧
@@ -326,6 +326,19 @@ theorem pack_fans [Finite V] (lt : LT2019_3_5) (k : ℕ) :
     ((B j).subset_of_center_and_neighbors (hstar _ (hgood j)).1 (hstar _ (hgood j)).2.1)) hlink
   exact ⟨center, P, hgood, hstars, hP⟩
 
+theorem pack_fans [Finite V] (lt : LT2019_3_5) (k : ℕ) :
+    ∃ budget : ℕ, ∀ {G : SimpleGraph V} {Y good : Set V} (star : V → Set V),
+      Disjoint good Y →
+      (∀ x ∈ good, x ∈ star x ∧ G.neighborSet x ⊆ star x ∧ (star x).ncard ≤ 16) →
+      (∀ H : Set V, H.ncard ≤ budget →
+        ∃ x ∈ good, ∃ P : Fan G x Y 4, Disjoint (star x) H ∧ Disjoint P.vertices H) →
+      ∃ (center : Fin k → V) (P : ∀ i, Fan G (center i) Y 3),
+        (∀ i, center i ∈ good) ∧
+        Pairwise (fun i j => Disjoint (star (center i)) (star (center j))) ∧
+        Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) := by
+  obtain ⟨b, hb⟩ := pack_fans_uniform lt k
+  exact ⟨b, hb⟩
+
 private theorem constant_fiber {L : Type} [Finite L] {k u : ℕ} (f : Fin k → L)
     (hk : Nat.card L * (u - 1) < k) :
     ∃ a : L, ∃ e : Fin u ↪ Fin k, ∀ i, f (e i) = a := by
@@ -349,8 +362,29 @@ private theorem constant_fiber {L : Type} [Finite L] {k u : ℕ} (f : Fin k → 
 
 /-- The common-label refinement of the fan-packing step. In Lemma 4.7 the
 labels are the two-element subsets of the apex set. -/
-theorem pack_fans_same_label [Finite V] {L : Type} [Finite L] (lt : LT2019_3_5)
-    (u : ℕ) :
+theorem pack_fans_same_label_uniform (lt : LT2019_3_5) (u m : ℕ) :
+    ∃ budget : ℕ, ∀ {V L : Type} [Finite V] [Finite L] {G : SimpleGraph V} {Y good : Set V}
+      (_ : Nat.card L ≤ m) (star : V → Set V)
+      (label : good → L),
+      Disjoint good Y →
+      (∀ x ∈ good, x ∈ star x ∧ G.neighborSet x ⊆ star x ∧ (star x).ncard ≤ 16) →
+      (∀ H : Set V, H.ncard ≤ budget →
+        ∃ x ∈ good, ∃ P : Fan G x Y 4, Disjoint (star x) H ∧ Disjoint P.vertices H) →
+      ∃ (center : Fin u → good) (P : ∀ i, Fan G (center i).val Y 3) (a : L),
+        (∀ i, label (center i) = a) ∧
+        Pairwise (fun i j => Disjoint (star (center i).val) (star (center j).val)) ∧
+        Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) := by
+  let k := m * (u - 1) + 1
+  obtain ⟨budget, hpack⟩ := pack_fans_uniform lt k
+  refine ⟨budget, ?_⟩
+  intro V L _ _ G Y good hcard star label hY hstar hrobust
+  obtain ⟨c, Q, hc, hstars, hQ⟩ := hpack star hY hstar hrobust
+  obtain ⟨a, e, he⟩ := constant_fiber (fun i => label ⟨c i, hc i⟩)
+    ((Nat.mul_le_mul_right (u - 1) hcard).trans_lt (Nat.lt_succ_self _))
+  exact ⟨fun i => ⟨c (e i), hc (e i)⟩, fun i => Q (e i), a, he,
+    fun _ _ h => hstars (e.injective.ne h), fun _ _ h => hQ (e.injective.ne h)⟩
+
+theorem pack_fans_same_label [Finite V] {L : Type} [Finite L] (lt : LT2019_3_5) (u : ℕ) :
     ∃ budget : ℕ, ∀ {G : SimpleGraph V} {Y good : Set V} (star : V → Set V)
       (label : good → L),
       Disjoint good Y →
@@ -361,15 +395,8 @@ theorem pack_fans_same_label [Finite V] {L : Type} [Finite L] (lt : LT2019_3_5)
         (∀ i, label (center i) = a) ∧
         Pairwise (fun i j => Disjoint (star (center i).val) (star (center j).val)) ∧
         Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) := by
-  let k := Nat.card L * (u - 1) + 1
-  obtain ⟨budget, hpack⟩ := pack_fans (V := V) lt k
-  refine ⟨budget, ?_⟩
-  intro G Y good star label hY hstar hrobust
-  obtain ⟨c, Q, hc, hstars, hQ⟩ := hpack star hY hstar hrobust
-  obtain ⟨a, e, he⟩ := constant_fiber (fun i => label ⟨c i, hc i⟩)
-    (show Nat.card L * (u - 1) < k from Nat.lt_succ_self _)
-  exact ⟨fun i => ⟨c (e i), hc (e i)⟩, fun i => Q (e i), a, he,
-    fun _ _ h => hstars (e.injective.ne h), fun _ _ h => hQ (e.injective.ne h)⟩
+  obtain ⟨b, hb⟩ := pack_fans_same_label_uniform lt u (Nat.card L)
+  exact ⟨b, hb (L := L) le_rfl⟩
 
 /-- The separation condition on the internally four-connected torso needed
 for the last step of Lemma 4.6. -/

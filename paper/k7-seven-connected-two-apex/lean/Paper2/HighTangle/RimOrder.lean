@@ -216,19 +216,20 @@ theorem order_of_registered_rim_feet (φ : PlaneEmbedding G univ)
 
 /-- Orient a rebased cycle so a set of registered feet occurs in increasing
 index order, keeping the first foot at the base vertex. -/
-theorem orient_registered_rim {v : V} (D : G.Walk v v) (hD : D.IsCycle)
+private theorem orient_registered_rim_with_edges {v : V} (D : G.Walk v v) (hD : D.IsCycle)
     {k : ℕ} (q : Fin (k + 3) → ℕ) (hq : Function.Injective q)
     (hlen : ∀ i, q i < D.length) (hzero : q 0 = 0)
     (horder : StrictMono q ∨ StrictAntiOn q (Ioi 0)) :
     ∃ (E : G.Walk v v) (p : Fin (k + 3) → ℕ), E.IsCycle ∧
-      walkVertices E = walkVertices D ∧ StrictMono p ∧ p 0 = 0 ∧
+      walkVertices E = walkVertices D ∧ (∀ e, e ∈ E.edges ↔ e ∈ D.edges) ∧
+      StrictMono p ∧ p 0 = 0 ∧
       ∀ i, p i < E.length ∧ E.getVert (p i) = D.getVert (q i) := by
   rcases horder with h | h
-  · exact ⟨D, q, hD, rfl, h, hzero, fun i => ⟨hlen i, rfl⟩⟩
+  · exact ⟨D, q, hD, rfl, fun _ => Iff.rfl, h, hzero, fun i => ⟨hlen i, rfl⟩⟩
   let p (i : Fin (k + 3)) := if i = 0 then 0 else D.length - q i
   have hpos {i : Fin (k + 3)} (hi : i ≠ 0) : 0 < q i :=
     Nat.pos_of_ne_zero fun he => hi (hq (he.trans hzero.symm))
-  refine ⟨D.reverse, p, hD.reverse, ?_, ?_, by simp [p], ?_⟩
+  refine ⟨D.reverse, p, hD.reverse, ?_, fun _ => by rw [Walk.edges_reverse, List.mem_reverse], ?_, by simp [p], ?_⟩
   · ext z
     simp [walkVertices]
   · intro i j hij
@@ -252,9 +253,20 @@ theorem orient_registered_rim {v : V} (D : G.Walk v v) (hD : D.IsCycle)
       refine ⟨by omega, ?_⟩
       rw [show D.length - (D.length - q i) = q i by omega]
 
+/-- Orient a rebased cycle while keeping the first registered foot fixed. -/
+theorem orient_registered_rim {v : V} (D : G.Walk v v) (hD : D.IsCycle)
+    {k : ℕ} (q : Fin (k + 3) → ℕ) (hq : Function.Injective q)
+    (hlen : ∀ i, q i < D.length) (hzero : q 0 = 0)
+    (horder : StrictMono q ∨ StrictAntiOn q (Ioi 0)) :
+    ∃ (E : G.Walk v v) (p : Fin (k + 3) → ℕ), E.IsCycle ∧
+      walkVertices E = walkVertices D ∧ StrictMono p ∧ p 0 = 0 ∧
+      ∀ i, p i < E.length ∧ E.getVert (p i) = D.getVert (q i) := by
+  obtain ⟨E, p, hc, hv, _, hp, h0, hf⟩ := orient_registered_rim_with_edges D hD q hq hlen hzero horder
+  exact ⟨E, p, hc, hv, hp, h0, hf⟩
+
 /-- Rebase and orient the second cycle using the crossing relation on the
 drawn rims. The indexing refers to exactly the original feet. -/
-theorem orient_cycle_from_annular_registration (φ : PlaneEmbedding G univ)
+private theorem orient_cycle_from_annular_registration_with_edges (φ : PlaneEmbedding G univ)
     {u v : V} (C : G.Walk u u) (D : G.Walk v v) (hc : C.IsCycle) (hd : D.IsCycle)
     {k : ℕ} (p : Fin (k + 3) → ℕ) (hp : StrictMono p) (hpL : ∀ i, p i < C.length)
     (w : Fin (k + 3) ↪ V) (hw : ∀ i, w i ∈ walkVertices D)
@@ -263,7 +275,7 @@ theorem orient_cycle_from_annular_registration (φ : PlaneEmbedding G univ)
         (φ.pt (C.getVert (p c))) (φ.pt (C.getVert (p b))) (φ.pt (C.getVert (p d))) →
       PairsCrossOn (φ.cycleImage D.support.dropLast) (φ.pt (w a)) (φ.pt (w c)) (φ.pt (w b)) (φ.pt (w d))) :
     ∃ (E : G.Walk (w 0) (w 0)) (q : Fin (k + 3) → ℕ), E.IsCycle ∧
-      walkVertices E = walkVertices D ∧ StrictMono q ∧ q 0 = 0 ∧
+      walkVertices E = walkVertices D ∧ (∀ e, e ∈ E.edges ↔ e ∈ D.edges) ∧ StrictMono q ∧ q 0 = 0 ∧
       ∀ i, q i < E.length ∧ E.getVert (q i) = w i := by
   classical
   have hw0 : w 0 ∈ D.support := hw 0
@@ -287,12 +299,30 @@ theorem orient_cycle_from_annular_registration (φ : PlaneEmbedding G univ)
       simp only [cycle_list_get] at h ⊢
       rw [hDC, hqV, hqV, hqV, hqV]
       exact register a c b d h)
-  obtain ⟨E, r, he, hEV, hr, hr0, hrD⟩ := orient_registered_rim D' hd' q hqInj hq hq0 horder
-  exact ⟨E, r, he, hEV.trans hVD, hr, hr0, fun i => ⟨(hrD i).1, (hrD i).2.trans (hqV i)⟩⟩
+  obtain ⟨E, r, he, hEV, hEE, hr, hr0, hrD⟩ := orient_registered_rim_with_edges D' hd' q hqInj hq hq0 horder
+  exact ⟨E, r, he, hEV.trans hVD, fun e => (hEE e).trans (D.rotate_edges (w 0) hw0).mem_iff,
+    hr, hr0, fun i => ⟨(hrD i).1, (hrD i).2.trans (hqV i)⟩⟩
+
+/-- Rebase and orient the second cycle using the crossing relation on the
+drawn rims. -/
+theorem orient_cycle_from_annular_registration (φ : PlaneEmbedding G univ)
+    {u v : V} (C : G.Walk u u) (D : G.Walk v v) (hc : C.IsCycle) (hd : D.IsCycle)
+    {k : ℕ} (p : Fin (k + 3) → ℕ) (hp : StrictMono p) (hpL : ∀ i, p i < C.length)
+    (w : Fin (k + 3) ↪ V) (hw : ∀ i, w i ∈ walkVertices D)
+    (register : ∀ a c b d : Fin (k + 3),
+      PairsCrossOn (φ.cycleImage C.support.dropLast) (φ.pt (C.getVert (p a)))
+        (φ.pt (C.getVert (p c))) (φ.pt (C.getVert (p b))) (φ.pt (C.getVert (p d))) →
+      PairsCrossOn (φ.cycleImage D.support.dropLast) (φ.pt (w a)) (φ.pt (w c)) (φ.pt (w b)) (φ.pt (w d))) :
+    ∃ (E : G.Walk (w 0) (w 0)) (q : Fin (k + 3) → ℕ), E.IsCycle ∧
+      walkVertices E = walkVertices D ∧ StrictMono q ∧ q 0 = 0 ∧
+      ∀ i, q i < E.length ∧ E.getVert (q i) = w i := by
+  obtain ⟨E, q, hE, hV, _, hq, hz, hfeet⟩ :=
+    orient_cycle_from_annular_registration_with_edges φ C D hc hd p hp hpL w hw register
+  exact ⟨E, q, hE, hV, hq, hz, hfeet⟩
 
 /-- Register a finite set of annular paths indexed by their original labels.
 Sorting the feet on the first rim gives compatible indices on the other rim. -/
-theorem orient_finite_rim_from_registration {ι : Type} [Fintype ι] (hsize : 3 ≤ Fintype.card ι)
+theorem orient_finite_rim_with_edges {ι : Type} [Fintype ι] (hsize : 3 ≤ Fintype.card ι)
     (φ : PlaneEmbedding G univ) {u v : V} (C : G.Walk u u) (D : G.Walk v v)
     (hc : C.IsCycle) (hd : D.IsCycle)
     (p : ι → ℕ) (hp : Function.Injective p) (hpL : ∀ i, p i < C.length)
@@ -302,6 +332,7 @@ theorem orient_finite_rim_from_registration {ι : Type} [Fintype ι] (hsize : 3 
         (φ.pt (C.getVert (p c))) (φ.pt (C.getVert (p b))) (φ.pt (C.getVert (p d))) →
       PairsCrossOn (φ.cycleImage D.support.dropLast) (φ.pt (w a)) (φ.pt (w c)) (φ.pt (w b)) (φ.pt (w d))) :
     ∃ (i : ι) (E : G.Walk (w i) (w i)) (q : ι → ℕ), E.IsCycle ∧ walkVertices E = walkVertices D ∧
+      (∀ e, e ∈ E.edges ↔ e ∈ D.edges) ∧ q i = 0 ∧
       (∀ a b, p a < p b → q a < q b) ∧ ∀ a, q a < E.length ∧ E.getVert (q a) = w a := by
   classical
   let k := Fintype.card ι - 3
@@ -322,15 +353,30 @@ theorem orient_finite_rim_from_registration {ι : Type} [Fintype ι] (hsize : 3 
     change p (f a) < p (f b)
     rw [hf, hf]
     exact order.strictMono hab
-  obtain ⟨E, q, hE, hEV, hq, _, hqE⟩ := orient_cycle_from_annular_registration φ C D hc hd
+  obtain ⟨E, q, hE, hEV, hEE, hq, hq0, hqE⟩ := orient_cycle_from_annular_registration_with_edges φ C D hc hd
     (p ∘ e) hmono (fun i => hpL (e i)) (e.toEmbedding.trans w) (fun i => hw (e i))
     (fun a c b d => register (e a) (e c) (e b) (e d))
-  refine ⟨e 0, E, q ∘ e.symm, hE, hEV, ?_, ?_⟩
+  refine ⟨e 0, E, q ∘ e.symm, hE, hEV, hEE, by simpa only [Function.comp_apply, Equiv.symm_apply_apply] using hq0, ?_, ?_⟩
   · intro a b h
     have he : e.symm a < e.symm b := hmono.lt_iff_lt.1 (by simpa only [Function.comp_apply, Equiv.apply_symm_apply] using h)
     exact hq he
   · intro a
     exact ⟨(hqE (e.symm a)).1, (hqE (e.symm a)).2.trans (congrArg w (e.apply_symm_apply a))⟩
+
+/-- Sort the feet on the second rim compatibly with their first-rim indices. -/
+theorem orient_finite_rim_from_registration {ι : Type} [Fintype ι] (hsize : 3 ≤ Fintype.card ι)
+    (φ : PlaneEmbedding G univ) {u v : V} (C : G.Walk u u) (D : G.Walk v v)
+    (hc : C.IsCycle) (hd : D.IsCycle)
+    (p : ι → ℕ) (hp : Function.Injective p) (hpL : ∀ i, p i < C.length)
+    (w : ι ↪ V) (hw : ∀ i, w i ∈ walkVertices D)
+    (register : ∀ a c b d : ι,
+      PairsCrossOn (φ.cycleImage C.support.dropLast) (φ.pt (C.getVert (p a)))
+        (φ.pt (C.getVert (p c))) (φ.pt (C.getVert (p b))) (φ.pt (C.getVert (p d))) →
+      PairsCrossOn (φ.cycleImage D.support.dropLast) (φ.pt (w a)) (φ.pt (w c)) (φ.pt (w b)) (φ.pt (w d))) :
+    ∃ (i : ι) (E : G.Walk (w i) (w i)) (q : ι → ℕ), E.IsCycle ∧ walkVertices E = walkVertices D ∧
+      (∀ a b, p a < p b → q a < q b) ∧ ∀ a, q a < E.length ∧ E.getVert (q a) = w a := by
+  obtain ⟨i, E, q, hE, hV, _, _, hq, hf⟩ := orient_finite_rim_with_edges hsize φ C D hc hd p hp hpL w hw register
+  exact ⟨i, E, q, hE, hV, hq, hf⟩
 
 private def rebasedIndex (n a j : ℕ) : ℕ := if a ≤ j then j - a else n - a + j
 

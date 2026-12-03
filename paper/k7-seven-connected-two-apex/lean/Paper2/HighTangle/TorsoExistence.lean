@@ -80,20 +80,26 @@ private theorem nontrivial_separation_of_not_internal [Finite V] (h : ¬ NoNontr
   by_contra! hlarge
   exact hn ⟨A, B, by omega, by omega, hab, hsep, hsize⟩
 
-/-- Four-inseparable marks let the torso reduction retain every mark.
-Each step deletes a nonempty strict shore, and the anchored minor of the
-child composes with the anchored clique completion for that cut. -/
-theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
-    (hlarge : 4 ≤ marks.ncard) (hinsep : MarksInseparable G marks 4) :
-    Nonempty (AnchoredTorso G marks) := by
+/-- A mark property that can be kept on one clique-completed side of each
+cut certifies how many literal marks the anchored torso retains. -/
+theorem exists_anchored_torso_of_shore_selection [Finite V] (marks : Set V)
+    (k : ℕ) (hk : 4 ≤ k) (good : ∀ {X : Type}, SimpleGraph X → Set X → Prop)
+    (hcard : ∀ {X : Type} [Finite X] (H : SimpleGraph X) (K : Set X), good H K → k ≤ K.ncard)
+    (hselect : ∀ {X : Type} [Finite X] (H : SimpleGraph X) (K A B : Set X), good H K →
+      Disjoint A B → (A ∪ B)ᶜ.ncard < 4 → (∀ a ∈ A, ∀ b ∈ B, ¬ H.Adj a b) →
+      good (completeAdhesion H Aᶜ (A ∪ B)ᶜ) (Subtype.val ⁻¹' K) ∨
+        good (completeAdhesion H Bᶜ (A ∪ B)ᶜ) (Subtype.val ⁻¹' K))
+    (hm : good G marks) :
+    ∃ L ⊆ marks, k ≤ L.ncard ∧ Nonempty (AnchoredTorso G L) := by
   classical
   have main : ∀ n : ℕ, ∀ (X : Type) [Finite X], order X = n →
-      ∀ (H : SimpleGraph X) (K : Set X), 4 ≤ K.ncard → MarksInseparable H K 4 →
-        Nonempty (AnchoredTorso H K) := by
+      ∀ (H : SimpleGraph X) (K : Set X), good H K →
+        ∃ L ⊆ K, k ≤ L.ncard ∧ Nonempty (AnchoredTorso H L) := by
     intro n
     induction n using Nat.strong_induction_on with
     | h n ih =>
-      intro X _ hn H K hK hsepK
+      intro X _ hn H K hK
+      have hKcard := hcard H K hK
       have hone : 3 < order X := by
         have h := ncard_le_ncard (subset_univ K)
         rw [ncard_univ] at h
@@ -104,11 +110,11 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
           (hcase : (A ∪ B)ᶜ.ncard ≤ 1 ∨
             (IsKConnected 2 H ∧ (A ∪ B)ᶜ.ncard = 2) ∨
             (IsKConnected 3 H ∧ (A ∪ B)ᶜ.ncard = 3 ∧ 2 ≤ A.ncard ∧ 2 ≤ B.ncard)) :
-          Nonempty (AnchoredTorso H K) := by
+          ∃ L ⊆ K, k ≤ L.ncard ∧ Nonempty (AnchoredTorso H L) := by
         let S := (A ∪ B)ᶜ
-        have hD : ∃ D : Set X, D.Nonempty ∧ Disjoint D K ∧ Disjoint D S ∧
+        have hD : ∃ D : Set X, D.Nonempty ∧ good (completeAdhesion H Dᶜ S) (Subtype.val ⁻¹' K) ∧ Disjoint D S ∧
             boundary H D ⊆ S ∧ (2 ≤ A.ncard → 2 ≤ B.ncard → 2 ≤ D.ncard) := by
-          rcases hsepK A B hAB hsize hsep with hd | hd
+          rcases hselect H K A B hK hAB hsize hsep with hd | hd
           · refine ⟨A, hA, hd, Set.disjoint_left.2 (fun _ ha hs => hs (Or.inl ha)), ?_, fun ha _ => ha⟩
             rintro x ⟨hx, y, hy, e⟩ (ha | hb)
             · exact hx ha
@@ -117,7 +123,7 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
             rintro x ⟨hx, y, hy, e⟩ (ha | hb)
             · exact hsep x ha y hy e
             · exact hx hb
-        obtain ⟨D, hD, hDK, hDS, hbD, hnon⟩ := hD
+        obtain ⟨D, hD, hgD, hDS, hbD, hnon⟩ := hD
         let W := Dᶜ
         let Q := completeAdhesion H W S
         have lift : ∃ M : MinorModel Q H, ∀ u, u.val ∈ M.bag u := by
@@ -130,11 +136,6 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
             exact ⟨M, fun u => (show u.val ∈ M.bag u ∩ Dᶜ from (hM u).symm ▸ mem_singleton _).1⟩
         obtain ⟨M, hM⟩ := lift
         let J : Set W := Subtype.val ⁻¹' K
-        have hKW : K ⊆ W := fun v hv hd => Set.disjoint_left.1 hDK hd hv
-        have hJ : 4 ≤ J.ncard := by
-          change 4 ≤ (Subtype.val ⁻¹' K : Set W).ncard
-          rw [ncard_preimage_of_injective_subset_range Subtype.val_injective (by simpa using hKW)]
-          exact hK
         have hlt : order W < n := by
           obtain ⟨v, hv⟩ := hD
           have hw : W ⊂ (univ : Set X) := ssubset_iff_subset_ne.2
@@ -144,14 +145,12 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
           change Nat.card X = n at hn
           rw [hn] at h
           exact h
-        have hJsep : MarksInseparable Q J 4 :=
-          marks_inseparable_in_clique_completion (by simpa [W] using hbD) hsepK
-        obtain ⟨T⟩ := ih _ hlt W rfl Q J hJ hJsep
+        obtain ⟨L, hL, hLcard, ⟨T⟩⟩ := ih _ hlt W rfl Q J hgD
         let a : T.Vertex ↪ X := T.anchor.trans (Function.Embedding.subtype _)
         have ha : Subtype.val '' range T.anchor = range a := by
           rw [← range_comp]
           rfl
-        refine ⟨{
+        refine ⟨Subtype.val '' L, ?_, ?_, ⟨{
           Vertex := T.Vertex
           finite := T.finite
           graph := T.graph
@@ -162,9 +161,12 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
           retainsMarks := ?_
           anchored := fun v => ⟨T.anchor v, T.anchored v, hM (T.anchor v)⟩
           retainsEdges := ?_
-          smallContacts := ?_ }⟩
-        · intro v hv
-          obtain ⟨u, hu⟩ := T.retainsMarks (show (⟨v, hKW hv⟩ : W) ∈ J from hv)
+          smallContacts := ?_ }⟩⟩
+        · rintro _ ⟨v, hv, rfl⟩
+          exact hL hv
+        · rwa [ncard_image_of_injective _ Subtype.val_injective]
+        · rintro _ ⟨v, hv, rfl⟩
+          obtain ⟨u, hu⟩ := T.retainsMarks hv
           exact ⟨u, congrArg Subtype.val hu⟩
         · intro u v he
           exact T.retainsEdges u v ⟨fun e => he.ne (congrArg Subtype.val e), Or.inl he⟩
@@ -174,7 +176,7 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
       by_cases h3 : IsKConnected 3 H
       · by_cases hI : NoNontrivialThreeCut H
         · let ident : H →g H := ⟨id, fun h => h⟩
-          exact ⟨{
+          exact ⟨K, subset_rfl, hKcard, ⟨{
             Vertex := X
             finite := inferInstance
             graph := H
@@ -188,7 +190,7 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
             smallContacts := by
               intro C
               obtain ⟨v, _⟩ := C.exists_rep
-              exact (v.2 ⟨v.val, rfl⟩).elim }⟩
+              exact (v.2 ⟨v.val, rfl⟩).elim }⟩⟩
         obtain ⟨A, B, hA, hB, hAB, hs, hsize⟩ := nontrivial_separation_of_not_internal hI
         have ha := (ncard_pos (Set.toFinite A)).1 (show 0 < A.ncard by omega)
         have hb := (ncard_pos (Set.toFinite B)).1 (show 0 < B.ncard by omega)
@@ -200,6 +202,38 @@ theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
             (Or.inr (Or.inl ⟨h2, by have := h2.2 A B ha hb hab hs; omega⟩))
         · obtain ⟨A, B, ha, hb, hab, hs, hsize⟩ := small_separation_of_not_connected (by omega) h2
           exact step A B ha hb hab hs (by omega) (Or.inl (by omega))
-  exact main (order V) V rfl G marks hlarge hinsep
+  exact main (order V) V rfl G marks hm
+
+/-- Four-inseparable marks let the torso reduction retain every mark. -/
+theorem exists_anchored_torso_of_inseparable_marks [Finite V] (marks : Set V)
+    (hlarge : 4 ≤ marks.ncard) (hinsep : MarksInseparable G marks 4) :
+    Nonempty (AnchoredTorso G marks) := by
+  let k := marks.ncard
+  let good {X : Type} (H : SimpleGraph X) (K : Set X) :=
+    ∃ fin : Finite X, k ≤ K.ncard ∧ @MarksInseparable X fin H K 4
+  have chooseShore : ∀ {X : Type} [Finite X] (H : SimpleGraph X) (K A B : Set X), good H K →
+      Disjoint A B → (A ∪ B)ᶜ.ncard < 4 → (∀ a ∈ A, ∀ b ∈ B, ¬ H.Adj a b) →
+      good (completeAdhesion H Aᶜ (A ∪ B)ᶜ) (Subtype.val ⁻¹' K) ∨
+        good (completeAdhesion H Bᶜ (A ∪ B)ᶜ) (Subtype.val ⁻¹' K) := by
+    intro X _ H K A B hg hd hs he
+    obtain ⟨_, hc, hm⟩ := hg
+    have keep {D : Set X} (hD : Disjoint D K) (hb : boundary H D ⊆ (A ∪ B)ᶜ) :
+        good (completeAdhesion H Dᶜ (A ∪ B)ᶜ) (Subtype.val ⁻¹' K) := by
+      refine ⟨inferInstance, ?_, marks_inseparable_in_clique_completion (by simpa using hb) hm⟩
+      have hsub : K ⊆ range (Subtype.val : ↥Dᶜ → X) := fun x hK =>
+        ⟨⟨x, fun hD' => Set.disjoint_left.1 hD hD' hK⟩, rfl⟩
+      rwa [ncard_preimage_of_injective_subset_range Subtype.val_injective hsub]
+    rcases hm A B hd hs he with hA | hB
+    · exact Or.inl (keep hA (by
+        rintro x ⟨hx, y, hy, e⟩ (ha | hb)
+        · exact hx ha
+        · exact he y hy x hb e.symm))
+    · exact Or.inr (keep hB (by
+        rintro x ⟨hx, y, hy, e⟩ (ha | hb)
+        · exact he x ha y hy e
+        · exact hx hb))
+  obtain ⟨L, hL, hkL, T⟩ := exists_anchored_torso_of_shore_selection marks k hlarge good
+    (fun _ _ ⟨_, h, _⟩ => h) chooseShore ⟨inferInstance, le_rfl, hinsep⟩
+  exact (eq_of_subset_of_ncard_le hL hkL) ▸ T
 
 end Paper2.HighTangle

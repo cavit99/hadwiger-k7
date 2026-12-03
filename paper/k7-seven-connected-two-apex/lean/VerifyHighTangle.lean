@@ -345,6 +345,47 @@ import Lean
 #print axioms Paper2.HighTangle.protected_disc_has_annular_paths
 #print axioms Paper2.HighTangle.link_through_receiver_guards
 #print axioms Paper2.HighTangle.receiverExteriorSociety_isKConnected
+#print axioms Paper2.HighTangle.connected_liftSet
+#print axioms Paper2.HighTangle.PlaneMinor.cover_faces_with_deleted_points
+#print axioms Paper2.HighTangle.PlaneMinor.protects_literal_cycle
+#print axioms Paper2.HighTangle.PlaneMinor.lifts_literal_facial_cycle_bounded
+#print axioms Paper2.HighTangle.pack_fans_uniform
+#print axioms Paper2.HighTangle.pack_fans_same_label_uniform
+#print axioms Paper2.HighTangle.many_fans_uniform
+#print axioms Paper2.HighTangle.rooted_plane_face_cycles_and_degree
+#print axioms Paper2.HighTangle.short_closed_star_with_cavity_of_three_connected
+#print axioms Paper2.HighTangle.exists_anchored_torso_of_shore_selection
+#print axioms Paper2.HighTangle.HasBrambleOn.le_ncard
+#print axioms Paper2.HighTangle.HasBrambleOn.map_induced
+#print axioms Paper2.HighTangle.HasBrambleOn.component_after_deletion
+#print axioms Paper2.HighTangle.connected_restrict_to_completed_shore
+#print axioms Paper2.HighTangle.HasBrambleOn.completed_shore
+#print axioms Paper2.HighTangle.exists_anchored_torso_of_bramble
+#print axioms Paper2.HighTangle.bramble_on_square_grid_minor
+#print axioms Paper2.HighTangle.at_least_four_apex_neighbours_bound
+#print axioms Paper2.HighTangle.facial_cover_of_reserved_singleton_triples
+#print axioms Paper2.HighTangle.AnchoredTorso.exists_bounded_exceptional_anchors
+#print axioms Paper2.HighTangle.bounded_face_of_induced_component
+#print axioms Paper2.HighTangle.lifts_short_closed_star_with_cavity
+#print axioms Paper2.HighTangle.sphere_exterior_disc
+#print axioms Paper2.HighTangle.exterior_nest_for_working_circles
+#print axioms Paper2.HighTangle.between_vertices_of_subpath
+#print axioms Paper2.HighTangle.contact_fibres_are_intervals
+#print axioms Paper2.HighTangle.rebase_cycle_at_distinct_fibres
+#print axioms Paper2.HighTangle.project_cycle_of_contact_paths
+#print axioms Paper2.HighTangle.project_cycle_by_contact_paths
+#print axioms Paper2.HighTangle.labelled_annular_arms
+#print axioms Paper2.HighTangle.orient_finite_rim_with_edges
+#print axioms Paper2.HighTangle.align_cycle_cut
+#print axioms Paper2.HighTangle.registered_feet_of_contact_quotient
+#print axioms Paper2.HighTangle.fan_ladder_routing_of_arms
+#print axioms Paper2.HighTangle.receiver_junction_free_band
+#print axioms Paper2.HighTangle.receiver_collar_subdivision
+#print axioms Paper2.HighTangle.receiver_comb_stripped_chains
+#print axioms Paper2.HighTangle.receiver_cut_decomposition
+#print axioms Paper2.HighTangle.receiver_cut_isKConnected
+#print axioms Paper2.HighTangle.receiver_truncation_degree_bounds
+#print axioms Paper2.HighTangle.receiver_doublecross_cut_contacts
 
 open Lean Elab Command in
 run_cmd do
@@ -691,7 +732,48 @@ run_cmd do
       ``Paper2.HighTangle.k7_minor_of_assembled_receiver,
       ``Paper2.HighTangle.protected_disc_has_annular_paths,
       ``Paper2.HighTangle.link_through_receiver_guards,
-      ``Paper2.HighTangle.receiverExteriorSociety_isKConnected] do
+      ``Paper2.HighTangle.receiverExteriorSociety_isKConnected,
+      ``Paper2.HighTangle.connected_liftSet,
+      ``Paper2.HighTangle.PlaneMinor.cover_faces_with_deleted_points,
+      ``Paper2.HighTangle.PlaneMinor.protects_literal_cycle,
+      ``Paper2.HighTangle.PlaneMinor.lifts_literal_facial_cycle_bounded,
+      ``Paper2.HighTangle.pack_fans_uniform,
+      ``Paper2.HighTangle.pack_fans_same_label_uniform,
+      ``Paper2.HighTangle.many_fans_uniform,
+      ``Paper2.HighTangle.rooted_plane_face_cycles_and_degree,
+      ``Paper2.HighTangle.short_closed_star_with_cavity_of_three_connected,
+      ``Paper2.HighTangle.exists_anchored_torso_of_shore_selection,
+      ``Paper2.HighTangle.HasBrambleOn.le_ncard,
+      ``Paper2.HighTangle.HasBrambleOn.map_induced,
+      ``Paper2.HighTangle.HasBrambleOn.component_after_deletion,
+      ``Paper2.HighTangle.connected_restrict_to_completed_shore,
+      ``Paper2.HighTangle.HasBrambleOn.completed_shore,
+      ``Paper2.HighTangle.exists_anchored_torso_of_bramble,
+      ``Paper2.HighTangle.bramble_on_square_grid_minor,
+      ``Paper2.HighTangle.at_least_four_apex_neighbours_bound,
+      ``Paper2.HighTangle.facial_cover_of_reserved_singleton_triples,
+      ``Paper2.HighTangle.AnchoredTorso.exists_bounded_exceptional_anchors,
+      ``Paper2.HighTangle.bounded_face_of_induced_component,
+      ``Paper2.HighTangle.lifts_short_closed_star_with_cavity,
+      ``Paper2.HighTangle.sphere_exterior_disc,
+      ``Paper2.HighTangle.exterior_nest_for_working_circles,
+      ``Paper2.HighTangle.between_vertices_of_subpath,
+      ``Paper2.HighTangle.contact_fibres_are_intervals,
+      ``Paper2.HighTangle.rebase_cycle_at_distinct_fibres,
+      ``Paper2.HighTangle.project_cycle_of_contact_paths,
+      ``Paper2.HighTangle.project_cycle_by_contact_paths,
+      ``Paper2.HighTangle.labelled_annular_arms,
+      ``Paper2.HighTangle.orient_finite_rim_with_edges,
+      ``Paper2.HighTangle.align_cycle_cut,
+      ``Paper2.HighTangle.registered_feet_of_contact_quotient,
+      ``Paper2.HighTangle.fan_ladder_routing_of_arms,
+      ``Paper2.HighTangle.receiver_junction_free_band,
+      ``Paper2.HighTangle.receiver_collar_subdivision,
+      ``Paper2.HighTangle.receiver_comb_stripped_chains,
+      ``Paper2.HighTangle.receiver_cut_decomposition,
+      ``Paper2.HighTangle.receiver_cut_isKConnected,
+      ``Paper2.HighTangle.receiver_truncation_degree_bounds,
+      ``Paper2.HighTangle.receiver_doublecross_cut_contacts] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

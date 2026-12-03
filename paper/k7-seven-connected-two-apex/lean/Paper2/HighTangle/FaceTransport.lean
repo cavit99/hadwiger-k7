@@ -117,6 +117,30 @@ theorem face_at_deleted_vertex (d : PlaneEmbedding G univ) {R : Set V}
     (hL.subset_closure_diff hL.left_mem)
   exact ⟨hpt v ▸ hvcl, fun h => (b.isOpen_of_mem_faces hp).2.2 (interior_subset h) (b.pt_mem_U (mem_univ _))⟩
 
+/-- Charge at most one face per deleted vertex, containing its old point
+under the contraction and covering its retained neighbours. -/
+theorem PlaneMinor.cover_faces_with_deleted_points (d : PlaneEmbedding G univ) {R : Set V}
+    {b : PlaneEmbedding (G.induce R) univ} (hpt : ∀ v, b.pt v = d.pt v.val)
+    (hline : ∀ u v : R, (G.induce R).Adj u v → b.line u v = d.line u.val v.val)
+    {M : MinorModel B (G.induce R)} (P : PlaneMinor b M) (D : Finset V)
+    (hD : ∀ a ∈ D, a ∉ R) :
+    ∃ F : Finset (Set ℂ), F.card ≤ D.card ∧ (F : Set (Set ℂ)) ⊆ P.drawing.faces ∧
+      ∀ a ∈ D, ∃ f ∈ F, P.pointMap (d.pt a) ∈ f ∧
+        ∀ u v, v ∈ M.bag u → G.Adj v.val a → P.drawing.pt u ∈ frontier f := by
+  classical
+  choose p hp hpoint hfrontier using fun a : D => face_at_deleted_vertex d b hpt hline (hD a.val a.2)
+  choose q hq himage hcarry using fun a : D => P.carries_face (hp a)
+  let F := Finset.univ.image q
+  refine ⟨F, Finset.card_image_le.trans (by simp), ?_, ?_⟩
+  · intro f hf
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.1 (show f ∈ F from hf)
+    exact hq a
+  · intro a ha
+    let a' : D := ⟨a, ha⟩
+    exact ⟨q a', Finset.mem_image.2 ⟨a', Finset.mem_univ a', rfl⟩,
+      himage a' (mem_image_of_mem _ (hpoint a')),
+      fun u v hv e => hcarry a' u v hv (hfrontier a' v e)⟩
+
 /-- Charge at most one face per deleted vertex for all its neighbours
 retained in a plane minor. -/
 theorem PlaneMinor.cover_faces_at_deleted_vertices (d : PlaneEmbedding G univ) {R : Set V}
@@ -126,18 +150,10 @@ theorem PlaneMinor.cover_faces_at_deleted_vertices (d : PlaneEmbedding G univ) {
     (hD : ∀ a ∈ D, a ∉ R) :
     ∃ F : Finset (Set ℂ), F.card ≤ D.card ∧ (F : Set (Set ℂ)) ⊆ P.drawing.faces ∧
       ∀ a ∈ D, ∀ u v, v ∈ M.bag u → G.Adj v.val a → ∃ f ∈ F, P.drawing.pt u ∈ frontier f := by
-  classical
-  choose p hp _ hfrontier using fun a : D => face_at_deleted_vertex d b hpt hline (hD a.val a.2)
-  choose q hq _ hcarry using fun a : D => P.carries_face (hp a)
-  let F := Finset.univ.image q
-  refine ⟨F, Finset.card_image_le.trans (by simp), ?_, ?_⟩
-  · intro f hf
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.1 (show f ∈ F from hf)
-    exact hq a
-  · intro a ha u v hv e
-    let a' : D := ⟨a, ha⟩
-    exact ⟨q a', Finset.mem_image.2 ⟨a', Finset.mem_univ a', rfl⟩,
-      hcarry a' u v hv (hfrontier a' v e)⟩
+  obtain ⟨F, hcard, hF, hcover⟩ := P.cover_faces_with_deleted_points d hpt hline D hD
+  refine ⟨F, hcard, hF, fun a ha u v hv e => ?_⟩
+  obtain ⟨f, hf, _, hb⟩ := hcover a ha
+  exact ⟨f, hf, hb u v hv e⟩
 
 /-- A surjective continuous plane contraction preserving all point fibres
 of a Jordan curve preserves which side is bounded. -/

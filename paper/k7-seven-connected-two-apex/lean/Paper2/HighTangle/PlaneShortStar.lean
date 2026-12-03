@@ -107,14 +107,13 @@ theorem exists_cycle_through_edge [Finite V] (hc : IsKConnected 3 G) {x y : V} (
   rw [ncard_singleton] at hs
   omega
 
-/-- A degree-five vertex whose incident faces are bounded and short has
-the five facial cycles and literal rim of a short closed star. -/
-theorem short_closed_star_of_three_connected [Finite V] (d : PlaneEmbedding G univ) (x : V)
-    (hc : IsKConnected 3 G) (hdeg : Paper2.degree G x = 5)
-    (hbounded : ∀ q ∈ d.faces, d.pt x ∈ frontier q → Bornology.IsBounded q)
-    (hshort : ∀ q ∈ d.faces, ∀ (C : G.Walk x x), C.IsCycle →
-      frontier q = d.cycleImage C.support.dropLast → C.length ≤ 5) :
-    Nonempty (ShortClosedStar d x) := by
+/-- The incident faces of a three-connected plane drawing have rooted
+facial cycles, and their number is the degree of the vertex. -/
+theorem rooted_plane_face_cycles_and_degree [Finite V] (d : PlaneEmbedding G univ) (x : V)
+    (hc : IsKConnected 3 G) :
+    let I := {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}
+    Nat.card I = Paper2.degree G x ∧
+      ∀ q : I, ∃ (C : G.Walk x x), C.IsCycle ∧ frontier q.val = d.cycleImage C.support.dropLast := by
   classical
   obtain ⟨F, hF, hFc⟩ := plane_face_cycles_of_three_connected d hc
   let I := {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}
@@ -181,17 +180,52 @@ theorem short_closed_star_of_three_connected [Finite V] (d : PlaneEmbedding G un
       simp [inc]
     rw [he, ← ncard_coe_finset, Finset.coe_filter]
     simpa only [Finset.mem_univ, true_and] using nFaces v
-  have hn : Fintype.card N = 5 := by rw [Set.fintypeCard_eq_ncard]; exact hdeg
   have hs : 2 * Fintype.card I = 2 * Fintype.card N := calc
     _ = ∑ q, ∑ v, inc q v := by simp [sumE, Nat.mul_comm]
     _ = ∑ v, ∑ q, inc q v := Finset.sum_comm
     _ = _ := by simp [sumF, Nat.mul_comm]
-  let e : Fin 5 ≃ I := (Fintype.equivFinOfCardEq (by omega : Fintype.card I = 5)).symm
-  obtain ⟨rim, hRim, hDisc, hbd⟩ := star_disc_of_three_connected d x hc hbounded
+  have hcard : Nat.card I = Paper2.degree G x := by
+    change Nat.card I = N.ncard
+    rw [Nat.card_eq_fintype_card, ← Set.fintypeCard_eq_ncard]
+    omega
+  exact ⟨hcard, fun q => ⟨C q, hC q, hfrontier q⟩⟩
+
+/-- A degree-five vertex whose incident faces are bounded and short has
+the five facial cycles and literal rim of a short closed star. -/
+theorem short_closed_star_with_cavity_of_three_connected [Finite V] (d : PlaneEmbedding G univ) (x : V)
+    (hc : IsKConnected 3 G) (hdeg : Paper2.degree G x = 5)
+    (hbounded : ∀ q ∈ d.faces, d.pt x ∈ frontier q → Bornology.IsBounded q)
+    (hshort : ∀ q ∈ d.faces, ∀ (C : G.Walk x x), C.IsCycle →
+      frontier q = d.cycleImage C.support.dropLast → C.length ≤ 5) :
+    ∃ S : ShortClosedStar d x,
+      inner (d.cycleImage S.rim) ∈ (induced_plane_drawing d ({x}ᶜ : Set V)).faces ∧
+        d.pt x ∈ inner (d.cycleImage S.rim) := by
+  classical
+  obtain ⟨F, hF, _⟩ := plane_face_cycles_of_three_connected d hc
+  let I := {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}
+  let _ : Finite I := ((hF ▸ F.finite_toSet : d.faces.Finite).subset (fun _ h => h.1)).to_subtype
+  let _ : Fintype I := Fintype.ofFinite I
+  obtain ⟨hcard, hface⟩ := rooted_plane_face_cycles_and_degree d x hc
+  change Nat.card I = Paper2.degree G x at hcard
+  let e : Fin 5 ≃ I := (Fintype.equivFinOfCardEq (by
+    rw [← Nat.card_eq_fintype_card, hcard, hdeg])).symm
+  choose C hC hfrontier using hface
+  obtain ⟨rim, hRim, hDisc, hbd, hcavity, hcenter⟩ := star_disc_with_cavity_of_three_connected d x hc hbounded
   have hUnion : (⋃ i, closure (e i).val) = ⋃ q : I, closure q.val := by
     exact e.surjective.iUnion_comp (fun q : I => closure q.val)
   exact ⟨⟨hdeg, e, fun i => C (e i), fun i => hC (e i),
     fun i => hshort (e i).val (e i).2.1 (C (e i)) (hC (e i)) (hfrontier (e i)),
-    fun i => hfrontier (e i), hUnion.symm ▸ hDisc, rim, hRim, hUnion.symm ▸ hbd⟩⟩
+    fun i => hfrontier (e i), hUnion.symm ▸ hDisc, rim, hRim, hUnion.symm ▸ hbd⟩, hcavity, hcenter⟩
+
+/-- A degree-five vertex whose incident faces are bounded and short has a
+short closed star with a literal rim cycle. -/
+theorem short_closed_star_of_three_connected [Finite V] (d : PlaneEmbedding G univ) (x : V)
+    (hc : IsKConnected 3 G) (hdeg : Paper2.degree G x = 5)
+    (hbounded : ∀ q ∈ d.faces, d.pt x ∈ frontier q → Bornology.IsBounded q)
+    (hshort : ∀ q ∈ d.faces, ∀ (C : G.Walk x x), C.IsCycle →
+      frontier q = d.cycleImage C.support.dropLast → C.length ≤ 5) :
+    Nonempty (ShortClosedStar d x) := by
+  obtain ⟨S, _, _⟩ := short_closed_star_with_cavity_of_three_connected d x hc hdeg hbounded hshort
+  exact ⟨S⟩
 
 end Paper2.HighTangle

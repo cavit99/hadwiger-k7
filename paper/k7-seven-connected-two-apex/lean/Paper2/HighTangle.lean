@@ -5,6 +5,7 @@ public import Paper2.HighTangle.AnnularBridgeComponent
 public import Paper2.HighTangle.AnnularCross
 public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.AnnularPocket
+public import Paper2.HighTangle.AnnulusComplement
 public import Paper2.HighTangle.BoundaryAlignment
 public import Paper2.HighTangle.BridgeReembedding
 public import Paper2.HighTangle.CleanDisc
@@ -38,6 +39,9 @@ public import Paper2.HighTangle.FaceCounts
 public import Paper2.HighTangle.FacialCycleLift
 public import Paper2.HighTangle.FanAnnulus
 public import Paper2.HighTangle.FanIntervals
+public import Paper2.HighTangle.FanRouting
+public import Paper2.HighTangle.FanRimAlignment
+public import Paper2.HighTangle.FanAnnulusRegistration
 public import Paper2.HighTangle.FanRimQuotient
 public import Paper2.HighTangle.Ladder
 public import Paper2.HighTangle.LadderAssembly
@@ -52,6 +56,12 @@ public import Paper2.HighTangle.PlaneShortStar
 public import Paper2.HighTangle.PlaneStar
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
+public import Paper2.HighTangle.ReceiverBand
+public import Paper2.HighTangle.ReceiverCollar
+public import Paper2.HighTangle.ReceiverCombing
+public import Paper2.HighTangle.ReceiverCut
+public import Paper2.HighTangle.ReceiverDegrees
+public import Paper2.HighTangle.ReceiverDoublecross
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
 public import Paper2.HighTangle.ReceiverGateways
@@ -70,6 +80,11 @@ public import Paper2.HighTangle.TorsoExceptions
 public import Paper2.HighTangle.TorsoFan
 public import Paper2.HighTangle.TorsoFaces
 public import Paper2.HighTangle.TorsoNeighbourhood
+public import Paper2.HighTangle.TorsoBramble
+public import Paper2.HighTangle.TorsoExceptionalAnchors
+public import Paper2.HighTangle.TorsoSingletonCover
+public import Paper2.HighTangle.TorsoStarLift
 public import Paper2.HighTangle.TwoDispersedAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross
+public import Paper2.HighTangle.FanContactIntervals
