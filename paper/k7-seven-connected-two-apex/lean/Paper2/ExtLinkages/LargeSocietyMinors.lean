@@ -84,7 +84,7 @@ theorem crossed_paths_or_gridlet_minor_of_nested_labelled_society :
 
 /-- The three-crossed-paths and gridlet minor theorems hold for arbitrary
 edge labels on a finite ambient vertex type. -/
-theorem crossed_paths_or_gridlet_minor_of_nested_society :
+theorem crossed_paths_or_gridlet_minor_of_nested_finite_society :
     ∃ L : ℕ, 1 ≤ L ∧ ∀ {V E : Type} [Finite V] (S : Society V E),
       IsNestedSociety S L → (HasThreeCrossedPaths S ∨ HasGridlet S) →
         IsMinor (clique 6) S.G.toSimpleGraph := by

@@ -37,4 +37,5 @@ public import Paper2.ExtLinkages.SeparatedDoublecross
 public import Paper2.ExtLinkages.BranchRerouting
 public import Paper2.ExtLinkages.Turtle
 public import Paper2.ExtLinkages.SimpleSocieties
+public import Paper2.ExtLinkages.FiniteSocieties
 public import Paper2.ExtLinkages.LargeSocietyMinors
