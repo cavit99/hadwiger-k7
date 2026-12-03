@@ -77,6 +77,12 @@ noncomputable def endpoint (x y : V) : Option V := by
   classical
   exact if x = v ∧ y ∉ S.first then none else some x
 
+theorem endpoint_of_ne {x y : V} (h : x ≠ v) : S.endpoint x y = some x := by
+  simp [endpoint,h]
+
+theorem endpoint_of_first {y : V} (h : y ∈ S.first) : S.endpoint v y = some v := by
+  simp [endpoint,h]
+
 private theorem endpoint_getD (x y : V) : (S.endpoint x y).getD v = x := by
   classical
   by_cases h : x = v ∧ y ∉ S.first
@@ -101,6 +107,20 @@ theorem second_edge {x : V} (hx : x ∈ G.neighborSet v) (hn : x ∉ S.first) :
     S.graph.Adj none (some x) := by
   have h : G.Adj v x := hx
   simpa [endpoint, hn, h.ne.symm] using S.adj_endpoint h
+
+theorem first_edge_iff {x : V} :
+    S.graph.Adj (some v) (some x) ↔ x ∈ S.first := by
+  refine ⟨?_, S.first_edge⟩
+  have recover (a b : V) (x : V) (h : some x = S.endpoint a b) : x = a := by
+    simpa only [endpoint_getD, Option.getD_some] using congrArg (fun y : Option V => y.getD v) h
+  rintro (h | ⟨_, (⟨a,b,_,ha,hb⟩ | ⟨a,b,_,ha,hb⟩)⟩)
+  · rcases h with h | ⟨_, ⟨_, h⟩ | ⟨_,h⟩⟩ <;> cases h
+  · rw [← recover a b v ha, ← recover b a x hb] at ha
+    by_contra hx
+    simp [endpoint, hx] at ha
+  · rw [← recover b a v hb, ← recover a b x ha] at hb
+    by_contra hx
+    simp [endpoint, hx] at hb
 
 def Crosses (C : G.Subgraph) : Prop :=
   ∃ a ∈ S.first, ∃ b ∉ S.first, C.Adj v a ∧ C.Adj v b
@@ -144,6 +164,114 @@ def Conforming (D : Disks G) : Prop :=
 def Along (D : Disks G) (C : G.Subgraph) : Prop :=
   S.Conforming D ∧ C ∈ D ∧ S.Crosses C
 
+/-- The two disks crossed by a conforming split meet only at the split
+vertex. -/
+theorem Conforming.crossing_intersection {D : Disks G} {S : Split G v}
+    (hS : S.Conforming D) {C P : G.Subgraph} (hC : C ∈ D) (hP : P ∈ D)
+    (hx : S.Crosses C) (hy : S.Crosses P) (hne : C ≠ P) :
+    C.verts ∩ P.verts = {v} := by
+  obtain ⟨A, _, B, _, _, _, _, only, he⟩ := hS
+  rcases only C hC hx with rfl | rfl <;> rcases only P hP hy with rfl | rfl
+  · exact (hne rfl).elim
+  · exact he
+  · rw [inter_comm]
+    exact he
+  · exact (hne rfl).elim
+
+/-- At a cut disk, a neighbouring disk across an incident edge of the
+split vertex forces its two incident edges to stay on the same side. -/
+theorem Along.same_side_across_edge {D : Disks G} {S : Split G v} {C P : G.Subgraph}
+    (hC : S.Along D C) (hP : P ∈ D) (hne : C ≠ P) {x y : V}
+    (hCx : C.Adj v x) (hPx : P.Adj v x) (hPy : P.Adj v y) :
+    x ∈ S.first ↔ y ∈ S.first := by
+  have hnot : ¬ S.Crosses P := by
+    intro hp
+    have he := hC.1.crossing_intersection hC.2.1 hP hC.2.2 hp hne
+    have hx : x ∈ C.verts ∩ P.verts :=
+      ⟨C.edge_vert (C.symm.symm _ _ hCx), P.edge_vert (P.symm.symm _ _ hPx)⟩
+    rw [he] at hx
+    exact (C.adj_sub hCx).ne.symm hx
+  exact ⟨fun hx => by
+    by_contra hy
+    exact hnot ⟨x,hx,y,hy,hPx,hPy⟩,
+    fun hy => by
+      by_contra hx
+      exact hnot ⟨y,hy,x,hx,hPy,hPx⟩⟩
+
+theorem lift_adj_of_adj (C : G.Subgraph) {x y : V} (h : C.Adj x y) :
+    (S.lift C).Adj (S.endpoint x y) (S.endpoint y x) :=
+  Or.inl ⟨x,y,h,rfl,rfl⟩
+
+theorem lift_contains_original_edge (C : G.Subgraph) {x y : V} (hx : x ≠ v) (hy : y ≠ v) :
+    (S.lift C).Adj (some x) (some y) ↔ C.Adj x y := by
+  constructor
+  · rintro (⟨a,b,h,ha,hb⟩ | ⟨_,h⟩)
+    · have ea : x = a := by
+        simpa only [endpoint_getD, Option.getD_some] using congrArg (fun x : Option V => x.getD v) ha
+      have eb : y = b := by
+        simpa only [endpoint_getD, Option.getD_some] using congrArg (fun x : Option V => x.getD v) hb
+      exact ea.symm ▸ eb.symm ▸ h
+    · rcases h with h | ⟨_, ⟨_, he⟩ | ⟨_,he⟩⟩
+      · exact h.elim
+      · cases he
+      · cases he
+  · intro h
+    simpa [endpoint,hx,hy] using S.lift_adj_of_adj C h
+
+theorem lift_adj_at_unchanged (C : G.Subgraph) {x : V} (hx : x ≠ v) (z : Option V) :
+    (S.lift C).Adj (some x) z ↔ ∃ y, C.Adj x y ∧ z = S.endpoint y x := by
+  constructor
+  · rintro (⟨a,b,h,ha,hb⟩ | ⟨_,h⟩)
+    · have ea : x = a := by
+        simpa only [endpoint_getD, Option.getD_some] using congrArg (fun x : Option V => x.getD v) ha
+      subst a
+      exact ⟨b,h,hb⟩
+    · rcases h with h | ⟨_, ⟨h,_⟩ | ⟨_,h⟩⟩
+      · exact h.elim
+      · exact (hx (Option.some.inj h)).elim
+      · cases h
+  · rintro ⟨y,h,rfl⟩
+    simpa [endpoint, hx] using S.lift_adj_of_adj C h
+
+theorem crosses_iff_of_sector {C : G.Subgraph} {a b : V}
+    (h : ∀ x, C.Adj v x ↔ x = a ∨ x = b) :
+    S.Crosses C ↔ a ∈ S.first ∧ b ∉ S.first ∨ b ∈ S.first ∧ a ∉ S.first := by
+  constructor
+  · rintro ⟨x,hx,y,hy,hvx,hvy⟩
+    rcases (h x).mp hvx with rfl | rfl <;> rcases (h y).mp hvy with rfl | rfl
+    · exact (hy hx).elim
+    · exact Or.inl ⟨hx,hy⟩
+    · exact Or.inr ⟨hx,hy⟩
+    · exact (hy hx).elim
+  · rintro (⟨ha,hb⟩ | ⟨hb,ha⟩)
+    · exact ⟨a,ha,b,hb,(h a).mpr (Or.inl rfl),(h b).mpr (Or.inr rfl)⟩
+    · exact ⟨b,hb,a,ha,(h b).mpr (Or.inr rfl),(h a).mpr (Or.inl rfl)⟩
+
+/-- A minor model supported away from the split vertex has the same bags
+at the old vertex labels in the split graph. -/
+def liftMinorAway {U : Type} {H : SimpleGraph U} (M : MinorModel H G)
+    (havoid : ∀ i, v ∉ M.bag i) : MinorModel H S.graph := by
+  have survives {x y : V} (hx : x ≠ v) (hy : y ≠ v) (h : G.Adj x y) :
+      S.graph.Adj (some x) (some y) := by
+    simpa [endpoint, hx, hy] using S.adj_endpoint h
+  exact
+    { bag := fun i => some '' M.bag i
+      connected := fun i => by
+        let f : G.induce (M.bag i) →g S.graph.induce (some '' M.bag i) :=
+          ⟨fun x => ⟨some x.val, x.val, x.property, rfl⟩, fun {x y} h =>
+            survives (fun he => havoid i (he ▸ x.property))
+              (fun he => havoid i (he ▸ y.property)) h⟩
+        apply (M.connected i).map f
+        rintro ⟨_, x, hx, rfl⟩
+        exact ⟨⟨x,hx⟩,rfl⟩
+      disjoint := fun _ _ hij => disjoint_image_of_injective (Option.some_injective V)
+        (M.disjoint hij)
+      contact := by
+        intro i j hij
+        obtain ⟨x,hx,y,hy,h⟩ := M.contact hij
+        exact ⟨some x, ⟨x,hx,rfl⟩, some y, ⟨y,hy,rfl⟩,
+          survives (fun he => havoid i (he ▸ hx)) (fun he => havoid j (he ▸ hy)) h⟩ }
+
 end Split
 
 def Nonseparating (G : SimpleGraph V) (X : Set V) : Prop :=
@@ -174,7 +302,7 @@ inductive Enlargement (D : Disks G) : {W : Type} → SimpleGraph W → Prop
       Enlargement D (addEdge S.graph (some u) none)
   | doubleSplitJump (u v : V) (C C' : G.Subgraph) (S : Split G u)
       (T : Split S.graph (some v)) :
-      C ≠ C' → C.Adj u v → C'.Adj u v →
+      C' ∈ D → C ≠ C' → C.Adj u v → C'.Adj u v →
       S.Along D C → T.Along (S.disks D) (S.lift C') →
       T.graph.Adj (some (some u)) (some (some v)) →
       Enlargement D (addEdge T.graph (some none) none)
@@ -218,7 +346,7 @@ theorem Enlargement.triangular_cases [Finite V] {D : Disks G}
     (jump : ∀ u v, u ≠ v → ¬ Confluent D u v → HasK7Minor (addEdge G u v))
     (split : ∀ v (S : Split G v), ¬ S.Conforming D → HasK7Minor S.graph)
     (doubleSplitJump : ∀ u v (C C' : G.Subgraph) (S : Split G u)
-      (T : Split S.graph (some v)), C ≠ C' → C.Adj u v → C'.Adj u v →
+      (T : Split S.graph (some v)), C' ∈ D → C ≠ C' → C.Adj u v → C'.Adj u v →
       S.Along D C → T.Along (S.disks D) (S.lift C') →
       T.graph.Adj (some (some u)) (some (some v)) →
       HasK7Minor (addEdge T.graph (some none) none)) :
@@ -231,8 +359,8 @@ theorem Enlargement.triangular_cases [Finite V] {D : Disks G}
   | cross C _ _ _ _ hC hfour => exact (by have := hfour.four_le_ncard; have := hcard C hC; omega : False).elim
   | split v S hn => exact split v S hn
   | splitJump _ _ _ hne hn hC _ _ => exact (hn (adjacent hne hC)).elim
-  | doubleSplitJump u v C C' S T hh huu hvv hC hC' hkeep =>
-      exact doubleSplitJump u v C C' S T hh huu hvv hC hC' hkeep
+  | doubleSplitJump u v C C' S T hd hh huu hvv hC hC' hkeep =>
+      exact doubleSplitJump u v C C' S T hd hh huu hvv hC hC' hkeep
   | splitCross _ _ _ _ _ hne _ _ hv _ hn _ halong _ =>
       obtain ⟨_, hC, ⟨_, _, _, _, ha, _⟩⟩ := halong
       exact (hn (hclique _ hC (Subgraph.edge_vert _ ha) hv hne)).elim

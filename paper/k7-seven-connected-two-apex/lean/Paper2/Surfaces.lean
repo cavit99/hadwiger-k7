@@ -18,3 +18,4 @@ public import Paper2.Surfaces.KleinApproximation
 public import Paper2.Surfaces.KleinFacialDisks
 public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
+public import Paper2.Surfaces.DoubleSplit

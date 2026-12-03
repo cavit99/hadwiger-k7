@@ -79,6 +79,11 @@ private theorem triangle_contains [Finite V] {C : G.Subgraph} (hC : C ∈ Triang
     · rw [hC.2.1, ncard_insert_of_notMem (by simp [hab, hac]), ncard_pair hbc]
   exact ⟨c, hac, hbc, hC.1.trans (congrArg (on G) hv.symm)⟩
 
+theorem triangle_disk_with_edge [Finite V] {C : G.Subgraph} (hC : C ∈ TriangularDisks G)
+    {a b : V} (h : C.Adj a b) :
+    ∃ c, a ≠ c ∧ b ≠ c ∧ C = inducedSubgraph G {a,b,c} :=
+  triangle_contains hC (C.edge_vert h) (C.edge_vert (C.symm.symm _ _ h)) (C.adj_sub h).ne
+
 private theorem triangle_consecutive [Finite V] {a b c : V}
     (hab : G.Adj a b) (hac : G.Adj a c) (hbc : G.Adj b c) :
     ∃! C, C ∈ TriangularDisks G ∧ C.Adj a b ∧ C.Adj a c := by
