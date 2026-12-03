@@ -1,10 +1,17 @@
 # Internal manuscript audit
 
-**Verdict: GREEN.** A cold independent read-only audit on 3 December 2026 checked the full source diff against the audited 21 September 2026 baseline (`1a3868e`, `02d771ae...`) and reconstructed all theorems, hypotheses, matroid-union steps, radius-2 arguments, sharpness constructions, flow corollary and references, confirming zero mathematical gaps. Four minor editorial clarifications flagged by that audit were applied before sealing the hashes below: separating the Kündgen–Pelsmajer–Ramamurthi coloured-scheme reduction from Kriesell–Mohr's Definition 1 of property `(*)`, stating the isolated-vertex exception to projection coverage separately and retaining the explicit lift in the full-packing case, distinguishing Biswal–Lee–Rao's intended Lemma 3.13 assertion from the literal preprint wording, and correcting Edmonds's chapter page range to `199--217`. Tectonic rebuilt all six A4 pages with zero warnings and zero overfull/underfull boxes.
+**Verdict: GREEN.** A cold independent read-only audit on 3 December 2026 checked the full source diff against the audited 21 September 2026 baseline (`1a3868e`, `02d771ae...`) and reconstructed all theorems, hypotheses, matroid-union steps, radius-2 arguments, sharpness constructions, flow corollary and references, confirming zero mathematical gaps. Four minor editorial clarifications flagged by that audit were applied before sealing the initial 3 December revision (`4fa7e020...`). Following a subsequent independent literature and priority sweep on 3 December 2026, a purely bibliographic and attribution polish was applied (crediting KPR Definition 7.2 / Proposition 7.5 / Corollary 7.6 for the canonical host $M'(H)$ and identifying both displayed examples as $M'(K_{1,2})$ and $M'(K_{2,2})$, adding Neuen–Seppelt `arXiv:2601.18602v2` Theorem 5.20 for the unrooted $K_{3,3}$ case, updating Kolbe–Spalding-Jamieson to `v2` Lemma 3.10 / Proposition 3.2, citing Davies–Rzążewski–Spalding-Jamieson–Walczak `arXiv:2610.23792v1` for the independent Lee separator proof, and tightening bibliography/page-break formatting). Zero theorem statements, hypotheses, quantifiers or proof steps changed; Tectonic rebuilt all six A4 pages with zero warnings and zero overfull/underfull boxes, and every changed page was visually inspected.
 
-## Sealed revision — 3 December 2026
+## Current sealed revision — 3 December 2026 (literature polish)
 
 | Current artifact | SHA-256 |
+|---|---|
+| [Source](main.tex), including bibliography | `042522d099ab27f84727eab639b995f06359eaf027dcc1a5fa8e03537961ae2a` |
+| [6-page PDF](main.pdf) | `ec7ee975c961063420bb2fa3d7b58f0782896ac30940bc0b3853cf6cb0c4901d` |
+
+## Earlier sealed revision — 3 December 2026 (cold audit baseline)
+
+| Artifact | SHA-256 |
 |---|---|
 | [Source](main.tex), including bibliography | `4fa7e0206dea2c73d62d18213e49aab9ce5d1de37311029ccc2acb07fe245dce` |
 | [6-page PDF](main.pdf) | `5d6322a2c24d8b7a87016dbcfb9af09920c88194cd76cd24b86db511b367ae96` |

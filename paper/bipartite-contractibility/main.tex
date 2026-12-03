@@ -58,13 +58,17 @@ Every finite simple bipartite graph is contractible.
 
 Theorem~\ref{thm:main} resolves the bipartite contractibility questions raised
 by K\"undgen, Pelsmajer and Ramamurthi~\cite[Section~8, Questions~2--4]{KPR},
-including $K_{2,4}$, $K_{3,3}$ and bipartite theta graphs. It also proves the
-bipartite-flow minor assertion of Biswal, Lee and Rao~\cite[Lemmas~3.2
-and~3.4]{BLR}, whose prefix construction does not yield disjoint branch sets
-(Section~\ref{sec:flow}). When all paths of the scheme have length at most
-three, the same induction sharpens Theorem~\ref{thm:main} to a tight bound on
-the intrinsic radius of every branch set from its root
-(Theorem~\ref{thm:radius}).
+including $K_{2,4}$, $K_{3,3}$ and bipartite theta graphs, extending their
+result for the canonical two-copy host $M'(H)$~\cite[Definition~7.2 and
+Corollary~7.6]{KPR} to arbitrary schemes (for $K_{3,3}$, an unrooted minor
+already follows from weak-oddomorphism closure~\cite[Theorem~5.20]{NS}). It
+also supplies a proof of the bipartite-flow minor assertion of Biswal, Lee and
+Rao~\cite[Lemmas~3.2 and~3.4]{BLR}, whose prefix construction does not yield
+disjoint branch sets (Section~\ref{sec:flow}). When all paths of the scheme
+have length at most three, the same induction extends the radius-two bound on
+$M'(H)$~\cite[Proposition~7.5 and Corollary~7.6]{KPR} to arbitrary short
+schemes, giving a sharp bound on the intrinsic radius of every branch set from
+its root (Theorem~\ref{thm:radius}).
 
 A minor $Q$ of a rooted graph $G$ is \emph{root-preserving} if its vertices
 have pairwise disjoint connected preimages in $G$ with each root's preimage
@@ -348,9 +352,10 @@ image by the same two-edge witnesses in $G_0$, yielding a rooted $H$-minor
 model in $G_0$ whose branch sets all have intrinsic radius at most two at their
 prescribed roots (isolated roots remain singletons).
 
-For sharpness, let $H$ be the two-edge path with edges $ab,ac$, and let $G_0$
-have six vertices $a,b,c,a',b',c'$ and precisely the edges of the two
-three-edge paths
+\newpage
+For sharpness, let $H$ be the two-edge path $K_{1,2}$ with edges $ab,ac$, and
+let $G_0$ be the canonical host $M'(H)$ of~\cite[Definition~7.2]{KPR} on six
+vertices $a,b,c,a',b',c'$, consisting of the two three-edge paths
 \[
  P_{ab} = a\,b'\,a'\,b, \qquad P_{ac} = a\,c'\,a'\,c.
 \]
@@ -401,7 +406,8 @@ condition in the journal version~\cite[p.~13:10]{BLR} appears to reverse the
 preprint convention: paths for vertex-disjoint demand edges must be
 vertex-disjoint. Second, even under the intended convention, the prefix
 construction~\cite[p.~13:11]{BLR} fails to produce disjoint branch sets. Indeed,
-in the properly coloured $K_{2,2}$-scheme on eight distinct vertices
+in the canonical host $M'(K_{2,2})$ of~\cite[Definition~7.2]{KPR} on eight
+distinct vertices, with paths
 \[
  P_{ij} = a_i\,b'_j\,a'_i\,b_j \qquad \bigl(i,j\in\{0,1\}\bigr),
 \]
@@ -412,8 +418,10 @@ $\{a_0,b'_0\}$, $\{a_1,b'_1\}$, $\{b_0,a'_1\}$, $\{b_1,a'_0\}$ is a rooted
 $K_{2,2}$-minor model for $(a_0,a_1,b_0,b_1)$.
 
 Lee~\cite[Lemma~3.3]{Lee} later invoked the bipartite-flow assertion
-of~\cite{BLR} for region intersection graphs, while Kolbe and
-Spalding-Jamieson~\cite[Lemma~3.11 and Proposition~3.4]{KSJ} (using Korhonen
+of~\cite{BLR} for region intersection graphs (whose separator estimates were
+recently reproved without~\cite{BLR} by Davies, Rz\k{a}\.zewski,
+Spalding-Jamieson and Walczak~\cite[Sections~1 and~8]{DRSW}), while Kolbe and
+Spalding-Jamieson~\cite[Lemma~3.10 and Proposition~3.2]{KSJ} (using Korhonen
 and Lokshtanov~\cite[Lemmas~4.3--4.4]{KL}) bypass the extraction step for
 clique-flow eigenvalue bounds by constructing an unrooted clique minor from a
 tailored bounded-degree demand graph. Theorem~\ref{thm:radius} gives the sharp
@@ -430,6 +438,8 @@ exposition and takes full responsibility for the mathematical correctness and
 exposition of the manuscript, whose proofs are human-readable and
 computation-free.
 
+\begingroup
+\raggedright
 \begin{thebibliography}{9}
 \bibitem{BLR}
 P.~Biswal, J.~R.~Lee and S.~Rao,
@@ -437,6 +447,12 @@ P.~Biswal, J.~R.~Lee and S.~Rao,
 spectral partitioning, and metrical deformations via flows}},
 J.~ACM \textbf{57}(3) (2010), Article~13.
 \href{https://arxiv.org/abs/0808.0148v2}{arXiv:0808.0148v2}.
+
+\bibitem{DRSW}
+J.~Davies, P.~Rz\k{a}\.zewski, J.~Spalding-Jamieson and B.~Walczak,
+\emph{Revisiting separators in string graphs, region intersection graphs, and
+induced-minor-free graphs},
+\href{https://arxiv.org/abs/2610.23792v1}{arXiv:2610.23792v1}, 2026.
 
 \bibitem{Edmonds}
 J.~Edmonds,
@@ -447,7 +463,7 @@ Springer, 2010, 199--217.
 \bibitem{KSJ}
 B.~Kolbe and J.~Spalding-Jamieson,
 \emph{On Eigenvalue Bounds for Bounded Genus Graphs and Minor-Free Graphs},
-\href{https://arxiv.org/abs/2608.27179v1}{arXiv:2608.27179v1}, 2026.
+\href{https://arxiv.org/abs/2608.27179v2}{arXiv:2608.27179v2}, 2026.
 
 \bibitem{KL}
 T.~Korhonen and D.~Lokshtanov,
@@ -471,6 +487,12 @@ J.~Graph Theory \textbf{79} (2015), 30--47.
 \bibitem{Lee}
 J.~R.~Lee, \emph{Separators in region intersection graphs},
 \href{https://arxiv.org/abs/1608.01612v3}{arXiv:1608.01612v3}, 2017.
+
+\bibitem{NS}
+D.~Neuen and T.~Seppelt,
+\emph{Distinguishing Graphs by Counting Homomorphisms from Sparse Graphs},
+\href{https://arxiv.org/abs/2601.18602v2}{arXiv:2601.18602v2}, 2026.
 \end{thebibliography}
+\endgroup
 
 \end{document}
