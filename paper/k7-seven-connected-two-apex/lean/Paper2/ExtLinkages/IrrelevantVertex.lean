@@ -134,4 +134,69 @@ theorem kw2010_unique_linkage (k : ℕ) :
   rw [hEq Q, hP] at hv
   exact hv (mem_univ _)
 
+/-- In the high-treewidth reduction of KNTW (10.5), a bounded set of
+protected vertices can be kept off the rerouted paths. Use a trivial path
+for each protected vertex in the support-level Unique Linkage Theorem. -/
+theorem kw2010_irrelevant_vertex_with_pins (K : ℕ) :
+    ∃ w : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V} {k l : ℕ} {a b : Fin k → V}
+      (pins : Fin l ↪ V) (P : PairedLinkage G a b),
+      k + l ≤ K → (w : ℤ) ≤ Treewidth G → Disjoint P.support (range pins) →
+      ∃ v ∉ range pins, ∃ Q : PairedLinkage G a b,
+        Disjoint Q.support (range pins) ∧ v ∉ Q.support := by
+  obtain ⟨w, hw⟩ := kw2010_irrelevant_vertex K
+  refine ⟨w, ?_⟩
+  intro V _ G k l a b pins P hsize hwidth hd
+  let a' : Fin k ⊕ Fin l → V := Sum.elim a pins
+  let b' : Fin k ⊕ Fin l → V := Sum.elim b pins
+  let W : ∀ i, G.Walk (a' i) (b' i)
+    | .inl i => P.walk i
+    | .inr _ => .nil
+  have hW : Pairwise fun i j => Disjoint {x | x ∈ (W i).support} {x | x ∈ (W j).support} := by
+    rintro (i | i) (j | j) hij
+    · exact P.disjoint (fun he => hij (congrArg Sum.inl he))
+    · refine Set.disjoint_left.mpr (fun x hx hy => Set.disjoint_left.mp hd ⟨i, hx⟩ ?_)
+      exact ⟨j, (List.mem_singleton.mp hy).symm⟩
+    · refine Set.disjoint_left.mpr (fun x hx hy => Set.disjoint_left.mp hd ⟨j, hy⟩ ?_)
+      exact ⟨i, (List.mem_singleton.mp hx).symm⟩
+    · refine Set.disjoint_left.mpr (fun x hx hy => hij (congrArg Sum.inr (pins.injective ?_)))
+      exact (List.mem_singleton.mp hx).symm.trans (List.mem_singleton.mp hy)
+  let e : Fin (k + l) ≃ Fin k ⊕ Fin l := finSumFinEquiv.symm
+  let P' : PairedLinkage G (a' ∘ e) (b' ∘ e) := {
+    walk i := W (e i)
+    isPath i := by
+      change (W (e i)).IsPath
+      cases he : e i with
+      | inl j => exact P.isPath j
+      | inr j => exact SimpleGraph.Walk.IsPath.nil
+    disjoint := fun _ _ hi => hW (e.injective.ne hi) }
+  obtain ⟨v, R, hv⟩ := hw hsize hwidth P'
+  let L (i : Fin k) := e.symm (Sum.inl i)
+  let M (i : Fin l) := e.symm (Sum.inr i)
+  have ha (i : Fin k) : (a' ∘ e) (L i) = a i := by simp [L, a']
+  have hb (i : Fin k) : (b' ∘ e) (L i) = b i := by simp [L, b']
+  have hm (i : Fin l) : pins i ∈ (R.walk (M i)).support := by
+    simpa [M, a'] using (R.walk (M i)).start_mem_support
+  let Q : PairedLinkage G a b := {
+    walk i := (R.walk (L i)).copy (ha i) (hb i)
+    isPath i := by simpa only [SimpleGraph.Walk.isPath_copy] using R.isPath (L i)
+    disjoint := by
+      intro i j hij
+      simpa only [SimpleGraph.Walk.support_copy] using
+        R.disjoint (fun h => hij (Sum.inl.inj (e.symm.injective h))) }
+  have hQR : Q.support ⊆ R.support := by
+    rintro x ⟨i, hx⟩
+    exact ⟨L i, by simpa only [Q, SimpleGraph.Walk.support_copy] using hx⟩
+  refine ⟨v, ?_, Q, ?_, fun h => hv (hQR h)⟩
+  · rintro ⟨i, rfl⟩
+    exact hv ⟨M i, hm i⟩
+  · rw [Set.disjoint_left]
+    rintro _ ⟨i, hi⟩ ⟨j, rfl⟩
+    have hij : L i ≠ M j := by
+      intro h
+      have he : (Sum.inl i : Fin k ⊕ Fin l) = Sum.inr j := e.symm.injective h
+      cases he
+    apply Set.disjoint_left.mp (R.disjoint hij) _ (hm j)
+    change pins j ∈ (R.walk (L i)).support
+    simpa only [Q, SimpleGraph.Walk.support_copy] using hi
+
 end Paper2.ExtLinkages
