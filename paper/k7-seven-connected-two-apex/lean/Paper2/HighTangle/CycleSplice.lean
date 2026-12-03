@@ -107,14 +107,17 @@ private theorem comp_path {v : V} {C : G.Walk v v} (hC : C.IsCycle) {i j : ℕ}
     have : l ≤ i := hl
     omega
 
-private theorem proper_length_of_three {a b : V} {P : G.Walk a b} {x : V}
+/-- A walk containing a vertex other than its two ends has at least two edges. -/
+theorem proper_length_of_three {a b : V} {P : G.Walk a b} {x : V}
     (hx : x ∈ P.support) (ha : x ≠ a) (hb : x ≠ b) : 1 < P.length := by
   obtain ⟨k, hk, hkL⟩ := Walk.mem_support_iff_exists_getVert.1 hx
   have h₀ : k ≠ 0 := fun h => ha (by simpa [h] using hk.symm)
   have he : k ≠ P.length := fun h => hb (by simpa [h] using hk.symm)
   omega
 
-private theorem join_isCycle {a b : V} {P : G.Walk a b} {Q : G.Walk b a}
+/-- Two paths with the same ends and disjoint interiors form a cycle when at least
+one path has an internal vertex. -/
+theorem join_isCycle {a b : V} {P : G.Walk a b} {Q : G.Walk b a}
     (hP : P.IsPath) (hQ : Q.IsPath) (h : Disjoint (walkInterior P) (walkInterior Q))
     (hlen : 1 < P.length ∨ 1 < Q.length) : (P.append Q).IsCycle := by
   apply hP.isCycle_append hQ _ hlen
@@ -141,8 +144,8 @@ theorem cycles_from_detour {v : V} (C : G.Walk v v) (hC : C.IsCycle)
     {i j : ℕ} (hij : i < j) (hj : j < C.length)
     (P : G.Walk (C.getVert i) (C.getVert j)) (hp : P.IsPath)
     (hd : Disjoint (walkInterior P) (walkVertices C))
-    (hin : (cycleInterval C i j \ {C.getVert i, C.getVert j}).Nonempty)
-    (hout : (cycleComplementArc C i j \ {C.getVert i, C.getVert j}).Nonempty) :
+    (hin : (cycleInterval C i j \ {C.getVert i, C.getVert j}).Nonempty ∨ 1 < P.length)
+    (hout : (cycleComplementArc C i j \ {C.getVert i, C.getVert j}).Nonempty ∨ 1 < P.length) :
     (∃ C' : G.Walk (C.getVert i) (C.getVert i),
         C'.IsCycle ∧ walkVertices C' = cycleInterval C i j ∪ walkVertices P) ∧
       (∃ C' : G.Walk (C.getVert i) (C.getVert i),
@@ -169,14 +172,18 @@ theorem cycles_from_detour {v : V} (C : G.Walk v v) (hC : C.IsCycle)
     ext x
     simp only [walkInterior, walkVertices, mem_sdiff, mem_ofPred_eq, hPr, mem_insert_iff,
       mem_singleton_iff, or_comm]
-  obtain ⟨x, hxA, hxEnds⟩ := hin
-  obtain ⟨y, hyB, hyEnds⟩ := hout
-  have hAlen : 1 < A.length := proper_length_of_three (show x ∈ walkVertices A from hA.symm ▸ hxA)
-    (fun h => hxEnds (Or.inl h)) (fun h => hxEnds (Or.inr h))
-  have hBlen : 1 < B.length := proper_length_of_three (show y ∈ walkVertices B from hB.symm ▸ hyB)
-    (fun h => hyEnds (Or.inr h)) (fun h => hyEnds (Or.inl h))
+  have hAlen : 1 < A.length ∨ 1 < P.reverse.length := by
+    rcases hin with ⟨x, hxA, hxEnds⟩ | h
+    · exact Or.inl (proper_length_of_three (show x ∈ walkVertices A from hA.symm ▸ hxA)
+        (fun h => hxEnds (Or.inl h)) (fun h => hxEnds (Or.inr h)))
+    · exact Or.inr (by simpa using h)
+  have hBlen : 1 < P.length ∨ 1 < B.length := by
+    rcases hout with ⟨y, hyB, hyEnds⟩ | h
+    · exact Or.inr (proper_length_of_three (show y ∈ walkVertices B from hB.symm ▸ hyB)
+        (fun h => hyEnds (Or.inr h)) (fun h => hyEnds (Or.inl h)))
+    · exact Or.inl h
   constructor
-  · refine ⟨A.append P.reverse, join_isCycle hApath hp.reverse ?_ (Or.inl hAlen), ?_⟩
+  · refine ⟨A.append P.reverse, join_isCycle hApath hp.reverse ?_ hAlen, ?_⟩
     · rw [intPr]
       exact hd.symm.mono_left (sdiff_subset.trans subA)
     · ext w
@@ -185,7 +192,7 @@ theorem cycles_from_detour {v : V} (C : G.Walk v v) (hC : C.IsCycle)
           exact (Walk.mem_support_append_iff _ _).trans (or_congr Iff.rfl (hPr w))]
       rw [hA]
   · refine ⟨P.append B, join_isCycle hp hBpath (hd.mono_right (sdiff_subset.trans subB))
-      (Or.inr hBlen), ?_⟩
+      hBlen, ?_⟩
     ext w
     change w ∈ (P.append B).support ↔ _
     rw [Walk.mem_support_append_iff]

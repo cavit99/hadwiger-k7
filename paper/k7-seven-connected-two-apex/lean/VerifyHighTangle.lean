@@ -42,6 +42,13 @@ import Lean
 #print axioms Paper2.HighTangle.cycles_from_detour
 #print axioms Paper2.HighTangle.detour_across_marked_cut
 #print axioms Paper2.HighTangle.exists_marked_cycle_omitting_three
+#print axioms Paper2.HighTangle.proper_length_of_three
+#print axioms Paper2.HighTangle.join_isCycle
+#print axioms Paper2.HighTangle.cycle_support
+#print axioms Paper2.HighTangle.exists_cycle_of_three_inseparable
+#print axioms Paper2.HighTangle.k7_minor_of_inseparable_marks
+#print axioms Paper2.HighTangle.threeInseparable_delete_four
+#print axioms Paper2.HighTangle.four_common_neighbours_le
 #print axioms Paper2.HighTangle.large_attachment_class_le
 #print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
 #print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
@@ -113,6 +120,13 @@ run_cmd do
       ``Paper2.HighTangle.cycles_from_detour,
       ``Paper2.HighTangle.detour_across_marked_cut,
       ``Paper2.HighTangle.exists_marked_cycle_omitting_three,
+      ``Paper2.HighTangle.proper_length_of_three,
+      ``Paper2.HighTangle.join_isCycle,
+      ``Paper2.HighTangle.cycle_support,
+      ``Paper2.HighTangle.exists_cycle_of_three_inseparable,
+      ``Paper2.HighTangle.k7_minor_of_inseparable_marks,
+      ``Paper2.HighTangle.threeInseparable_delete_four,
+      ``Paper2.HighTangle.four_common_neighbours_le,
       ``Paper2.HighTangle.large_attachment_class_le,
       ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
       ``Paper2.HighTangle.four_fan_of_internal_connectivity,

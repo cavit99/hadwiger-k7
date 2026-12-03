@@ -27,7 +27,8 @@ structure CycleDetour {v : V} (C : G.Walk v v) where
   simple : path.IsPath
   internal : Disjoint (walkInterior path) (walkVertices C)
 
-private theorem cycle_support {v : V} (C : G.Walk v v) (hc : C.IsCycle) :
+/-- Index the vertices of a cycle before its final repeated vertex. -/
+theorem cycle_support {v : V} (C : G.Walk v v) (hc : C.IsCycle) :
     walkVertices C = C.getVert '' Iio C.length := by
   ext x
   change x ∈ C.support ↔ _
@@ -216,7 +217,7 @@ private theorem has_cycle_of_two_large_arcs [Finite V] (M : Set V) {v : V} {C : 
     ((ncard_pos (Set.toFinite _)).1 (show 0 < (M ∩ D.innerArc).ncard by omega)).mono inter_subset_right
   have one : D.outerArc.Nonempty :=
     ((ncard_pos (Set.toFinite _)).1 (show 0 < (M ∩ D.outerArc).ncard by omega)).mono inter_subset_right
-  obtain ⟨C', hC', he⟩ := (cycles_from_detour C hC D.ordered D.bounded D.path D.simple D.internal ine one).1
+  obtain ⟨C', hC', he⟩ := (cycles_from_detour C hC D.ordered D.bounded D.path D.simple D.internal (Or.inl ine) (Or.inl one)).1
   have hno := (outerArc_avoids_interval hC D).union_right
     (arc_avoids_detour D (arc_outer_sub D) (sdiff_subset_compl _ _))
   refine ⟨_, C', hC', hin.trans (ncard_le_ncard ?_), hout.trans (ncard_le_ncard ?_)⟩
@@ -233,7 +234,7 @@ private theorem shorter_marked_cycle [Finite V] (M : Set V) {v : V} {C : G.Walk 
   have ine : D.innerArc.Nonempty := hin.mono inter_subset_right
   have one : D.outerArc.Nonempty :=
     ((ncard_pos (Set.toFinite _)).1 (show 0 < (M ∩ D.outerArc).ncard by omega)).mono inter_subset_right
-  obtain ⟨C', hC', he⟩ := (cycles_from_detour C hC D.ordered D.bounded D.path D.simple D.internal ine one).2
+  obtain ⟨C', hC', he⟩ := (cycles_from_detour C hC D.ordered D.bounded D.path D.simple D.internal (Or.inl ine) (Or.inl one)).2
   have hno := ((innerArc_avoids_comp hC D).union_right
     (arc_avoids_detour D (arc_inner_sub D) (sdiff_subset_compl _ _))).mono_right
       (show walkVertices C' ⊆ cycleComplementArc C D.lo D.hi ∪ walkVertices D.path by rw [he, union_comm])
