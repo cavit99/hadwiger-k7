@@ -2,8 +2,11 @@
 
 [Theorem 1.1](Paper2/Parameters.lean) assembles the high-tangle and
 bounded-treewidth conclusions at the manuscript threshold
-`N₀ (max 1 (3 * θ - 1))`. Both conclusions are explicit fields of
-`PaperObligations`. The treewidth-to-tangle implication is proved using
+`N₀ (max 1 (3 * θ - 1))`. The
+[Section 5 proof](Paper2/SectionFive.lean) fills the
+`PaperObligations.boundedTreewidth` field from `ExternalInputs`.
+`theorem_1_1_of_highTangle` takes the high-tangle conclusion as its
+remaining manuscript input. The treewidth-to-tangle implication is proved using
 Robertson–Seymour's Graph Minors X (5.2) from GraphMinor, which suffices in
 place of the manuscript's application of bramble duality.
 
@@ -19,6 +22,10 @@ seven-bag model. The finite-representative lemma applies to both
 strict order bounds.
 
 ## Section 5
+
+[Theorem 5.7](Paper2/SectionFive.lean) and both parts of
+[Theorem 5.3](Paper2/CylinderTheorem.lean) are proved end-to-end
+from the published inputs in `ExternalInputs`.
 
 - [Lemma 5.1](Paper2/AdhesionChain.lean) is proved at the stated order
   bound. [Bag suppression](Paper2/ReduceLean.lean) preserves leanness,
@@ -138,7 +145,7 @@ strict order bounds.
   [off-side pair theorem](Paper2/InternalRailLadder.lean) derives the
   complete marked ladder from either of the two recurring pair types.
 
-The [reduction at N₀(w)](Paper2/SectionFive.lean) applies the proved
+The proof at `N₀(w)` applies the proved
 Theorem 5.3(1) in the cyclic case and closes both off-side pair cases.
 In the remaining extreme-triple case, [the cap-cross theorem](Paper2/ExtremeStationaryCap.lean)
 constructs the Figure 4 minor from every cross of the actual exterior,
@@ -146,14 +153,15 @@ including a cross that uses the surviving stationary vertex.
 [The rural gluing theorem](Paper2/ExtremeStripClosure.lean) puts the
 marked rail in the frontier of one face of the four-connected planar
 deletion. The returned rims and their 154 marks use the same strip.
-[The facial-cycle closure](Paper2/RuralFaceApex.lean) then either
-draws a stationary vertex as a star or produces a K₇ minor using
-the seven disjoint sectors.
-
-The remaining `FacialRimCompletion` premise extracts the cycle containing
-the marked rail, places the other rim and rungs on its closed disc side,
-and gives connectedness after deleting the cycle. Theorem 5.7 remains
-an explicit paper obligation.
+[Facial cycle extraction](Paper2/ExposedFacialRims.lean) applies
+GraphMinor's Whitney face theorem in the sphere and transfers the
+resulting circuit back to the literal rail edges. It moves the face
+to the unbounded side and proves the other rim and rung contacts.
+[Off-face connectivity](Paper2/RuralFacialConnectivity.lean) uses
+the planar facial fan and the alternating (K_5) exclusion.
+[The facial-cycle closure](Paper2/RuralFaceApex.lean) either draws a
+stationary vertex as a star or produces a K₇ minor using the seven
+disjoint sectors.
 
 [Both parts of Theorem 5.3](Paper2/CylinderTheorem.lean) are proved
 from the literature inputs. The drawn case handles zero, one and at
@@ -194,7 +202,7 @@ From this directory, materialise the pinned packages and download the
 targeted Mathlib cache before building.
 
 ```sh
-export LEAN_NUM_THREADS=6
+export LEAN_NUM_THREADS=4
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build
@@ -203,8 +211,9 @@ lake env lean -j 1 Verify.lean
 
 Lake 5.0.0 rejects `lake build -j 6`. The runtime setting above caps
 the worker threads. The default build targets are `Paper2` and `Verify`.
-[Verify.lean](Verify.lean) prints the trust dependencies. The introduction's
-theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+[Verify.lean](Verify.lean) prints the trust dependencies. The introduction
+and the Section 5 theorems use only `propext`, `Classical.choice` and
+`Quot.sound`.
 
 ## GraphMinor dependency
 
@@ -221,6 +230,7 @@ transitive GraphMinor source files. Mathlib archives are cached separately.
 | `GraphMinor.GM10.TreeWidth` | 11 |
 | `GraphMinor.HP25.Web` | 5 |
 | `GraphMinor.Surface.PlaneDisc` | 20 |
+| `GraphMinor.GM14.WhitneyFaces` | 123 |
 | `GraphMinor.Planar.Defs` | 178 |
 | `GraphMinor.Crossing.PlanarEuler` | 253 |
 | `GraphMinor.Wagner.PlanarBridge` | 2,416 |
@@ -233,9 +243,11 @@ Bellenbaum–Diestel lean decomposition theorem. The wider planarity and
 Euler developments and Wagner's planarity bridge have larger transitive
 dependencies, including 19 `Compute` modules in the Euler and Wagner
 closures. The Euler module supplies the bound. The formalisation also
-needs the equality characterisation for Corollary 1.4. The project imports only the light
-modules above that its proofs use. The disc topology closure supplies the
-proved crosscut and Schoenflies theorems for Lemma 5.6. Lake replays five
-upstream linter warnings in the pinned `Surface.Crossing` and
-`Surface.CrossCut` modules.
+needs the equality characterisation for Corollary 1.4. The disc topology
+closure supplies the crosscut and Schoenflies theorems for Lemma 5.6.
+The Whitney closure supplies the facial circuits for Theorem 5.7. It
+has zero `Compute` modules and is built selectively, with the Mathlib
+archives retrieved first. Lake replays upstream linter and deprecation
+warnings from the pinned GraphMinor sources. The Paper 2 files are
+warning-free.
 [GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).
