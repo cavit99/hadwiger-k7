@@ -50,6 +50,56 @@ private theorem threeIncidentEdges_surj (b : LadderVertex) : Function.Surjective
     · have hj : b.2 = j := congrArg Prod.snd he
       rw [hj]
 
+/-- The incoming rim, outgoing rim and rung at a specified centre. -/
+@[no_expose] noncomputable def starEdgeAt (s : Fin 2) (i : Fin 104) : Fin 3 ≃ IncidentEdge (s, i + 1) :=
+  Equiv.ofBijective (threeIncidentEdges (s, i + 1)) ⟨by
+    intro j k h
+    have hn : i ≠ i + 1 := by
+      intro he
+      have he' := congrArg Fin.val he
+      change i.val = (i.val + 1) % 104 at he'
+      omega
+    have hval := congrArg Subtype.val h
+    fin_cases j <;> fin_cases k <;>
+      simp [threeIncidentEdges, add_sub_cancel_right, hn, Ne.symm hn] at hval ⊢,
+    threeIncidentEdges_surj _⟩
+
+@[simp] theorem starEdgeAt_zero (s : Fin 2) (i : Fin 104) :
+    (starEdgeAt s i 0).val = .rim s i := by
+  change LadderEdge.rim s ((i + 1) - 1) = .rim s i
+  rw [add_sub_cancel_right]
+
+@[simp] theorem starEdgeAt_one (s : Fin 2) (i : Fin 104) :
+    (starEdgeAt s i 1).val = .rim s (i + 1) := by
+  unfold starEdgeAt
+  rfl
+
+@[simp] theorem starEdgeAt_two (s : Fin 2) (i : Fin 104) :
+    (starEdgeAt s i 2).val = .rung (i + 1) := by
+  unfold starEdgeAt
+  rfl
+
+noncomputable def starArmAt (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104) (j : Fin 3) :
+    G.Walk (S.vertex (s, i + 1)) (S.vertex (otherEndAt (s, i + 1) (starEdgeAt s i j).val)) :=
+  LadderStarArms.oldArm S (starEdgeAt s i j)
+
+theorem starArmAt_path (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104) (j : Fin 3) :
+    (starArmAt S s i j).IsPath :=
+  LadderStarArms.oldArm_isPath S (starEdgeAt s i j)
+
+theorem starArmAt_mem (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104) (j : Fin 3) (x : V) :
+    x ∈ (starArmAt S s i j).support ↔ x ∈ (S.path (starEdgeAt s i j).val).support :=
+  LadderStarArms.mem_oldArm_support S (starEdgeAt s i j) x
+
+theorem starArmAt_meet (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104)
+    (j k : Fin 3) (hjk : j ≠ k) (x : V) (hx : x ∈ (starArmAt S s i j).support)
+    (hy : x ∈ (starArmAt S s i k).support) : x = S.vertex (s, i + 1) := by
+  by_contra hn
+  apply hjk ((starEdgeAt s i).injective (Subtype.ext ?_))
+  exact segment_eq_of_two_common S hn ((starArmAt_mem S s i j x).mp hx)
+    ((branch_on_edge S _ _).mpr (starEdgeAt s i j).property) ((starArmAt_mem S s i k x).mp hy)
+    ((branch_on_edge S _ _).mpr (starEdgeAt s i k).property)
+
 /-- An attachment on each incident segment of a star can be used for a
 triad exchange while retaining all nonincident vane bags. -/
 theorem exists_protected_triad_exchange (M : FeasibleMould S hubs)
@@ -90,17 +140,16 @@ theorem exists_protected_triad_exchange (M : FeasibleMould S hubs)
     · exact Or.inr ⟨C, hc, hLocal⟩
     · exact Or.inl (he' ▸ segment_subset S e.val (hOn e))
 
-/-- A component with a local triad and pairwise cofacial attachments
-admits an exchange at that triad's centre. -/
-theorem exists_protected_exchange_of_localTriad (M : FeasibleMould S hubs)
-    (hM : ∀ i a, FullLink S.carrier (range hubs) (M.link i a))
+theorem localTriad_star_attachments
     (C : ExteriorComponent G (S.carrier.verts ∪ range hubs))
     (hco : ∀ x ∈ componentFeet S (componentVerts C),
       ∀ y ∈ componentFeet S (componentVerts C), Cofacial S x y)
     (hT : LocalTriadFeet S (componentFeet S (componentVerts C))) :
-    ∃ (s : Fin 2) (i : Fin 104) (A : LadderStarArms S (s, i + 1)),
-      A.centre ∈ componentVerts C ∧
-      Nonempty (RetainedVanes A.replace hubs (nonincidentMarks (s, i + 1))) := by
+    ∃ (s : Fin 2) (i : Fin 104) (f : IncidentEdge (s, i + 1) ↪ V),
+      (∀ e, f e ∈ (S.path e.val).support) ∧
+      (∀ e, f e ≠ S.vertex (s, i + 1)) ∧
+      (∀ e, f e ∈ componentFeet S (componentVerts C)) ∧
+      componentFeet S (componentVerts C) ⊆ starVertices S (s, i + 1) := by
   classical
   obtain ⟨s, i, x, y, z, hx, hy, hz, hxs, hys, hzs, hn⟩ := hT
   let b : LadderVertex := (s, i + 1)
@@ -144,7 +193,21 @@ theorem exists_protected_exchange_of_localTriad (M : FeasibleMould S hubs)
     apply Subtype.ext
     exact segment_eq_of_two_common S (hfc e) (hf e) ((branch_on_edge S _ _).mpr e.property)
       (he.symm ▸ hf e') ((branch_on_edge S _ _).mpr e'.property)
-  obtain ⟨A, _, hc, hA⟩ := exists_protected_triad_exchange M hM b C hlocal ⟨f, hfinj⟩ hf hfc hff
+  exact ⟨s, i, ⟨f, hfinj⟩, hf, hfc, hff, hlocal⟩
+
+/-- A component with a local triad and pairwise cofacial attachments
+admits an exchange at that triad's centre. -/
+theorem exists_protected_exchange_of_localTriad (M : FeasibleMould S hubs)
+    (hM : ∀ i a, FullLink S.carrier (range hubs) (M.link i a))
+    (C : ExteriorComponent G (S.carrier.verts ∪ range hubs))
+    (hco : ∀ x ∈ componentFeet S (componentVerts C),
+      ∀ y ∈ componentFeet S (componentVerts C), Cofacial S x y)
+    (hT : LocalTriadFeet S (componentFeet S (componentVerts C))) :
+    ∃ (s : Fin 2) (i : Fin 104) (A : LadderStarArms S (s, i + 1)),
+      A.centre ∈ componentVerts C ∧
+      Nonempty (RetainedVanes A.replace hubs (nonincidentMarks (s, i + 1))) := by
+  obtain ⟨s, i, f, hf, hfc, hff, hlocal⟩ := localTriad_star_attachments C hco hT
+  obtain ⟨A, _, hc, hA⟩ := exists_protected_triad_exchange M hM (s, i + 1) C hlocal f hf hfc hff
   exact ⟨s, i, A, hc, hA⟩
 
 end Paper2.ExtNT2016

@@ -43,17 +43,25 @@ def LadderCross.FreeOnRim {T : LadderSubdivision G} {s : Fin 2} (X : LadderCross
     ((LadderFace.rim s).boundaryList T).get (X.q i) ∈ (T.path (.rim s e)).support ∨
     ((LadderFace.rim s).boundaryList T).get (X.q i) ∈ (T.path (.rim s (e + 1))).support)
 
-theorem FaceAllocation.exists_ladderCross [Finite V] {S : LadderSubdivision G}
+theorem FaceAllocation.exists_ladderCross_in_patch [Finite V] {S : LadderSubdivision G}
     (A : FaceAllocation S) {F : LadderFace} {P Q : Graph V (Sym2 V)}
-    (h : (A.patchSociety F).IsCross P Q) : Nonempty (LadderCross S F) := by
-  obtain ⟨a, b, c, d, hab, hbc, hcd, p, q, hd⟩ := A.exists_ordered_offLadder_cross F h
+    (h : (A.patchSociety F).IsCross P Q) :
+    ∃ X : LadderCross S F, {x | x ∈ X.first.walk.support} ⊆ A.patchVerts F ∧
+      {x | x ∈ X.second.walk.support} ⊆ A.patchVerts F := by
+  obtain ⟨a, b, c, d, hab, hbc, hcd, p, q, hd, hp, hq⟩ := A.exists_ordered_offLadder_cross_in_patch F h
   let loc : Fin 4 → Fin (F.boundaryList S).length := ![a, b, c, d]
-  refine ⟨⟨loc, Fin.strictMono_iff_lt_succ.mpr ?_, p, q, hd⟩⟩
+  refine ⟨⟨loc, Fin.strictMono_iff_lt_succ.mpr ?_, p, q, hd⟩, hp, hq⟩
   intro j
   fin_cases j
   · exact hab
   · exact hbc
   · exact hcd
+
+theorem FaceAllocation.exists_ladderCross [Finite V] {S : LadderSubdivision G}
+    (A : FaceAllocation S) {F : LadderFace} {P Q : Graph V (Sym2 V)}
+    (h : (A.patchSociety F).IsCross P Q) : Nonempty (LadderCross S F) := by
+  obtain ⟨X, _, _⟩ := A.exists_ladderCross_in_patch h
+  exact ⟨X⟩
 
 /-- The actual replacement paths supply the boundary orders of the
 spherical ladder drawing. -/

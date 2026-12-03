@@ -15,10 +15,10 @@ open Set SimpleGraph OrdinaryPinwheel
 
 variable {V : Type} {G : SimpleGraph V} {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
 
-/-- An escape from the exterior core of a local triad to a ladder
-vertex beyond its star gives a seven-clique minor with the retained vanes. -/
-theorem hasK7Minor_of_triad_core_escape (s : Fin 2) (i : Fin 104)
-    (B : RetainedVanes S hubs (nonincidentMarks (s, i + 1))) {x y z : V}
+/-- An escape from the exterior core of a local triad to the ladder
+beyond its star produces a jump whose first foot lies in the star. -/
+theorem exists_jump_of_triad_core_escape (s : Fin 2) (i : Fin 104)
+    (hHub : Disjoint (range hubs) S.carrier.verts) {x y z : V}
     (hxs : x ∈ (S.path (.rim s i)).support) (hys : y ∈ (S.path (.rim s (i + 1))).support)
     (hzs : z ∈ (S.path (.rung (i + 1))).support)
     (htriad : ∀ F : LadderFace, ¬ (x ∈ F.boundary S ∧ y ∈ F.boundary S ∧ z ∈ F.boundary S))
@@ -27,7 +27,9 @@ theorem hasK7Minor_of_triad_core_escape (s : Fin 2) (i : Fin 104)
     {t w : V} (ht : t ∈ D) (hw : w ∈ S.carrier.verts) (hwStar : w ∉ starVertices S (s, i + 1))
     (Q : G.Walk t w) (hq : Q.IsPath) (havoid : ∀ a ∈ Q.support, a ≠ t → a ∉ D)
     (hqOff : ∀ a ∈ Q.support, a ≠ w → a ∉ S.carrier.verts)
-    (hqHub : ∀ a ∈ Q.support, a ∉ range hubs) : HasK7Minor G := by
+    (hqHub : ∀ a ∈ Q.support, a ∉ range hubs) :
+    ∃ u, ∃ P : OffLadderPath S u w, (¬ Cofacial S u w) ∧ u ∈ starVertices S (s, i + 1) ∧
+      ∀ a ∈ P.walk.support, a ∉ range hubs := by
   classical
   have hstar (u : V) (hu : u ∈ ({x, y, z} : Set V)) : u ∈ starVertices S (s, i + 1) := by
     simp only [mem_insert_iff, mem_singleton_iff] at hu
@@ -94,10 +96,10 @@ theorem hasK7Minor_of_triad_core_escape (s : Fin 2) (i : Fin 104)
     rw [Walk.length_append, Walk.length_cons]
     have := Nat.pos_of_ne_zero (fun h => hQnot (Walk.length_eq_zero_iff.mp h))
     omega
-  refine hasK7Minor_of_retained_jump B (omitted_nonincidentMarks _) ⟨W,
+  refine ⟨u, ⟨W,
     (Walk.isPath_append' P Q).mpr ⟨hP.dropLast, hq, hdisj⟩, huS, hw,
     fun h => (by have := h.length_eq_zero; omega), ?_, fun h => (by omega)⟩
-      (Classical.choice (exists_railJumpFeet S huS hw hncf)) hncf ?_ ?_
+      , hncf, hstar u hu, ?_⟩
   · intro a ha hau haw
     rcases (Walk.mem_support_append_iff P Q).mp ha with ha | ha
     · exact fun hS => hD ((hpC ha).resolve_left hau) (Or.inl hS)
@@ -105,9 +107,27 @@ theorem hasK7Minor_of_triad_core_escape (s : Fin 2) (i : Fin 104)
   · intro a ha hz
     rcases (Walk.mem_support_append_iff P Q).mp ha with ha | ha
     · rcases hpC ha with rfl | haD
-      · exact Set.disjoint_left.mp B.outside hz huS
+      · exact Set.disjoint_left.mp hHub hz huS
       · exact hD haD (Or.inr hz)
     · exact hqHub a ha hz
-  · exact fun k => jumpFoot_on_star_avoids_retained_mark _ (hstar u hu) k
+
+/-- With the nonincident vanes retained, the escape jump gives a
+seven-clique minor. -/
+theorem hasK7Minor_of_triad_core_escape (s : Fin 2) (i : Fin 104)
+    (B : RetainedVanes S hubs (nonincidentMarks (s, i + 1))) {x y z : V}
+    (hxs : x ∈ (S.path (.rim s i)).support) (hys : y ∈ (S.path (.rim s (i + 1))).support)
+    (hzs : z ∈ (S.path (.rung (i + 1))).support)
+    (htriad : ∀ F : LadderFace, ¬ (x ∈ F.boundary S ∧ y ∈ F.boundary S ∧ z ∈ F.boundary S))
+    (D : Set V) (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ) (hconn : (G.induce D).Connected)
+    (hattach : ∀ u ∈ ({x, y, z} : Set V), ∃ d ∈ D, G.Adj u d)
+    {t w : V} (ht : t ∈ D) (hw : w ∈ S.carrier.verts) (hwStar : w ∉ starVertices S (s, i + 1))
+    (Q : G.Walk t w) (hq : Q.IsPath) (havoid : ∀ a ∈ Q.support, a ≠ t → a ∉ D)
+    (hqOff : ∀ a ∈ Q.support, a ≠ w → a ∉ S.carrier.verts)
+    (hqHub : ∀ a ∈ Q.support, a ∉ range hubs) : HasK7Minor G := by
+  obtain ⟨u, P, hcf, hstar, hP⟩ := exists_jump_of_triad_core_escape s i B.outside
+    hxs hys hzs htriad D hD hconn hattach ht hw hwStar Q hq havoid hqOff hqHub
+  obtain ⟨A⟩ := exists_railJumpFeet S P.start_mem hw hcf
+  exact hasK7Minor_of_retained_jump B (omitted_nonincidentMarks _) P A hcf hP
+    (fun k => jumpFoot_on_star_avoids_retained_mark _ hstar k)
 
 end Paper2.ExtNT2016

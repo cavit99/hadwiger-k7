@@ -55,7 +55,7 @@ theorem hasK7Minor_of_offLadder_jump {hubs : Fin 2 ↪ V} (M : FeasibleMould S h
   obtain ⟨_, hkept, hminor⟩ := exists_pinwheelMinor_with_jump M hn P A hncf hZ
   exact (hasK7Minor_of_railJump_extension A hkept).trans hminor
 
-private theorem boundary_restrict {Z : Set V} (h : S.carrier.verts ⊆ Zᶜ) (F : LadderFace)
+theorem boundary_restrict {Z : Set V} (h : S.carrier.verts ⊆ Zᶜ) (F : LadderFace)
     (x : ↥Zᶜ) : x ∈ F.boundary (restrictLadder S h) ↔ x.val ∈ F.boundary S := by
   constructor
   · rintro ⟨e, he, hx⟩

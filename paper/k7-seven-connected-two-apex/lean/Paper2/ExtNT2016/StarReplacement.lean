@@ -35,7 +35,7 @@ namespace LadderStarArms
 
 variable {S : LadderSubdivision G} {b : LadderVertex}
 
-private def oldArm (S : LadderSubdivision G) (e : IncidentEdge b) :
+def oldArm (S : LadderSubdivision G) (e : IncidentEdge b) :
     G.Walk (S.vertex b) (S.vertex (otherEndAt b e.val)) :=
   if h : e.val.start = b then
     (S.path e.val).copy (congrArg S.vertex h) (by simp [otherEndAt, h])
@@ -44,12 +44,12 @@ private def oldArm (S : LadderSubdivision G) (e : IncidentEdge b) :
       (congrArg S.vertex (e.property.resolve_left (fun he => h he.symm)).symm)
       (by simp [otherEndAt, h])
 
-private theorem mem_oldArm_support (S : LadderSubdivision G) (e : IncidentEdge b) (x : V) :
+theorem mem_oldArm_support (S : LadderSubdivision G) (e : IncidentEdge b) (x : V) :
     x ∈ (oldArm S e).support ↔ x ∈ (S.path e.val).support := by
   unfold oldArm
   split_ifs <;> simp only [Walk.support_copy, Walk.support_reverse, List.mem_reverse]
 
-private theorem oldArm_isPath (S : LadderSubdivision G) (e : IncidentEdge b) :
+theorem oldArm_isPath (S : LadderSubdivision G) (e : IncidentEdge b) :
     (oldArm S e).IsPath := by
   unfold oldArm
   split_ifs <;> simp only [Walk.isPath_def, Walk.support_copy, Walk.support_reverse, List.nodup_reverse]

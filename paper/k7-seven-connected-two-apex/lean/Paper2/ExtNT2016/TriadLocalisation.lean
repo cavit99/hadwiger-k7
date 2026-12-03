@@ -51,6 +51,34 @@ private theorem outer_cells {i j k : Fin 104}
   simp only [Fin.ext_iff, Fin.val_add, Fin.val_one] at hj hk ⊢
   omega
 
+/-- Feet on the three incident segments, away from their common centre,
+form a local triad. -/
+theorem star_feet_not_on_one_face (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104)
+    {x y z : V} (hxs : x ∈ (S.path (.rim s i)).support)
+    (hys : y ∈ (S.path (.rim s (i + 1))).support) (hzs : z ∈ (S.path (.rung (i + 1))).support)
+    (hx : x ≠ S.vertex (s, i + 1)) (hy : y ≠ S.vertex (s, i + 1)) (hz : z ≠ S.vertex (s, i + 1))
+    (F : LadderFace) : ¬ (x ∈ F.boundary S ∧ y ∈ F.boundary S ∧ z ∈ F.boundary S) := by
+  rintro ⟨hxF, hyF, hzF⟩
+  cases F with
+  | cell j =>
+    exact (outer_cells (left_foot_cells S hxs hx hxF) (right_foot_cells S hys hy hyF)).1 rfl
+  | rim t =>
+    have hxr : x ∈ (LadderFace.rim s).boundary S := ⟨.rim s i, rfl, hxs⟩
+    obtain rfl := common_rim_eq S hxr hxF
+    have hzo : z ≠ S.vertex (1 - s, i + 1) := by
+      rintro rfl
+      have he := (rim_face_at_branch S (1 - s) s (i + 1)).mp hzF
+      fin_cases s <;> exact (by decide : ¬ _) he
+    have hzi : z ∈ S.interior (.rung (i + 1)) := by
+      refine ⟨hzs, ?_, ?_⟩
+      · fin_cases s
+        · exact hz
+        · exact hzo
+      · fin_cases s
+        · exact hzo
+        · exact hz
+    exact (face_at_interior S hzi _).mp hzF
+
 /-- A vertex cofacial with each foot of a fixed local triad belongs
 to one of the three incident segments at the centre of that triad. -/
 theorem cofacial_with_triad_mem_star (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104)

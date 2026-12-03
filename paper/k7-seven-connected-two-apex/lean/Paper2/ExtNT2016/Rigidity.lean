@@ -17,7 +17,7 @@ variable {V : Type} {G : SimpleGraph V}
 def segmentVerts (S : LadderSubdivision G) (e : LadderEdge) : Set V :=
   {x | x ∈ (S.path e).support}
 
-private theorem mem_segment_of_carrier {S : LadderSubdivision G} {x : V}
+theorem mem_segment_of_carrier {S : LadderSubdivision G} {x : V}
     (hx : x ∈ S.carrier.verts) : ∃ e, x ∈ segmentVerts S e := by
   rw [LadderSubdivision.carrier, Subgraph.verts_iSup] at hx
   obtain ⟨e, he⟩ := Set.mem_iUnion.mp hx
@@ -60,6 +60,14 @@ private theorem edge_eq_of_matching_ends {e f : LadderEdge}
       · exact congrArg LadderEdge.rung (congrArg Prod.snd h₁)
       · exact ((by decide : (0 : Fin 2) ≠ 1) (congrArg Prod.fst h₁)).elim
 
+theorem end_of_common_segments (S : LadderSubdivision G) {e f : LadderEdge}
+    (hne : e ≠ f) {x : V} (he : x ∈ segmentVerts S e) (hf : x ∈ segmentVerts S f) :
+    x = S.vertex e.start ∨ x = S.vertex e.finish := by
+  by_contra! nz
+  have noBranch := S.avoidsBranches e _ he nz.1 nz.2
+  exact S.privateInteriors hne _ he nz.1 nz.2 hf
+    (fun h => noBranch ⟨f.start, h.symm⟩) (fun h => noBranch ⟨f.finish, h.symm⟩)
+
 /-- Distinct segments share at most one vertex. -/
 theorem segment_eq_of_two_common (S : LadderSubdivision G) {e f : LadderEdge} {x y : V}
     (hne : x ≠ y) (hx : x ∈ segmentVerts S e) (hy : y ∈ segmentVerts S e)
@@ -67,14 +75,8 @@ theorem segment_eq_of_two_common (S : LadderSubdivision G) {e f : LadderEdge} {x
   by_contra hef
   have hEnd {z : V} (he : z ∈ segmentVerts S e) (hf : z ∈ segmentVerts S f) :
       (z = S.vertex e.start ∨ z = S.vertex e.finish) ∧
-        (z = S.vertex f.start ∨ z = S.vertex f.finish) := by
-    have hside {a b : LadderEdge} (hne : a ≠ b) (ha : z ∈ segmentVerts S a)
-        (hb : z ∈ segmentVerts S b) : z = S.vertex a.start ∨ z = S.vertex a.finish := by
-      by_contra! nz
-      have noBranch := S.avoidsBranches a _ ha nz.1 nz.2
-      exact S.privateInteriors hne _ ha nz.1 nz.2 hb
-        (fun he => noBranch ⟨b.start, he.symm⟩) (fun he => noBranch ⟨b.finish, he.symm⟩)
-    exact ⟨hside hef he hf, hside (fun h => hef h.symm) hf he⟩
+        (z = S.vertex f.start ∨ z = S.vertex f.finish) :=
+    ⟨end_of_common_segments S hef he hf, end_of_common_segments S (Ne.symm hef) hf he⟩
   obtain ⟨hxe, hxf⟩ := hEnd hx hx'
   obtain ⟨hye, hyf⟩ := hEnd hy hy'
   apply hef

@@ -13,7 +13,7 @@ open Set SimpleGraph OrdinaryPinwheel
 
 variable {V : Type} {G : SimpleGraph V}
 
-private def exteriorIso (S : LadderSubdivision G) {Z : Set V} (h : S.carrier.verts ⊆ Zᶜ) :
+def exteriorIso (S : LadderSubdivision G) {Z : Set V} (h : S.carrier.verts ⊆ Zᶜ) :
     delete (delete G Z) (restrictLadder S h).carrier.verts ≃g
       delete G (S.carrier.verts ∪ Z) where
   toFun x := ⟨x.val.val, fun hz => hz.elim
@@ -24,7 +24,7 @@ private def exteriorIso (S : LadderSubdivision G) {Z : Set V} (h : S.carrier.ver
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
 
-private theorem mappedComponent_mem (S : LadderSubdivision G) {Z : Set V}
+theorem mappedComponent_mem (S : LadderSubdivision G) {Z : Set V}
     (h : S.carrier.verts ⊆ Zᶜ) (C : LadderComponent (restrictLadder S h)) (x : ↥Zᶜ) :
     x ∈ componentVerts C ↔
       x.val ∈ componentVerts ((exteriorIso S h).connectedComponentEquiv C) := by
@@ -35,6 +35,22 @@ private theorem mappedComponent_mem (S : LadderSubdivision G) {Z : Set V}
     exact ⟨(f ⟨a, ha⟩).val, (f ⟨a, ha⟩).property, congrArg Subtype.val he⟩
   · rintro ⟨a, ha, he⟩
     exact ⟨(f.symm ⟨a, ha⟩).val, (f.symm ⟨a, ha⟩).property, Subtype.ext he⟩
+
+theorem mappedComponent_attachment (S : LadderSubdivision G) {Z : Set V}
+    (h : S.carrier.verts ⊆ Zᶜ) (C : LadderComponent (restrictLadder S h)) (x : ↥Zᶜ) :
+    x ∈ componentAttachments (restrictLadder S h) C ↔
+      x.val ∈ componentFeet S (componentVerts ((exteriorIso S h).connectedComponentEquiv C)) := by
+  let D := (exteriorIso S h).connectedComponentEquiv C
+  change (x ∈ (restrictLadder S h).carrier.verts ∧
+      ∃ y : ↥Zᶜ, y ∈ componentVerts C ∧ G.Adj x.val y.val) ↔
+    (x.val ∈ S.carrier.verts ∧ ∃ y, y ∈ componentVerts D ∧ G.Adj x.val y)
+  rw [restrictLadder_mem_carrier]
+  refine and_congr_right (fun _ => ⟨?_, ?_⟩)
+  · rintro ⟨y, hy, hxy⟩
+    exact ⟨y.val, (mappedComponent_mem S h C y).mp hy, hxy⟩
+  · rintro ⟨y, hy, hxy⟩
+    let z : ↥Zᶜ := ⟨y, fun hyZ => componentVerts_outside D hy (Or.inr hyZ)⟩
+    exact ⟨z, (mappedComponent_mem S h C z).mpr hy, hxy⟩
 
 private theorem rigidFeet_restrict (S : LadderSubdivision G) {Z A : Set V}
     (h : S.carrier.verts ⊆ Zᶜ) (ha : A ⊆ S.carrier.verts) {B : Set ↥Zᶜ}
@@ -58,18 +74,7 @@ theorem rigid_bridges_off_hubs {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
   constructor
   · intro C
     let C' := (exteriorIso S h).connectedComponentEquiv C
-    refine rigidFeet_restrict S h (fun _ hx => hx.1) ?_ (hr.1 C')
-    intro x
-    change (x ∈ (restrictLadder S h).carrier.verts ∧
-        ∃ y : ↥(range hubs)ᶜ, y ∈ componentVerts C ∧ G.Adj x.val y.val) ↔
-      (x.val ∈ S.carrier.verts ∧ ∃ y, y ∈ componentVerts C' ∧ G.Adj x.val y)
-    rw [restrictLadder_mem_carrier]
-    refine and_congr_right (fun _ => ⟨?_, ?_⟩)
-    · rintro ⟨y, hy, hxy⟩
-      exact ⟨y.val, (mappedComponent_mem S h C y).mp hy, hxy⟩
-    · rintro ⟨y, hy, hxy⟩
-      let z : ↥(range hubs)ᶜ := ⟨y, fun hyZ => componentVerts_outside C' hy (Or.inr hyZ)⟩
-      exact ⟨z, (mappedComponent_mem S h C z).mpr hy, hxy⟩
+    exact rigidFeet_restrict S h (fun _ hx => hx.1) (mappedComponent_attachment S h C) (hr.1 C')
   · intro u v hu
     obtain ⟨hu, hv, huv, hNot⟩ := hu
     have hu' := (restrictLadder_mem_carrier S h u).mp hu

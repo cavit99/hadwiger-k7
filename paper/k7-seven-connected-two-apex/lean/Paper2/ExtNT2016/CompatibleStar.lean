@@ -28,7 +28,7 @@ structure CompatibleLadderStar (S : LadderSubdivision G) (b : LadderVertex) wher
   arm_path : ∀ e, (arm e).IsPath
   tail_path : ∀ e, (tail e).IsPath
   tail_on : ∀ e, {x | x ∈ (tail e).support} ⊆ segmentVerts S e.val
-  tail_away : ∀ e, S.vertex b ∉ (tail e).support
+  tails_disjoint : Pairwise (fun e f => Disjoint {x | x ∈ (tail e).support} {x | x ∈ (tail f).support})
   arm_meets_own_tail : ∀ e x, x ∈ (arm e).support → x ∈ (tail e).support → x = foot e
   arm_meets_other_tail : ∀ ⦃e f⦄, e ≠ f → ∀ x,
     x ∈ (arm e).support → x ∈ (tail f).support → x = centre
@@ -101,17 +101,12 @@ private noncomputable def oldPart (A : CompatibleLadderStar S b) (e : LadderEdge
   exact if h : e.incidentTo b then {x | x ∈ (A.tail ⟨e, h⟩).support} else segmentVerts S e
 
 private theorem oldPart_original (A : CompatibleLadderStar S b) {e : LadderEdge} {x : V}
-    (hx : x ∈ A.oldPart e) : x ∈ (S.path e).support ∧ x ≠ S.vertex b := by
+    (hx : x ∈ A.oldPart e) : x ∈ (S.path e).support := by
   by_cases h : e.incidentTo b
   · rw [oldPart, dite_eq_left h] at hx
-    exact ⟨A.tail_on _ hx, fun he => A.tail_away _ (he ▸ hx)⟩
+    exact A.tail_on _ hx
   · rw [oldPart, dite_eq_right h] at hx
-    refine ⟨hx, ?_⟩
-    intro he
-    subst x
-    exact S.avoidsBranches e _ hx
-      (fun he => h (Or.inl (S.vertex.injective he)))
-      (fun he => h (Or.inr (S.vertex.injective he))) (mem_range_self b)
+    exact hx
 
 private theorem old_endpoint_ne (A : CompatibleLadderStar S b) {u : LadderVertex} {x : V}
     (hx : x ≠ A.vertexMap u) (hb : x ≠ S.vertex b) : x ≠ S.vertex u := by
@@ -153,7 +148,8 @@ private theorem arm_oldPart_interiors_disjoint (A : CompatibleLadderStar S b)
   · rw [oldPart, dite_eq_left hf] at hy
     have hc := A.arm_meets_other_tail (fun h => hef (congrArg Subtype.val h)) x hx hy
     exact (A.centre_is_endpoint he).elim (fun h => hs (hc.trans h)) (fun h => ht (hc.trans h))
-  · obtain ⟨hy, hne⟩ := A.oldPart_original hy
+  · have hy := A.oldPart_original hy
+    have hne : x ≠ S.vertex b := fun he => hf ((branch_on_edge S b f).mp (he ▸ hy))
     have heq := A.arm_meets_unchanged ⟨e, he⟩ f hf x hx hy
     have hTail : x ∈ (A.tail ⟨e, he⟩).support := heq.symm ▸ (A.tail ⟨e, he⟩).start_mem_support
     exact S.privateInteriors hef x (A.tail_on _ hTail)
@@ -175,28 +171,34 @@ parts of the original incident segments. -/
       · exact (A.centre_is_endpoint he).elim
           (fun h => hs (A.vertex_centre.trans h)) (fun h => ht (A.vertex_centre.trans h))
       · rcases A.newPath_verts hx with ho | ⟨he', _⟩
-        · exact A.centre_off_unchanged e he (A.vertex_centre ▸ (A.oldPart_original ho).1)
+        · exact A.centre_off_unchanged e he (A.vertex_centre ▸ A.oldPart_original ho)
         · exact he he'
     · have heq := A.vertex_fixed hv
-      have elim_old (ho : A.vertexMap v ∈ (S.path e).support)
-          (hne : A.vertexMap v ≠ S.vertex b) : False :=
+      have hne : A.vertexMap v ≠ S.vertex b := fun h => hv (S.vertex.injective (heq.symm.trans h))
+      have elim_old (ho : A.vertexMap v ∈ (S.path e).support) : False :=
         S.avoidsBranches e _ ho (A.old_endpoint_ne hs hne) (A.old_endpoint_ne ht hne)
           ⟨v, heq.symm⟩
       rcases A.newPath_verts hx with hOld | ⟨he, ha⟩
-      · exact elim_old (A.oldPart_original hOld).1 (A.oldPart_original hOld).2
+      · exact elim_old (A.oldPart_original hOld)
       · by_cases hfoot : A.vertexMap v = A.foot ⟨e, he⟩
         · have ht : A.vertexMap v ∈ (A.tail ⟨e, he⟩).support :=
             hfoot.symm ▸ (A.tail ⟨e, he⟩).start_mem_support
-          exact elim_old (A.tail_on _ ht) (fun h => A.tail_away _ (h ▸ ht))
+          exact elim_old (A.tail_on _ ht)
         · exact A.arm_avoids_fixed _ v hv (fun h => hfoot (heq.trans h)) (heq ▸ ha)
   privateInteriors := by
     intro e f hef x he hs ht hf hu hv
     rcases A.newPath_verts he with he | ⟨he', he⟩ <;>
       rcases A.newPath_verts hf with hf | ⟨hf', hf⟩
-    · obtain ⟨he, hne⟩ := A.oldPart_original he
-      obtain ⟨hf, hnf⟩ := A.oldPart_original hf
-      exact S.privateInteriors hef x he (A.old_endpoint_ne hs hne) (A.old_endpoint_ne ht hne)
-        hf (A.old_endpoint_ne hu hnf) (A.old_endpoint_ne hv hnf)
+    · by_cases hx : x = S.vertex b
+      · have heb : e.incidentTo b := (branch_on_edge S b e).mp (hx ▸ A.oldPart_original he)
+        have hfb : f.incidentTo b := (branch_on_edge S b f).mp (hx ▸ A.oldPart_original hf)
+        rw [oldPart, dite_eq_left heb] at he
+        rw [oldPart, dite_eq_left hfb] at hf
+        exact Set.disjoint_left.mp (A.tails_disjoint
+          (show (⟨e, heb⟩ : IncidentEdge b) ≠ ⟨f, hfb⟩ from fun h => hef (congrArg Subtype.val h))) he hf
+      · exact S.privateInteriors hef x (A.oldPart_original he)
+          (A.old_endpoint_ne hs hx) (A.old_endpoint_ne ht hx)
+          (A.oldPart_original hf) (A.old_endpoint_ne hu hx) (A.old_endpoint_ne hv hx)
     · exact A.arm_oldPart_interiors_disjoint hef.symm hf' hf he hu hv hs ht
     · exact A.arm_oldPart_interiors_disjoint hef he' he hf hs ht hu hv
     · have h := A.arms_meet (fun h => hef (congrArg Subtype.val h)) x he hf
@@ -226,8 +228,16 @@ theorem replace_carrier_subset (A : CompatibleLadderStar S b) :
   rw [Walk.mem_verts_toSubgraph] at he
   change x ∈ (A.newPath e).support at he
   rcases A.newPath_verts he with h | ⟨he, h⟩
-  · exact Or.inl (segment_subset S e (A.oldPart_original h).1)
+  · exact Or.inl (segment_subset S e (A.oldPart_original h))
   · exact Or.inr ⟨⟨e, he⟩, h⟩
+
+theorem replace_mem_incident (A : CompatibleLadderStar S b) (e : IncidentEdge b) (x : V) :
+    x ∈ segmentVerts A.replace e.val ↔ x ∈ (A.arm e).support ∨ x ∈ (A.tail e).support := by
+  change x ∈ (A.newPath e.val).support ↔ _
+  unfold newPath
+  rw [dite_eq_left e.property]
+  split_ifs <;> simp only [Walk.support_copy, Walk.support_reverse, List.mem_reverse,
+    Walk.mem_support_append_iff]
 
 end CompatibleLadderStar
 
@@ -239,7 +249,7 @@ theorem exists_compatibleStar_of_core {S : LadderSubdivision G} {b : LadderVerte
     (tail : ∀ e, G.Walk (foot e) (S.vertex (otherEndAt b e.val)))
     (hpath : ∀ e, (tail e).IsPath)
     (hon : ∀ e, {x | x ∈ (tail e).support} ⊆ segmentVerts S e.val)
-    (haway : ∀ e, S.vertex b ∉ (tail e).support)
+    (htails : Pairwise (fun e f => Disjoint {x | x ∈ (tail e).support} {x | x ∈ (tail f).support}))
     (hoffTail : ∀ e, Disjoint D {x | x ∈ (tail e).support})
     (hoffOther : ∀ e, ¬ e.incidentTo b → Disjoint D (segmentVerts S e))
     (hoffFixed : ∀ v, v ≠ b → S.vertex v ∉ D)
@@ -252,11 +262,7 @@ theorem exists_compatibleStar_of_core {S : LadderSubdivision G} {b : LadderVerte
   obtain ⟨z, hz, arm, harm, hmeet⟩ := exists_core_tripod D hD hcard foot hout hattach
   have hfootTail {e f : IncidentEdge b} (hne : e ≠ f) :
       foot e ∉ (tail f).support := by
-    intro h
-    have hn : foot e ≠ S.vertex b := fun he => haway e (he ▸ (tail e).start_mem_support)
-    exact hne (Subtype.ext (segment_eq_of_two_common S hn (hon e (tail e).start_mem_support)
-      ((branch_on_edge S b e.val).mpr e.property) (hon f h)
-      ((branch_on_edge S b f.val).mpr f.property)))
+    exact Set.disjoint_left.mp (htails hne) (tail e).start_mem_support
   let A : CompatibleLadderStar S b :=
     { centre := z
       centre_ne_fixed := fun v hv h => hoffFixed v hv (h ▸ hz)
@@ -267,7 +273,7 @@ theorem exists_compatibleStar_of_core {S : LadderSubdivision G} {b : LadderVerte
       arm_path := fun e => (harm e).1
       tail_path := hpath
       tail_on := hon
-      tail_away := haway
+      tails_disjoint := htails
       arm_meets_own_tail := fun e x hx ht =>
         ((harm e).2 x hx).resolve_left (fun hd => Set.disjoint_left.mp (hoffTail e) hd ht)
       arm_meets_other_tail := by

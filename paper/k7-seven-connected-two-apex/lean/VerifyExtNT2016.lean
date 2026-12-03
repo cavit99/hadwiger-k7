@@ -119,3 +119,10 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_triad_core_escape
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_free_cross_at_retained_star
 #print axioms Paper2.ExtNT2016.exists_initial_tripod_cores
+#print axioms Paper2.ExtNT2016.exists_escape_from_maximal_tripod_cores
+#print axioms Paper2.ExtNT2016.exists_jump_of_triad_core_escape
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_local_tripod_cores
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_localTriad
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_localTriad_off_hubs
+#print axioms Paper2.ExtNT2016.FaceAllocation.exists_ladderCross_in_patch
+#print axioms Paper2.ExtNT2016.exists_allocated_nonfree_cross_of_counterexample

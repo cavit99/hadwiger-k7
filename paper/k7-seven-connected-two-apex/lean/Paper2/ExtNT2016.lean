@@ -43,3 +43,6 @@ public import Paper2.ExtNT2016.ProtectedTriadExchange
 public import Paper2.ExtNT2016.TriadCoreEscape
 public import Paper2.ExtNT2016.StarEscapeCross
 public import Paper2.ExtNT2016.InitialTripodCores
+public import Paper2.ExtNT2016.MaximalCoreEscape
+public import Paper2.ExtNT2016.StarLocalEscape
+public import Paper2.ExtNT2016.LocalTriadMinor

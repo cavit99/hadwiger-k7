@@ -48,7 +48,8 @@ variable [Finite V] {S : LadderSubdivision G} (A : FaceAllocation S) (F : Ladder
 private theorem offLadderPath_of_reduced {P : Graph V (Sym2 V)} {u v : V}
     (hP : IsGraphPathWithEnds (A.patchSociety F).G P u v) (hne : u ≠ v)
     (hboundary : V(P) ∩ {x | x ∈ F.boundaryList S} = {u, v}) :
-    ∃ p : OffLadderPath S u v, {x | x ∈ p.walk.support} = V(P) := by
+    ∃ p : OffLadderPath S u v,
+      {x | x ∈ p.walk.support} = V(P) ∧ {x | x ∈ p.walk.support} ⊆ A.patchVerts F := by
   obtain ⟨hle, W, hs, hverts, hedges⟩ := hP
   obtain ⟨W', hsupport, hedgeList⟩ := GM09.exists_walk_up_of_le (hle.trans (A.patchSociety_le F)) W
   let w := simpleWalk W'
@@ -57,7 +58,9 @@ private theorem offLadderPath_of_reduced {P : Graph V (Sym2 V)} {u v : V}
     have hm : x ∈ ({u, v} : Set V) := by simpa only [mem_insert_iff, mem_singleton_iff] using hx
     rw [← hboundary] at hm
     exact F.boundary_subset S ((F.mem_boundaryList S x).mp hm.2)
-  refine ⟨⟨w, ?_, end_mem (Or.inl rfl), end_mem (Or.inr rfl), fun hn => hne hn.eq, ?_, ?_⟩, ?_⟩
+  have hset : {x | x ∈ w.support} = V(P) := by rw [hverts, hw]
+  refine ⟨⟨w, ?_, end_mem (Or.inl rfl), end_mem (Or.inr rfl), fun hn => hne hn.eq, ?_, ?_⟩,
+    hset, hset.symm ▸ hle.vertexSet_mono⟩
   · rw [SimpleGraph.Walk.isPath_def, hw]
     exact hs
   · intro x hx hxu hxv hS
@@ -76,11 +79,29 @@ private theorem offLadderPath_of_reduced {P : Graph V (Sym2 V)} {u v : V}
     have hpatch : s(u, v) ∈ E((A.patchSociety F).G) := hle.edgeSet_mono hE
     rw [A.patchSociety_edges] at hpatch
     exact ((A.patch F).mem_edgeSet.mp hpatch).2.1
-  · change {x | x ∈ w.support} = V(P)
-    rw [hverts, hw]
 
 /-- A cross of an allocated society has two disjoint paths off the ladder
 whose four feet alternate in the actual boundary list. -/
+theorem exists_ordered_offLadder_cross_in_patch {Q₁ Q₂ : Graph V (Sym2 V)}
+    (h : (A.patchSociety F).IsCross Q₁ Q₂) :
+    ∃ a b c d : Fin (F.boundaryList S).length,
+      a < b ∧ b < c ∧ c < d ∧
+        ∃ (P : OffLadderPath S ((F.boundaryList S).get a) ((F.boundaryList S).get c))
+          (Q : OffLadderPath S ((F.boundaryList S).get b) ((F.boundaryList S).get d)),
+          Disjoint {x | x ∈ P.walk.support} {x | x ∈ Q.walk.support} ∧
+          {x | x ∈ P.walk.support} ⊆ A.patchVerts F ∧
+          {x | x ∈ Q.walk.support} ⊆ A.patchVerts F := by
+  obtain ⟨P, Q, a, c, b, d, ha, hc, hb, hd, hab, hbc, hcd, hj, hP, hQ, hiP, hiQ⟩ :=
+    GM09.exists_ordered_reduced_cross_of_ofNodupList (F.boundaryList_nodup S)
+      (boundaryList_ne_nil F) rfl (A.patchSociety_order F) h
+  have hget := (List.nodup_iff_injective_get.mp (F.boundaryList_nodup S))
+  obtain ⟨p, hp, hpF⟩ := A.offLadderPath_of_reduced F hP
+    (hget.ne (Fin.ne_of_lt (hab.trans hbc))) hiP
+  obtain ⟨q, hq, hqF⟩ := A.offLadderPath_of_reduced F hQ
+    (hget.ne (Fin.ne_of_lt (hbc.trans hcd))) hiQ
+  exact ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd, p, q,
+    hp.symm ▸ hq.symm ▸ hj, hpF, hqF⟩
+
 theorem exists_ordered_offLadder_cross {Q₁ Q₂ : Graph V (Sym2 V)}
     (h : (A.patchSociety F).IsCross Q₁ Q₂) :
     ∃ a b c d : Fin (F.boundaryList S).length,
@@ -88,16 +109,8 @@ theorem exists_ordered_offLadder_cross {Q₁ Q₂ : Graph V (Sym2 V)}
         ∃ (P : OffLadderPath S ((F.boundaryList S).get a) ((F.boundaryList S).get c))
           (Q : OffLadderPath S ((F.boundaryList S).get b) ((F.boundaryList S).get d)),
           Disjoint {x | x ∈ P.walk.support} {x | x ∈ Q.walk.support} := by
-  obtain ⟨P, Q, a, c, b, d, ha, hc, hb, hd, hab, hbc, hcd, hj, hP, hQ, hiP, hiQ⟩ :=
-    GM09.exists_ordered_reduced_cross_of_ofNodupList (F.boundaryList_nodup S)
-      (boundaryList_ne_nil F) rfl (A.patchSociety_order F) h
-  have hget := (List.nodup_iff_injective_get.mp (F.boundaryList_nodup S))
-  obtain ⟨p, hp⟩ := A.offLadderPath_of_reduced F hP
-    (hget.ne (Fin.ne_of_lt (hab.trans hbc))) hiP
-  obtain ⟨q, hq⟩ := A.offLadderPath_of_reduced F hQ
-    (hget.ne (Fin.ne_of_lt (hbc.trans hcd))) hiQ
-  exact ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd, p, q,
-    hp.symm ▸ hq.symm ▸ hj⟩
+  obtain ⟨a, b, c, d, hab, hbc, hcd, p, q, hd, _, _⟩ := A.exists_ordered_offLadder_cross_in_patch F h
+  exact ⟨a, b, c, d, hab, hbc, hcd, p, q, hd⟩
 
 end FaceAllocation
 
