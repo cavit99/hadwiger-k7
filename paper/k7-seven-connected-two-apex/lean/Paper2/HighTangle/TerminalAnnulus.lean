@@ -161,4 +161,67 @@ theorem uncross_annulus_at_prescribed_gates (hS : IsClosedSurface S) {H C_in C_o
     fun i => ⟨hpath i, hl i, hr i⟩, fun j h1 h2 i => hi i j h1 h2⟩
   exact ⟨hsub i, (hQ i).U_subset.trans (hW.1 i).2.1, v i, hv i, w i, hw i, hpath i⟩
 
+/-- Reattach the prefixes of the original linkage at their prescribed
+inner gates. The prefixes miss all the retained circuits and avoid the
+rerouted tails except at the corresponding gates. -/
+theorem restore_annulus_prefixes {H : Drawing S} {s t : ℕ} (C : Fin s → Drawing S)
+    (F P : Fin t → Drawing S) (X gate start finish : Fin t ↪ S)
+    (hCH : ∀ j, (C j).IsSubdrawing H) (hFH : ∀ i, (F i).IsSubdrawing H)
+    (hPH : ∀ i, (P i).IsSubdrawing H)
+    (hF : ∀ i, (F i).IsPathBetween (X i) (gate i))
+    (hP : ∀ i, (P i).IsPathBetween (start i) (finish i))
+    (hFdis : Pairwise fun i j => Disjoint (F i).V (F j).V)
+    (hPdis : Pairwise fun i j => Disjoint (P i).V (P j).V)
+    (hFP : ∀ i j, (F i).V ∩ (P j).V ⊆ {gate i} ∩ {start j})
+    (hgates : range gate = range start)
+    (hFC : ∀ i j, Disjoint (F i).U (C j).U)
+    (hPC : ∀ i j, IsDrawingPath (Drawing.inf H (C j) (P i))) :
+    ∃ (Q : Fin t → Drawing S) (Y : Fin t ↪ S),
+      range Y = range finish ∧
+      (∀ i, (Q i).IsSubdrawing H ∧ (Q i).IsPathBetween (X i) (Y i)) ∧
+      (Pairwise fun i j => Disjoint (Q i).V (Q j).V) ∧
+      ∀ i j, IsDrawingPath (Drawing.inf H (C j) (Q i)) := by
+  classical
+  let identify : range gate ≃ range start :=
+    ⟨fun v => ⟨v.val, hgates ▸ v.property⟩, fun v => ⟨v.val, hgates.symm ▸ v.property⟩,
+      fun _ => rfl, fun _ => rfl⟩
+  let e := (Equiv.ofInjective gate gate.injective).trans
+    (identify.trans (Equiv.ofInjective start start.injective).symm)
+  have he (i : Fin t) : start (e i) = gate i := by
+    have h := (Equiv.ofInjective start start.injective).apply_symm_apply
+      (identify ((Equiv.ofInjective gate gate.injective) i))
+    exact congrArg Subtype.val h
+  let Q (i : Fin t) := H.sup (F i) (P (e i))
+  let Y : Fin t ↪ S := e.toEmbedding.trans finish
+  have hY : range Y = range finish := by
+    ext v
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨e i, rfl⟩
+    · rintro ⟨i, rfl⟩
+      obtain ⟨k, rfl⟩ := e.surjective i
+      exact ⟨k, rfl⟩
+  have hjoin (i : Fin t) : (Q i).IsPathBetween (X i) (Y i) ∧
+      (Q i).U = (F i).U ∪ (P (e i)).U :=
+    append_drawn_paths (hFH i) (hPH (e i)) (hF i) (he i ▸ hP (e i))
+      (fun _ hx => (hFP i (e i) hx).1)
+  have hsub (i : Fin t) : (Q i).IsSubdrawing H := Drawing.sup_isSubdrawing ..
+  refine ⟨Q, Y, hY, fun i => ⟨hsub i, (hjoin i).1⟩, ?_, ?_⟩
+  · intro i k hne
+    rw [show (Q i).V = (F i).V ∪ (P (e i)).V from Drawing.sup_V (hFH i) (hPH (e i)),
+      show (Q k).V = (F k).V ∪ (P (e k)).V from Drawing.sup_V (hFH k) (hPH (e k))]
+    refine Set.disjoint_left.2 ?_
+    rintro v (hFi | hPi) (hFk | hPk)
+    · exact Set.disjoint_left.1 (hFdis hne) hFi hFk
+    · have h := hFP i (e k) ⟨hFi, hPk⟩
+      exact hne (gate.injective ((mem_singleton_iff.1 h.1).symm.trans ((mem_singleton_iff.1 h.2).trans (he k))))
+    · have h := hFP k (e i) ⟨hFk, hPi⟩
+      exact hne (gate.injective ((he i).symm.trans ((mem_singleton_iff.1 h.2).symm.trans (mem_singleton_iff.1 h.1))))
+    · exact Set.disjoint_left.1 (hPdis (e.injective.ne hne)) hPi hPk
+  · intro i j
+    have hEq := intersection_unchanged (hsub i) (Drawing.le_sup_right (hFH i) (hPH (e i)))
+      (hCH j) (hjoin i).2.subset (hFC i j)
+    rw [Drawing.inf_comm (hCH j) (hsub i), ← hEq, Drawing.inf_comm (hPH (e i)) (hCH j)]
+    exact hPC (e i) j
+
 end Paper2.HighTangle

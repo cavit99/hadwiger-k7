@@ -9,6 +9,10 @@ import Lean
 #print axioms Paper2.HighTangle.trim_annulus_initial_boundary
 #print axioms Paper2.HighTangle.trim_both_annulus_boundaries
 #print axioms Paper2.HighTangle.uncross_annulus_at_prescribed_gates
+#print axioms Paper2.HighTangle.path_meets_at_start
+#print axioms Paper2.HighTangle.append_drawn_paths
+#print axioms Paper2.HighTangle.restore_annulus_prefixes
+#print axioms Paper2.HighTangle.reroute_annulus_from_clean_prefixes
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -121,6 +125,10 @@ run_cmd do
       ``Paper2.HighTangle.trim_annulus_initial_boundary,
       ``Paper2.HighTangle.trim_both_annulus_boundaries,
       ``Paper2.HighTangle.uncross_annulus_at_prescribed_gates,
+      ``Paper2.HighTangle.path_meets_at_start,
+      ``Paper2.HighTangle.append_drawn_paths,
+      ``Paper2.HighTangle.restore_annulus_prefixes,
+      ``Paper2.HighTangle.reroute_annulus_from_clean_prefixes,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,

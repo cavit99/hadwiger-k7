@@ -49,7 +49,9 @@ private theorem walkDrawing_of_path {H P : Drawing S} (hP : P.IsSubdrawing H)
   · rw [walkDrawing_V, hAs, hV]
   · rw [walkDrawing_E, hAe, hE]
 
-private theorem path_meets_at_start {H P C : Drawing S} (hP : P.IsSubdrawing H) (hC : C.IsSubdrawing H)
+/-- Drawn paths that meet another subdrawing at only their initial vertex
+share only that point with it. -/
+theorem path_meets_at_start {H P C : Drawing S} (hP : P.IsSubdrawing H) (hC : C.IsSubdrawing H)
     {a b : S} (hp : P.IsPathBetween a b) (hm : P.V ∩ C.V = {a}) : P.U ∩ C.U = {a} := by
   obtain ⟨W, hW, rfl⟩ := walkDrawing_of_path hP hp
   have he : Disjoint (walkDrawing H W).E C.E := by
@@ -126,5 +128,27 @@ theorem trim_annulus_initial_boundary {H P C : Drawing S} (hP : P.IsSubdrawing H
   refine ⟨v, hv, Q, hsubQ, Drawing.IsPathBetween.symm hpQ, htQ, ?_⟩
   rw [hUnion]
   exact union_subset (fun _ hz => Or.inr hz) (fun _ hz => Or.inl (hAC hz))
+
+/-- Join two drawn paths whose only common vertex is the joint. -/
+theorem append_drawn_paths {H P Q : Drawing S} (hP : P.IsSubdrawing H) (hQ : Q.IsSubdrawing H)
+    {a v b : S} (hp : P.IsPathBetween a v) (hq : Q.IsPathBetween v b)
+    (hdis : P.V ∩ Q.V ⊆ {v}) :
+    (H.sup P Q).IsPathBetween a b ∧ (H.sup P Q).U = P.U ∪ Q.U := by
+  obtain ⟨L, hL, hLP⟩ := walkDrawing_of_path hP hp
+  obtain ⟨R, hR, hRQ⟩ := walkDrawing_of_path hQ hq
+  have happ := GraphMinor.GM11.isSimple_append' hL hR (fun x hx hy =>
+    hdis ⟨hLP.symm ▸ (walkDrawing_V H L).symm ▸ hx, hRQ.symm ▸ (walkDrawing_V H R).symm ▸ hy⟩)
+  have hdraw : H.sup P Q = walkDrawing H (L.append R) := by
+    apply Drawing.ext_of_V_E
+    · rw [Drawing.sup_V hP hQ, hLP, hRQ, walkDrawing_V, walkDrawing_V, walkDrawing_V]
+      ext x
+      simp only [Set.mem_union, Set.mem_ofPred_eq, GraphWalk.mem_support_append]
+    · rw [Drawing.sup_E hP hQ, hLP, hRQ, walkDrawing_E, walkDrawing_E, walkDrawing_E]
+      ext e
+      exact (by
+        rw [mem_ofPred_eq, GraphWalk.edges_append, List.mem_append]
+        rfl)
+  exact ⟨hdraw.symm ▸ walkDrawing_isPathBetween H happ,
+    hdraw.symm ▸ hLP.symm ▸ hRQ.symm ▸ walkDrawing_append_U H L R⟩
 
 end Paper2.HighTangle
