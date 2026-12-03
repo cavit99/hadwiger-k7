@@ -31,3 +31,5 @@ public import Paper2.ExtLinkages.LinkageSuppression
 public import Paper2.ExtLinkages.CombedCylinder
 public import Paper2.ExtLinkages.NestRestriction
 public import Paper2.ExtLinkages.CrossedPaths
+public import Paper2.ExtLinkages.LargeSociety
+public import Paper2.ExtLinkages.ReversedDoublecross
