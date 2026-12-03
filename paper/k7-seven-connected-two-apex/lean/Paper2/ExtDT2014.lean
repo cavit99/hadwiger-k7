@@ -26,3 +26,8 @@ public import Paper2.ExtDT2014.PortrayalSeparation
 public import Paper2.ExtDT2014.CellTangle
 public import Paper2.ExtDT2014.SphericalTangle
 public import Paper2.ExtDT2014.CellConformality
+public import Paper2.ExtDT2014.TorusClique
+public import Paper2.ExtDT2014.CappedFaceWalk
+public import Paper2.ExtDT2014.TorusModel
+public import Paper2.ExtDT2014.RadialCuffWalk
+public import Paper2.ExtDT2014.CuffMetric

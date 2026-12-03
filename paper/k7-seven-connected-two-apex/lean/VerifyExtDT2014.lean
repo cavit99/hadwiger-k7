@@ -64,3 +64,15 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.host_orientation_of_cell_tangle
 #print axioms Paper2.ExtDT2014.host_orientation_of_skeleton_tangle
 #print axioms Paper2.ExtDT2014.host_orientation_of_rooted_model
+#print axioms Paper2.ExtDT2014.exists_twoCell_delete_leaf_edges_with_regions
+#print axioms Paper2.ExtDT2014.closure_leaf_region
+#print axioms Paper2.ExtDT2014.borderSide_data
+#print axioms Paper2.ExtDT2014.canBeDrawn_K7_circleProduct
+#print axioms Paper2.ExtDT2014.no_short_capped_face_walk_between_cuffs
+#print axioms Paper2.ExtDT2014.circleProduct_homeomorph_torus
+#print axioms Paper2.ExtDT2014.canBeDrawn_K7_torus
+#print axioms Paper2.ExtDT2014.canBeDrawn_K7_three_crosscaps
+#print axioms Paper2.ExtDT2014.canBeDrawn_K7_closed_model
+#print axioms Paper2.ExtDT2014.closed_surface_K7_restriction
+#print axioms Paper2.ExtDT2014.no_short_radial_walk_between_cuffs
+#print axioms Paper2.ExtDT2014.tangleMetric_cuffs_of_inside_visits

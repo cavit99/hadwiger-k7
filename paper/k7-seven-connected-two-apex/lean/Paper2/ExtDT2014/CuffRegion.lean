@@ -101,7 +101,8 @@ theorem region_borderSide_of_boundary_nodes (hS : IsSurface S) {Γ : GM17.Painti
   exact he ▸ (hPr.trans sdiff_subset)
 
 omit [ConnectedSpace S] in
-private theorem borderSide_data (hS : IsSurface S) {Γ : GM17.Painting S}
+/-- The two ends of a border-cell side are also the ends of its cuff seam. -/
+theorem borderSide_data (hS : IsSurface S) {Γ : GM17.Painting S}
     {c L : Set S} {a b : S} (hborder : (c ∩ bd S).Nonempty)
     (hL : Γ.IsSide c L a b) :
     tilde c = {a, b} ∧ IsLineWithEnds (closure c ∩ bd S) a b ∧
