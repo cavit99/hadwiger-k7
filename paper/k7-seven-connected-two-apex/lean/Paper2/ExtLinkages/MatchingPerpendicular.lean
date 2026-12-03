@@ -1,11 +1,14 @@
 module
 
 public import Paper2.ExtLinkages.ExcursionWidth
+public import Paper2.ExtLinkages.NestRestriction
 import Paper2.ExtLinkages.CapCombing
 import Paper2.ExtLinkages.CapDecomposition
 import Paper2.ExtLinkages.NestCut
+import Paper2.ExtLinkages.NestedSocieties
 import GraphMinor.GM01.SimplificationConnected
 import GraphMinor.GM09.Section10g
+import GraphMinor.HP25.Gap43
 
 /-! The bounded-treewidth perpendicular construction for a matching
 of crossed boundary paths. -/
@@ -208,5 +211,120 @@ theorem bounded_width_perpendicular_crossed_matching_of_nest
   obtain ⟨M, x, y, N', D', C', L', a', b', hN', hNC, hM, hMd, hc, ha', hb', hC', hL', hd, hmeet⟩ := h
   exact ⟨M, x, y, N', D', C', L', a', b', hN'.trans hO, hNC, hM, hMd, hΩ ▸ hc,
     ha', hb', hC', hL', hd, hmeet⟩
+
+/-- The width bound can be removed when every boundary vertex is a
+prescribed matching end. The reduction keeps the full nest and all
+matched pairs, and combing is then carried out in the reduced society. -/
+theorem perpendicular_crossed_matching_of_marked_nest (r : ℕ) :
+    ∃ s₀ : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {D : Presentation N}
+      {s : ℕ} {C : Fin s → Graph V (Sym2 V)} (a b : Fin r → V),
+      s₀ ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.IsNest D C →
+      N.Ω.bar = range a ∪ range b → (∀ i, a i ≠ b i) →
+      (∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i)) →
+      PairedLinkage (SimpleGraph.fromEdgeSet E(S.G)) a b →
+      HasPerpendicularCrossedMatching S N a b := by
+  classical
+  obtain ⟨w, hw⟩ := bounded_width_nested_linkage_reduction r
+  refine ⟨2 * (w + 1) + 8, ?_⟩
+  intro V _ G S S₀ N D s C a b hs hSG hcomp hC hbar hne hcross P
+  let emptyPins : Fin 0 ↪ V := ⟨Fin.elim0, fun i => Fin.elim0 i⟩
+  obtain ⟨J, N', D', hcomp', hC', hJ, hJS, _, hN', hΩ, _, _, hwidth, Q, _⟩ :=
+    hw (k := r) (l := 0) (t := 0) hSG hcomp hC (⊥ : (⊤ : SimpleGraph V).Subgraph) emptyPins bot_le
+      (show (⊥ : (⊤ : SimpleGraph V).Subgraph).verts.ncard ≤ 0 by simp)
+      (by omega) ⟨P, Set.disjoint_left.mpr (by rintro _ _ ⟨i, _⟩; exact Fin.elim0 i)⟩
+  let S' := restrictSocietyEdges S J.edgeSet
+  have hSG' : S'.G ≤ S.G := restrict_le
+  have hΩ' : N'.Ω.bar = range a ∪ range b := hΩ.symm ▸ hbar
+  have hpath (i : Fin r) : ∃ T : Graph V (Sym2 V),
+      IsGraphPathWithEnds S'.G T (a i) (b i) ∧ V(T) = {v | v ∈ (Q.walk i).support} := by
+    obtain ⟨T, hT, hV⟩ := HP25.exists_graphPath (Q.walk i) (Q.isPath i)
+    have hlink {e : Sym2 V} {x y : V} (ht : T.IsLink e x y) : S'.G.IsLink e x y := by
+      have hl := ht.mono hT.le
+      rw [Graph.ofSimpleGraph_isLink] at hl
+      obtain ⟨rfl, hxy⟩ := hl
+      have he : s(x, y) ∈ E(S.G) ∧ x ≠ y := hJS hxy
+      obtain ⟨u, v, huv⟩ := S.G.exists_isLink_of_mem_edgeSet he.1
+      have h := huv.mono hSG
+      rw [Graph.ofSimpleGraph_isLink] at h
+      have hj : s(x, y) ∈ J.edgeSet := J.mem_edgeSet.mpr hxy
+      rcases Sym2.eq_iff.mp h.1 with ⟨hu, hv⟩ | ⟨hu, hv⟩
+      · rw [← hu, ← hv] at huv
+        exact ⟨hj, huv⟩
+      · rw [← hu, ← hv] at huv
+        exact ⟨hj, huv.symm⟩
+    have hle : T ≤ S'.G := by
+      refine ⟨?_, fun _ _ _ ht => hlink ht⟩
+      intro x hx
+      obtain ⟨_, _, y, hxy⟩ := hT.exists_inc_of_mem_of_ne (hne i) hx
+      exact (hlink hxy).left_mem
+    exact ⟨T, hT.of_le hle, hV⟩
+  choose T hT hV using hpath
+  have hd : Pairwise fun i j => Disjoint V(T i) V(T j) := by
+    intro i j hij
+    rw [hV i, hV j]
+    exact Q.disjoint hij
+  have ha (i : Fin r) : a i ∈ N'.Ω.bar := hΩ'.symm ▸ Or.inl (mem_range_self i)
+  have hb (i : Fin r) : b i ∈ N'.Ω.bar := hΩ'.symm ▸ Or.inr (mem_range_self i)
+  have hclean (i : Fin r) : V(T i) ∩ N'.Ω.bar = {a i, b i} := by
+    refine subset_antisymm ?_ (by
+      rintro _ (rfl | rfl)
+      · exact ⟨(hT i).left_mem, ha i⟩
+      · exact ⟨(hT i).right_mem, hb i⟩)
+    intro v hv
+    rcases hΩ' ▸ hv.2 with ⟨j, rfl⟩ | ⟨j, rfl⟩
+    · by_cases h : i = j
+      · exact Or.inl (congrArg a h.symm)
+      · exact (Set.disjoint_left.mp (hd h) hv.1 (hT j).left_mem).elim
+    · by_cases h : i = j
+      · exact Or.inr (congrArg b h.symm)
+      · exact (Set.disjoint_left.mp (hd h) hv.1 (hT j).right_mem).elim
+  obtain ⟨M, x, y, O, E, C', L', a', b', hO, hOC, hM, hMd, hcr, ha', hb', hCcap, hL, hLd, hMeet⟩ :=
+    bounded_width_perpendicular_crossed_matching_of_nest hJ hcomp' hs hC'
+      (by simpa only [Nat.add_zero] using hwidth) a b ha hb hne
+      (hΩ.symm ▸ hcross) ⟨T, fun i => ⟨hT i, hclean i⟩, hd⟩
+  exact ⟨M, x, y, O, E, C', L', a', b', hO.trans hN', hOC,
+    fun i => ⟨(hM i).1.mono hSG', (hM i).2⟩, hMd, hΩ ▸ hcr, ha', hb', hCcap, hL, hLd, hMeet⟩
+
+/-- Combing a matching of crossed boundary paths requires only a fixed
+nest depth for that number of paths. Both the ambient width and the number
+of unmarked boundary vertices are unrestricted. -/
+theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
+    ∃ s₀ : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (a b : Fin r → V),
+      s₀ ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (∀ i, a i ∈ N.Ω.bar) → (∀ i, b i ∈ N.Ω.bar) → (∀ i, a i ≠ b i) →
+      (∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i)) →
+      (∃ P : Fin r → Graph V (Sym2 V), (∀ i, IsGraphPathWithEnds S.G (P i) (a i) (b i)) ∧
+        Pairwise (fun i j => Disjoint V(P i) V(P j))) →
+      HasPerpendicularCrossedMatching S N a b := by
+  obtain ⟨s₀, hs₀⟩ := perpendicular_crossed_matching_of_marked_nest r
+  refine ⟨s₀, ?_⟩
+  intro V _ G S S₀ N s a b hs hSG hcomp hC ha hb hne hcross ⟨P, hP, hPd⟩
+  let Y := range a ∪ range b
+  have hY : Y ⊆ S.Ω.bar :=
+    hcomp.2.1 ▸ union_subset (range_subset_iff.mpr ha) (range_subset_iff.mpr hb)
+  obtain ⟨N', hcomp', hN', D', C', hC'⟩ := nested_restrictOmega hcomp hC hY
+  have hΩ : N'.Ω = S.Ω.restrict Y hY := hcomp'.2.1
+  have hbar : N'.Ω.bar = Y := hΩ.symm ▸ S.Ω.restrict_bar hY
+  have hcr (x y z t : V) (hx : x ∈ Y) (hy : y ∈ Y) (hz : z ∈ Y) (ht : t ∈ Y) :
+      N'.Ω.Crosses x y z t ↔ N.Ω.Crosses x y z t := by
+    have h : (S.Ω.restrict Y hY).Crosses x y z t ↔ S.Ω.Crosses x y z t := by
+      rw [CyclicPerm.crosses_restrict_iff]
+      simp only [hx, hy, hz, ht, true_and]
+    exact (hΩ.symm ▸ h).trans (by rw [hcomp.2.1])
+  have ha' (i : Fin r) : a i ∈ Y := Or.inl (mem_range_self i)
+  have hb' (i : Fin r) : b i ∈ Y := Or.inr (mem_range_self i)
+  have hcross' (i : Fin r) : ∃ j ≠ i, N'.Ω.Crosses (a j) (b j) (a i) (b i) := by
+    obtain ⟨j, hji, hj⟩ := hcross i
+    exact ⟨j, hji, (hcr _ _ _ _ (ha' j) (hb' j) (ha' i) (hb' i)).mpr hj⟩
+  obtain ⟨Q⟩ := paired_linkage_of_graph_paths hSG hP hPd
+  obtain ⟨M, x, y, O, E, C'', L, a', b', hO, hOC, hM, hMd, hCrs, hA, hB, hCcap, hL, hLd, hMeet⟩ :=
+    hs₀ (S := S.restrictOmega Y hY) a b hs hSG hcomp' hC' hbar hne hcross' Q
+  refine ⟨M, x, y, O, E, C'', L, a', b', hN' ▸ hO, hOC, hM, hMd, ?_,
+    hA, hB, hCcap, hL, hLd, hMeet⟩
+  intro i j hij
+  exact (hCrs i j hij).trans (hcr _ _ _ _ (ha' i) (hb' i) (ha' j) (hb' j))
 
 end Paper2.ExtLinkages

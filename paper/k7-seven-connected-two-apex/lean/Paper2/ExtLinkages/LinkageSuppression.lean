@@ -401,4 +401,61 @@ theorem bounded_width_linkage_extension (K : ℕ) :
     have hle' : Nat.find hex ≤ J'.edgeSet.ncard := Nat.find_min' hex ⟨J', hvalid, rfl⟩
     exact (Nat.not_lt_of_ge hle') (hmin ▸ hlt)
 
+private theorem width_sup_fixed [Finite V] (J F : (⊤ : SimpleGraph V).Subgraph)
+    {w t : ℕ} (h : TreeWidthLE J w) (ht : F.verts.ncard ≤ t) : TreeWidthLE (J ⊔ F) (w + t) := by
+  obtain ⟨I, hI, T, χ, hD, hχ⟩ := h
+  let _ : Fintype I := hI
+  obtain ⟨i₀⟩ := hD.isTree.connected.nonempty
+  refine ⟨I, hI, T, (fun i => χ i ∪ F.verts), ⟨hD.isTree, ?_, ?_, ?_⟩, ?_⟩
+  · rw [Subgraph.verts_sup, ← hD.iUnion_eq]
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, h | h⟩ := mem_iUnion.mp hx
+      · exact Or.inl (mem_iUnion.mpr ⟨i, h⟩)
+      · exact Or.inr h
+    · rintro (h | h)
+      · obtain ⟨i, hi⟩ := mem_iUnion.mp h
+        exact mem_iUnion.mpr ⟨i, Or.inl hi⟩
+      · exact mem_iUnion.mpr ⟨i₀, Or.inr h⟩
+  · rintro x y (h | h)
+    · obtain ⟨i, hx, hy⟩ := hD.adj_mem h
+      exact ⟨i, Or.inl hx, Or.inl hy⟩
+    · exact ⟨i₀, Or.inr (F.edge_vert h), Or.inr (F.edge_vert h.symm)⟩
+  · intro i j k hpath x hx
+    rw [← inter_union_distrib_right] at hx
+    exact hx.imp (fun h => hD.inter_subset hpath h) id
+  · intro i
+    exact (ncard_union_le _ _).trans (by have := hχ i; omega)
+
+/-- Keep the fixed arms of a branched target while rerouting the linkage
+between those arms. The bound increases by the number of vertices used
+by the fixed arms. The rerouted paths still avoid all the pins. -/
+theorem bounded_width_linkage_with_fixed_arms (K : ℕ) :
+    ∃ w : ℕ, ∀ {V : Type} [Finite V] {k l t : ℕ} {a b : Fin k → V}
+      (B F H : (⊤ : SimpleGraph V).Subgraph) (pins : Fin l ↪ V)
+      (P : PairedLinkage H.spanningCoe a b),
+      k + l ≤ K → B ≤ H → (∀ v, (B.neighborSet v).ncard ≤ 2) →
+      F ≤ H → F.verts.ncard ≤ t →
+      PairedLinkage.terminals a b ∪ range pins ⊆ H.verts →
+      Disjoint P.support (range pins) →
+      ∃ J : (⊤ : SimpleGraph V).Subgraph, B ≤ J ∧ F ≤ J ∧ J ≤ H ∧ TreeWidthLE J (w + t) ∧
+        ∃ Q : PairedLinkage J.spanningCoe a b, Disjoint Q.support (range pins) := by
+  obtain ⟨w, hw⟩ := bounded_width_linkage_extension K
+  refine ⟨w, ?_⟩
+  intro V _ k l t a b B F H pins P hk hBH hB hFH hF ht hd
+  obtain ⟨J, hBJ, hJH, hJ, _, Q, hQ⟩ := hw B H pins P hk hBH hB ht hd
+  let hle : J.spanningCoe ≤ (J ⊔ F).spanningCoe := Subgraph.spanningCoe_le_of_le le_sup_left
+  let R : PairedLinkage (J ⊔ F).spanningCoe a b := {
+    walk := fun i => (Q.walk i).mapLe hle
+    isPath := fun i => (Q.isPath i).mapLe hle
+    disjoint := by
+      intro i j hij
+      simpa only [Walk.support_mapLe_eq_support] using Q.disjoint hij }
+  have hR : R.support = Q.support := by
+    ext z
+    simp only [PairedLinkage.support, R, mem_ofPred_eq, Walk.support_mapLe_eq_support]
+  exact ⟨J ⊔ F, hBJ.trans le_sup_left, le_sup_right, sup_le hJH hFH,
+    width_sup_fixed J F hJ hF, R, hR.symm ▸ hQ⟩
+
 end Paper2.ExtLinkages

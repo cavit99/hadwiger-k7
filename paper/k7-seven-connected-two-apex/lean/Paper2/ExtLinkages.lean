@@ -29,3 +29,4 @@ public import Paper2.ExtLinkages.ScreenWidth
 public import Paper2.ExtLinkages.DegreeTwoWidth
 public import Paper2.ExtLinkages.LinkageSuppression
 public import Paper2.ExtLinkages.CombedCylinder
+public import Paper2.ExtLinkages.NestRestriction
