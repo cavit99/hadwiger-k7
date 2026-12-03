@@ -573,6 +573,28 @@ import Lean
 #print axioms Paper2.HighTangle.WallRectangle.retainedUpperBox_connected
 #print axioms Paper2.HighTangle.WallRectangle.retained_wall_detours
 #print axioms Paper2.HighTangle.WallRectangle.drawn_retained_wall_enclosure
+#print axioms Paper2.HighTangle.trace_inside_guard
+#print axioms Paper2.HighTangle.receiver_vertical_matching_drawing
+#print axioms Paper2.HighTangle.TemplateSubdivision.restrict_replacement_of_strictMono
+#print axioms Paper2.HighTangle.TemplateSubdivision.restrict_liftWalk_of_strictMono
+#print axioms Paper2.HighTangle.TemplateSubdivision.restrict_support_subset
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_support_subset
+#print axioms Paper2.HighTangle.receiverMultiShell_drawing
+#print axioms Paper2.HighTangle.receiverMulti_column_injective
+#print axioms Paper2.HighTangle.retained_wall_enclosure
+#print axioms Paper2.HighTangle.RetainedWallEnclosure.disjoint
+#print axioms Paper2.HighTangle.RetainedWallEnclosure.nested
+#print axioms Paper2.HighTangle.some_clean_retained_wall_copy
+#print axioms Paper2.HighTangle.exists_receiver_multihole_layout
+#print axioms Paper2.HighTangle.receiver_many_clean_working_discs
+#print axioms Paper2.HighTangle.receiverCopies_drawing
+#print axioms Paper2.HighTangle.receiver_catalogue_at_translated_holes
+#print axioms Paper2.HighTangle.receiverMultiShell_nonisolated
+#print axioms Paper2.HighTangle.receiverMultiShell_degree
+#print axioms Paper2.HighTangle.receiverMultiGateway_degree
+#print axioms Paper2.HighTangle.receiver_matched_leaves_degrees
+#print axioms Paper2.HighTangle.plant_receiver_many_shells
+#print axioms Paper2.HighTangle.receiver_many_shell_placement
 
 open Lean Elab Command in
 run_cmd do
@@ -1147,7 +1169,29 @@ run_cmd do
       ``Paper2.HighTangle.retained_wall_region_connected,
       ``Paper2.HighTangle.WallRectangle.retainedUpperBox_connected,
       ``Paper2.HighTangle.WallRectangle.retained_wall_detours,
-      ``Paper2.HighTangle.WallRectangle.drawn_retained_wall_enclosure] do
+      ``Paper2.HighTangle.WallRectangle.drawn_retained_wall_enclosure,
+      ``Paper2.HighTangle.trace_inside_guard,
+      ``Paper2.HighTangle.receiver_vertical_matching_drawing,
+      ``Paper2.HighTangle.TemplateSubdivision.restrict_replacement_of_strictMono,
+      ``Paper2.HighTangle.TemplateSubdivision.restrict_liftWalk_of_strictMono,
+      ``Paper2.HighTangle.TemplateSubdivision.restrict_support_subset,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_support_subset,
+      ``Paper2.HighTangle.receiverMultiShell_drawing,
+      ``Paper2.HighTangle.receiverMulti_column_injective,
+      ``Paper2.HighTangle.retained_wall_enclosure,
+      ``Paper2.HighTangle.RetainedWallEnclosure.disjoint,
+      ``Paper2.HighTangle.RetainedWallEnclosure.nested,
+      ``Paper2.HighTangle.some_clean_retained_wall_copy,
+      ``Paper2.HighTangle.exists_receiver_multihole_layout,
+      ``Paper2.HighTangle.receiver_many_clean_working_discs,
+      ``Paper2.HighTangle.receiverCopies_drawing,
+      ``Paper2.HighTangle.receiver_catalogue_at_translated_holes,
+      ``Paper2.HighTangle.receiverMultiShell_nonisolated,
+      ``Paper2.HighTangle.receiverMultiShell_degree,
+      ``Paper2.HighTangle.receiverMultiGateway_degree,
+      ``Paper2.HighTangle.receiver_matched_leaves_degrees,
+      ``Paper2.HighTangle.plant_receiver_many_shells,
+      ``Paper2.HighTangle.receiver_many_shell_placement] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

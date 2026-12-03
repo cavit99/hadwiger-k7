@@ -16,7 +16,9 @@ open Set SimpleGraph GraphMinor GraphMinor.Surface
 
 variable {V : Type} {G : SimpleGraph V}
 
-private theorem trace_inside_guard (D : SurfaceGraphDrawing SphereSpace G)
+/-- A walk disjoint from a guard ring stays inside its closed disc when
+its starting point is in the interior. -/
+theorem trace_inside_guard (D : SurfaceGraphDrawing SphereSpace G)
     {a b c d : V} (P : G.Walk a b) (C : G.Walk c d) {Δ : Set SphereSpace}
     (closed : IsClosed Δ) (front : frontier Δ = D.walkTrace C)
     (avoid : Disjoint (walkVertices P) (walkVertices C))

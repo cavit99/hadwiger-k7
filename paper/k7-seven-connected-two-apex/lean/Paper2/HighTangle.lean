@@ -100,6 +100,10 @@ public import Paper2.HighTangle.ReceiverRuralOutcomes
 public import Paper2.HighTangle.ReceiverTurtle
 public import Paper2.HighTangle.ReceiverShellPlanting
 public import Paper2.HighTangle.ReceiverShellProtection
+public import Paper2.HighTangle.ReceiverManyClean
+public import Paper2.HighTangle.ReceiverManyCatalogue
+public import Paper2.HighTangle.ReceiverManyLayout
+public import Paper2.HighTangle.RetainedWallSubdivision
 public import Paper2.HighTangle.ReceiverShellCatalogue
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
