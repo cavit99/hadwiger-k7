@@ -1,0 +1,261 @@
+module
+
+import Paper2.HighTangle
+import Lean
+
+#print axioms Paper2.HighTangle.indexed_path_segment
+#print axioms Paper2.HighTangle.singular_linkage_no_return
+#print axioms Paper2.HighTangle.path_start_mem
+#print axioms Paper2.HighTangle.trim_annulus_initial_boundary
+#print axioms Paper2.HighTangle.trim_both_annulus_boundaries
+#print axioms Paper2.HighTangle.uncross_annulus_at_prescribed_gates
+#print axioms Paper2.HighTangle.path_meets_at_start
+#print axioms Paper2.HighTangle.append_drawn_paths
+#print axioms Paper2.HighTangle.restore_annulus_prefixes
+#print axioms Paper2.HighTangle.reroute_annulus_from_clean_prefixes
+#print axioms Paper2.HighTangle.lift_quotient_linkage
+#print axioms Paper2.HighTangle.singular_of_minimum_quotient_linkage
+#print axioms Paper2.HighTangle.project_quotient_walk
+#print axioms Paper2.HighTangle.quotient_image_connected
+#print axioms Paper2.HighTangle.quotient_linkage_no_return
+#print axioms Paper2.HighTangle.linkage_subgraph_component_interval
+#print axioms Paper2.HighTangle.minimum_annular_linkage_no_return
+#print axioms Paper2.HighTangle.exists_annular_linkage_without_return
+#print axioms Paper2.HighTangle.nested_annulus_rerouting
+#print axioms Paper2.HighTangle.annulus
+#print axioms Paper2.HighTangle.extract_annular_rungs
+#print axioms Paper2.HighTangle.annular_rungs_preserve_alternation
+#print axioms Paper2.HighTangle.registered_annular_rungs
+#print axioms Paper2.HighTangle.linkable_insert
+#print axioms Paper2.HighTangle.linkable_extend
+#print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
+#print axioms Paper2.HighTangle.Linkable.mono
+#print axioms Paper2.HighTangle.linkable_add_block
+#print axioms Paper2.HighTangle.pack_fans
+#print axioms Paper2.HighTangle.pack_fans_same_label
+#print axioms Paper2.HighTangle.annular_grid_bag_lower_bound
+#print axioms Paper2.HighTangle.SourceLinkage.ncard_edges_add
+#print axioms Paper2.HighTangle.singular_of_spanning_minimum_edge_union
+#print axioms Paper2.HighTangle.no_extra_traversals_of_singular_linkage
+#print axioms Paper2.HighTangle.torso_euler_curvature
+#print axioms Paper2.HighTangle.grid_credit_lower_bound
+#print axioms Paper2.HighTangle.exists_unpaid_degree_five
+#print axioms Paper2.HighTangle.choose_dispersed_roots
+#print axioms Paper2.HighTangle.plant_from_dispersed_supplies
+#print axioms Paper2.HighTangle.IsNestedSociety.mono
+#print axioms Paper2.HighTangle.cover_of_no_dispersed_set
+#print axioms Paper2.HighTangle.intervals_disjoint_or_overlap
+#print axioms Paper2.HighTangle.nesting_of_nonalternating
+#print axioms Paper2.HighTangle.planar_of_ladder_centres
+#print axioms Paper2.HighTangle.MarkedLadderModel.lift
+#print axioms Paper2.HighTangle.planar_of_marked_ladder_model
+#print axioms Paper2.HighTangle.append_isPath
+#print axioms Paper2.HighTangle.cons_isPath
+#print axioms Paper2.HighTangle.paths_from_three_attachments
+#print axioms Paper2.HighTangle.subcubic_subdivision_with_leaf_roots
+#print axioms Paper2.HighTangle.plant_subcubic_from_dispersed_supplies
+#print axioms Paper2.HighTangle.clique_minor_of_common_contacts
+#print axioms Paper2.HighTangle.k7_minor_of_five_common_contacts
+#print axioms Paper2.HighTangle.boundary_exceptional_card
+#print axioms Paper2.HighTangle.count_low_contacts
+#print axioms Paper2.HighTangle.le_thresholdMajorant
+#print axioms Paper2.HighTangle.thresholdMajorant_mono
+#print axioms Paper2.HighTangle.thresholdMajorant_pos
+#print axioms Paper2.HighTangle.highTangle_of_spherical_arrangements
+#print axioms Paper2.HighTangle.spherical_cut_of_high_tangle
+#print axioms Paper2.HighTangle.k7_minor_of_marked_cycle
+#print axioms Paper2.HighTangle.cycle_vertex_inj
+#print axioms Paper2.HighTangle.cycle_arcs
+#print axioms Paper2.HighTangle.ladder_of_ordered_rims
+#print axioms Paper2.HighTangle.indexed_cycle_arc
+#print axioms Paper2.HighTangle.order_disjoint_intervals
+#print axioms Paper2.HighTangle.order_nested_intervals
+#print axioms Paper2.HighTangle.ladder_of_nested_intervals
+#print axioms Paper2.HighTangle.close_rim_across_annulus
+#print axioms Paper2.HighTangle.cycles_from_detour
+#print axioms Paper2.HighTangle.detour_across_marked_cut
+#print axioms Paper2.HighTangle.exists_marked_cycle_omitting_three
+#print axioms Paper2.HighTangle.proper_length_of_three
+#print axioms Paper2.HighTangle.join_isCycle
+#print axioms Paper2.HighTangle.cycle_support
+#print axioms Paper2.HighTangle.exists_cycle_of_three_inseparable
+#print axioms Paper2.HighTangle.k7_minor_of_inseparable_marks
+#print axioms Paper2.HighTangle.threeInseparable_delete_four
+#print axioms Paper2.HighTangle.four_common_neighbours_le
+#print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate_relative
+#print axioms Paper2.HighTangle.componentVertices_connected
+#print axioms Paper2.HighTangle.componentVertices_disjoint
+#print axioms Paper2.HighTangle.componentVertices_boundary_subset
+#print axioms Paper2.HighTangle.low_contact_components
+#print axioms Paper2.HighTangle.large_attachment_class_le
+#print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
+#print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
+#print axioms Paper2.HighTangle.lift_fan_at_anchor
+#print axioms Paper2.HighTangle.boundary_meets_connected_set
+#print axioms Paper2.HighTangle.pocket_misses_some_ring
+#print axioms Paper2.HighTangle.pocket_meets_inner_rim
+#print axioms Paper2.HighTangle.pocketCompletion_reachable
+#print axioms Paper2.HighTangle.pocketCompletion_connected
+#print axioms Paper2.HighTangle.pocketCompletion_adj_protected
+#print axioms Paper2.HighTangle.connected_pockets_of_no_cross
+#print axioms Paper2.HighTangle.pocket_confined_inside_fourth_ring
+#print axioms Paper2.HighTangle.annular_completion_of_no_cross
+#print axioms Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set
+#print axioms Paper2.HighTangle.clear_bounded_diameter_groups
+#print axioms Paper2.HighTangle.clear_nondispersed_vertices
+#print axioms Paper2.HighTangle.carry_designated_faces
+#print axioms Paper2.HighTangle.some_disc_avoids_designated_faces
+#print axioms Paper2.HighTangle.exists_disjoint_member_of_small_set
+#print axioms Paper2.HighTangle.independent_of_outdegree_bound
+#print axioms Paper2.HighTangle.retain_nonconflicting_fans
+#print axioms Paper2.HighTangle.jordan_ring_contact
+#print axioms Paper2.HighTangle.paths_in_disc_nonalternating
+#print axioms Paper2.HighTangle.exterior_disc_crossing
+#print axioms Paper2.HighTangle.trim_between_vertex_sets
+#print axioms Paper2.HighTangle.rim_arc_avoiding_exterior_connection
+#print axioms Paper2.HighTangle.splice_star_bypass
+#print axioms Paper2.HighTangle.local_bypass_from_exterior_return
+#print axioms Paper2.HighTangle.split_path_contact
+#print axioms Paper2.HighTangle.marked_ladder_of_rim_blocks
+#print axioms Paper2.HighTangle.spliced_rim_blocks
+#print axioms Paper2.HighTangle.ladder_of_disjoint_bypasses
+#print axioms Paper2.HighTangle.ShortClosedStar.card_le
+#print axioms Paper2.HighTangle.many_fans
+#print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate
+#print axioms Paper2.HighTangle.minDegree_of_connected
+#print axioms Paper2.HighTangle.nonplanar_after_removing_three_edges
+#print axioms Paper2.HighTangle.receiver_cosmopolitan_count
+#print axioms Paper2.HighTangle.k7_minor_of_labelled_k6
+#print axioms Paper2.HighTangle.k7_minor_of_wheel_and_cross
+
+open Lean Elab Command in
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for theoremName in [
+      ``Paper2.HighTangle.indexed_path_segment,
+      ``Paper2.HighTangle.singular_linkage_no_return,
+      ``Paper2.HighTangle.path_start_mem,
+      ``Paper2.HighTangle.trim_annulus_initial_boundary,
+      ``Paper2.HighTangle.trim_both_annulus_boundaries,
+      ``Paper2.HighTangle.uncross_annulus_at_prescribed_gates,
+      ``Paper2.HighTangle.path_meets_at_start,
+      ``Paper2.HighTangle.append_drawn_paths,
+      ``Paper2.HighTangle.restore_annulus_prefixes,
+      ``Paper2.HighTangle.reroute_annulus_from_clean_prefixes,
+      ``Paper2.HighTangle.lift_quotient_linkage,
+      ``Paper2.HighTangle.singular_of_minimum_quotient_linkage,
+      ``Paper2.HighTangle.project_quotient_walk,
+      ``Paper2.HighTangle.quotient_image_connected,
+      ``Paper2.HighTangle.quotient_linkage_no_return,
+      ``Paper2.HighTangle.linkage_subgraph_component_interval,
+      ``Paper2.HighTangle.minimum_annular_linkage_no_return,
+      ``Paper2.HighTangle.exists_annular_linkage_without_return,
+      ``Paper2.HighTangle.nested_annulus_rerouting,
+      ``Paper2.HighTangle.annulus,
+      ``Paper2.HighTangle.extract_annular_rungs,
+      ``Paper2.HighTangle.annular_rungs_preserve_alternation,
+      ``Paper2.HighTangle.registered_annular_rungs,
+      ``Paper2.HighTangle.linkable_insert,
+      ``Paper2.HighTangle.linkable_extend,
+      ``Paper2.HighTangle.linkable_iff_sourceLinkage,
+      ``Paper2.HighTangle.Linkable.mono,
+      ``Paper2.HighTangle.linkable_add_block,
+      ``Paper2.HighTangle.pack_fans,
+      ``Paper2.HighTangle.pack_fans_same_label,
+      ``Paper2.HighTangle.annular_grid_bag_lower_bound,
+      ``Paper2.HighTangle.SourceLinkage.ncard_edges_add,
+      ``Paper2.HighTangle.singular_of_spanning_minimum_edge_union,
+      ``Paper2.HighTangle.no_extra_traversals_of_singular_linkage,
+      ``Paper2.HighTangle.torso_euler_curvature,
+      ``Paper2.HighTangle.grid_credit_lower_bound,
+      ``Paper2.HighTangle.exists_unpaid_degree_five,
+      ``Paper2.HighTangle.choose_dispersed_roots,
+      ``Paper2.HighTangle.plant_from_dispersed_supplies,
+      ``Paper2.HighTangle.IsNestedSociety.mono,
+      ``Paper2.HighTangle.cover_of_no_dispersed_set,
+      ``Paper2.HighTangle.intervals_disjoint_or_overlap,
+      ``Paper2.HighTangle.nesting_of_nonalternating,
+      ``Paper2.HighTangle.planar_of_ladder_centres,
+      ``Paper2.HighTangle.MarkedLadderModel.lift,
+      ``Paper2.HighTangle.planar_of_marked_ladder_model,
+      ``Paper2.HighTangle.append_isPath,
+      ``Paper2.HighTangle.cons_isPath,
+      ``Paper2.HighTangle.paths_from_three_attachments,
+      ``Paper2.HighTangle.subcubic_subdivision_with_leaf_roots,
+      ``Paper2.HighTangle.plant_subcubic_from_dispersed_supplies,
+      ``Paper2.HighTangle.clique_minor_of_common_contacts,
+      ``Paper2.HighTangle.k7_minor_of_five_common_contacts,
+      ``Paper2.HighTangle.boundary_exceptional_card,
+      ``Paper2.HighTangle.count_low_contacts,
+      ``Paper2.HighTangle.le_thresholdMajorant,
+      ``Paper2.HighTangle.thresholdMajorant_mono,
+      ``Paper2.HighTangle.thresholdMajorant_pos,
+      ``Paper2.HighTangle.highTangle_of_spherical_arrangements,
+      ``Paper2.HighTangle.spherical_cut_of_high_tangle,
+      ``Paper2.HighTangle.k7_minor_of_marked_cycle,
+      ``Paper2.HighTangle.cycle_vertex_inj,
+      ``Paper2.HighTangle.cycle_arcs,
+      ``Paper2.HighTangle.ladder_of_ordered_rims,
+      ``Paper2.HighTangle.indexed_cycle_arc,
+      ``Paper2.HighTangle.order_disjoint_intervals,
+      ``Paper2.HighTangle.order_nested_intervals,
+      ``Paper2.HighTangle.ladder_of_nested_intervals,
+      ``Paper2.HighTangle.close_rim_across_annulus,
+      ``Paper2.HighTangle.cycles_from_detour,
+      ``Paper2.HighTangle.detour_across_marked_cut,
+      ``Paper2.HighTangle.exists_marked_cycle_omitting_three,
+      ``Paper2.HighTangle.proper_length_of_three,
+      ``Paper2.HighTangle.join_isCycle,
+      ``Paper2.HighTangle.cycle_support,
+      ``Paper2.HighTangle.exists_cycle_of_three_inseparable,
+      ``Paper2.HighTangle.k7_minor_of_inseparable_marks,
+      ``Paper2.HighTangle.threeInseparable_delete_four,
+      ``Paper2.HighTangle.four_common_neighbours_le,
+      ``Paper2.HighTangle.small_contact_blocks_do_not_separate_relative,
+      ``Paper2.HighTangle.componentVertices_connected,
+      ``Paper2.HighTangle.componentVertices_disjoint,
+      ``Paper2.HighTangle.componentVertices_boundary_subset,
+      ``Paper2.HighTangle.low_contact_components,
+      ``Paper2.HighTangle.large_attachment_class_le,
+      ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
+      ``Paper2.HighTangle.four_fan_of_internal_connectivity,
+      ``Paper2.HighTangle.lift_fan_at_anchor,
+      ``Paper2.HighTangle.boundary_meets_connected_set,
+      ``Paper2.HighTangle.pocket_misses_some_ring,
+      ``Paper2.HighTangle.pocket_meets_inner_rim,
+      ``Paper2.HighTangle.pocketCompletion_reachable,
+      ``Paper2.HighTangle.pocketCompletion_connected,
+      ``Paper2.HighTangle.pocketCompletion_adj_protected,
+      ``Paper2.HighTangle.connected_pockets_of_no_cross,
+      ``Paper2.HighTangle.pocket_confined_inside_fourth_ring,
+      ``Paper2.HighTangle.annular_completion_of_no_cross,
+      ``Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set,
+      ``Paper2.HighTangle.clear_bounded_diameter_groups,
+      ``Paper2.HighTangle.clear_nondispersed_vertices,
+      ``Paper2.HighTangle.carry_designated_faces,
+      ``Paper2.HighTangle.some_disc_avoids_designated_faces,
+      ``Paper2.HighTangle.exists_disjoint_member_of_small_set,
+      ``Paper2.HighTangle.independent_of_outdegree_bound,
+      ``Paper2.HighTangle.retain_nonconflicting_fans,
+      ``Paper2.HighTangle.jordan_ring_contact,
+      ``Paper2.HighTangle.paths_in_disc_nonalternating,
+      ``Paper2.HighTangle.exterior_disc_crossing,
+      ``Paper2.HighTangle.trim_between_vertex_sets,
+      ``Paper2.HighTangle.rim_arc_avoiding_exterior_connection,
+      ``Paper2.HighTangle.splice_star_bypass,
+      ``Paper2.HighTangle.local_bypass_from_exterior_return,
+      ``Paper2.HighTangle.split_path_contact,
+      ``Paper2.HighTangle.marked_ladder_of_rim_blocks,
+      ``Paper2.HighTangle.spliced_rim_blocks,
+      ``Paper2.HighTangle.ladder_of_disjoint_bypasses,
+      ``Paper2.HighTangle.ShortClosedStar.card_le,
+      ``Paper2.HighTangle.many_fans,
+      ``Paper2.HighTangle.small_contact_blocks_do_not_separate,
+      ``Paper2.HighTangle.minDegree_of_connected,
+      ``Paper2.HighTangle.nonplanar_after_removing_three_edges,
+      ``Paper2.HighTangle.receiver_cosmopolitan_count,
+      ``Paper2.HighTangle.k7_minor_of_labelled_k6,
+      ``Paper2.HighTangle.k7_minor_of_wheel_and_cross] do
+    for axiomName in ← liftCoreM (collectAxioms theoremName) do
+      unless allowed.contains axiomName do
+        throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
