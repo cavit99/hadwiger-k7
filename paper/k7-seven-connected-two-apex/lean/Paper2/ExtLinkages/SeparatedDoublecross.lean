@@ -6,6 +6,7 @@ import Paper2.ExtLinkages.SubdivisionMinor
 import GraphMinor.GM01.PathLastEdgeCover
 import GraphMinor.GM01.SubdivisionConnected
 import GraphMinor.GM09.Section3a
+import GraphMinor.GM09.Section9
 import GraphMinor.GM09.Section10e
 import Mathlib.Data.List.FinRange
 
@@ -428,5 +429,63 @@ theorem separated_doublecross_minor_of_ordered_rooted_cap {V : Type} {G : Simple
   · rcases hb with hb | ⟨j, hj, hb⟩
     · exact Or.inl hb
     · exact Or.inr (hkeep hj hb)
+
+
+/-- A path joining two toes of the component formed by joining bumps
+zero and two cannot lie in the rural annulus while avoiding the other
+two bumps. This also applies to a path that touches the inner cuff. -/
+theorem separated_doublecross_joined_toes_leave_annulus {V E : Type}
+    {S T : Society V E} {N : Neighborhood V E} (hcomp : S.IsComposition T N)
+    (hrural : N.IsRural) {Ω : CyclicPerm V} (hΩ : Ω = S.Ω ∨ Ω = S.Ω.reverse)
+    {u v : Fin 4 → V} {P : Fin 4 → Graph V E}
+    (hcw : Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3])
+    (hP : ∀ i, IsBump S (P i) (u i) (v i)) (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
+    {A : Graph V E} (i j : Fin 4) (hij : i ≠ j)
+    (hA : S.IsOmegaPathWithEnds A (![u 0, v 0, u 2, v 2] i) (![u 0, v 0, u 2, v 2] j))
+    (hA₁ : Disjoint V(A) V(P 1)) (hA₃ : Disjoint V(A) V(P 3)) : ¬ A ≤ N.G := by
+  let toe : Fin 4 → V := ![u 0, v 0, u 2, v 2]
+  let near : Fin 4 → V := ![u 1, v 1, u 3, v 3]
+  let far : Fin 4 → V := ![v 1, u 1, v 3, u 3]
+  let side : Fin 4 → Fin 4 := ![1, 1, 3, 3]
+  have move {a b c d : V} (h : Ω.Crosses a b c d) : S.Ω.Crosses a b c d := by
+    rcases hΩ with rfl | rfl
+    · exact h
+    · exact crosses_reverse_iff.mp h
+  have first {p q : Fin 4} (h : p ≠ q) (hc : Ω.Crosses (u p) (v p) (u q) (v q)) :
+      ¬ P p ≤ N.G := by
+    intro hp
+    exact (isSeparatingOmegaPath_of_isRural hcomp hrural hp ⟨_, _, (hP p).1⟩).2
+      ⟨P q, hd h.symm, _, _, _, _, (hP q).1, (hP p).1, (move hc).symm⟩
+  have hn₁ : ¬ P 1 ≤ N.G := first (q := 0) (by decide) ((show Ω.Crosses (u 0) (v 0) (u 1) (v 1) from
+    Or.inl (hcw.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))).symm)
+  have hn₃ : ¬ P 3 ≤ N.G := first (q := 2) (by decide) ((show Ω.Crosses (u 2) (v 2) (u 3) (v 3) from
+    Or.inl (hcw.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))).symm)
+  have hb (k : Fin 4) : S.IsOmegaPathWithEnds (P (side k)) (near k) (far k) := by
+    fin_cases k
+    · exact (hP 1).1
+    · exact ⟨(hP 1).1.1.symm, (hP 1).1.2.1.symm, (hP 1).1.2.2.2, (hP 1).1.2.2.1⟩
+    · exact (hP 3).1
+    · exact ⟨(hP 3).1.1.symm, (hP 3).1.2.1.symm, (hP 3).1.2.2.2, (hP 3).1.2.2.1⟩
+  have hout (k : Fin 4) : ¬ P (side k) ≤ N.G := by
+    fin_cases k <;> first | exact hn₁ | exact hn₃
+  have hdA (k : Fin 4) : Disjoint V(A) V(P (side k)) := by
+    fin_cases k <;> first | exact hA₁ | exact hA₃
+  have horder {p q : Fin 4} (h : p < q) : Ω.Crosses (toe p) (toe q) (near p) (near q) := by
+    refine Or.inl ?_
+    fin_cases p <;> fin_cases q
+    all_goals first
+      | exact (not_lt_of_ge (by decide) h).elim
+      | exact hcw.sublist (by
+          repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+  have hcr : Ω.Crosses (toe i) (toe j) (near i) (near j) := by
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact horder h
+    · exact (horder h).swap_left.swap_right
+  intro hle
+  exact not_both_not_le_right_of_crosses_in_rural hcomp hrural hle hA
+    (hb i).1 (hb i).2.1 (hb i).2.2.1 (hb j).1 (hb j).2.1 (hb j).2.2.1
+    (hdA i) (hdA j) (move hcr) (hout i) (hout j)
 
 end Paper2.ExtLinkages
