@@ -194,7 +194,8 @@ theorem bridgePatch_owns_interior {S C : G.Subgraph}
   exact Or.inr ⟨B, he, hB'⟩
 
 omit [Finite V] in
-private theorem outside_bridgePatch {S C : G.Subgraph}
+/-- A patch meets the subdivision only at vertices on its boundary. -/
+theorem outside_bridgePatch {S C : G.Subgraph}
     (assign : {B : G.Subgraph // IsBridge S B} → G.Subgraph)
     (hAttach : ∀ B, B.val.verts ∩ S.verts ⊆ (assign B).verts) :
     S.verts \ C.verts ⊆ (bridgePatch assign C).vertsᶜ := by
@@ -262,6 +263,7 @@ private theorem locallyPlanar_or_assigned_cross_of_patches {S : G.Subgraph} {D :
         BoundsUnboundedFace C K ∨ HP25.IsCrossed K.spanningCoe T) :
     LocallyPlanar S D ∨ ∃ C ∈ D, ∃ T : List V,
       {x | x ∈ T} = C.verts ∧
+      (∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v)) ∧
       HP25.IsCycleList (bridgePatch assign C).spanningCoe T ∧
       HP25.IsCrossed (bridgePatch assign C).spanningCoe T := by
   classical
@@ -276,7 +278,7 @@ private theorem locallyPlanar_or_assigned_cross_of_patches {S : G.Subgraph} {D :
     obtain ⟨T, hT, hTV, hTE⟩ := circuit_cycleList hCK (hC C hCD)
     have hmem : ∀ y ∈ T, y ∈ K.verts := fun y hy => hCK.1 (hTV ▸ hy)
     exact (hpatch C hCD T hT hmem hTV hTE).resolve_right
-      (fun h => hc ⟨C, hCD, T, hTV, hT, h⟩)
+      (fun h => hc ⟨C, hCD, T, hTV, hTE, hT, h⟩)
 
 /-- Once bridges are assigned to circuit disks, failure of local planarity
 in a four-connected host yields a cross on the boundary of some patch. -/
@@ -286,6 +288,7 @@ theorem locallyPlanar_or_assigned_cross {S : G.Subgraph} {D : Disks G}
     (hC : ∀ C ∈ D, C ≤ S ∧ IsCircuit C ∧ (S.verts \ C.verts).Nonempty) :
     LocallyPlanar S D ∨ ∃ C ∈ D, ∃ T : List V,
       {x | x ∈ T} = C.verts ∧
+      (∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v)) ∧
       HP25.IsCycleList (bridgePatch assign C).spanningCoe T ∧
       HP25.IsCrossed (bridgePatch assign C).spanningCoe T :=
   locallyPlanar_or_assigned_cross_of_patches assign hAssign (fun C h => (hC C h).2.1)
@@ -301,6 +304,7 @@ theorem locallyPlanar_or_assigned_cross_of_weaklyFourConnected {S : G.Subgraph} 
     (hC : ∀ C ∈ D, IsCircuit C ∧ 1 < (S.verts \ C.verts).ncard) :
     LocallyPlanar S D ∨ ∃ C ∈ D, ∃ T : List V,
       {x | x ∈ T} = C.verts ∧
+      (∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v)) ∧
       HP25.IsCycleList (bridgePatch assign C).spanningCoe T ∧
       HP25.IsCrossed (bridgePatch assign C).spanningCoe T :=
   locallyPlanar_or_assigned_cross_of_patches assign hAssign (fun C h => (hC C h).1)

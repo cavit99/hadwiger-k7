@@ -40,6 +40,23 @@ private theorem five_le_edgeCount_of_two_vertices {A : Set V} {x y : V}
   change 5 ≤ edgeCount H
   omega
 
+private theorem small_strict_shore_of_few_edges (hG : WeaklyFourConnected G)
+    (X Y : Set V) (hcover : X ∪ Y = univ)
+    (hno : ∀ a ∈ X \ Y, ∀ b ∈ Y \ X, ¬ G.Adj a b)
+    (h : edgeCount (G.induce X) ≤ 4) : (X \ Y).ncard ≤ 1 := by
+  rw [Set.ncard_le_one_iff_subsingleton]
+  intro x hx y hy
+  by_contra hne
+  have hnbr (z : V) (hz : z ∈ X \ Y) : G.neighborSet z ⊆ X := by
+    intro w hw
+    by_contra hn
+    have hw' : w ∈ X ∪ Y := hcover.symm ▸ mem_univ w
+    exact hno z hz w ⟨hw'.resolve_left hn, hn⟩ hw
+  have hfive := five_le_edgeCount_of_two_vertices hx.1 hy.1 hne
+    (fun z _ => minDegree_of_connected hG.1 z)
+    (fun z hz => hnbr z (hz.elim (fun he => he.symm ▸ hx) (fun he => he.symm ▸ hy)))
+  omega
+
 /-- A weakly four-connected graph is almost four-connected in the sense
 of Norin–Thomas (4.6). In any separation of order at most three one strict
 shore has at most one vertex. -/
@@ -47,24 +64,19 @@ theorem WeaklyFourConnected.small_strict_shore (hG : WeaklyFourConnected G)
     (A B : Set V) (hcover : A ∪ B = univ) (hsep : (A ∩ B).ncard ≤ 3)
     (hno : ∀ a ∈ A \ B, ∀ b ∈ B \ A, ¬ G.Adj a b) :
     (A \ B).ncard ≤ 1 ∨ (B \ A).ncard ≤ 1 := by
-  have bound (X Y : Set V) (hcover : X ∪ Y = univ)
-      (hno : ∀ a ∈ X \ Y, ∀ b ∈ Y \ X, ¬ G.Adj a b)
-      (h : edgeCount (G.induce X) ≤ 4) : (X \ Y).ncard ≤ 1 := by
-    rw [Set.ncard_le_one_iff_subsingleton]
-    intro x hx y hy
-    by_contra hne
-    have hnbr (z : V) (hz : z ∈ X \ Y) : G.neighborSet z ⊆ X := by
-      intro w hw
-      by_contra hn
-      have hw' : w ∈ X ∪ Y := hcover.symm ▸ mem_univ w
-      exact hno z hz w ⟨hw'.resolve_left hn, hn⟩ hw
-    have hfive := five_le_edgeCount_of_two_vertices hx.1 hy.1 hne
-      (fun z _ => minDegree_of_connected hG.1 z)
-      (fun z hz => hnbr z (hz.elim (fun he => he.symm ▸ hx) (fun he => he.symm ▸ hy)))
-    omega
   rcases hG.2.2 A B hcover hsep hno with h | h
-  · exact Or.inl (bound A B hcover hno h)
-  · exact Or.inr (bound B A ((union_comm B A).trans hcover)
+  · exact Or.inl (small_strict_shore_of_few_edges hG A B hcover hno h)
+  · exact Or.inr (small_strict_shore_of_few_edges hG B A ((union_comm B A).trans hcover)
       (fun b hb a ha he => hno a ha b hb he.symm) h)
+
+/-- A shore with at least five edges can only be cut off by at most three
+vertices when the opposite strict shore has at most one vertex. -/
+theorem WeaklyFourConnected.small_opposite_shore (hG : WeaklyFourConnected G)
+    (A B : Set V) (hcover : A ∪ B = univ) (hsep : (A ∩ B).ncard ≤ 3)
+    (hno : ∀ a ∈ A \ B, ∀ b ∈ B \ A, ¬ G.Adj a b)
+    (hA : 5 ≤ edgeCount (G.induce A)) : (B \ A).ncard ≤ 1 := by
+  have h := (hG.2.2 A B hcover hsep hno).resolve_left (by omega)
+  exact small_strict_shore_of_few_edges hG B A ((union_comm B A).trans hcover)
+    (fun b hb a ha he => hno a ha b hb he.symm) h
 
 end Paper2.Surfaces

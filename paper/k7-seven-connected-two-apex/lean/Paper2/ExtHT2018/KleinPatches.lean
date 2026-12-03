@@ -106,6 +106,24 @@ namespace Paper2.Surfaces.KleinSquareMesh
 
 open SimpleGraph Set HegdeThomas GraphMinor
 
+/-- The subdivision has at least two vertices off each facial triangle. -/
+theorem fixed_mesh_face_outside {V : Type} [Finite V] {G : SimpleGraph V}
+    (M : Subdivision (kleinMesh 4) G) {C : (kleinMesh 4).Subgraph}
+    (hC : C ∈ TriangularDisks (kleinMesh 4)) :
+    1 < ((M.image ⊤).verts \ (M.image C).verts).ncard := by
+  have hsub : M.branch '' C.vertsᶜ ⊆ (M.image ⊤).verts \ (M.image C).verts := by
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨Or.inl ⟨x, trivial, rfl⟩, ?_⟩
+    rintro (⟨y, hy, he⟩ | ⟨a, b, h, ha⟩)
+    · exact hx (M.branch.injective he ▸ hy)
+    · rcases M.no_inner_branch (C.adj_sub h) x ha with rfl | rfl
+      · exact hx h.fst_mem
+      · exact hx h.snd_mem
+  apply Nat.lt_of_lt_of_le ?_ (Set.ncard_le_ncard hsub)
+  rw [Set.ncard_image_of_injective _ M.branch.injective, ncard_compl, hC.2.1]
+  change 1 < Nat.card (Fin 4 × Fin 8) - 3
+  simp
+
 /-- A weakly four-connected, seven-clique-minor-free host with a subdivision of
 the fixed Klein mesh and no locally planar extension contains a cross in
 the patch assigned to some facial triangle of that subdivision. -/
@@ -116,7 +134,9 @@ theorem fixed_mesh_face_cross {V : Type} [Finite V] {G : SimpleGraph V}
       (∀ B, assign B ∈ M.image '' TriangularDisks (kleinMesh 4) ∧
         B.val.verts ∩ (M.image ⊤).verts ⊆ (assign B).verts) ∧
       ∃ C ∈ M.image '' TriangularDisks (kleinMesh 4), ∃ T : List V,
-        {x | x ∈ T} = C.verts ∧ HP25.IsCycleList (bridgePatch assign C).spanningCoe T ∧
+        {x | x ∈ T} = C.verts ∧
+        (∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v)) ∧
+        HP25.IsCycleList (bridgePatch assign C).spanningCoe T ∧
         HP25.IsCrossed (bridgePatch assign C).spanningCoe T := by
   obtain ⟨assign, hAssign⟩ := fixed_mesh_bridge_assignment M hfree
   refine ⟨assign, hAssign, ?_⟩
@@ -134,18 +154,7 @@ theorem fixed_mesh_face_cross {V : Type} [Finite V] {G : SimpleGraph V}
         (hclique (Or.inl rfl) (Or.inr (Or.inl rfl)) hab)
         (hclique (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) hbc)
         (hclique (Or.inr (Or.inr rfl)) (Or.inl rfl) hac.symm)
-    · have hsub : M.branch '' C.vertsᶜ ⊆ (M.image ⊤).verts \ (M.image C).verts := by
-        rintro _ ⟨x, hx, rfl⟩
-        refine ⟨Or.inl ⟨x, trivial, rfl⟩, ?_⟩
-        rintro (⟨y, hy, he⟩ | ⟨a, b, h, ha⟩)
-        · exact hx (M.branch.injective he ▸ hy)
-        · rcases M.no_inner_branch (C.adj_sub h) x ha with rfl | rfl
-          · exact hx h.fst_mem
-          · exact hx h.snd_mem
-      apply Nat.lt_of_lt_of_le ?_ (Set.ncard_le_ncard hsub)
-      rw [Set.ncard_image_of_injective _ M.branch.injective, ncard_compl, hC.2.1]
-      change 1 < Nat.card (Fin 4 × Fin 8) - 3
-      simp
+    · exact fixed_mesh_face_outside M hC
   apply (locallyPlanar_or_assigned_cross_of_weaklyFourConnected hG assign hAssign hBoundary).resolve_left
   intro hp
   exact hnot ⟨⟨_, _, _⟩, Relation.ReflTransGen.refl, M, hp⟩
@@ -158,7 +167,7 @@ theorem fixed_mesh_locallyPlanar_of_subgraph {V : Type} [Finite V] {G : SimpleGr
     HasLocallyPlanarExtension (TriangularDisks (kleinMesh 4)) G := by
   classical
   by_contra hn
-  obtain ⟨_, _, _, ⟨C, hC, rfl⟩, T, hT, hcyc, hcross⟩ :=
+  obtain ⟨_, _, _, ⟨C, hC, rfl⟩, T, hT, _, hcyc, hcross⟩ :=
     fixed_mesh_face_cross hG (Subdivision.ofHom f hf) hfree hn
   have hc : ({x | x ∈ T} : Set V).ncard = 3 := by
     rw [hT, Subdivision.image_ofHom_verts, Set.ncard_image_of_injective _ hf, hC.2.1]

@@ -105,6 +105,33 @@ theorem exists_disk_of_pairwise_confluent {D : Disks F}
   have hBA : B ⊆ A := fun _ hu => ⟨x, hx, B, hB, hu⟩
   exact hB.mem_image (hBA.trans hcv) (fun a ha b hb => hce a (hBA ha) b (hBA hb))
 
+/-- If a point is outside a clique disk and its carrier together with
+that disk cannot form a clique, some branch on the disk is nonconfluent
+with the point. -/
+theorem exists_nonconfluent_branch_of_outside {D : Disks F} {C : F.Subgraph}
+    (hC : C ∈ D) (hind : ∀ a ∈ C.verts, ∀ b ∈ C.verts, F.Adj a b → C.Adj a b)
+    (hfaces : ∀ P ∈ D, F.IsClique P.verts)
+    (hmax : ∀ w ∉ C.verts, ¬ F.IsClique (insert w C.verts))
+    {y : V} (hy : y ∈ (M.image ⊤).verts) (hout : y ∉ (M.image C).verts) :
+    ∃ u ∈ C.verts, ¬ Confluent (M.image '' D) (M.branch u) y := by
+  obtain ⟨A, hA⟩ := M.exists_carrier hy
+  have hOutside : ∃ w ∈ A, w ∉ C.verts := by
+    by_contra! h
+    exact hout (hA.mem_image h (fun a ha b hb hab => hind a (h a ha) b (h b hb) hab))
+  obtain ⟨w, hw, hwout⟩ := hOutside
+  by_contra! hn
+  apply hmax w hwout
+  have hadj {u : U} (hu : u ∈ C.verts) : F.Adj u w := by
+    obtain ⟨_, ⟨P, hP, rfl⟩, huP, hyP⟩ := hn u hu
+    have hsub := (Carrier.branch u (M := M) rfl).subset_of_mem_image huP
+    exact hfaces P hP (hsub rfl) (hA.subset_of_mem_image hyP hw)
+      (fun e => hwout (e ▸ hu))
+  rintro a (rfl | ha) b (rfl | hb) hne
+  · exact (hne rfl).elim
+  · exact (hadj hb).symm
+  · exact hadj ha
+  · exact hfaces C hC ha hb hne
+
 private theorem Carrier.mem_bag [LinearOrder U] {M : Subdivision F G}
     {x : V} {A : Set U} (h : M.Carrier x A)
     (N : MinorModel F G) (hroot : ∀ u, M.branch u ∈ N.bag u)

@@ -43,3 +43,16 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.MinorContacts.split_or_arms
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.subdivision_or_split_minor
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_conforming_expansion_subdivision_or_nonconforming_split
+#check_ht_axioms Paper2.Surfaces.WeaklyFourConnected.small_opposite_shore
+#check_ht_axioms Paper2.Surfaces.WeaklyFourConnected.exists_escape
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.outside_bridgePatch
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.exists_replaceSegment
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.exists_nonconfluent_branch_of_outside
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.crossing_length_ge_four
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.crossing_order_of_length_four
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_escape_from_crossed_patch
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_face_outside
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_face_cross_with_escape
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_four_rim_paths
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_four_vertex_cross
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_locallyPlanar_or_K7_of_short_rims

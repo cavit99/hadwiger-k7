@@ -6,11 +6,17 @@ public import Paper2.ExtHT2018.MinorContacts
 public import Paper2.ExtHT2018.BranchTrees
 public import Paper2.ExtHT2018.MinorArms
 public import Paper2.ExtHT2018.Expansion
+public import Paper2.ExtHT2018.FaceEscape
+public import Paper2.ExtHT2018.CrossEscape
+public import Paper2.ExtHT2018.Reroute
+public import Paper2.ExtHT2018.ShortCross
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
-For the fixed Klein mesh these give the jump conclusion, and reduce failure
-of local planarity to a face cross whenever the host contains a subdivision.
-The general theorem still requires the expansion and rerouting arguments
-and the descent from an enlargement of a conforming expansion.
+A finite minor model leads to a subdivision of a conforming expansion or to
+a nonconforming split of such an expansion. For subdivisions of the fixed
+Klein mesh, jumps and crosses on four-vertex facial rims give complete
+minors of order seven. Failure of local planarity in the remaining
+subdivision case yields a crossed face with an escape past its branch
+vertices.
 -/
