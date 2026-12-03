@@ -136,3 +136,13 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_adjacent_cross_intervals
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_adjacent_patch_cross
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_weakly_free_patch_cross
+#print axioms Paper2.ExtNT2016.exists_allocated_same_segment_cross_of_counterexample
+#print axioms Paper2.ExtNT2016.sameSegment_splice_four_feet
+#print axioms Paper2.ExtNT2016.sameSegment_splice_three_feet
+#print axioms Paper2.ExtNT2016.sameSegment_allocated_obstruction
+#print axioms Paper2.ExtNT2016.SameSegmentCyclicCross.exists_ladderCross
+#print axioms Paper2.ExtNT2016.exists_sameSegment_tripod_from_cyclic_cross
+#print axioms Paper2.ExtNT2016.exists_sameSegment_shelter_connector
+#print axioms Paper2.ExtNT2016.sameSegment_shelter_carrier_location
+#print axioms Paper2.ExtNT2016.SameSegmentTripod.exists_tunnelSpan
+#print axioms Paper2.ExtNT2016.SameSegmentAdjacentEscape.fourth_on_edge

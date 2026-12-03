@@ -48,3 +48,7 @@ public import Paper2.ExtNT2016.StarLocalEscape
 public import Paper2.ExtNT2016.LocalTriadMinor
 public import Paper2.ExtNT2016.TunnelClosure
 public import Paper2.ExtNT2016.AdjacentCrossReduction
+public import Paper2.ExtNT2016.NonfreeReduction
+public import Paper2.ExtNT2016.SameSegmentNormalize
+public import Paper2.ExtNT2016.SameSegmentTunnel
+public import Paper2.ExtNT2016.SameSegmentAdjacent
