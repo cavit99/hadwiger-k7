@@ -334,3 +334,13 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_cut_chart
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_paths_in_axial_chart
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_paths
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.cleanCrossRegions
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.cleanCross_hasK33Minor
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.exists_triangulation_with_persistent_k33
+#check_surface_axioms Paper2.Surfaces.projective_exclusion_of_persistent_regions
+#check_surface_axioms Paper2.Surfaces.projective_exclusion_of_clean_cross
+#check_surface_axioms Paper2.Surfaces.MinorModel.isIsoMinor
+#check_surface_axioms Paper2.Surfaces.ArcLayout.toPlaneEmbedding
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar_of_chart
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar
+#check_surface_axioms Paper2.Surfaces.spaced_edges_along_walk
