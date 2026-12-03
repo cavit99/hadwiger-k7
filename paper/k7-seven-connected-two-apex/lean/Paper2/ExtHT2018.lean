@@ -52,6 +52,20 @@ public import Paper2.ExtHT2018.TriadDescent
 public import Paper2.ExtHT2018.TEdgeDescent
 public import Paper2.ExtHT2018.TwinGeometry
 public import Paper2.ExtHT2018.FixedMeshReduction
+public import Paper2.ExtHT2018.ConformingCuts
+public import Paper2.ExtHT2018.TwinRepair
+public import Paper2.ExtHT2018.TwinEscape
+public import Paper2.ExtHT2018.TwinLinkedSplit
+public import Paper2.ExtHT2018.TwinSplit
+public import Paper2.ExtHT2018.CrossDescent
+public import Paper2.ExtHT2018.TwinStrictDescent
+public import Paper2.ExtHT2018.CubicCross
+public import Paper2.ExtHT2018.RigidBridges
+public import Paper2.ExtHT2018.TwinSwap
+public import Paper2.ExtHT2018.FixedMeshTwins
+public import Paper2.ExtHT2018.ProjectedCycle
+public import Paper2.ExtHT2018.CrossArms
+public import Paper2.ExtHT2018.CrossCorners
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.

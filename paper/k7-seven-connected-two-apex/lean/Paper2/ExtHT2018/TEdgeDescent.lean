@@ -114,10 +114,10 @@ open SimpleGraph Set HegdeThomas
 private abbrev base : GraphWithDisks :=
   ⟨Vertex 4,kleinMesh 4,TriangularDisks (kleinMesh 4)⟩
 
-/-- A weak T-edge on a conforming expansion either forces a complete
-minor of order seven or descends to the duplicated-neighbour
-configuration on a conforming expansion. -/
-theorem fixed_mesh_tEdge_descent {V : Type} {G : SimpleGraph V} {A : GraphWithDisks}
+/-- A weak T-edge descends to a cubic twin minor. Unless the three feet
+are the neighbours of a cubic vertex in the current expansion, the
+expansion supporting the twin has strictly smaller order. -/
+theorem fixed_mesh_tEdge_descent_with_order {V : Type} {G : SimpleGraph V} {A : GraphWithDisks}
     (hexp : Relation.ReflTransGen ConformingStep
       ⟨Vertex 4, kleinMesh 4, TriangularDisks (kleinMesh 4)⟩ A)
     (hfree : ¬ HasK7Minor G)
@@ -126,6 +126,8 @@ theorem fixed_mesh_tEdge_descent {V : Type} {G : SimpleGraph V} {A : GraphWithDi
     (hminor : IsMinor (addEdge (subdivideEdge A.graph a b) none (some u)) G) :
     ∃ B : GraphWithDisks, Relation.ReflTransGen ConformingStep
         ⟨Vertex 4, kleinMesh 4, TriangularDisks (kleinMesh 4)⟩ B ∧
+      Nat.card B.Vertex ≤ Nat.card A.Vertex ∧
+      (Nat.card B.Vertex = Nat.card A.Vertex → ∃ w : A.Vertex, A.graph.neighborSet w = {a,b,u}) ∧
       ∃ v : B.Vertex, (B.graph.neighborSet v).ncard = 3 ∧ IsMinor (cubicTwin B.graph v) G := by
   classical
   induction hexp with
@@ -208,8 +210,29 @@ theorem fixed_mesh_tEdge_descent {V : Type} {G : SimpleGraph V} {A : GraphWithDi
         simp [or_left_comm,or_comm]
       have hdeg : (S.graph.neighborSet mate).ncard = 3 :=
         Set.ncard_eq_three.mpr ⟨a,b,u,hab.ne,hua.symm,hub.symm,hset⟩
-      exact ⟨_,hwhole,mate,hdeg,(cubicTwin_minor_tEdge hset).trans hminor⟩
-    · exact ih hab' hau'.symm hbu'.symm (fun C hC he hu => old ⟨C,hC,he,hu⟩)
-        (((ExpansionProjection.ofSplit S).tEdge_minor hp).trans hminor)
+      exact ⟨_,hwhole,le_rfl,fun _ => ⟨mate,hset⟩,mate,hdeg,(cubicTwin_minor_tEdge hset).trans hminor⟩
+    · obtain ⟨B,hB,hord,_,hTwin⟩ :=
+        ih hab' hau'.symm hbu'.symm (fun C hC he hu => old ⟨C,hC,he,hu⟩)
+          (((ExpansionProjection.ofSplit S).tEdge_minor hp).trans hminor)
+      have hinc : Nat.card A.Vertex < Nat.card (Option A.Vertex) := by
+        let _ := Fintype.ofFinite A.Vertex
+        simp [Nat.card_eq_fintype_card]
+      have hlt := hord.trans_lt hinc
+      exact ⟨B,hB,hlt.le,fun he => (hlt.ne he).elim,hTwin⟩
+
+/-- In a host with no complete minor of order seven, a weak T-edge
+gives a cubic twin minor of a conforming expansion. -/
+theorem fixed_mesh_tEdge_descent {V : Type} {G : SimpleGraph V} {A : GraphWithDisks}
+    (hexp : Relation.ReflTransGen ConformingStep
+      ⟨Vertex 4, kleinMesh 4, TriangularDisks (kleinMesh 4)⟩ A)
+    (hfree : ¬ HasK7Minor G)
+    {a b u : A.Vertex} (hab : A.graph.Adj a b) (hua : u ≠ a) (hub : u ≠ b)
+    (hno : ∀ C ∈ A.disks, C.Adj a b → u ∉ C.verts)
+    (hminor : IsMinor (addEdge (subdivideEdge A.graph a b) none (some u)) G) :
+    ∃ B : GraphWithDisks, Relation.ReflTransGen ConformingStep
+        ⟨Vertex 4, kleinMesh 4, TriangularDisks (kleinMesh 4)⟩ B ∧
+      ∃ v : B.Vertex, (B.graph.neighborSet v).ncard = 3 ∧ IsMinor (cubicTwin B.graph v) G := by
+  obtain ⟨B,hB,_,_,hm⟩ := fixed_mesh_tEdge_descent_with_order hexp hfree hab hua hub hno hminor
+  exact ⟨B,hB,hm⟩
 
 end Paper2.Surfaces.KleinSquareMesh

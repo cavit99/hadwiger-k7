@@ -45,11 +45,16 @@ private theorem support_replacingPath {u v : U} (h : F.Adj u v) (he : s(u, v) = 
 /-- Replace one segment by a path avoiding other segments and branch
 vertices, except at its two ends. The replacement may reuse parts of
 the old segment. -/
-theorem exists_replaceSegment_preserving_others (hab : F.Adj a b) (hp : p.IsPath)
+theorem exists_replaceSegment_exact (hab : F.Adj a b) (hp : p.IsPath)
     (havoid : ∀ x ∈ p.support, x ∈ range M.branch ∨
       (∃ (u v : U) (e : F.Adj u v), s(u,v) ≠ s(a,b) ∧ x ∈ (M.path e).support) →
       x = M.branch a ∨ x = M.branch b) :
-    ∃ N : Subdivision F G, N.branch = M.branch ∧
+    ∃ (N : Subdivision F G) (hb : N.branch = M.branch),
+      (N.path hab).copy (congrArg (fun f : U ↪ V => f a) hb)
+        (congrArg (fun f : U ↪ V => f b) hb) = p ∧
+      (∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) ≠ s(a,b) →
+        (N.path h).copy (congrArg (fun f : U ↪ V => f u) hb)
+          (congrArg (fun f : U ↪ V => f v) hb) = M.path h) ∧
       (∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) = s(a,b) → (N.path h).toSubgraph = p.toSubgraph) ∧
       ∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) ≠ s(a,b) → (N.path h).toSubgraph = (M.path h).toSubgraph := by
   classical
@@ -105,7 +110,12 @@ theorem exists_replaceSegment_preserving_others (hab : F.Adj a b) (hp : p.IsPath
         · rw [replacingPath_eq_of_ne M p h he] at hx
           rw [replacingPath_eq_of_ne M p h' he'] at hy
           exact M.disjoint_paths h h' hne x hx hy }
-  refine ⟨N, rfl, ?_,?_⟩
+  refine ⟨N,rfl,?_,?_,?_,?_⟩
+  · change (replacingPath M p hab).copy rfl rfl = p
+    simp [replacingPath_forward]
+  · intro u v h he
+    change (replacingPath M p h).copy rfl rfl = M.path h
+    simp [replacingPath_eq_of_ne M p h he]
   · intro u v h he
     change (replacingPath M p h).toSubgraph = _
     rcases Sym2.eq_iff.mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
@@ -114,6 +124,18 @@ theorem exists_replaceSegment_preserving_others (hab : F.Adj a b) (hp : p.IsPath
   · intro u v h he
     change (replacingPath M p h).toSubgraph = _
     rw [replacingPath_eq_of_ne M p h he]
+
+/-- A segment replacement preserves the edge and vertex sets of each
+of the other segments. -/
+theorem exists_replaceSegment_preserving_others (hab : F.Adj a b) (hp : p.IsPath)
+    (havoid : ∀ x ∈ p.support, x ∈ range M.branch ∨
+      (∃ (u v : U) (e : F.Adj u v), s(u,v) ≠ s(a,b) ∧ x ∈ (M.path e).support) →
+      x = M.branch a ∨ x = M.branch b) :
+    ∃ N : Subdivision F G, N.branch = M.branch ∧
+      (∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) = s(a,b) → (N.path h).toSubgraph = p.toSubgraph) ∧
+      ∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) ≠ s(a,b) → (N.path h).toSubgraph = (M.path h).toSubgraph := by
+  obtain ⟨N,hBranch,_,_,hNew,hOld⟩ := M.exists_replaceSegment_exact p hab hp havoid
+  exact ⟨N,hBranch,hNew,hOld⟩
 
 /-- Replace one segment by a path which meets the old subdivision only
 at the two retained branch vertices. All other segment paths survive. -/
