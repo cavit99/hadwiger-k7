@@ -17,6 +17,7 @@ public import Paper2.ExtLinkages.VorticalDecomposition
 public import Paper2.ExtLinkages.NestedSocieties
 public import Paper2.ExtLinkages.NestCut
 public import Paper2.ExtLinkages.CapCombing
+public import Paper2.ExtLinkages.CapDecomposition
 public import Paper2.ExtLinkages.ExcursionReturns
 public import Paper2.ExtLinkages.ExcursionBlocking
 public import Paper2.ExtLinkages.ExcursionWidth
