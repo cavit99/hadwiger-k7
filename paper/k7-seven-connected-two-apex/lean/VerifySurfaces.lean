@@ -88,6 +88,11 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.retained_disjoint_cutSet
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.retained_edge_ownership
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.strict_shore_no_contact
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.omitted_contact
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.omitted_component_with_contact
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.edge_existsUnique_piece
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.owner_eq_iff
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.glue_retained
 #check_surface_axioms Paper2.Surfaces.cor_3_3_of_triangulation
 #check_surface_axioms Paper2.Surfaces.projective_faceWidth_exclusion
 #check_surface_axioms Paper2.Surfaces.ArrangementSkeleton.isMinor
@@ -171,8 +176,14 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_glide
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_eq_of_close
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_step
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_surjective
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_injectiveOn_box
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_link
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.jump_paths_in_axial_chart
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialRay_step
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.projected_axialRays_eq
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.projected_axialRay_ne_centre
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.nonconforming_split_paths_in_axial_chart
 #check_surface_axioms Paper2.Surfaces.LiteralDrawing.ofInduced
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.ofVortexFreeInduced
 #check_surface_axioms Paper2.Surfaces.LabelledDrawing.boundary_uses_whole_edges

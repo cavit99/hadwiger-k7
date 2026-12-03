@@ -261,6 +261,13 @@ rows are straightened in square coordinates. -/
 def axialProjection {j : ℕ} (hj : 0 < j) (p : ℤ × ℤ) : Fin j × Fin (2*j) :=
   latticeProjection hj (p.1 + p.2/2, p.2)
 
+theorem axialProjection_surjective {j : ℕ} (hj : 0 < j) :
+    Function.Surjective (axialProjection hj) := by
+  intro v
+  obtain ⟨⟨x,y⟩, hv⟩ := latticeProjection_surjective hj v
+  refine ⟨(x-y/2,y), ?_⟩
+  simpa [axialProjection] using hv
+
 @[expose] def axialDirection (i : Fin 6) : ℤ × ℤ :=
   ![(1,0), (0,1), (-1,1), (-1,0), (0,-1), (1,-1)] i
 
@@ -310,6 +317,67 @@ theorem axialProjection_injectiveOn_box {j : ℕ} (hj : 0 < j) (u : ℤ × ℤ)
   have hx : x+y/2 = x'+y'/2 := congrArg Prod.fst he
   exact Prod.ext (by omega) hy
 
+/-- The six directions in the integer lift index the link itself, so the
+alternation of split arms is measured in the cyclic order of the rays. -/
+theorem axialProjection_link {j : ℕ} (hj : 5 ≤ j) (u : ℤ × ℤ) :
+    let project := axialProjection (j := j) (show 0 < j by omega)
+    ∃ q : Fin 6 ≃ (kleinMesh j).neighborSet (project u),
+      (∀ i, (q i).val = project (u + axialDirection i)) ∧
+      ∀ i k, (kleinMesh j).Adj (q i).val (q k).val ↔ LinkAdj i k := by
+  classical
+  let project := axialProjection (j := j) (show 0 < j by omega)
+  obtain ⟨old,hOld⟩ := chordless_six_links (j := j) (by omega) (project u)
+  let f (i : Fin 6) : (kleinMesh j).neighborSet (project u) :=
+    ⟨project (u+axialDirection i),axialProjection_step (by omega) u i⟩
+  have hBox (i : Fin 6) : u+axialDirection i ∈
+      {p : ℤ × ℤ | u.1-1 ≤ p.1 ∧ p.1 ≤ u.1+1 ∧ u.2-1 ≤ p.2 ∧ p.2 ≤ u.2+1} := by
+    fin_cases i <;> simp [axialDirection] <;> omega
+  have hDirections : Function.Injective axialDirection := by decide
+  have hinj : Function.Injective f := by
+    intro i k he
+    have he' := axialProjection_injectiveOn_box (j := j) (by omega) u (r := 1)
+      (by omega) (hBox i) (hBox k) (congrArg Subtype.val he)
+    exact hDirections (add_left_cancel he')
+  have hb : Function.Bijective (old.symm ∘ f) :=
+    ⟨old.symm.injective.comp hinj, Finite.surjective_of_injective (old.symm.injective.comp hinj)⟩
+  have hsurj : Function.Surjective f := by
+    intro v
+    obtain ⟨i,hi⟩ := hb.2 (old.symm v)
+    exact ⟨i,old.symm.injective hi⟩
+  let q := Equiv.ofBijective f ⟨hinj,hsurj⟩
+  refine ⟨q,fun _ => rfl,?_⟩
+  have step (i : Fin 6) : (kleinMesh j).Adj (q i).val (q (i+1)).val := by
+    have he : ∀ i : Fin 6, axialDirection i + axialDirection (i+2) = axialDirection (i+1) :=
+      by decide
+    change (kleinMesh j).Adj (project (u+axialDirection i)) (project (u+axialDirection (i+1)))
+    simpa only [add_assoc,he] using axialProjection_step (j := j) (by omega)
+      (u+axialDirection i) (i+2)
+  have hSide {a b : Fin 6} : LinkAdj a b → b = a+1 ∨ b = a-1 := by
+    rintro (h | h)
+    · exact Or.inl h.symm
+    · exact Or.inr (eq_sub_iff_add_eq.mpr h)
+  have hTwo (a b c d : Fin 6) (hb : LinkAdj a b) (hc : LinkAdj a c)
+      (hne : b ≠ c) (hd : LinkAdj a d) : d = b ∨ d = c := by
+    rcases hSide hb with rfl | rfl <;> rcases hSide hc with rfl | rfl <;>
+      rcases hSide hd with rfl | rfl <;> simp_all
+  intro i k
+  constructor
+  · intro ha
+    let r := old.symm ∘ q
+    have hTranslate (l : Fin 6) : (kleinMesh j).Adj (q i).val (q l).val ↔ LinkAdj (r i) (r l) := by
+      simpa only [r,Function.comp_apply,old.apply_symm_apply] using hOld (r i) (r l)
+    have hPrev : (kleinMesh j).Adj (q i).val (q (i-1)).val := by simpa using (step (i-1)).symm
+    have hr : Function.Injective r := old.symm.injective.comp q.injective
+    have hne : ∀ i : Fin 6, i+1 ≠ i-1 := by decide
+    rcases hTwo (r i) (r (i+1)) (r (i-1)) (r k) ((hTranslate _).mp (step i))
+        ((hTranslate _).mp hPrev) (hr.ne (hne i)) ((hTranslate _).mp ha) with he | he
+    · exact Or.inl (hr he).symm
+    · right
+      rw [hr he,sub_add_cancel]
+  · rintro (he | he)
+    · exact he ▸ step i
+    · exact he ▸ (step k).symm
+
 private theorem path_of_coordinates {V : Type} {G : SimpleGraph V} {n : ℕ}
     (f : Fin (n+1) → V) (step : ∀ (i : ℕ) (hi : i+1 < n+1),
       G.Adj (f ⟨i, by omega⟩) (f ⟨i+1, hi⟩))
@@ -335,6 +403,193 @@ private def jumpCoords (u : ℤ × ℤ) (a b : ℤ) (k : ℕ) (i : ℕ) : ℤ ×
 
 private def crossingCoords (u : ℤ × ℤ) (k : ℕ) (i : ℕ) : ℤ × ℤ :=
   (u.1+1+(i : ℤ)-k,u.2-(i : ℤ)+k)
+
+/-- The (k)-th point on a ray in one of the six axial directions. -/
+@[expose] def axialRay (u : ℤ × ℤ) (d : Fin 6) (k : ℤ) : ℤ × ℤ :=
+  (u.1+k*(axialDirection d).1,u.2+k*(axialDirection d).2)
+
+theorem axialRay_step (u : ℤ × ℤ) (d : Fin 6) (k : ℤ) :
+    axialRay u d (k+1) = axialRay u d k + axialDirection d := by
+  apply Prod.ext <;> simp [axialRay, add_mul, add_assoc]
+
+private theorem axialRay_box (u : ℤ × ℤ) (d : Fin 6) {k r : ℤ} (hk : 0 ≤ k) (hr : k ≤ r) :
+    axialRay u d k ∈
+      {p : ℤ × ℤ | u.1-r ≤ p.1 ∧ p.1 ≤ u.1+r ∧ u.2-r ≤ p.2 ∧ p.2 ≤ u.2+r} := by
+  fin_cases d <;> simp [axialRay,axialDirection] <;> omega
+
+private theorem axialRay_eq_of_pos (u : ℤ × ℤ) (d e : Fin 6) {k l : ℤ}
+    (hk : 0 < k) (hl : 0 < l) (h : axialRay u d k = axialRay u e l) :
+    d = e ∧ k = l := by
+  have hx := congrArg Prod.fst h
+  have hy := congrArg Prod.snd h
+  fin_cases d <;> fin_cases e <;> simp [axialRay,axialDirection] at hx hy ⊢ <;> omega
+
+/-- Two projected positive rays meet only at an identical direction and
+parameter when the chart is smaller than the quotient periods. -/
+theorem projected_axialRays_eq {j : ℕ} (hj : 0 < j) (u : ℤ × ℤ) (d e : Fin 6)
+    {k l r : ℤ} (hk : 0 < k) (hl : 0 < l) (hk' : k ≤ r) (hl' : l ≤ r)
+    (hr : 4*r < j)
+    (he : axialProjection hj (axialRay u d k) = axialProjection hj (axialRay u e l)) :
+    d = e ∧ k = l :=
+  axialRay_eq_of_pos u d e hk hl
+    (axialProjection_injectiveOn_box hj u hr (axialRay_box u d hk.le hk')
+      (axialRay_box u e hl.le hl') he)
+
+theorem projected_axialRay_ne_centre {j : ℕ} (hj : 0 < j) (u : ℤ × ℤ) (d : Fin 6)
+    {k r : ℤ} (hk : 0 < k) (hk' : k ≤ r) (hr : 4*r < j) :
+    axialProjection hj (axialRay u d k) ≠ axialProjection hj u := by
+  intro he
+  have hu : u ∈ {p : ℤ × ℤ | u.1-r ≤ p.1 ∧ p.1 ≤ u.1+r ∧
+      u.2-r ≤ p.2 ∧ p.2 ≤ u.2+r} := by dsimp; omega
+  have he' := axialProjection_injectiveOn_box hj u hr (axialRay_box u d hk.le hk') hu he
+  have hx := congrArg Prod.fst he'
+  have hy := congrArg Prod.snd he'
+  fin_cases d <;> simp [axialRay,axialDirection] at hx hy <;> omega
+
+section Split
+
+variable {j : ℕ} (hj : 5 ≤ j) (u : ℤ × ℤ)
+
+@[expose] def splitRayVertex (d : Fin 6) (k : ℤ) : Option (Fin j × Fin (2*j)) :=
+  some (axialProjection (j := j) (show 0 < j by omega) (axialRay u d k))
+
+variable (m : ℕ) (hm : 4*(m+1) < j)
+variable (S : HegdeThomas.Split (kleinMesh j)
+  (axialProjection (lt_of_lt_of_le (by decide : 0 < 5) hj) u))
+
+include hm
+
+private theorem split_ray_path (d : Fin 6) :
+    ∃ p : S.graph.Walk (splitRayVertex hj u d 1) (splitRayVertex hj u d ((m : ℤ)+1)),
+      p.IsPath ∧ {x | x ∈ p.support} =
+        Set.range (fun i : Fin (m+1) => splitRayVertex hj u d (i.val+1)) := by
+  have hw : 4*((m : ℤ)+1) < j := by exact_mod_cast hm
+  let f (i : Fin (m+1)) := splitRayVertex hj u d (i.val+1)
+  have step (i : ℕ) (hi : i+1 < m+1) : S.graph.Adj (f ⟨i,by omega⟩) (f ⟨i+1,hi⟩) := by
+    let project := axialProjection (j := j) (show 0 < j by omega)
+    have hxy : (kleinMesh j).Adj (project (axialRay u d (i+1)))
+        (project (axialRay u d (i+1+1))) := by
+      rw [axialRay_step u d ((i : ℤ)+1)]
+      exact axialProjection_step (by omega) (axialRay u d ((i : ℤ)+1)) d
+    have hx := projected_axialRay_ne_centre (by omega : 0 < j) u d
+      (k := (i : ℤ)+1) (by omega) (by omega) hw
+    have hy := projected_axialRay_ne_centre (by omega : 0 < j) u d
+      (k := (i : ℤ)+1+1) (by omega) (by omega) hw
+    simpa only [f,splitRayVertex,project,S.endpoint_of_ne hx,S.endpoint_of_ne hy,
+      Nat.cast_add,Nat.cast_one]
+      using S.adj_endpoint hxy
+  have hinj : Function.Injective f := by
+    intro i k he
+    have h := projected_axialRays_eq (by omega : 0 < j) u d d
+      (k := (i.val : ℤ)+1) (l := (k.val : ℤ)+1)
+      (by omega) (by omega) (by have := i.isLt; omega) (by have := k.isLt; omega) hw
+      (Option.some.inj he)
+    exact Fin.ext (by omega)
+  change ∃ p : S.graph.Walk (f 0) (f (Fin.last m)),
+    p.IsPath ∧ {x | x ∈ p.support} = Set.range f
+  exact path_of_coordinates f step hinj
+
+private theorem split_ray_misses_centre {d : Fin 6} {i : Fin (m+1)}
+    {z : Option (Fin j × Fin (2*j))}
+    (hz : z ∈ ({some (axialProjection (show 0 < j by omega) u), none} :
+      Set (Option (Fin j × Fin (2*j))))) :
+    splitRayVertex hj u d (i.val+1) ≠ z := by
+  rcases hz with rfl | rfl
+  · intro he
+    exact projected_axialRay_ne_centre (by omega : 0 < j) u d
+      (k := (i.val : ℤ)+1) (by omega) (by have := i.isLt; omega)
+      (by exact_mod_cast hm : 4*((m : ℤ)+1) < j) (Option.some.inj he)
+  · exact Option.some_ne_none _
+
+private theorem split_rays_disjoint {d e : Fin 6} (hne : d ≠ e) :
+    Disjoint (Set.range fun i : Fin (m+1) => splitRayVertex hj u d (i.val+1))
+      (Set.range fun i : Fin (m+1) => splitRayVertex hj u e (i.val+1)) := by
+  refine Set.disjoint_left.mpr ?_
+  rintro _ ⟨i,rfl⟩ ⟨k,he⟩
+  exact hne (projected_axialRays_eq (by omega : 0 < j) u d e
+    (k := (i.val : ℤ)+1) (l := (k.val : ℤ)+1)
+    (by omega) (by omega) (by have := i.isLt; omega) (by have := k.isLt; omega)
+    (by exact_mod_cast hm : 4*((m : ℤ)+1) < j) (Option.some.inj he.symm)).1
+
+private theorem split_join_arms {d e : Fin 6} (hne : d ≠ e)
+    {z : Option (Fin j × Fin (2*j))}
+    (hz : z ∈ ({some (axialProjection (show 0 < j by omega) u), none} :
+      Set (Option (Fin j × Fin (2*j)))))
+    (hd : S.graph.Adj z (splitRayVertex hj u d 1))
+    (he : S.graph.Adj z (splitRayVertex hj u e 1)) :
+    ∃ p : S.graph.Walk (splitRayVertex hj u d ((m : ℤ)+1)) (splitRayVertex hj u e ((m : ℤ)+1)),
+      p.IsPath ∧ {x | x ∈ p.support} =
+        {z} ∪ (Set.range fun i : Fin (m+1) => splitRayVertex hj u d (i.val+1)) ∪
+          (Set.range fun i : Fin (m+1) => splitRayVertex hj u e (i.val+1)) := by
+  obtain ⟨p,hp,hps⟩ := split_ray_path hj u m hm S d
+  obtain ⟨q,hq,hqs⟩ := split_ray_path hj u m hm S e
+  let w := p.reverse.append (.cons hd.symm (.cons he q))
+  have hzq : z ∉ q.support := by
+    intro hin
+    obtain ⟨i,hi⟩ := hqs ▸ (show z ∈ {x | x ∈ q.support} from hin)
+    exact split_ray_misses_centre hj u m hm hz hi
+  refine ⟨w,?_,?_⟩
+  · apply (Walk.isPath_append _ _).mpr
+    refine ⟨(Walk.isPath_reverse_iff _).mpr hp, ?_, ?_⟩
+    · change (Walk.cons he q).IsPath
+      rw [Walk.isPath_def] at hq ⊢
+      exact List.nodup_cons.mpr ⟨hzq,hq⟩
+    · intro x hxp hxq
+      rw [Walk.support_reverse,List.mem_reverse] at hxp
+      change x ∈ z :: q.support at hxq
+      have hxd : x ∈ Set.range (fun i : Fin (m+1) => splitRayVertex hj u d (i.val+1)) :=
+        hps ▸ hxp
+      rcases List.mem_cons.mp hxq with rfl | hxq
+      · obtain ⟨i,hi⟩ := hxd
+        exact split_ray_misses_centre hj u m hm hz hi
+      · exact Set.disjoint_left.mp (split_rays_disjoint hj u m hm hne) hxd (hqs ▸ hxq)
+  · ext x
+    change x ∈ w.support ↔ _
+    rw [Walk.mem_support_append_iff,Walk.support_reverse,List.mem_reverse]
+    change x ∈ p.support ∨ x ∈ splitRayVertex hj u d 1 :: z :: q.support ↔ _
+    have hstart : splitRayVertex hj u d 1 ∈ p.support := p.start_mem_support
+    simp only [List.mem_cons,Set.mem_union,Set.mem_singleton_iff,← hps,← hqs,Set.mem_ofPred_eq]
+    constructor
+    · rintro (h | h | h | h)
+      · exact Or.inl (Or.inr h)
+      · exact Or.inl (Or.inr (h.symm ▸ hstart))
+      · exact Or.inl (Or.inl h)
+      · exact Or.inr h
+    · tauto
+
+/-- The two central type 3 paths can be extended through the quotient mesh
+for any positive chart radius. They are disjoint and their directions
+alternate in the actual six-cycle link. -/
+theorem nonconforming_split_paths_in_axial_chart
+    (hn : ¬ S.Conforming (HegdeThomas.TriangularDisks (kleinMesh j))) :
+    ∃ a b c d : Fin 6, a < b ∧ b < c ∧ c < d ∧
+      ∃ (p : S.graph.Walk (splitRayVertex hj u a ((m : ℤ)+1)) (splitRayVertex hj u c ((m : ℤ)+1)))
+        (q : S.graph.Walk (splitRayVertex hj u b ((m : ℤ)+1)) (splitRayVertex hj u d ((m : ℤ)+1))),
+        p.IsPath ∧ q.IsPath ∧ Disjoint {x | x ∈ p.support} {x | x ∈ q.support} := by
+  obtain ⟨link,hLink,hAdj⟩ := axialProjection_link hj u
+  obtain ⟨a,b,c,d,hab,hbc,hcd,x,y,hxy,hx,hy,hxa,hyb,hxc,hyd⟩ :=
+    HegdeThomas.nonconforming_split_has_alternating_arms S link hAdj hn
+  have hray (i : Fin 6) : some (link i).val = splitRayVertex hj u i 1 := by
+    simp only [hLink,splitRayVertex,axialRay,one_mul,Prod.add_def]
+  rw [hray] at hxa hyb hxc hyd
+  obtain ⟨p,hp,hps⟩ := split_join_arms hj u m hm S (hab.trans hbc).ne hx hxa hxc
+  obtain ⟨q,hq,hqs⟩ := split_join_arms hj u m hm S (hbc.trans hcd).ne hy hyb hyd
+  have avoid (e : Fin 6) {z} (hz : z ∈ ({some (axialProjection (show 0 < j by omega) u),
+      none} : Set (Option (Fin j × Fin (2*j))))) :
+      Disjoint {z} (Set.range fun i : Fin (m+1) => splitRayVertex hj u e (i.val+1)) := by
+    refine Set.disjoint_left.mpr ?_
+    rintro _ rfl ⟨i,hi⟩
+    exact split_ray_misses_centre hj u m hm hz hi
+  refine ⟨a,b,c,d,hab,hbc,hcd,p,q,hp,hq,?_⟩
+  rw [hps,hqs]
+  simp only [Set.disjoint_union_left,Set.disjoint_union_right,Set.disjoint_singleton]
+  exact ⟨⟨⟨⟨hxy,(avoid a hy).symm⟩,(avoid c hy).symm⟩,
+    ⟨⟨avoid b hx,split_rays_disjoint hj u m hm hab.ne⟩,
+      split_rays_disjoint hj u m hm hbc.ne.symm⟩⟩,
+    ⟨⟨avoid d hx,split_rays_disjoint hj u m hm (hab.trans (hbc.trans hcd)).ne⟩,
+      split_rays_disjoint hj u m hm hcd.ne⟩⟩
+
+end Split
 
 /-- The local type 1 jump supplies two disjoint paths in the quotient mesh.
 The four ends are on the two outgoing horizontal rays and the two rays
