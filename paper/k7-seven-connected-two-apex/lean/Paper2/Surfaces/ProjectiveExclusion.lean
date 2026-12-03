@@ -1,13 +1,16 @@
 module
 
 public import Paper2.Surfaces.CoreSeparation
-public import Paper2.Surfaces.Exclusion
+public import Paper2.Surfaces.ExclusionTransfer
 public import Paper2.Surfaces.Planarity
 public import Paper2.Surfaces.ProjectiveMeshWitness
 public import Paper2.Surfaces.ProjectiveRegions
 public import Paper2.Surfaces.ProjectiveCoreBound
+public import Paper2.Surfaces.ArrangementDT28
+public import Paper2.Surfaces.ArrangementVortexCut
 import Paper2.Surfaces.PlanarK33
 import Paper2.Surfaces.KleinSplitIntegration
+import Mathlib.Topology.Compactification.OnePoint.Sphere
 
 /-! The threshold selection and surface case split in Theorem 3.7. The
 arrangement type is retained so the cut construction can use its vortex
@@ -18,6 +21,8 @@ data in addition to its linked skeleton. -/
 namespace Paper2.Surfaces
 
 open SimpleGraph Set
+
+universe w
 
 /-- A positive nondecreasing function dominating the individual order
 requests for each possible size of the original exceptional set. -/
@@ -35,7 +40,7 @@ section
 
 variable (ext : SurfaceExternalInputs)
     (hKlein : KleinTriangulationExclusion)
-    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type)
+    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type w)
     (skeleton : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G},
       Arr G T → ArrangementSkeleton G)
     (hArrange : ∀ φ : ℕ → ℕ, Monotone φ → (∀ a, 1 ≤ φ a) →
@@ -167,7 +172,7 @@ theorem projective_exclusion_of_vortex_cuts
     (hEuler : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
       SimpleDrawing .projective G → edgeCount G ≤ 3 * order V)
     (hAnnulus : AnnulusRerouting)
-    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type)
+    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type w)
     (skeleton : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G},
       Arr G T → ArrangementSkeleton G)
     (hArrange : ∀ φ : ℕ → ℕ, Monotone φ → (∀ a, 1 ≤ φ a) →
@@ -186,5 +191,74 @@ theorem projective_exclusion_of_vortex_cuts
     ProjectiveTriangulationExclusion := by
   obtain ⟨limit,hProjective⟩ := projective_retained_order_bound hRootedMinor hEuler hAnnulus
   exact projective_exclusion_of_clean_cross ext Arr skeleton hArrange a₁ u₁ b₁ b₀ limit hCut hProjective
+
+open GraphMinor Surface in
+private theorem arrangement_surface_topology (s : SurfaceKind) :
+    IsClosedSurface s.Space ∧ ConnectedSpace s.Space := by
+  cases s with
+  | sphere =>
+    exact GM11.IsSphere.isClosedSurface
+      ⟨(onePointEquivSphereOfFinrankEq (ι := Fin 3) (V := EuclideanPlane) (by simp)).symm⟩
+  | projective =>
+    exact ⟨ProjectiveCharts.projective_isClosedSurface,
+      inferInstanceAs (ConnectedSpace (Quotient (Relation.EqvGen.setoid projectiveSide)))⟩
+  | klein =>
+    exact ⟨klein_isClosedSurface,
+      inferInstanceAs (ConnectedSpace (Quotient (Relation.EqvGen.setoid kleinSide)))⟩
+
+/-- Theorem 3.7. The cut constructed from the placed arrangement gives
+a fixed projective-plane triangulation excluded as a minor. -/
+theorem projective_triangulation_exclusion (ext : SurfaceExternalInputs)
+    (hDT : DT2014_28Placed) (h32 : DT2014_32Statement) (h28 : TWLemma28) (h31 : TWLemma31)
+    (hRootedMinor : DT2014RootedMinor)
+    (hEuler : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+      SimpleDrawing .projective G → edgeCount G ≤ 3 * order V)
+    (hAnnulus : AnnulusRerouting) : ProjectiveTriangulationExclusion := by
+  classical
+  obtain ⟨k,p,hArrange⟩ := hDT.exists_normalised
+  obtain ⟨c,_,hPlaced⟩ := exists_vortex_cut_of_placed ext h32 h28 h31
+  let Arr {V : Type} [Finite V] (G : SimpleGraph V) (T : HostTangle G) :=
+    {C : DT2014PlacedArrangement G T k p // C.respectful.order ≤ C.spacing}
+  let skeleton {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G}
+      (C : Arr G T) := C.val.skeleton
+  let minimum (s : SurfaceKind) (a h : ℕ) : ℕ :=
+    if hs : s = .klein then 1 else
+      let hS := arrangement_surface_topology s
+      letI : T2Space s.Space := hS.1.2.1
+      letI : ConnectedSpace s.Space := hS.2
+      (hPlaced s hS.1 hs k p a h).choose
+  let b₀ (a h : ℕ) := max (minimum .sphere a h) (minimum .projective a h)
+  let a₁ := vortexCutApexBound k p c
+  let u₁ (a : ℕ) := 291 * 2 ^ (a₁ a)
+  refine projective_exclusion_of_vortex_cuts ext hRootedMinor hEuler hAnnulus
+    Arr skeleton ?_ a₁ u₁ (vortexCutFaceBound k) b₀ ?_
+  · intro φ hMono hPos
+    obtain ⟨Θ,α,hΘ,h⟩ := hArrange φ hMono hPos
+    refine ⟨Θ,α,hΘ,?_⟩
+    intro V _ G T hOrder hFree
+    obtain ⟨C,hA,hC,hSpacing⟩ := h G T hOrder hFree
+    exact ⟨⟨C,hSpacing.symm.le⟩,hA,hC.symm.le⟩
+  · intro V _ G T C h _ hSeven hFree hs hOrder
+    let F := C.val
+    let s := F.surface
+    let a := F.apices.ncard
+    let _ : Finite F.Index := F.finiteIndex
+    let hS := arrangement_surface_topology s
+    let _ : T2Space s.Space := hS.1.2.1
+    let _ : ConnectedSpace s.Space := hS.2
+    have hs' : s ≠ .klein := hs
+    have hLe : minimum s a h ≤ b₀ a h := by
+      cases hEq : s with
+      | sphere => exact le_max_left (minimum .sphere a h) (minimum .projective a h)
+      | projective => exact le_max_right (minimum .sphere a h) (minimum .projective a h)
+      | klein => exact (hs' hEq).elim
+    have hMin : (hPlaced s hS.1 hs' k p a h).choose ≤ F.respectful.order := by
+      have hBound : minimum s a h ≤ F.respectful.order := hLe.trans hOrder
+      simpa only [minimum,dite_eq_right hs'] using hBound
+    exact (hPlaced s hS.1 hs' k p a h).choose_spec.2 F.placed F.respectful F.metric
+      hSeven hFree le_rfl F.distinguished_bound F.has_metric hMin
+      (fun i hi j hj hne => hMin.trans (C.property.trans (F.separated i hi j hj hne)))
+      F.covers_vertices F.ordinary_small F.ordinary_linked F.depth
+      F.model F.model_root F.model_owner F.conformal
 
 end Paper2.Surfaces

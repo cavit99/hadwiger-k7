@@ -250,7 +250,11 @@ theorem exists_tight_crop [Finite V] (hS : IsClosedSurface S) (h28 : TWLemma28)
   obtain ⟨N,_,hMin⟩ := hWF.has_min univ ⟨hNest.some,mem_univ _⟩
   obtain ⟨F,M,L,hDiscs,hDisk,hVortex,hTie,hDepth'⟩ := N.exists_prepared hS hDepth
   refine ⟨N,F,L,hDisk,hDepth',?_⟩
-  rcases h28 L.cylindrical L.nest hθ (by omega) hSize L.rim hDepth' with hTight | ⟨Y,hLess⟩
+  have hFinite : F.cylindrical.rendition.dec.cells.Finite := by
+    rw [F.cells_eq]
+    exact (Set.finite_range _).insert _
+  rcases h28 L.cylindrical L.nest (L.finite_cells hFinite) hθ (by omega) hSize L.rim hDepth' with
+    hTight | ⟨Y,hLess⟩
   · exact hTight
   · have hLe : L.disk ⊆ F.cylindrical.rendition.disk :=
       hDisk.symm ▸ F.disk_eq.symm ▸ (N.cycle (Fin.last n)).disk_le

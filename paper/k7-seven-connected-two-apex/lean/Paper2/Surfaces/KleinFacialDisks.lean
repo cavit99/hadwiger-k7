@@ -3,7 +3,7 @@ module
 public import Paper2.Surfaces.KleinClosedMesh
 public import Paper2.Surfaces.KleinMeshLinks
 public import Paper2.Surfaces.DrawingRelabel
-public import Paper2.Surfaces.Exclusion
+public import Paper2.Surfaces.ExclusionTransfer
 
 /-! Identify the combinatorial disk system with the cells of the Klein drawing. -/
 

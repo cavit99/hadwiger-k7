@@ -30,6 +30,13 @@ structure TWCroppedNest (hS : IsClosedSurface S) (D : TWDecomposition S G) (n : 
   nest : cylindrical.Nest n
   rim : nest.IsRendition
 
+/-- A crop retains only a subset of the original cells. -/
+theorem TWCroppedNest.finite_cells {hS : IsClosedSurface S}
+    {D : TWDecomposition S G} {n : ℕ} (L : TWCroppedNest hS D n) (hD : D.cells.Finite) :
+    L.cylindrical.rendition.dec.cells.Finite := by
+  rw [L.decomposition]
+  exact hD.subset (fun _ h => h.1)
+
 /-- The local and ambient closed node counts agree throughout a crop. -/
 theorem TWCroppedNest.nodeCount_of_crop {hS : IsClosedSurface S}
     {D : TWDecomposition S G} {n : ℕ} (C : TWCroppedNest hS D n)
@@ -273,6 +280,7 @@ theorem exists_tight_crop_of_trace_lift [Finite V] (hS : IsClosedSurface S)
       A.rendition.dec.nodes = C.1.rendition.dec.nodes ∧
       A.rendition.dec.drawing.point = C.1.rendition.dec.drawing.point ∧
       (∀ i, L.nest.disk i = C.2.disk i) ∧
+      A.rendition.dec.cells.Finite ∧
       L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ ∧
       L.disk ⊆ A.rendition.disk ∧ L.cylindrical.vortex = A.vortex ∧
       (∀ Δ ∈ A.rendition.dec.cells, Δ ⊆ L.disk → L.cylindrical.tieBreaker Δ = A.tieBreaker Δ) ∧
@@ -286,13 +294,13 @@ theorem exists_tight_crop_of_trace_lift [Finite V] (hS : IsClosedSurface S)
   let count : ((R : TWCylindricalRendition (S := S) G Ω) × R.Nest n) → Lex (Fin n → ℕ) :=
     fun C => toLex C.2.nodeCount
   obtain ⟨C,hC,hMin⟩ := (InvImage.wf count wellFounded_lt).has_min P hP
-  obtain ⟨A,E,L,hNodes,hPoints,hDisk,hDepth,hSub,hVortex,hTie,hTrace,hNest⟩ := hPrepare C hC
+  obtain ⟨A,E,L,hNodes,hPoints,hDisk,hFinite,hDepth,hSub,hVortex,hTie,hTrace,hNest⟩ := hPrepare C hC
   have hSame (i : Fin n) : L.nest.nodeCount i = C.2.nodeCount i := by
     rw [L.nodeCount_of_crop,hNodes,hDisk]
     unfold TWCylindricalRendition.Nest.nodeCount TWDecomposition.discVertices
     rw [hPoints]
   refine ⟨C,hC,A,L,hNodes,hPoints,hDisk,hDepth,?_⟩
-  rcases h28 L.cylindrical L.nest hθ hn hSize L.rim hDepth with hTight | ⟨N,hLess⟩
+  rcases h28 L.cylindrical L.nest (L.finite_cells hFinite) hθ hn hSize L.rim hDepth with hTight | ⟨N,hLess⟩
   · exact hTight
   · obtain ⟨M,hDisk'⟩ := L.exists_nest_lift A N hSub hVortex hTie E hTrace
     have hSame' (i : Fin n) : N.nodeCount i = M.nodeCount i := by

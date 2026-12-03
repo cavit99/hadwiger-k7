@@ -73,6 +73,18 @@ structure VortexCutResult {V : Type} [Finite V] {G : SimpleGraph V}
   designated_card : designated.ncard ≤ b₁
   incident_outside : core.IncidenceOutsideFaces major designated
 
+/-- Enlarge the three cardinality bounds or lower the required tangle
+order without changing the retained drawing. -/
+def VortexCutResult.weaken {V : Type} [Finite V] {G : SimpleGraph V}
+    {T : HostTangle G} {s : SurfaceKind} {A : Set V} {a u b h a' u' b' h' : ℕ}
+    (D : VortexCutResult T s A a u b h) (ha : a ≤ a') (hu : u ≤ u') (hb : b ≤ b')
+    (hh : h' ≤ h) : VortexCutResult T s A a' u' b' h' :=
+  { D with
+    apices_card := D.apices_card.trans ha
+    contacts_card := D.contacts_card.trans hu
+    designated_card := D.designated_card.trans hb
+    order_bound := hh.trans D.order_bound }
+
 /-- The no-surgery case of Proposition 3.4. A literal drawing of the entire
 apex-deleted graph, with all remaining apex contacts major, has empty
 contact and designated-face sets. -/

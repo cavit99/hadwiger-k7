@@ -40,9 +40,12 @@ theorem exists_conformal_literal_cleared_drawing [T2Space s.Space] [ConnectedSpa
       τ'.order = τ.order - (4*γ+2)*Fintype.card K ∧
       Q.graph.Connected ∧ Q.drawing.drawing.IsTwoCell ∧ Disjoint Q.vertices A ∧
       range outer ⊆ Q.drawing.drawing.R ∧ Q.IncidenceOutsideFaces major (range outer) ∧
-      Q.Conformal T A τ' := by
+      Q.Conformal T A τ' ∧
+      (∀ x : Q.vertices, x.val ∈ P.vertices ∧ (Q.drawing.vertex x).val = P.point x.val) ∧
+      ∀ e : Q.graph.edgeSet, ∃ f : P.Edge, (P.drawing.edge f).val = (Q.drawing.edge e).val ∧
+        Sym2.map Subtype.val e.val = s((P.graph.left f).val,(P.graph.right f).val) := by
   classical
-  obtain ⟨Q,τ',hQ,hτ',hConnected,hCellular,hDis,hRegions,hInc,hLabels,hRestrict⟩ :=
+  obtain ⟨Q,τ',hQ,hτ',hConnected,hCellular,hDis,hRegions,hInc,hVertices,hLabels,hRestrict⟩ :=
     P.exists_respectful_literal_cleared_drawing hS hConn hMajor hMajorA τ hOrder
       inner hFit hMetric hZones hDisjoint (by omega) hNest hVortices
   have hSub : Q.drawing.drawing.IsSubdrawing P.drawing.drawing := by
@@ -57,7 +60,7 @@ theorem exists_conformal_literal_cleared_drawing [T2Space s.Space] [ConnectedSpa
   have hDraw : drawingOutsideZones P.drawing.drawing outer Finset.univ = Q.drawing.drawing := by
     rw [hQ]
     simp [drawingOutsideZones]
-  refine ⟨Q,τ',hQ,hτ',hConnected,hCellular,hDis,hRegions,hInc,?_⟩
+  refine ⟨Q,τ',hQ,hτ',hConnected,hCellular,hDis,hRegions,hInc,?_,hVertices,hLabels⟩
   apply P.toLinkedDrawing.conformal_of_surviving_labels M Q hSub τ τ' hConformal
     (hτ'.symm ▸ Nat.sub_le _ _) (hτ'.symm ▸ hBudget) hLabels ?_ hRestrict
   intro e he

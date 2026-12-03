@@ -282,11 +282,12 @@ def IsTight (θ : ℕ) : Prop :=
 end TWCylindricalRendition
 
 /-- Thilikos–Wiederrecht, *Killing a Vortex*, J. ACM 71(4), Article 27
-(2024), doi:10.1145/3664648. Lemma 28 in arXiv:2207.04923v4, p. 24. -/
+(2024), doi:10.1145/3664648. Lemma 28 in arXiv:2207.04923v4, p. 24,
+for renditions with finitely many cells. -/
 def TWLemma28 : Prop :=
   ∀ {S V : Type} [TopologicalSpace S] [Finite V] {G : SimpleGraph V}
     {Ω : CyclicPerm V} {θ n : ℕ} (R : TWCylindricalRendition (S := S) G Ω)
-    (C : R.Nest n),
+    (C : R.Nest n), R.rendition.dec.cells.Finite →
     2 ≤ θ → 0 < n → n ≤ θ / 2 → C.IsRendition →
     R.rendition.dec.VortexDepthAtMost R.vortex θ →
     R.IsTight θ ∨ ∃ D : R.Nest n, D.Smaller C

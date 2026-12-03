@@ -113,3 +113,17 @@ public import Paper2.Surfaces.TWLiteralNest
 public import Paper2.Surfaces.TWFittedNest
 public import Paper2.Surfaces.TWShallowPatch
 public import Paper2.Surfaces.ArrangementTorsoCut
+public import Paper2.Surfaces.ArrangementTorsoDrawing
+public import Paper2.Surfaces.TWLiteralZone
+public import Paper2.Surfaces.TWLiteralOwnership
+public import Paper2.Surfaces.TWLiteralAssembly
+public import Paper2.Surfaces.ArrangementTorsoCollar
+public import Paper2.Surfaces.TWPatchTransport
+public import Paper2.Surfaces.ArrangementLiteralCut
+public import Paper2.Surfaces.ArrangementTorsoSides
+public import Paper2.Surfaces.ArrangementLiteralNest
+public import Paper2.Surfaces.ArrangementTorsoCore
+public import Paper2.Surfaces.ArrangementTorsoDepth
+public import Paper2.Surfaces.ArrangementZonalPatches
+public import Paper2.Surfaces.ArrangementVortexCut
+public import Paper2.Surfaces.ArrangementDT28

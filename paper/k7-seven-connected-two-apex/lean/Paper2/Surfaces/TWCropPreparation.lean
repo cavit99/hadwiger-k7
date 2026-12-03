@@ -479,6 +479,7 @@ theorem exists_tight_crop_of_fitted_cells
       N.disk (Fin.last n) ⊆ discInt A.rendition.disk ∧
       (∀ i j, (N.cycle i).cell j ⊆ N.disk (Fin.last n)) ∧
       (∀ j, ((N.cycle (Fin.last n)).path j).length = 1) ∧
+      A.rendition.dec.cells.Finite ∧
       A.rendition.dec.VortexDepthAtMost A.vortex θ ∧
       ∀ M : A.Nest (n+1), ⟨A,M⟩ ∈ P) :
     ∃ C ∈ P, ∃ (A : TWCylindricalRendition (S := S) G Ω)
@@ -490,11 +491,11 @@ theorem exists_tight_crop_of_fitted_cells
       L.cylindrical.IsTight θ := by
   apply exists_tight_crop_of_trace_lift hS h28 hθ (by omega) hSize P hP
   intro C hC
-  obtain ⟨A,N,hNodes,hPlace,hDiscs,hInner,hCells,hOne,hDepth,hFamily⟩ := hFit C hC
+  obtain ⟨A,N,hNodes,hPlace,hDiscs,hInner,hCells,hOne,hFinite,hDepth,hFamily⟩ := hFit C hC
   obtain ⟨L,hDisk,hSame,hVortex,hTie,hDepth'⟩ :=
     A.exists_prepared_crop_of_cells hS N hInner hCells hOne hDepth
   refine ⟨A,N.cycle (Fin.last n),L,hNodes,hPlace,fun i => (hSame i).trans (hDiscs i),
-    hDepth',hDisk.symm ▸ N.disk_le _,hVortex,?_,?_,hFamily⟩
+    hFinite,hDepth',hDisk.symm ▸ N.disk_le _,hVortex,?_,?_,hFamily⟩
   · intro Δ _ _
     exact congrFun hTie Δ
   · rw [hDisk,N.trace]

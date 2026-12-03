@@ -41,6 +41,7 @@ theorem exists_literal_cleared_drawing [Finite V] [T2Space s.Space] {J K : Type}
     ∃ Q : LiteralDrawing G s, Q.drawing.drawing =
       P.drawing.drawing.interSet (univ \ ⋃ k, outer k) ∧ Disjoint Q.vertices A ∧
       Q.IncidenceOutsideFaces major (range outer) ∧
+      (∀ x : Q.vertices, x.val ∈ P.vertices ∧ (Q.drawing.vertex x).val = P.point x.val) ∧
       ∀ e : Q.graph.edgeSet, ∃ f : P.Edge, (P.drawing.edge f).val = (Q.drawing.edge e).val ∧
         Sym2.map Subtype.val e.val = s((P.graph.left f).val,(P.graph.right f).val) := by
   classical
@@ -58,7 +59,7 @@ theorem exists_literal_cleared_drawing [Finite V] [T2Space s.Space] {J K : Type}
   have hAvoidA (x : P.vertices) : x.val ∉ A := by
     obtain ⟨j,_,hj⟩ := (P.vertex_mem x.val).mp x.property
     exact fun h => Set.disjoint_left.mp (S.verts_outside j) (S.boundary_subset j hj) h
-  refine ⟨Q,rfl,Set.disjoint_left.mpr ?_,?_,?_⟩
+  refine ⟨Q,rfl,Set.disjoint_left.mpr ?_,?_,?_,?_⟩
   · intro x hx
     exact hAvoidA ⟨x,hx.choose⟩
   · intro x y _ hyM hxy hAway
@@ -114,6 +115,8 @@ theorem exists_literal_cleared_drawing [Finite V] [T2Space s.Space] {J K : Type}
         Subtype.ext (congrArg (fun q : P.vertices => q.val) hr)⟩
     · exact Or.inr ⟨⟨e,he⟩,Subtype.ext (congrArg (fun q : P.vertices => q.val) hl),
         Subtype.ext (congrArg (fun q : P.vertices => q.val) hr)⟩
+  · intro x
+    exact ⟨x.property.choose,(P.point_drawn ⟨x.val,x.property.choose⟩).symm⟩
   · intro e
     let f := P.drawing.edge.symm ⟨(Q.drawing.edge e).val,hΓ.2 (Q.drawing.edge e).property⟩
     have hf : (P.drawing.edge f).val = (Q.drawing.edge e).val :=
@@ -158,13 +161,14 @@ theorem exists_respectful_literal_cleared_drawing
       τ'.order = τ.order - (4*γ+2)*Fintype.card K ∧
       Q.graph.Connected ∧ Q.drawing.drawing.IsTwoCell ∧ Disjoint Q.vertices A ∧
       range outer ⊆ Q.drawing.drawing.R ∧ Q.IncidenceOutsideFaces major (range outer) ∧
+      (∀ x : Q.vertices, x.val ∈ P.vertices ∧ (Q.drawing.vertex x).val = P.point x.val) ∧
       (∀ e : Q.graph.edgeSet, ∃ f : P.Edge, (P.drawing.edge f).val = (Q.drawing.edge e).val ∧
         Sym2.map Subtype.val e.val = s((P.graph.left f).val,(P.graph.right f).val)) ∧
       ∀ L R, (L,R) ∈ τ.orientation → Hypergraph.separationOrder L R < τ'.order →
         (L ∩ Q.drawing.drawing.toHypergraph,R ∩ Q.drawing.drawing.toHypergraph) ∈
           τ'.orientation := by
   classical
-  obtain ⟨Q,hQ,hQA,hInc,hLabels⟩ := P.exists_literal_cleared_drawing hConn hMajor hMajorA τ hOrder
+  obtain ⟨Q,hQ,hQA,hInc,hVertices,hLabels⟩ := P.exists_literal_cleared_drawing hConn hMajor hMajorA τ hOrder
     inner hFit hZones hNest hVortices
   have hDraw : drawingOutsideZones P.drawing.drawing outer Finset.univ = Q.drawing.drawing := by
     rw [hQ]
@@ -173,7 +177,7 @@ theorem exists_respectful_literal_cleared_drawing
     Finset.univ z outer (fun i _ => hZones i) hDisjoint (by simpa using hBudget)
   rw [hDraw,Finset.card_univ] at hMetric' hRestrict
   let τ' : RespectfulTangle Q.drawing.drawing := ⟨_,T',hMetric'.1.2.1,hMetric'.1.2.2⟩
-  refine ⟨Q,τ',hQ,rfl,?_,hMetric'.1.1,hQA,?_,hInc,hLabels,hRestrict⟩
+  refine ⟨Q,τ',hQ,rfl,?_,hMetric'.1.1,hQA,?_,hInc,hVertices,hLabels,hRestrict⟩
   · exact Q.drawing.connected_of_cellular_tangle hS hMetric'.1.1 τ'
   · rintro _ ⟨k,rfl⟩
     rw [hQ]

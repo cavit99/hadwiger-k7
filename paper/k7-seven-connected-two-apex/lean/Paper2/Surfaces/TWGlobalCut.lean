@@ -81,7 +81,7 @@ namespace VortexEdgePartition
 variable {V I : Type} {G : SimpleGraph V} (P : VortexEdgePartition G I)
 
 /-- The exterior, and the subgraph of each crop induced on its kept nodes. -/
-def retainedPiece : Option I → G.Subgraph
+@[expose] def retainedPiece : Option I → G.Subgraph
   | none => P.exterior
   | some i => (P.cuts i).inside.induce (P.cuts i).nodes
 
@@ -124,7 +124,8 @@ noncomputable def edgeInRetainedPiece (i : Option I) :
         congrArg (fun f : (P.retainedPiece i).coe.edgeSet => Sym2.map Subtype.val f.val) he
       _ = _ := (P.exists_edgeInRetainedPiece i f).choose_spec
 
-private theorem edgeInRetainedPiece_eq (i : Option I)
+/-- Projecting an owned edge to its host pair forgets only the piece subtype. -/
+theorem edgeInRetainedPiece_eq (i : Option I)
     (e : {e : (G.induce P.retained).edgeSet // P.owner e = i}) :
     Sym2.map Subtype.val (P.edgeInRetainedPiece i e).val = Sym2.map Subtype.val e.val.val :=
   (P.exists_edgeInRetainedPiece i e).choose_spec
@@ -168,6 +169,59 @@ theorem exists_owned_drawings [Finite V] {s : SurfaceKind} [T2Space s.Space]
         Sym2.mem_mk_left _ _,Sym2.mem_mk_right _ _⟩
   choose D hV hE using hOne
   exact ⟨D,hV,hE⟩
+
+/-- Glue independently fitted patches with a common exterior. Each
+retained edge keeps the open arc assigned by its owner. -/
+theorem exists_glued_fitted_drawings [Finite V] {s : SurfaceKind} [T2Space s.Space]
+    (point : V ↪ s.Space) (disk : I → Set s.Space)
+    (hDisj : Pairwise fun i j => Disjoint (disk i) (disk j))
+    (hInside : ∀ i, (P.cuts i).inside.verts = point ⁻¹' disk i)
+    (hRim : ∀ i, (P.cuts i).rim = point ⁻¹' discBd (disk i))
+    (hExterior : P.exterior.verts = point ⁻¹' (⋃ i, discInt (disk i))ᶜ)
+    (outside : SimpleDrawing s P.exterior.coe)
+    (inside : ∀ i, SimpleDrawing s ((P.cuts i).inside.induce (P.cuts i).nodes).coe)
+    (hOutsideV : ∀ x, (outside.vertex x).val = point x.val)
+    (hOutsideE : ∀ e, (outside.edge e).val ⊆ (⋃ i, discInt (disk i))ᶜ)
+    (hInsideV : ∀ i x, ((inside i).vertex x).val ∈ disk i)
+    (hInsideBd : ∀ i x, ((inside i).vertex x).val ∈ discBd (disk i) ↔ x.val ∈ (P.cuts i).rim)
+    (hInsideRim : ∀ i x, x.val ∈ (P.cuts i).rim → ((inside i).vertex x).val = point x.val)
+    (hInsideE : ∀ i e, ((inside i).edge e).val ⊆ discInt (disk i)) :
+    ∃ D : SimpleDrawing s (G.induce P.retained),
+      (∀ x : P.patchVertices none, (D.vertex x.val).val = point x.val.val) ∧
+      ∀ e (he : P.owner e = none),
+        (D.edge e).val = (outside.edge (P.edgeInRetainedPiece none ⟨e,he⟩)).val := by
+  let patch (i : I) : (P.cuts i).nodes ↪ s.Space :=
+    (inside i).vertex.toEmbedding.trans ⟨Subtype.val,Subtype.val_injective⟩
+  obtain ⟨pos,hPosOut,hPosIn,hPosOut',hPosIn'⟩ :=
+    P.exists_position_of_fitted_patches point disk hDisj hInside hRim hExterior patch
+      hInsideV hInsideBd hInsideRim
+  let draw : ∀ i, SimpleDrawing s (P.retainedPiece i).coe
+    | none => outside
+    | some i => inside i
+  obtain ⟨F,hFV,hFE⟩ := P.exists_owned_drawings draw
+  let region : Option I → Set s.Space
+    | none => (⋃ i, discInt (disk i))ᶜ
+    | some i => discInt (disk i)
+  have hRegions : Pairwise fun i j => Disjoint (region i) (region j) := by
+    rintro (_ | i) (_ | j) hij
+    · exact (hij rfl).elim
+    · exact Set.disjoint_left.mpr fun _ hp hq => hp (mem_iUnion.mpr ⟨j,hq⟩)
+    · exact Set.disjoint_left.mpr fun _ hp hq => hq (mem_iUnion.mpr ⟨i,hp⟩)
+    · exact (hDisj (fun h => hij (congrArg some h))).mono (discInt_subset _) (discInt_subset _)
+  have hPosition : ∀ i x, ((F i).vertex x).val = pos x.val := by
+    rintro (_ | i) x
+    · exact (hFV none x).trans ((hOutsideV (P.vertexInRetainedPiece none x)).trans (hPosOut x).symm)
+    · exact (hFV (some i) x).trans (hPosIn i x).symm
+  have hEdges : ∀ i e, ((F i).edge e).val ⊆ region i := by
+    rintro (_ | i) e
+    · exact (hFE none e).symm ▸ hOutsideE (P.edgeInRetainedPiece none e)
+    · exact (hFE (some i) e).symm ▸ hInsideE i (P.edgeInRetainedPiece (some i) e)
+  have hVertices : ∀ i x, pos x ∈ region i → x ∈ P.patchVertices i := by
+    rintro (_ | i) x hx
+    · exact hPosOut' x hx
+    · exact hPosIn' i x hx
+  obtain ⟨D,hV,hE⟩ := P.glue_retained pos region hRegions F hPosition hEdges hVertices
+  exact ⟨D,fun x => (hV x.val).trans (hPosOut x),fun e he => (hE e none he).trans (hFE none ⟨e,he⟩)⟩
 
 end VortexEdgePartition
 
