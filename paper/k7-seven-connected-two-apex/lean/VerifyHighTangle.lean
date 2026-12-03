@@ -74,6 +74,10 @@ import Lean
 #print axioms Paper2.HighTangle.pocketCompletion_reachable
 #print axioms Paper2.HighTangle.pocketCompletion_connected
 #print axioms Paper2.HighTangle.pocketCompletion_adj_protected
+#print axioms Paper2.HighTangle.connected_pockets_of_no_cross
+#print axioms Paper2.HighTangle.pocket_confined_inside_fourth_ring
+#print axioms Paper2.HighTangle.annular_completion_of_no_cross
+#print axioms Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set
 #print axioms Paper2.HighTangle.clear_bounded_diameter_groups
 #print axioms Paper2.HighTangle.clear_nondispersed_vertices
 #print axioms Paper2.HighTangle.carry_designated_faces
@@ -176,6 +180,10 @@ run_cmd do
       ``Paper2.HighTangle.pocketCompletion_reachable,
       ``Paper2.HighTangle.pocketCompletion_connected,
       ``Paper2.HighTangle.pocketCompletion_adj_protected,
+      ``Paper2.HighTangle.connected_pockets_of_no_cross,
+      ``Paper2.HighTangle.pocket_confined_inside_fourth_ring,
+      ``Paper2.HighTangle.annular_completion_of_no_cross,
+      ``Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set,
       ``Paper2.HighTangle.clear_bounded_diameter_groups,
       ``Paper2.HighTangle.clear_nondispersed_vertices,
       ``Paper2.HighTangle.carry_designated_faces,
