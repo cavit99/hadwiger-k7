@@ -56,14 +56,14 @@ set_option maxHeartbeats 500000 in
 /-- The part of a radial circuit inside a closed face with a simple boundary
 uses the two spokes at the face hub. The spokes reach distinct boundary
 vertices, even if other circuit vertices touch the face boundary. -/
-theorem exists_two_spoke_trace_in_closed_face [ConnectedSpace Z]
+theorem exists_cap_chord_trace_in_closed_face [ConnectedSpace Z]
     (hZ : IsClosedSurface Z) {D K C : Drawing Z}
     (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
     (hC : C.IsCircuit) (hCK : C.IsSubdrawing K)
     {B : Set Z} (hB : IsClosedDisc B) (hR : discInt B ∈ D.R)
     (hbD : discBd B ⊆ D.U) (hmeet : (C.U ∩ discInt B).Nonempty) :
     ∃ u ∈ D.V ∩ discBd B, ∃ v ∈ D.V ∩ discBd B, u ≠ v ∧
-      ∃ q ∈ C.V ∩ discInt B, ∃ Q : Set Z, IsClosed Q ∧ Q ∩ discBd B = {u, v} ∧
+      ∃ q ∈ C.V ∩ discInt B, ∃ Q : Set Z, IsLineWithEnds Q u v ∧ Q ⊆ C.U ∩ B ∧ Q ∩ discBd B = {u, v} ∧
         C.U ∩ B ⊆ Q ∪ D.V := by
   let R := discInt B
   obtain ⟨q, hq, _⟩ := hK.2.1.2.2.1 R hR
@@ -140,7 +140,26 @@ theorem exists_two_spoke_trace_in_closed_face [ConnectedSpace Z]
           ((IsClosedDisc.frontier_eq_discBd hZ hB).symm ▸ hbz : z ∈ frontier B).2 (interior_mono hAB h)⟩
       exact Or.inr (by simpa using (hQB ▸ ⟨hbd ▸ hzA, hbz⟩ : z ∈ ({u, u} : Set Z)))
     · exact Or.inl ⟨hAB hz, hbz⟩
-  refine ⟨u, ⟨hu, huB⟩, v, ⟨hv, hvB⟩, hne, q, ⟨hqC, hq.1⟩, Q, isClosed_closure.union isClosed_closure, hQB, ?_⟩
+  have huq : u ≠ q := fun h => region_subset hR (h.symm ▸ hq.1) (D.V_subset_U hu)
+  have hvq : v ≠ q := fun h => region_subset hR (h.symm ▸ hq.1) (D.V_subset_U hv)
+  have he₁₂ : e₁ ≠ e₂ := fun h => disjoint_left.mp hdis he₁ (h.symm ▸ he₂)
+  have hmeet₁₂ : closure e₁ ∩ closure e₂ = {q} := by
+    refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hq₁, hq₂⟩)
+    rintro z ⟨hz₁, hz₂⟩
+    by_cases hz : z ∈ K.V
+    · have h₁ : z ∈ ({u, q} : Set Z) := he₁ends ▸ ⟨hz₁, hz⟩
+      have h₂ : z ∈ ({v, q} : Set Z) := he₂ends ▸ ⟨hz₂, hz⟩
+      rcases h₁ with h | h
+      · exact h₂.elim (fun hv' => (hne (h.symm.trans hv')).elim) id
+      · exact h
+    · exact (he₁₂ (K.edge_eq_of_mem he₁K he₂K
+        ((K.closure_diff_V he₁K).subset ⟨hz₁, hz⟩) ((K.closure_diff_V he₂K).subset ⟨hz₂, hz⟩))).elim
+  have hQLine : IsLineWithEnds Q u v := Surface.IsLineWithEnds.union
+    (isLine_closure he₁K huq he₁ends) (isLine_closure he₂K hvq he₂ends).symm hmeet₁₂
+  have hQsub : Q ⊆ C.U ∩ B := union_subset
+    (subset_inter (C.closure_subset_U (hP₁C.2 he₁)) (closure_minimal (he₁R.trans (discInt_subset B)) hB.isClosed))
+    (subset_inter (C.closure_subset_U (hP₂C.2 he₂)) (closure_minimal (he₂R.trans (discInt_subset B)) hB.isClosed))
+  refine ⟨u, ⟨hu, huB⟩, v, ⟨hv, hvB⟩, hne, q, ⟨hqC, hq.1⟩, Q, hQLine, hQsub, hQB, ?_⟩
   rintro z ⟨hzC, hzB⟩
   by_cases hzbd : z ∈ discBd B
   · have hz : z ∈ (PaintingOrDrawing.drawing D).U ∩ K.U := ⟨hbD hzbd, hCK.U_subset hzC⟩
@@ -159,6 +178,21 @@ theorem exists_two_spoke_trace_in_closed_face [ConnectedSpace Z]
     rcases hf with hf | hf
     · exact Or.inl (Or.inl (hu₁ f hf hqf ▸ hzf))
     · exact Or.inl (Or.inr (hu₂ f hf hqf ▸ hzf))
+
+/-- The closed trace of the circuit inside a face is contained in the
+two spokes and the boundary vertices. -/
+theorem exists_two_spoke_trace_in_closed_face [ConnectedSpace Z]
+    (hZ : IsClosedSurface Z) {D K C : Drawing Z}
+    (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
+    (hC : C.IsCircuit) (hCK : C.IsSubdrawing K)
+    {B : Set Z} (hB : IsClosedDisc B) (hR : discInt B ∈ D.R)
+    (hbD : discBd B ⊆ D.U) (hmeet : (C.U ∩ discInt B).Nonempty) :
+    ∃ u ∈ D.V ∩ discBd B, ∃ v ∈ D.V ∩ discBd B, u ≠ v ∧
+      ∃ q ∈ C.V ∩ discInt B, ∃ Q : Set Z, IsClosed Q ∧ Q ∩ discBd B = {u, v} ∧
+        C.U ∩ B ⊆ Q ∪ D.V := by
+  obtain ⟨u, hu, v, hv, hne, q, hq, Q, hQ, _, hQb, hCover⟩ :=
+    exists_cap_chord_trace_in_closed_face hZ hK hC hCK hB hR hbD hmeet
+  exact ⟨u, hu, v, hv, hne, q, hq, Q, hQ.isCompact.isClosed, hQb, hCover⟩
 
 private theorem exists_face_push_data [ConnectedSpace Z]
     (hZ : IsClosedSurface Z) {D K C : Drawing Z}

@@ -44,3 +44,11 @@ public import Paper2.ExtDT2014.CuffAvoidance
 public import Paper2.ExtDT2014.RootedMinorConnection
 public import Paper2.ExtDT2014.CuffThetaDisc
 public import Paper2.ExtDT2014.FullBoundaryNormal
+public import Paper2.ExtDT2014.CuffChordSplit
+public import Paper2.ExtDT2014.CuffMetricDeletion
+public import Paper2.ExtDT2014.FineCuffTangle
+public import Paper2.ExtDT2014.CappedCuffDeletion
+public import Paper2.ExtDT2014.RespectfulCappedMinor
+public import Paper2.ExtDT2014.K7RespectfulMinor
+public import Paper2.ExtDT2014.CuffConformality
+public import Paper2.ExtDT2014.MinorEdgeOrientation

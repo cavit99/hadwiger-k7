@@ -1,7 +1,7 @@
 module
 
 public import Paper2.ExtDT2014.ClosedNormalCircuit
-import GraphMinor.GM17.CellPartitionFace
+import GraphMinor.GM17.CellPartitionChord
 import GraphMinor.GM19.Section15c
 
 @[expose] public section
@@ -10,16 +10,19 @@ namespace Paper2.ExtDT2014
 
 open Set Topology GraphMinor GraphMinor.GM11 GraphMinor.GM17 GraphMinor.Surface
 
-/-- In the full boundary drawing every cell can be pushed off, including
+/-- In a boundary drawing retaining the cuff seams, every cell can be pushed off, including
 the border cells. The move fixes every closed cap, so all cap passages
 and their cuff contacts are kept. -/
-theorem exists_push_off_full_boundary_cells {S Z : Type}
+theorem exists_push_off_boundary_cells {S Z : Type}
     [TopologicalSpace S] [TopologicalSpace Z] [T2Space Z] (hS : IsSurface S)
     (cap : GM19.IsCappedSurface S Z) (Γ : GM17.Painting S) {D K C : Drawing Z}
     (hDV : D.V = cap.emb '' Γ.N)
-    (hDE : D.E = (fun L => cap.emb '' (L \ Γ.N)) '' portrayalGaps Γ)
+    (h2gap : ∀ c ∈ Γ.C, (tilde c).ncard = 2 →
+      ∃ L u v, Γ.IsGap c L u v ∧ cap.emb '' (L \ Γ.N) ∈ D.E)
+    (hseam : ∀ c ∈ Γ.C, (c ∩ bd S).Nonempty →
+      cap.emb '' ((closure c ∩ bd S) \ Γ.N) ∈ D.E)
     (hcells : ∀ c ∈ Γ.C, 2 ≤ (tilde c).ncard)
-    (hfaces : ∀ c ∈ Γ.C, cap.emb '' discInt (closure c) ∈ D.R)
+    (hfaces : ∀ c ∈ Γ.C, 3 ≤ (tilde c).ncard → cap.emb '' discInt (closure c) ∈ D.R)
     (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
     (hC : C.IsCircuit) (hCK : C.IsSubdrawing K) :
     ∃ e : Z ≃ₜ Z, EqOn e id ((⋃ Θ ∈ cuffs S, closure (cap.cuffDisc Θ)) ∪ D.V) ∧
@@ -47,18 +50,15 @@ theorem exists_push_off_full_boundary_cells {S Z : Type}
       ∃ L u v, Γ.IsGap c L u v ∧ cap.emb '' (L \ Γ.N) ∈ D.E ∧
         caps ∩ (cap.emb '' closure c) ⊆ cap.emb '' L := by
     have hc' := (hs c).mp hc
-    suffices h : ∃ L u v, Γ.IsGap c L u v ∧ closure c ∩ bd S ⊆ L by
-      obtain ⟨L, u, v, hL, hLC⟩ := h
-      exact ⟨L, u, v, hL, hDE.symm ▸ ⟨L, ⟨c, u, v, hL⟩, rfl⟩,
-        fun _ hx => image_mono hLC (hcontact hx)⟩
     by_cases hB : (c ∩ bd S).Nonempty
     · obtain ⟨u, v, hL⟩ := border_gap hS hc' hB
-      exact ⟨_, u, v, hL, Subset.rfl⟩
-    · obtain ⟨u, v, hne, hEnds⟩ := ncard_eq_two.mp ht
-      obtain ⟨L, hL⟩ := Γ.exists_gap_pair hc' (hEnds ▸ mem_insert _ _)
-        (hEnds ▸ mem_insert_of_mem _ rfl) hne
-      exact ⟨L, u, v, hL, (hinterior hc' hB).trans
-        (hEnds.symm ▸ pair_subset hL.2.1.left_mem hL.2.1.right_mem)⟩
+      exact ⟨_, u, v, hL, hseam c hc' hB, fun _ hx => hcontact hx⟩
+    · obtain ⟨L, u, v, hL, he⟩ := h2gap c hc' ht
+      have hEnds : tilde c = {u, v} :=
+        (eq_of_subset_of_ncard_le (pair_subset hL.left_mem_tilde hL.right_mem_tilde)
+          (by rw [ht, ncard_pair hL.2.1.ne']) (Γ.finite_tilde_cell hc')).symm
+      exact ⟨L, u, v, hL, he, fun _ hx => image_mono ((hinterior hc' hB).trans
+        (hEnds.symm ▸ pair_subset hL.2.1.left_mem hL.2.1.right_mem)) (hcontact hx)⟩
   obtain ⟨e, he, hpush, hfix⟩ := exists_push_off_capped_cell_discs hS cap Γ hDV hK hC hCK s
     (fun c hc => (hs c).mp hc) (fun c hc => hcells c ((hs c).mp hc)) hcaps hchoice
     (fun c hc ht => by
@@ -66,7 +66,7 @@ theorem exists_push_off_full_boundary_cells {S Z : Type}
       have hi : ¬ (c ∩ bd S).Nonempty := fun hb => by
         have := (Γ.border_cell c hc' hb).1
         omega
-      exact ⟨hfaces c hc', fun _ hx => hDV.symm ▸ image_mono
+      exact ⟨hfaces c hc' ht, fun _ hx => hDV.symm ▸ image_mono
         ((hinterior hc' hi).trans (Γ.tilde_subset_N hc')) (hcontact hx)⟩)
   refine ⟨e, he, ?_, ?_, fun c hc => hfix c ((hs c).mpr hc)⟩
   · rintro x ⟨hx, hxU⟩
@@ -87,5 +87,32 @@ theorem exists_push_off_full_boundary_cells {S Z : Type}
         exact ⟨y, ⟨⟨cap.emb y, C.V_subset_U hxC, he (Or.inr hxD)⟩, hyN⟩, rfl⟩
     rw [← ncard_image_of_injective _ cap.isEmbedding.injective, hTrace]
     exact two_mul_ncard_le_length D.V (bipartite_of_preRadial hK.2.1) hC hCK
+
+/-- In the full boundary drawing every cell can be pushed off, including
+the border cells. The move fixes every closed cap, so all cap passages
+and their cuff contacts are kept. -/
+theorem exists_push_off_full_boundary_cells {S Z : Type}
+    [TopologicalSpace S] [TopologicalSpace Z] [T2Space Z] (hS : IsSurface S)
+    (cap : GM19.IsCappedSurface S Z) (Γ : GM17.Painting S) {D K C : Drawing Z}
+    (hDV : D.V = cap.emb '' Γ.N)
+    (hDE : D.E = (fun L => cap.emb '' (L \ Γ.N)) '' portrayalGaps Γ)
+    (hcells : ∀ c ∈ Γ.C, 2 ≤ (tilde c).ncard)
+    (hfaces : ∀ c ∈ Γ.C, cap.emb '' discInt (closure c) ∈ D.R)
+    (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
+    (hC : C.IsCircuit) (hCK : C.IsSubdrawing K) :
+    ∃ e : Z ≃ₜ Z, EqOn e id ((⋃ Θ ∈ cuffs S, closure (cap.cuffDisc Θ)) ∪ D.V) ∧
+      Γ.IsNormal (cap.emb ⁻¹' (e '' C.U)) ∧
+      2 * ((cap.emb ⁻¹' (e '' C.U)) ∩ Γ.N).ncard ≤ C.length ∧
+      ∀ c ∈ Γ.C, C.U ∩ (cap.emb '' closure c) ⊆ D.V → EqOn e id (cap.emb '' closure c) := by
+  let : T2Space S := hS.2.1
+  refine exists_push_off_boundary_cells hS cap Γ hDV ?_ ?_ hcells (fun c hc _ => hfaces c hc) hK hC hCK
+  · intro c hc ht
+    obtain ⟨u, v, hne, hEnds⟩ := ncard_eq_two.mp ht
+    obtain ⟨L, hL⟩ := Γ.exists_gap_pair hc (hEnds ▸ mem_insert _ _)
+      (hEnds ▸ mem_insert_of_mem _ rfl) hne
+    exact ⟨L, u, v, hL, hDE.symm ▸ ⟨L, ⟨c, u, v, hL⟩, rfl⟩⟩
+  · intro c hc hb
+    obtain ⟨u, v, hL⟩ := border_gap hS hc hb
+    exact hDE.symm ▸ ⟨_, ⟨c, u, v, hL⟩, rfl⟩
 
 end Paper2.ExtDT2014

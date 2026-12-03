@@ -35,19 +35,23 @@ private theorem cellPart_le (π : Portrayal G) {I : Set (Set π.S)} {X : Set π.
     ext x
     exact ⟨fun hx => ⟨hc, hx.2⟩, fun hx => ⟨hI hx.1, hx.2⟩⟩
 
-private theorem radial_disc_mem_skeleton_tangle {Z : Type} [TopologicalSpace Z] [T2Space Z]
+/-- The small side of a normalised disc determines the orientation in the
+cell-induced skeleton tangle. The change of boundary fixes skeleton nodes. -/
+theorem radial_disc_mem_skeleton_tangle_of_normalised_disc {Z : Type} [TopologicalSpace Z] [T2Space Z]
     (π : Portrayal G) (cap : GM19.IsCappedSurface π.S Z) {D K C : Drawing Z}
     (hV : D.V = cap.emb '' π.Γ.N) (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
     (hC : C.IsCircuit) (hCK : C.IsSubdrawing K) {m θ : ℕ} (hl : C.length < 2 * m)
     {T : Set (Hypergraph V E × Hypergraph V E)} (horder : m ≤ θ)
-    {B : Set π.S} (hB : IsClosedDisc B) (hn : π.Γ.IsNormal (discBd B))
-    (hsmall : IsSmallWrt T (π.areaGraph B)) (e : Z ≃ₜ Z) (he : EqOn e id D.V)
-    {Δ : Set Z} (hΔ : Δ = e.symm '' (cap.emb '' B)) (hbd : discBd Δ = C.U) :
+    {B : Set Z} (hB : IsClosedDisc B)
+    (hnormal : ∀ c ∈ π.Γ.C, Disjoint (cap.emb '' c) (discBd B))
+    (hsmall : IsSmallWrt T (π.areaGraph (cap.emb ⁻¹' B))) (e : Z ≃ₜ Z)
+    (he : EqOn e id D.V)
+    {Δ : Set Z} (hΔ : Δ = e.symm '' B) (hbd : discBd Δ = C.U) :
     let P := PaintingOrDrawing.drawing D
     (P.inter Δ, P.interOutside Δ) ∈ GM19.skeletonTangle cap.emb D.toHypergraph (portrayalCellTangle π T θ) m := by
   let : T2Space π.S := π.isSurface.2.1
   let P := PaintingOrDrawing.drawing D
-  have hdisc : IsClosedDisc Δ := hΔ.symm ▸ image_emb_disc e.symm.isEmbedding (image_emb_disc cap.isEmbedding hB)
+  have hdisc : IsClosedDisc Δ := hΔ.symm ▸ image_emb_disc e.symm.isEmbedding hB
   have hfr := (IsClosedDisc.frontier_eq_discBd cap.isClosedSurface hdisc).trans hbd
   have hsep : D.toHypergraph.IsSeparation (P.inter Δ) (P.interOutside Δ) :=
     isSeparation_inter hdisc.isClosed (fun x hx => hK.2.1.1.subset ⟨hx.2, hCK.U_subset (hfr ▸ hx.1)⟩)
@@ -59,24 +63,31 @@ private theorem radial_disc_mem_skeleton_tangle {Z : Type} [TopologicalSpace Z] 
         exact ⟨h.2, h.1⟩) (D.finite_V.inter_of_left _)
     unfold separationOrder
     omega
-  let I := {c ∈ π.Γ.C | c ⊆ B}
+  let I := {c ∈ π.Γ.C | c ⊆ cap.emb ⁻¹' B}
   let J := π.Γ.C \ I
   let X := π.Γ.N ∩ cap.emb ⁻¹' Δ
   let Y := π.Γ.N ∩ cap.emb ⁻¹' closure (univ \ Δ)
-  have hin (n : π.S) (hnN : n ∈ π.Γ.N) : cap.emb n ∈ Δ ↔ n ∈ B := by
+  have hin (n : π.S) (hnN : n ∈ π.Γ.N) : cap.emb n ∈ Δ ↔ cap.emb n ∈ B := by
     rw [hΔ, e.image_symm, mem_preimage, he (hV.symm ▸ mem_image_of_mem _ hnN)]
-    exact cap.isEmbedding.injective.mem_set_image
+    rfl
   have hX : ∀ c ∈ I, tilde c ⊆ X := fun c hc n hn => by
     have hnN := π.Γ.tilde_subset_N hc.1 hn
-    exact ⟨hnN, (hin n hnN).mpr (closure_minimal hc.2 hB.isClosed hn.1)⟩
-  have hdich := (normal_disc_cell_dichotomy π.isSurface π.Γ hB hn).1
+    have hcl : cap.emb n ∈ closure (cap.emb '' c) :=
+      map_mem_closure cap.isEmbedding.continuous hn.1 (fun x hx => mem_image_of_mem _ hx)
+    refine ⟨hnN, (hin n hnN).mpr (closure_minimal ?_ hB.isClosed hcl)⟩
+    rintro _ ⟨x, hx, rfl⟩
+    exact hc.2 hx
   have hY : ∀ c ∈ J, tilde c ⊆ Y := fun c hc n hn => by
     have hnN := π.Γ.tilde_subset_N hc.1 hn
-    have hout := (hdich c hc.1).resolve_left fun h => hc.2 ⟨hc.1, h.trans sdiff_subset⟩
+    have hside := subset_or_disjoint_of_frontier hB.isClosed
+      ((π.Γ.cell_isPathConnected hc.1).isConnected.isPreconnected.image cap.emb
+        cap.isEmbedding.continuous.continuousOn)
+      ((IsClosedDisc.frontier_eq_discBd cap.isClosedSurface hB).symm ▸ hnormal c hc.1)
+    have hout := hside.resolve_left fun hs => hc.2 ⟨hc.1, fun x hx => hs (mem_image_of_mem _ hx)⟩
     have hmap : MapsTo (e.symm ∘ cap.emb) c (univ \ Δ) := by
       intro x hx
-      refine ⟨mem_univ _, fun h => (hout hx).2 ?_⟩
-      exact cap.isEmbedding.injective.mem_set_image.mp (e.symm.injective.mem_set_image.mp (hΔ ▸ h))
+      refine ⟨mem_univ _, fun h => disjoint_left.mp hout (mem_image_of_mem _ hx) ?_⟩
+      exact e.symm.injective.mem_set_image.mp (hΔ ▸ h)
     have hf := map_mem_closure (e.symm.continuous.comp cap.isEmbedding.continuous) hn.1 hmap
     have hfixed : e.symm (cap.emb n) = cap.emb n :=
       e.symm_apply_eq.mpr (he (hV.symm ▸ mem_image_of_mem _ hnN)).symm
@@ -105,6 +116,28 @@ private theorem radial_disc_mem_skeleton_tangle {Z : Type} [TopologicalSpace Z] 
     rw [← ncard_image_of_injective _ cap.isEmbedding.injective, image_inter cap.isEmbedding.injective, hXV, hYV]
     rfl
   exact ⟨hsep, hlt, (A₀, B₀), ⟨hsep₀, ho₀ ▸ hlt.trans_le horder, hsmall⟩, hXV, hYV⟩
+
+private theorem radial_disc_mem_skeleton_tangle {Z : Type} [TopologicalSpace Z] [T2Space Z]
+    (π : Portrayal G) (cap : GM19.IsCappedSurface π.S Z) {D K C : Drawing Z}
+    (hV : D.V = cap.emb '' π.Γ.N) (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
+    (hC : C.IsCircuit) (hCK : C.IsSubdrawing K) {m θ : ℕ} (hl : C.length < 2 * m)
+    {T : Set (Hypergraph V E × Hypergraph V E)} (horder : m ≤ θ)
+    {B : Set π.S} (hB : IsClosedDisc B) (hn : π.Γ.IsNormal (discBd B))
+    (hsmall : IsSmallWrt T (π.areaGraph B)) (e : Z ≃ₜ Z) (he : EqOn e id D.V)
+    {Δ : Set Z} (hΔ : Δ = e.symm '' (cap.emb '' B)) (hbd : discBd Δ = C.U) :
+    let P := PaintingOrDrawing.drawing D
+    (P.inter Δ, P.interOutside Δ) ∈ GM19.skeletonTangle cap.emb D.toHypergraph (portrayalCellTangle π T θ) m := by
+  let : T2Space π.S := π.isSurface.2.1
+  have hbn : ∀ c ∈ π.Γ.C, Disjoint (cap.emb '' c) (discBd (cap.emb '' B)) := by
+    intro c hc
+    refine disjoint_left.mpr ?_
+    rintro _ ⟨x, hx, rfl⟩ hb
+    rw [discBd_image cap.isEmbedding] at hb
+    exact (π.Γ.cell_subset_diff hc hx).2 (hn
+      ⟨cap.isEmbedding.injective.mem_set_image.mp hb, π.Γ.cell_subset_U hc hx⟩)
+  refine radial_disc_mem_skeleton_tangle_of_normalised_disc π cap hV hK hC hCK hl horder
+    (image_emb_disc cap.isEmbedding hB) hbn ?_ e he hΔ hbd
+  rwa [preimage_image_eq _ cap.isEmbedding.injective]
 
 /-- With no cuffs, a redundant portrayal's skeleton tangle is respectful
 on the capped surface. Its disc orientations are those of the host cell

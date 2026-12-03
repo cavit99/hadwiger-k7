@@ -98,7 +98,6 @@ private theorem cut_capped_cell_gaps (hS : IsSurface S) [ConnectedSpace S]
     (hreg : ∀ r ∈ Γ.regions, IsOpenDisc r)
     (F : Set (Set S)) (hF : F ⊆ portrayalGaps Γ)
     (hsize : ∀ L ∈ F, ∀ c a b, Γ.IsGap c L a b → (tilde c).ncard = 2)
-    (hseam : ∀ c ∈ Γ.C, (c ∩ bd S).Nonempty → closure c ∩ bd S ∈ F)
     (hunique : ∀ L ∈ F, ∀ M ∈ F, ∀ c a b u v,
       Γ.IsGap c L a b → Γ.IsGap c M u v → L = M) :
     ∃ K : Drawing Z, K.IsSubdrawing D ∧ (PaintingOrDrawing.drawing K).IsTwoCell ∧
@@ -108,7 +107,7 @@ private theorem cut_capped_cell_gaps (hS : IsSurface S) [ConnectedSpace S]
           t ≠ cap.emb '' discInt (closure c)) →
         ∀ r ∈ K.R, s ⊆ r → t ⊆ r → s = t) ∧
       ∀ r ∈ K.R, ∃ s ∈ D.R, s ⊆ r ∧ closure r ∩ D.V = closure s ∩ D.V ∧
-        (∀ c ∈ Γ.C, s = cap.emb '' discInt (closure c) → ¬ (c ∩ bd S).Nonempty) ∧
+        (∀ c L a b, Γ.IsGap c L a b → s = cap.emb '' discInt (closure c) → L ∉ F) ∧
         ∀ t ∈ D.R, t ⊆ r → (∀ c ∈ Γ.C, t ≠ cap.emb '' discInt (closure c)) → t = s := by
   classical
   let : T2Space S := hS.2.1
@@ -188,11 +187,10 @@ private theorem cut_capped_cell_gaps (hS : IsSurface S) [ConnectedSpace S]
         rw [hnodes] at hh
         exact image_mono (pair_subset hg.2.1.left_mem hg.2.1.right_mem) hh
       exact hfs ▸ hqcl f hf hzl
-    · intro d hd heq hbd
-      obtain ⟨a, b, hg⟩ := GM17.border_gap hS hd hbd
-      let f := e (closure d ∩ bd S)
-      have hfI : f ∈ I := (hI f).2 ⟨_, hseam d hd hbd, rfl⟩
-      have hLf : L f = closure d ∩ bd S := capGap_inj cap hS (hF (hL f hfI)) ⟨d, a, b, hg⟩ (he f hfI)
+    · intro d P a b hg heq hPF
+      let f := e P
+      have hfI : f ∈ I := (hI f).2 ⟨_, hPF, rfl⟩
+      have hLf : L f = P := capGap_inj cap hS (hF (hL f hfI)) ⟨d, a, b, hg⟩ (he f hfI)
       obtain ⟨x, hx, _, _, hxN⟩ := GM17.Painting.exists_inner hg.2.1 Γ.finite_N
       have hcd := (hg.unique (hgap f hfI) hx (hLf.symm ▸ hx) hxN).1
       exact hsp f hfI (heq.trans (congrArg (fun c => cap.emb '' discInt (closure c)) hcd))
@@ -201,6 +199,10 @@ private theorem cut_capped_cell_gaps (hS : IsSurface S) [ConnectedSpace S]
 
 private def outerGaps (Γ : GM17.Painting S) : Set (Set S) :=
   {L | ∃ c a b, Γ.IsSide c L a b ∧ (c ∩ bd S).Nonempty}
+
+/-- All side and seam edges of the border cells. -/
+def borderGapEdges (Γ : GM17.Painting S) (cap : GM19.IsCappedSurface S Z) : Set (Set Z) :=
+  {e | ∃ c L u v, Γ.IsGap c L u v ∧ (c ∩ bd S).Nonempty ∧ e = cap.emb '' (L \ Γ.N)}
 
 private theorem outerGaps_subset : outerGaps Γ ⊆ portrayalGaps Γ := by
   rintro L ⟨c, a, b, hg, _⟩
@@ -234,6 +236,54 @@ inductive CappedFaceAccess (Γ : GM17.Painting S) (cap : GM19.IsCappedSurface S 
   | cuff (Θ : Set S) (hΘ : Θ ∈ cuffs S) (hcap : cap.cuffDisc Θ ⊆ r)
       (hnode : ∀ x ∈ Γ.N, cap.emb x ∈ closure r →
         ∃ y ∈ Γ.N ∩ Θ, x = y ∨ ∃ R ∈ Γ.regions, x ∈ closure R ∧ y ∈ closure R)
+
+private theorem cappedFaceAccess_before_cuff_deletions (hS : IsSurface S) [ConnectedSpace S]
+    {D : Drawing Z} (hDV : D.V = cap.emb '' Γ.N)
+    (hB : ∀ Θ ∈ cuffs S, cap.cuffDisc Θ ∈ D.R)
+    (hclass : ∀ s ∈ D.R, (∃ c ∈ Γ.C, s = cap.emb '' discInt (closure c)) ∨
+      (∃ R ∈ Γ.regions, s = cap.emb '' R) ∨ ∃ Θ ∈ cuffs S, s = cap.cuffDisc Θ)
+    (hreg : ∀ r ∈ Γ.regions, IsOpenDisc r)
+    {r s : Set Z} (hs : s ∈ D.R) (hsr : s ⊆ r) (hclose : closure r ∩ D.V = closure s ∩ D.V)
+    (hanchor : ∀ t ∈ D.R, t ⊆ r → (∀ c ∈ Γ.C, t ≠ cap.emb '' discInt (closure c)) → t = s) :
+    CappedFaceAccess Γ cap r := by
+  let : T2Space S := hS.2.1
+  let : T2Space Z := cap.isSurface.2.1
+  let : CompactSpace S := hS.1
+  have hcap_ne (Θ : Set S) (hΘ : Θ ∈ cuffs S) (Y : Set S) :
+      cap.cuffDisc Θ ≠ cap.emb '' Y := by
+    intro h
+    obtain ⟨x, hx⟩ := region_nonempty (hB Θ hΘ)
+    exact cap.notMem_range hΘ hx (image_subset_range _ _ (h ▸ hx))
+  have hnoCap (hs' : ∀ Θ ∈ cuffs S, cap.cuffDisc Θ ≠ s) :
+      ∀ Θ ∈ cuffs S, ¬ cap.cuffDisc Θ ⊆ r := fun Θ hΘ h =>
+    hs' Θ hΘ (hanchor _ (hB Θ hΘ) h (fun c _ => hcap_ne Θ hΘ (discInt (closure c))))
+  have hnode (x : S) (hx : x ∈ Γ.N) (hxr : cap.emb x ∈ closure r) :
+      cap.emb x ∈ closure s :=
+    (show cap.emb x ∈ closure s ∩ D.V from hclose ▸ ⟨hxr, hDV.symm ▸ mem_image_of_mem _ hx⟩).1
+  have hnodeImage {X : Set S} (he : s = cap.emb '' X) (x : S)
+      (hx : x ∈ Γ.N) (hxr : cap.emb x ∈ closure r) : x ∈ closure X := by
+    have h := hnode x hx hxr
+    rw [he, (cap.isClosedEmbedding hS).closure_image_eq] at h
+    exact cap.isEmbedding.injective.mem_set_image.mp h
+  rcases hclass s hs with ⟨c, hc, hsc⟩ | ⟨R, hR, hsR⟩ | ⟨Θ, hΘ, hsΘ⟩
+  · have hnc : ∀ Θ ∈ cuffs S, ¬ cap.cuffDisc Θ ⊆ r :=
+      hnoCap (fun Θ hΘ h => hcap_ne Θ hΘ _ (h.trans hsc))
+    have hcn (x : S) (hx : x ∈ Γ.N) (hxr : cap.emb x ∈ closure r) : x ∈ tilde c := by
+      have h := hnodeImage hsc x hx hxr
+      rw [GM19.closure_discInt (Γ.isClosedDisc_closure_cell hc)] at h
+      exact Γ.closure_cell_inter_N hc ▸ ⟨h, hx⟩
+    by_cases hborder : (c ∩ bd S).Nonempty
+    · obtain ⟨u, v, L, ht, _, hL, _, _, _, _, _⟩ := GM17.Painting.border_side hS hc hborder
+      obtain ⟨_, _, R, _, _, _, _, _, _, _, hR, _, hLR, _⟩ :=
+        GM17.Painting.side_strip hS (fun q hq => (hreg q hq).1) hL (A := ∅) isClosed_empty (by simp)
+      exact .region R hR hnc fun x hx hxr =>
+        hLR (pair_subset hL.1.2.1.left_mem hL.1.2.1.right_mem (ht ▸ hcn x hx hxr))
+    · exact .cell c hc hborder hnc hcn
+  · exact .region R hR (hnoCap (fun Θ hΘ h => hcap_ne Θ hΘ _ (h.trans hsR))) (hnodeImage hsR)
+  · refine .cuff Θ hΘ (hsΘ ▸ hsr) fun x hx hxr => ⟨x, ⟨hx, ?_⟩, Or.inl rfl⟩
+    have hm : cap.emb x ∈ closure (cap.cuffDisc Θ) ∩ range cap.emb :=
+      ⟨hsΘ ▸ hnode x hx hxr, mem_range_self x⟩
+    exact cap.isEmbedding.injective.mem_set_image.mp (cuffClosure_inter_range hS cap hΘ ▸ hm)
 
 private theorem cut_capped_outer_gaps (hS : IsSurface S) [ConnectedSpace S]
     {D K : Drawing Z} (hD : (PaintingOrDrawing.drawing D).IsTwoCell)
@@ -448,10 +498,10 @@ private theorem cut_capped_outer_gaps (hS : IsSurface S) [ConnectedSpace S]
         exact ⟨a f, ⟨(hL f hf).1.left_mem_N, hθeq ▸ haΘ f hf⟩,
           Or.inr ⟨r f, hr f hf, hfront hxf, hLr f hf (hL f hf).1.2.1.left_mem⟩⟩
 
-/-- On the capped surface, discard the border-cell edges and one side of
-each two-node internal cell. The resulting drawing is cellular, with a
-different region for each cuff cap. -/
-theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
+/-- Construct both the capped skeleton and the finer cellular drawing
+that retains the border gaps. Cofacial nodes of the finer drawing are
+accessible from an original region, a cell or a cuff. -/
+theorem exists_cellular_cappedSkeleton_with_borderGaps (hS : IsSurface S) [ConnectedSpace S]
     (Γ : GM17.Painting S)
     (hcell : ∀ c ∈ Γ.C, 2 ≤ (tilde c).ncard)
     (hreg : ∀ r ∈ Γ.regions, IsOpenDisc r ∧ IsOArc (closure r \ r))
@@ -467,8 +517,10 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
       (∀ Θ Θ', Θ ∈ cuffs S → Θ' ∈ cuffs S → Θ ≠ Θ' →
         ∀ r ∈ J.R, ¬ (cap.cuffDisc Θ ⊆ r ∧ cap.cuffDisc Θ' ⊆ r)) ∧
       (∀ r ∈ J.R, CappedFaceAccess Γ cap r) ∧
-      ∀ c ∈ Γ.C, ¬ (c ∩ bd S).Nonempty → 3 ≤ (tilde c).ncard →
-        cap.emb '' discInt (closure c) ∈ J.R := by
+      (∀ c ∈ Γ.C, ¬ (c ∩ bd S).Nonempty → 3 ≤ (tilde c).ncard →
+        cap.emb '' discInt (closure c) ∈ J.R) ∧
+      ∃ Q : Drawing Z, Q.V = J.V ∧ Q.IsTwoCell ∧ Q.E = J.E ∪ borderGapEdges Γ cap ∧
+        ∀ r ∈ Q.R, CappedFaceAccess Γ cap r := by
   classical
   let : T2Space S := hS.2.1
   let : T2Space Z := cap.isSurface.2.1
@@ -523,10 +575,16 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
     obtain ⟨i, hi, _⟩ := hbelongs hPg hP
     exact hi ▸ i.2.2
   obtain ⟨K, hKD, hK, hKV, hKE, hsep, hKregions⟩ := cut_capped_cell_gaps cap hS hD hDV hDE
-    hC hR hB (fun r hr => (hreg r hr).1) F hF hsize hseam hone
+    hC hR hB (fun r hr => (hreg r hr).1) F hF hsize hone
   obtain ⟨J, hJ, hJV, hJE, hcaps, haccess⟩ :=
     cut_capped_outer_gaps cap hS hD hK hKD hDV hDE hC hR hB hclass
-      (fun r hr => (hreg r hr).1) hunique F hF hseam hkeep hKE hsep hKregions
+      (fun r hr => (hreg r hr).1) hunique F hF hseam hkeep hKE hsep (by
+        intro r hr
+        obtain ⟨s, hs, hsr, hnodes, hkeep, hanchor⟩ := hKregions r hr
+        refine ⟨s, hs, hsr, hnodes, ?_, hanchor⟩
+        intro c hc heq hcb
+        obtain ⟨a, b, hg⟩ := GM17.border_gap hS hc hcb
+        exact hkeep c _ a b hg heq (hseam c hc hcb))
   have hgapJ {P : Set S} (hP : P ∈ portrayalGaps Γ) :
       capGap (Γ := Γ) cap P ∈ J.E ↔ P ∉ F ∧ P ∉ outerGaps Γ := by
     rw [hJE, hKE, hDE]
@@ -545,7 +603,41 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
     obtain ⟨z, hz, _, _, hzN⟩ := GM17.Painting.exists_inner hg.2.1 Γ.finite_N
     exact hc ((hg.unique hd.1 hz hz hzN).1.symm ▸ hbd)
   have hJV' := hJV.trans (hKV.trans hDV)
-  refine ⟨J, hJV', hJ, ?_, ?_, hcaps, haccess, ?_⟩
+  have hFine : ∃ Q : Drawing Z, Q.V = J.V ∧ Q.IsTwoCell ∧ Q.E = J.E ∪ borderGapEdges Γ cap ∧
+      ∀ r ∈ Q.R, CappedFaceAccess Γ cap r := by
+    let F' := {L ∈ F | ∃ c a b, Γ.IsGap c L a b ∧ ¬ (c ∩ bd S).Nonempty}
+    have hF' : F' ⊆ portrayalGaps Γ := (sep_subset F _).trans hF
+    obtain ⟨Q, _, hQc, hQV, hQE, _, hQreg⟩ := cut_capped_cell_gaps cap hS hD hDV hDE
+      hC hR hB (fun r hr => (hreg r hr).1) F' hF' (fun P hP => hsize P hP.1)
+      (fun P hP R hR => hone P hP.1 R hR.1)
+    refine ⟨Q, hQV.trans (hJV.trans hKV).symm, hQc, ?_, ?_⟩
+    · rw [hQE, hJE, hKE]
+      refine subset_antisymm ?_ ?_
+      · intro e he
+        by_cases hkeep : e ∈ (D.E \ capGap (Γ := Γ) cap '' F) \ capGap (Γ := Γ) cap '' outerGaps Γ
+        · exact Or.inl hkeep
+        · have hcases : e ∈ capGap (Γ := Γ) cap '' F ∨ e ∈ capGap (Γ := Γ) cap '' outerGaps Γ := by
+            by_contra h
+            push Not at h
+            exact hkeep ⟨⟨he.1, h.1⟩, h.2⟩
+          rcases hcases with ⟨P, hP, rfl⟩ | ⟨P, ⟨c, a, b, hg, hcb⟩, rfl⟩
+          · obtain ⟨c, a, b, hg⟩ := hF hP
+            refine Or.inr ⟨c, P, a, b, hg, ?_, rfl⟩
+            by_contra hcb
+            exact he.2 ⟨P, ⟨hP, c, a, b, hg, hcb⟩, rfl⟩
+          · exact Or.inr ⟨c, P, a, b, hg.1, hcb, rfl⟩
+      · rintro e (he | ⟨c, P, a, b, hg, hcb, rfl⟩)
+        · exact ⟨he.1.1, fun ⟨P, hP, hPe⟩ => he.1.2 ⟨P, hP.1, hPe⟩⟩
+        · refine ⟨hDE.symm ▸ ⟨P, ⟨c, a, b, hg⟩, rfl⟩, ?_⟩
+          rintro ⟨R, ⟨_, d, u, v, hd, hdb⟩, hRP⟩
+          have heq := capGap_inj cap hS ⟨d, u, v, hd⟩ ⟨c, a, b, hg⟩ hRP
+          obtain ⟨x, hx, _, _, hxN⟩ := GM17.Painting.exists_inner hg.2.1 Γ.finite_N
+          exact hdb ((hg.unique hd hx (heq.symm ▸ hx) hxN).1 ▸ hcb)
+    · intro r hr
+      obtain ⟨s, hs, hsr, hclose, _, hanchor⟩ := hQreg r hr
+      exact cappedFaceAccess_before_cuff_deletions cap hS hDV hB hclass
+        (fun r hr => (hreg r hr).1) hs hsr hclose hanchor
+  refine ⟨J, hJV', hJ, ?_, ?_, hcaps, haccess, ?_, hFine⟩
   · intro f hf
     have hf' : f ∈ D.E := by rw [hJE, hKE] at hf; exact hf.1.1
     obtain ⟨P, hP, rfl⟩ : f ∈ capGap (Γ := Γ) cap '' portrayalGaps Γ := hDE ▸ hf'
@@ -697,5 +789,30 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
     have hdis : Disjoint (discInt A) J.U := disjoint_left.mpr fun x hx hU =>
       region_subset (hC c hc) (hiA ▸ hx) (hJD.U_subset hU)
     exact hiA ▸ discInterior_mem_regions cap.isClosedSurface hA hboundary hdis
+
+/-- On the capped surface, discard the border-cell edges and one side of
+each two-node internal cell. The resulting drawing is cellular, with a
+different region for each cuff cap. -/
+theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
+    (Γ : GM17.Painting S)
+    (hcell : ∀ c ∈ Γ.C, 2 ≤ (tilde c).ncard)
+    (hreg : ∀ r ∈ Γ.regions, IsOpenDisc r ∧ IsOArc (closure r \ r))
+    (hunique : ∀ {r c d L M a b u v}, r ∈ Γ.regions →
+      (c ∩ bd S).Nonempty → (d ∩ bd S).Nonempty →
+      Γ.IsSide c L a b → Γ.IsSide d M u v →
+      L ⊆ closure r → M ⊆ closure r → c = d) :
+    ∃ J : Drawing Z, J.V = cap.emb '' Γ.N ∧ (PaintingOrDrawing.drawing J).IsTwoCell ∧
+      (∀ f ∈ J.E, ∃ c L a b, Γ.IsGap c L a b ∧ ¬ (c ∩ bd S).Nonempty ∧
+        f = cap.emb '' (L \ Γ.N)) ∧
+      (∀ c ∈ Γ.C, ¬ (c ∩ bd S).Nonempty → ∀ a ∈ tilde c, ∀ b ∈ tilde c, a ≠ b →
+        ∃! L, Γ.IsGap c L a b ∧ cap.emb '' (L \ Γ.N) ∈ J.E) ∧
+      (∀ Θ Θ', Θ ∈ cuffs S → Θ' ∈ cuffs S → Θ ≠ Θ' →
+        ∀ r ∈ J.R, ¬ (cap.cuffDisc Θ ⊆ r ∧ cap.cuffDisc Θ' ⊆ r)) ∧
+      (∀ r ∈ J.R, CappedFaceAccess Γ cap r) ∧
+      ∀ c ∈ Γ.C, ¬ (c ∩ bd S).Nonempty → 3 ≤ (tilde c).ncard →
+        cap.emb '' discInt (closure c) ∈ J.R := by
+  obtain ⟨J, hV, hJ, hE, hgaps, hcuff, haccess, htri, _⟩ :=
+    exists_cellular_cappedSkeleton_with_borderGaps cap hS Γ hcell hreg hunique
+  exact ⟨J, hV, hJ, hE, hgaps, hcuff, haccess, htri⟩
 
 end Paper2.ExtDT2014

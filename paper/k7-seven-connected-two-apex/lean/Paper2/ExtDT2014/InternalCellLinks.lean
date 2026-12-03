@@ -14,9 +14,9 @@ open GraphMinor GraphMinor.GM10 GraphMinor.GM17 GraphMinor.Surface Set
 
 variable {V E : Type} {G : Hypergraph V E}
 
-private theorem lift_cell_model {S : Type} {k : ℕ} {H : Hypergraph V E}
-    (hle : H ≤ G) (e : Fin k ≃ S)
-    (M : MinorModel (⊤ : SimpleGraph (Fin k)) H.skeleton) :
+private theorem lift_cell_model {I S : Type} {H : Hypergraph V E}
+    (hle : H ≤ G) (e : I ≃ S)
+    (M : MinorModel (⊤ : SimpleGraph I) H.skeleton) :
     ∃ N : MinorModel (⊤ : SimpleGraph S) G.skeleton, ∀ i, N.bag i = M.bag (e.symm i) := by
   have hmono : H.skeleton ≤ G.skeleton := by
     rintro x y ⟨hxy, f, hx, hy⟩
@@ -36,11 +36,11 @@ private theorem lift_cell_model {S : Type} {k : ℕ} {H : Hypergraph V E}
 /-- Every internal cell of a sufficiently redundant true portrayal contains
 a clique model rooted at its boundary. The branch sets use only vertices of
 that cell. -/
-theorem linkedModels_of_redundant_portrayal {T : Set (Hypergraph V E × Hypergraph V E)}
+theorem linkedModels_in_cell_of_redundant_portrayal {T : Set (Hypergraph V E × Hypergraph V E)}
     {θ p a r : ℕ} (hT : IsTangle G θ T) (π : Portrayal G) (htrue : π.IsTrue T)
     (hw : π.warp ≤ p) (hred : π.IsRedundant T θ (portrayalRedundancy p a r))
     {c : Set π.S} (hc : c ∈ π.Γ.C) (hint : ¬ (c ∩ bd π.S).Nonempty) :
-    ∃ M : MinorModel (⊤ : SimpleGraph (tilde c)) G.skeleton,
+    ∃ M : MinorModel (⊤ : SimpleGraph (tilde c)) (π.cellGraph c).skeleton,
       (∀ n, M.bag n ⊆ (π.cellGraph c).vertexSet) ∧ ∀ n, π.nodeVertex n.val ∈ M.bag n := by
   classical
   let : T2Space π.S := π.isSurface.2.1
@@ -75,9 +75,9 @@ theorem linkedModels_of_redundant_portrayal {T : Set (Hypergraph V E × Hypergra
       (M : MinorModel (⊤ : SimpleGraph (Fin k)) (π.cellGraph c).skeleton)
       (hM : ∀ i, M.bag i ⊆ (π.cellGraph c).vertexSet)
       (hrM : ∀ i, π.nodeVertex (e i).val ∈ M.bag i) :
-      ∃ N : MinorModel (⊤ : SimpleGraph (tilde c)) G.skeleton,
+      ∃ N : MinorModel (⊤ : SimpleGraph (tilde c)) (π.cellGraph c).skeleton,
         (∀ n, N.bag n ⊆ (π.cellGraph c).vertexSet) ∧ ∀ n, π.nodeVertex n.val ∈ N.bag n := by
-    obtain ⟨N, hN⟩ := lift_cell_model (π.cellGraph_le c hc) e M
+    obtain ⟨N, hN⟩ := lift_cell_model le_rfl e M
     refine ⟨N, fun n => hN n ▸ hM (e.symm n), fun n => ?_⟩
     rw [hN]
     simpa only [Equiv.apply_symm_apply] using hrM (e.symm n)
@@ -112,6 +112,19 @@ theorem linkedModels_of_redundant_portrayal {T : Set (Hypergraph V E × Hypergra
         (hp 0).1 (hp 1).1 (hp 2).1 hm (hp 0).2 (hp 1).2 (hp 2).2 hcov
         (hinter 0 1 (by decide)).2 (hinter 0 2 (by decide)).2 (hinter 1 2 (by decide)).2
         (hinter 0 1 (by decide)).1 (hinter 0 2 (by decide)).1 (hinter 1 2 (by decide)).1).elim
+
+/-- Every internal cell of a sufficiently redundant true portrayal contains
+a clique model rooted at its boundary. The branch sets use only vertices of
+that cell. -/
+theorem linkedModels_of_redundant_portrayal {T : Set (Hypergraph V E × Hypergraph V E)}
+    {θ p a r : ℕ} (hT : IsTangle G θ T) (π : Portrayal G) (htrue : π.IsTrue T)
+    (hw : π.warp ≤ p) (hred : π.IsRedundant T θ (portrayalRedundancy p a r))
+    {c : Set π.S} (hc : c ∈ π.Γ.C) (hint : ¬ (c ∩ bd π.S).Nonempty) :
+    ∃ M : MinorModel (⊤ : SimpleGraph (tilde c)) G.skeleton,
+      (∀ n, M.bag n ⊆ (π.cellGraph c).vertexSet) ∧ ∀ n, π.nodeVertex n.val ∈ M.bag n := by
+  obtain ⟨M, hM, hrM⟩ := linkedModels_in_cell_of_redundant_portrayal hT π htrue hw hred hc hint
+  obtain ⟨N, hN⟩ := lift_cell_model (π.cellGraph_le c hc) (Equiv.refl _) M
+  exact ⟨N, fun n => hN n ▸ hM n, fun n => hN n ▸ hrM n⟩
 
 /-- The drawing built from the internal cells of a true redundant portrayal
 has a minor model in the host, obtained by gluing the rooted cell models. -/
