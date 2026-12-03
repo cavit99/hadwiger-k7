@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtDT2014.RadialCuffWalk
 public import GraphMinor.GM14.Defs
+import GraphMinor.GM11.Section4
 import GraphMinor.GM11.Section85
 import GraphMinor.GM12.Section73MetricVisits
 import GraphMinor.GM12.Section77
@@ -22,6 +23,38 @@ private theorem walk_between_support_vertices {A B : Type} {G : Graph A B}
     exact ⟨P.reverse, by simp only [GraphWalk.length_append, GraphWalk.length_reverse]; omega⟩
   · obtain ⟨P, Q, rfl⟩ := R.exists_append_of_mem hy
     exact ⟨P, by simp only [GraphWalk.length_append]; omega⟩
+
+/-- A short radial circuit visits at most one cuff-face hub. -/
+theorem radial_circuit_visits_at_most_one_cuff
+    {V E : Type} {G : Hypergraph V E}
+    {T : Set (Hypergraph V E × Hypergraph V E)} {θ p a r : ℕ}
+    (hT : IsTangle G θ T) (π : Portrayal G) (htrue : π.IsTrue T)
+    (hw : π.warp ≤ p) (hred : π.IsRedundant T θ (portrayalRedundancy p a r))
+    (hreg : ∀ q ∈ π.Γ.regions, IsOpenDisc q ∧ IsOArc (closure q \ q))
+    {Z : Type} [TopologicalSpace Z] [T2Space Z] (cap : GM19.IsCappedSurface π.S Z) {D K : Drawing Z}
+    (hDV : D.V = cap.emb '' π.Γ.N) (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K)
+    (hacc : ∀ R ∈ D.R, CappedFaceAccess π.Γ cap R)
+    (hgaps : ∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty → ∀ x ∈ tilde c, ∀ y ∈ tilde c, x ≠ y →
+      ∃ L, π.Γ.IsGap c L x y)
+    (hcaps : ∀ Θ Ψ, Θ ∈ cuffs π.S → Ψ ∈ cuffs π.S → Θ ≠ Ψ →
+      ∀ R ∈ D.R, ¬ (cap.cuffDisc Θ ⊆ R ∧ cap.cuffDisc Ψ ⊆ R))
+    {Θ Ψ : Set π.S} (hΘ : Θ ∈ cuffs π.S) (hΨ : Ψ ∈ cuffs π.S) (hne : Θ ≠ Ψ)
+    {R₀ R₁ : Set Z} (hR₀ : R₀ ∈ D.R) (hR₁ : R₁ ∈ D.R)
+    (hcap₀ : cap.cuffDisc Θ ⊆ R₀) (hcap₁ : cap.cuffDisc Ψ ⊆ R₁) :
+    ∀ {C : Drawing Z}, C.IsCircuit → C.IsSubdrawing K → 3 * C.length ≤ 2 * r →
+      ∀ {x y : Z}, x ∈ C.V ∩ R₀ → y ∈ C.V ∩ R₁ → False := by
+  classical
+  intro C hc hsub hlen x y hx hy
+  obtain ⟨_, W, ⟨_, hnd⟩, _, hV, hE⟩ := hc
+  obtain ⟨W', hs, he⟩ := hsub.exists_walk_up W
+  have hwn : W'.length = C.length := by
+    change W'.edges.length = C.E.ncard
+    rw [he, hE, show {e | e ∈ W.edges} = (W.edges.toFinset : Set (Set Z)) from by ext e; simp,
+      ncard_coe_finset, List.toFinset_card_of_nodup hnd]
+  obtain ⟨P, hP⟩ := walk_between_support_vertices W' (hs.symm ▸ hV ▸ hx.1) (hs.symm ▸ hV ▸ hy.1)
+  have himpossible := no_short_radial_walk_between_cuffs hT π htrue hw hred hreg cap hDV hK
+    hacc hgaps hcaps hΘ hΨ hne hR₀ hR₁ hcap₀ hcap₁ hx.2 hy.2 P
+  omega
 
 /-- If a slope's short discs contain a cuff hub only when their boundary
 visits it, distinct cuff faces have maximum tangle distance. The proof

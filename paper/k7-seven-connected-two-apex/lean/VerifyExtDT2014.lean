@@ -76,3 +76,8 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.closed_surface_K7_restriction
 #print axioms Paper2.ExtDT2014.no_short_radial_walk_between_cuffs
 #print axioms Paper2.ExtDT2014.tangleMetric_cuffs_of_inside_visits
+#print axioms Paper2.ExtDT2014.exists_capped_K7_portrayal
+#print axioms Paper2.ExtDT2014.hasK7Minor_of_large_faceWidth
+#print axioms Paper2.ExtDT2014.exists_small_disc_across_cap
+#print axioms Paper2.ExtDT2014.exists_radial_with_cuff_hubs
+#print axioms Paper2.ExtDT2014.radial_circuit_visits_at_most_one_cuff

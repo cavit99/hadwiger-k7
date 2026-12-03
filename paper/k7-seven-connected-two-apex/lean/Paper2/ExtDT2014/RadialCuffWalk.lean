@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtDT2014.CappedFaceWalk
+import GraphMinor.GM11.RadialPrescribed
 import GraphMinor.GM11.RadialRegions
 import GraphMinor.GM11.Section6
 
@@ -11,6 +12,36 @@ namespace Paper2.ExtDT2014
 open Set GraphMinor GraphMinor.GM10 GraphMinor.GM11 GraphMinor.GM17 GraphMinor.Surface
 
 variable {V E : Type} {G : Hypergraph V E}
+
+/-- The radial drawing can be chosen with each cuff-face hub in the open
+cap itself, even when that face contains regions of the original painting. -/
+theorem exists_radial_with_cuff_hubs {S Z : Type} [TopologicalSpace S] [TopologicalSpace Z]
+    [T2Space S] (cap : GM19.IsCappedSurface S Z) (D : Drawing Z)
+    (hD : (PaintingOrDrawing.drawing D).IsTwoCell)
+    (f : cuffs S → D.R) (hf : Function.Injective f)
+    (hcap : ∀ Θ, cap.cuffDisc Θ.val ⊆ (f Θ).val) :
+    ∃ K : Drawing Z, (PaintingOrDrawing.drawing D).IsRadialDrawing K ∧
+      ∀ Θ : cuffs S, ∃ x ∈ K.V, x ∈ cap.cuffDisc Θ.val := by
+  classical
+  let : T2Space Z := cap.isSurface.2.1
+  let : ConnectedSpace Z := cap.connected
+  have hhub (R : Set Z) (hR : R ∈ D.R) :
+      ∃ x ∈ R, ∀ Θ : cuffs S, (f Θ).val = R → x ∈ cap.cuffDisc Θ.val := by
+    by_cases h : ∃ Θ : cuffs S, (f Θ).val = R
+    · obtain ⟨Θ, rfl⟩ := h
+      have h := (cap.cuffDisc_closedDisc Θ.val Θ.2).nonempty_discInt.mono (discInt_subset _)
+      obtain ⟨x, hx⟩ := h.of_closure
+      exact ⟨x, hcap Θ hx, fun Ψ hΨ => (hf (Subtype.ext hΨ)).symm ▸ hx⟩
+    · obtain ⟨x, hx⟩ := region_nonempty hR
+      exact ⟨x, hx, fun Θ hΘ => (h ⟨Θ, hΘ⟩).elim⟩
+  let hub (R : Set Z) := if h : R ∈ D.R then (hhub R h).choose else Classical.arbitrary Z
+  have hmem (R : Set Z) (hR : R ∈ D.R) : hub R ∈ R := by
+    simpa only [hub, dite_eq_left hR] using (hhub R hR).choose_spec.1
+  obtain ⟨K, hK, hVs, _⟩ := exists_radial_with_spokes cap.isClosedSurface hD hub hmem
+    (fun _ : Empty => ∅) (fun i : Empty => i.elim) (fun _ : Empty => ∅) ∅
+    (by simp) (by simp) (by simp) (by simp) (by simp) (by simp)
+  refine ⟨K, hK, fun Θ => ⟨hub (f Θ).val, hVs _ (f Θ).2, ?_⟩⟩
+  simpa only [hub, dite_eq_left (f Θ).2] using (hhub _ (f Θ).2).choose_spec.2 Θ rfl
 
 private theorem radial_link_into_face {S : Type} [TopologicalSpace S] [T2Space S]
     (hS : IsClosedSurface S) {D K : Drawing S}

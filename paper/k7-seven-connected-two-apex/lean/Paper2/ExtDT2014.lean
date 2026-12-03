@@ -31,3 +31,5 @@ public import Paper2.ExtDT2014.CappedFaceWalk
 public import Paper2.ExtDT2014.TorusModel
 public import Paper2.ExtDT2014.RadialCuffWalk
 public import Paper2.ExtDT2014.CuffMetric
+public import Paper2.ExtDT2014.K7Surface
+public import Paper2.ExtDT2014.CappedNormalArc
