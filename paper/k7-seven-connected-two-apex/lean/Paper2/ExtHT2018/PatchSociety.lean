@@ -206,10 +206,13 @@ theorem outside_bridgePatch {S C : G.Subgraph}
   exact hxC (he ▸ hAttach B ⟨hxB, hx⟩)
 
 omit [Finite V] in
-private theorem circuit_cycleList {C K : G.Subgraph} (hCK : C ≤ K) (hC : IsCircuit C) :
-    ∃ T : List V, HP25.IsCycleList K.spanningCoe T ∧ {x | x ∈ T} = C.verts ∧
-      ∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v) := by
-  obtain ⟨a, p, hp, rfl⟩ := hC
+/-- Read the cyclic vertex order and edges from a closed simple walk. -/
+theorem cycleList_of_cycle_walk {K : G.Subgraph} {a : V} (p : G.Walk a a)
+    (hp : p.IsCycle) (hCK : p.toSubgraph ≤ K) :
+    HP25.IsCycleList K.spanningCoe p.support.dropLast ∧
+      {x | x ∈ p.support.dropLast} = p.toSubgraph.verts ∧
+      ∀ u v, p.toSubgraph.Adj u v ↔
+        ∃ e ∈ p.support.dropLast.zip (p.support.dropLast.rotate 1), s(e.1,e.2) = s(u,v) := by
   let T := p.support.dropLast
   have hlen : T.length = p.length := by simp [T, Walk.length_support]
   have hTlen : 3 ≤ T.length := hlen.symm ▸ hp.three_le_length
@@ -248,8 +251,15 @@ private theorem circuit_cycleList {C K : G.Subgraph} (hCK : C ≤ K) (hC : IsCir
     · rintro ⟨e, he, hed⟩
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp he
       exact List.mem_map.mpr ⟨d, hd, hed⟩
-  refine ⟨T, ⟨hTlen, hp.nodup_dropLast_support, ?_⟩, hverts, hedges⟩
+  refine ⟨⟨hTlen, hp.nodup_dropLast_support, ?_⟩, hverts, hedges⟩
   exact fun e he => hCK.2 ((hedges _ _).mpr ⟨e, he, rfl⟩)
+
+omit [Finite V] in
+private theorem circuit_cycleList {C K : G.Subgraph} (hCK : C ≤ K) (hC : IsCircuit C) :
+    ∃ T : List V, HP25.IsCycleList K.spanningCoe T ∧ {x | x ∈ T} = C.verts ∧
+      ∀ u v, C.Adj u v ↔ ∃ e ∈ T.zip (T.rotate 1), s(e.1, e.2) = s(u, v) := by
+  obtain ⟨_, p, hp, rfl⟩ := hC
+  exact ⟨p.support.dropLast, cycleList_of_cycle_walk p hp hCK⟩
 
 omit [Finite V] in
 private theorem locallyPlanar_or_assigned_cross_of_patches {S : G.Subgraph} {D : Disks G}

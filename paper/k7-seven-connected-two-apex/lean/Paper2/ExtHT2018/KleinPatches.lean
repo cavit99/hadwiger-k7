@@ -34,10 +34,11 @@ private theorem start_not_mem_tail {x y : V} {w : G.Walk x y} (hw : w.IsPath) :
   rw [← w.map_snd_darts]
   exact h.1
 
-/-- The three segments of a subdivided triangle form a circuit. -/
-theorem image_triangle_isCircuit [Finite U] (M : Subdivision F G) {a b c : U}
+/-- Concatenating the three segment paths gives the facial circuit. -/
+theorem triangle_walk [Finite U] (M : Subdivision F G) {a b c : U}
     (hab : F.Adj a b) (hbc : F.Adj b c) (hca : F.Adj c a) :
-    IsCircuit (M.image (inducedSubgraph F {a, b, c})) := by
+    let w := ((M.path hab).append (M.path hbc)).append (M.path hca)
+    w.IsCycle ∧ w.toSubgraph = M.image (inducedSubgraph F {a, b, c}) := by
   let p := M.path hab
   let q := M.path hbc
   let r := M.path hca
@@ -61,8 +62,7 @@ theorem image_triangle_isCircuit [Finite U] (M : Subdivision F G) {a b c : U}
     (fun h => hab.ne (M.branch.injective h.eq))
   have hq : 0 < q.length := Walk.not_nil_iff_lt_length.mp
     (fun h => hbc.ne (M.branch.injective h.eq))
-  refine ⟨M.branch a, (p.append q).append r,
-    pq.isCycle_append (M.isPath hca) dr (Or.inl (by rw [Walk.length_append]; omega)), ?_⟩
+  refine ⟨pq.isCycle_append (M.isPath hca) dr (Or.inl (by rw [Walk.length_append]; omega)), ?_⟩
   rw [Walk.toSubgraph_append, Walk.toSubgraph_append]
   let C := inducedSubgraph F {a, b, c}
   change p.toSubgraph ⊔ q.toSubgraph ⊔ r.toSubgraph = M.image C
@@ -99,6 +99,13 @@ theorem image_triangle_isCircuit [Finite U] (M : Subdivision F G) {a b c : U}
     · exact Or.inl (Or.inr ((Walk.mem_verts_toSubgraph q).mpr q.start_mem_support))
     · exact Or.inr ((Walk.mem_verts_toSubgraph r).mpr r.start_mem_support)
   · exact (path_le h).1 ((Walk.mem_verts_toSubgraph _).mpr hx)
+
+/-- The three segments of a subdivided triangle form a circuit. -/
+theorem image_triangle_isCircuit [Finite U] (M : Subdivision F G) {a b c : U}
+    (hab : F.Adj a b) (hbc : F.Adj b c) (hca : F.Adj c a) :
+    IsCircuit (M.image (inducedSubgraph F {a, b, c})) :=
+  ⟨M.branch a, ((M.path hab).append (M.path hbc)).append (M.path hca),
+    (M.triangle_walk hab hbc hca).1, (M.triangle_walk hab hbc hca).2⟩
 
 end Paper2.Surfaces.HegdeThomas.Subdivision
 
