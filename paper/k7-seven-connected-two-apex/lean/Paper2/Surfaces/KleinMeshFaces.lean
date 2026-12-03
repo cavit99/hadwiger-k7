@@ -482,6 +482,63 @@ theorem closedFace_spec (c : Cell j) (p : Square) :
     · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
       exact ⟨by linarith, by linarith, by linarith⟩
 
+/-- Each closed mesh triangle injects into the quotient. Its containing
+rectangle meets at most one side of each opposite pair. -/
+theorem kleinPoint_injOn_closedFace (hj : 4 ≤ j) (c : Cell j) :
+    InjOn kleinPoint (closedFace c) := by
+  intro p hp q hq he
+  obtain ⟨h,v,hh,hv,rfl⟩ := (kleinPoint_eq_iff p q).mp he
+  obtain ⟨hp₁,hp₂,hp₃,hp₄,_⟩ := (closedFace_spec c p).mp hp
+  obtain ⟨hq₁,hq₂,hq₃,hq₄,_⟩ := (closedFace_spec c (kleinFlip h v p)).mp hq
+  have hj' : (4 : ℝ) ≤ j := by exact_mod_cast hj
+  cases v
+  · cases h
+    · rfl
+    · have heq : (gridX j p = 0 ∧ gridX j (kleinFlip true false p) = j) ∨
+          (gridX j p = j ∧ gridX j (kleinFlip true false p) = 0) := by
+        rcases hh rfl with hx | hx
+        · exact Or.inl (by simp [gridX, kleinFlip, hx])
+        · exact Or.inr (by simp [gridX, kleinFlip, hx])
+      rcases heq with ⟨hp,hq⟩ | ⟨hp,hq⟩ <;>
+        rw [hp] at hp₁ hp₂ <;> rw [hq] at hq₁ hq₂ <;> linarith
+  · have heq : (gridY j p = 0 ∧ gridY j (kleinFlip h true p) = 2 * (j : ℝ)) ∨
+        (gridY j p = 2 * (j : ℝ) ∧ gridY j (kleinFlip h true p) = 0) := by
+      rcases hv rfl with hy | hy
+      · exact Or.inl (by simp [gridY, kleinFlip, hy])
+      · exact Or.inr (by simp [gridY, kleinFlip, hy])
+    rcases heq with ⟨hp,hq⟩ | ⟨hp,hq⟩ <;>
+      rw [hp] at hp₃ hp₄ <;> rw [hq] at hq₃ hq₄ <;> linarith
+
+/-- The closure of every open mesh triangle is a closed topological disc,
+including the triangles incident with the seams. -/
+theorem closedDisc_closure_face (hj : 4 ≤ j) (c : Cell j) :
+    IsClosedDisc (closure (face c)) := by
+  have hEmb := squarePlane_continuous.isClosedEmbedding squarePlane_injective
+  have himage : squarePlane '' squareFace c = planeFace c :=
+    image_preimage_eq_of_subset (planeFace_range c)
+  have hclosure : squarePlane '' closedFace c = closure (planeFace c) := by
+    rw [← closure_squareFace, ← hEmb.closure_image_eq, himage]
+  have hb := (isCompact_range squarePlane_continuous).isBounded.subset (planeFace_range c)
+  have hn : (interior (planeFace c)).Nonempty := by
+    rw [(planeFace_open c).interior_eq]
+    exact planeFace_nonempty c
+  obtain ⟨e,_,he,_⟩ := exists_homeomorph_image_interior_closure_frontier_eq_unitBall
+    (planeFace_convex c) hn hb
+  let h₁ : closure (planeFace c) ≃ₜ ClosedUnitDisc :=
+    (e.image _).trans (Homeomorph.setCongr he)
+  let h₂ : closedFace c ≃ₜ closure (planeFace c) :=
+    (hEmb.isEmbedding.homeomorphImage _).trans (Homeomorph.setCongr hclosure)
+  let f : closedFace c → SurfaceKind.klein.Space := kleinPoint ∘ Subtype.val
+  let : CompactSpace (closedFace c) := isCompact_iff_compactSpace.mp
+    (closedFace_closed c).isCompact
+  have hfc : Continuous f := continuous_kleinPoint.comp continuous_subtype_val
+  have hf : IsEmbedding f := (hfc.isClosedEmbedding (fun _ _ heq => Subtype.ext
+      (kleinPoint_injOn_closedFace hj c (Subtype.property _) (Subtype.property _) heq))).isEmbedding
+  have hr : range f = closure (face c) := by
+    rw [closure_face]
+    simp [f, range_comp]
+  exact ⟨h₁.symm.trans (h₂.symm.trans (hf.toHomeomorph.trans (Homeomorph.setCongr hr)))⟩
+
 /-- The closed cells cover the surface, including the seam points. -/
 theorem closedFaces_cover (hj : 0 < j) : (⋃ c : Cell j, closure (face c)) = univ := by
   refine subset_antisymm (subset_univ _) ?_

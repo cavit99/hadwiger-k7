@@ -8,6 +8,7 @@ public import Paper2.Surfaces.KleinRays
 public import Paper2.Surfaces.MeshTangle
 public import Paper2.Surfaces.RootedPrefixes
 public import Paper2.Surfaces.RootedSpacing
+public import Paper2.Surfaces.RootedLinkage
 public import Paper2.Surfaces.VortexCore
 public import Paper2.Surfaces.RetainedComponent
 public import Paper2.Surfaces.RetainedDrawing
@@ -26,6 +27,7 @@ public import Paper2.Surfaces.KleinFacialDisks
 public import Paper2.Surfaces.KleinLattice
 public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
+public import Paper2.Surfaces.GeneralVortexCut
 public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
@@ -33,3 +35,6 @@ public import Paper2.Surfaces.KleinBridgeRealisation
 public import Paper2.Surfaces.KleinFixedJumps
 public import Paper2.Surfaces.KleinFixedSplits
 public import Paper2.Surfaces.KleinFixedExclusion
+public import Paper2.Surfaces.KleinFacePatches
+public import Paper2.Surfaces.KleinSubdivisionRealisation
+public import Paper2.Surfaces.KleinConforming
