@@ -4,6 +4,7 @@ public import Paper2.ExtLinkages.CylinderCertificates
 public import Paper2.HandoffLifting
 public import GraphMinor.GM01.SubdivisionMinor
 import GraphMinor.GM01.SimplificationConnected
+import GraphMinor.GM01.RootedSubdivisionAttachment
 
 /-! From the three-ring configurations of KNTW Figures 8–11, via
 GraphMinor's subdivision contraction, to explicit Paper 2 minor models. -/
@@ -74,5 +75,41 @@ theorem minor_of_subdivision {U : Type} {F : SimpleGraph U} [Finite W] [Nonempty
   obtain ⟨η, ε, M, _⟩ := GM01.exists_minorModel_of_finite_subdivision centre hinj
     (fun _ => mem_univ _) path hpath hdisjoint
   exact hminor.trans ⟨MinorModel.of_labelled M⟩
+
+/-- Contract a subdivision inside a prescribed vertex set, keeping every
+original vertex of the template in its own bag. -/
+theorem model_of_subdivision_with_centres [Finite W] [Nonempty W] {X : Set V}
+    (c : W → V) (hc : Function.Injective c) (hcX : ∀ i, c i ∈ X)
+    (P : H.edgeSet → Graph V (Sym2 V)) (hX : ∀ e, V(P e) ⊆ X)
+    (hpath : ∀ e : H.edgeSet, ∃ a b, e.val = s(a, b) ∧
+      IsGraphPathWithEnds (Graph.ofSimpleGraph G) (P e) (c a) (c b) ∧
+      V(P e) ∩ range c = {c a, c b})
+    (hd : ∀ e f : H.edgeSet, e ≠ f → V(P e) ∩ V(P f) ⊆ range c) :
+    ∃ B : MinorModel H G, (∀ i, c i ∈ B.bag i) ∧ ∀ i, B.bag i ⊆ X := by
+  let K := (Graph.ofSimpleGraph G).induce X
+  have hK : K ≤ Graph.ofSimpleGraph G := induce_le (subset_univ _)
+  have hp (e : H.edgeSet) : ∃ a b, e.val = s(a, b) ∧
+      IsGraphPathWithEnds K (P e) (c a) (c b) ∧ V(P e) ∩ range c = {c a, c b} := by
+    obtain ⟨a, b, he, hP, hV⟩ := hpath e
+    have hle : P e ≤ K :=
+      ⟨hX e, fun _ _ _ h => ⟨h.mono hP.le, hX e h.left_mem, hX e h.right_mem⟩⟩
+    exact ⟨a, b, he, hP.of_le hle, hV⟩
+  obtain ⟨i⟩ := ‹Nonempty W›
+  obtain ⟨M, hM⟩ := GM01.exists_rooted_model_of_finite_subdivision_at_vertex c hc hcX P hp hd
+    i ⟨c i, hcX i⟩ (Or.inl rfl)
+  let root (j : W) : V(Graph.ofSimpleGraph H) := ⟨j, mem_univ _⟩
+  let B : MinorModel H G := {
+    bag := fun j => M.branch (root j)
+    connected := fun j => connected_induced_of_graphConnected
+      ((induce_le (M.branch_subset (root j))).trans hK) (M.branch_connected (root j))
+    disjoint := fun j k h => M.branch_disjoint (fun e => h (congrArg Subtype.val e))
+    contact := by
+      intro j k hjk
+      have he : (Graph.ofSimpleGraph H).IsLink s(j, k) j k := by
+        rw [Graph.ofSimpleGraph_isLink]
+        exact ⟨rfl, hjk⟩
+      obtain ⟨x, hx, y, hy, hxy⟩ := M.edge_links ⟨s(j, k), he.edge_mem⟩ (root j) (root k) he
+      exact ⟨x, hx, y, hy, simple_adj_of_link (hxy.mono hK)⟩ }
+  exact ⟨B, hM, fun i => M.branch_subset (root i)⟩
 
 end Paper2.ExtLinkages
