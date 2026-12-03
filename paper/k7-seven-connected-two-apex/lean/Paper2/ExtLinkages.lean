@@ -21,6 +21,7 @@ public import Paper2.ExtLinkages.CapDecomposition
 public import Paper2.ExtLinkages.ExcursionReturns
 public import Paper2.ExtLinkages.ExcursionBlocking
 public import Paper2.ExtLinkages.ExcursionWidth
+public import Paper2.ExtLinkages.MatchingPerpendicular
 public import Paper2.ExtLinkages.IrrelevantVertex
 public import Paper2.ExtLinkages.SubdivisionMinor
 public import Paper2.ExtLinkages.CapGluing
