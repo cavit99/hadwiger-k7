@@ -39,8 +39,11 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
     (hT : IsTangle G θ T) (π : Portrayal G) (htrue : π.IsTrue T)
     (hw : π.warp ≤ p) (hred : π.IsRedundant T θ (portrayalRedundancy p a r))
     {Z : Type} [TopologicalSpace Z] (cap : GM19.IsCappedSurface π.S Z) :
-    ∃ D : Drawing Z, D.V = cap.emb '' π.Γ.N ∧ (PaintingOrDrawing.drawing D).IsTwoCell ∧
-      IsMinor D.toGraph.toSimpleGraph G.skeleton ∧
+    ∃ (D : Drawing Z) (hV : D.V = cap.emb '' π.Γ.N),
+      (PaintingOrDrawing.drawing D).IsTwoCell ∧
+      (∃ M : MinorModel D.toGraph.toSimpleGraph G.skeleton,
+        ∀ (n : π.S) (hn : n ∈ π.Γ.N),
+          π.nodeVertex n ∈ M.bag ⟨cap.emb n, show cap.emb n ∈ D.V from hV.symm ▸ mem_image_of_mem cap.emb hn⟩) ∧
       (∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty → ∀ x ∈ tilde c, ∀ y ∈ tilde c, x ≠ y →
         ∃! L, π.Γ.IsGap c L x y ∧ cap.emb '' (L \ π.Γ.N) ∈ D.E) ∧
       ∃ f : cuffs π.S → D.R, Function.Injective f ∧
@@ -81,9 +84,8 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
       exact (e.symm n).2
     · intro x hx
       exact ⟨e ⟨x, hx⟩, congrArg Subtype.val (e.symm_apply_apply ⟨x, hx⟩)⟩
-  have hminor : IsMinor D.toGraph.toSimpleGraph G.skeleton := by
-    refine isMinor_of_linked_portrayal π hdom hnode
-      (fun _ hc hi => linkedModels_of_redundant_portrayal hT π htrue hw hred hc hi) _ ν hν ?_
+  have hK : ∀ ⦃n m⦄, D.toGraph.toSimpleGraph.Adj n m →
+      ∃ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty ∧ ν n ∈ tilde c ∧ ν m ∈ tilde c := by
     rintro n m ⟨_, edge, hlink⟩
     obtain ⟨c, L, x, y, hg, hi, rfl⟩ := hedge edge hlink.edge_mem
     have hnc (n : D.V) (hn : n.val ∈ closure (cap.emb '' (L \ π.Γ.N))) : ν n ∈ tilde c := by
@@ -95,7 +97,15 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
         (closure_minimal sdiff_subset hclosed hnL), (e.symm n).2⟩
     exact ⟨c, hg.1, hi, hnc n (hlink.2.2.2.symm ▸ mem_insert _ _ : n.val ∈ _ ∩ D.V).1,
       hnc m (hlink.2.2.2.symm ▸ mem_insert_of_mem _ rfl : m.val ∈ _ ∩ D.V).1⟩
-  refine ⟨D, hDV, hD, hminor, hall, ?_⟩
+  obtain ⟨M, hM⟩ := exists_rooted_minor_of_linked_portrayal π hdom hnode
+    (fun _ hc hi => linkedModels_of_redundant_portrayal hT π htrue hw hred hc hi) _ ν hν hK
+  have hminorRoot (n : π.S) (hn : n ∈ π.Γ.N) :
+      π.nodeVertex n ∈ M.bag ⟨cap.emb n, show cap.emb n ∈ D.V from hDV.symm ▸ mem_image_of_mem cap.emb hn⟩ := by
+    have he : ν (f ⟨n, hn⟩) = n := congrArg Subtype.val (e.symm_apply_apply ⟨n, hn⟩)
+    change π.nodeVertex n ∈ M.bag (f ⟨n, hn⟩)
+    have hr := hM (f ⟨n, hn⟩)
+    rwa [he] at hr
+  refine ⟨D, hDV, hD, ⟨M, hminorRoot⟩, hall, ?_⟩
   have hregion (Θ : cuffs π.S) :
       ∃ q ∈ D.R, discInt (portrayalPartDisc π cap (.inr Θ)) ⊆ q := by
     let P := portrayalPartDisc π cap (.inr Θ)

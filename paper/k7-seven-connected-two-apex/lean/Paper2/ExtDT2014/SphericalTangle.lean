@@ -1,8 +1,9 @@
 module
 
-public import Paper2.ExtDT2014.CellTangle
+public import Paper2.ExtDT2014.CellConformality
 public import Paper2.ExtDT2014.CellularPortrayal
 import GraphMinor.GM11.Theorem61
+import GraphMinor.GM17.Section8Proved
 
 @[expose] public section
 
@@ -53,20 +54,25 @@ theorem isRespectful_of_sphere {S : Type} [TopologicalSpace S]
 
 /-- The capped skeleton of a spherical portrayal without border cells carries
 a respectful tangle whose orientation is transferred from the cell
-hypergraph. -/
+hypergraph. Its rooted model recovers the host orientation for separations
+whose opposite sides meet the prescribed branch sets. -/
 theorem exists_respectful_spherical_cappedSkeleton {V E : Type} {G : Hypergraph V E}
     {T : Set (Hypergraph V E × Hypergraph V E)} {θ p a r m : ℕ}
     (hT : IsTangle G θ T) (π : Portrayal G) (htrue : π.IsTrue T)
     (hw : π.warp ≤ p) (hred : π.IsRedundant T θ (portrayalRedundancy p a r))
     (hborder : ∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty)
-    (hm : 1 ≤ m) (hord : 3 * m < 2 * θ + 3)
+    (hm : 1 ≤ m) (hord : 2 * m ≤ θ)
     {Z : Type} [TopologicalSpace Z] (cap : GM19.IsCappedSurface π.S Z) (hsphere : IsSphere Z) :
-    ∃ D : Drawing Z,
+    ∃ (D : Drawing Z) (M : MinorModel D.toGraph.toSimpleGraph G.skeleton),
       let T' := GM19.skeletonTangle cap.emb D.toHypergraph (portrayalCellTangle π T θ) m
-      (PaintingOrDrawing.drawing D).IsTwoCell ∧ IsMinor D.toGraph.toSimpleGraph G.skeleton ∧
-      IsTangle D.toHypergraph m T' ∧ (PaintingOrDrawing.drawing D).IsRespectful m T' := by
+      (PaintingOrDrawing.drawing D).IsTwoCell ∧
+      IsTangle D.toHypergraph m T' ∧ (PaintingOrDrawing.drawing D).IsRespectful m T' ∧
+      ∀ A B, G.IsSeparation A B → separationOrder A B < m →
+        (∃ C D', (C, D') ∈ T' ∧
+          ∀ v : D.V, v.val ∈ D'.vertexSet → (M.bag v ∩ B.vertexSet).Nonempty) →
+        (A, B) ∈ T := by
   let : T2Space π.S := π.isSurface.2.1
-  obtain ⟨D, hDV, hD, hminor, hgap, _⟩ :=
+  obtain ⟨D, hDV, hD, ⟨M, hM⟩, hgap, _⟩ :=
     exists_cellular_drawnMinor_of_redundant_portrayal hT π htrue hw hred cap
   have hAdj (c : Set π.S) (hc : c ∈ π.Γ.C) (x : π.S) (hx : x ∈ tilde c)
       (y : π.S) (hy : y ∈ tilde c) (hxy : x ≠ y) :
@@ -85,8 +91,17 @@ theorem exists_respectful_spherical_cappedSkeleton {V E : Type} {G : Hypergraph 
       hclosure (mem_image_of_mem _ hL.2.1.left_mem)⟩,
       ⟨he, hDV.symm ▸ mem_image_of_mem _ (π.Γ.tilde_subset_N hc hy),
       hclosure (mem_image_of_mem _ hL.2.1.right_mem)⟩⟩
-  have hT' := exists_skeleton_tangle_of_no_border π hborder hT htrue.1 hm hord
+  have hT' := exists_skeleton_tangle_of_no_border π hborder hT htrue.1 hm (by omega)
     ⟨cap.emb, cap.isEmbedding.injective⟩ D.toHypergraph hDV hAdj
-  exact ⟨D, hD, hminor, hT', isRespectful_of_sphere cap.isClosedSurface hsphere D hT'⟩
+  have hdom := GM17.theorem_8_4_proof hT π htrue
+    (hred.mono (z₁ := 2 * p + 3) (by unfold portrayalRedundancy; omega)) hw
+    (by
+      have h := hred.1
+      unfold portrayalRedundancy at h
+      omega)
+  refine ⟨D, M, hD, hT', isRespectful_of_sphere cap.isClosedSurface hsphere D hT', ?_⟩
+  intro A B hsep hj ⟨C, D', hCD, hside⟩
+  exact host_orientation_of_rooted_model π hborder hdom hT htrue.1 hord
+    ⟨cap.emb, cap.isEmbedding.injective⟩ hDV hCD M hM hsep hj hside
 
 end Paper2.ExtDT2014

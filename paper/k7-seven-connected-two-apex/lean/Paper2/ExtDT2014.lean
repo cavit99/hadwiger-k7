@@ -25,3 +25,4 @@ public import Paper2.ExtDT2014.CuffDistance
 public import Paper2.ExtDT2014.PortrayalSeparation
 public import Paper2.ExtDT2014.CellTangle
 public import Paper2.ExtDT2014.SphericalTangle
+public import Paper2.ExtDT2014.CellConformality

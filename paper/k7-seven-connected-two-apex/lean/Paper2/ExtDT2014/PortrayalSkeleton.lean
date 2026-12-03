@@ -12,7 +12,7 @@ open GraphMinor GraphMinor.GM17 GraphMinor.Surface Set
 
 /-- Glue rooted models in the internal cells for a graph whose vertices
 are the painting nodes and whose edges each belong to an internal cell. -/
-theorem isMinor_of_linked_portrayal {V E W : Type} {G : Hypergraph V E}
+theorem exists_rooted_minor_of_linked_portrayal {V E W : Type} {G : Hypergraph V E}
     (π : Portrayal G) (hdom : π.domγ = π.Γ.N)
     (hnode : ∀ n ∈ π.Γ.N, ∃ c ∈ π.Γ.C, n ∈ tilde c)
     (hlink : ∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty →
@@ -22,7 +22,7 @@ theorem isMinor_of_linked_portrayal {V E W : Type} {G : Hypergraph V E}
     (K : SimpleGraph W) (ν : W ↪ π.S) (hν : range ν = π.Γ.N)
     (hK : ∀ ⦃n m⦄, K.Adj n m →
       ∃ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty ∧ ν n ∈ tilde c ∧ ν m ∈ tilde c) :
-    IsMinor K G.skeleton := by
+    ∃ M : MinorModel K G.skeleton, ∀ n, π.nodeVertex (ν n) ∈ M.bag n := by
   classical
   let : T2Space π.S := π.isSurface.2.1
   have hmem (n : W) : ν n ∈ π.domγ := hdom ▸ hν ▸ mem_range_self n
@@ -68,10 +68,11 @@ theorem isMinor_of_linked_portrayal {V E W : Type} {G : Hypergraph V E}
     obtain ⟨n, hn, rfl⟩ := hx
     obtain ⟨w, rfl⟩ : n ∈ range ν := hν.symm ▸ π.Γ.tilde_subset_N i.2.1 hn.1.1
     exact ⟨w, hn.1, rfl⟩
-  refine ⟨minorModel_of_linkedCells loc B P M hP hr hboundary hshare ?_⟩
-  intro n m hnm
-  obtain ⟨c, hc, hi, hn, hm⟩ := hK hnm
-  exact ⟨⟨c, hc, hi⟩, hn, hm⟩
+  have hcell (n m : W) (hnm : K.Adj n m) : ∃ i, n ∈ B i ∧ m ∈ B i := by
+    obtain ⟨c, hc, hi, hn, hm⟩ := hK hnm
+    exact ⟨⟨c, hc, hi⟩, hn, hm⟩
+  exact ⟨minorModel_of_linkedCells loc B P M hP hr hboundary hshare
+    (fun {n m} hnm => hcell n m hnm), fun n => Or.inl rfl⟩
 
 /-- Rooted clique models inside the internal cells of a portrayal realise
 the entire internal-cell drawing as a minor of the underlying graph. -/
@@ -89,14 +90,17 @@ theorem exists_drawnMinor_of_linked_portrayal {V E : Type} {G : Hypergraph V E}
   have hν : range ν = π.Γ.N := by
     change range (Subtype.val : D.V → π.S) = π.Γ.N
     exact Subtype.range_val.trans hVD
-  refine ⟨D, hVD, isMinor_of_linked_portrayal π hdom hnode hlink _ ν hν ?_⟩
-  rintro n m ⟨_, f, hf⟩
-  let k := edge.symm ⟨f, hf.edge_mem⟩
-  have hk : closure f ∩ D.V = k.val.2 := by
-    simpa only [k, Equiv.apply_symm_apply] using (hEdge k).2
-  have hf' : closure f ∩ D.V = {n.val, m.val} := hf.2.2.2
-  have hpair : ({n.val, m.val} : Set π.S) ⊆ tilde k.val.1 :=
-    (hf'.symm.trans hk).symm ▸ k.2.2.2.1
-  exact ⟨k.val.1, k.2.1, k.2.2.1, hpair (mem_insert _ _), hpair (mem_insert_of_mem _ rfl)⟩
+  have hK : ∀ ⦃n m⦄, D.toGraph.toSimpleGraph.Adj n m →
+      ∃ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty ∧ ν n ∈ tilde c ∧ ν m ∈ tilde c := by
+    rintro n m ⟨_, f, hf⟩
+    let k := edge.symm ⟨f, hf.edge_mem⟩
+    have hk : closure f ∩ D.V = k.val.2 := by
+      simpa only [k, Equiv.apply_symm_apply] using (hEdge k).2
+    have hf' : closure f ∩ D.V = {n.val, m.val} := hf.2.2.2
+    have hpair : ({n.val, m.val} : Set π.S) ⊆ tilde k.val.1 :=
+      (hf'.symm.trans hk).symm ▸ k.2.2.2.1
+    exact ⟨k.val.1, k.2.1, k.2.2.1, hpair (mem_insert _ _), hpair (mem_insert_of_mem _ rfl)⟩
+  obtain ⟨M, _⟩ := exists_rooted_minor_of_linked_portrayal π hdom hnode hlink _ ν hν hK
+  exact ⟨D, hVD, ⟨M⟩⟩
 
 end Paper2.ExtDT2014
