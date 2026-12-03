@@ -46,7 +46,7 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
     (hclean : IsCleanPresentation D) {P R : Graph V E} (hP : P ≤ N.G)
     {L A B : Set EuclideanPlane} {u v : EuclideanPlane}
     (ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ P) L A B u v)
-    (hL : L ⊆ interior D.Δ) {a b q : V} (hR : IsGraphPathWithEnds S.G R a b)
+    (hL : L ⊆ D.Δ) {a b q : V} (hR : IsGraphPathWithEnds S.G R a b)
     (ha : a ∈ N.Ω.bar) (hb : b ∈ N.Ω.bar) (hd : Disjoint V(P) V(R))
     (hqR : q ∈ V(R)) (hqN : q ∈ V(N.G)) (hqL : vertexPt D.Γ q ∈ interior L) :
     ∃ (Q : Graph V E) (x y : V), Q ≤ R ∧ q ∈ V(Q) ∧
@@ -88,7 +88,7 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
           (D.mem_bd_Δ_iff t (N.bar_subset ht)).mpr ht
             ((mem_vertexSet_iff D.Γ (N.bar_subset ht)).mpr rfl)
         rw [GraphMinor.GM11.subBd_eq_frontier] at htbd
-        exact htbd.2 (hL (interior_subset (hin htU)))
+        exact htbd.2 (interior_mono hL (hin htU))
       · exact hout (vertexPt_mem_subgraphU D.Γ hT.left_mem hTN) (interior_subset hqL)
     obtain ⟨x, hx, W, _, hW, _, hWp, _, _, _, _, hWd⟩ := hT.exists_first_split_at_mem hhit
     have hd' : Disjoint (V(W) \ {q, x}) (V(S₀.G) ∩ V(N.G)) := by
@@ -175,7 +175,7 @@ theorem exists_linkage_with_nested_returns {V E : Type} {S S₀ : Society V E}
         {P : Graph V E} {x y w : V} (_hP : IsGraphPathWithEnds N.G P x y),
         P ≤ F i → w ∈ V(P) → vertexPt D.Γ w ∉ K →
         IsClosedDisc K → discBd K = graphDrawingSubgraphU D.Γ (C j) →
-        D.Δ₀ ⊆ interior K → Disjoint V(C j) N.Ω.bar → L ⊆ interior D.Δ →
+        D.Δ₀ ⊆ interior K → Disjoint V(C j) N.Ω.bar → L ⊆ D.Δ →
         EarData D.Δ₀ (graphDrawingSubgraphU D.Γ P) L A B (vertexPt D.Γ x) (vertexPt D.Γ y) →
         ∃ k ≠ i, ∃ (Q : Graph V E) (x' y' : V), Q ≤ F k ∧ (V(Q) ∩ V(C j)).Nonempty ∧
           IsGraphPathWithEnds N.G Q x' y' ∧ x' ≠ y' ∧

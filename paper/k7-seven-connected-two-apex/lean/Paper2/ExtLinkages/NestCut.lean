@@ -1,6 +1,7 @@
 module
 
 public import GraphMinor.GM09.Defs
+public import GraphMinor.GM09.Lawns
 import GraphMinor.GM09.Section10e
 import GraphMinor.GM09.Section10g
 import GraphMinor.GM09.DiscDrawing
@@ -34,6 +35,7 @@ structure NestCut {V E : Type} {N : Neighborhood V E} (P : Presentation N)
     graphDrawingSubgraphU P.Γ H
   outer_drawing : ∀ H ≤ outer.G, graphDrawingSubgraphU outerPresentation.Γ H =
     graphDrawingSubgraphU P.Γ H
+  outer_clean : IsSimpleGraph outer.G → IsCleanPresentation outerPresentation
   inner_nest : inner.IsNest innerPresentation (fun j : Fin i.val => C ⟨j.val, j.isLt.trans i.isLt⟩)
   outer_nest : outer.IsNest outerPresentation
     (fun j : Fin (m - (i.val + 1)) => C ⟨i.val + 1 + j.val, by omega⟩)
@@ -42,6 +44,21 @@ private theorem presentation_rural {V E : Type} {N : Neighborhood V E} (P : Pres
     N.IsRural :=
   ⟨P.Γ, P.Δ, P.Δ₀, P.isClosedDisc_Δ, P.Δ₀_subset_Δ, P.U_subset,
     P.mem_bd_Δ_iff, P.mem_bd_Δ₀_iff, P.agrees_Δ, P.agrees_Δ₀⟩
+
+private theorem drawing_eq_full_subgraph {V E : Type} {G : Graph V E}
+    (Γ : GraphDrawing G EuclideanPlane) : Γ.drawing.U = graphDrawingSubgraphU Γ G := by
+  refine subset_antisymm ?_ (graphDrawingSubgraphU_subset_U Γ G)
+  rw [Drawing.U_eq]
+  rintro z (hz | hz)
+  · let v := Γ.iso.vertexEquiv.symm ⟨z, hz⟩
+    have hv := congrArg Subtype.val (Γ.iso.vertexEquiv.apply_symm_apply ⟨z, hz⟩)
+    exact Or.inl (mem_iUnion₂.mpr ⟨v.val, v.property, v.property, hv⟩)
+  · obtain ⟨a, ha, hz⟩ := mem_iUnion₂.mp hz
+    let e := Γ.iso.edgeEquiv.symm ⟨a, ha⟩
+    have he := congrArg Subtype.val (Γ.iso.edgeEquiv.apply_symm_apply ⟨a, ha⟩)
+    refine Or.inr (mem_iUnion₂.mpr ⟨e.val, e.property, ?_⟩)
+    rw [graphDrawingEdgeSet_eq Γ e.property, he]
+    exact hz
 
 /-- Construct the cut in the given presentation. The two remaining
 subnests consist of precisely the original rings on their respective sides. -/
@@ -158,11 +175,20 @@ theorem exists_cut_at_ring {V E : Type} {N : Neighborhood V E} (P : Presentation
     (fun z hz => ⟨hUA hz, (P.U_subset (graphDrawingSubgraphU_subset_U P.Γ _ hz)).2⟩)
     (hbd_cut hsep.1) (fun v hv => P.mem_bd_Δ₀_iff v (hsep.1.vertexSet_mono hv))
     ⟨φ, hφ, hag⟩ P.agrees_Δ₀
-  obtain ⟨P₂, hΔ₂, hΔ₀₂, _, hdraw₂⟩ := P.exists_of_le (N' := N₂) hsep.2.1
+  obtain ⟨P₂, hΔ₂, hΔ₀₂, hver₂, hdraw₂⟩ := P.exists_of_le (N' := N₂) hsep.2.1
     P.isClosedDisc_Δ (hDs i).2 hUB
     (fun v hv => P.mem_bd_Δ_iff v (hsep.2.1.vertexSet_mono hv)) (hbd_cut hsep.2.1)
     P.agrees_Δ (Or.inr ⟨(hD i).1, φ, hφ, hag⟩)
-  refine ⟨⟨N₁, N₂, P₁, P₂, hsep, hcut, hKA, hΩ, rfl, rfl, rfl, hdraw₁, hdraw₂, ?_, ?_⟩⟩
+  refine ⟨⟨N₁, N₂, P₁, P₂, hsep, hcut, hKA, hΩ, rfl, rfl, rfl, hdraw₁, hdraw₂, ?_, ?_, ?_⟩⟩
+  · intro hs
+    refine ⟨hΔ₀₂.symm ▸ (hD i).1, ?_, hs⟩
+    rw [drawing_eq_full_subgraph, hdraw₂ _ le_rfl, hΔ₀₂, hbdK,
+      graphDrawingSubgraphU_inter_of_disjoint_edgeSet P.Γ hsep.2.1 hKN
+        (hsep.2.2.2.2.symm.mono_right hKA.edgeSet_mono),
+      inter_eq_right.mpr hK_B]
+    intro z hz
+    obtain ⟨v, hvK, hv⟩ := mem_iUnion₂.mp hz
+    exact mem_iUnion₂.mpr ⟨v, hΩ.symm ▸ hvK, (hver₂ v (hK_B hvK)).symm ▸ hv⟩
   · let ix (j : Fin i.val) : Fin m := ⟨j.val, j.isLt.trans i.isLt⟩
     have hi (j) : ix j < i := j.isLt
     refine ⟨fun j => ⟨hinner (ix j) (hi j), (hC (ix j)).2⟩,
@@ -192,16 +218,12 @@ theorem exists_cut_at_ring {V E : Type} {N : Neighborhood V E} (P : Presentation
     · rw [hΔ₂, hΔ₀₂]
       exact ⟨hDm i (ix j) (hi j).le, (hDs (ix j)).2⟩
 
-/-- Moving the inner interface of a nested presentation to ring `i`
-adds the inner part to the core and exposes a rural exterior. The core
-itself keeps all the earlier rings, and the exterior keeps all the later rings. -/
-theorem truncation_at_ring {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
-    (hcomp : S.IsComposition S₀ N) (P : Presentation N)
-    {m : ℕ} {C : Fin m → Graph V E} (hC : N.IsNest P C) (i : Fin m) :
-    ∃ (T : Society V E) (I O : Neighborhood V E),
-      S.IsComposition T O ∧ T.IsComposition S₀ I ∧ I.IsRural ∧ O.IsRural ∧
-      T.Ω.bar = V(C i) ∧ C i ≤ T.G ∧ I.HasBreadthGe i.val ∧ O.HasBreadthGe (m - (i.val + 1)) := by
-  obtain ⟨D⟩ := exists_cut_at_ring P hC i
+/-- Attach the inner side of a chosen ring cut to the original core. -/
+theorem NestCut.compose {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
+    {P : Presentation N} {m : ℕ} {C : Fin m → Graph V E} {i : Fin m}
+    (D : NestCut P C i) (hcomp : S.IsComposition S₀ N) :
+    ∃ T : Society V E, S.IsComposition T D.outer ∧ T.IsComposition S₀ D.inner ∧
+      T.Ω.bar = V(C i) ∧ C i ≤ T.G := by
   let A := D.inner.G
   let B := D.outer.G
   have h := hcomp.1.1
@@ -234,8 +256,81 @@ theorem truncation_at_ring {V E : Type} {S S₀ : Society V E} {N : Neighborhood
       intro v hv
       have hv₀ : v ∈ S₀.Ω.bar := hcomp.2.2.2.symm ▸ ⟨hv.1, D.separation.2.1.vertexSet_mono hv.2⟩
       exact D.interface ▸ ⟨hΩ₀ hv₀, hv.2⟩
+  exact ⟨T, hO, hI, D.cut_eq, D.cut_le.trans (le_subgraphUnion_right h.1 hA)⟩
+
+/-- Moving the inner interface of a nested presentation to ring `i`
+adds the inner part to the core and exposes a rural exterior. The core
+itself keeps all the earlier rings, and the exterior keeps all the later rings. -/
+theorem truncation_at_ring {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
+    (hcomp : S.IsComposition S₀ N) (P : Presentation N)
+    {m : ℕ} {C : Fin m → Graph V E} (hC : N.IsNest P C) (i : Fin m) :
+    ∃ (T : Society V E) (I O : Neighborhood V E),
+      S.IsComposition T O ∧ T.IsComposition S₀ I ∧ I.IsRural ∧ O.IsRural ∧
+      T.Ω.bar = V(C i) ∧ C i ≤ T.G ∧ I.HasBreadthGe i.val ∧ O.HasBreadthGe (m - (i.val + 1)) := by
+  obtain ⟨D⟩ := exists_cut_at_ring P hC i
+  obtain ⟨T, hO, hI, hbar, hle⟩ := D.compose hcomp
   exact ⟨T, D.inner, D.outer, hO, hI, presentation_rural D.innerPresentation,
-    presentation_rural D.outerPresentation, D.cut_eq,
-    D.cut_le.trans (le_subgraphUnion_right h.1 hA), ⟨_, _, D.inner_nest⟩, ⟨_, _, D.outer_nest⟩⟩
+    presentation_rural D.outerPresentation, hbar, hle, ⟨_, _, D.inner_nest⟩, ⟨_, _, D.outer_nest⟩⟩
+
+/-- With three spare rings, moving the core interface to the first ring
+leaves a clean exterior with strictly nested discs and no ring contacts
+on the outer rim. The original outer cyclic order is preserved. -/
+theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
+    (hcomp : S.IsComposition S₀ N) (hsimple : IsSimpleGraph N.G) (P : Presentation N)
+    {m d : ℕ} {C : Fin m → Graph V E} (hC : N.IsNest P C) (hd : d + 3 ≤ m) :
+    ∃ (T : Society V E) (O : Neighborhood V E) (P' : Presentation O)
+      (C' : Fin d → Graph V E) (K : Fin d → Set EuclideanPlane),
+      S.IsComposition T O ∧ O.G ≤ N.G ∧ O.Ω = N.Ω ∧ IsCleanPresentation P' ∧
+      O.IsNest P' C' ∧ (∀ j, IsClosedDisc (K j)) ∧
+      (∀ j, discBd (K j) = graphDrawingSubgraphU P'.Γ (C' j)) ∧
+      (∀ j, P'.Δ₀ ⊆ interior (K j)) ∧ (∀ j, Disjoint V(C' j) O.Ω.bar) ∧
+      ∀ j k : Fin d, j < k → K j ⊆ interior (K k) := by
+  let z : Fin m := ⟨0, by omega⟩
+  obtain ⟨D⟩ := exists_cut_at_ring P hC z
+  obtain ⟨T, hcomp', _, _, _⟩ := D.compose hcomp
+  let ix (j : Fin (m - (z.val + 1))) : Fin m :=
+    ⟨z.val + 1 + j.val, by omega⟩
+  let R := C ∘ ix
+  have hn : D.outer.IsNest D.outerPresentation R := D.outer_nest
+  obtain ⟨hc, hdis, Δ, hΔ, hΔs, hΔmon⟩ := hn
+  have hsep := D.separation.2.1
+  have hclean := D.outer_clean
+    ⟨fun e he v h => hsimple.1 e (hsep.edgeSet_mono he) v (h.mono hsep),
+      fun e he f hf u v he' hf' => hsimple.2 e (hsep.edgeSet_mono he)
+        f (hsep.edgeSet_mono hf) u v (he'.mono hsep) (hf'.mono hsep)⟩
+  have hstrict (j k : Fin (m - (z.val + 1))) (h : j < k) : Δ j ⊆ interior (Δ k) := by
+    intro x hx
+    rw [interior_eq_discInt_plane (hΔ k).1]
+    refine ⟨hΔmon j k h.le hx, fun hb => ?_⟩
+    have hbdk : x ∈ subBd (Δ k) := (subBd_eq_discBd_plane (hΔ k).1).symm ▸ hb
+    have hbdj := inter_subBd_subset_subBd (hΔmon j k h.le) ⟨hx, hbdk⟩
+    exact disjoint_left.mp
+      (disjoint_subgraphU_of_disjoint_vertexSet D.outerPresentation.Γ
+        (hc j).1 (hc k).1 (hdis h.ne))
+      ((hΔ j).2 ▸ hbdj) ((hΔ k).2 ▸ hbdk)
+  let e (j : Fin d) : Fin (m - (z.val + 1)) := ⟨j.val + 1, by
+    have := j.isLt
+    have hz : z.val = 0 := rfl
+    omega⟩
+  have he : StrictMono e := by
+    intro j k h
+    exact Nat.add_lt_add_right h 1
+  have hnest : D.outer.IsNest D.outerPresentation (R ∘ e) :=
+    ⟨fun j => hc (e j), fun j k h => hdis (he.injective.ne h), Δ ∘ e,
+      fun j => hΔ (e j), fun j => hΔs (e j), fun j k h => hΔmon _ _ (he.monotone h)⟩
+  refine ⟨T, D.outer, D.outerPresentation, R ∘ e, Δ ∘ e, hcomp', hsep, D.outer_order,
+    hclean, hnest, fun j => (hΔ (e j)).1,
+    fun j => (subBd_eq_discBd_plane (hΔ (e j)).1).symm.trans (hΔ (e j)).2, ?_, ?_,
+    fun j k h => hstrict _ _ (he h)⟩
+  · intro j
+    let v : Fin (m - (z.val + 1)) := ⟨0, by have hz : z.val = 0 := rfl; omega⟩
+    exact (hΔs v).1.trans (hstrict v (e j) (Nat.zero_lt_succ _))
+  · intro j
+    let v : Fin (m - (z.val + 1)) := ⟨j.val + 2, by
+      have := j.isLt
+      have hz : z.val = 0 := rfl
+      omega⟩
+    exact disjoint_vertexSet_bar_of_isNest_lt D.outer_nest (j := e j) (k := v)
+      (Nat.lt_succ_self _)
 
 end Paper2.ExtLinkages

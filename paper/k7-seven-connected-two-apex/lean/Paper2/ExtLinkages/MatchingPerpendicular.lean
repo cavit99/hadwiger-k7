@@ -3,6 +3,8 @@ module
 public import Paper2.ExtLinkages.ExcursionWidth
 import Paper2.ExtLinkages.CapCombing
 import Paper2.ExtLinkages.CapDecomposition
+import Paper2.ExtLinkages.NestCut
+import GraphMinor.GM01.SimplificationConnected
 import GraphMinor.GM09.Section10g
 
 /-! The bounded-treewidth perpendicular construction for a matching
@@ -14,6 +16,27 @@ namespace Paper2.ExtLinkages
 
 open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09 GraphMinor.Surface Topology
 
+/-- A crossed matching retained as a cap on a three-ring nest, with
+radial paths reaching every marked foot and meeting each ring in a path. -/
+def HasPerpendicularCrossedMatching {V : Type} (S : Society V (Sym2 V))
+    (N : Neighborhood V (Sym2 V)) {r : ℕ} (a b : Fin r → V) : Prop :=
+  ∃ (M : Fin r → Graph V (Sym2 V)) (x y : Fin r → V)
+    (N' : Neighborhood V (Sym2 V)) (D' : Presentation N')
+    (C' : Fin 3 → Graph V (Sym2 V)) (L' : Fin (2 * r) → Graph V (Sym2 V))
+    (a' b' : Fin (2 * r) → V),
+    N'.G ≤ N.G ∧ N'.IsNest D' C' ∧
+    (∀ i, IsGraphPathWithEnds S.G (M i) (x i) (y i) ∧ x i ≠ y i) ∧
+    Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
+    (∀ i j, i ≠ j → (N'.Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
+      N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
+    range a' = range a ∪ range b ∧ range b' = range x ∪ range y ∧
+    (∀ j, Disjoint V(C' j) (⋃ i, V(M i))) ∧
+    (∀ i, IsFromToPathWithEnds N'.G (L' i) N'.Ω.bar N'.Ω₀.bar (a' i) (b' i) ∧
+      V(L' i) ∩ (⋃ j, V(M j)) = {b' i}) ∧
+    Pairwise (fun i j => Disjoint V(L' i) V(L' j)) ∧
+    ∀ i j, ∃ I, IsGraphPath N'.G I ∧ I ≤ L' i ∧ I ≤ C' j ∧
+      V(I) = V(L' i) ∩ V(C' j)
+
 /-- In a bounded-treewidth host, a crossed matching can retain its
 pairing in a cap while its radial legs are made perpendicular to three
 rings. The cap paths have the same pairwise crossings on the inner rim
@@ -22,9 +45,7 @@ theorem bounded_width_perpendicular_crossed_matching
     {V : Type} [Finite V] {G : SimpleGraph V} {S S₀ : Society V (Sym2 V)}
     {N : Neighborhood V (Sym2 V)} (hSG : S.G ≤ Graph.ofSimpleGraph G)
     (hcomp : S.IsComposition S₀ N) {D : Presentation N}
-    (hclean : IsCleanPresentation D) (hstrict : D.Δ₀ ⊆ interior D.Δ)
-    (houter : ∀ {H : Graph V (Sym2 V)}, H ≤ N.G → Disjoint V(H) N.Ω.bar →
-      graphDrawingSubgraphU D.Γ H ⊆ interior D.Δ)
+    (hclean : IsCleanPresentation D)
     {s r w : ℕ} (hs : 2 * w + 5 ≤ s) {C : Fin s → Graph V (Sym2 V)}
     (hC : N.IsNest D C) (K : Fin s → Set EuclideanPlane)
     (hK : ∀ j, IsClosedDisc (K j))
@@ -39,22 +60,7 @@ theorem bounded_width_perpendicular_crossed_matching
     (hex : ∃ F : Fin r → Graph V (Sym2 V),
       (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
       Pairwise (fun i j => Disjoint V(F i) V(F j))) :
-    ∃ (M : Fin r → Graph V (Sym2 V)) (x y : Fin r → V)
-      (N' : Neighborhood V (Sym2 V)) (D' : Presentation N')
-      (C' : Fin 3 → Graph V (Sym2 V)) (L' : Fin (2 * r) → Graph V (Sym2 V))
-      (a' b' : Fin (2 * r) → V),
-      N'.G ≤ N.G ∧ N'.IsNest D' C' ∧
-      (∀ i, IsGraphPathWithEnds S.G (M i) (x i) (y i) ∧ x i ≠ y i) ∧
-      Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
-      (∀ i j, i ≠ j → (N.Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
-        N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
-      range a' = range a ∪ range b ∧ range b' = range x ∪ range y ∧
-      (∀ j, Disjoint V(C' j) (⋃ i, V(M i))) ∧
-      (∀ i, IsFromToPathWithEnds N'.G (L' i) N'.Ω.bar N'.Ω₀.bar (a' i) (b' i) ∧
-        V(L' i) ∩ (⋃ j, V(M j)) = {b' i}) ∧
-      Pairwise (fun i j => Disjoint V(L' i) V(L' j)) ∧
-      ∀ i j, ∃ I, IsGraphPath N'.G I ∧ I ≤ L' i ∧ I ≤ C' j ∧
-        V(I) = V(L' i) ∩ V(C' j) := by
+    HasPerpendicularCrossedMatching S N a b := by
   classical
   obtain ⟨F, hF, hFd, hNo⟩ := bounded_width_clean_returns hSG hcomp hclean hC
     K hK hbd hinner hCo hnest hwidth a b ha hb hex
@@ -72,14 +78,6 @@ theorem bounded_width_perpendicular_crossed_matching
     ((hL i).2.2 ▸ mem_singleton (x i) : x i ∈ V(L i) ∩ N.Ω₀.bar).2
   have hy (i) : y i ∈ N.Ω₀.bar :=
     ((hR i).2.2 ▸ mem_singleton (y i) : y i ∈ V(R i) ∩ N.Ω₀.bar).2
-  have hMout (i) : Disjoint V(M i) N.Ω.bar := by
-    refine disjoint_left.mpr fun z hz hzΩ => ?_
-    have hzF : z ∈ ({a i, b i} : Set V) := (hF i).2 ▸ ⟨(hMF i).vertexSet_mono hz, hzΩ⟩
-    rcases hzF with rfl | rfl
-    · have hm : a i ∈ ({x i} : Set V) := hLM i ▸ ⟨(hL i).1.left_mem, hz⟩
-      exact disjoint_left.mp hsepR hzΩ ((mem_singleton_iff.mp hm).symm ▸ hx i)
-    · have hm : b i ∈ ({y i} : Set V) := hRM i ▸ ⟨(hR i).1.left_mem, hz⟩
-      exact disjoint_left.mp hsepR hzΩ ((mem_singleton_iff.mp hm).symm ▸ hy i)
   have hCi (k : Fin s) : Disjoint V(C k) N.Ω₀.bar := by
     refine disjoint_left.mpr fun v hv hv₀ => ?_
     have hi := hinner k (Surface.discBd_subset _ (hclean.vertexPt_mem_discBd hv₀))
@@ -102,9 +100,9 @@ theorem bounded_width_perpendicular_crossed_matching
     rw [disjoint_left]
     intro v hv hc
     obtain ⟨i, hvi⟩ := mem_iUnion.mp hc
-    exact disjoint_left.mp (middle_path_avoids_retained_ring hcomp hclean hstrict houter
+    exact disjoint_left.mp (middle_path_avoids_retained_ring hcomp hclean
       (hC.1 (k j)).1 (hCi (k j)) (fun T => hNo T (k j) (Nat.le_add_right _ _))
-      (hM i) (hMF i) (hx i) (hy i) (hMout i)) hvi hv
+      (hM i) (hMF i) (hx i) (hy i)) hvi hv
   have hML {i j : Fin r} (h : i ≠ j) : Disjoint V(F i) V(F j) := hFd h
   let A₀ := Sum.elim a b
   let B₀ := Sum.elim x y
@@ -141,7 +139,7 @@ theorem bounded_width_perpendicular_crossed_matching
     rcases i with i | i
     · exact hCapContact (hLF i) (hLM i)
     · exact hCapContact (hRF i) (hRM i)
-  obtain ⟨N', D', C', L', a', b', hN', hNC, _, _, ha', hb', _, _, hC', hL', hd', hMeet, _⟩ :=
+  obtain ⟨N', D', C', L', a', b', hN', hNC, _, _, ha', hb', _, hΩ₀', hC', hL', hd', hMeet, _⟩ :=
     combing_avoiding_cap (p := 0) (L := P₀ ∘ e) (a := A₀ ∘ e) (b := B₀ ∘ e)
       D hKC (fun i => hCo (k i)) (fun i => hCi (k i))
       (fun i => hP₀ (e i)) (fun _ _ h => hPd (e.injective.ne h)) cap hCcap
@@ -161,12 +159,54 @@ theorem bounded_width_perpendicular_crossed_matching
     fun i j h => (hML h).mono (hMF i).vertexSet_mono (hMF j).vertexSet_mono, ?_,
     ha'.trans ranges, hb'.trans ranges, hC', hL', hd', hMeet⟩
   intro i j hij
-  exact (crosses_outer_iff_crosses_inner_of_disjoint_paths hrural
+  have hCrossing := (crosses_outer_iff_crosses_inner_of_disjoint_paths hrural
     (hL i).1 (ha i) (hx i) (hL j).1 (ha j) (hx j)
     (hR i).1 (hb i) (hy i) (hR j).1 (hb j) (hy j)
     ((hML hij).mono (hLF i).vertexSet_mono (hLF j).vertexSet_mono) (hLR i)
     ((hML hij).mono (hLF i).vertexSet_mono (hRF j).vertexSet_mono)
     ((hML hij.symm).mono (hLF j).vertexSet_mono (hRF i).vertexSet_mono) (hLR j)
     ((hML hij).mono (hRF i).vertexSet_mono (hRF j).vertexSet_mono)).symm
+  rw [hΩ₀', CyclicPerm.crosses_restrict_iff, show range (B₀ ∘ e) = range x ∪ range y from ranges]
+  simp only [mem_union, mem_range_self, true_or, or_true, true_and]
+  exact hCrossing
+
+/-- The bounded-width matching construction starts from an arbitrary
+presented nest. A cut at the first ring supplies the clean inner
+interface, and two spare rings ensure strict nesting and clear rims. -/
+theorem bounded_width_perpendicular_crossed_matching_of_nest
+    {V : Type} [Finite V] {G : SimpleGraph V} {S S₀ : Society V (Sym2 V)}
+    {N : Neighborhood V (Sym2 V)} (hSG : S.G ≤ Graph.ofSimpleGraph G)
+    (hcomp : S.IsComposition S₀ N) {D : Presentation N}
+    {s r w : ℕ} (hs : 2 * w + 8 ≤ s) {C : Fin s → Graph V (Sym2 V)} (hC : N.IsNest D C)
+    (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
+    (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
+    (hne : ∀ i, a i ≠ b i)
+    (hcross : ∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i))
+    (hex : ∃ F : Fin r → Graph V (Sym2 V),
+      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
+      Pairwise (fun i j => Disjoint V(F i) V(F j))) :
+    HasPerpendicularCrossedMatching S N a b := by
+  have hNG := hcomp.1.1.2.1.trans hSG
+  have hsimple : IsSimpleGraph N.G := by
+    constructor
+    · intro e _ v h
+      have h' := h.mono hNG
+      rw [Graph.ofSimpleGraph_isLink] at h'
+      obtain ⟨rfl, hAdj⟩ := h'
+      change G.Adj v v at hAdj
+      exact hAdj.ne rfl
+    · intro e _ f _ a b he hf
+      have he' := he.mono hNG
+      have hf' := hf.mono hNG
+      rw [Graph.ofSimpleGraph_isLink] at he' hf'
+      exact he'.1.trans hf'.1.symm
+  obtain ⟨T, O, P, C', K, hcomp', hO, hΩ, hclean, hC', hK, hbd, hi, ho, hstrict⟩ :=
+    exists_clean_strict_exterior hcomp hsimple D hC (d := 2 * w + 5) (by omega)
+  have h := bounded_width_perpendicular_crossed_matching hSG hcomp' hclean le_rfl hC'
+    K hK hbd hi ho hstrict hwidth a b (hΩ.symm ▸ ha) (hΩ.symm ▸ hb)
+    hne (hΩ.symm ▸ hcross) (hΩ.symm ▸ hex)
+  obtain ⟨M, x, y, N', D', C', L', a', b', hN', hNC, hM, hMd, hc, ha', hb', hC', hL', hd, hmeet⟩ := h
+  exact ⟨M, x, y, N', D', C', L', a', b', hN'.trans hO, hNC, hM, hMd, hΩ ▸ hc,
+    ha', hb', hC', hL', hd, hmeet⟩
 
 end Paper2.ExtLinkages

@@ -40,7 +40,7 @@ structure LinkageReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N)
   farArc : Set EuclideanPlane
   ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ graph) pocket nearArc farArc
     (vertexPt D.Γ a) (vertexPt D.Γ b)
-  pocket_inside : pocket ⊆ interior D.Δ
+  pocket_inside : pocket ⊆ D.Δ
 
 private theorem path_drop_first {V E : Type} {G P : Graph V E} {a b : V}
     (hP : IsGraphPathWithEnds G P a b) (hne : a ≠ b) :
@@ -229,14 +229,12 @@ contacts avoids the rings excluded by the clean-return bound. This lets
 the middle part remain fixed while GM09 combs the radial legs. -/
 theorem middle_path_avoids_retained_ring {V E : Type} {S S₀ : Society V E}
     {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) {D : Presentation N}
-    (hclean : IsCleanPresentation D) (hstrict : D.Δ₀ ⊆ interior D.Δ)
-    (houter : ∀ {H : Graph V E}, H ≤ N.G → Disjoint V(H) N.Ω.bar →
-      graphDrawingSubgraphU D.Γ H ⊆ interior D.Δ)
+    (hclean : IsCleanPresentation D)
     {r : ℕ} {F : Fin r → Graph V E} {i : Fin r} {M K : Graph V E} (hK : K ≤ N.G)
     (hKi : Disjoint V(K) N.Ω₀.bar)
     (hNo : ∀ T : LinkageReturn D F, Disjoint V(T.graph) V(K))
     {a b : V} (hM : IsGraphPathWithEnds S.G M a b) (hMF : M ≤ F i)
-    (ha : a ∈ N.Ω₀.bar) (hb : b ∈ N.Ω₀.bar) (hMout : Disjoint V(M) N.Ω.bar) :
+    (ha : a ∈ N.Ω₀.bar) (hb : b ∈ N.Ω₀.bar) :
     Disjoint V(M) V(K) := by
   classical
   have hSep := hcomp.1.1
@@ -287,21 +285,13 @@ theorem middle_path_avoids_retained_ring {V E : Type} {S S₀ : Society V E}
     · exact disjoint_left.mp hUd ⟨hz, fun h => hn (Or.inl h)⟩ hz₀
     · exact disjoint_left.mp hWd ⟨hz, fun h => hn (Or.inr h)⟩ hz₀
   obtain ⟨L, C, B, hear⟩ := exists_ear_of_return hclean hQ hxy hx hy hQd
-  have hline := houter hQ.le (hMout.mono_left hQM.vertexSet_mono)
-  have hbd : discBd L ⊆ interior D.Δ := by
+  have hline := (graphDrawingSubgraphU_subset_U D.Γ Q).trans (D.U_subset.trans sdiff_subset)
+  have hbd : discBd L ⊆ D.Δ := by
     rw [hear.bdL]
-    exact union_subset (fun z hz => hstrict (Surface.discBd_subset _ (hear.A_subset hz))) hline
-  have hLD : L ⊆ D.Δ := subset_of_discBd_subset D.isClosedDisc_Δ hear.disc
-    (hbd.trans interior_subset)
-  have hLD' : L ⊆ interior D.Δ := by
-    intro z hz
-    by_cases hzbd : z ∈ discBd L
-    · exact hbd hzbd
-    · apply interior_mono hLD
-      rw [interior_eq_discInt_plane hear.disc]
-      exact ⟨hz, hzbd⟩
+    exact union_subset (fun z hz => D.Δ₀_subset_Δ (Surface.discBd_subset _ (hear.A_subset hz))) hline
+  have hLD : L ⊆ D.Δ := subset_of_discBd_subset D.isClosedDisc_Δ hear.disc hbd
   let T : LinkageReturn D F := ⟨i, Q, x, y, hQM.trans hMF, hQ, hxy, hx, hy, hQd,
-    L, C, B, hear, hLD'⟩
+    L, C, B, hear, hLD⟩
   exact disjoint_left.mp (hNo T) ((le_subgraphUnion_left hU.le hW.le).vertexSet_mono hU.left_mem) hqK
 
 end Paper2.ExtLinkages
