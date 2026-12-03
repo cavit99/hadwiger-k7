@@ -82,6 +82,7 @@ public import Paper2.HighTangle.ReceiverDegrees
 public import Paper2.HighTangle.ReceiverDoublecross
 public import Paper2.HighTangle.ReceiverObstructions
 public import Paper2.HighTangle.ReceiverBoundary
+public import Paper2.HighTangle.ReceiverBelt
 public import Paper2.HighTangle.ReceiverCatalogue
 public import Paper2.HighTangle.ReceiverGluing
 public import Paper2.HighTangle.ReceiverRuralOutcomes
@@ -106,6 +107,7 @@ public import Paper2.HighTangle.TorsoFaces
 public import Paper2.HighTangle.TorsoNeighbourhood
 public import Paper2.HighTangle.TorsoBramble
 public import Paper2.HighTangle.TorsoExceptionalAnchors
+public import Paper2.HighTangle.TorsoMarkExpansion
 public import Paper2.HighTangle.TorsoSingletonCover
 public import Paper2.HighTangle.TorsoStarLift
 public import Paper2.HighTangle.MixedSupportCover

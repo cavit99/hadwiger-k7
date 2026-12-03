@@ -509,6 +509,11 @@ import Lean
 #print axioms Paper2.HighTangle.HasBrambleOn.mono_graph
 #print axioms Paper2.HighTangle.HasBrambleOn.delete_with_order
 #print axioms Paper2.HighTangle.exists_anchored_torso_retaining_treewidth_marks
+#print axioms Paper2.HighTangle.AnchoredTorso.exists_bounded_exceptional_anchors_with_reservation
+#print axioms Paper2.HighTangle.exists_marks_avoiding_degree_three_neighbours
+#print axioms Paper2.HighTangle.connected_receiver_for_bounded_polygonal_templates
+#print axioms Paper2.HighTangle.RailedAnnulus.combed_edge_on_rail
+#print axioms Paper2.HighTangle.RailedAnnulus.combed_vertex_on_unique_rail
 
 open Lean Elab Command in
 run_cmd do
@@ -1019,7 +1024,12 @@ run_cmd do
       ``Paper2.HighTangle.transversal_of_reserved_mixed_quadruple,
       ``Paper2.HighTangle.HasBrambleOn.mono_graph,
       ``Paper2.HighTangle.HasBrambleOn.delete_with_order,
-      ``Paper2.HighTangle.exists_anchored_torso_retaining_treewidth_marks] do
+      ``Paper2.HighTangle.exists_anchored_torso_retaining_treewidth_marks,
+      ``Paper2.HighTangle.AnchoredTorso.exists_bounded_exceptional_anchors_with_reservation,
+      ``Paper2.HighTangle.exists_marks_avoiding_degree_three_neighbours,
+      ``Paper2.HighTangle.connected_receiver_for_bounded_polygonal_templates,
+      ``Paper2.HighTangle.RailedAnnulus.combed_edge_on_rail,
+      ``Paper2.HighTangle.RailedAnnulus.combed_vertex_on_unique_rail] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

@@ -12,18 +12,19 @@ open Set SimpleGraph
 
 variable {V X : Type} {G : SimpleGraph V} {F : SimpleGraph X} {marks : Set X}
 
-/-- The exceptional anchors are exactly those in the boundary set, those
-touching a discarded component and those with at least four external
-labels. The other anchors have their full neighbourhood inside the torso
-and the specified exceptional set. -/
-theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
+/-- Exceptional anchors can be charged to the separator, discarded
+components, reserved neighbours, or four genuine external labels.
+Reserved vertices count as attachments of discarded components. -/
+theorem AnchoredTorso.exists_bounded_exceptional_anchors_with_reservation [Finite V] [Finite X]
     (T : AnchoredTorso F marks) (inc : F ↪g G) (hc : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
-    (A Sep : Finset V)
-    (houtside : ∀ u : X, ∀ y ∉ range inc ∪ (A : Set V), G.Adj (inc u) y → inc u ∈ Sep)
+    (A Sep R : Finset V) (b : ℕ)
+    (houtside : ∀ u : X, ∀ y ∉ range inc ∪ ((A : Set V) ∪ R), G.Adj (inc u) y → inc u ∈ Sep)
+    (hR : {x ∈ range inc | ∃ y ∈ R, G.Adj x y}.ncard ≤ b)
     (hlarge : 4 ≤ (range (inc ∘ T.anchor) \ (Sep : Set V)).ncard) :
     ∃ E : Finset T.Vertex,
-      E.card ≤ 4 * Sep.card + 291 * 2 ^ ((A : Set V) ∪ Sep).ncard + 97 * A.card.choose 4 ∧
+      E.card ≤ 4 * Sep.card + 291 * 2 ^ (((A : Set V) ∪ R) ∪ Sep).ncard + 97 * A.card.choose 4 + b ∧
       ∀ v ∉ E, F.neighborSet (T.anchor v) ⊆ range T.anchor ∧
+        (∀ y ∈ R, ¬ G.Adj (inc (T.anchor v)) y) ∧
         7 ≤ degree T.graph v + {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ∧
         {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ≤ 3 := by
   classical
@@ -57,13 +58,14 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
     refine Set.disjoint_left.2 ?_
     rintro _ ⟨v, hv, rfl⟩ ⟨w, hw⟩
     exact hNot i hv ⟨w, inc.injective hw⟩
-  have hOuter (i : I) (hi : Disjoint (D i) (Sep : Set V)) : boundary G (D i) ⊆ (A : Set V) ∪ U := by
+  have hOuter (i : I) (hi : Disjoint (D i) (Sep : Set V)) :
+      boundary G (D i) ⊆ ((A : Set V) ∪ R) ∪ U := by
     intro x hx
     by_cases hinc : x ∈ range inc
     · obtain ⟨u, rfl⟩ := hinc
       obtain ⟨v, hv⟩ : u ∈ K := componentVertices_boundary_subset i (hBdy i hx)
       exact Or.inr ⟨v, congrArg inc hv⟩
-    · by_cases hA : x ∈ A
+    · by_cases hA : x ∈ (A : Set V) ∪ R
       · exact Or.inl hA
       · obtain ⟨_, _, ⟨v, hv, rfl⟩, e⟩ := hx
         exact (Set.disjoint_left.1 hi ⟨v, hv, rfl⟩
@@ -77,22 +79,27 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
     exact T.smallContacts i
   let bad₀ : Set V := (Sep : Set V) ∪ ⋃ i, boundary G (D i) ∩ U
   let bad₄ : Set V := {x | 4 ≤ {y ∈ (A : Set V) | G.Adj y x}.ncard}
-  have hb₀ : bad₀.ncard ≤ 4 * Sep.card + 291 * 2 ^ ((A : Set V) ∪ Sep).ncard := by
-    simpa [bad₀] using discarded_component_contact_bound hc hfree (A : Set V) U Sep hlarge
+  let badR : Set V := {x ∈ range inc | ∃ y ∈ R, G.Adj x y}
+  have hb₀ : bad₀.ncard ≤ 4 * Sep.card + 291 * 2 ^ (((A : Set V) ∪ R) ∪ Sep).ncard := by
+    simpa [bad₀] using discarded_component_contact_bound hc hfree ((A : Set V) ∪ R) U Sep hlarge
       D hConn hdis hNo hApart hOuter hContact
   have hb₄ : bad₄.ncard ≤ 97 * A.card.choose 4 := at_least_four_apex_neighbours_bound hc hfree A
-  let E := (Set.toFinite (a ⁻¹' (bad₀ ∪ bad₄))).toFinset
-  have hE : ∀ v ∉ E, a v ∉ bad₀ ∧ a v ∉ bad₄ := by
+  let E := (Set.toFinite (a ⁻¹' ((bad₀ ∪ bad₄) ∪ badR))).toFinset
+  have hE : ∀ v ∉ E, a v ∉ bad₀ ∧ a v ∉ bad₄ ∧ a v ∉ badR := by
     intro v hv
-    have h : a v ∉ bad₀ ∪ bad₄ := fun h => hv ((Set.toFinite _).mem_toFinset.2 h)
-    exact ⟨fun h' => h (Or.inl h'), fun h' => h (Or.inr h')⟩
+    have h : a v ∉ (bad₀ ∪ bad₄) ∪ badR := fun h => hv ((Set.toFinite _).mem_toFinset.2 h)
+    exact ⟨fun h' => h (Or.inl (Or.inl h')), fun h' => h (Or.inl (Or.inr h')), fun h' => h (Or.inr h')⟩
   refine ⟨E, ?_, ?_⟩
-  · have hsub := ncard_le_ncard (Set.image_preimage_subset a (bad₀ ∪ bad₄))
+  · have hsub := ncard_le_ncard (Set.image_preimage_subset a ((bad₀ ∪ bad₄) ∪ badR))
     rw [ncard_image_of_injective _ ha, ncard_eq_toFinset_card] at hsub
-    change E.card ≤ (bad₀ ∪ bad₄).ncard at hsub
+    change E.card ≤ ((bad₀ ∪ bad₄) ∪ badR).ncard at hsub
     have hu := ncard_union_le bad₀ bad₄
+    have hu' := ncard_union_le (bad₀ ∪ bad₄) badR
+    change badR.ncard ≤ b at hR
     omega
   · intro v hv
+    have havoidR : ∀ y ∈ R, ¬ G.Adj (a v) y := fun y hy e =>
+      (hE v hv).2.2 ⟨mem_range_self (T.anchor v), y, hy, e⟩
     have hkeep : F.neighborSet (T.anchor v) ⊆ range T.anchor := by
       intro w e
       by_contra h
@@ -113,16 +120,33 @@ theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
         exact Or.inl ⟨b, hb, congrArg inc he⟩
       · by_cases h' : w ∈ A
         · exact Or.inr ⟨h', hw.symm⟩
-        · exact ((hE v hv).1 (Or.inl (houtside (T.anchor v) w (fun e => e.elim h h') hw))).elim
+        · have h'' : w ∉ R := fun hwR => havoidR w hwR hw
+          exact ((hE v hv).1 (Or.inl (houtside (T.anchor v) w
+            (fun e => e.elim h (fun e' => e'.elim h' h'')) hw))).elim
     have hdeg := minDegree_of_connected hc (a v)
     have hle := (ncard_le_ncard hsub).trans (ncard_union_le _ _)
     rw [ncard_image_of_injective _ ha] at hle
-    have h4 : ¬ 4 ≤ {y ∈ (A : Set V) | G.Adj y (a v)}.ncard := (hE v hv).2
+    have h4 : ¬ 4 ≤ {y ∈ (A : Set V) | G.Adj y (a v)}.ncard := (hE v hv).2.1
     let labs := {y ∈ (A : Set V) | G.Adj y (a v)}
     change 7 ≤ (G.neighborSet (a v)).ncard at hdeg
     change (G.neighborSet (a v)).ncard ≤ (T.graph.neighborSet v).ncard + labs.ncard at hle
     change ¬ 4 ≤ labs.ncard at h4
-    change _ ∧ (7 ≤ (T.graph.neighborSet v).ncard + labs.ncard) ∧ labs.ncard ≤ 3
-    exact ⟨hkeep, by omega, by omega⟩
+    change _ ∧ _ ∧ (7 ≤ (T.graph.neighborSet v).ncard + labs.ncard) ∧ labs.ncard ≤ 3
+    exact ⟨hkeep, havoidR, by omega, by omega⟩
+
+/-- The exceptional-anchor bound with no reserved vertices. -/
+theorem AnchoredTorso.exists_bounded_exceptional_anchors [Finite V] [Finite X]
+    (T : AnchoredTorso F marks) (inc : F ↪g G) (hc : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (A Sep : Finset V)
+    (houtside : ∀ u : X, ∀ y ∉ range inc ∪ (A : Set V), G.Adj (inc u) y → inc u ∈ Sep)
+    (hlarge : 4 ≤ (range (inc ∘ T.anchor) \ (Sep : Set V)).ncard) :
+    ∃ E : Finset T.Vertex,
+      E.card ≤ 4 * Sep.card + 291 * 2 ^ ((A : Set V) ∪ Sep).ncard + 97 * A.card.choose 4 ∧
+      ∀ v ∉ E, F.neighborSet (T.anchor v) ⊆ range T.anchor ∧
+        7 ≤ degree T.graph v + {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ∧
+        {y ∈ (A : Set V) | G.Adj y (inc (T.anchor v))}.ncard ≤ 3 := by
+  obtain ⟨E, hE, hkeep⟩ := T.exists_bounded_exceptional_anchors_with_reservation inc hc hfree
+    A Sep ∅ 0 (by simpa using houtside) (by simp) hlarge
+  exact ⟨E, by simpa using hE, fun v hv => ⟨(hkeep v hv).1, (hkeep v hv).2.2⟩⟩
 
 end Paper2.HighTangle

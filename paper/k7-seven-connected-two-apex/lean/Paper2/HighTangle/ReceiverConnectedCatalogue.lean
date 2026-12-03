@@ -209,4 +209,32 @@ theorem receiver_overlay_connected_with_slots {I : Type} [Finite I] (U : I → T
       exact Or.inl (mem_iUnion.2 ⟨i, mem_range_self u⟩)
     exact ⟨receiverRestrictSubdivision (S (.inl i)) C hx, register (.inl i)⟩
 
+/-- The connected receiver for all feasible slot assignments and graphs
+within a common vertex bound. The receiver and its slots are fixed
+before any particular obstruction is chosen. -/
+theorem connected_receiver_for_bounded_polygonal_templates {q : ℕ} (N : ℕ) (A : Set ℂ)
+    (slot : Fin q ↪ ℂ) (hslot : ∀ j, slot j ∈ A)
+    (a : ℂ) (ha : a ∈ A) (ray : ∀ z ∈ A, segment ℝ a z ⊆ A) :
+    ∃ (W : Type) (_ : Finite W) (K : SimpleGraph W) (d : PlaneEmbedding K univ)
+      (s : Fin q ↪ W), K.Connected ∧ d.U ⊆ A ∧ (∀ j, d.pt (s j) = slot j) ∧
+      ∀ n ≤ N, ∀ (H : SimpleGraph (Fin n)) (ports : Fin q → Option (Fin n)),
+        HasPolygonalRegistration A slot H ports →
+        ∃ S : TemplateSubdivision H K, ∀ j v, ports j = some v → S.vertex v = s j := by
+  classical
+  let Entries := Σ n : Fin (N + 1), SimpleGraph (Fin n.val) × (Fin q → Option (Fin n.val))
+  let I := {e : Entries // HasPolygonalRegistration A slot e.2.1 e.2.2}
+  let U (i : I) := Fin i.val.1.val
+  let H₀ (i : I) : SimpleGraph (U i) := i.val.2.1
+  let : ∀ i, Finite (U i) := fun _ => inferInstanceAs (Finite (Fin _))
+  let : ∀ i, LinearOrder (U i) := fun _ => inferInstanceAs (LinearOrder (Fin _))
+  choose D hD poly mark using fun i : I => i.2
+  obtain ⟨W, hW, K, d, s, conn, hd, hs, sub⟩ :=
+    receiver_overlay_connected_with_slots U H₀ D A slot hD hslot poly a ha ray
+  refine ⟨W, hW, K, d, s, conn, hd, hs, ?_⟩
+  intro n hn H ports feasible
+  let i : I := ⟨⟨⟨n, Nat.lt_succ_of_le hn⟩, H, ports⟩, feasible⟩
+  obtain ⟨S, hS⟩ := sub i
+  exact ⟨S, fun j v hj => d.injOn (mem_univ _) (mem_univ _)
+    ((hS v).trans ((mark i j v hj).trans (hs j).symm))⟩
+
 end Paper2.HighTangle
