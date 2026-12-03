@@ -98,3 +98,4 @@ public import Paper2.Surfaces.ArrangementConformalCore
 public import Paper2.Surfaces.ArrangementMajor
 public import Paper2.Surfaces.ArrangementTorso
 public import Paper2.Surfaces.ArrangementTorsoModel
+public import Paper2.Surfaces.TWFittedCut

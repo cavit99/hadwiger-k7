@@ -618,3 +618,4 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.projective_major_bound
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.lift_torso_separation
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.exists_rooted_torso_minor
+#check_surface_axioms Paper2.Surfaces.TWVortexFreeSide.exists_fitted_cut
