@@ -33,3 +33,7 @@ public import Paper2.ExtLinkages.NestRestriction
 public import Paper2.ExtLinkages.CrossedPaths
 public import Paper2.ExtLinkages.LargeSociety
 public import Paper2.ExtLinkages.ReversedDoublecross
+public import Paper2.ExtLinkages.SeparatedDoublecross
+public import Paper2.ExtLinkages.BranchRerouting
+public import Paper2.ExtLinkages.Turtle
+public import Paper2.ExtLinkages.LargeSocietyMinors

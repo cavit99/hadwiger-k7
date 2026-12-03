@@ -310,6 +310,28 @@ private def numberedBags {rails junctions : ℕ}
     List (CappedCylinderVertex rails junctions) :=
   (L[i.val]?.getD []).map certificateVertex
 
+/-- Initial ends of the four bumps and the connector, with a separate
+rail for each connector end. A Boolean records whether that end occurs
+after the initial end of its neighbouring bump. -/
+def gapDoublecrossLeft (first second : Bool) : Fin 5 → Fin 10 :=
+  ![if first then 0 else 1, 2, if second then 5 else 6, 7, if first then 1 else 0]
+
+/-- Final ends in the same ten-rail numbering. -/
+def gapDoublecrossRight (second : Bool) : Fin 5 → Fin 10 :=
+  ![3, 4, 8, 9, if second then 6 else 5]
+
+/-- The connector can use either of the two slots at each gap. The bags
+expand the first and fifth columns of the eight-rail certificate. -/
+theorem gap_doublecross_cylinder_certificate (first second : Bool) :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      (List.ofFn fun i => (gapDoublecrossLeft first second i, gapDoublecrossRight second i))) := by
+  refine minor_of_lists _ (numberedBags [
+    (if first then [1, 0] else [0, 1]) ++ [3, 13],
+    [2, 12, 11, 22, 10, 21, 19, 20, 29], [4, 14],
+    (if second then [6, 5] else [5, 6]) ++ [8, 18, 28, 27],
+    [9, 7, 17, 16, 15], [23, 24, 26, 25]]) ?_ ?_ ?_ <;>
+    cases first <;> cases second <;> decide
+
 /-- The gridlet with its shared terminal retained as a rail. -/
 theorem shared_toe_gridlet_certificate :
     IsMinor (clique 6) (cappedCylinder (rails := 7) (junctions := 0)

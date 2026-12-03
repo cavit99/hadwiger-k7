@@ -235,4 +235,18 @@ theorem reversedDoublecrossSociety_hasSeparatedDoublecross (s : ℕ) :
     rw [hV, hV]
     exact disjoint_left.mpr (fun x hx hy => end_sets_disjoint i j hij (ofLex x).2 hx hy)
 
+/-- The first end of the regression connector is outside the corrected
+interval in the reversed orientation. -/
+theorem reversedDoublecross_connector_outside_oriented_gap (s : ℕ) :
+    reversedDoublecrossOuterVertex s 3 ∉ closedSocietyInterval (reversedDoublecrossSociety s).Ω.reverse
+      (reversedDoublecrossOuterVertex s 9) (reversedDoublecrossOuterVertex s 1) := by
+  let Ω := (reversedDoublecrossSociety s).Ω
+  have h : outerVertex s 3 ∈ Ω.interval (outerVertex s 9) (outerVertex s 1) := by
+    exact Ω.mem_interval_of_lt (outerOrder_clockwise s) (i₁ := 0) (i₂ := 6) (i₃ := 8)
+      (by decide) (by decide) (by simp [reversedDoublecrossOuterOrder])
+  rintro (he | hi)
+  · exact h.1.2 he
+  · rw [interval_reverse_eq] at hi
+    exact Set.disjoint_left.mp (Ω.disjoint_interval_swap _ _) h hi
+
 end Paper2.ExtLinkages

@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtLinkages.CombedCylinder
 public import Paper2.ExtLinkages.BoundaryConfigurations
+import Paper2.ExtLinkages.LargeSociety
 import GraphMinor.GM09.Section10e
 import GraphMinor.GM09.Section9
 import GraphMinor.HP25.Gap43
@@ -314,7 +315,8 @@ theorem three_crossed_paths_minor_of_deep_nest :
   exact minor_of_three_perpendicular_crossed_paths hSG hcomp.1.1.2.1 hcross
     (hs₀ a b ((le_max_right _ _).trans hs) hSG hcomp hnest ha hb hne hc hpaths)
 
-private theorem three_crossings_of_clockwise {V : Type} {Ω : CyclicPerm V} {a b : Fin 3 → V}
+/-- The three antipodal pairs in a clockwise list of six ends cross pairwise. -/
+theorem three_crossings_of_clockwise {V : Type} {Ω : CyclicPerm V} {a b : Fin 3 → V}
     (h : Ω.IsClockwiseSeq [a 0, a 1, a 2, b 0, b 1, b 2]) :
     ∀ i j, i ≠ j → Ω.Crosses (a i) (b i) (a j) (b j) := by
   have h01 : Ω.Crosses (a 0) (b 0) (a 1) (b 1) :=
@@ -531,7 +533,8 @@ private theorem minor_of_clockwise_matching_cap {U V : Type} {F : SimpleGraph U}
       c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d)
     (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
     (t : Fin (2 * r) → V) (e : Fin r ⊕ Fin r ≃ Fin (2 * r))
-    (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
+    (Ω : CyclicPerm V) (hcw : Ω.IsClockwiseSeq (List.ofFn t))
+    (hΩ : ∀ a b c d, Ω.Crosses a b c d → N.Ω.Crosses a b c d)
     (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
     (certificate : IsMinor F (cappedCylinder (rails := 2 * r) (junctions := 0)
       (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G := by
@@ -590,7 +593,7 @@ private theorem minor_of_clockwise_matching_cap {U V : Type} {F : SimpleGraph U}
           Sum.elim (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr) z = t (e z) := by cases z <;> rfl
       rw [he, e.apply_symm_apply]
     simp only [houter] at htransfer
-    have hinner : O.Ω₀.Crosses (w (π i)) (w (π j)) (w c) (w d) := htransfer hcr
+    have hinner : O.Ω₀.Crosses (w (π i)) (w (π j)) (w c) (w d) := htransfer (hΩ _ _ _ _ hcr)
     have hcw' (k : Fin (2 * r)) : w k = foot (π.symm k) := by simpa using hπ (π.symm k)
     rwa [hπ, hπ, hcw', hcw'] at hinner
   have hadj (i j : Fin (2 * r)) (hij : (railCycle (2 * r)).Adj i j) :
@@ -674,7 +677,7 @@ theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph
     (certificate : IsMinor F (cappedCylinder (rails := 8) (junctions := 0)
       (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
   minor_of_clockwise_matching_cap (r := 4) rimArc_spec_eight separated_from_rim_edge
-    hSG hN t e hcw h certificate
+    hSG hN t e N.Ω hcw (fun _ _ _ _ h => h) h certificate
 
 private def gridletLeft (secondOrder : Bool) : Fin 4 → Fin 8 :=
   ![0, 1, 2, if secondOrder then 3 else 4]
@@ -844,6 +847,64 @@ theorem open_separated_doublecross_minor_of_deep_nest :
     (fun i => hcomp.2.1.symm ▸ (hT i).2.2.2) (fun i => (hT i).2.1) hc
     ⟨T, fun i => (hT i).1, fun _ _ hij => hd (hinj.ne hij)⟩
   exact minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
-    hSG hcomp.1.1.2.1 t openDoublecrossLabels hcw' h separated_doublecross_cylinder_certificate
+    hSG hcomp.1.1.2.1 t openDoublecrossLabels N.Ω hcw' (fun _ _ _ _ h => h)
+    h separated_doublecross_cylinder_certificate
+
+private noncomputable def gapDoublecrossLabels (first second : Bool) : Fin 5 ⊕ Fin 5 ≃ Fin 10 :=
+  Equiv.ofBijective (Sum.elim (gapDoublecrossLeft first second) (gapDoublecrossRight second)) (by
+    unfold Function.Bijective Function.Injective Function.Surjective
+    cases first <;> cases second <;> decide)
+
+/-- All placements of a disjoint connector at the ten boundary
+attachments, in either orientation. -/
+theorem gap_doublecross_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (first second : Bool) (Ω : CyclicPerm V) (t : Fin 10 → V) (P : Fin 5 → Graph V (Sym2 V)),
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (Ω = S.Ω ∨ Ω = S.Ω.reverse) → Ω.IsClockwiseSeq (List.ofFn t) →
+      (∀ i, S.IsOmegaPathWithEnds (P i) (t (gapDoublecrossLeft first second i))
+        (t (gapDoublecrossRight second i))) →
+      (Pairwise fun i j => Disjoint V(P i) V(P j)) → IsMinor (clique 6) G := by
+  obtain ⟨s₀, hs₀⟩ := perpendicular_matching_entering_core_of_deep_nest 5
+  refine ⟨max 1 s₀, le_max_left _ _, ?_⟩
+  intro V _ G S S₀ N s first second Ω t P hs hSG hcomp hnest hΩ hcw hP hd
+  let e := gapDoublecrossLabels first second
+  let a : Fin 5 → V := t ∘ e ∘ Sum.inl
+  let b : Fin 5 → V := t ∘ e ∘ Sum.inr
+  have hΩcr (x y z w : V) (h : Ω.Crosses x y z w) : N.Ω.Crosses x y z w := by
+    rw [hcomp.2.1]
+    rcases hΩ with rfl | rfl
+    · exact h
+    · exact crosses_reverse_iff.mp h
+  have h01 : N.Ω.Crosses (a 0) (b 0) (a 1) (b 1) := by
+    apply hΩcr
+    apply crossed_quadruple_of_clockwise hcw
+      (a := gapDoublecrossLeft first second 0) (b := 2) (c := 3) (d := 4) <;>
+      cases first <;> cases second <;> decide
+  have h23 : N.Ω.Crosses (a 2) (b 2) (a 3) (b 3) := by
+    apply hΩcr
+    apply crossed_quadruple_of_clockwise hcw
+      (a := gapDoublecrossLeft first second 2) (b := 7) (c := 8) (d := 9) <;>
+      cases first <;> cases second <;> decide
+  have hsep : N.Ω.Crosses (a 4) (b 4) (a 1) (a 3) := by
+    apply hΩcr
+    apply crossed_quadruple_of_clockwise hcw
+      (a := gapDoublecrossLeft first second 4) (b := 2) (c := gapDoublecrossRight second 4)
+      (d := 7) <;> cases first <;> cases second <;> decide
+  have hc : MatchingEntersCore N.Ω a b := by
+    intro i
+    fin_cases i
+    · exact Or.inl ⟨1, by decide, h01.symm⟩
+    · exact Or.inl ⟨0, by decide, h01⟩
+    · exact Or.inl ⟨3, by decide, h23.symm⟩
+    · exact Or.inl ⟨2, by decide, h23⟩
+    · exact Or.inr ⟨1, by decide, 3, by decide, ⟨0, by decide, h01⟩, ⟨2, by decide, h23⟩, hsep⟩
+  have h := hs₀ a b ((le_max_right _ _).trans hs) hSG hcomp hnest
+    (fun i => hcomp.2.1.symm ▸ (hP i).2.2.1)
+    (fun i => hcomp.2.1.symm ▸ (hP i).2.2.2) (fun i => (hP i).2.1) hc
+    ⟨P, fun i => (hP i).1, hd⟩
+  exact minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
+    hSG hcomp.1.1.2.1 t e Ω hcw hΩcr h (gap_doublecross_cylinder_certificate first second)
 
 end Paper2.ExtLinkages
