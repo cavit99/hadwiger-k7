@@ -8,6 +8,7 @@ public import Paper2.HighTangle.RootedPlanting
 public import Paper2.HighTangle.Society
 public import Paper2.OrdinaryPinwheel
 public import Paper2.HighTangle.Threshold
+public import Paper2.HighTangle.ZoneClearing
 
 @[expose] public section
 
@@ -72,6 +73,12 @@ structure HighTangleExternalInputs (D : ArrangementProjection) : Prop where
   /-- Dvořák–Thomas, Theorem 27, for minors rooted at vertices
   separated in the metric of the respectful tangle. -/
   DT2014_rooted : DT2014_27
+  /-- Dvořák–Thomas, Lemma 26, far edges in the respectful metric. -/
+  DT2014_far : DT2014_far_edge
+  /-- Dvořák–Thomas, Lemma 33, construction of zones. -/
+  DT2014_zones : DT2014_zone
+  /-- Dvořák–Thomas, Lemma 34, clearing a zone. -/
+  DT2014_clearing : DT2014_clear
   /-- Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8. -/
   KNTWlarge : KNTWlarge_1_8
   /-- Kawarabayashi–Norin–Thomas–Wollan, Theorems 11.1 and 11.2. -/

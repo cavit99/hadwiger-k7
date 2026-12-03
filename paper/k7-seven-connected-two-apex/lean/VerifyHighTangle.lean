@@ -39,6 +39,14 @@ import Lean
 #print axioms Paper2.HighTangle.lift_fan_at_anchor
 #print axioms Paper2.HighTangle.boundary_meets_connected_set
 #print axioms Paper2.HighTangle.pocket_misses_some_ring
+#print axioms Paper2.HighTangle.pocket_meets_inner_rim
+#print axioms Paper2.HighTangle.pocketCompletion_reachable
+#print axioms Paper2.HighTangle.pocketCompletion_connected
+#print axioms Paper2.HighTangle.pocketCompletion_adj_protected
+#print axioms Paper2.HighTangle.clear_bounded_diameter_groups
+#print axioms Paper2.HighTangle.clear_nondispersed_vertices
+#print axioms Paper2.HighTangle.carry_designated_faces
+#print axioms Paper2.HighTangle.some_disc_avoids_designated_faces
 #print axioms Paper2.HighTangle.exists_disjoint_member_of_small_set
 #print axioms Paper2.HighTangle.independent_of_outdegree_bound
 #print axioms Paper2.HighTangle.retain_nonconflicting_fans
@@ -93,6 +101,14 @@ run_cmd do
       ``Paper2.HighTangle.lift_fan_at_anchor,
       ``Paper2.HighTangle.boundary_meets_connected_set,
       ``Paper2.HighTangle.pocket_misses_some_ring,
+      ``Paper2.HighTangle.pocket_meets_inner_rim,
+      ``Paper2.HighTangle.pocketCompletion_reachable,
+      ``Paper2.HighTangle.pocketCompletion_connected,
+      ``Paper2.HighTangle.pocketCompletion_adj_protected,
+      ``Paper2.HighTangle.clear_bounded_diameter_groups,
+      ``Paper2.HighTangle.clear_nondispersed_vertices,
+      ``Paper2.HighTangle.carry_designated_faces,
+      ``Paper2.HighTangle.some_disc_avoids_designated_faces,
       ``Paper2.HighTangle.exists_disjoint_member_of_small_set,
       ``Paper2.HighTangle.independent_of_outdegree_bound,
       ``Paper2.HighTangle.retain_nonconflicting_fans,
