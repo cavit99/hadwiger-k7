@@ -91,43 +91,19 @@ theorem windmill_cross_avoiding_most_vanes {m : ℕ} {x : V} {u z v : Fin m → 
       obtain ⟨W⟩ := hs.2 (z i) hz w hw
       obtain ⟨W', _⟩ := exists_walk_up_of_le (le_subgraphUnion_right (hP' i) (hQ' i)) W
       exact ⟨z i, hUΩ.symm ▸ And.intro hbar hne, ⟨W'⟩⟩
-  obtain ⟨L, R, a, b, c, d, hL, hR, hLR, hcr, hhits⟩ :=
-    exists_cross_meeting_only_pieces_at_feet F
+  obtain ⟨L, R, I, hcross, hcard, havoids⟩ :=
+    exists_cross_avoiding_most_pieces F
       (fun i => subgraphUnion_le (hP' i) (hQ' i)) hdis hroots (cross_after_deleting_hub hc hnr h.1)
   obtain ⟨⟨hd, p, q, r, s, hL', hR', hcr'⟩, hx⟩ :=
-    isCross_deleteBarVertex_iff.mp (show U.IsCross L R from ⟨hLR, a, b, c, d, hL, hR, hcr⟩)
+    isCross_deleteBarVertex_iff.mp hcross
   obtain ⟨A, hAL, B, hBR, a', c', b', d', hA, hB, hAB, hcross⟩ :=
     ExtLinkages.exists_clean_cross_subpaths hL' hR' hd hcr'
-  let I := Finset.univ.filter fun i => ((V(L) ∪ V(R)) ∩ V(F i)).Nonempty
-  have hI (i : Fin m) : i ∈ I ↔ ((V(L) ∪ V(R)) ∩ V(F i)).Nonempty := by simp [I]
-  have select (i : I) : ∃ y : V, y ∈ V(F i) ∧ y ∈ ({a, b, c, d} : Set V) := by
-    rcases hhits i ((hI i).mp i.property) with h | h | h | h
-    · exact ⟨a, h, Or.inl rfl⟩
-    · exact ⟨b, h, Or.inr (Or.inl rfl)⟩
-    · exact ⟨c, h, Or.inr (Or.inr (Or.inl rfl))⟩
-    · exact ⟨d, h, Or.inr (Or.inr (Or.inr rfl))⟩
-  choose f hf hfeet using select
-  have hinj : Function.Injective f := by
-    intro i j he
-    apply Subtype.ext
-    by_contra hne
-    exact Set.disjoint_left.mp (hdis hne) (hf i) (he.symm ▸ hf j)
-  have hcard : I.card ≤ 4 := by
-    rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card, ← ncard_range_of_injective hinj]
-    refine (ncard_le_ncard (range_subset_iff.mpr hfeet) (by simp)).trans ?_
-    exact (ncard_insert_le _ _).trans (by
-      have hb := ncard_insert_le b ({c, d} : Set V)
-      have hc := ncard_insert_le c ({d} : Set V)
-      rw [ncard_singleton] at hc
-      omega)
   have hsub := union_subset_union hAL.vertexSet_mono hBR.vertexSet_mono
   refine ⟨A, B, a', b', c', d', I, hA, hB, hAB, hcross, fun he => hx (hsub he), hcard, ?_⟩
   intro i hi
   apply Set.disjoint_left.mpr
   intro w hw hw'
-  apply hi
-  apply (hI i).mpr
-  refine ⟨w, hsub hw, ?_⟩
+  apply Set.disjoint_left.mp (havoids i hi) (hsub hw)
   rw [hver]
   exact ⟨hw', fun he => hx (he ▸ hsub hw)⟩
 

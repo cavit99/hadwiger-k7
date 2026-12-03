@@ -13,6 +13,7 @@ public import Paper2.ExtKNTW18.Reduction
 public import Paper2.ExtKNTW18.IntervalSelection
 public import Paper2.ExtKNTW18.CrossCover
 public import Paper2.ExtKNTW18.Fans
+public import Paper2.ExtKNTW18.FanReroute
 public import Paper2.ExtKNTW18.CrossReroute
 public import Paper2.ExtKNTW18.Windmills
 public import Paper2.ExtKNTW18.WindmillPlacement
