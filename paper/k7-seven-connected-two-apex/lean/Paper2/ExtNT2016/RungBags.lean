@@ -106,6 +106,18 @@ private theorem core_touches {T : Set V} {B K : G.Subgraph} (hd : Disjoint K.ver
   · exact (Set.disjoint_left.1 hd hx' hT).elim
   · exact ⟨y, hy, B.adj_sub hxy⟩
 
+private theorem exterior_mem_core {T : Set V} {B K : G.Subgraph}
+    (hA : ∀ u v, B.Adj u v → K.Adj u v ∨ (u ∈ K.verts ∧ v ∈ T) ∨ (v ∈ K.verts ∧ u ∈ T))
+    (hV : ∀ u ∈ B.verts, u ∈ K.verts ∨ ∃ v ∈ K.verts, B.Adj u v) :
+    B.verts \ T ⊆ K.verts := by
+  rintro x ⟨hx, hxT⟩
+  rcases hV x hx with hx | ⟨y, _, hxy⟩
+  · exact hx
+  · rcases hA x y hxy with ha | ⟨hx, _⟩ | ⟨_, hx⟩
+    · exact K.edge_vert ha
+    · exact hx
+    · exact (hxT hx).elim
+
 private theorem direct_link_end {u v x y : V} (h : G.Adj u v)
     (hx : x ∈ (G.subgraphOfAdj h).verts) (hy : y ∈ (G.subgraphOfAdj h).verts)
     (hne : x ≠ y) : G.Adj x y := by
@@ -118,16 +130,19 @@ private theorem direct_link_end {u v x y : V} (h : G.Adj u v)
 
 variable {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
 
+def vaneExterior (M : FeasibleMould S hubs) (i : Fin 52) : Set V :=
+  {x | x ∉ S.carrier.verts ∪ range hubs ∧ ∃ a, x ∈ (M.link i a).verts}
+
 /-- The vertices available to a vane are the interior of its own rung
 and exterior vertices from its own links. -/
 def vaneRegion (M : FeasibleMould S hubs) (i : Fin 52) : Set V :=
-  S.interior (markedRung i) ∪
-    {x | x ∉ S.carrier.verts ∪ range hubs ∧ ∃ a, x ∈ (M.link i a).verts}
+  S.interior (markedRung i) ∪ vaneExterior M i
 
 structure VaneBag (M : FeasibleMould S hubs) (i : Fin 52) where
   verts : Set V
   connected : (G.induce verts).Connected
   located : verts ⊆ vaneRegion M i
+  exterior : vaneExterior M i ⊆ verts
   start : ∃ x ∈ verts, G.Adj (S.vertex (markedRung i).start) x
   finish : ∃ x ∈ verts, G.Adj (S.vertex (markedRung i).finish) x
   hub : ∀ a, ∃ x ∈ verts, G.Adj (hubs a) x
@@ -135,41 +150,53 @@ structure VaneBag (M : FeasibleMould S hubs) (i : Fin 52) where
 private theorem extend_at_interior (M : FeasibleMould S hubs) (i : Fin 52) (a : Fin 2)
     {x : V} (hx : x ∈ S.interior (markedRung i)) (hB : x ∈ (M.link i a).verts) :
     ∃ B : Set V, (G.induce B).Connected ∧ S.interior (markedRung i) ⊆ B ∧
-      B ⊆ vaneRegion M i ∧ ∃ y ∈ B, G.Adj (hubs a) y := by
+      B ⊆ vaneRegion M i ∧ (M.link i a).verts \ (S.carrier.verts ∪ range hubs) ⊆ B ∧
+      ∃ y ∈ B, G.Adj (hubs a) y := by
   let I := S.interior (markedRung i)
   have hI := interior_connected S (markedRung i) ⟨x, hx⟩
   have hHub : hubs a ∈ range hubs := ⟨a, rfl⟩
   have hxS := S.interior_subset _ hx
-  rcases M.isLink i a with hd | ⟨K, hK, hd, hle, _, ht⟩
-  · obtain ⟨u, v, huv, _, _, _, hEq⟩ := hd
+  rcases M.isLink i a with hd | ⟨K, hK, hd, hle, hA, ht⟩
+  · obtain ⟨u, v, huv, hu, hv, _, hEq⟩ := hd
     have hne : hubs a ≠ x := fun he => Set.disjoint_left.1 M.outside hHub (he ▸ hxS)
-    exact ⟨I, hI, Subset.rfl, subset_union_left,
+    refine ⟨I, hI, Subset.rfl, subset_union_left, ?_,
       x, hx, direct_link_end huv (hEq ▸ M.hub_mem i a) (hEq ▸ hB) hne⟩
+    rintro y ⟨hy, hyT⟩
+    rw [hEq, subgraphOfAdj_verts, mem_insert_iff, mem_singleton_iff] at hy
+    exact (hyT (hy.elim (fun e => e ▸ hu) (fun e => e ▸ hv))).elim
   · obtain ⟨u, hu, hxu⟩ := core_touches hd ht hB (Or.inl hxS)
     obtain ⟨v, hv, hav⟩ := core_touches hd ht (M.hub_mem i a) (Or.inr hHub)
     refine ⟨I ∪ K.verts, connected_induce_union hI.preconnected
-      hK.induce_verts.preconnected hx hu hxu, subset_union_left, ?_, v, Or.inr hv, hav⟩
-    rintro y (hy | hy)
-    · exact Or.inl hy
-    · exact Or.inr ⟨fun h => Set.disjoint_left.1 hd hy h, a, hle.1 hy⟩
+      hK.induce_verts.preconnected hx hu hxu, subset_union_left, ?_, ?_, v, Or.inr hv, hav⟩
+    · rintro y (hy | hy)
+      · exact Or.inl hy
+      · exact Or.inr ⟨fun h => Set.disjoint_left.1 hd hy h, a, hle.1 hy⟩
+    · intro y hy
+      exact Or.inr (exterior_mem_core hA ht hy)
 
 /-- The two feasibility alternatives give a vane branch set, carrying
 both hub contacts as well as both rung contacts. -/
 theorem exists_vaneBag (M : FeasibleMould S hubs) (i : Fin 52) :
     Nonempty (VaneBag M i) := by
   classical
+  let T := S.carrier.verts ∪ range hubs
   by_cases hi : ∀ a, ∃ x ∈ S.interior (markedRung i), x ∈ (M.link i a).verts
   · have build (a : Fin 2) : ∃ B : Set V, (G.induce B).Connected ∧
         S.interior (markedRung i) ⊆ B ∧ B ⊆ vaneRegion M i ∧
+        (M.link i a).verts \ T ⊆ B ∧
         ∃ y ∈ B, G.Adj (hubs a) y := by
       obtain ⟨x, hx, hB⟩ := hi a
       exact extend_at_interior M i a hx hB
-    obtain ⟨B₀, h₀, hI₀, hR₀, hA₀⟩ := build 0
-    obtain ⟨B₁, h₁, hI₁, hR₁, hA₁⟩ := build 1
+    obtain ⟨B₀, h₀, hI₀, hR₀, hE₀, hA₀⟩ := build 0
+    obtain ⟨B₁, h₁, hI₁, hR₁, hE₁, hA₁⟩ := build 1
     obtain ⟨x, hx, _⟩ := hi 0
     obtain ⟨hs, ht⟩ := interior_touches S (markedRung i) ⟨x, hx⟩
     refine ⟨⟨B₀ ∪ B₁, induce_union_connected h₀.preconnected h₁.preconnected
-      ⟨x, hI₀ hx, hI₁ hx⟩, union_subset hR₀ hR₁, ?_, ?_, ?_⟩⟩
+      ⟨x, hI₀ hx, hI₁ hx⟩, union_subset hR₀ hR₁, ?_, ?_, ?_, ?_⟩⟩
+    · rintro y ⟨hy, a, ha⟩
+      fin_cases a
+      · exact Or.inl (hE₀ ⟨ha, hy⟩)
+      · exact Or.inr (hE₁ ⟨ha, hy⟩)
     · exact hs.imp fun _ h => ⟨Or.inl (hI₀ h.1), h.2⟩
     · exact ht.imp fun _ h => ⟨Or.inl (hI₀ h.1), h.2⟩
     · intro a
@@ -181,7 +208,7 @@ theorem exists_vaneBag (M : FeasibleMould S hubs) (i : Fin 52) :
     rcases M.attachment i a with ⟨x, hx, hxB⟩ | ⟨hs, ht, heq⟩
     · exact (ha x hx hxB).elim
     have hHub (b : Fin 2) : hubs b ∈ (M.link i a).verts := heq b ▸ M.hub_mem i b
-    rcases M.isLink i a with hd | ⟨K, hK, hd, hle, _, h⟩
+    rcases M.isLink i a with hd | ⟨K, hK, hd, hle, hA, h⟩
     · obtain ⟨u, v, huv, _, _, _, he⟩ := hd
       let e := markedRung i
       have ha' : hubs a ≠ S.vertex e.start := fun hh =>
@@ -197,8 +224,10 @@ theorem exists_vaneBag (M : FeasibleMould S hubs) (i : Fin 52) :
         rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl
         all_goals first | exact hxy rfl | exact hxz rfl | exact hyz rfl
       exact (hpair (he ▸ hHub a) (he ▸ hs) (he ▸ ht) ha' hb' hne).elim
-    · refine ⟨⟨K.verts, hK.induce_verts, ?_, ?_, ?_, ?_⟩⟩
+    · refine ⟨⟨K.verts, hK.induce_verts, ?_, ?_, ?_, ?_, ?_⟩⟩
       · exact fun _ hx => Or.inr ⟨fun hz => Set.disjoint_left.1 hd hx hz, a, hle.1 hx⟩
+      · rintro y ⟨hy, b, hb⟩
+        exact exterior_mem_core hA h ⟨(heq b).symm ▸ hb, hy⟩
       · exact core_touches hd h hs (Or.inl (branch_mem_carrier S _))
       · exact core_touches hd h ht (Or.inl (branch_mem_carrier S _))
       · exact fun b => core_touches hd h (hHub b) (Or.inr ⟨b, rfl⟩)

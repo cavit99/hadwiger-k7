@@ -224,4 +224,68 @@ theorem pinwheel_isIsoMinor [Finite V] :
   · exact N.disjoint
   · exact N.contact
 
+/-- An additional edge between the subdividing vertices of two rungs. -/
+def pinwheelWithVaneChord (kept : Set (Fin 52)) (i j : kept) :
+    SimpleGraph (PinwheelVertex kept) :=
+  pinwheel kept ⊔ fromEdgeSet {s(Sum.inr (Sum.inl i), Sum.inr (Sum.inl j))}
+
+/-- The prefix of a connector is absorbed into its first vane branch
+set. Its last edge supplies the extra contact to the second vane. -/
+theorem chord_minor_of_connector (B : ∀ i : kept, VaneBag M i.val) (i j : kept)
+    {D : Set V} (hc : (G.induce D).Connected) (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (hmeet : ((B i).verts ∩ D).Nonempty)
+    (havoid : ∀ k : kept, k ≠ i → Disjoint D (B k).verts)
+    (htouch : ∃ x ∈ D, ∃ y ∈ (B j).verts, G.Adj x y) :
+    IsMinor (pinwheelWithVaneChord kept i j) G := by
+  classical
+  let N := modelOfVaneBags M kept B
+  let left : PinwheelVertex kept := .inr (.inl i)
+  let right : PinwheelVertex kept := .inr (.inl j)
+  let A := Function.update N.bag left (N.bag left ∪ D)
+  have hl : A left = N.bag left ∪ D := Function.update_self ..
+  have hr {v : PinwheelVertex kept} (hv : v ≠ left) : A v = N.bag v :=
+    Function.update_of_ne hv ..
+  have hsub (v : PinwheelVertex kept) : N.bag v ⊆ A v := by
+    by_cases hv : v = left
+    · subst v
+      rw [hl]
+      exact subset_union_left
+    · rw [hr hv]
+  have hdisj {v : PinwheelVertex kept} (hv : v ≠ left) : Disjoint D (N.bag v) := by
+    rcases v with v | (k | a)
+    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inl (railBag_subset S kept v hy)))
+    · exact havoid k (fun e => hv (congrArg (fun k => Sum.inr (Sum.inl k)) e))
+    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inr ⟨a, hy.symm⟩))
+  have hpair : ∀ ⦃u v⦄, u ≠ v → Disjoint (A u) (A v) := by
+    intro u v huv
+    by_cases hu : u = left
+    · subst u
+      rw [hl, hr huv.symm, disjoint_union_left]
+      exact ⟨N.disjoint huv, hdisj huv.symm⟩
+    · by_cases hv : v = left
+      · subst v
+        rw [hr hu, hl, disjoint_union_right]
+        exact ⟨N.disjoint huv, (hdisj hu).symm⟩
+      · rw [hr hu, hr hv]
+        exact N.disjoint huv
+  refine ⟨⟨A, ?_, hpair, ?_⟩⟩
+  · intro v
+    by_cases hv : v = left
+    · subst v
+      rw [hl]
+      exact induce_union_connected (N.connected left).preconnected hc.preconnected hmeet
+    · rw [hr hv]
+      exact N.connected v
+  · intro u v huv
+    rcases huv with huv | huv
+    · obtain ⟨x, hx, y, hy, hxy⟩ := N.contact huv
+      exact ⟨x, hsub u hx, y, hsub v hy, hxy⟩
+    · have he : s(u, v) = s(left, right) := huv.1
+      obtain ⟨x, hx, y, hy, hxy⟩ := htouch
+      have hx' : x ∈ A left := hl ▸ Or.inr hx
+      have hy' : y ∈ A right := hsub right hy
+      rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact ⟨x, hx', y, hy', hxy⟩
+      · exact ⟨y, hy', x, hx', hxy.symm⟩
+
 end Paper2.ExtNT2016
