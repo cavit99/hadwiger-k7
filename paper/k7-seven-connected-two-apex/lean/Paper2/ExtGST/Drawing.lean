@@ -29,16 +29,18 @@ theorem image_eq_gr {p q : ℕ} (A : RailedAnnulus G p q) (B : G.Subgraph) :
     · exact Or.inl hz
     · exact Or.inr ⟨u, v, ⟨hb, ha⟩, hz⟩
 
+theorem image_mono {p q : ℕ} (A : RailedAnnulus G p q) {B C : G.Subgraph}
+    (h : B ≤ C) : A.image B ⊆ A.image C := by
+  rw [image_eq_gr, image_eq_gr]
+  refine union_subset_union (Set.image_mono (inter_subset_inter_left _ h.1)) ?_
+  apply sUnion_mono
+  rintro e ⟨u, v, hD, hA, rfl⟩
+  exact ⟨u, v, h.2 hD, hA, rfl⟩
+
 /-- Intersections of the pictured subgraphs are their graphical intersections. -/
 theorem image_inf {p q : ℕ} (A : RailedAnnulus G p q) (B C : G.Subgraph) :
     A.image (B ⊓ C) = A.image B ∩ A.image C := by
-  have image_mono' {D E : G.Subgraph} (h : D ≤ E) : A.image D ⊆ A.image E := by
-    rw [image_eq_gr, image_eq_gr]
-    refine union_subset_union (image_mono (inter_subset_inter_left _ h.1)) ?_
-    apply sUnion_mono
-    rintro e ⟨u, v, hD, hA, rfl⟩
-    exact ⟨u, v, h.2 hD, hA, rfl⟩
-  refine subset_antisymm (subset_inter (image_mono' inf_le_left) (image_mono' inf_le_right)) ?_
+  refine subset_antisymm (subset_inter (image_mono A inf_le_left) (image_mono A inf_le_right)) ?_
   have vertex (D : G.Subgraph) {w : V} (hw : w ∈ A.compass.verts)
       (h : A.drawing.pt w ∈ A.image D) : w ∈ D.verts := by
     rw [image_eq_gr] at h

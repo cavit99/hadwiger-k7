@@ -7,3 +7,6 @@ import Paper2.ExtGST
 #print axioms Paper2.ExtGST.ring_image_jordan
 #print axioms Paper2.ExtGST.rail_image_line
 #print axioms Paper2.ExtGST.annular_crosscut
+#print axioms Paper2.ExtGST.annular_sectors
+#print axioms Paper2.ExtGST.combed_linkage_of_sameEffectOn
+#print axioms Paper2.ExtGST.exists_sphericalCompass

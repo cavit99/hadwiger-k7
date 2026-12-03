@@ -1,6 +1,7 @@
 module
 
 public import GraphMinor.Surface.ArcTools
+public import GraphMinor.Surface.ChartCells
 public import GraphMinor.Surface.PlaneDisc
 public import GraphMinor.Surface.SurfaceGraph
 
@@ -57,5 +58,204 @@ theorem annular_crosscut {F I P Q A : Set ℂ} {a b s t : ℂ}
   · exact union_subset_union (cut.union ▸ subset_union_right) hE.subset
   · rw [← hE]
     exact theta.inner_sdiff
+
+private theorem theta_of_lines {A B C : Set ℂ} {s t : ℂ}
+    (hF : IsOArc (A ∪ B)) (ha : IsLineWithEnds A s t) (hb : IsLineWithEnds B s t)
+    (hc : IsLineWithEnds C s t) (hst : s ≠ t) (hAB : A ∩ B ⊆ {s, t})
+    (hin : C \ {s, t} ⊆ inner (A ∪ B)) :
+    IsTheta (A ∪ B) (A ∪ C) (B ∪ C) A B C s t ∧
+      IsOArc (A ∪ C) ∧ IsOArc (B ∪ C) := by
+  obtain ⟨φ⟩ := hF
+  obtain ⟨a, ha, ra, a₀, a₁⟩ := ha.exists_arc
+  obtain ⟨b, hb, rb, b₀, b₁⟩ := hb.exists_arc
+  obtain ⟨c, hc, rc, c₀, c₁⟩ := hc.exists_arc
+  have cut : IsCut (A ∪ B) a b c := by
+    refine ⟨ha, hb, hc, a₀.trans c₀.symm, a₁.trans c₁.symm, b₀.trans c₀.symm,
+      b₁.trans c₁.symm, by simpa only [c₀, c₁], by rw [ra, rb], ?_, ?_⟩
+    · intro x y hxy
+      have hx : a x ∈ ({s, t} : Set ℂ) := hAB
+        ⟨ra ▸ mem_range_self x, rb ▸ hxy.symm ▸ mem_range_self y⟩
+      rcases hx with hx | hx
+      · have hx' : a x = s := hx
+        exact Or.inl ⟨ha.2 (hx'.trans a₀.symm), hb.2 (hxy.symm.trans (hx'.trans b₀.symm))⟩
+      · have hx' := mem_singleton_iff.1 hx
+        exact Or.inr ⟨ha.2 (hx'.trans a₁.symm), hb.2 (hxy.symm.trans (hx'.trans b₁.symm))⟩
+    · intro r hr₀ hr₁
+      refine hin ⟨rc ▸ mem_range_self r, ?_⟩
+      rintro (he | he)
+      · exact hr₀ (hc.2 ((show c r = s from he).trans c₀.symm))
+      · exact hr₁ (hc.2 ((mem_singleton_iff.1 he).trans c₁.symm))
+  refine ⟨?_, ?_, ?_⟩
+  · simpa only [side, ra, rb, rc, c₀, c₁] using cut.isTheta (isJordanParts φ)
+  · rw [← ra, ← rc]
+    exact cut.oArc_side
+  · rw [← rb, ← rc]
+    exact cut.symm.oArc_side
+
+/-- Removing two disjoint proper rungs from the open annulus leaves
+the two Jordan domains bounded by arcs of the rims and the rungs. -/
+theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
+    (hF : IsOArc F) (hI : IsOArc I) (ha : a ∈ F) (hb : b ∈ F)
+    (hP : IsLineWithEnds P a s) (hQ : IsLineWithEnds Q b t)
+    (hs : s ∈ I) (ht : t ∈ I) (hIin : closedInner I ⊆ inner F)
+    (hPI : P ∩ I = {s}) (hQI : Q ∩ I = {t}) (hPQ : Disjoint P Q)
+    (hPF : P \ {a} ⊆ inner F) (hQF : Q \ {b} ⊆ inner F) :
+    ∃ J₁ J₂ : Set ℂ, IsOArc J₁ ∧ IsOArc J₂ ∧
+      J₁ ⊆ F ∪ I ∪ P ∪ Q ∧ J₂ ⊆ F ∪ I ∪ P ∪ Q ∧
+      Disjoint (inner J₁) (inner J₂) ∧
+      inner F \ (closedInner I ∪ P ∪ Q) = inner J₁ ∪ inner J₂ := by
+  obtain ⟨φ⟩ := hF
+  obtain ⟨ψ⟩ := hI
+  have hab : a ≠ b := fun eq => disjoint_left.1 hPQ hP.left_mem (eq.symm ▸ hQ.left_mem)
+  have hst : s ≠ t := fun eq => disjoint_left.1 hPQ hP.right_mem (eq.symm ▸ hQ.right_mem)
+  obtain ⟨f, g, hf, hg, hf₀, hf₁, hg₀, hg₁, hfg, hfgMeets⟩ := exists_two_arcs φ ha hb hab
+  obtain ⟨u, v, hu, hv, hu₀, hu₁, hv₀, hv₁, huv, huvMeets⟩ := exists_two_arcs ψ hs ht hst
+  let U := range u
+  let V := range v
+  let C := P ∪ U ∪ Q
+  have hU : IsLineWithEnds U s t := by simpa only [hu₀, hu₁] using hu.isLineWithEnds
+  have hV : IsLineWithEnds V s t := by simpa only [hv₀, hv₁] using hv.isLineWithEnds
+  have hUI : U ⊆ I := huv ▸ subset_union_left
+  have hVI : V ⊆ I := huv ▸ subset_union_right
+  have hUV : U ∩ V ⊆ {s, t} := by
+    rintro _ ⟨⟨i, rfl⟩, j, hji⟩
+    rcases huvMeets i j hji.symm with ⟨rfl, _⟩ | ⟨rfl, _⟩
+    · exact Or.inl hu₀
+    · exact Or.inr hu₁
+  have hPU := inter_eq_singleton_of_arc hPI hUI hP.right_mem hU
+  have hQU := inter_eq_singleton_of_arc hQI hUI hQ.right_mem hU.symm
+  have hPUQ : (P ∪ U) ∩ Q = {t} := by
+    rw [union_inter_distrib_right, disjoint_iff_inter_eq_empty.1 hPQ, empty_union, inter_comm]
+    exact hQU
+  have hC : IsLineWithEnds C a b := (hP.union hU hPU).union hQ.symm hPUQ
+  have hCin : C \ {a, b} ⊆ inner F := by
+    rintro x ⟨(hx | hx) | hx, hxoff⟩
+    · exact hPF ⟨hx, fun he => hxoff (Or.inl he)⟩
+    · exact hIin (Or.inr (hUI hx))
+    · exact hQF ⟨hx, fun he => hxoff (Or.inr he)⟩
+  have hfg' : range f ∩ range g ⊆ {a, b} := by
+    rintro _ ⟨⟨i, rfl⟩, j, hji⟩
+    rcases hfgMeets i j hji.symm with ⟨rfl, _⟩ | ⟨rfl, _⟩
+    · exact Or.inl hf₀
+    · exact Or.inr hf₁
+  obtain ⟨T, hJ₁, hJ₂⟩ := theta_of_lines (A := range f) (B := range g) (C := C)
+    (hfg.symm ▸ (show IsOArc F from ⟨φ⟩)) (by simpa only [hf₀, hf₁] using hf.isLineWithEnds)
+    (by simpa only [hg₀, hg₁] using hg.isLineWithEnds) hC hab hfg'
+    (hfg.symm ▸ hCin)
+  have theta : IsTheta F (range f ∪ C) (range g ∪ C) (range f) (range g) C a b := hfg ▸ T
+  have hVin : V \ {s, t} ⊆ inner (range f ∪ C) ∪ inner (range g ∪ C) := by
+    rw [← theta.inner_sdiff]
+    rintro x ⟨hx, hne⟩
+    refine ⟨hIin (Or.inr (hVI hx)), ?_⟩
+    rintro ((hxP | hxU) | hxQ)
+    · have hxs : x ∈ P ∩ I := ⟨hxP, hVI hx⟩
+      rw [hPI] at hxs
+      exact hne (Or.inl (mem_singleton_iff.1 hxs))
+    · exact hne (hUV ⟨hxU, hx⟩)
+    · have hxt : x ∈ Q ∩ I := ⟨hxQ, hVI hx⟩
+      rw [hQI] at hxt
+      exact hne (Or.inr hxt)
+  have hside := hV.isPreconnected_diff.subset_or_subset theta.parts₁.isOpen_inner
+    theta.parts₂.isOpen_inner theta.disjoint_inner hVin
+  have finish {O₁ O₂ : Set ℂ} (theta : IsTheta F (O₁ ∪ C) (O₂ ∪ C) O₁ O₂ C a b)
+      (hO₁ : IsOArc (O₁ ∪ C)) (hO₂arc : IsOArc (O₂ ∪ C))
+      (hO₂ : IsLineWithEnds O₂ a b)
+      (hVin : V \ {s, t} ⊆ inner (O₂ ∪ C)) :
+      ∃ J₁ J₂ : Set ℂ, IsOArc J₁ ∧ IsOArc J₂ ∧
+        J₁ ⊆ F ∪ I ∪ P ∪ Q ∧ J₂ ⊆ F ∪ I ∪ P ∪ Q ∧
+        Disjoint (inner J₁) (inner J₂) ∧
+        inner F \ (closedInner I ∪ P ∪ Q) = inner J₁ ∪ inner J₂ := by
+    let M := P ∪ O₂ ∪ Q
+    have hO₂F : O₂ ⊆ F := theta.eq.symm ▸ subset_union_right
+    have hPO : P ∩ O₂ = {a} := by
+      refine subset_antisymm ?_ (singleton_subset_iff.2 ⟨hP.left_mem, hO₂.left_mem⟩)
+      rintro x ⟨hxP, hxO⟩
+      by_contra hne
+      exact (hPF ⟨hxP, hne⟩).1 (hO₂F hxO)
+    have hOQ : O₂ ∩ Q = {b} := by
+      refine subset_antisymm ?_ (singleton_subset_iff.2 ⟨hO₂.right_mem, hQ.left_mem⟩)
+      rintro x ⟨hxO, hxQ⟩
+      by_contra hne
+      exact (hQF ⟨hxQ, hne⟩).1 (hO₂F hxO)
+    have hPOQ : (P ∪ O₂) ∩ Q = {b} := by
+      rw [union_inter_distrib_right, disjoint_iff_inter_eq_empty.1 hPQ, empty_union, hOQ]
+    have hM : IsLineWithEnds M s t := (hP.symm.union hO₂ hPO).union hQ hPOQ
+    have hUM : U ∩ M ⊆ {s, t} := by
+      rintro x ⟨hxU, (hxP | hxO) | hxQ⟩
+      · have hxs : x ∈ P ∩ I := ⟨hxP, hUI hxU⟩
+        rw [hPI] at hxs
+        exact Or.inl (mem_singleton_iff.1 hxs)
+      · exact ((hIin (Or.inr (hUI hxU))).1 (hO₂F hxO)).elim
+      · have hxt : x ∈ Q ∩ I := ⟨hxQ, hUI hxU⟩
+        rw [hQI] at hxt
+        exact Or.inr hxt
+    have hEq : U ∪ M = O₂ ∪ C := by
+      ext x
+      simp only [M, C, mem_union]
+      tauto
+    obtain ⟨T', _, hJ⟩ := theta_of_lines (hEq.symm ▸ hO₂arc)
+      hU hM hV hst hUM (hEq.symm ▸ hVin)
+    have theta' : IsTheta (O₂ ∪ C) I (M ∪ V) U M V s t := hEq ▸ huv ▸ T'
+    refine ⟨O₁ ∪ C, M ∪ V, hO₁, hJ, ?_, ?_, ?_, ?_⟩
+    · have hO₁F : O₁ ⊆ F := theta.eq.symm ▸ subset_union_left
+      rintro x (hx | (hx | hx) | hx)
+      · exact Or.inl (Or.inl (Or.inl (hO₁F hx)))
+      · exact Or.inl (Or.inr hx)
+      · exact Or.inl (Or.inl (Or.inr (hUI hx)))
+      · exact Or.inr hx
+    · rintro x (((hx | hx) | hx) | hx)
+      · exact Or.inl (Or.inr hx)
+      · exact Or.inl (Or.inl (Or.inl (hO₂F hx)))
+      · exact Or.inr hx
+      · exact Or.inl (Or.inl (Or.inr (hVI hx)))
+    · exact theta.disjoint_inner.mono_right theta'.symm.inner_subset₁
+    · have hVoff : Disjoint (inner (O₁ ∪ C)) V := by
+        refine disjoint_left.2 fun x hx hxV => ?_
+        by_cases he : x ∈ ({s, t} : Set ℂ)
+        · have hc : x ∈ C := by
+            rcases he with rfl | he
+            · exact Or.inl (Or.inl hP.right_mem)
+            · obtain rfl := mem_singleton_iff.1 he
+              exact Or.inr hQ.right_mem
+          exact hx.1 (Or.inr hc)
+        · exact disjoint_left.1 theta.disjoint_inner hx (hVin ⟨hxV, he⟩)
+      ext x
+      have he₁ := Set.ext_iff.1 theta.inner_sdiff x
+      have he₂ := Set.ext_iff.1 theta'.inner_sdiff x
+      have he₃ := Set.ext_iff.1 huv x
+      simp only [closedInner, C, mem_union, mem_sdiff] at he₁ he₂ he₃ ⊢
+      constructor
+      · rintro ⟨hxF, hout⟩
+        have hxI : x ∉ I := fun hx => hout (Or.inl (Or.inl (Or.inr hx)))
+        have hxc : ¬ ((x ∈ P ∨ x ∈ U) ∨ x ∈ Q) := by
+          rintro ((hxP | hxU) | hxQ)
+          · exact hout (Or.inl (Or.inr hxP))
+          · exact hxI (he₃.1 (Or.inl hxU))
+          · exact hout (Or.inr hxQ)
+        rcases he₁.1 ⟨hxF, hxc⟩ with hx | hx
+        · exact Or.inl hx
+        · have hin := he₂.1 ⟨hx, fun h => hxI (he₃.1 (Or.inr h))⟩
+          exact Or.inr (hin.resolve_left (fun h => hout (Or.inl (Or.inl (Or.inl h)))))
+      · intro hx
+        have hex : x ∈ inner (O₁ ∪ C) ∨ x ∈ inner (O₂ ∪ C) :=
+          hx.imp id (fun h => theta'.symm.inner_subset₁ h)
+        have hc := he₁.2 hex
+        have hvOff : x ∉ V := hx.elim (fun h => disjoint_left.1 hVoff h)
+          (fun h => (he₂.2 (Or.inr h)).2)
+        have hiOff : x ∉ Surface.inner I := fun hi => hx.elim
+          (fun h => disjoint_left.1 theta.disjoint_inner h (theta'.inner_subset₁ hi))
+          (fun h => disjoint_left.1 theta'.disjoint_inner hi h)
+        refine ⟨hc.1, ?_⟩
+        rintro (((hi | hi) | hp) | hq)
+        · exact hiOff hi
+        · rcases he₃.2 hi with hu | hv
+          · exact hc.2 (Or.inl (Or.inr hu))
+          · exact hvOff hv
+        · exact hc.2 (Or.inl (Or.inl hp))
+        · exact hc.2 (Or.inr hq)
+
+  rcases hside with h | h
+  · exact finish theta.symm hJ₂ hJ₁ (by simpa only [hf₀, hf₁] using hf.isLineWithEnds) h
+  · exact finish theta hJ₁ hJ₂ (by simpa only [hg₀, hg₁] using hg.isLineWithEnds) h
 
 end Paper2.ExtGST

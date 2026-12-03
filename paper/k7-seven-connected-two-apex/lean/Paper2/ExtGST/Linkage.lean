@@ -15,7 +15,7 @@ variable {V : Type} {G : SimpleGraph V}
 def subgraphGraph (B : G.Subgraph) : Graph V (Sym2 V) :=
   (Graph.ofSimpleGraph B.spanningCoe).induce B.verts
 
-private theorem subgraphGraph_isLink {B : G.Subgraph} {e : Sym2 V} {a b : V} :
+theorem subgraphGraph_isLink {B : G.Subgraph} {e : Sym2 V} {a b : V} :
     (subgraphGraph B).IsLink e a b ↔ e = s(a, b) ∧ B.Adj a b := by
   change ((e = s(a, b) ∧ e ∈ B.spanningCoe.edgeSet) ∧ a ∈ B.verts ∧ b ∈ B.verts) ↔ _
   constructor
