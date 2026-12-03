@@ -31,6 +31,20 @@ private theorem receiver_labelled_walk {H : SimpleGraph V} {K : Graph V (Sym2 V)
     exact ⟨.cons (edges (List.mem_cons_self ..) h) P,
       congrArg (List.cons u) hp, congrArg (List.cons (s(u, v))) he⟩
 
+/-- A simple walk transfers to a labelled path with the same vertex and
+edge sets in any multigraph containing its vertices and links. -/
+theorem receiver_path_of_walk {H : SimpleGraph V} {K : Graph V (Sym2 V)} {x y : V}
+    (W : H.Walk x y) (path : W.IsPath) (vertices : ∀ v ∈ W.support, v ∈ K.vertexSet)
+    (edges : ∀ ⦃u v : V⦄, s(u, v) ∈ W.edges → H.Adj u v → K.IsLink s(u, v) u v) :
+    ∃ P : Graph V (Sym2 V), IsGraphPathWithEnds K P x y ∧
+      P.vertexSet = {v | v ∈ W.support} ∧ P.edgeSet = {e | e ∈ W.edges} := by
+  obtain ⟨P, pV, pE⟩ := receiver_labelled_walk W vertices edges
+  have simple : P.IsSimple := by
+    rw [GraphWalk.IsSimple, pV]
+    exact path.support_nodup
+  exact ⟨walkSubgraph P, isGraphPathWithEnds_walkSubgraph simple,
+    (vertexSet_walkSubgraph P).trans (by rw [pV]), (edgeSet_walkSubgraph P).trans (by rw [pE])⟩
+
 /-- A simple cycle gives a circuit with the original vertex and edge
 labels in any multigraph containing those same links. -/
 theorem receiver_circuit_of_cycle {H : SimpleGraph V} {K : Graph V (Sym2 V)} {x : V}

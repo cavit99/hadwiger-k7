@@ -6,6 +6,7 @@ import GraphMinor.GM09.NestUncrossing
 import GraphMinor.GM09.Section10c
 import GraphMinor.GM09.Section10f
 import GraphMinor.GM09.Section11b
+import GraphMinor.GM11.Walks
 
 @[expose] public section
 
@@ -132,5 +133,51 @@ theorem receiver_split_at_two_plane_rings {L K J : Graph V E} (Γ : GraphDrawing
     intro v hv
     exact ⟨(hXO.symm ▸ hv : v ∈ X.vertexSet ∩ O.vertexSet).2, kC.vertexSet_mono hv⟩
   · rwa [cV]
+
+/-- The same annular decomposition expressed in the complex coordinates
+used by the plane embedding of the compass. -/
+theorem receiver_split_at_two_complex_rings {L K J : Graph V E} (Γ : GraphDrawing L ℂ)
+    (kL : K ≤ L) (jL : J ≤ L) {A B : Set ℂ}
+    (aDisc : IsClosedDisc A) (bDisc : IsClosedDisc B) (nest : B ⊆ interior A)
+    (rimA : frontier A = graphDrawingSubgraphU Γ K)
+    (rimB : frontier B = graphDrawingSubgraphU Γ J) :
+    ∃ (O C I : Graph V E), ∃ (_cL : C ≤ L),
+      O ≤ L ∧ I ≤ L ∧ O.vertexSet ∪ C.vertexSet ∪ I.vertexSet = L.vertexSet ∧
+      O.edgeSet ∪ C.edgeSet ∪ I.edgeSet = L.edgeSet ∧
+      Disjoint O.vertexSet I.vertexSet ∧ O.vertexSet ∩ C.vertexSet = K.vertexSet ∧
+      I.vertexSet ∩ C.vertexSet = J.vertexSet ∧ K ≤ C ∧ J ≤ C ∧
+      graphDrawingSubgraphU Γ O ⊆ (interior A)ᶜ ∧
+      graphDrawingSubgraphU Γ C ⊆ A \ interior B ∧
+      graphDrawingSubgraphU Γ I ⊆ B ∧
+      ∀ R ≤ L, graphDrawingSubgraphU Γ R ⊆ A \ interior B → R ≤ C := by
+  let e := complexPlane.toHomeomorph
+  have compact : IsCompact Γ.drawing.U := by
+    rw [Drawing.U_eq]
+    exact Γ.drawing.finite_V.isCompact.union
+      (Γ.drawing.finite_edges.isCompact_biUnion fun _ he => isCompact_closure_edge Γ.drawing he)
+  obtain ⟨Δ, _, _, _, _, _, trace⟩ := GM09.GraphDrawing.transportOn Γ
+    compact e.continuous.continuousOn e.injective.injOn
+  have aDisc' := (aDisc.image_injOn e.continuous.continuousOn e.injective.injOn).1
+  have bDisc' := (bDisc.image_injOn e.continuous.continuousOn e.injective.injOn).1
+  have nest' : e '' B ⊆ interior (e '' A) := e.image_interior A ▸ image_mono nest
+  have rimA' : frontier (e '' A) = graphDrawingSubgraphU Δ K := by
+    rw [← e.image_frontier, rimA, trace]
+  have rimB' : frontier (e '' B) = graphDrawingSubgraphU Δ J := by
+    rw [← e.image_frontier, rimB, trace]
+  obtain ⟨O, C, I, cL, oL, iL, v, edges, apart, meetO, meetI, oc, ic, hO, hC, hI, retain⟩ :=
+    receiver_split_at_two_plane_rings Δ kL jL aDisc' bDisc' nest' rimA' rimB'
+  have band : e '' (A \ interior B) = e '' A \ interior (e '' B) := by
+    rw [image_sdiff e.injective, e.image_interior]
+  refine ⟨O, C, I, cL, oL, iL, v, edges, apart, meetO, meetI, oc, ic, ?_, ?_, ?_, ?_⟩
+  · intro z hz hzA
+    apply hO ((trace O).symm ▸ mem_image_of_mem e hz)
+    rw [← e.image_interior]
+    exact mem_image_of_mem e hzA
+  · exact (image_subset_image_iff e.injective).1 (band.symm ▸ trace C ▸ hC)
+  · exact (image_subset_image_iff e.injective).1 (trace I ▸ hI)
+  · intro R hR sub
+    apply retain R hR
+    rw [trace R, ← band]
+    exact image_mono sub
 
 end Paper2.HighTangle

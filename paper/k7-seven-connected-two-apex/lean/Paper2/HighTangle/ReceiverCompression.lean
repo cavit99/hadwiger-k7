@@ -30,6 +30,16 @@ structure ReceiverCompressedPieces (a b : ι → V) (P : ∀ i, G.Walk (a i) (b 
   meets_vertices : ∀ j x, x ∈ (walk j).support → x ∈ vertices → x = first j ∨ x = last j
   meetings : ∀ j k, j ≠ k → ∀ x, x ∈ (walk j).support → x ∈ (walk k).support → x ∈ vertices
   coverage : (⋃ j, walkVertices (walk j)) = ⋃ i, walkVertices (P i)
+  parent : index → ι
+  owned_vertices : ∀ i, (⋃ j, ⋃ (_ : parent j = i), walkVertices (walk j)) = walkVertices (P i)
+  owned_edges : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (walk j).edgeSet) = (P i).edgeSet
+  parent_distinct : ∀ i, a i ≠ b i
+  route : ∀ i,
+    (∃ j, first j = a i ∧ last j = b i ∧ ∀ l, parent l = i ↔ l = j) ∨
+    (∃ j k, first j = a i ∧ last j = first k ∧ last k = b i ∧
+      ∀ l, parent l = i ↔ l = j ∨ l = k)
+  literal_edge : ∀ j, first j ∈ range a ∪ range b → last j ∈ range a ∪ range b →
+    s(first j, last j) ∈ (walk j).edgeSet
 
 private theorem receiver_split_pieces_meet {a b c : V} (P : G.Walk a b) (hP : P.IsPath)
     [DecidableEq V] (hc : c ∈ P.support) {x : V}
@@ -93,6 +103,14 @@ theorem compress_receiver_path_family [Finite ι] (a b : ι → V) (P : ∀ i, G
     have eq : Q (.inl i) = shortWalk i hi := dite_eq_right hi
     exact (congrArg (fun W : G.Walk (u (.inl i)) (v (.inl i)) => W.support) eq).trans
       ((P i).support_copy (start i) (shortEnd i hi).symm)
+  have longEdges (i : ι) (hi : i ∈ isLong) : (Q (.inl i)).edgeSet = (left i).edgeSet := by
+    rw [show Q (.inl i) = longWalk i hi from dite_eq_left hi]
+    change {e | e ∈ ((left i).copy _ _).edges} = {e | e ∈ (left i).edges}
+    rw [Walk.edges_copy]
+  have shortEdges (i : ι) (hi : i ∉ isLong) : (Q (.inl i)).edgeSet = (P i).edgeSet := by
+    rw [show Q (.inl i) = shortWalk i hi from dite_eq_right hi]
+    change {e | e ∈ ((P i).copy _ _).edges} = {e | e ∈ (P i).edges}
+    rw [Walk.edges_copy]
   have pathQ (j : J) : (Q j).IsPath := by
     rw [Walk.isPath_def]
     rcases j with i | i
@@ -239,6 +257,90 @@ theorem compress_receiver_path_family [Finite ι] (a b : ι → V) (P : ∀ i, G
           (fun h' => mem_iUnion.2 ⟨.inr ⟨i, h⟩, h'⟩)
       · exact mem_iUnion.2 ⟨.inl i,
           show x ∈ (Q (.inl i)).support from (shortSupport i h).symm ▸ hi⟩
+  have select_parent {Y : Type} (f : J → Set Y) (i : ι) :
+      (⋃ j, ⋃ (_ : parent j = i), f j) =
+        f (.inl i) ∪ ⋃ h : i ∈ isLong, f (.inr ⟨i, h⟩) := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨j, hj⟩ := mem_iUnion.1 hx
+      obtain ⟨eq, hm⟩ := mem_iUnion.1 hj
+      rcases j with j | j
+      · change j = i at eq
+        subst j
+        exact Or.inl hm
+      · rcases j with ⟨j, h⟩
+        change j = i at eq
+        subst j
+        exact Or.inr (mem_iUnion.2 ⟨h, hm⟩)
+    · rintro (hx | hx)
+      · exact mem_iUnion.2 ⟨.inl i, mem_iUnion.2 ⟨rfl, hx⟩⟩
+      · obtain ⟨h, hx⟩ := mem_iUnion.1 hx
+        exact mem_iUnion.2 ⟨.inr ⟨i, h⟩, mem_iUnion.2 ⟨rfl, hx⟩⟩
+  have ownedV (i : ι) : (⋃ j, ⋃ (_ : parent j = i), walkVertices (Q j)) = walkVertices (P i) := by
+    rw [select_parent]
+    by_cases h : i ∈ isLong
+    · have u : (⋃ h' : i ∈ isLong, walkVertices (Q (.inr ⟨i, h'⟩))) = walkVertices (right i) := by
+        ext z
+        exact ⟨fun hz => (mem_iUnion.1 hz).elim (fun _ hz => hz), fun hz => mem_iUnion.2 ⟨h, hz⟩⟩
+      rw [u]
+      ext x
+      have hsplit := (P i).take_spec (midMem i)
+      change (left i).append (right i) = P i at hsplit
+      simp only [mem_union, walkVertices, mem_ofPred_eq, longSupport i h]
+      rw [← hsplit, Walk.mem_support_append_iff]
+    · let _ : IsEmpty (i ∈ isLong) := ⟨h⟩
+      have eq : walkVertices (Q (.inl i)) = walkVertices (P i) := by simp only [walkVertices, shortSupport i h]
+      rw [iUnion_of_empty, union_empty, eq]
+  have ownedE (i : ι) : (⋃ j, ⋃ (_ : parent j = i), (Q j).edgeSet) = (P i).edgeSet := by
+    rw [select_parent]
+    by_cases h : i ∈ isLong
+    · have u : (⋃ h' : i ∈ isLong, (Q (.inr ⟨i, h'⟩)).edgeSet) = (right i).edgeSet := by
+        ext z
+        exact ⟨fun hz => (mem_iUnion.1 hz).elim (fun _ hz => hz), fun hz => mem_iUnion.2 ⟨h, hz⟩⟩
+      rw [longEdges i h, u, ← Walk.edgeSet_append]
+      exact congrArg Walk.edgeSet ((P i).take_spec (midMem i))
+    · let _ : IsEmpty (i ∈ isLong) := ⟨h⟩
+      rw [iUnion_of_empty, union_empty, shortEdges i h]
+  have routes (i : ι) :
+      (∃ j, u j = a i ∧ v j = b i ∧ ∀ l, parent l = i ↔ l = j) ∨
+      (∃ j k, u j = a i ∧ v j = u k ∧ v k = b i ∧ ∀ l, parent l = i ↔ l = j ∨ l = k) := by
+    by_cases h : i ∈ isLong
+    · refine Or.inr ⟨.inl i, .inr ⟨i, h⟩, rfl, longEnd i h, rfl, ?_⟩
+      intro l
+      cases l with
+      | inl l => exact ⟨fun e => Or.inl (congrArg Sum.inl e),
+          fun e => e.elim Sum.inl.inj (fun h => (Sum.inl_ne_inr h).elim)⟩
+      | inr l => exact ⟨fun e => Or.inr (congrArg Sum.inr (Subtype.ext e)),
+          fun e => e.elim (fun h => (Sum.inr_ne_inl h).elim) (fun h => congrArg Subtype.val (Sum.inr.inj h))⟩
+    · refine Or.inl ⟨.inl i, rfl, shortEnd i h, ?_⟩
+      intro l
+      cases l with
+      | inl l => exact ⟨congrArg Sum.inl, Sum.inl.inj⟩
+      | inr l => exact ⟨fun hl => (h (hl ▸ l.2)).elim, fun e => (Sum.inr_ne_inl e).elim⟩
+  have midFresh (i : ι) (h : i ∈ isLong) : mid i ∉ range a ∪ range b := by
+    rintro (⟨j, eq⟩ | ⟨j, eq⟩)
+    · by_cases same : i = j
+      · subst j
+        exact (midNotEnd i h).1 eq.symm
+      · obtain ⟨h₁, _⟩ := meet i j same (mid i) (midMem i) (eq ▸ (P j).start_mem_support)
+        exact h₁.elim (midNotEnd i h).1 (midNotEnd i h).2
+    · by_cases same : i = j
+      · subst j
+        exact (midNotEnd i h).2 eq.symm
+      · obtain ⟨h₁, _⟩ := meet i j same (mid i) (midMem i) (eq ▸ (P j).end_mem_support)
+        exact h₁.elim (midNotEnd i h).1 (midNotEnd i h).2
+  have literal (j : J) (hf : u j ∈ range a ∪ range b) (hl : v j ∈ range a ∪ range b) :
+      s(u j, v j) ∈ (Q j).edgeSet := by
+    rcases j with i | i
+    · have notLong : i ∉ isLong := fun h => midFresh i h (longEnd i h ▸ hl)
+      rw [shortEdges i notLong, shortEnd i notLong]
+      have pos := Walk.not_nil_iff_lt_length.1 ((P i).not_nil_of_ne (hab i))
+      have len : (P i).length = 1 := by change ¬ 2 ≤ (P i).length at notLong; omega
+      change s(a i, b i) ∈ (P i).edges
+      refine (P i).mk_mem_edges_iff_exists.2 ⟨0, pos, ?_⟩
+      rw [Walk.getVert_zero, Nat.zero_add, ← len, Walk.getVert_length]
+    · exact (midFresh i.val i.2 hf).elim
   have finT : T.Finite := ((finite_range a).union (finite_range b)).union ((Set.toFinite isLong).image mid)
   have range_le (f : ι → V) : (range f).ncard ≤ Nat.card ι := by
     rw [← image_univ, ← ncard_univ]
@@ -253,6 +355,6 @@ theorem compress_receiver_path_family [Finite ι] (a b : ι → V) (P : ∀ i, G
     exact a₀.trans (by omega)
   exact ⟨⟨T, finT, subset_union_left, cardT, J, u, v, Q, pathQ, distinctEnds,
     fun j => j.rec (fun i => (endIn i).1) (fun i => midIn i.val i.property),
-    tailIn, indexInj, chosenTouches, meetings, coverage⟩⟩
+    tailIn, indexInj, chosenTouches, meetings, coverage, parent, ownedV, ownedE, hab, routes, literal⟩⟩
 
 end Paper2.HighTangle

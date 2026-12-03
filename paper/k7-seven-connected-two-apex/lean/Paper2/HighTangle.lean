@@ -1,5 +1,6 @@
 module
 
+public import Paper2.HighTangle.ReceiverCutTemplate
 public import Paper2.HighTangle.AnchoredFan
 public import Paper2.HighTangle.AnnularBridgeComponent
 public import Paper2.HighTangle.AnnularCross
@@ -57,6 +58,9 @@ public import Paper2.HighTangle.ReceiverPathPieces
 public import Paper2.HighTangle.ReceiverDoublecrossPaths
 public import Paper2.HighTangle.ReceiverSocietyReduction
 public import Paper2.HighTangle.ReceiverTurtleNeck
+public import Paper2.HighTangle.ReceiverProlongation
+public import Paper2.HighTangle.ReceiverCylinderSociety
+public import Paper2.HighTangle.ReceiverCylinderReflection
 public import Paper2.HighTangle.CleanDiscThreshold
 public import Paper2.HighTangle.FanExteriorOrder
 public import Paper2.HighTangle.FanAnnulusRegistration
@@ -97,6 +101,9 @@ public import Paper2.HighTangle.ReceiverTruncationDrawing
 public import Paper2.HighTangle.ReceiverGenuineBand
 public import Paper2.HighTangle.ReceiverAnnularCut
 public import Paper2.HighTangle.ReceiverCompassDrawing
+public import Paper2.HighTangle.ReceiverRailedAnnulus
+public import Paper2.HighTangle.ReceiverBandRails
+public import Paper2.HighTangle.ReceiverAnnulusAssembly
 public import Paper2.HighTangle.ReceiverWitnessChains
 public import Paper2.HighTangle.ReceiverWitnessForest
 public import Paper2.HighTangle.ReceiverSphericalCut
@@ -120,8 +127,6 @@ public import Paper2.HighTangle.ReceiverManyLayout
 public import Paper2.HighTangle.ReceiverProtectedRow
 public import Paper2.HighTangle.ReceiverCylinderRegistration
 public import Paper2.HighTangle.ReceiverCylinderRings
-public import Paper2.HighTangle.ReceiverCylinderSociety
-public import Paper2.HighTangle.ReceiverProlongation
 public import Paper2.HighTangle.ReceiverPlantedConfinement
 public import Paper2.HighTangle.RetainedWallSubdivision
 public import Paper2.HighTangle.ReceiverShellCatalogue

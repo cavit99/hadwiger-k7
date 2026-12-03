@@ -3,6 +3,7 @@ module
 public import Paper2.HighTangle.ReceiverTruncationCap
 import GraphMinor.GM16.AnnulusPresentation
 import GraphMinor.Surface.EdgeLens
+import GraphMinor.GM09.Section11a
 
 @[expose] public section
 
@@ -232,5 +233,83 @@ theorem receiver_draw_nested_truncation [Finite V] {G : SimpleGraph V}
   · intro R hR
     rw [traceN R hR, traces R, image_image]
     rfl
+
+/-- Keep the obstructed society as a labelled subgraph of the host and
+draw its own witness nest. The first rural neighbourhood attaches that
+society to the selected receiver. The second supplies the working band. -/
+theorem receiver_draw_obstructed_truncation [Finite V] {G : SimpleGraph V}
+    (surface : IsClosedSurface S) (degree : MinDegree G 6)
+    {K : Graph V (Sym2 V)} {E U : Society V (Sym2 V)} {M : Neighborhood V (Sym2 V)}
+    (truncation : IsPlanarTruncation E U M) (edgeApart : Disjoint M.G.edgeSet U.G.edgeSet)
+    (nonempty : U.Ω.bar.Nonempty) {r : ℕ} (nested : IsNestedSociety U r)
+    (inside : GraphDrawing K S) (hK : K ≤ Graph.ofSimpleGraph G) (hE : E.G ≤ Graph.ofSimpleGraph G)
+    (allV : K.vertexSet ∪ E.G.vertexSet = univ)
+    (allE : K.edgeSet ∪ E.G.edgeSet = (Graph.ofSimpleGraph G).edgeSet)
+    (apart : Disjoint K.edgeSet E.G.edgeSet) (rim : K.vertexSet ∩ E.G.vertexSet = E.Ω.bar)
+    (A : Set S) {B : Set S} (disc : IsClosedDisc B)
+    (drawn : inside.drawing.U ⊆ A) (meet : A ∩ B ⊆ discBd B)
+    {ν : V → S} {φ : Circle ≃ₜ discBd B}
+    (registered : ∀ v : K.vertexSet, (inside.iso.vertexEquiv v).val = ν v.val)
+    (order : AgreesWithOArcHomeo ν E.Ω (discBd B) φ) :
+    ∃ (W : Society V (Sym2 V)) (N : Neighborhood V (Sym2 V)) (P : Presentation N)
+      (C : Fin r → Graph V (Sym2 V)),
+      let L₀ := subgraphUnion (Graph.ofSimpleGraph G) K M.G
+      let L := subgraphUnion (Graph.ofSimpleGraph G) L₀ N.G
+      ∃ (drawing : GraphDrawing L S) (f : EuclideanPlane → S) (A₀ : Set S),
+        IsPlanarTruncation U W N ∧ N.IsNest P C ∧ K ≤ L ∧ N.G ≤ L ∧
+        L ≤ Graph.ofSimpleGraph G ∧ U.G ≤ Graph.ofSimpleGraph G ∧ W.G ≤ Graph.ofSimpleGraph G ∧
+        L.vertexSet ∪ W.G.vertexSet = univ ∧
+        L.edgeSet ∪ W.G.edgeSet = (Graph.ofSimpleGraph G).edgeSet ∧
+        L.vertexSet ∩ W.G.vertexSet = W.Ω.bar ∧
+        (∀ v : L.vertexSet, v.val ∈ W.G.vertexSet → (drawing.iso.vertexEquiv v).val ∈ f '' P.Δ₀) ∧
+        IsClosedDisc (f '' P.Δ₀) ∧ drawing.drawing.U ⊆ (interior (f '' P.Δ₀))ᶜ ∧
+        IsClosedDisc A₀ ∧ A₀ ⊆ B ∧ Disjoint (graphDrawingSubgraphU drawing K) (interior A₀) ∧
+        MapsTo f P.Δ A₀ ∧
+        (∀ v ∈ U.Ω.bar, graphDrawingVertexSet drawing v ⊆ discBd A₀) ∧
+        ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧
+        (∀ R ≤ K, graphDrawingSubgraphU drawing R = graphDrawingSubgraphU inside R) ∧
+        (∀ R ≤ N.G, graphDrawingSubgraphU drawing R = f '' graphDrawingSubgraphU P.Γ R) := by
+  obtain ⟨first, clean, _, _⟩ := truncation.2.2.2.2.2.2.exists_clean
+  have firstInner : IsClosedDisc first.Δ₀ := by
+    rcases first.agrees_Δ₀ with ⟨_, empty⟩ | ⟨closed, _, _, _⟩
+    · have emptyU : U.Ω.bar = ∅ := by rw [← truncation.2.2.2.2.1, empty]
+      exact False.elim (Set.not_nonempty_empty (emptyU ▸ nonempty))
+    · exact closed
+  obtain ⟨middle, g, ξ, η, host₀, uHost, allV₀, allE₀, apart₀, rim₀, hA₀, empty, order₀, reg₀,
+    _, _, firstMaps, oldTrace, _⟩ := receiver_draw_chosen_truncation surface degree truncation edgeApart
+      first firstInner clean inside hK hE allV allE apart rim A disc drawn meet registered order
+  let A₀ := g '' first.Δ₀
+  have meet₀ : (interior A₀)ᶜ ∩ A₀ ⊆ discBd A₀ := by
+    intro x hx
+    rw [← GM14.IsClosedDisc.frontier_eq_discBd surface hA₀]
+    exact ⟨subset_closure hx.2, hx.1⟩
+  obtain ⟨W, N, P, C, joint, f, ψ, μ, truncated, _, nest, host, rest, allV', allE', _, rim', closed,
+    clear, order', loc, cont, inj, stays, middleTrace, nestTrace⟩ :=
+      receiver_draw_nested_truncation surface degree nested middle host₀ uHost allV₀ allE₀ apart₀ rim₀
+        (interior A₀)ᶜ hA₀ empty meet₀ reg₀ order₀
+  have left := le_subgraphUnion_left hK (truncation.2.1.trans hE)
+  have collar := le_subgraphUnion_right host₀ (truncated.2.1.trans uHost)
+  have middleL := le_subgraphUnion_left host₀ (truncated.2.1.trans uHost)
+  have sub : A₀ ⊆ B := image_subset_iff.2 (firstMaps.mono_left first.Δ₀_subset_Δ)
+  have retained : ∀ R ≤ K, graphDrawingSubgraphU joint R = graphDrawingSubgraphU inside R :=
+    fun R hR => (middleTrace R (hR.trans left)).trans (oldTrace R hR)
+  have protectedSide : Disjoint (graphDrawingSubgraphU joint K) (interior A₀) := by
+    rw [retained K le_rfl]
+    refine disjoint_left.2 fun x hx h => ?_
+    have bd := meet ⟨drawn (graphDrawingSubgraphU_subset_drawing_U inside K hx), sub (interior_subset h)⟩
+    exact ((GM14.IsClosedDisc.frontier_eq_discBd surface disc).symm ▸ bd : x ∈ frontier B).2 (interior_mono sub h)
+  refine ⟨W, N, P, C, joint, f, A₀, truncated, nest, left.trans middleL, collar,
+    host, uHost, rest, allV', allE', rim', ?_, closed, clear, hA₀, sub, protectedSide, stays, ?_, cont, inj,
+    retained, nestTrace⟩
+  · intro v hv
+    exact (loc v).symm ▸ discBd_subset _ (order'.1 _ (rim' ▸ ⟨v.2, hv⟩))
+  · intro v hv
+    have hv₀ := (show v ∈ (subgraphUnion (Graph.ofSimpleGraph G) K M.G).vertexSet ∩ U.G.vertexSet from rim₀.symm ▸ hv).1
+    have hpoint : graphDrawingVertexSet joint v = graphDrawingVertexSet middle v := by
+      have eq := middleTrace (singleVertexSubgraph (subgraphUnion (Graph.ofSimpleGraph G) K M.G) v)
+        (singleVertexSubgraph_le hv₀)
+      simpa [graphDrawingSubgraphU] using eq
+    rw [hpoint, graphDrawingVertexSet_eq_singleton middle hv₀, singleton_subset_iff, reg₀ ⟨v, hv₀⟩]
+    exact order₀.1 v hv
 
 end Paper2.HighTangle

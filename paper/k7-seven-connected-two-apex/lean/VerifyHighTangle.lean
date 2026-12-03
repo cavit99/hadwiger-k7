@@ -680,6 +680,45 @@ import Lean
 #print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_gridlet
 #print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle_neck
 #print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_separated_doublecross
+#print axioms Paper2.HighTangle.split_at_first_drawn_disc_contact
+#print axioms Paper2.HighTangle.annular_intersection_retained
+#print axioms Paper2.HighTangle.receiver_split_at_two_complex_rings
+#print axioms Paper2.HighTangle.receiverLabelSubgraph
+#print axioms Paper2.HighTangle.receiverLabelSubgraph_le
+#print axioms Paper2.HighTangle.receiverLabelSubgraph_edgeSet
+#print axioms Paper2.HighTangle.receiverHostSubgraph_labelSubgraph
+#print axioms Paper2.HighTangle.receiver_plane_coordinates_of_rural_band
+#print axioms Paper2.HighTangle.receiver_railed_annulus_of_plane_band
+#print axioms Paper2.HighTangle.receiver_railed_annulus_of_surface_band
+#print axioms Paper2.HighTangle.RailedAnnulus.vertex_on_ring_iff
+#print axioms Paper2.HighTangle.RailedAnnulus.cut_combed_middle_ring
+#print axioms Paper2.HighTangle.unique_inward_edge_of_rail
+#print axioms Paper2.HighTangle.receiver_draw_obstructed_truncation
+#print axioms Paper2.HighTangle.receiver_boundary_of_drawn_guard
+#print axioms Paper2.HighTangle.receiver_link_protected_disc_rims
+#print axioms Paper2.HighTangle.receiver_link_transported_protected_disc
+#print axioms Paper2.HighTangle.receiver_surface_walks_on_host_labels
+#print axioms Paper2.HighTangle.receiver_surface_drawing_on_disc_labels
+#print axioms Paper2.HighTangle.receiver_map_subgraph_inf
+#print axioms Paper2.HighTangle.receiver_reroute_disc_band
+#print axioms Paper2.HighTangle.receiver_strict_rerouted_ring_discs
+#print axioms Paper2.HighTangle.receiver_trim_labelled_band_rails
+#print axioms Paper2.HighTangle.receiver_assemble_rerouted_annulus
+#print axioms Paper2.HighTangle.receiver_split_combed_witness
+#print axioms Paper2.HighTangle.ReceiverCutPieces.draw_inside
+#print axioms Paper2.HighTangle.receiver_matched_inward_piece
+#print axioms Paper2.HighTangle.receiver_path_of_walk
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_obstruction
+#print axioms Paper2.HighTangle.receiver_relabel_cylinder_presentation
+#print axioms Paper2.HighTangle.receiver_labelled_reference_cylinder
+#print axioms Paper2.HighTangle.receiver_join_registered_cylinder
+#print axioms Paper2.HighTangle.receiver_relabel_obstruction
+#print axioms Paper2.HighTangle.reverseReceiverNeighborhood
+#print axioms Paper2.HighTangle.receiver_reflect_cylinder_presentation
+#print axioms Paper2.HighTangle.receiver_join_cylinder_in_either_orientation
+#print axioms Paper2.HighTangle.receiver_assemble_selected_annulus
+#print axioms Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex
 
 open Lean Elab Command in
 run_cmd do
@@ -1361,7 +1400,46 @@ run_cmd do
       ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_unshared_gridlet,
       ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_gridlet,
       ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle_neck,
-      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_separated_doublecross] do
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_separated_doublecross,
+      ``Paper2.HighTangle.split_at_first_drawn_disc_contact,
+      ``Paper2.HighTangle.annular_intersection_retained,
+      ``Paper2.HighTangle.receiver_split_at_two_complex_rings,
+      ``Paper2.HighTangle.receiverLabelSubgraph,
+      ``Paper2.HighTangle.receiverLabelSubgraph_le,
+      ``Paper2.HighTangle.receiverLabelSubgraph_edgeSet,
+      ``Paper2.HighTangle.receiverHostSubgraph_labelSubgraph,
+      ``Paper2.HighTangle.receiver_plane_coordinates_of_rural_band,
+      ``Paper2.HighTangle.receiver_railed_annulus_of_plane_band,
+      ``Paper2.HighTangle.receiver_railed_annulus_of_surface_band,
+      ``Paper2.HighTangle.RailedAnnulus.vertex_on_ring_iff,
+      ``Paper2.HighTangle.RailedAnnulus.cut_combed_middle_ring,
+      ``Paper2.HighTangle.unique_inward_edge_of_rail,
+      ``Paper2.HighTangle.receiver_draw_obstructed_truncation,
+      ``Paper2.HighTangle.receiver_boundary_of_drawn_guard,
+      ``Paper2.HighTangle.receiver_link_protected_disc_rims,
+      ``Paper2.HighTangle.receiver_link_transported_protected_disc,
+      ``Paper2.HighTangle.receiver_surface_walks_on_host_labels,
+      ``Paper2.HighTangle.receiver_surface_drawing_on_disc_labels,
+      ``Paper2.HighTangle.receiver_map_subgraph_inf,
+      ``Paper2.HighTangle.receiver_reroute_disc_band,
+      ``Paper2.HighTangle.receiver_strict_rerouted_ring_discs,
+      ``Paper2.HighTangle.receiver_trim_labelled_band_rails,
+      ``Paper2.HighTangle.receiver_assemble_rerouted_annulus,
+      ``Paper2.HighTangle.receiver_split_combed_witness,
+      ``Paper2.HighTangle.ReceiverCutPieces.draw_inside,
+      ``Paper2.HighTangle.receiver_matched_inward_piece,
+      ``Paper2.HighTangle.receiver_path_of_walk,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_obstruction,
+      ``Paper2.HighTangle.receiver_relabel_cylinder_presentation,
+      ``Paper2.HighTangle.receiver_labelled_reference_cylinder,
+      ``Paper2.HighTangle.receiver_join_registered_cylinder,
+      ``Paper2.HighTangle.receiver_relabel_obstruction,
+      ``Paper2.HighTangle.reverseReceiverNeighborhood,
+      ``Paper2.HighTangle.receiver_reflect_cylinder_presentation,
+      ``Paper2.HighTangle.receiver_join_cylinder_in_either_orientation,
+      ``Paper2.HighTangle.receiver_assemble_selected_annulus,
+      ``Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

@@ -12,15 +12,17 @@ open Set
 universe u
 variable {S : Type u} [TopologicalSpace S] [T2Space S]
 
-private theorem intersection_unchanged {H P Q C D : Drawing S}
+/-- A retained subdrawing has the same intersection with a circuit when
+it contains every point where that circuit meets the removed piece. -/
+theorem annular_intersection_retained {H P Q C D : Drawing S}
     (hP : P.IsSubdrawing H) (hQ : Q.IsSubdrawing P) (hD : D.IsSubdrawing H)
-    (hcover : P.U ⊆ C.U ∪ Q.U) (hdis : Disjoint C.U D.U) :
+    (hcover : P.U ⊆ C.U ∪ Q.U) (hkeep : C.U ∩ D.U ⊆ Q.U) :
     Drawing.inf H Q D = Drawing.inf H P D := by
   have hQH := hQ.trans hP
   have hU : Q.U ∩ D.U = P.U ∩ D.U := by
     apply subset_antisymm (inter_subset_inter_left _ hQ.U_subset)
     rintro w ⟨hwP, hwD⟩
-    exact ⟨(hcover hwP).resolve_left (fun hw => Set.disjoint_left.1 hdis hw hwD), hwD⟩
+    exact ⟨(hcover hwP).elim (fun hw => hkeep ⟨hw, hwD⟩) id, hwD⟩
   have hmem {x : S} (hxH : x ∈ H.V) {A : Drawing S} (hA : A.IsSubdrawing H) (hxA : x ∈ A.U) :
       x ∈ A.V := by
     by_contra hx
@@ -34,6 +36,12 @@ private theorem intersection_unchanged {H P Q C D : Drawing S}
   exact GraphMinor.GM14.Drawing.ext_UV
     ((Drawing.inf_U hQH hD).trans (hU.trans (Drawing.inf_U hP hD).symm))
     ((Drawing.inf_V hQH hD).trans (hV.trans (Drawing.inf_V hP hD).symm))
+
+private theorem intersection_unchanged {H P Q C D : Drawing S}
+    (hP : P.IsSubdrawing H) (hQ : Q.IsSubdrawing P) (hD : D.IsSubdrawing H)
+    (hcover : P.U ⊆ C.U ∪ Q.U) (hdis : Disjoint C.U D.U) :
+    Drawing.inf H Q D = Drawing.inf H P D :=
+  annular_intersection_retained hP hQ hD hcover (fun _ h => (disjoint_left.1 hdis h.1 h.2).elim)
 
 /-- Trimming the boundary contacts of an uncrossed annular path leaves
 its intersections with every intermediate circuit unchanged. -/

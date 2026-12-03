@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.ReceiverCompression
 import Paper2.HighTangle.WheelSubdivisionTransfer
+import Paper2.HighTangle.CleanDiscSubdivision
 import GraphMinor.HP25.Embedding
 import GraphMinor.Surface.ArcTools
 
@@ -68,7 +69,13 @@ theorem ReceiverCompressedPieces.draw {a b : ι → V} {P : ∀ i, G.Walk (a i) 
     ∃ n ≤ 3 * Nat.card ι, ∃ (H : SimpleGraph (Fin n)) (S : TemplateSubdivision H G)
       (d : PlaneEmbedding H univ),
       range S.vertex = C.vertices ∧ (∀ v, d.pt v = D.pt (S.vertex v)) ∧
-      d.U = D.pt '' C.vertices ∪ ⋃ j, D.pathImage (C.walk j).support := by
+      d.U = D.pt '' C.vertices ∪ (⋃ j, D.pathImage (C.walk j).support) ∧
+      ∃ owner : TemplateEdge H ≃ C.index,
+        (∀ e, s(S.vertex e.val.1, S.vertex e.val.2) = s(C.first (owner e), C.last (owner e)) ∧
+          (S.path e).edgeSet = (C.walk (owner e)).edgeSet ∧
+          walkVertices (S.path e) = walkVertices (C.walk (owner e))) ∧
+        ∀ i, ∃ x y, ∃ Q : H.Walk x y, S.vertex x = a i ∧ S.vertex y = b i ∧ Q.IsPath ∧
+          ∀ e : TemplateEdge H, s(e.val.1, e.val.2) ∈ Q.edges ↔ C.parent (owner e) = i := by
   classical
   let n := C.vertices.ncard
   let : Finite C.vertices := C.finite.to_subtype
@@ -118,20 +125,38 @@ theorem ReceiverCompressedPieces.draw {a b : ι → V} {P : ∀ i, G.Walk (a i) 
     · exact hne (Subtype.ext (Prod.ext h₁ h₂))
     · have hgt : e.val.2 < e.val.1 := by rw [h₁, h₂]; exact f.2.1
       exact e.2.1.asymm hgt
+  have ownerSurj : Function.Surjective (fun e : TemplateEdge H => index e.2.2) := by
+    intro j
+    have ne : first j ≠ last j := fun eq => C.nontrivial j
+      ((firstPt j).symm.trans ((congrArg vertex eq).trans (lastPt j)))
+    rcases lt_or_gt_of_ne ne with h | h
+    · let e : TemplateEdge H := ⟨(first j, last j), h, ⟨j, rfl⟩⟩
+      exact ⟨e, pairInjective (pairIndex e.2.2).symm⟩
+    · let e : TemplateEdge H := ⟨(last j, first j), h, ⟨j, Sym2.eq_swap⟩⟩
+      exact ⟨e, pairInjective ((pairIndex e.2.2).symm.trans Sym2.eq_swap)⟩
+  let owner : TemplateEdge H ≃ C.index := Equiv.ofBijective (fun e => index e.2.2)
+    ⟨fun e f eq => Classical.byContradiction (fun h => noTagCollision e f h eq), ownerSurj⟩
   have possible (e : TemplateEdge H) :
       ∃ Q : G.Walk (vertex e.val.1) (vertex e.val.2), Q.IsPath ∧
-        ∀ x, x ∈ Q.support ↔ x ∈ (C.walk (index e.2.2)).support := by
+        (∀ x, x ∈ Q.support ↔ x ∈ (C.walk (index e.2.2)).support) ∧
+        Q.edgeSet = (C.walk (index e.2.2)).edgeSet := by
     let j := index e.2.2
     rcases Sym2.eq_iff.1 (pairHost e.2.2) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · refine ⟨(C.walk j).copy h₁.symm h₂.symm, ?_, ?_⟩
+    · refine ⟨(C.walk j).copy h₁.symm h₂.symm, ?_, ?_, ?_⟩
       · exact (Walk.isPath_copy ..).2 (C.path j)
       · intro x
         rw [Walk.support_copy]
-    · refine ⟨(C.walk j).reverse.copy h₁.symm h₂.symm, ?_, ?_⟩
+      · ext w
+        change (w ∈ ((C.walk j).copy _ _).edges) ↔ w ∈ (C.walk j).edges
+        rw [Walk.edges_copy]
+    · refine ⟨(C.walk j).reverse.copy h₁.symm h₂.symm, ?_, ?_, ?_⟩
       · exact (Walk.isPath_copy ..).2 (C.path j).reverse
       · intro x
         rw [Walk.support_copy, Walk.support_reverse, List.mem_reverse]
-  choose walks isPath support using possible
+      · ext w
+        change (w ∈ ((C.walk j).reverse.copy _ _).edges) ↔ w ∈ (C.walk j).edges
+        rw [Walk.edges_copy, Walk.edges_reverse, List.mem_reverse]
+  choose walks isPath support edgeSet using possible
   let S : TemplateSubdivision H G := {
     vertex := vertex
     path := walks
@@ -194,7 +219,8 @@ theorem ReceiverCompressedPieces.draw {a b : ι → V} {P : ∀ i, G.Walk (a i) 
       rcases (endpoints e).1 (C.meets_vertices _ _ onPath hT) with hu | hv
       · exact Or.inl (vertex.injective hu)
       · exact Or.inr (vertex.injective hv) }
-  refine ⟨n, C.card_le, H, S, d, vertexRange, fun _ => rfl, subset_antisymm ?_ ?_⟩
+  refine ⟨n, C.card_le, H, S, d, vertexRange, fun _ => rfl, subset_antisymm ?_ ?_,
+    owner, (fun e => ⟨pairHost e.2.2, edgeSet e, Set.ext (support e)⟩), ?_⟩
   · rintro _ (⟨u, _, rfl⟩ | h)
     · exact Or.inl ⟨vertex u, vertexRange ▸ mem_range_self u, rfl⟩
     · obtain ⟨u, _, hu⟩ := mem_iUnion₂.1 h
@@ -212,5 +238,33 @@ theorem ReceiverCompressedPieces.draw {a b : ι → V} {P : ∀ i, G.Walk (a i) 
       apply d.line_subset_U (mem_univ (first j)) (mem_univ (last j)) adj
       change x ∈ line (first j) (last j)
       rwa [lineOf adj, same]
+  · have edge (j : C.index) : H.Adj (first j) (last j) := ⟨j, rfl⟩
+    have names (e : TemplateEdge H) (j : C.index) :
+        s(e.val.1, e.val.2) = s(first j, last j) ↔ owner e = j := by
+      constructor
+      · intro eq
+        exact pairInjective ((pairIndex e.2.2).symm.trans eq)
+      · intro eq
+        exact (pairIndex e.2.2).trans (congrArg (fun k : C.index => s(first k, last k)) eq)
+    intro i
+    rcases C.route i with ⟨j, hstart, hfinish, selected⟩ | ⟨j, k, hstart, hmid, hfinish, selected⟩
+    · refine ⟨first j, last j, (edge j).toWalk, (firstPt j).trans hstart, (lastPt j).trans hfinish,
+        (edge j).isPath_toWalk, fun e => ?_⟩
+      rw [Adj.edges_toWalk, List.mem_singleton, names, selected]
+    · have eq : last j = first k := vertex.injective ((lastPt j).trans (hmid.trans (firstPt k).symm))
+      let tail := (edge k).toWalk.copy eq.symm rfl
+      let Q : H.Walk (first j) (last k) := .cons (edge j) tail
+      have pt₀ := (firstPt j).trans hstart
+      have pt₁ := (lastPt k).trans hfinish
+      have tailSimple : tail.IsPath := (Walk.isPath_copy ..).2 (edge k).isPath_toWalk
+      have avoid : first j ∉ tail.support := by
+        change first j ∉ ((edge k).toWalk.copy eq.symm rfl).support
+        rw [Walk.support_copy, Adj.support_toWalk, List.mem_cons, List.mem_singleton]
+        rintro (h | h)
+        · exact (edge j).ne (h.trans eq.symm)
+        · exact C.parent_distinct i (pt₀.symm.trans ((congrArg vertex h).trans pt₁))
+      refine ⟨first j, last k, Q, pt₀, pt₁, tailSimple.cons avoid, fun e => ?_⟩
+      change s(e.val.1, e.val.2) ∈ s(first j, last j) :: ((edge k).toWalk.copy eq.symm rfl).edges ↔ _
+      rw [Walk.edges_copy, Adj.edges_toWalk, List.mem_cons, List.mem_singleton, names, names, selected]
 
 end Paper2.HighTangle

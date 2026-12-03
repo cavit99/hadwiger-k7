@@ -57,6 +57,9 @@ theorem SphericalCut.select_protected_receiver_cut
       p ≤ (K.vertexSet \ E.G.vertexSet).ncard ∧
       (∀ i, receiverCutRing r g ≤ i →
         ∃ R, IsGraphCircuit K R ∧ frontier (A i).disc = graphDrawingSubgraphU Γ R) ∧
+      (∃ P : Set K.vertexSet, p ≤ P.ncard ∧ (K.toSimpleGraph.induce P).Connected ∧
+        ∀ v ∈ P, v.val ∉ E.G.vertexSet ∧
+          (Γ.iso.vertexEquiv v).val ∈ interior (A (Fin.last (r + 1 + g))).disc) ∧
       ∃ (x y : cut.coreDrawing.SurvivingVertices C.drawing)
         (path : (cut.coreDrawing.restrictGraph C.drawing).Walk x y),
         path.IsPath ∧ p ≤ (walkVertices path).ncard ∧
@@ -113,7 +116,7 @@ theorem SphericalCut.select_protected_receiver_cut
     (A i).frontier_eq.trans (congrArg Drawing.U
       (D.walkDrawing_map_eq cut.coreDrawing incl positions edges (S.liftWalk (A i).circuit))).symm
   obtain ⟨K, E, Γ, ν, φ, f, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
-      drawn, meet, pos, order, nesting, _, strict, inRings⟩ :=
+      drawn, meet, pos, order, nesting, fVal, strict, fPos, strictIncidence, inRings⟩ :=
     cut.receiver_nested_exterior_after_clearing C a ha cleared (A inner).isClosedDisc (A 0).isClosedDisc
       exit clean hA (ring inner) (ring 0) (ringCycle inner) (ringCycle 0)
       (drawnRing inner) (drawnRing 0) (fun i => (A (mid i)).disc)
@@ -126,16 +129,46 @@ theorem SphericalCut.select_protected_receiver_cut
     (fun x hx => strict (incl x) ((positions x).symm ▸ guardInside (stay (D.vertex_mem_walkTrace path hx))))
     (f.injective.comp inj).injOn)
   refine ⟨c, A, K, E, Γ, ν, φ, nested, clean, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
-    drawn, meet, pos, order, nesting, enough, ?_, u, v, path, simple, size, stay⟩
-  intro i hi
-  have trace : cut.coreDrawing.walkTrace (ring i) ⊆ (A inner).disc := by
-    rw [← drawnRing i]
-    refine (A i).isClosedDisc.isClosed.frontier_subset.trans ?_
-    rcases hi.lt_or_eq with hj | rfl
-    · exact (nested hj).trans interior_subset
-    · exact Subset.rfl
-  obtain ⟨R, hR, traceEq, _⟩ := inRings (ring i) (ringCycle i) trace
-  exact ⟨R, hR, (drawnRing i).trans traceEq.symm⟩
+    drawn, meet, pos, order, nesting, enough, ?_, ?_, u, v, path, simple, size, stay⟩
+  · intro i hi
+    have trace : cut.coreDrawing.walkTrace (ring i) ⊆ (A inner).disc := by
+      rw [← drawnRing i]
+      refine (A i).isClosedDisc.isClosed.frontier_subset.trans ?_
+      rcases hi.lt_or_eq with hj | rfl
+      · exact (nested hj).trans interior_subset
+      · exact Subset.rfl
+    obtain ⟨R, hR, traceEq, _⟩ := inRings (ring i) (ringCycle i) trace
+    exact ⟨R, hR, (drawnRing i).trans traceEq.symm⟩
+  · let Y := walkVertices path
+    have within (z : Y) : cut.coreDrawing.vertexPoint (incl z.val) ∈ interior (A guard).disc :=
+      (positions z.val).symm ▸ stay (D.vertex_mem_walkTrace path z.2)
+    have hStrict (z : Y) : f (incl z.val) ∈ K.vertexSet \ E.G.vertexSet :=
+      strict _ (guardInside (within z))
+    let emb : Y ↪ K.vertexSet := ⟨fun z => ⟨f (incl z.val), (hStrict z).1⟩,
+      fun _ _ eq => Subtype.ext (inj (f.injective (congrArg Subtype.val eq)))⟩
+    let P := range emb
+    let into : ((cut.coreDrawing.restrictGraph C.drawing).induce Y) →g K.toSimpleGraph.induce P :=
+      ⟨fun z => ⟨emb z, mem_range_self z⟩, fun {z z'} e => by
+        have adj : H.Adj (emb z).val.val (emb z').val.val := by
+          change H.Adj (f (incl z.val)).val (f (incl z'.val)).val
+          rw [fVal, fVal]
+          have edge : (cut.coreDrawing.restrictGraph C.drawing).Adj z.val z'.val := e
+          exact cut.core_literal edge.1
+        have link : (Graph.ofSimpleGraph G).IsLink s((emb z).val, (emb z').val) (emb z).val (emb z').val :=
+          ⟨rfl, G.mem_edgeSet.2 adj⟩
+        have edge := strictIncidence (hStrict z) link
+        exact ⟨fun he => adj.ne (congrArg (fun p : K.vertexSet => p.val.val) he), _, edge⟩⟩
+    have conn : (K.toSimpleGraph.induce P).Connected :=
+      path.connected_induce_support.map into (by
+        rintro ⟨_, z, rfl⟩
+        exact ⟨z, rfl⟩)
+    have hSize : p ≤ P.ncard := by
+      change p ≤ (range emb).ncard
+      rw [← image_univ, ncard_image_of_injective _ emb.injective, ncard_univ, Nat.card_coe_set_eq]
+      exact size
+    refine ⟨P, hSize, conn, ?_⟩
+    rintro _ ⟨z, rfl⟩
+    exact ⟨(hStrict z).2, (fPos _ (hStrict z).1).symm ▸ within z⟩
 
 /-- In a selected protected receiver, the two rural outcomes are settled
 in the original host. In the obstruction outcome the retained collar

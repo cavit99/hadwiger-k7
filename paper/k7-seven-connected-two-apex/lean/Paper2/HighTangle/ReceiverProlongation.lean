@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.ReceiverObstructionForest
 import Paper2.HighTangle.ReceiverDoublecrossForward
+import Paper2.HighTangle.ReceiverTurtleForest
 import Paper2.HighTangle.ReceiverTurtleNeck
 import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Restriction
@@ -480,6 +481,252 @@ theorem extend_separated_doublecross (h : HasSeparatedDoublecross S) : HasSepara
   · simpa only [Function.comp_apply, image_insert_eq, image_singleton] using bpos'.2
   · exact H.connector_away paths qpath.1 support apos'.1 bpos'.1
       (fun free i h => free ((awhere i h) ▸ h)) (fun free i h => free ((bwhere i h) ▸ h)) qSupport away
+
+private theorem rail_support_union {A A' B B' X Y : Set V}
+    (hA : A' ⊆ A ∪ ⋃ x ∈ X, (H.rail x).vertexSet)
+    (hB : B' ⊆ B ∪ ⋃ y ∈ Y, (H.rail y).vertexSet) :
+    A' ∪ B' ⊆ A ∪ B ∪ ⋃ z ∈ X ∪ Y, (H.rail z).vertexSet := by
+  apply union_subset
+  · exact hA.trans (union_subset (subset_union_left.trans subset_union_left) (fun _ hm => by
+      obtain ⟨x, hx, hw⟩ := mem_iUnion₂.1 hm
+      exact Or.inr (mem_iUnion₂.2 ⟨x, Or.inl hx, hw⟩)))
+  · exact hB.trans (union_subset (subset_union_right.trans subset_union_left) (fun _ hm => by
+      obtain ⟨y, hy, hw⟩ := mem_iUnion₂.1 hm
+      exact Or.inr (mem_iUnion₂.2 ⟨y, Or.inr hy, hw⟩)))
+
+include H in
+/-- Prolong the turtle's legs, neck, and body. Body ends at either leg
+remain at their original attachment vertices, including attachments
+strictly inside the old legs. Other body ends move to their private tips. -/
+theorem extend_turtle (h : HasTurtle S) : HasTurtle U := by
+  classical
+  obtain ⟨u, v, P, L, Z, a, b, Q, cw, leg₀, leg₁, neck, legsApart, apart₀, apart₁, bne,
+    ends, only₀, only₁, body⟩ := h
+  have feet (i : Fin 3) : u i ∈ S.Ω.bar ∧ v i ∈ S.Ω.bar := by
+    fin_cases i <;> exact ⟨cw.2.1 _ (by simp), cw.2.1 _ (by simp)⟩
+  have uv : u 2 ≠ v 2 := by
+    intro eq
+    have eq' : (4 : ℕ) = 5 :=
+      (List.Nodup.getElem_inj_iff cw.1 (i := 4) (j := 5) (hi := by simp) (hj := by simp)).1 eq
+    contradiction
+  have close₀ : v 2 ≠ u 0 := by
+    intro eq
+    have eq' : (5 : ℕ) = 0 :=
+      (List.Nodup.getElem_inj_iff cw.1 (i := 5) (j := 0) (hi := by simp) (hj := by simp)).1 eq
+    contradiction
+  have close₁ : v 1 ≠ u 2 := by
+    intro eq
+    have eq' : (3 : ℕ) = 4 :=
+      (List.Nodup.getElem_inj_iff cw.1 (i := 3) (j := 4) (hi := by simp) (hj := by simp)).1 eq
+    contradiction
+  have leg (i : Fin 2) : IsBump S (P i) (u (Fin.castSucc i)) (v (Fin.castSucc i)) := by
+    fin_cases i
+    · exact leg₀
+    · exact leg₁
+  have disjointLegs : Pairwise fun i j : Fin 2 => Disjoint (P i).vertexSet (P j).vertexSet := by
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    · exact (hij rfl).elim
+    · exact legsApart
+    · exact legsApart.symm
+    · exact (hij rfl).elim
+  have legNeck (i : Fin 2) : Disjoint (P i).vertexSet L.vertexSet := by
+    fin_cases i
+    · exact apart₀
+    · exact apart₁
+  obtain ⟨B, newLeg, legSupport, newDisjoint⟩ :=
+    H.extend_disjoint_bumps (u ∘ Fin.castSucc) (v ∘ Fin.castSucc) P leg disjointLegs
+  obtain ⟨L', Z', N, oldNeck, newNeck, avoidsZ, startsN, coverN⟩ := H.extend_turtle_neck uv neck
+  obtain ⟨startOffLegs, startOffNeck, endOffNeck, _⟩ := receiver_turtle_body_contacts S u v P L Z
+    a b cw leg neck legNeck (fun i => (body i).1) ends only₀ only₁
+  let F := (P 0).vertexSet ∪ (P 1).vertexSet
+  let F' := (B 0).vertexSet ∪ (B 1).vertexSet
+  let J (i : Fin 2) : Set V := {u (Fin.castSucc i), v (Fin.castSucc i)}
+  let K := J 0 ∪ J 1
+  have legCore (i : Fin 2) := (leg i).1.1.1.vertexSet_mono
+  have startsJ (i : Fin 2) : J i ⊆ (P i).vertexSet ∩ S.Ω.bar := by
+    rintro _ (rfl | rfl)
+    · exact ⟨(leg i).1.1.left_mem, (leg i).1.2.2.1⟩
+    · exact ⟨(leg i).1.1.right_mem, (leg i).1.2.2.2⟩
+  have coverB (i : Fin 2) : (B i).vertexSet ⊆ (P i).vertexSet ∪ ⋃ x ∈ J i, (H.rail x).vertexSet := by
+    rw [legSupport i, union_assoc]
+    exact union_subset_union Subset.rfl (H.pair_rails_subset _ _)
+  have coversF : F' ⊆ F ∪ ⋃ x ∈ K, (H.rail x).vertexSet :=
+    H.rail_support_union (coverB 0) (coverB 1)
+  have startsK : K ⊆ F ∩ S.Ω.bar := by
+    rintro x (hm | hm)
+    · exact ⟨Or.inl (startsJ 0 hm).1, (startsJ 0 hm).2⟩
+    · exact ⟨Or.inr (startsJ 1 hm).1, (startsJ 1 hm).2⟩
+  have newLegNeck (i : Fin 2) : Disjoint (B i).vertexSet L'.vertexSet :=
+    (H.disjoint_with_rails (legCore i) oldNeck.vertexSet_mono (startsJ i) startsN (legNeck i)).mono
+      (coverB i) coverN
+  have covers : F' ∪ L'.vertexSet ⊆ (F ∪ L.vertexSet) ∪ ⋃ x ∈ K ∪ N, (H.rail x).vertexSet :=
+    H.rail_support_union coversF coverN
+  have startsKN : K ∪ N ⊆ (F ∪ L.vertexSet) ∩ S.Ω.bar := by
+    rintro x (hK | hN)
+    · exact ⟨Or.inl (startsK hK).1, (startsK hK).2⟩
+    · exact ⟨Or.inr (startsN hN).1, (startsN hN).2⟩
+  have startBar (i : Fin 2) : a i ∈ S.Ω.bar := S.Ω.interval_subset_bar _ _ (body i).1.1
+  have oldEnd (i : Fin 2) : b i ∉ F → b i ∈ S.Ω.interval (v 2) (u 2) := by
+    intro free
+    exact ((ends i).1.resolve_left free).resolve_left (fun e => (ends i).2 (e.elim Or.inr Or.inl))
+  have finishBar (i : Fin 2) (free : b i ∉ F) : b i ∈ S.Ω.bar :=
+    S.Ω.interval_subset_bar _ _ (oldEnd i free)
+  have startNeEnd (i : Fin 2) : a i ≠ b i := by
+    intro he
+    by_cases h : b i ∈ F
+    · exact h.elim (fun hp => startOffLegs i 0 (he.symm ▸ hp))
+        (fun hp => startOffLegs i 1 (he.symm ▸ hp))
+    · exact disjoint_left.1 (S.Ω.disjoint_interval_swap (u 2) (v 2)) (body i).1.1 (he.symm ▸ oldEnd i h)
+  have coreEnd (i : Fin 2) : b i ∈ S.G.vertexSet :=
+    (body i).2.1.1.vertexSet_mono (body i).2.1.right_mem
+  let b' (i : Fin 2) := if b i ∉ F then H.tip (b i) else b i
+  let a' := H.tip ∘ a
+  have fixed (i : Fin 2) (h : b i ∈ F) : b' i = b i := ite_eq_right (not_not_intro h)
+  have moved (i : Fin 2) (h : b i ∉ F) : b' i = H.tip (b i) := ite_eq_left h
+  have movedRim (i : Fin 2) (h : b i ∉ F) : b' i ∈ U.Ω.bar := moved i h ▸ H.tip_mem (finishBar i h)
+  have fixedRim (i : Fin 2) (h : b i ∈ F) : b' i ∉ U.Ω.bar :=
+    fun hm => disjoint_left.1 H.rimDisjoint (coreEnd i) (fixed i h ▸ hm)
+  have endDistinct : b' 0 ≠ b' 1 := by
+    intro eq
+    by_cases h₀ : b 0 ∈ F <;> by_cases h₁ : b 1 ∈ F
+    · exact bne ((fixed 0 h₀).symm.trans (eq.trans (fixed 1 h₁)))
+    · exact fixedRim 0 h₀ (eq.symm ▸ movedRim 1 h₁)
+    · exact fixedRim 1 h₁ (eq ▸ movedRim 0 h₀)
+    · exact bne (H.tip_injOn (finishBar 0 h₀) (finishBar 1 h₁)
+        ((moved 0 h₀).symm.trans (eq.trans (moved 1 h₁))))
+  have retainLeg (i j : Fin 2) (hm : b i ∈ (P j).vertexSet) : b' i ∈ (B j).vertexSet := by
+    have hF : b i ∈ F := by
+      fin_cases j
+      · exact Or.inl hm
+      · exact Or.inr hm
+    rw [fixed i hF, legSupport j]
+    exact Or.inl (Or.inl hm)
+  have recoverLeg (i j : Fin 2) (hm : b' i ∈ (B j).vertexSet) : b i ∈ (P j).vertexSet := by
+    rw [legSupport j] at hm
+    have rail {x : V} (hx : x ∈ S.Ω.bar) (legx : x ∈ (P j).vertexSet)
+        (hm : b' i ∈ (H.rail x).vertexSet) : b i ∈ (P j).vertexSet := by
+      by_cases hf : b i ∈ F
+      · have eq : b i = x := mem_singleton_iff.1
+          (H.meetsCore x hx ▸ ⟨fixed i hf ▸ hm, coreEnd i⟩)
+        exact eq.symm ▸ legx
+      · have eq : H.tip (b i) = H.tip x := mem_singleton_iff.1
+          (H.meetsRim x hx ▸ ⟨moved i hf ▸ hm, H.tip_mem (finishBar i hf)⟩)
+        exact (H.tip_injOn (finishBar i hf) hx eq).symm ▸ legx
+    rcases hm with (hp | hr) | hr
+    · by_cases hf : b i ∈ F
+      · exact fixed i hf ▸ hp
+      · exact (disjoint_left.1 H.rimDisjoint (legCore j hp) (movedRim i hf)).elim
+    · exact rail (leg j).1.2.2.1 (leg j).1.1.left_mem hr
+    · exact rail (leg j).1.2.2.2 (leg j).1.1.right_mem hr
+  have recoverInterval (i : Fin 2) {x y : V} (hx : x ∈ S.Ω.bar) (hy : y ∈ S.Ω.bar) (hxy : x ≠ y)
+      (hm : b' i ∈ closedSocietyInterval U.Ω (H.tip x) (H.tip y)) :
+      b i ∈ closedSocietyInterval S.Ω x y := by
+    by_cases hf : b i ∈ F
+    · refine (fixedRim i hf ?_).elim
+      rcases hm with (he | he) | hm
+      · exact he.symm ▸ H.tip_mem hx
+      · exact he.symm ▸ H.tip_mem hy
+      · exact U.Ω.interval_subset_bar _ _ hm
+    · exact (H.tip_closed_interval_iff hx hy (finishBar i hf) hxy).1 (moved i hf ▸ hm)
+  have newEnd (i : Fin 2) :
+      b' i ∈ (F' ∪ closedSocietyInterval U.Ω (H.tip (v 2)) (H.tip (u 2))) \ {H.tip (u 2), H.tip (v 2)} := by
+    by_cases hf : b i ∈ F
+    · refine ⟨Or.inl (hf.elim (fun hp => Or.inl (retainLeg i 0 hp)) (fun hp => Or.inr (retainLeg i 1 hp))), ?_⟩
+      rintro (h | h)
+      · exact fixedRim i hf (h.symm ▸ H.tip_mem (feet 2).1)
+      · exact fixedRim i hf (h.symm ▸ H.tip_mem (feet 2).2)
+    · have hin : b i ∈ closedSocietyInterval S.Ω (v 2) (u 2) := Or.inr (oldEnd i hf)
+      rw [moved i hf]
+      refine ⟨Or.inr ((H.tip_closed_interval_iff (feet 2).2 (feet 2).1 (finishBar i hf) uv.symm).2 hin), ?_⟩
+      rintro (he | he)
+      · exact (ends i).2 (Or.inl (H.tip_injOn (finishBar i hf) (feet 2).1 he))
+      · exact (ends i).2 (Or.inr (H.tip_injOn (finishBar i hf) (feet 2).2 he))
+  have newOnly (j : Fin 2) {x y : V} (hx : x ∈ S.Ω.bar) (hy : y ∈ S.Ω.bar) (ne : x ≠ y)
+      (no : ¬ ({b 0, b 1} : Set V) ⊆ (P j).vertexSet ∪ closedSocietyInterval S.Ω x y) :
+      ¬ ({b' 0, b' 1} : Set V) ⊆ (B j).vertexSet ∪ closedSocietyInterval U.Ω (H.tip x) (H.tip y) := by
+    intro hall
+    apply no
+    have go (i : Fin 2) (hm : b' i ∈ (B j).vertexSet ∪ closedSocietyInterval U.Ω (H.tip x) (H.tip y)) :
+        b i ∈ (P j).vertexSet ∪ closedSocietyInterval S.Ω x y :=
+      hm.elim (fun hp => Or.inl (recoverLeg i j hp)) (fun hi => Or.inr (recoverInterval i hx hy ne hi))
+    rintro _ (rfl | rfl)
+    · exact go 0 (hall (Or.inl rfl))
+    · exact go 1 (hall (Or.inr rfl))
+  have newStart (i : Fin 2) : a' i ∈ U.Ω.interval (H.tip (u 2)) (H.tip (v 2)) \ Z' :=
+    ⟨(H.tip_interval_iff (feet 2).1 (feet 2).2 (startBar i) uv).2 (body i).1.1,
+      fun hz => (body i).1.2 (avoidsZ _ (startBar i) hz)⟩
+  choose T paths support using fun i => H.extend_path_ends (body i).2.1 (startNeEnd i) True (b i ∉ F)
+    (fun _ => startBar i) (finishBar i)
+  have hpaths (i : Fin 2) : IsGraphPathWithEnds U.G (T i) (a' i) (b' i) := by
+    simpa only [a', b', Function.comp_apply, ite_true] using paths i
+  have vs (i : Fin 2) : (T i).vertexSet =
+      (Q i).vertexSet ∪ (H.rail (a i)).vertexSet ∪ (if b i ∉ F then (H.rail (b i)).vertexSet else ∅) := by
+    simpa only [ite_true] using support i
+  have newAway (i : Fin 2) :
+      Disjoint ((T i).vertexSet \ {a' i, b' i}) (F' ∪ L'.vertexSet ∪ U.Ω.bar) := by
+    let A := (Q i).vertexSet \ {b' i}
+    let X := ({a i} : Set V) ∪ if b i ∉ F then {b i} else ∅
+    have hA : A ⊆ S.G.vertexSet := fun _ hw => (body i).2.1.1.vertexSet_mono hw.1
+    have hB : F ∪ L.vertexSet ⊆ S.G.vertexSet :=
+      union_subset (union_subset (legCore 0) (legCore 1)) oldNeck.vertexSet_mono
+    have hX : X ⊆ A ∩ S.Ω.bar := by
+      rintro x (rfl | hx)
+      · refine ⟨⟨(body i).2.1.left_mem, ?_⟩, startBar i⟩
+        intro he
+        by_cases hf : b i ∈ F
+        · exact startNeEnd i (he.trans (fixed i hf))
+        · exact disjoint_left.1 H.rimDisjoint ((body i).2.1.1.vertexSet_mono (body i).2.1.left_mem)
+            (he.symm ▸ movedRim i hf)
+      · by_cases hf : b i ∉ F
+        · have eq : x = b i := by rwa [ite_eq_left hf, mem_singleton_iff] at hx
+          subst x
+          refine ⟨⟨(body i).2.1.right_mem, ?_⟩, finishBar i hf⟩
+          intro he
+          exact disjoint_left.1 H.rimDisjoint (coreEnd i) (he.symm ▸ movedRim i hf)
+        · simp [hf] at hx
+    have avoidCore : Disjoint A (F ∪ L.vertexSet) := by
+      refine disjoint_left.2 fun z ⟨hz, hb'⟩ hF => ?_
+      have endpt : z ∈ ({a i, b i} : Set V) := by
+        by_contra hm
+        exact disjoint_left.1 (body i).2.2 ⟨hz, hm⟩ (Or.inl hF)
+      rcases endpt with rfl | rfl
+      · exact hF.elim (fun h => h.elim (startOffLegs i 0) (startOffLegs i 1)) (startOffNeck i)
+      · exact hF.elim (fun h => hb' ((fixed i h).symm)) (endOffNeck i)
+    have coverBody : (T i).vertexSet \ {a' i, b' i} ⊆ A ∪ ⋃ x ∈ X, (H.rail x).vertexSet := by
+      intro z hz
+      rw [vs i] at hz
+      rcases hz.1 with (hQ | ha) | hb
+      · exact Or.inl ⟨hQ, fun he => hz.2 (Or.inr he)⟩
+      · exact Or.inr (mem_iUnion₂.2 ⟨a i, Or.inl rfl, ha⟩)
+      · by_cases hf : b i ∉ F
+        · rw [ite_eq_left hf] at hb
+          exact Or.inr (mem_iUnion₂.2 ⟨b i, Or.inr (by simp [hf]), hb⟩)
+        · simp [hf] at hb
+    refine ((H.disjoint_with_rails hA hB hX startsKN avoidCore).mono coverBody covers).union_right ?_
+    refine disjoint_left.2 fun z ⟨hz, ends⟩ rim => ?_
+    rw [vs i] at hz
+    rcases hz with (hQ | ha) | hb
+    · exact disjoint_left.1 H.rimDisjoint ((body i).2.1.1.vertexSet_mono hQ) rim
+    · exact ends (Or.inl (mem_singleton_iff.1 (H.meetsRim (a i) (startBar i) ▸ ⟨ha, rim⟩)))
+    · by_cases hf : b i ∉ F
+      · rw [ite_eq_left hf] at hb
+        exact ends (Or.inr ((mem_singleton_iff.1 (H.meetsRim (b i) (finishBar i hf) ▸ ⟨hb, rim⟩)).trans (moved i hf).symm))
+      · simp [hf] at hb
+  exact ⟨H.tip ∘ u, H.tip ∘ v, B, L', Z', a', b', T, H.order _ cw, newLeg 0, newLeg 1,
+    newNeck, newDisjoint (by decide), newLegNeck 0, newLegNeck 1, endDistinct, newEnd,
+    newOnly 0 (feet 2).2 (feet 0).1 close₀ only₀,
+    newOnly 1 (feet 1).2 (feet 2).1 close₁ only₁, fun i => ⟨newStart i, hpaths i, newAway i⟩⟩
+
+include H in
+/-- Every named obstruction persists when the full boundary is carried
+to the registered rim. -/
+theorem extend_obstruction (h : HasSocietyObstruction S) : HasSocietyObstruction U := by
+  rcases h with ht | hc | hg | hd
+  · exact Or.inl (H.extend_turtle ht)
+  · exact Or.inr (Or.inl (H.extend_three_crossed_paths hc))
+  · exact Or.inr ((H.extend_gridlet hg).imp_right Or.inl)
+  · exact Or.inr (Or.inr (Or.inr (H.extend_separated_doublecross hd)))
 
 end ReceiverBoundaryProlongation
 

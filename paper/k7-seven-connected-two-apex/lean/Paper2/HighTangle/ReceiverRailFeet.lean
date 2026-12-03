@@ -11,15 +11,16 @@ open Set SimpleGraph
 variable {V : Type} {G : SimpleGraph V}
 
 set_option maxHeartbeats 600000 in
-/-- A rail crosses a separating rim through a contiguous subpath. It has
-exactly one rim vertex adjacent along the rail to the strict inner side. -/
-theorem unique_inward_foot_of_rail {a b c d : V} (P : G.Walk a b) (simple : P.IsPath)
+/-- A rail crosses a separating rim through a contiguous subpath. Its
+last rim vertex and the next inner vertex give the unique inward edge. -/
+theorem unique_inward_edge_of_rail {a b c d : V} (P : G.Walk a b) (simple : P.IsPath)
     (Q : G.Walk c d) (subpath : Q.toSubgraph ≤ P.toSubgraph) (rim inside : Set V)
     (contact : ∀ v, v ∈ Q.support ↔ v ∈ P.support ∧ v ∈ rim)
     (start : a ∉ inside ∪ rim) (finish : b ∈ inside \ rim)
     (separated : ∀ ⦃u v⦄, P.toSubgraph.Adj u v → u ∉ rim → v ∉ rim →
       (u ∈ inside ↔ v ∈ inside)) :
-    ∃! x, x ∈ rim ∧ ∃ y ∈ inside \ rim, P.toSubgraph.Adj x y := by
+    ∃ x ∈ rim, ∃ y ∈ inside \ rim, P.toSubgraph.Adj x y ∧
+      ∀ u ∈ rim, ∀ v ∈ inside \ rim, P.toSubgraph.Adj u v → u = x ∧ v = y := by
   classical
   let f := P.getVert
   let rank := P.support.idxOf
@@ -108,23 +109,37 @@ theorem unique_inward_foot_of_rail {a b c d : V} (P : G.Walk a b) (simple : P.Is
     refine ⟨(sameSide (m + 1) P.length (by omega) le_rfl
       (fun i hi hlen => beyond i (by omega) hlen)).2 ?_, beyond _ (by omega) (by omega)⟩
     simpa only [f, P.getVert_length] using finish.1
-  refine ⟨f m, ⟨at_m.2, f (m + 1), after, P.toSubgraph_adj_getVert mlt⟩, ?_⟩
-  rintro x ⟨hx, y, hy, e⟩
+  refine ⟨f m, at_m.2, f (m + 1), after, P.toSubgraph_adj_getVert mlt, ?_⟩
+  intro x hx y hy e
   obtain ⟨i, rfl, hi⟩ := Walk.mem_support_iff_exists_getVert.1 (Walk.mem_support_of_adj_toSubgraph e)
   obtain ⟨j, rfl, hj⟩ := Walk.mem_support_iff_exists_getVert.1 (Walk.mem_support_of_adj_toSubgraph e.symm)
   have him : i ≤ m := Finset.le_max' _ _ ((hits_mem i).2 ⟨hi, hx⟩)
   have step := consecutive e
   rw [rank_at i hi, rank_at j hj] at step
   rcases step with h | h
-  · apply congrArg f
-    by_contra neq
-    apply hy.2
-    exact convex i m j (by omega) (by omega) at_m.1 hx at_m.2
+  · have eq : i = m := by
+      by_contra neq
+      apply hy.2
+      exact convex i m j (by omega) (by omega) at_m.1 hx at_m.2
+    exact ⟨congrArg f eq, congrArg f (by omega)⟩
   · have avoidUpTo : ∀ k, 0 ≤ k → k ≤ j → f k ∉ rim := by
       intro k _ hkj hkr
       exact hy.2 (convex k i j hkj (by omega) hi hkr hx)
     have hstart : f 0 ∉ inside := by simpa only [f, P.getVert_zero] using mt Or.inl start
     exact (hstart ((sameSide 0 j (Nat.zero_le _) hj avoidUpTo).2 hy.1)).elim
+
+/-- A rail has exactly one rim vertex adjacent along the rail to the
+strict inner side. -/
+theorem unique_inward_foot_of_rail {a b c d : V} (P : G.Walk a b) (simple : P.IsPath)
+    (Q : G.Walk c d) (subpath : Q.toSubgraph ≤ P.toSubgraph) (rim inside : Set V)
+    (contact : ∀ v, v ∈ Q.support ↔ v ∈ P.support ∧ v ∈ rim)
+    (start : a ∉ inside ∪ rim) (finish : b ∈ inside \ rim)
+    (separated : ∀ ⦃u v⦄, P.toSubgraph.Adj u v → u ∉ rim → v ∉ rim →
+      (u ∈ inside ↔ v ∈ inside)) :
+    ∃! x, x ∈ rim ∧ ∃ y ∈ inside \ rim, P.toSubgraph.Adj x y := by
+  obtain ⟨x, hx, y, hy, e, unique⟩ := unique_inward_edge_of_rail P simple Q subpath rim inside
+    contact start finish (fun _ _ h hu hv => separated h hu hv)
+  exact ⟨x, ⟨hx, y, hy, e⟩, fun v ⟨hv, w, hw, edge⟩ => (unique v hv w hw edge).1⟩
 
 /-- After combing, assign each inward port to the distinct rail carrying
 its exit edge towards the receiver. -/

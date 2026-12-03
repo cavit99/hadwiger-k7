@@ -33,6 +33,14 @@ structure ReceiverWitnessChains [Fintype I] (P : I → Graph V E) (a b : I → V
   vertices : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (chain j).vertexSet) = (P i).vertexSet
   edges : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (chain j).edgeSet) = (P i).edgeSet
   count : Nat.card index ≤ ∑ i, ((marks i).ncard + 1)
+  replay : ∀ {W F : Type} (H : Graph W F) (f : V → W)
+    (_ : InjOn f (⋃ i, marks i ∪ {a i, b i})) (Q : index → Graph W F),
+    (∀ j, IsGraphPathWithEnds H (Q j) (f (first j)) (f (last j))) →
+    (∀ j k, j ≠ k → (Q j).vertexSet ∩ (Q k).vertexSet ⊆
+      {f (first j), f (last j)} ∩ {f (first k), f (last k)}) →
+    ∀ i, ∃ R, IsGraphPathWithEnds H R (f (a i)) (f (b i)) ∧
+      R.vertexSet = ⋃ j, ⋃ (_ : parent j = i), (Q j).vertexSet ∧
+      R.edgeSet = ⋃ j, ⋃ (_ : parent j = i), (Q j).edgeSet
 
 /-- Split the original witness paths at their specified contacts.
 Vertex and edge ownership are exact for each original path. -/
@@ -64,7 +72,7 @@ theorem receiver_witness_chains [Finite V] [Fintype I] {G : Graph V E}
       exact mem_iUnion.2 ⟨⟨i, j⟩, mem_iUnion.2 ⟨rfl, hx⟩⟩
   refine ⟨⟨J, inferInstance, Sigma.fst, chain, (fun j => (R j.1).first j.2),
     (fun j => (R j.1).last j.2), (fun j => (R j.1).path j.2),
-    (fun j => (R j.1).nontrivial j.2), (fun j => (R j.1).inside j.2), ?_, ?_, ?_, ?_⟩⟩
+    (fun j => (R j.1).nontrivial j.2), (fun j => (R j.1).inside j.2), ?_, ?_, ?_, ?_, ?_⟩⟩
   · rintro ⟨i, j⟩ ⟨k, l⟩ h x ⟨hx, hx'⟩
     by_cases eq : i = k
     · subst k
@@ -78,6 +86,12 @@ theorem receiver_witness_chains [Finite V] [Fintype I] {G : Graph V E}
   · change Nat.card (Σ i, (R i).index) ≤ _
     rw [Nat.card_sigma]
     exact Finset.sum_le_sum (fun i _ => (R i).count)
+  · intro W F H f inj Q path meet i
+    obtain ⟨C, hp, hv, he⟩ := (R i).replay H f (inj.mono (subset_iUnion (fun j => marks j ∪ {a j, b j}) i))
+      (fun j => Q ⟨i, j⟩) (fun j => path ⟨i, j⟩)
+      (fun j k ne => meet ⟨i, j⟩ ⟨i, k⟩ (fun h => ne (eq_of_heq (Sigma.mk.inj_iff.1 h).2)))
+    exact ⟨C, hp, hv.trans (union (fun j => (Q j).vertexSet) i).symm,
+      he.trans (union (fun j => (Q j).edgeSet) i).symm⟩
 
 /-- Each of the disjoint bumps in a crossed transaction or an unshared
 gridlet is already a chain. -/

@@ -27,6 +27,15 @@ structure ReceiverPathPieces (P : Graph V E) (a b : V) (X : Set V) where
   vertices : (⋃ i, (piece i).vertexSet) = P.vertexSet
   edges : (⋃ i, (piece i).edgeSet) = P.edgeSet
   count : Nat.card index ≤ X.ncard + 1
+  edgeApart : Pairwise fun i j => Disjoint (piece i).edgeSet (piece j).edgeSet
+  end_labels : ∀ i, first i ∈ X ∪ {a, b} ∧ last i ∈ X ∪ {a, b}
+  replay : ∀ {W F : Type} (H : Graph W F) (f : V → W), InjOn f (X ∪ {a, b}) →
+    ∀ Q : index → Graph W F,
+    (∀ i, IsGraphPathWithEnds H (Q i) (f (first i)) (f (last i))) →
+    (∀ i j, i ≠ j → (Q i).vertexSet ∩ (Q j).vertexSet ⊆
+      {f (first i), f (last i)} ∩ {f (first j), f (last j)}) →
+    ∃ R, IsGraphPathWithEnds H R (f a) (f b) ∧
+      R.vertexSet = ⋃ i, (Q i).vertexSet ∧ R.edgeSet = ⋃ i, (Q i).edgeSet
 
 /-- Splitting at a finite set of marked vertices, including possible
 branch vertices of other paths, creates at most one extra path piece
@@ -47,11 +56,18 @@ theorem receiver_split_path_at_marks [Finite V] {G P : Graph V E} {a b : V}
         fun _ => hP.of_le le_rfl, fun _ => hab,
         fun _ z hz => hz.2.elim (fun hx => none ⟨hz.1, hx⟩) id,
         fun i j ne => (ne (Subsingleton.elim i j)).elim,
-        iUnion_const _, iUnion_const _, by simp⟩⟩
+        iUnion_const _, iUnion_const _, by simp,
+        fun _ _ ne => (ne (Subsingleton.elim _ _)).elim,
+        fun _ => ⟨Or.inr (Or.inl rfl), Or.inr (Or.inr rfl)⟩,
+        fun _ _ _ Q paths _ => ⟨Q (), paths (),
+          (iUnion_const _).symm.trans
+            (iUnion_congr fun i => congrArg (fun j => (Q j).vertexSet) (Subsingleton.elim () i)),
+          (iUnion_const _).symm.trans
+            (iUnion_congr fun i => congrArg (fun j => (Q j).edgeSet) (Subsingleton.elim () i))⟩⟩⟩
     · obtain ⟨x, ⟨hxP, hxX⟩, hx⟩ := not_subset.1 none
       have hxa : x ≠ a := fun e => hx (Or.inl e)
       have hxb : x ≠ b := fun e => hx (Or.inr e)
-      obtain ⟨P₁, P₂, hP₁P, hP₂P, h₁, h₂, union, inter, _⟩ := hP.exists_split_at hxP
+      obtain ⟨P₁, P₂, hP₁P, hP₂P, h₁, h₂, union, inter, apart⟩ := hP.exists_split_at hxP
       let X₁ := (P₁.vertexSet ∩ X) \ {x}
       let X₂ := (P₂.vertexSet ∩ X) \ {x}
       have hx₁ : X₁ ⊆ X \ {x} := fun _ h => ⟨h.1.2, h.2⟩
@@ -97,7 +113,7 @@ theorem receiver_split_path_at_marks [Finite V] {G P : Graph V E} {a b : V}
         have hz : z = x := mem_singleton_iff.1 (inter ▸ both)
         exact ⟨A.inside i ⟨hi, Or.inr (Or.inr hz)⟩, B.inside j ⟨hj, Or.inr (Or.inl hz)⟩⟩
       refine ⟨⟨A.index ⊕ B.index, inferInstance, Sum.elim A.piece B.piece,
-        Sum.elim A.first B.first, Sum.elim A.last B.last, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+        Sum.elim A.first B.first, Sum.elim A.last B.last, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
       · intro i
         exact i.rec (fun j => (A.path j).mono hP₁P) (fun j => (B.path j).mono hP₂P)
       · intro i
@@ -121,5 +137,62 @@ theorem receiver_split_path_at_marks [Finite V] {G P : Graph V E} {a b : V}
         have hA := A.count
         have hB := B.count
         omega
+      · rintro (i | i) (j | j) ne
+        · exact A.edgeApart (fun e => ne (congrArg Sum.inl e))
+        · exact apart.mono (A.path i).le.edgeSet_mono (B.path j).le.edgeSet_mono
+        · exact apart.symm.mono (B.path i).le.edgeSet_mono (A.path j).le.edgeSet_mono
+        · exact B.edgeApart (fun e => ne (congrArg Sum.inr e))
+      · have one : X₁ ∪ {a, x} ⊆ X ∪ {a, b} := by
+          rintro z (hz | hz | hz)
+          · exact Or.inl hz.1.2
+          · exact Or.inr (Or.inl hz)
+          · exact Or.inl (hz.symm ▸ hxX)
+        have two : X₂ ∪ {x, b} ⊆ X ∪ {a, b} := by
+          rintro z (hz | hz | hz)
+          · exact Or.inl hz.1.2
+          · exact Or.inl (hz.symm ▸ hxX)
+          · exact Or.inr (Or.inr hz)
+        rintro (i | i)
+        · exact (A.end_labels i).imp (fun h => one h) (fun h => one h)
+        · exact (B.end_labels i).imp (fun h => two h) (fun h => two h)
+      · intro W F H f inj Q paths meets
+        have one : X₁ ∪ {a, x} ⊆ X ∪ {a, b} := by
+          rintro z (hz | hz | hz)
+          · exact Or.inl hz.1.2
+          · exact Or.inr (Or.inl hz)
+          · exact Or.inl (hz.symm ▸ hxX)
+        have two : X₂ ∪ {x, b} ⊆ X ∪ {a, b} := by
+          rintro z (hz | hz | hz)
+          · exact Or.inl hz.1.2
+          · exact Or.inl (hz.symm ▸ hxX)
+          · exact Or.inr (Or.inr hz)
+        obtain ⟨R₁, r₁, v₁, e₁⟩ := A.replay H f (inj.mono one) (Q ∘ Sum.inl) (fun i => paths (.inl i))
+          (fun i j ne => meets (.inl i) (.inl j) (fun e => ne (Sum.inl.inj e)))
+        obtain ⟨R₂, r₂, v₂, e₂⟩ := B.replay H f (inj.mono two) (Q ∘ Sum.inr) (fun i => paths (.inr i))
+          (fun i j ne => meets (.inr i) (.inr j) (fun e => ne (Sum.inr.inj e)))
+        have common : R₁.vertexSet ∩ R₂.vertexSet = {f x} := by
+          refine subset_antisymm ?_ (singleton_subset_iff.2 ⟨r₁.right_mem, r₂.left_mem⟩)
+          intro z hz
+          obtain ⟨i, hi⟩ := mem_iUnion.1 (v₁ ▸ hz.1)
+          obtain ⟨j, hj⟩ := mem_iUnion.1 (v₂ ▸ hz.2)
+          have p₁ : A.first i ∈ P₁.vertexSet := (A.path i).le.vertexSet_mono (A.path i).left_mem
+          have q₁ : A.last i ∈ P₁.vertexSet := (A.path i).le.vertexSet_mono (A.path i).right_mem
+          have p₂ : B.first j ∈ P₂.vertexSet := (B.path j).le.vertexSet_mono (B.path j).left_mem
+          have q₂ : B.last j ∈ P₂.vertexSet := (B.path j).le.vertexSet_mono (B.path j).right_mem
+          have hcross := meets (.inl i) (.inr j) Sum.inl_ne_inr ⟨hi, hj⟩
+          obtain ⟨u, up, ux, hu⟩ : ∃ u ∈ P₁.vertexSet, u ∈ X ∪ {a, b} ∧ f u = z := hcross.1.elim
+            (fun h => ⟨A.first i, p₁, one (A.end_labels i).1, h.symm⟩)
+            (fun h => ⟨A.last i, q₁, one (A.end_labels i).2, h.symm⟩)
+          obtain ⟨v, vp, vx, hv⟩ : ∃ v ∈ P₂.vertexSet, v ∈ X ∪ {a, b} ∧ f v = z := hcross.2.elim
+            (fun h => ⟨B.first j, p₂, two (B.end_labels j).1, h.symm⟩)
+            (fun h => ⟨B.last j, q₂, two (B.end_labels j).2, h.symm⟩)
+          have eq : u = v := inj ux vx (hu.trans hv.symm)
+          have hx' : u = x := mem_singleton_iff.1 (inter ▸ ⟨up, eq.symm ▸ vp⟩)
+          exact mem_singleton_iff.2 (hu.symm.trans (congrArg f hx'))
+        refine ⟨subgraphUnion H R₁ R₂, r₁.subgraphUnion r₂ common, ?_, ?_⟩
+        · rw [vertexSet_subgraphUnion, v₁, v₂, iUnion_sum]
+          rfl
+        · rw [edgeSet_subgraphUnion r₁.le r₂.le, e₁, e₂, iUnion_sum]
+          rfl
 
 end Paper2.HighTangle

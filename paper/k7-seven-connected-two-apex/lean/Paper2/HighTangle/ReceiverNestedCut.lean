@@ -344,6 +344,8 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
       AgreesWithOArcHomeo ν E.Ω (discBd O) φ ∧ IsNestedSociety E r ∧
       (∀ u, (f u).val = u.val) ∧ (∀ u, cut.coreDrawing.vertexPoint u ∈ interior A →
         f u ∈ K.vertexSet \ E.G.vertexSet) ∧
+      (∀ u (hu : f u ∈ K.vertexSet), (Γ.iso.vertexEquiv ⟨f u, hu⟩).val = cut.coreDrawing.vertexPoint u) ∧
+      (∀ ⦃e u v⦄, u ∈ K.vertexSet \ E.G.vertexSet → (Graph.ofSimpleGraph G).IsLink e u v → K.IsLink e u v) ∧
       ∀ {u : cut.coreVertices} (W : cut.coreGraph.Walk u u), W.IsCycle → cut.coreDrawing.walkTrace W ⊆ A →
         ∃ R, IsGraphCircuit K R ∧ graphDrawingSubgraphU Γ R = cut.coreDrawing.walkTrace W ∧
           R.vertexSet = f '' {v | v ∈ W.support} := by
@@ -390,7 +392,8 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
     (bar.symm ▸ left) (incident L strictL incidenceL)
   obtain ⟨discO, bdO⟩ := sphere_exterior_disc sphereSpace_isClosedSurface sphereSpace_isSphere hA
   let ν := cut.coreDrawing.vertexPoint ∘ Function.invFun f
-  refine ⟨L.portion, E, Γ, ν, φ, f, hK, eHost, meetV, allV, allE, apart, discO, ?_, ?_, ?_, order, nest, hf, ?_, ?_⟩
+  refine ⟨L.portion, E, Γ, ν, φ, f, hK, eHost, meetV, allV, allE, apart, discO, ?_, ?_, ?_, order, nest, hf,
+    ?_, ?_, ?_, ?_⟩
   · rw [supp]
     rintro _ ⟨w, hw, rfl⟩
     exact L.drawing_inside hw
@@ -407,6 +410,14 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
   · intro u hu
     have hi : f u ∈ I := (locI _).2 ⟨u, rfl, hu⟩
     exact ⟨strictL hi, fun h => h hi⟩
+  · intro u hu
+    exact (point ⟨f u, hu⟩).trans (L.vertex_position u)
+  · intro e u v hu link
+    have hi : u ∈ I := by
+      by_contra hn
+      have rim : u ∈ Ω.bar := bar.symm ▸ (show u ∈ X from (left ▸ hu.1 : u ∈ I ∪ X).resolve_left hn)
+      exact hu.2 (meetV.symm ▸ rim : u ∈ L.portion.vertexSet ∩ E.G.vertexSet).2
+    exact (hK.isLink_iff (incident L strictL incidenceL link (Or.inl hi))).2 link
   · intro u W hw hTrace
     obtain ⟨C', hC', hV, hE⟩ := receiver_mapped_core_circuit f W hw
       (N := L.portion) (fun v hv => show f v ∈ L.vertices from
