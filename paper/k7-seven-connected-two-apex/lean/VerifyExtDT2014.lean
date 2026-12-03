@@ -20,3 +20,4 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.surfaceDigraph_minor_of_faceWidth
 #print axioms Paper2.ExtDT2014.DT2014_23
 #print axioms Paper2.ExtDT2014.DT2014_23_labelled
+#print axioms Paper2.ExtDT2014.cuffInterval_adhesion
