@@ -342,6 +342,15 @@ private noncomputable def gridRouting : RoutedModel (ringGrid (r + 1) t) G where
     exact (P.distinct_gap_regions hne (hi := hi) (hj := hk)).mono
       (fun _ hx => hi' hx.1) (fun _ hx => hk' hx.1)
 
+private theorem gridRouting_bag_le (i : CylinderCoordinate (r + 1) t) :
+    P.gridRouting.toMinorModel.bag i ⊆ P.core.verts := by
+  rintro x (hx | ⟨j, hij, he, hx⟩)
+  · exact P.vertex_of_layer _ (P.region_mem_layer hx)
+  · rcases (P.grid_route hij he).choose_spec.2 with h | ⟨k, h⟩
+    · have hnil := h ▸ hx
+      exact hnil.elim
+    · exact P.vertex_of_layer _ (P.region_mem_layer (h hx.1))
+
 /-- The odd layers provide the rings and the even layers supply disjoint
 longitudinal paths. The end rings contain the nominated portal vertices,
 and every branch set stays within the original cylinder. -/
@@ -358,12 +367,47 @@ theorem rooted_ring_grid :
   · intro j
     apply Or.inl
     exact P.right_root_region (ringLayer (Fin.last r)) j
-  · rintro i x (hx | ⟨j, hij, he, hx⟩)
-    · exact P.vertex_of_layer _ (P.region_mem_layer hx)
-    · rcases (P.grid_route hij he).choose_spec.2 with h | ⟨k, h⟩
-      · have hnil := h ▸ hx
-        exact hnil.elim
-      · exact P.vertex_of_layer _ (P.region_mem_layer (h hx.1))
+  · exact P.gridRouting_bag_le
+
+/-- If the cyclic bags partition every layer, the ring-grid construction
+retains every designated vertex of each ring layer in its nominated ring. -/
+theorem rooted_ring_grid_covers_rings
+    (cover : ∀ i, (⋃ j, (P.cycle i).bag j) = univ) :
+    ∃ M : MinorModel (ringGrid (r + 1) t) G,
+      (∀ i, M.bag i ⊆ P.core.verts) ∧
+      ∀ (i : Fin (r + 1)) (x : V), x ∈ (P.layer ⟨2 * i.val, by have := i.isLt; omega⟩).verts →
+        ∃ j, x ∈ M.bag (toLex (i, j)) := by
+  let R := P.gridRouting
+  refine ⟨R.toMinorModel, P.gridRouting_bag_le, ?_⟩
+  intro i x hx
+  have he : (⟨x, hx⟩ : (P.layer (ringLayer i)).verts) ∈ ⋃ j, (P.cycle (ringLayer i)).bag j := by
+    rw [cover]
+    exact mem_univ _
+  obtain ⟨j, hj⟩ := Set.mem_iUnion.mp he
+  exact ⟨j, Or.inl ⟨⟨x, hx⟩, hj, rfl⟩⟩
+
+/-- The contact-preserving ring grid also keeps the nominated vertices
+of both outermost portals in their specified bags. -/
+theorem rooted_ring_grid_with_ends
+    (cover : ∀ i, (⋃ j, (P.cycle i).bag j) = univ) :
+    ∃ M : MinorModel (ringGrid (r + 1) t) G,
+      (∀ j, P.portal 0 j ∈ M.bag (toLex (0, j))) ∧
+      (∀ j, P.portal (Fin.last (2 * r + 1)) j ∈ M.bag (toLex (Fin.last r, j))) ∧
+      (∀ i, M.bag i ⊆ P.core.verts) ∧
+      ∀ (i : Fin (r + 1)) (x : V), x ∈ (P.layer ⟨2 * i.val, by have := i.isLt; omega⟩).verts →
+        ∃ j, x ∈ M.bag (toLex (i, j)) := by
+  let R := P.gridRouting
+  refine ⟨R.toMinorModel, ?_, ?_, P.gridRouting_bag_le, ?_⟩
+  · intro j
+    exact Or.inl (P.left_root_region (ringLayer 0) j)
+  · intro j
+    exact Or.inl (P.right_root_region (ringLayer (Fin.last r)) j)
+  · intro i x hx
+    have he : (⟨x, hx⟩ : (P.layer (ringLayer i)).verts) ∈ ⋃ j, (P.cycle (ringLayer i)).bag j := by
+      rw [cover]
+      exact mem_univ _
+    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp he
+    exact ⟨j, Or.inl ⟨⟨x, hx⟩, hj, rfl⟩⟩
 
 /-- Two disjoint return paths, with endpoints distinct on each portal
 and with their interiors disjoint from the cylinder. -/

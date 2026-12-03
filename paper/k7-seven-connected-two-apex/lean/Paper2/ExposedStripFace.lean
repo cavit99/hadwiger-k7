@@ -80,4 +80,51 @@ theorem exposed_arc_in_face {V : Type} {G : SimpleGraph V} {R : Set V}
   exact ⟨closure_mono into (e ▸ hs'), fun h =>
     ((connectedComponentIn_subset (univ \ E.U) z (interior_subset h)).2 (arc (mem_range_self s)))⟩
 
+namespace RailDecomp
+
+variable {V : Type} {G : SimpleGraph V} {q n t : ℕ} {D : RailDecomp G q (n + 1)}
+variable {a b : Fin (n + 1)} {hab : a ≤ b}
+
+/-- A circular arc made of strip edges stays exposed after gluing,
+provided any of its edge endpoints in the exterior are arc ends. -/
+theorem strip_glue_rural_exposes_arc [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices)
+    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
+    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
+    (E : HP25.PlaneEmbedding (delete G A) (D.stripSupport hab ρ A))
+    (inside : E.U ⊆ {z : ℂ | ‖z‖ ≤ 1})
+    (order : ClockwiseCircleOrder 1
+      (fun i => E.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val))
+    (p : unitInterval → ℂ) (pCont : Continuous p) (pInj : Function.Injective p)
+    (circle : ∀ s, ‖p s‖ = 1)
+    (drawn : ∀ s, ∃ u ∈ D.stripSupport hab ρ A, ∃ v ∈ D.stripSupport hab ρ A,
+      (delete G A).Adj u v ∧ p s ∈ E.line u v ∧
+      (u ∉ D.stripOutside hab ρ A ∨ v ∉ D.stripOutside hab ρ A) ∧
+      ∀ x, (x = u ∨ x = v) → x ∈ D.stripOutside hab ρ A → E.pt x = p 0 ∨ E.pt x = p 1) :
+    ∃ F : HP25.PlaneEmbedding (delete G A) univ, ∃ f ∈ F.faces,
+      range p ⊆ frontier f := by
+  obtain ⟨F, outside, _, line, ho, hne, cover, cuff⟩ :=
+    D.strip_glue_rural_with_boundary ρ ht A moving advances hA closed rural E inside order
+  refine ⟨F, exposed_arc_in_face F p pCont circle ?_ ho hne cover ?_⟩
+  · rintro _ ⟨s, rfl⟩
+    obtain ⟨u, hu, v, hv, e, on, localEdge, _⟩ := drawn s
+    exact Or.inr (mem_iUnion.2 ⟨u, mem_iUnion.2 ⟨mem_univ _, mem_iUnion.2
+      ⟨v, mem_iUnion.2 ⟨mem_univ _, mem_iUnion.2 ⟨e, line u hu v hv e localEdge ▸ on⟩⟩⟩⟩⟩)
+  · intro s hs outside_s
+    obtain ⟨i, hi⟩ : p s ∈ range (fun i =>
+        E.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val) :=
+      cuff ▸ And.intro outside_s (circle s)
+    let z := (D.stripSociety hab ρ A moving advances hA).boundary i
+    have hz := (D.strip_inter_exterior ρ A moving advances hA z).mpr (mem_range_self i)
+    obtain ⟨u, hu, v, hv, e, on, _, ends⟩ := drawn s
+    have point : E.pt z.val = p s := hi
+    have on' : E.pt z.val ∈ E.line u v := point.symm ▸ on
+    have endVertex := E.avoid u hu v hv e z.val hz on'
+    rcases ends z.val endVertex z.property with left | right
+    · exact hs.1.ne' (pInj (hi.symm.trans left))
+    · exact hs.2.ne (pInj (hi.symm.trans right))
+
+end RailDecomp
+
 end Paper2

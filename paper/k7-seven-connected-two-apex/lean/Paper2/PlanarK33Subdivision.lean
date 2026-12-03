@@ -213,6 +213,32 @@ theorem not_planar (euler : BipartiteEulerBound) : ¬ IsPlanar G := by
   rw [card, orderK] at bad
   omega
 
+
+/-- Keep all nine paths when passing to the induced host that contains them. -/
+def induceHost (A : Set V) (inside : ∀ i j, walkVertices (S.walk i j) ⊆ A) :
+    K33Subdivision (G.induce A) := by
+  let lift (x : Fin 3 ⊕ Fin 3) : A := ⟨S.vertex x, by
+    cases x with
+    | inl i => exact inside i 0 (S.walk i 0).start_mem_support
+    | inr j => exact inside 0 j (S.walk 0 j).end_mem_support⟩
+  let p (i j : Fin 3) : (G.induce A).Walk (lift (.inl i)) (lift (.inr j)) :=
+    (S.walk i j).induce A (fun _ hx => inside i j hx)
+  refine ⟨⟨lift, fun _ _ h => S.vertex.injective (congrArg Subtype.val h)⟩, p, ?_, ?_⟩
+  · intro i j
+    apply Walk.IsPath.of_map (f := (SimpleGraph.Embedding.induce A).toHom)
+    change ((S.walk i j).induce A (fun _ hx => inside i j hx) |>.map
+      (SimpleGraph.Embedding.induce A).toHom).IsPath
+    rw [Walk.map_induce]
+    exact S.isPath i j
+  · intro i j k l h x hx hy
+    have membership {i j : Fin 3} (h : x ∈ (p i j).support) :
+        x.val ∈ (S.walk i j).support := by
+      change x ∈ ((S.walk i j).induce A _).support at h
+      rw [Walk.support_induce, List.mem_attachWith] at h
+      exact h
+    exact (S.shared h x.val (membership hx) (membership hy)).imp
+      (fun ⟨eq, he⟩ => ⟨eq, Subtype.ext he⟩) (fun ⟨eq, he⟩ => ⟨eq, Subtype.ext he⟩)
+
 end K33Subdivision
 
 end Paper2

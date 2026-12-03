@@ -23,7 +23,8 @@ variable (P : CylindricalPortion G S m t)
 def contacts (a b : ℕ) : Set V :=
   {v ∈ S | ∃ i : Fin m, a ≤ i.val ∧ i.val < b ∧ ∃ x ∈ (P.layer i).verts, G.Adj x v}
 
-private theorem in_some_block {k : ℕ} {c : Fin (k + 1) → ℕ}
+/-- The half-open blocks cover every layer between the first and last cut. -/
+theorem exists_block_containing {k : ℕ} {c : Fin (k + 1) → ℕ}
     {j : ℕ} (hl : c 0 ≤ j) (hr : j < c (Fin.last k)) :
     ∃ i : Fin k, c i.castSucc ≤ j ∧ j < c i.succ := by
   classical
@@ -101,7 +102,7 @@ theorem homogenise_contacts [Finite V] (ext : ExternalInputs)
   ext v
   constructor
   · rintro ⟨hv, i, hi₁, hi₂, hcontact⟩
-    obtain ⟨j, hl, hr⟩ := in_some_block hi₁ hi₂
+    obtain ⟨j, hl, hr⟩ := exists_block_containing hi₁ hi₂
     rw [← hblock j]
     exact ⟨hv, i, hl, hr, hcontact⟩
   · intro hv

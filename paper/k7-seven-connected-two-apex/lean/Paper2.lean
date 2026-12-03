@@ -49,3 +49,12 @@ public import Paper2.ExposedStripFace
 public import Paper2.CapCrossArms
 public import Paper2.CapPortalArms
 public import Paper2.CylinderHandoff
+public import Paper2.CylinderContactCompletion
+public import Paper2.CylinderTwoCapSplit
+public import Paper2.ExtremeStripClosure
+public import Paper2.ExtremeCapReindex
+public import Paper2.CapStationaryArm
+public import Paper2.RestoredStripFan
+public import Paper2.CrossedRuralRims
+public import Paper2.RuralFacialRims
+public import Paper2.RuralSectorBoundary

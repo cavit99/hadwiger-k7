@@ -70,10 +70,11 @@ private theorem rim_length (hom : D.Homogeneous) (s : Fin 2) (moving : ¬ D.Stat
 
 /-- An untwisted pairing closes the two literal rail walks into disjoint
 cycles, containing all their intermediate rung feet. -/
-theorem straight_cycles (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ deleted)
+theorem straight_cycles_with_returns (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ deleted)
     (straight : R.crossed = false) (moving : ∀ i, ¬ D.Stationary (ρ i))
     (delete_stat : deleted ⊆ D.stationaryVertices) :
-    ∃ C : ∀ s, G.Walk (D.contact F.innerLeft (ρ s)) (D.contact F.innerLeft (ρ s)),
+    ∃ back : ∀ s, G.Walk (D.contact F.innerRight (ρ s)) (D.contact F.innerLeft (ρ s)),
+      let C := fun s => (D.route F.middleOrder (ρ s)).append (back s)
       (∀ s, (C s).IsCycle) ∧
       (∀ s, walkVertices (C s) = F.middleRail D (ρ s) ∪ walkVertices (R.path s)) ∧
       (Pairwise fun s t => Disjoint (walkVertices (C s)) (walkVertices (C t))) ∧
@@ -89,7 +90,7 @@ theorem straight_cycles (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ de
     change x ∈ ((D.route F.middleOrder (ρ s)).append (back s)).support ↔ _
     rw [Walk.mem_support_append_iff]
     exact or_congr Iff.rfl (Set.ext_iff.mp (support s) x)
-  refine ⟨C, ?_, hC, ?_, ?_⟩
+  refine ⟨back, ?_, hC, ?_, ?_⟩
   · intro s
     let p := D.route F.middleOrder (ρ s)
     let q := back s
@@ -117,6 +118,18 @@ theorem straight_cycles (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ de
     apply Disjoint.union_left
     · exact (D.route_avoids_stationary F.middleOrder (moving s)).mono_right delete_stat
     · exact Set.disjoint_left.mpr fun x hx hh => (R.in_retained s hx).2 (Or.inl hh)
+
+theorem straight_cycles (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ deleted)
+    (straight : R.crossed = false) (moving : ∀ i, ¬ D.Stationary (ρ i))
+    (delete_stat : deleted ⊆ D.stationaryVertices) :
+    ∃ C : ∀ s, G.Walk (D.contact F.innerLeft (ρ s)) (D.contact F.innerLeft (ρ s)),
+      (∀ s, (C s).IsCycle) ∧
+      (∀ s, walkVertices (C s) = F.middleRail D (ρ s) ∪ walkVertices (R.path s)) ∧
+      (Pairwise fun s t => Disjoint (walkVertices (C s)) (walkVertices (C t))) ∧
+      ∀ s, Disjoint (walkVertices (C s)) deleted := by
+  obtain ⟨back, hCycle, hSupport, hDisjoint, hAvoid⟩ :=
+    straight_cycles_with_returns F ρ deleted hom R straight moving delete_stat
+  exact ⟨fun s => (D.route F.middleOrder (ρ s)).append (back s), hCycle, hSupport, hDisjoint, hAvoid⟩
 
 /-- A rung in a strict middle slab has no point on either return. -/
 theorem rung_disjoint_return (hom : D.Homogeneous) (R : ReturnedPair (D := D) F ρ deleted)

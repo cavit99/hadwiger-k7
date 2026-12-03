@@ -84,6 +84,17 @@ noncomputable def onSupport [Finite V] (E : HP25.PlaneEmbedding H R) (f : A → 
     exact (E.avoid _ (hv ⟨x, hx⟩) _ (hv ⟨y, hy⟩) (he _ _ hxy) _ (hv ⟨z, hz⟩) h).imp
       (fun h => congrArg Subtype.val (hf h)) (fun h => congrArg Subtype.val (hf h))
 
+theorem onSupport_U_subset [Finite V] (E : HP25.PlaneEmbedding H R) (f : A → W)
+    (hf : Function.Injective f) (hv : ∀ x, f x ∈ R)
+    (he : ∀ x y : A, G.Adj x.val y.val → H.Adj (f x) (f y)) :
+    (onSupport E f hf hv he).U ⊆ E.U := by
+  intro z hz
+  simp only [HP25.PlaneEmbedding.U, Set.mem_union, Set.mem_image, Set.mem_iUnion] at hz ⊢
+  rcases hz with ⟨x, hx, rfl⟩ | ⟨x, hx, y, hy, ha, hz⟩
+  · exact Or.inl ⟨f ⟨x, hx⟩, hv _, (point_eq _ _ _ hx).symm⟩
+  · exact Or.inr ⟨f ⟨x, hx⟩, hv _, f ⟨y, hy⟩, hv _, he _ _ ha,
+      line_eq _ _ _ _ hx hy ▸ hz⟩
+
 /-- If the transport covers every vertex and edge of the original drawing,
 the set of points occupied by the drawing is unchanged. -/
 theorem onSupport_U [Finite V] (E : HP25.PlaneEmbedding H R) (f : A → W) (hf : Function.Injective f)

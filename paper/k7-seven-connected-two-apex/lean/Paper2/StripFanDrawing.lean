@@ -36,9 +36,11 @@ theorem one_fan_disc_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) (far 
         D.embedding.line x.val y.val ⊆ DrawnPath.lines D.embedding
           (R.walk (sideRail ht far.rev)) (R.walk (sideRail ht far.rev)).length →
         E.line (.inl x) (.inl y) = D.embedding.line x.val y.val) ∧
-      E.pt (.inr ()) = A.point PathFan.middle := by
+      E.pt (.inr ()) = A.point PathFan.middle ∧
+      A.point 0 = D.embedding.pt (R.left (sideRail ht far)) ∧
+      A.point 1 = D.embedding.pt (R.right (sideRail ht far)) := by
   classical
-  obtain ⟨A, F, hPoint, hTip, hLine, hRay, hImage, disjoint, _⟩ := R.fan_exterior_drawing ht D
+  obtain ⟨A, F, hPoint, hTip, hLine, hRay, hImage, hEnds, disjoint, _⟩ := R.fan_exterior_drawing ht D
   let near := A far.rev
   let remote := A far
   have hfar : far.rev ≠ far := by fin_cases far <;> decide
@@ -68,7 +70,7 @@ theorem one_fan_disc_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) (far 
   have hray (v s : unitInterval) : ‖squeeze (remote.ray v s)‖ ≤ 1 := by
     rw [show squeeze (remote.ray v s) = _ from PathFan.squeezeOneSide_far_ray near remote hd v s]
     exact PathFan.squeeze_ray_le remote v s
-  refine ⟨remote, P, ?_, ?_, ?_, ?_⟩
+  refine ⟨remote, P, ?_, ?_, ?_, ?_, (hEnds far).1, (hEnds far).2⟩
   · rw [hU]
     rintro _ ⟨z, hz, rfl⟩
     rcases hz with ⟨u, _, rfl⟩ | hz

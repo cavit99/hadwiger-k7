@@ -248,7 +248,7 @@ private theorem Sector.rewired_vertices :
   · exact Or.inl (hs (Or.inl (Or.inl (Or.inl h₃))))
 
 
-private theorem cycle_arcs_meet_at_ends {u v z : V} {p : G.Walk u v} {q : G.Walk v u}
+theorem cycle_arcs_meet_at_ends {u v z : V} {p : G.Walk u v} {q : G.Walk v u}
     (huv : u ≠ v) (hc : (p.append q).IsCycle)
     (hp : z ∈ walkVertices p) (hq : z ∈ walkVertices q) : z = u ∨ z = v := by
   have h := hc.nodup_dropLast_support

@@ -45,6 +45,20 @@ theorem component_mono (rail : Fin t → Fin q)
       ⟨i,u,D.route_support_mono hab huv hau hvb (rail i) hu,f z,mapped z hz,he⟩
       ⟨f v,mapped v hv,rfl⟩
 
+/-- Keeping only a subset of the rail labels cannot introduce vertices
+into the advancing section. The off-rail components use the same slab. -/
+theorem component_labels_mono {r : ℕ} (rail : Fin t → Fin q) (other : Fin r → Fin q)
+    {a b : Fin (n + 1)} (hab : a ≤ b) (h : range other ⊆ range rail) :
+    D.advancingSectionVertices hab other ⊆ D.advancingSectionVertices hab rail := by
+  rintro x (hx | hx)
+  · obtain ⟨i,hi⟩ := mem_iUnion.mp hx
+    obtain ⟨j,hj⟩ := h (mem_range_self i)
+    exact D.rail_in_advancingSection hab rail j (hj.symm ▸ hi)
+  · obtain ⟨B,hB⟩ := mem_iUnion.mp hx
+    obtain ⟨⟨i,hi⟩,hx⟩ := mem_iUnion.mp hB
+    obtain ⟨j,hj⟩ := h (mem_range_self i)
+    exact D.bridge_in_advancingSection hab rail ⟨j,hj.symm ▸ hi⟩ hx
+
 /-- Each route touches an end portal only at its assigned endpoint. -/
 structure Routing (D : RailDecomp G q (n + 1)) (rail : Fin t ↪ Fin q)
     (a b : Fin (n + 1)) (s d : Positions p t) where

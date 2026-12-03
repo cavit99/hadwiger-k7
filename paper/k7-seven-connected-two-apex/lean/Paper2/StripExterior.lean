@@ -139,6 +139,27 @@ theorem stripSociety_boundary [Finite V] {hab : a ≤ b} (ρ : Fin t ↪ Fin q) 
       rw [val, ord.apply_symm_apply]
       rfl
 
+theorem stripSociety_portal_point [Finite V] {hab : a ≤ b} (ρ : Fin t ↪ Fin q) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices) (i : Fin (t + t)) :
+    ((D.stripSociety hab ρ A moving advances hA).boundary (finSumFinEquiv (.inl i))).val.val =
+      D.stripEnd a b ρ (finSumFinEquiv.symm i) := by
+  classical
+  unfold stripSociety
+  simp only [Function.Embedding.coeFn_mk, Function.comp_apply, Equiv.trans_apply, Equiv.symm_apply_apply]
+  rfl
+
+theorem stripSociety_extra_point [Finite V] {hab : a ≤ b} (ρ : Fin t ↪ Fin q) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices) (i : Fin (D.advancingSectionStationary hab ρ \ A).ncard) :
+    ((D.stripSociety hab ρ A moving advances hA).boundary (finSumFinEquiv (.inr i))).val.val ∈
+      D.advancingSectionStationary hab ρ \ A := by
+  classical
+  unfold stripSociety
+  simp only [Function.Embedding.coeFn_mk, Function.comp_apply, Equiv.trans_apply, Equiv.symm_apply_apply]
+  exact ((Finite.equivFinOfCardEq (Nat.card_coe_set_eq
+    (D.advancingSectionStationary hab ρ \ A))).symm i).property
+
 /-- The actual strip exterior inherits relative four-connectivity after
 deleting its literal marked triple. -/
 theorem stripSociety_fourConnected [Finite V] {hab : a ≤ b} (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)

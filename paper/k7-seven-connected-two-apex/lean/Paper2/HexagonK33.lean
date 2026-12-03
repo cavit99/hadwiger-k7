@@ -38,11 +38,12 @@ private theorem edge_ends (i j : Fin 3) :
 
 /-- A six-cycle of internally disjoint arcs and its three opposite
 chords, listed as edges zero through five and six through eight. -/
-theorem exists_of_hexagon {V : Type} {G : SimpleGraph V} (v : Fin 6 ↪ V)
+theorem exists_of_hexagon_in {V : Type} {G : SimpleGraph V} (v : Fin 6 ↪ V)
     (P : ∀ e : Fin 9, G.Walk (v (hexStart e)) (v (hexFinish e))) (path : ∀ e, (P e).IsPath)
     (shared : ∀ ⦃e f⦄, e ≠ f → ∀ x ∈ (P e).support, x ∈ (P f).support →
-      ∃ a : Fin 6, x = v a ∧ (a = hexStart e ∨ a = hexFinish e) ∧ (a = hexStart f ∨ a = hexFinish f)) :
-    Nonempty (K33Subdivision G) := by
+      ∃ a : Fin 6, x = v a ∧ (a = hexStart e ∨ a = hexFinish e) ∧ (a = hexStart f ∨ a = hexFinish f))
+    (A : Set V) (inside : ∀ e, walkVertices (P e) ⊆ A) :
+    ∃ S : K33Subdivision G, ∀ i j, walkVertices (S.walk i j) ⊆ A := by
   classical
   let feet : (Fin 3 ⊕ Fin 3) ↪ V := ⟨v ∘ Sum.elim even odd, v.injective.comp even_odd_injective⟩
   have walks (i j : Fin 3) : ∃ p : G.Walk (feet (.inl i)) (feet (.inr j)), p.IsPath ∧
@@ -53,7 +54,9 @@ theorem exists_of_hexagon {V : Type} {G : SimpleGraph V} (v : Fin 6 ↪ V)
     · exact ⟨(P (edge i j)).reverse.copy (congrArg v h₁) (congrArg v h₀),
         by simpa using (path (edge i j)).reverse, by simp⟩
   choose p hp using walks
-  refine ⟨feet, p, fun i j => (hp i j).1, ?_⟩
+  refine ⟨⟨feet, p, fun i j => (hp i j).1, ?_⟩, ?_⟩
+  swap
+  · exact fun i j x hx => inside (edge i j) ((hp i j).2 x |>.mp hx)
   intro i j k l h x hx hy
   obtain ⟨a, ha, he, hf⟩ := shared (edge_injective.ne h) x ((hp i j).2 x |>.mp hx) ((hp k l).2 x |>.mp hy)
   have first : a = even i ∨ a = odd j := by
@@ -73,6 +76,15 @@ theorem exists_of_hexagon {V : Type} {G : SimpleGraph V} (v : Fin 6 ↪ V)
     cases eq
   · have eq : (Sum.inr j : Fin 3 ⊕ Fin 3) = Sum.inr l := even_odd_injective (hj.symm.trans hl)
     exact Or.inr ⟨Sum.inr.inj eq, ha.trans (congrArg v hj)⟩
+
+
+theorem exists_of_hexagon {V : Type} {G : SimpleGraph V} (v : Fin 6 ↪ V)
+    (P : ∀ e : Fin 9, G.Walk (v (hexStart e)) (v (hexFinish e))) (path : ∀ e, (P e).IsPath)
+    (shared : ∀ ⦃e f⦄, e ≠ f → ∀ x ∈ (P e).support, x ∈ (P f).support →
+      ∃ a : Fin 6, x = v a ∧ (a = hexStart e ∨ a = hexFinish e) ∧ (a = hexStart f ∨ a = hexFinish f)) :
+    Nonempty (K33Subdivision G) := by
+  obtain ⟨S, _⟩ := exists_of_hexagon_in v P path (fun {_ _} h => shared h) Set.univ (fun _ => Set.subset_univ _)
+  exact ⟨S⟩
 
 end K33Subdivision
 

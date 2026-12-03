@@ -33,8 +33,9 @@ theorem strip_inter_exterior [Finite V] (ρ : Fin t ↪ Fin q) (A : Set V)
     · exact Or.inr hi
 
 /-- Glue the strip to a rural exterior at their actual common boundary.
-The resulting drawing keeps every point coordinate of the strip. -/
-theorem strip_glue_rural [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+The data retain the strip edges that have only the strip as their
+owner, and the exact footprint of the exterior on the unit circle. -/
+theorem strip_glue_rural_with_boundary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
     (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
     (hA : A ⊆ D.stationaryVertices)
     (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
@@ -43,8 +44,14 @@ theorem strip_glue_rural [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : S
     (inside : E.U ⊆ {z : ℂ | ‖z‖ ≤ 1})
     (order : ClockwiseCircleOrder 1
       (fun i => E.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val)) :
-    ∃ F : HP25.PlaneEmbedding (delete G A) univ,
-      ∀ x ∈ D.stripSupport hab ρ A, F.pt x = E.pt x := by
+    ∃ (F : HP25.PlaneEmbedding (delete G A) univ) (outside : Set ℂ),
+      (∀ x ∈ D.stripSupport hab ρ A, F.pt x = E.pt x) ∧
+      (∀ u ∈ D.stripSupport hab ρ A, ∀ v ∈ D.stripSupport hab ρ A, (delete G A).Adj u v →
+        (u ∉ D.stripOutside hab ρ A ∨ v ∉ D.stripOutside hab ρ A) →
+          F.line u v = E.line u v) ∧
+      IsClosed outside ∧ outside.Nonempty ∧ F.U ⊆ {z : ℂ | ‖z‖ ≤ 1} ∪ outside ∧
+      outside ∩ {z : ℂ | ‖z‖ = 1} =
+        range (fun i => E.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val) := by
   classical
   let J := delete G A
   let core := D.stripSupport hab ρ A
@@ -136,16 +143,65 @@ theorem strip_glue_rural [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : S
   let emb_type : HP25.PlaneEmbedding (⨆ i, part i).spanningCoe (⨆ i, part i).verts :=
     U.embedding
   let H : HP25.PlaneEmbedding (⊤ : J.Subgraph).spanningCoe (⊤ : J.Subgraph).verts := top ▸ emb_type
-  refine ⟨H, fun x hx => ?_⟩
-  have h := U.embedding_pt_eq (i := false) (x := x) hx
-  change emb_type.pt x = dIn.pt x at h
-  have projection : ∀ {P Q : J.Subgraph} (e : P = Q)
-      (B : HP25.PlaneEmbedding P.spanningCoe P.verts) (x : ↥Aᶜ),
-      (e ▸ B : HP25.PlaneEmbedding Q.spanningCoe Q.verts).pt x = B.pt x := by
-    intro P Q e B x
+  have transport {P Q : J.Subgraph} (e : P = Q)
+      (B : HP25.PlaneEmbedding P.spanningCoe P.verts) :
+      let B' : HP25.PlaneEmbedding Q.spanningCoe Q.verts := e ▸ B
+      B'.pt = B.pt ∧ B'.line = B.line ∧ B'.U = B.U := by
     subst Q
-    rfl
-  exact (show H.pt x = emb_type.pt x from projection top emb_type x).trans
-    (h.trans (pointIn x hx))
+    exact ⟨rfl, rfl, rfl⟩
+  obtain ⟨pt_eq, line_eq, support_eq⟩ := transport top emb_type
+  have compact : IsCompact F.U := by
+    refine (F.finite.image _).isCompact.union
+      (F.finite.isCompact_biUnion fun u hu => F.finite.isCompact_biUnion fun v hv => ?_)
+    change IsCompact (⋃ (_ : (J.induce out).Adj u v), F.line u v)
+    by_cases e : (J.induce out).Adj u v
+    · simp only [e, iUnion_true]
+      obtain ⟨f, _, _⟩ := F.isLine u hu v hv e
+      have image : range (Subtype.val ∘ f) = F.line u v := by
+        ext x
+        exact ⟨fun ⟨s, hs⟩ => hs ▸ (f s).property,
+          fun hx => ⟨f.symm ⟨x, hx⟩, congrArg Subtype.val (f.apply_symm_apply ⟨x, hx⟩)⟩⟩
+      rw [← image]
+      exact isCompact_range (continuous_subtype_val.comp f.continuous)
+    · have : IsEmpty ((J.induce out).Adj u v) := ⟨e⟩
+      rw [iUnion_of_empty]
+      exact isCompact_empty
+  refine ⟨H, F.U, ?_, ?_, compact.isClosed, ?_, ?_, cuff⟩
+  · intro x hx
+    exact (congrFun pt_eq x).trans
+      ((U.embedding_pt_eq (i := false) (x := x) hx).trans (pointIn x hx))
+  · intro u hu v hv e unique
+    have hloc : inner.Adj u v := ⟨hu, hv, e⟩
+    have own (i : Bool) (he : (part i).Adj u v) : i = false := by
+      cases i
+      · rfl
+      · exact (unique.elim (fun h => h he.fst_mem) (fun h => h he.snd_mem)).elim
+    exact (congrFun (congrFun line_eq u) v).trans
+      ((U.embedding_line_of_unique_owner (i := false) hloc own).trans
+        (PlaneEmbeddingTransport.line_eq E Subtype.val u v hu hv))
+  · let i : Fin (t + t + (D.advancingSectionStationary hab ρ \ A).ncard) := ⟨0, by omega⟩
+    exact ⟨F.pt (S.boundary i), Or.inl (mem_image_of_mem _ (mem_univ _))⟩
+  · intro z hz
+    obtain ⟨i, hi⟩ := mem_iUnion.1 (U.embedding_support_subset (support_eq ▸ hz))
+    cases i
+    · exact Or.inl (inside (dInU ▸ hi))
+    · exact Or.inr (dOutU ▸ hi)
+
+/-- Glue the strip to a rural exterior at their actual common boundary.
+The resulting drawing keeps every point coordinate of the strip. -/
+theorem strip_glue_rural [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices)
+    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
+    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
+    (E : HP25.PlaneEmbedding (delete G A) (D.stripSupport hab ρ A))
+    (inside : E.U ⊆ {z : ℂ | ‖z‖ ≤ 1})
+    (order : ClockwiseCircleOrder 1
+      (fun i => E.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val)) :
+    ∃ F : HP25.PlaneEmbedding (delete G A) univ,
+      ∀ x ∈ D.stripSupport hab ρ A, F.pt x = E.pt x := by
+  obtain ⟨F, _, point, _⟩ :=
+    D.strip_glue_rural_with_boundary ρ ht A moving advances hA closed rural E inside order
+  exact ⟨F, point⟩
 
 end Paper2.RailDecomp

@@ -145,15 +145,30 @@ for the cyclic case. Its remaining path premise is the recurring
 extreme-rail triple. [The drawn strip and exterior](Paper2/ExtremeStripData.lean)
 construct the actual societies for this case, and [cap grid cells](Paper2/CapGridCells.lean)
 take their common neighbours from the separated marked blocks.
+[The ordinary cap-cross theorem](Paper2/ExtremeCapReindex.lean) constructs
+the Figure 4 minor for every cross with four ordinary end contacts,
+including both orders of the marked extreme rail. The case in which the
+remaining stationary vertex is a cross endpoint is separate.
 [Returned rims](Paper2/RuralMarkedRims.lean) realise the two rails,
-their marked rungs and collar returns. The cap-cross and rural-sector
-arguments still require their final assembly.
+their marked rungs and collar returns. In a planar graph the returns
+are [necessarily straight](Paper2/CrossedRuralRims.lean). The
+[facial-disc theorem](Paper2/RuralSectorBoundary.lean) constructs the
+seven pairwise disjoint sectors from the actual marked rungs and
+produces the minor when all three marked vertices have off-face
+neighbours. The rural argument still needs the facial cycle containing
+the marked rail and the connected off-face part of the graph.
 
 [Cylinder cap gluing](Paper2/CylinderCapGluing.lean) proves Theorem 5.3(1)
 for empty and singleton homogenised contact sets. The singleton case
 uses the actual endpoint-allowing separator, the resulting rural caps
-and the planar drawing of their union. The cases with two or more
-common contacts and Theorem 5.3(2) remain open.
+and the planar drawing of their union. [The three-contact case](Paper2/CylinderContactCompletion.lean)
+builds the (K_7) minor by taking four moving branch sets and three
+actual stationary contacts. Theorem 5.3(1) thus reduces to exactly two
+common contacts. With no exterior return, the
+[middle-shore reduction](Paper2/CylinderTwoCapSplit.lean) gives either
+two-apexness by gluing or a cross on the shared middle rim. The
+exterior-return and middle-rim cross constructions remain to close
+Theorem 5.3.
 
 ## Literature inputs
 

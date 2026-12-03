@@ -26,10 +26,12 @@ theorem range_discBoundary : range R.discBoundary = R.portals := by
     · exact ⟨finSumFinEquiv (.inl i), by unfold discBoundary; rw [Equiv.symm_apply_apply]; simp⟩
     · exact ⟨finSumFinEquiv (.inr i.rev), by unfold discBoundary; rw [Equiv.symm_apply_apply]; simp⟩
 
-theorem side_arcs (ht : 2 ≤ t) (D : R.DiscDrawing) :
+theorem side_arcs_with_endpoints (ht : 2 ≤ t) (D : R.DiscDrawing) :
     ∀ s : Fin 2, ∃ A : PathFan.SideArc (D.embedding.pt ∘ R.discBoundary),
       range A.point =
-        DrawnPath.lines D.embedding (R.walk (sideRail ht s)) (R.walk (sideRail ht s)).length := by
+        DrawnPath.lines D.embedding (R.walk (sideRail ht s)) (R.walk (sideRail ht s)).length ∧
+      A.point 0 = D.embedding.pt (R.left (sideRail ht s)) ∧
+      A.point 1 = D.embedding.pt (R.right (sideRail ht s)) := by
   intro s
   let i := sideRail ht s
   let E := D.embedding
@@ -64,11 +66,17 @@ theorem side_arcs (ht : 2 ≤ t) (D : R.DiscDrawing) :
         exact (ne_of_gt hlo) (congrArg (fun z : unitInterval => z.val) (f.injective (Subtype.ext hj.symm)))
       · rw [hr, ← hright] at hj
         exact (ne_of_lt hhi) (congrArg (fun z : unitInterval => z.val) (f.injective (Subtype.ext hj.symm))) }
-  refine ⟨A, ?_⟩
+  refine ⟨A, ?_, hleft, hright⟩
   change range (fun u => (f u).val) = L
   ext z
   exact ⟨fun ⟨u, he⟩ => he ▸ (f u).property, fun hz => ⟨f.symm ⟨z, hz⟩,
     congrArg Subtype.val (f.apply_symm_apply ⟨z, hz⟩)⟩⟩
+
+theorem side_arcs (ht : 2 ≤ t) (D : R.DiscDrawing) :
+    ∀ s : Fin 2, ∃ A : PathFan.SideArc (D.embedding.pt ∘ R.discBoundary),
+      range A.point =
+        DrawnPath.lines D.embedding (R.walk (sideRail ht s)) (R.walk (sideRail ht s)).length :=
+  fun s => (side_arcs_with_endpoints ht D s).imp (fun _ h => h.1)
 
 private theorem point_in_disc (D : R.DiscDrawing) (x : R.vertices) : ‖D.embedding.pt x.val‖ ≤ 1 :=
   D.contained (Or.inl ⟨x.val, x.property, rfl⟩)
@@ -97,12 +105,15 @@ theorem fan_exterior_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
       (∀ x : R.vertices, ∀ s : Fin 2, ∃ v, E.line (.inl x) (.inr s) = range ((A s).ray v)) ∧
       (∀ s, range (A s).point =
         DrawnPath.lines D.embedding (R.walk (sideRail ht s)) (R.walk (sideRail ht s)).length) ∧
+      (∀ s, (A s).point 0 = D.embedding.pt (R.left (sideRail ht s)) ∧
+        (A s).point 1 = D.embedding.pt (R.right (sideRail ht s))) ∧
       (Pairwise fun s r => Disjoint (range (A s).point) (range (A r).point)) ∧
       ∀ ⦃z⦄, z ∈ E.U →
         ‖z‖ ≤ 1 ∨ ∃ (s : Fin 2) (a b : unitInterval), z = (A s).ray a b := by
   classical
   let Original := D.embedding
-  choose A hA using side_arcs ht D
+  choose A hAd using side_arcs_with_endpoints ht D
+  have hA (s : Fin 2) := (hAd s).1
   have separated {s r : Fin 2} (hne : s ≠ r) : Disjoint (range (A s).point) (range (A r).point) := by
     rw [hA, hA]
     exact DrawnPath.lines_disjoint Original _ _ (R.within _) (R.within _)
@@ -308,7 +319,7 @@ theorem fan_exterior_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
     inter := fun u _ v _ x _ y _ h₁ h₂ h => inter u v x y h₁ h₂ h
     avoid := fun u _ v _ h w _ hw => avoid u v h w hw }
   refine ⟨A, E, fun _ => rfl, fun _ => rfl, fun _ _ => rfl,
-    fun x s => ⟨base x s, rfl⟩, hA, fun _ _ h => separated h, ?_⟩
+    fun x s => ⟨base x s, rfl⟩, hA, fun s => (hAd s).2, fun _ _ h => separated h, ?_⟩
   rintro z (⟨u, _, rfl⟩ | h)
   · cases u with
     | inl x => exact Or.inl (point_in_disc D x)
@@ -333,7 +344,7 @@ theorem fan_disc_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
     ∃ E : HP25.PlaneEmbedding (R.fanAugment ht) univ,
       (E.U ⊆ {z : ℂ | ‖z‖ ≤ 1}) ∧
       diskBoundaryVertices E = Sum.inl '' (Subtype.val ⁻¹' R.portals) ∪ range Sum.inr := by
-  obtain ⟨A, E, hx, htip, _, _, _, _, hspace⟩ := fan_exterior_drawing ht D
+  obtain ⟨A, E, hx, htip, _, _, _, _, _, hspace⟩ := fan_exterior_drawing ht D
   let p := D.embedding.pt ∘ R.discBoundary
   let f := PathFan.squeeze p
   have hf : Continuous f := PathFan.squeeze_continuous p
