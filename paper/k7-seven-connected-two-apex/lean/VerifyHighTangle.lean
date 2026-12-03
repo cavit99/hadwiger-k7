@@ -298,6 +298,28 @@ import Lean
 #print axioms Paper2.HighTangle.TemplateSubdivision.drawn_cycle_alternates
 #print axioms Paper2.HighTangle.move_receiver_port
 #print axioms Paper2.HighTangle.planar_of_drawn_wheelFork
+#print axioms Paper2.HighTangle.TemplateSubdivision.drawnWalk_connected
+#print axioms Paper2.HighTangle.WallRectangle.drawn_enclosure
+#print axioms Paper2.HighTangle.WallRectangle.Enclosure.nested
+#print axioms Paper2.HighTangle.WallRectangle.Enclosure.disjoint
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.subwall_inside
+#print axioms Paper2.HighTangle.SphericalCut.plant_clean_wall_system
+#print axioms Paper2.HighTangle.SphericalCut.clean_wall_system_or_two_apex
+#print axioms Paper2.HighTangle.ShortClosedStar.connected
+#print axioms Paper2.HighTangle.ShortClosedStar.avoids_buffers
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.exists_faces_of_two_connected
+#print axioms Paper2.HighTangle.SphericalCut.connected_core_component
+#print axioms Paper2.HighTangle.cycle_edges_of_walk
+#print axioms Paper2.HighTangle.plane_face_cycles_of_two_connected
+#print axioms Paper2.HighTangle.star_disc_of_three_connected
+#print axioms Paper2.HighTangle.line_subset_cycleImage_iff_edge_mem_walk
+#print axioms Paper2.HighTangle.pt_mem_cycleImage_iff
+#print axioms Paper2.HighTangle.exists_cycle_through_edge
+#print axioms Paper2.HighTangle.short_closed_star_of_three_connected
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_grid_minor
+#print axioms Paper2.HighTangle.SphericalCut.core_isSubdrawing
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.no_adj_across_frontier
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_avoiding
 
 open Lean Elab Command in
 run_cmd do
@@ -597,7 +619,29 @@ run_cmd do
       ``Paper2.HighTangle.TemplateSubdivision.drawnWalk_mem_of_mem_support,
       ``Paper2.HighTangle.TemplateSubdivision.drawn_cycle_alternates,
       ``Paper2.HighTangle.move_receiver_port,
-      ``Paper2.HighTangle.planar_of_drawn_wheelFork] do
+      ``Paper2.HighTangle.planar_of_drawn_wheelFork,
+      ``Paper2.HighTangle.TemplateSubdivision.drawnWalk_connected,
+      ``Paper2.HighTangle.WallRectangle.drawn_enclosure,
+      ``Paper2.HighTangle.WallRectangle.Enclosure.nested,
+      ``Paper2.HighTangle.WallRectangle.Enclosure.disjoint,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.subwall_inside,
+      ``Paper2.HighTangle.SphericalCut.plant_clean_wall_system,
+      ``Paper2.HighTangle.SphericalCut.clean_wall_system_or_two_apex,
+      ``Paper2.HighTangle.ShortClosedStar.connected,
+      ``Paper2.HighTangle.ShortClosedStar.avoids_buffers,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.exists_faces_of_two_connected,
+      ``Paper2.HighTangle.SphericalCut.connected_core_component,
+      ``Paper2.HighTangle.cycle_edges_of_walk,
+      ``Paper2.HighTangle.plane_face_cycles_of_two_connected,
+      ``Paper2.HighTangle.star_disc_of_three_connected,
+      ``Paper2.HighTangle.line_subset_cycleImage_iff_edge_mem_walk,
+      ``Paper2.HighTangle.pt_mem_cycleImage_iff,
+      ``Paper2.HighTangle.exists_cycle_through_edge,
+      ``Paper2.HighTangle.short_closed_star_of_three_connected,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_grid_minor,
+      ``Paper2.HighTangle.SphericalCut.core_isSubdrawing,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.no_adj_across_frontier,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_avoiding] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

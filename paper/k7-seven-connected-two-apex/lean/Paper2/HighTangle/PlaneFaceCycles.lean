@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.PlaneFaceSystem
+public import Paper2.HighTangle.RimOrder
 import GraphMinor.HP25.SplitTools
 import GraphMinor.GM11.PerimeterPull
 import GraphMinor.GM11.Walks
@@ -25,16 +26,8 @@ private theorem cycle_zip_of_walk {a : V} (P : G.Walk a a) (hP : P.IsCycle) :
     simp only [List.dropLast_append_cons, List.dropLast_singleton, List.append_nil]
     exact zip_rotate_one_cons _ _
 
-/-- Removing the repeated final vertex gives the cyclic vertex list. -/
-theorem cycle_list_of_walk {a : V} (P : G.Walk a a) (hP : P.IsCycle) :
-    IsCycleList G P.support.dropLast := by
-  refine ⟨?_, hP.nodup_dropLast_support, ?_⟩
-  · have h := hP.three_le_length
-    simpa using h
-  · rw [cycle_zip_of_walk P hP]
-    exact isChain_iff_zip.mp P.isChain_adj_support
-
-private theorem cycle_edges_of_walk {a : V} (P : G.Walk a a) (hP : P.IsCycle) :
+/-- The consecutive pairs of the cyclic vertex list give the walk's edges. -/
+theorem cycle_edges_of_walk {a : V} (P : G.Walk a a) (hP : P.IsCycle) :
     (P.support.dropLast.zip (P.support.dropLast.rotate 1)).map (fun p => s(p.1, p.2)) = P.edges := by
   rw [cycle_zip_of_walk P hP, List.map_zip_eq_zipWith, Walk.edges_eq_zipWith_support]
   rfl

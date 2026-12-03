@@ -1,5 +1,6 @@
 module
 
+public import Paper2.HighTangle.LowContact
 public import Paper2.HighTangle.RootedPlanting
 public import Paper2.HighTangle.Threshold
 
@@ -67,6 +68,37 @@ structure SphericalCut {n : ℕ} {G : SimpleGraph (Fin n)} (T : HostTangle G)
     ∀ y, x.val ∉ major → y ∉ major → G.Adj x.val y →
     ∃ (z : coreVertices) (hxy : coreGraph.Adj x z), z.val = y ∧
       closure (coreDrawing.edge ⟨s(x, z), hxy⟩).val ⊆ Δ
+
+/-- Restrict the induced planar graph to the connected component containing
+the literal core, keeping the same bound on contacts outside the apices. -/
+theorem SphericalCut.connected_core_component {n a₁ u₁ b₁ h : ℕ}
+    {G : SimpleGraph (Fin n)} {T : HostTangle G} {A₀ : Set (Fin n)}
+    (cut : SphericalCut T A₀ a₁ u₁ b₁ h) :
+    ∃ W P : Set (Fin n), cut.coreVertices ⊆ W ∧ W ⊆ cut.vertices ∧ (G.induce W).Connected ∧
+      P ⊆ W ∧ P.ncard ≤ u₁ ∧ (∀ x ∈ W, ∀ y ∉ W ∪ cut.apices, G.Adj x y → x ∈ P) := by
+  obtain ⟨r⟩ := cut.connected.nonempty
+  let X := cut.verticesᶜ
+  let J := delete G X
+  let f : cut.coreGraph →g J :=
+    ⟨fun v => ⟨v.val, by simpa only [X, compl_compl] using cut.core_subset v.2⟩,
+      fun e => cut.core_literal e⟩
+  let C := J.connectedComponentMk (f r)
+  let W := componentVertices C
+  have hW : W ⊆ cut.vertices := by
+    rintro _ ⟨v, _, rfl⟩
+    have hv : v.val ∈ Xᶜ := v.2
+    simpa only [X, compl_compl] using hv
+  refine ⟨W, cut.contacts ∩ W, ?_, hW, componentVertices_connected C, inter_subset_right,
+    (ncard_le_ncard inter_subset_left).trans cut.contacts_bound, ?_⟩
+  · intro v hv
+    let w : cut.coreVertices := ⟨v, hv⟩
+    have hreach := ((cut.connected.preconnected w r).map f)
+    exact ⟨f w, ConnectedComponent.sound hreach, rfl⟩
+  · intro x hx y hy e
+    have hnot : y ∉ cut.vertices := componentVertices_boundary_subset C
+      ⟨fun hyW => hy (Or.inl hyW), x, hx, e.symm⟩
+    exact ⟨cut.contacts_cover x (hW hx) y (fun hyW =>
+      hyW.elim hnot (fun ha => hy (Or.inr ha))) e, hx⟩
 
 /-- Section 3, Proposition 3.4 specialised to the sphere. The three
 output bounds are chosen before the required respectful order. -/

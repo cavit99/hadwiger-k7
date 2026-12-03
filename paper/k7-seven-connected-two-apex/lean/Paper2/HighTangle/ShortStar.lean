@@ -1,5 +1,6 @@
 module
 
+public import Paper2.HighTangle.AnnularPocket
 public import Paper2.HighTangle.Fans
 public import Paper2.HighTangle.DiscRouting
 import Mathlib.Data.Set.Card.Arithmetic
@@ -104,6 +105,41 @@ theorem ShortClosedStar.card_le [Finite W] {d : PlaneEmbedding F univ} {x : W}
     _ = _ := by simp
   have hle := (ncard_le_ncard hs).trans (ncard_union_le _ _)
   omega
+
+/-- The spokes and incident facial circuits of a closed star form a
+connected subgraph on its vertices. -/
+theorem ShortClosedStar.connected {d : PlaneEmbedding F univ} {x : W}
+    (S : ShortClosedStar d x) : (F.induce S.vertices).Connected := by
+  apply F.induce_connected_of_patches x S.center_mem
+  intro v hv
+  rcases hv with h | hv | hv
+  · change v = x at h
+    subst v
+    exact ⟨{x}, singleton_subset_iff.2 S.center_mem, rfl, rfl, Reachable.refl _⟩
+  · have hsub : ({x, v} : Set W) ⊆ S.vertices := by
+      rintro _ (rfl | rfl)
+      · exact S.center_mem
+      · exact S.neighbor_subset hv
+    exact ⟨{x, v}, hsub, Or.inl rfl, Or.inr rfl, (induce_pair_connected_of_adj hv).preconnected _ _⟩
+  · obtain ⟨i, hi⟩ := mem_iUnion.1 hv
+    let P := S.cycle i
+    have hsub : {v | v ∈ P.support} ⊆ S.vertices :=
+      fun v hv => Or.inr (Or.inr (mem_iUnion.2 ⟨i, hv⟩))
+    exact ⟨_, hsub, P.start_mem_support, hi, P.connected_induce_support.preconnected _ _⟩
+
+/-- A short star centred outside the working region cannot reach it
+across more than sixteen pairwise disjoint buffer cycles. -/
+theorem ShortClosedStar.avoids_buffers [Finite W] {d : PlaneEmbedding F univ} {x : W}
+    (S : ShortClosedStar d x) {k : ℕ} (hk : 16 < k) (ring inside : Fin k → Set W)
+    (apart : Pairwise fun i j => Disjoint (ring i) (ring j))
+    (guards : ∀ i, Paper2.HighTangle.boundary F (inside i) ⊆ ring i) (outside : ∀ i, x ∉ inside i)
+    {Y : Set W} (hY : ∀ i, Y ⊆ inside i) : Disjoint S.vertices Y := by
+  refine Set.disjoint_left.2 ?_
+  intro y hy hyY
+  obtain ⟨i, hi⟩ := exists_disjoint_member_of_small_set apart (S.card_le.trans_lt hk)
+  obtain ⟨v, hV, hR⟩ := boundary_meets_connected_set S.connected
+    ⟨y, hy, hY i hyY⟩ ⟨x, S.center_mem, outside i⟩
+  exact Set.disjoint_left.1 hi (guards i hR) hV
 
 /-- Lemma 4.7 from a fixed plane drawing and the deletion-robust stars
 and four-fans furnished by Lemma 4.6. The selected centres see one

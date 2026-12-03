@@ -11,6 +11,8 @@ public import Paper2.HighTangle.CleanDisc
 public import Paper2.HighTangle.CleanDiscCopies
 public import Paper2.HighTangle.CleanDiscDrawing
 public import Paper2.HighTangle.CleanDiscEnclosures
+public import Paper2.HighTangle.CleanDiscGuardAvoid
+public import Paper2.HighTangle.CleanDiscGuardGrid
 public import Paper2.HighTangle.CleanDiscLayout
 public import Paper2.HighTangle.CleanDiscPlane
 public import Paper2.HighTangle.CleanDiscSubdivision
@@ -22,6 +24,7 @@ public import Paper2.HighTangle.CleanDiscWallAlternation
 public import Paper2.HighTangle.CleanDiscWallConnectivity
 public import Paper2.HighTangle.CleanDiscWallDrawing
 public import Paper2.HighTangle.CleanDiscWallSides
+public import Paper2.HighTangle.CleanDiscWallSystem
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
 public import Paper2.HighTangle.ContactContraction
@@ -43,6 +46,7 @@ public import Paper2.HighTangle.NestedLadder
 public import Paper2.HighTangle.PlanarMinor
 public import Paper2.HighTangle.PlaneContraction
 public import Paper2.HighTangle.PlaneFaceCycles
+public import Paper2.HighTangle.PlaneShortStar
 public import Paper2.HighTangle.PlaneStar
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
