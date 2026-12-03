@@ -109,3 +109,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.k7_of_klein_jump
 #check_surface_axioms Paper2.Surfaces.k7_of_klein_crossing
 #check_surface_axioms Paper2.Surfaces.fourConnected_of_chordless_six_links
+
+#check_surface_axioms Paper2.Surfaces.apex_neighbours_cover
+#check_surface_axioms Paper2.Surfaces.no_six_common_neighbour_paths
+#check_surface_axioms Paper2.Surfaces.projective_core_order_of_rooted_zones
