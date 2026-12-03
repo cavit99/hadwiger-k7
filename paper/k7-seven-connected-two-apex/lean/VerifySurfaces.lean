@@ -330,3 +330,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.jump_minor_for_large_meshes
 #check_surface_axioms Paper2.Surfaces.regions_of_open_discs
 #check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.triangulates
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialChart_step
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_cut_chart
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_paths_in_axial_chart
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.double_split_paths

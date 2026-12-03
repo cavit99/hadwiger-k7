@@ -21,3 +21,4 @@ public import Paper2.Surfaces.KleinLattice
 public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
 public import Paper2.Surfaces.DoubleSplit
+public import Paper2.Surfaces.KleinTypeFiveRouting
