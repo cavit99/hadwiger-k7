@@ -26,6 +26,7 @@ public import Paper2.HighTangle.CleanDiscWallConnectivity
 public import Paper2.HighTangle.CleanDiscWallDrawing
 public import Paper2.HighTangle.CleanDiscWallSides
 public import Paper2.HighTangle.CleanDiscWallSystem
+public import Paper2.HighTangle.CleanWallFanPacking
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
 public import Paper2.HighTangle.ContactContraction
@@ -41,6 +42,7 @@ public import Paper2.HighTangle.FanAnnulus
 public import Paper2.HighTangle.FanIntervals
 public import Paper2.HighTangle.FanRouting
 public import Paper2.HighTangle.FanRimAlignment
+public import Paper2.HighTangle.FanExteriorOrder
 public import Paper2.HighTangle.FanAnnulusRegistration
 public import Paper2.HighTangle.FanRimQuotient
 public import Paper2.HighTangle.Ladder
@@ -62,6 +64,9 @@ public import Paper2.HighTangle.ReceiverCombing
 public import Paper2.HighTangle.ReceiverCut
 public import Paper2.HighTangle.ReceiverDegrees
 public import Paper2.HighTangle.ReceiverDoublecross
+public import Paper2.HighTangle.ReceiverObstructions
+public import Paper2.HighTangle.ReceiverBoundary
+public import Paper2.HighTangle.ReceiverTurtle
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
 public import Paper2.HighTangle.ReceiverGateways
@@ -87,4 +92,5 @@ public import Paper2.HighTangle.TorsoStarLift
 public import Paper2.HighTangle.TwoDispersedAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross
+public import Paper2.HighTangle.ShortStarPacking
 public import Paper2.HighTangle.FanContactIntervals

@@ -125,6 +125,47 @@ theorem annulus_on_paths_and_rings [ConnectedSpace S] (dkw : DKW2012_5_1) (hS : 
     · exact Or.inl (mem_iUnion.2 ⟨j, hj⟩)
     · exact Or.inr (mem_iUnion.2 ⟨j, hj⟩)
 
+/-- Trim all original tails at the boundary of the clean core and apply
+the annulus lemma on the fan side of that boundary. The new paths use
+only the original tails and the working rings. -/
+theorem reroute_tails_into_working_annulus [ConnectedSpace S] (dkw : DKW2012_5_1)
+    (hS : IsClosedSurface S) {H Z : Drawing S} {Δ : Set S} (hΔ : IsClosedDisc Δ)
+    (hZH : Z.IsSubdrawing H) (hZ : discBd Δ = Z.U) {t s : ℕ} (ht : 0 < t)
+    (R : Fin (t + s + 3) → Drawing S)
+    (hRN : IsDiscNest H Δ (R 0) (R (Fin.last (t + s + 2))) R)
+    (hRbd : ∀ j, Disjoint (R j).U (discBd Δ)) (hRcard : ∀ j, 2 ≤ (R j).V.ncard)
+    (X : Fin t ↪ S) (Y : Fin t → S) (P : Fin t → Drawing S)
+    (hx : ∀ i, X i ∈ interior (GraphMinor.GM14.discIns Δ (R 0))) (hy : ∀ i, Y i ∉ Δ)
+    (hP : ∀ i, (P i).IsSubdrawing H ∧ (P i).IsPathBetween (X i) (Y i))
+    (hDis : Pairwise fun i j => Disjoint (P i).V (P j).V) :
+    ∃ (C : Fin s → Drawing S) (Q : Fin t → Drawing S) (Y' : Fin t ↪ S),
+      (∀ j, (C j).IsSubdrawing H ∧ (C j).IsCircuit ∧ (C j).U ⊆ Δ \ discBd Δ ∧
+        GraphMinor.GM14.discIns Δ (R 0) ⊆ interior (GraphMinor.GM14.discIns Δ (C j))) ∧
+      (Pairwise fun i j => Disjoint (C i).V (C j).V) ∧
+      Monotone (fun j => GraphMinor.GM14.discIns Δ (C j)) ∧ range Y' ⊆ Z.V ∧
+      (∀ i, (Q i).IsSubdrawing H ∧ (Q i).IsPathBetween (X i) (Y' i)) ∧
+      (Pairwise fun i j => Disjoint (Q i).V (Q j).V) ∧
+      (∀ i j, IsDrawingPath (Drawing.inf H (C j) (Q i))) ∧
+      (∀ i, (Q i).U ⊆ (⋃ j, (R j).U) ∪ ⋃ j, (P j).U) := by
+  have hS₀ := (GraphMinor.GM14.discIns_spec hΔ (hRN.1 0).2.1 (hRN.1 0).2.2).1.1
+  have ha (i) := interior_mono hS₀ (hx i)
+  have hfront := (GM14.IsClosedDisc.frontier_eq_discBd hS hΔ).trans hZ
+  choose z hz W hWP hpath hWΔ hmeet using fun i =>
+    first_drawn_disc_contact (hP i).1 hZH hΔ.isCompact.isClosed hfront (hP i).2 (ha i) (hy i)
+  have hWD : Pairwise fun i j => Disjoint (W i).V (W j).V :=
+    fun i j h => (hDis h).mono (hWP i).1 (hWP j).1
+  let K : Fin t ↪ S := ⟨z, by
+    intro i j he
+    by_contra hne
+    exact Set.disjoint_left.1 (hWD hne) (path_start_mem (Drawing.IsPathBetween.symm (hpath i)))
+      (he.symm ▸ path_start_mem (Drawing.IsPathBetween.symm (hpath j)))⟩
+  obtain ⟨C, Q, Y', hC, hCd, hCN, hY', hQ, hQd, hcontact, hUse⟩ :=
+    annulus_on_paths_and_rings dkw hS hΔ ht R hRN hRbd hRcard Subset.rfl X K hx W
+      (fun i => ⟨(hWP i).trans (hP i).1, hpath i, hWΔ i⟩)
+      (fun i => hZ.symm ▸ hmeet i) hWD
+  refine ⟨C, Q, Y', hC, hCd, hCN, hY'.symm ▸ range_subset_iff.2 hz, hQ, hQd, hcontact, fun i => ?_⟩
+  exact (hUse i).trans (union_subset_union Subset.rfl (iUnion_mono fun j => (hWP j).U_subset))
+
 end Drawings
 
 end Paper2.HighTangle

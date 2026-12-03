@@ -386,6 +386,20 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_cut_isKConnected
 #print axioms Paper2.HighTangle.receiver_truncation_degree_bounds
 #print axioms Paper2.HighTangle.receiver_doublecross_cut_contacts
+#print axioms Paper2.HighTangle.first_drawn_disc_contact
+#print axioms Paper2.HighTangle.reroute_tails_into_working_annulus
+#print axioms Paper2.HighTangle.pairsCrossOn_image_iff
+#print axioms Paper2.HighTangle.fan_feet_are_nonalternating_on_exterior
+#print axioms Paper2.HighTangle.AnnularArm.project_rail
+#print axioms Paper2.HighTangle.AnchoredTorso.exists_short_star_and_two_labelled_fan
+#print axioms Paper2.HighTangle.short_star_from_clean_guard_bramble
+#print axioms Paper2.HighTangle.ShortClosedStar.vertices_eq
+#print axioms Paper2.HighTangle.pack_short_stars_from_guarded_grids
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.star_avoids_working_disc
+#print axioms Paper2.HighTangle.SphericalCut.pack_clean_wall_fans
+#print axioms Paper2.HighTangle.shared_gridlet_yields_crossed_paths
+#print axioms Paper2.HighTangle.receiver_prune_intersecting_turtle_body
+#print axioms Paper2.HighTangle.receiver_match_society_boundaries
 
 open Lean Elab Command in
 run_cmd do
@@ -773,7 +787,21 @@ run_cmd do
       ``Paper2.HighTangle.receiver_cut_decomposition,
       ``Paper2.HighTangle.receiver_cut_isKConnected,
       ``Paper2.HighTangle.receiver_truncation_degree_bounds,
-      ``Paper2.HighTangle.receiver_doublecross_cut_contacts] do
+      ``Paper2.HighTangle.receiver_doublecross_cut_contacts,
+      ``Paper2.HighTangle.first_drawn_disc_contact,
+      ``Paper2.HighTangle.reroute_tails_into_working_annulus,
+      ``Paper2.HighTangle.pairsCrossOn_image_iff,
+      ``Paper2.HighTangle.fan_feet_are_nonalternating_on_exterior,
+      ``Paper2.HighTangle.AnnularArm.project_rail,
+      ``Paper2.HighTangle.AnchoredTorso.exists_short_star_and_two_labelled_fan,
+      ``Paper2.HighTangle.short_star_from_clean_guard_bramble,
+      ``Paper2.HighTangle.ShortClosedStar.vertices_eq,
+      ``Paper2.HighTangle.pack_short_stars_from_guarded_grids,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.star_avoids_working_disc,
+      ``Paper2.HighTangle.SphericalCut.pack_clean_wall_fans,
+      ``Paper2.HighTangle.shared_gridlet_yields_crossed_paths,
+      ``Paper2.HighTangle.receiver_prune_intersecting_turtle_body,
+      ``Paper2.HighTangle.receiver_match_society_boundaries] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.DrawnPaths
+public import Paper2.HighTangle.FanRimQuotient
 
 @[expose] public section
 
@@ -138,5 +139,33 @@ theorem labelled_annular_arms (d : SurfaceGraphDrawing S G) (hS : IsClosedSurfac
       exact Set.disjoint_left.1 (hPD he) hzP hjP
   · intro i k j l
     simpa only [R, hl, hr] using hreg i k j l
+
+/-- The projected interior of a proper rail is unchanged by contracting
+contact paths. It stays disjoint from both quotient rims. -/
+theorem AnnularArm.project_rail {a b c e : V} {P : G.Walk a b} {C : G.Walk c c} {D : G.Walk e e}
+    (R : AnnularArm P C D) {W : Type} (p : V → W) (hne : p R.left ≠ p R.right)
+    (fixed : ∀ v ∉ walkVertices C ∪ walkVertices D, p ⁻¹' {p v} = {v}) :
+    ∃ K : (quotientGraph G p).Walk (p R.left) (p R.right), K.IsPath ∧
+      walkVertices K = p '' walkVertices R.rail ∧
+      Disjoint (walkInterior K) (p '' (walkVertices C ∪ walkVertices D)) := by
+  have hAway : Disjoint (walkInterior R.rail) (walkVertices C ∪ walkVertices D) := by
+    refine Set.disjoint_left.2 ?_
+    rintro v ⟨hv, hne⟩ (hc | hd)
+    · have hl : v ∈ walkVertices R.rail ∩ walkVertices C := ⟨hv, hc⟩
+      rw [R.left_contact] at hl
+      exact hne (Or.inl hl)
+    · have hr : v ∈ walkVertices R.rail ∩ walkVertices D := ⟨hv, hd⟩
+      rw [R.right_contact] at hr
+      exact hne (Or.inr hr)
+  have hFixed (v : V) (hv : v ∈ walkInterior R.rail) : p ⁻¹' {p v} = {v} :=
+    fixed v (fun h => Set.disjoint_left.1 hAway hv h)
+  obtain ⟨K, hK, hV, hI⟩ := project_path_with_singleton_interiors p R.rail R.rail_path hne hFixed
+  refine ⟨K, hK, hV, ?_⟩
+  rw [hI]
+  refine Set.disjoint_left.2 ?_
+  rintro _ ⟨v, hv, rfl⟩ ⟨w, hw, h⟩
+  have hw' : w ∈ p ⁻¹' {p v} := h
+  rw [hFixed v hv] at hw'
+  exact Set.disjoint_left.1 hAway hv ((mem_singleton_iff.1 hw') ▸ hw)
 
 end Paper2.HighTangle

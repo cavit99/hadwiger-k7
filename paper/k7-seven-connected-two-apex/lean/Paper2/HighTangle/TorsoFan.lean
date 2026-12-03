@@ -16,10 +16,10 @@ variable {V I : Type} {G : SimpleGraph V} {marks : Set V}
 /-- Once the plane torso has its facial cycles and the exceptional face
 cover, the Euler comparison gives a centre with exactly two exceptional
 neighbours and a four-fan that lifts through the anchored model. -/
-theorem AnchoredTorso.exists_two_labelled_fan [Fintype I] (T : AnchoredTorso G marks)
+theorem AnchoredTorso.exists_two_labelled_fan [Fintype I] {L : Type} (T : AnchoredTorso G marks)
     [DecidableEq T.Vertex]
     (face : I → Finset T.Vertex) (E K : Finset T.Vertex) (P : Finset I)
-    (labels : T.Vertex → Set V)
+    (labels : T.Vertex → Set L)
     (hface : ∀ f, 3 ≤ (face f).card)
     (hbound : ∀ v ∉ E, 7 ≤ degree T.graph v + (labels v).ncard ∧ (labels v).ncard ≤ 3)
     (hcover : ∀ v ∉ E, (∀ f ∈ P, v ∉ face f) → degree T.graph v < 6 → (labels v).ncard ≤ 2)
