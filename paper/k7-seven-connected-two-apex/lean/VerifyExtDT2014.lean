@@ -41,3 +41,9 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.rootedEdge_of_reachable
 #print axioms Paper2.ExtDT2014.linkedModels_of_redundant_portrayal
 #print axioms Paper2.ExtDT2014.exists_drawnMinor_of_redundant_portrayal
+#print axioms Paper2.ExtDT2014.exists_cappedBoundaryDrawing
+#print axioms Paper2.ExtDT2014.region_borderSide_of_boundary_nodes
+#print axioms Paper2.ExtDT2014.no_three_boundary_nodes_in_region
+#print axioms Paper2.ExtDT2014.region_borderCell_unique
+#print axioms Paper2.ExtDT2014.region_containing_old_region
+#print axioms Paper2.ExtDT2014.exists_twoCell_delete_leaf_edges

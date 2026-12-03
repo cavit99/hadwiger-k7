@@ -16,3 +16,6 @@ public import Paper2.ExtDT2014.Portrayal
 public import Paper2.ExtDT2014.PortrayalArrangement
 public import Paper2.ExtDT2014.RootedTriangle
 public import Paper2.ExtDT2014.InternalCellLinks
+public import Paper2.ExtDT2014.CappedCellularity
+public import Paper2.ExtDT2014.CuffRegion
+public import Paper2.ExtDT2014.CellularDeletion
