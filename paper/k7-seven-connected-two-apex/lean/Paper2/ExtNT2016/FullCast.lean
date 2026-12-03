@@ -41,7 +41,7 @@ private theorem connected_in_component {T X : Set V} (hX : X ⊆ Tᶜ)
   intro y hy
   exact ⟨f ⟨y, hy⟩, ConnectedComponent.sound ((hc.preconnected ⟨y, hy⟩ x).map f), rfl⟩
 
-private theorem component_eq_of_mem {T : Set V} {C D : ExteriorComponent G T} {x : V}
+theorem component_eq_of_mem {T : Set V} {C D : ExteriorComponent G T} {x : V}
     (hx : x ∈ componentVerts C) (hy : x ∈ componentVerts D) : C = D := by
   obtain ⟨u, hu, rfl⟩ := hx
   obtain ⟨v, hv, he⟩ := hy

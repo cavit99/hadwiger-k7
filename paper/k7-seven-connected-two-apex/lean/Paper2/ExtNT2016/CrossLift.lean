@@ -1,0 +1,145 @@
+module
+
+public import Paper2.ExtNT2016.CellCross
+public import Paper2.ExtNT2016.FullCast
+
+/-! Lifting a corner cross before contraction of the ladder subdivision.
+The two path interiors reserve their own vertices before the minor is
+built. The lifted model absorbs the prefixes into different rail bags. -/
+
+@[expose] public section
+
+namespace Paper2.ExtNT2016
+
+open Set SimpleGraph OrdinaryPinwheel
+
+variable {V : Type} {G : SimpleGraph V}
+
+private def interior {u v : V} (p : G.Walk u v) : Set V :=
+  {x | x ∈ p.support ∧ x ≠ u ∧ x ≠ v}
+
+private def walkPrefix {u v : V} (p : G.Walk u v) : Set V :=
+  {x | x ∈ p.dropLast.support}
+
+private theorem prefix_eq {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hn : ¬ p.Nil) :
+    walkPrefix p = {u} ∪ interior p := by
+  have h := p.support_dropLast_concat hn
+  have hd := hp.support_nodup
+  rw [← h] at hd
+  have hv : v ∉ p.dropLast.support := fun hm => List.disjoint_of_nodup_append hd hm (by simp)
+  ext x
+  change x ∈ p.dropLast.support ↔ x = u ∨ (x ∈ p.support ∧ x ≠ u ∧ x ≠ v)
+  by_cases hu : x = u
+  · subst x
+    exact ⟨fun _ => Or.inl rfl, fun _ => p.dropLast.start_mem_support⟩
+  · rw [or_iff_right hu, ← h, List.mem_append, List.mem_singleton]
+    exact ⟨fun hm => ⟨Or.inl hm, hu, fun he => hv (he ▸ hm)⟩,
+      fun hm => hm.1.resolve_right hm.2.2⟩
+
+private theorem interior_connected {u v : V} (p : G.Walk u v) (hp : p.IsPath)
+    (hn : ¬ p.Nil) (hne : (interior p).Nonempty) : (G.induce (interior p)).Connected := by
+  have he := prefix_eq p hp hn
+  have htail : ¬ p.dropLast.Nil := by
+    obtain ⟨x, hx⟩ := hne
+    have hm : x ∈ walkPrefix p := (Set.ext_iff.mp he x).mpr (Or.inr hx)
+    change x ∈ p.dropLast.support at hm
+    exact fun h => hx.2.1 (by simpa [Walk.nil_iff_support_eq.mp h] using hm)
+  have hd := hp.dropLast.support_nodup
+  rw [← p.dropLast.cons_support_tail htail, List.nodup_cons] at hd
+  have hEq : interior p = {x | x ∈ p.dropLast.tail.support} := by
+    ext x
+    have hb : x ∈ p.dropLast.support ↔ x = u ∨ x ∈ interior p := Set.ext_iff.mp he x
+    rw [← p.dropLast.cons_support_tail htail, List.mem_cons] at hb
+    exact ⟨fun hx => (hb.mpr (Or.inr hx)).resolve_left hx.2.1,
+      fun hx => (hb.mp (Or.inr hx)).resolve_left (fun he => hd.1 (he ▸ hx))⟩
+  rw [hEq]
+  exact p.dropLast.tail.connected_induce_support
+
+/-- Two disjoint paths between opposite branch vertices of one cell,
+with interiors outside the ladder and the hubs, give a (K_7) minor
+under the non-united mould hypothesis. -/
+theorem hasK7Minor_of_cell_diagonal_paths {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
+    (M : FeasibleMould S hubs) (hn : ¬ United M) (c : Fin 104)
+    (P : ∀ s : Fin 2, G.Walk (S.vertex (s, c)) (S.vertex (1 - s, c + 1)))
+    (hp : ∀ s, (P s).IsPath)
+    (hout : ∀ s x, x ∈ (P s).support → x ≠ S.vertex (s, c) → x ≠ S.vertex (1 - s, c + 1) →
+      x ∉ S.carrier.verts ∪ range hubs)
+    (hpair : Disjoint {x | x ∈ (P 0).support} {x | x ∈ (P 1).support}) : HasK7Minor G := by
+  classical
+  have hcols : c ≠ c + 1 := by
+    intro h
+    exact LadderEdge.ends_ne (.rim 0 c) (congrArg (fun j => (0, j)) h)
+  have hnil (s : Fin 2) : ¬ (P s).Nil := by
+    intro h
+    exact hcols (congrArg Prod.snd (S.vertex.injective h.eq))
+  let C (s : Fin 2) := interior (P s)
+  have hC (s : Fin 2) : C s ⊆ (S.carrier.verts ∪ range hubs)ᶜ :=
+    fun x ⟨hx, h₁, h₂⟩ => hout s x hx h₁ h₂
+  obtain ⟨omitted, hcount, havoids⟩ := exists_omitted_vanes M hn C hC
+    (fun s => interior_connected (P s) (hp s) (hnil s))
+  let kept : Set (Fin 52) := (↑omitted : Set (Fin 52))ᶜ
+  have hkept : keptᶜ.ncard ≤ 2 := by
+    simpa only [kept, compl_compl, ncard_coe_finset] using hcount
+  let B (i : kept) : VaneBag M i.val := Classical.choice (exists_vaneBag M i.val)
+  let N := modelOfVaneBags M kept B
+  let u (s : Fin 2) : PinwheelVertex kept := .inl (s, c)
+  let v (s : Fin 2) : PinwheelVertex kept := .inl (1 - s, c + 1)
+  have hu (s : Fin 2) : S.vertex (s, c) ∈ N.bag (u s) := modelOfVaneBags_rail_root M kept B _
+  have hv (s : Fin 2) : S.vertex (1 - s, c + 1) ∈ N.bag (v s) := modelOfVaneBags_rail_root M kept B _
+  let D (s : Fin 2) := walkPrefix (P s)
+  have hEq (s : Fin 2) : D s = {S.vertex (s, c)} ∪ C s := prefix_eq (P s) (hp s) (hnil s)
+  have hD (s : Fin 2) : D s ⊆ {x | x ∈ (P s).support} := by
+    rw [hEq]
+    rintro x (hx | hx)
+    · have he : x = S.vertex (s, c) := hx
+      rw [he]
+      exact (P s).start_mem_support
+    · exact hx.1
+  have hdisj : Disjoint (D 0) (D 1) := hpair.mono (hD 0) (hD 1)
+  have hav (s : Fin 2) (w : PinwheelVertex kept) (hw : w ≠ u s) :
+      Disjoint (D s) (N.bag w) := by
+    apply Set.disjoint_left.mpr
+    intro x hx hy
+    rw [hEq] at hx
+    rcases hx with hx | hx
+    · have he : x = S.vertex (s, c) := hx
+      exact Set.disjoint_left.mp (N.disjoint hw.symm) (hu s) (he ▸ hy)
+    · exact Set.disjoint_left.mp (modelOfVaneBags_disjoint_exterior M kept B (hC s)
+        (fun i => havoids i.val i.property s) w) hx hy
+  have hmeet (s : Fin 2) : (N.bag (u s) ∩ D s).Nonempty :=
+    ⟨S.vertex (s, c), hu s, (P s).dropLast.start_mem_support⟩
+  have hcontact (s : Fin 2) : ∃ x ∈ D s, ∃ y ∈ N.bag (v s), G.Adj x y :=
+    ⟨(P s).penultimate, (P s).dropLast.end_mem_support, _, hv s,
+      (P s).adj_penultimate (hnil s)⟩
+  let J₀ := pinwheel kept ⊔ fromEdgeSet {s(u 0, v 0)}
+  obtain ⟨N₀, hN₀, hN₀'⟩ := exists_minorModel_with_edge N (u 0) (v 0)
+    (P 0).dropLast.connected_induce_support (hmeet 0) (fun w h => hav 0 w h) (hcontact 0)
+  let J := J₀ ⊔ fromEdgeSet {s(u 1, v 1)}
+  have hu01 : u 0 ≠ u 1 := by simp [u]
+  have hv10 : v 1 ≠ u 0 :=
+    fun he => hcols (congrArg Prod.snd (Sum.inl.inj he)).symm
+  have hav₁ {w : PinwheelVertex kept} (hw : w ≠ u 1) : Disjoint (D 1) (N₀.bag w) := by
+    by_cases he : w = u 0
+    · subst w
+      rw [hN₀, disjoint_union_right]
+      exact ⟨hav 1 _ hu01, hdisj.symm⟩
+    · rw [hN₀' w he]
+      exact hav 1 _ hw
+  have hmeet₁ : (N₀.bag (u 1) ∩ D 1).Nonempty := by
+    rw [hN₀' _ hu01.symm]
+    exact hmeet 1
+  have hcontact₁ : ∃ x ∈ D 1, ∃ y ∈ N₀.bag (v 1), G.Adj x y := by
+    rw [hN₀' _ hv10]
+    exact hcontact 1
+  obtain ⟨NJ, _, _⟩ := exists_minorModel_with_edge N₀ (u 1) (v 1)
+    (P 1).dropLast.connected_induce_support hmeet₁ (fun _ h => hav₁ h) hcontact₁
+  have hJ : pinwheel kept ≤ J := le_sup_left.trans le_sup_left
+  have hcross (s : Fin 2) : J.Adj (u s) (v s) := by
+    have hne (s : Fin 2) : u s ≠ v s :=
+      fun he => hcols (congrArg Prod.snd (Sum.inl.inj he))
+    fin_cases s
+    · exact Or.inl (Or.inr ⟨rfl, hne 0⟩)
+    · exact Or.inr ⟨rfl, hne 1⟩
+  exact (hasK7Minor_of_crossedCell hJ hkept (CrossedCell.ofDiagonals c hcross)).trans ⟨NJ⟩
+
+end Paper2.ExtNT2016

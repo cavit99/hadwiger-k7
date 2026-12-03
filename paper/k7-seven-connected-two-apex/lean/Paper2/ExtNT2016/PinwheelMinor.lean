@@ -199,6 +199,19 @@ puts its rung back into the ladder without subdivision. -/
     · obtain ⟨y, hy, x, hx, hxy⟩ := bag_contact M kept B h
       exact ⟨x, hx, y, hy, hxy.symm⟩
 
+theorem modelOfVaneBags_rail_root (B : ∀ i : kept, VaneBag M i.val) (v : LadderVertex) :
+    S.vertex v ∈ (modelOfVaneBags M kept B).bag (.inl v) :=
+  rail_root S kept v
+
+theorem modelOfVaneBags_disjoint_exterior (B : ∀ i : kept, VaneBag M i.val)
+    {D : Set V} (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (havoid : ∀ i : kept, Disjoint D (vaneRegion M i.val)) (u : PinwheelVertex kept) :
+    Disjoint D ((modelOfVaneBags M kept B).bag u) := by
+  rcases u with v | (i | a)
+  · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inl (railBag_subset S kept v hy)))
+  · exact (havoid i).mono_right (B i).located
+  · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inr ⟨a, hy.symm⟩))
+
 include M in
 theorem exists_rooted_pinwheel_minor :
     ∃ N : MinorModel (pinwheel kept) G, ∀ a, N.bag (.inr (.inr a)) = {hubs a} := by
@@ -229,33 +242,25 @@ def pinwheelWithVaneChord (kept : Set (Fin 52)) (i j : kept) :
     SimpleGraph (PinwheelVertex kept) :=
   pinwheel kept ⊔ fromEdgeSet {s(Sum.inr (Sum.inl i), Sum.inr (Sum.inl j))}
 
-/-- The prefix of a connector is absorbed into its first vane branch
-set. Its last edge supplies the extra contact to the second vane. -/
-theorem chord_minor_of_connector (B : ∀ i : kept, VaneBag M i.val) (i j : kept)
-    {D : Set V} (hc : (G.induce D).Connected) (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
-    (hmeet : ((B i).verts ∩ D).Nonempty)
-    (havoid : ∀ k : kept, k ≠ i → Disjoint D (B k).verts)
-    (htouch : ∃ x ∈ D, ∃ y ∈ (B j).verts, G.Adj x y) :
-    IsMinor (pinwheelWithVaneChord kept i j) G := by
+/-- Absorb a connected connector prefix into a specified bag and use its
+last edge as a new contact. All other branch sets are preserved. -/
+theorem exists_minorModel_with_edge {W : Type} {H : SimpleGraph W}
+    (N : MinorModel H G) (left right : W) {D : Set V}
+    (hc : (G.induce D).Connected) (hmeet : (N.bag left ∩ D).Nonempty)
+    (hdisj : ∀ ⦃v⦄, v ≠ left → Disjoint D (N.bag v))
+    (htouch : ∃ x ∈ D, ∃ y ∈ N.bag right, G.Adj x y) :
+    ∃ N' : MinorModel (H ⊔ fromEdgeSet {s(left, right)}) G,
+      N'.bag left = N.bag left ∪ D ∧ ∀ v ≠ left, N'.bag v = N.bag v := by
   classical
-  let N := modelOfVaneBags M kept B
-  let left : PinwheelVertex kept := .inr (.inl i)
-  let right : PinwheelVertex kept := .inr (.inl j)
   let A := Function.update N.bag left (N.bag left ∪ D)
   have hl : A left = N.bag left ∪ D := Function.update_self ..
-  have hr {v : PinwheelVertex kept} (hv : v ≠ left) : A v = N.bag v :=
-    Function.update_of_ne hv ..
-  have hsub (v : PinwheelVertex kept) : N.bag v ⊆ A v := by
+  have hr {v : W} (hv : v ≠ left) : A v = N.bag v := Function.update_of_ne hv ..
+  have hsub (v : W) : N.bag v ⊆ A v := by
     by_cases hv : v = left
     · subst v
       rw [hl]
       exact subset_union_left
     · rw [hr hv]
-  have hdisj {v : PinwheelVertex kept} (hv : v ≠ left) : Disjoint D (N.bag v) := by
-    rcases v with v | (k | a)
-    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inl (railBag_subset S kept v hy)))
-    · exact havoid k (fun e => hv (congrArg (fun k => Sum.inr (Sum.inl k)) e))
-    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inr ⟨a, hy.symm⟩))
   have hpair : ∀ ⦃u v⦄, u ≠ v → Disjoint (A u) (A v) := by
     intro u v huv
     by_cases hu : u = left
@@ -268,7 +273,7 @@ theorem chord_minor_of_connector (B : ∀ i : kept, VaneBag M i.val) (i j : kept
         exact ⟨N.disjoint huv, (hdisj hu).symm⟩
       · rw [hr hu, hr hv]
         exact N.disjoint huv
-  refine ⟨⟨A, ?_, hpair, ?_⟩⟩
+  refine ⟨⟨A, ?_, hpair, ?_⟩, hl, fun _ hv => hr hv⟩
   · intro v
     by_cases hv : v = left
     · subst v
@@ -287,5 +292,24 @@ theorem chord_minor_of_connector (B : ∀ i : kept, VaneBag M i.val) (i j : kept
       rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨x, hx', y, hy', hxy⟩
       · exact ⟨y, hy', x, hx', hxy.symm⟩
+
+/-- The prefix of a connector is absorbed into its first vane branch
+set. Its last edge supplies the extra contact to the second vane. -/
+theorem chord_minor_of_connector (B : ∀ i : kept, VaneBag M i.val) (i j : kept)
+    {D : Set V} (hc : (G.induce D).Connected) (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (hmeet : ((B i).verts ∩ D).Nonempty)
+    (havoid : ∀ k : kept, k ≠ i → Disjoint D (B k).verts)
+    (htouch : ∃ x ∈ D, ∃ y ∈ (B j).verts, G.Adj x y) :
+    IsMinor (pinwheelWithVaneChord kept i j) G := by
+  let N := modelOfVaneBags M kept B
+  let left : PinwheelVertex kept := .inr (.inl i)
+  let right : PinwheelVertex kept := .inr (.inl j)
+  have hdisj {v : PinwheelVertex kept} (hv : v ≠ left) : Disjoint D (N.bag v) := by
+    rcases v with v | (k | a)
+    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inl (railBag_subset S kept v hy)))
+    · exact havoid k (fun e => hv (congrArg (fun k => Sum.inr (Sum.inl k)) e))
+    · exact Set.disjoint_left.2 (fun _ hx hy => hD hx (Or.inr ⟨a, hy.symm⟩))
+  obtain ⟨N', _, _⟩ := exists_minorModel_with_edge N left right hc hmeet (fun _ hv => hdisj hv) htouch
+  exact ⟨N'⟩
 
 end Paper2.ExtNT2016

@@ -24,13 +24,14 @@ noncomputable def faceSociety (G : SimpleGraph V) (R : Set V) (L : List V)
   finite_E := Set.toFinite _
   bar_subset := hLR
 
-/-- A region with at least four boundary vertices inherits relative
-four-connectivity when every edge leaving the region starts on the boundary. -/
-theorem faceSociety_fourConnected (hG : IsKConnected 4 G)
-    {R : Set V} {L : List V} (hL : L.Nodup) (hne : L ≠ []) (hlen : 4 ≤ L.length)
+/-- Keeping every edge incident with an interior vertex is enough to
+inherit relative four-connectivity. Edges between boundary vertices can
+be assigned to other patches. -/
+theorem faceSociety_fourConnected_of_preserved (hG : IsKConnected 4 G)
+    {J : SimpleGraph V} {R : Set V} {L : List V} (hL : L.Nodup) (hne : L ≠ []) (hlen : 4 ≤ L.length)
     (hLR : ∀ x ∈ L, x ∈ R)
-    (no_exit : ∀ u ∈ R, u ∉ L → ∀ v, G.Adj u v → v ∈ R) :
-    (faceSociety G R L hL hne hLR).IsKConnected 4 := by
+    (hkeep : ∀ u ∈ R, u ∉ L → ∀ v, G.Adj u v → v ∈ R ∧ J.Adj u v) :
+    (faceSociety J R L hL hne hLR).IsKConnected 4 := by
   classical
   intro k hk H₁ H₂ hsep
   obtain ⟨⟨⟨hH₁, hH₂, _, hE, _⟩, hbar⟩, hcard, hproper⟩ := hsep
@@ -59,11 +60,11 @@ theorem faceSociety_fourConnected (hG : IsKConnected 4 G)
       exact hx (Or.inr (fun h => h.elim (fun ha => hx (Or.inl ha)) hxT))
     exact (show ¬ 4 ≤ T.ncard by omega) (hsep'.trans (Set.ncard_le_ncard hle))
   · intro a ha b hb hab
-    have hR := no_exit a ha.1 (hAL a ha) b hab
-    have hl : (faceSociety G R L hL hne hLR).G.IsLink s(a, b) a b := by
-      change ((Graph.ofSimpleGraph G).induce R).IsLink s(a, b) a b
+    obtain ⟨hR, hJ⟩ := hkeep a ha.1 (hAL a ha) b hab
+    have hl : (faceSociety J R L hL hne hLR).G.IsLink s(a, b) a b := by
+      change ((Graph.ofSimpleGraph J).induce R).IsLink s(a, b) a b
       rw [Graph.induce_isLink, Graph.ofSimpleGraph_isLink]
-      exact ⟨⟨rfl, hab⟩, ha.1, hR⟩
+      exact ⟨⟨rfl, hJ⟩, ha.1, hR⟩
     have he : s(a, b) ∈ E(H₁) ∪ E(H₂) := by
       rw [hE]
       exact hl.edge_mem
@@ -74,23 +75,42 @@ theorem faceSociety_fourConnected (hG : IsKConnected 4 G)
       exact hb (Or.inr ⟨((hH₁.isLink_iff he).mpr hl).right_mem, hHb₂⟩)
     · exact ha.2 (((hH₂.isLink_iff he).mpr hl).left_mem)
 
-/-- Graph Minors IX (2.3) turns a tripod into a cross or a separation
-of order at most three. Relative four-connectivity excludes the
-separation, leaving (2.4) to give a rural drawing in the absence of a cross. -/
-theorem faceSociety_rural_or_cross (hG : IsKConnected 4 G)
+/-- A region with at least four boundary vertices inherits relative
+four-connectivity when every edge leaving the region starts on the boundary. -/
+theorem faceSociety_fourConnected (hG : IsKConnected 4 G)
     {R : Set V} {L : List V} (hL : L.Nodup) (hne : L ≠ []) (hlen : 4 ≤ L.length)
     (hLR : ∀ x ∈ L, x ∈ R)
     (no_exit : ∀ u ∈ R, u ∉ L → ∀ v, G.Adj u v → v ∈ R) :
-    let F := faceSociety G R L hL hne hLR
+    (faceSociety G R L hL hne hLR).IsKConnected 4 :=
+  faceSociety_fourConnected_of_preserved hG hL hne hlen hLR
+    (fun u hu hL v h => ⟨no_exit u hu hL v h, h⟩)
+
+/-- Graph Minors IX (2.3) turns a tripod into a cross or a separation
+of order at most three. Relative four-connectivity excludes the
+separation, leaving (2.4) to give a rural drawing in the absence of a cross. -/
+theorem faceSociety_rural_or_cross_of_preserved (hG : IsKConnected 4 G)
+    {J : SimpleGraph V} {R : Set V} {L : List V} (hL : L.Nodup) (hne : L ≠ []) (hlen : 4 ≤ L.length)
+    (hLR : ∀ x ∈ L, x ∈ R)
+    (hkeep : ∀ u ∈ R, u ∉ L → ∀ v, G.Adj u v → v ∈ R ∧ J.Adj u v) :
+    let F := faceSociety J R L hL hne hLR
     F.IsRuralSociety ∨ ∃ Q₁ Q₂ : Graph V (Sym2 V), F.IsCross Q₁ Q₂ := by
   classical
-  let F := faceSociety G R L hL hne hLR
-  have hF : F.IsKConnected 4 := faceSociety_fourConnected hG hL hne hlen hLR no_exit
+  let F := faceSociety J R L hL hne hLR
+  have hF : F.IsKConnected 4 := faceSociety_fourConnected_of_preserved hG hL hne hlen hLR hkeep
   by_cases hcross : ∃ Q₁ Q₂ : Graph V (Sym2 V), F.IsCross Q₁ Q₂
   · exact Or.inr hcross
   · apply Or.inl (F.theorem_2_4_proof (fun k hk => hF k (hk.trans (by decide))) hcross ?_)
     rintro ⟨P₁, P₂, P₃, htripod⟩
     obtain ⟨H₁, H₂, hsep, _⟩ := (GM09.theorem_2_3_proof F htripod).resolve_left hcross
     exact hF 3 (by decide) H₁ H₂ hsep.1
+
+theorem faceSociety_rural_or_cross (hG : IsKConnected 4 G)
+    {R : Set V} {L : List V} (hL : L.Nodup) (hne : L ≠ []) (hlen : 4 ≤ L.length)
+    (hLR : ∀ x ∈ L, x ∈ R)
+    (no_exit : ∀ u ∈ R, u ∉ L → ∀ v, G.Adj u v → v ∈ R) :
+    let F := faceSociety G R L hL hne hLR
+    F.IsRuralSociety ∨ ∃ Q₁ Q₂ : Graph V (Sym2 V), F.IsCross Q₁ Q₂ :=
+  faceSociety_rural_or_cross_of_preserved hG hL hne hlen hLR
+    (fun u hu hL v h => ⟨no_exit u hu hL v h, h⟩)
 
 end Paper2.ExtNT2016
