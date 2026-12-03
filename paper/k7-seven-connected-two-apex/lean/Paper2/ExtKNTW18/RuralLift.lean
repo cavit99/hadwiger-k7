@@ -124,6 +124,13 @@ theorem isCross_deleteBarVertex_iff {v : V} {P Q : Graph V E} :
     · exact ⟨hp, hP.1.2⟩
     · exact ⟨hq, hQ.1.2⟩
 
+private theorem rural_of_no_cross (hc : S.IsKConnected 4)
+    (hcross : ¬ ∃ P Q : Graph V E, S.IsCross P Q) : S.IsRuralSociety := by
+  apply S.theorem_2_4_proof (fun j hj => hc j (by omega)) hcross
+  rintro ⟨P, Q, T, htripod⟩
+  obtain ⟨L, R, hsep, _⟩ := (theorem_2_3_proof S htripod).resolve_left hcross
+  exact hc 3 (by decide) L R hsep.1
+
 /-- In a 5-connected society, a vertex that meets every cross is precisely
 a vertex whose deletion gives a rural society. -/
 theorem rural_deleteBarVertex_iff_hits_crosses (hc : S.IsKConnected 5)
@@ -140,10 +147,7 @@ theorem rural_deleteBarVertex_iff_hits_crosses (hc : S.IsKConnected 5)
       rintro ⟨P, Q, hPQ⟩
       obtain ⟨hPQ, hv'⟩ := isCross_deleteBarVertex_iff.mp hPQ
       exact hv' (h P Q hPQ)
-    apply A.theorem_2_4_proof (fun j hj => hconn j (by omega)) hcross
-    rintro ⟨P, Q, R, htripod⟩
-    obtain ⟨L, R, hsep, _⟩ := (theorem_2_3_proof A htripod).resolve_left hcross
-    exact hconn 3 (by decide) L R hsep.1
+    exact rural_of_no_cross hconn hcross
 
 /-- Near-rurality of a 5-connected society is equivalent to a one-vertex
 transversal of its crosses. -/
@@ -152,5 +156,34 @@ theorem nearlyRural_iff_has_cross_transversal (hc : S.IsKConnected 5) :
   nearlyRural_iff_deleteBarVertex.trans
     ⟨fun ⟨v, hv, hr⟩ => ⟨v, hv, (rural_deleteBarVertex_iff_hits_crosses hc hv).mp hr⟩,
      fun ⟨v, hv, h⟩ => ⟨v, hv, (rural_deleteBarVertex_iff_hits_crosses hc hv).mpr h⟩⟩
+
+/-- In the fan case of KNTW Lemma 9.2, deleting the two hubs gives a rural
+society exactly when their pair meets every cross. -/
+theorem rural_delete_two_iff_hits_crosses (hc : S.IsKConnected 6)
+    {x y : V} (hx : x ∈ V(S.G)) (hy : y ∈ V(S.G)) (hne : x ≠ y) :
+    ((S.deleteBarVertex x).deleteBarVertex y).IsRuralSociety ↔
+      ∀ P Q, S.IsCross P Q → ((V(P) ∪ V(Q)) ∩ ({x, y} : Set V)).Nonempty := by
+  let T := (S.deleteBarVertex x).deleteBarVertex y
+  have hy' : y ∈ V((S.deleteBarVertex x).G) := ⟨hy, hne.symm⟩
+  have hconn : T.IsKConnected 4 :=
+    connected_after_deleting_vertex hy' (connected_after_deleting_vertex hx hc)
+  have iff_cross {P Q : Graph V E} :
+      T.IsCross P Q ↔ S.IsCross P Q ∧ x ∉ V(P) ∪ V(Q) ∧ y ∉ V(P) ∪ V(Q) := by
+    dsimp only [T]
+    rw [isCross_deleteBarVertex_iff, isCross_deleteBarVertex_iff]
+    exact and_assoc
+  constructor
+  · rintro ⟨I, hI, _, hr⟩ P Q hp
+    by_contra havoid
+    have hx' : x ∉ V(P) ∪ V(Q) := fun h => havoid ⟨x, h, Or.inl rfl⟩
+    have hy' : y ∉ V(P) ∪ V(Q) := fun h => havoid ⟨y, h, Or.inr rfl⟩
+    exact not_omegaPathsCross_of_isRural hr (iff_cross.mpr ⟨hp, hx', hy'⟩)
+  · intro hhit
+    apply rural_of_no_cross hconn
+    rintro ⟨P, Q, hPQ⟩
+    obtain ⟨hPQ, hx', hy'⟩ := iff_cross.mp hPQ
+    obtain ⟨z, hz, rfl | rfl⟩ := hhit P Q hPQ
+    · exact hx' hz
+    · exact hy' hz
 
 end Paper2.ExtKNTW18
