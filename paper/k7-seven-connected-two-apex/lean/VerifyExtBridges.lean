@@ -15,3 +15,10 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.kleinQuotient_model
 #print axioms Paper2.ExtBridges.kleinEuler
 #print axioms Paper2.ExtBridges.tw2022_k7
+#print axioms Paper2.ExtBridges.offRail_linear_pair
+#print axioms Paper2.ExtBridges.offRail_cyclic_pair
+#print axioms Paper2.ExtBridges.rail_edge_of_adj
+#print axioms Paper2.ExtBridges.edge_mem_railPanel
+#print axioms Paper2.ExtBridges.railPanel_inter
+#print axioms Paper2.ExtBridges.railPanel_rural_or_unbalancedCross
+#print axioms Paper2.ExtBridges.discDrawing_width_one

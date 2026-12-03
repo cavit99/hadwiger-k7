@@ -10,3 +10,4 @@ public import Paper2.ExtBridges.DiscSocieties
 public import Paper2.ExtBridges.RailRerouting
 public import Paper2.ExtBridges.KleinQuotient
 public import Paper2.ExtBridges.ShallowVortex
+public import Paper2.ExtBridges.RailPanels
