@@ -11,6 +11,9 @@ import Lean
 #print axioms Paper2.HighTangle.pack_fans
 #print axioms Paper2.HighTangle.pack_fans_same_label
 #print axioms Paper2.HighTangle.annular_grid_bag_lower_bound
+#print axioms Paper2.HighTangle.SourceLinkage.ncard_edges_add
+#print axioms Paper2.HighTangle.singular_of_spanning_minimum_edge_union
+#print axioms Paper2.HighTangle.no_extra_traversals_of_singular_linkage
 #print axioms Paper2.HighTangle.torso_euler_curvature
 #print axioms Paper2.HighTangle.grid_credit_lower_bound
 #print axioms Paper2.HighTangle.exists_unpaid_degree_five
@@ -97,6 +100,9 @@ run_cmd do
       ``Paper2.HighTangle.pack_fans,
       ``Paper2.HighTangle.pack_fans_same_label,
       ``Paper2.HighTangle.annular_grid_bag_lower_bound,
+      ``Paper2.HighTangle.SourceLinkage.ncard_edges_add,
+      ``Paper2.HighTangle.singular_of_spanning_minimum_edge_union,
+      ``Paper2.HighTangle.no_extra_traversals_of_singular_linkage,
       ``Paper2.HighTangle.torso_euler_curvature,
       ``Paper2.HighTangle.grid_credit_lower_bound,
       ``Paper2.HighTangle.exists_unpaid_degree_five,

@@ -140,4 +140,81 @@ def DKW2012_5_1 : Prop :=
       Function.Bijective (fun x : X => (⟨Q.finish x, Q.finish_mem x⟩ : Y)) → Q.edges = P.edges) →
     ∃ (m : ℕ) (D : LinearDecomp G m), ∀ i, (D.bag i).ncard ≤ X.ncard + 1
 
+private theorem ncard_list_support {α : Type} [Finite α] {L : List α} (hL : L.Nodup) :
+    {x | x ∈ L}.ncard = L.length := by
+  classical
+  have h : {x | x ∈ L} = (L.toFinset : Set α) := by ext x; simp
+  rw [h, Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
+
+/-- Each path contributes one fewer edge than vertices, and the linkage's
+vertex-disjointness makes both counts additive. -/
+theorem SourceLinkage.ncard_edges_add [Finite V] {X Y : Set V} (P : SourceLinkage G X Y) :
+    P.edges.ncard + X.ncard = (⋃ x : X, {v | v ∈ (P.walk x).support}).ncard := by
+  classical
+  let _ : Fintype X := Fintype.ofFinite X
+  have hdis : Pairwise fun x y : X =>
+      Disjoint {e | e ∈ (P.walk x).edges} {e | e ∈ (P.walk y).edges} := by
+    intro x y hxy
+    refine Set.disjoint_left.2 ?_
+    intro e he he'
+    induction e using Sym2.inductionOn with
+    | hf u v =>
+      exact Set.disjoint_left.1 (P.disjoint hxy) ((P.walk x).fst_mem_support_of_mem_edges he)
+        ((P.walk y).fst_mem_support_of_mem_edges he')
+  rw [SourceLinkage.edges, ncard_iUnion_of_finite (fun _ => Set.toFinite _) hdis,
+    ncard_iUnion_of_finite (fun _ => Set.toFinite _) P.disjoint]
+  simp only [finsum_eq_sum_of_fintype, ncard_list_support (P.isPath _).isTrail.edges_nodup,
+    ncard_list_support (P.isPath _).support_nodup, Walk.length_edges, Walk.length_support]
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
+    Set.fintypeCard_eq_ncard]
+  rfl
+
+/-- The singularity step in Lemma 2.2. In a graph spanned by an edge-minimal
+linkage and a disjoint set of cycle edges, every linkage with the same
+terminal sets has the same edge set. -/
+theorem singular_of_spanning_minimum_edge_union [Finite V] {X Y : Set V}
+    (P : SourceLinkage G X Y) (E : Set (Sym2 V))
+    (hgraph : G.edgeSet = P.edges ∪ E) (hdis : Disjoint P.edges E)
+    (hspan : (⋃ x : X, {v | v ∈ (P.walk x).support}) = univ)
+    (hmin : ∀ Q : SourceLinkage G X Y,
+      Function.Bijective (fun x : X => (⟨Q.finish x, Q.finish_mem x⟩ : Y)) →
+      (P.edges ∪ E).ncard ≤ (Q.edges ∪ E).ncard) :
+    ∀ Q : SourceLinkage G X Y,
+      Function.Bijective (fun x : X => (⟨Q.finish x, Q.finish_mem x⟩ : Y)) → Q.edges = P.edges := by
+  intro Q hbij
+  have hsub : Q.edges ∪ E ⊆ P.edges ∪ E := by
+    rintro e (hq | he)
+    · rw [← hgraph]
+      obtain ⟨x, hx⟩ := mem_iUnion.1 hq
+      exact (Q.walk x).edges_subset_edgeSet hx
+    · exact Or.inr he
+  have heq := eq_of_subset_of_ncard_le hsub (hmin Q hbij)
+  have hsub' : P.edges ⊆ Q.edges := by
+    intro e he
+    have h : e ∈ Q.edges ∪ E := (Set.ext_iff.1 heq e).2 (Or.inl he)
+    exact h.resolve_right (fun hE => Set.disjoint_left.1 hdis he hE)
+  have hp := P.ncard_edges_add
+  have hq := Q.ncard_edges_add
+  have hvs := ncard_le_ncard (subset_univ (⋃ x : X, {v | v ∈ (Q.walk x).support}))
+  rw [hspan] at hp
+  exact (eq_of_subset_of_ncard_le hsub' (by omega)).symm
+
+/-- In the edge-minimal annulus, the original traversals and two extra
+traversals cannot all meet the same `|X| + 2` nested cycles. -/
+theorem no_extra_traversals_of_singular_linkage [Finite V] (dkw : DKW2012_5_1)
+    {X Y : Set V} (P : SourceLinkage G X Y)
+    (hbij : Function.Bijective (fun x : X => (⟨P.finish x, P.finish_mem x⟩ : Y)))
+    (hspan : (⋃ x : X, {v | v ∈ (P.walk x).support}) = univ)
+    (hsingular : ∀ Q : SourceLinkage G X Y,
+      Function.Bijective (fun x : X => (⟨Q.finish x, Q.finish_mem x⟩ : Y)) → Q.edges = P.edges)
+    (C R : Fin (X.ncard + 2) → Set V)
+    (hC : ∀ i, (G.induce (C i)).Connected) (hR : ∀ i, (G.induce (R i)).Connected)
+    (hc : Pairwise fun i j => Disjoint (C i) (C j)) (hr : Pairwise fun i j => Disjoint (R i) (R j))
+    (hCR : ∀ i j, (C i ∩ R j).Nonempty) : False := by
+  obtain ⟨_, D, hsmall⟩ := dkw P hbij hspan hsingular
+  obtain ⟨i, hi⟩ := annular_grid_bag_lower_bound D C R hC hR hc hr hCR
+  have h := hsmall i
+  omega
+
+
 end Paper2.HighTangle
