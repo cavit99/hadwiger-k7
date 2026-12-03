@@ -17,3 +17,14 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.sanity_K8
 #audit_ext_mader Paper2.sanity_K7
 #audit_ext_mader Paper2.joinTwo_isTwoApex
+#audit_ext_mader Paper2.icosahedron_planar
+#audit_ext_mader Paper2.icosahedron_fiveConnected
+#audit_ext_mader Paper2.icosahedron_edgeCount
+#audit_ext_mader Paper2.planar_excludes_clique_five
+#audit_ext_mader Paper2.sanity_join_icosahedron
+#audit_ext_mader Paper2.ExtMader.critical_order_gt_seven
+#audit_ext_mader Paper2.ExtMader.sixColourable_after_contraction
+#audit_ext_mader Paper2.ExtMader.colour_of_matching_partitions
+#audit_ext_mader Paper2.ExtMader.reachable_of_max_colors
+#audit_ext_mader Paper2.ExtMader.critical_no_clique_separator
+#audit_ext_mader Paper2.ExtMader.critical_min_degree_seven

@@ -1,6 +1,8 @@
 module
 
 public import Paper2.Join
+public import Paper2.ExtMader.Icosahedron
+import Paper2.ExtMader.PlanarMinor
 
 @[expose] public section
 
@@ -38,5 +40,13 @@ theorem joinTwo_isTwoApex {V : Type} [Finite V] {H : SimpleGraph V} (h : IsPlana
       intro v w
       change H.Adj (base' v) (base' w) ↔ (joinTwo H).Adj v.1 w.1
       rw [lift v, lift w, joinTwo_adj_inr_inr]⟩
+
+theorem sanity_join_icosahedron :
+    IsSevenConnected (joinTwo icosahedron) ∧ ¬ HasK7Minor (joinTwo icosahedron) ∧
+      IsTwoApex (joinTwo icosahedron) ∧ edgeCount (joinTwo icosahedron) = 5 * 14 - 15 := by
+  refine ⟨joinTwo_connected icosahedron_fiveConnected,
+    planar_joinTwo_excludes_clique_seven icosahedron_planar,
+    joinTwo_isTwoApex icosahedron_planar, ?_⟩
+  norm_num [edgeCount_joinTwo, icosahedron_edgeCount]
 
 end Paper2
