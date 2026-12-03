@@ -22902,12 +22902,25 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "16fc6c349c3ed7d966d7f9da04122e1bc23cdf882da1c74f31182266d8d8605f"
+expected_source_sha256 = "0d5429b970f0689197ffbe91a5060c89e4ce3b9ecac7273a727e80cbec8394fd"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
 does_not_prove = ["a universally feasible shortening or a six-colouring extending at both deficient roots", "HC7"]
-keywords = ["Hadwiger conjecture", "K7", "six-colourable", "spanning K7-minus model", "two deficient paths"]
+keywords = ["Hadwiger conjecture", "K7", "six-colourable", "structural pullback probes", "spanning K7-minus model", "two deficient paths"]
+
+[[claims]]
+id = "hc7.world_ab_all_order_pullback_probes"
+title = "Archived World A and World B structural pullback probes"
+kind = "laboratory"
+status = "frozen"
+source = "archive/hc7_world_ab_all_order_probes/README.md"
+source_heading = "World A and World B structural pullback probes"
+active = false
+scope = "partial all-order structural proofs, negative route findings, explicit barriers and finite verifiers for seven-connected three-apex planar and split-planar K7-minor-free hosts"
+conclusions = ["planarising-pair rigidity at minimum degree seven", "partial all-order three-apex attachment and split-disk closures", "restricted t=6 cone reductions and bounds on seven-contractible base edges"]
+does_not_prove = ["the unrestricted World A or World B pullback", "all-order Jorgensen at t=6"]
+keywords = ["World A", "World B", "3-apex planar", "split-planar", "planarising-pair rigidity", "Jorgensen t=6", "RST 1993", "7-contractible edges", "sparse labels", "pentagonal quotient", "contraction rigidity"]
 
 [[claims]]
 id = "graph_schemes.bipartite_contractible"

@@ -120,6 +120,8 @@ These retain their exact mathematical scopes and receive no parallel
 discovery allocation. The old C19 and C21 constructions are historical;
 their incomplete local mechanisms are not claimed as consequences of closure.
 
+- [World A/B structural pullbacks](../archive/hc7_world_ab_all_order_probes/README.md)
+  preserve all-order partial closures, contraction barriers and finite verifiers.
 - [Five-connected six-chromatic augmentation](hc7_k44_closure_frontier.md#75-a-neighbourhood-contact-construction):
   the broader target seeks `K7-2K2` in every such graph with
   minimum degree at least six and order at least seven. This unproved

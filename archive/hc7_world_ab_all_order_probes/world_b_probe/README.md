@@ -1,0 +1,21 @@
+# Split-planar disk probes
+
+The [working paper](../hc7_world_b_split_planar_working.md) contains the all-order arguments. Each check below is deterministic. From the repository root, pass the corresponding script to `uv run python3`, as in `uv run python3 archive/hc7_world_ab_all_order_probes/world_b_probe/disk.py`.
+
+| File | Inputs and expected result |
+| --- | --- |
+| [disk.py](disk.py) | A seven-connected two-apex host with a seven-vertex facial boundary and six split neighbours. All 256 eligible attachment words on an icosahedral pentagonal disk give 40 planar and 216 nonplanar splits. Circular words on five through eight feet, each foot seeing at least one splitter and each splitter seeing at least four feet, give 5,914 conflicting words with no unavoidable foot, 580 with one and 558 with two. A second 17-vertex control checks the apex contacts and a complete minor. |
+| [apex_triples.py](apex_triples.py) | All triples of both icosahedral joins and a capped hexagonal band. The planarising triple counts are 12, 12 and 14, all containing the prescribed pair. Complete multipartite examples check the lower-connectivity boundary. |
+| [induction.py](induction.py) | Degree witnesses on all 30 icosahedral edges and all 25 edges avoiding the split twins. A 20-vertex graph has a nonlifting rim contraction and an explicit seven-bag model. Of 165 protected contractions in two controls, 46 retain seven-connectivity, including 30 disk edges, eight edges incident with an apex and eight incident with a splitter. |
+| [pentagon.py](pentagon.py) | Checks all seven bags on a chorded pentagon for 128 labelled incidence patterns, including both choices for the edge between the apices. |
+| [tree_interior.py](tree_interior.py) | On strips with an interior path of order two or three, checks 134 models with a splitter having four rim neighbours and 3,236 with extra rim neighbours at both splitters. |
+| [unicyclic.py](unicyclic.py) | Cycles of length three through eight with a pendent path of length zero through three. Checks 19 five-mark models, 171 four-mark models with extra split contacts, 20 four-mark models with a four-neighbour splitter, and 25 flank assignments for the exceptional triangle. |
+| [facial_roots.py](facial_roots.py) | Exploratory face-incidence check on wheels, partially triangulated bands of width four through eight, and a triangular prism. Among 23,663 boundary quartets, 23,536 have zero interior vertices cofacial with each of the four roots, 126 have one, and one has two. |
+
+In the 17-vertex control, each end of a triangulated hexagonal annulus is capped by two adjacent vertices joined to the entire end ring. A universal vertex is the first apex. The second apex is one member of the lower cap, and the upper cap supplies the split edge. The second apex misses the entire split rim and both split vertices. Thus neither of the two canonical rim models of the working paper automatically meets its neighbourhood in five bags. Six connected bags formed from matched vertex pairs on the two rings do give a clique: assign one cap vertex to each of the first four bags in cyclic order, and use the last two as adjacent bags. The universal vertex is the seventh bag. This identifies the missing adjacency hypothesis when applying the repository's [collar construction](../../../results/hc7_high_order_tangle_two_apex.md#the-proposed-caps).
+
+Similarly, any six-bag model in the deletion of a split endpoint must put the two apices in distinct bags, since deleting those apices leaves a planar graph. It extends by the omitted endpoint exactly when that vertex touches all six bags. The incidence tests do not assume the existence of such a model.
+
+## Independent working-draft check
+
+A separate cold internal read using `gpt-6.2-sol` at `xhigh` checked the working paper at SHA-256 `7cd567a0910489f08b97a8911a116b06528b53852efa8e305b5804c18b6d0dc6`. The reader accepted the prescribed-pair theorem, the four-mark and unicyclic arguments, the pentagonal case including the prescribed singleton bags, and the six-vertex contraction bound with its seven-cut consequence. The general case with a conflicting split, including the unresolved larger-face pentagonal configurations, remains open.

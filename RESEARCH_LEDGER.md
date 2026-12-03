@@ -183,6 +183,11 @@ apices on `N_1` and `N_2`):
    [finite census](active/experiments/hc7_jorgensen7_census/FINDINGS.md) showing
    zero exceptions through `n <= 14` and zero `delta >= 8` through `n <= 15`).
 
+   The [archived World A/B pullback probes](archive/hc7_world_ab_all_order_probes/README.md)
+   prove planarising-pair rigidity and partial attachment and disk closures,
+   and record restricted `t=6` Jørgensen cone reductions and severe limits on
+   contractions that preserve seven-connectivity.
+
 ## Integrated `HC_7` claims
 
 | Claim | Status and scope |

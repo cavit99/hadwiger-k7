@@ -201,6 +201,13 @@ with `0` major apices on `N_1` and `N_2`:
    certifying zero exceptions through `n <= 14` and zero `delta >= 8` through
    `n <= 15`).
 
+   The [archived World A/B structural pullback probes](../archive/hc7_world_ab_all_order_probes/README.md)
+   prove planarising-pair rigidity, close several dense three-apex attachments
+   and split-disk cases, and leave both unrestricted pullbacks open. The cone
+   reductions expose restricted `t=6` Jørgensen obligations, and a minimum
+   structural counterexample has at most six seven-contractible base edges in
+   World A (zero for a triangulation) and at most one in World B.
+
 **Wave 1–2 synthesis, 2 December.** Six coordinated investigations (finite
 oracles plus five mathematical campaigns) updated the `HC7` frontier without
 closing `HC7`:
