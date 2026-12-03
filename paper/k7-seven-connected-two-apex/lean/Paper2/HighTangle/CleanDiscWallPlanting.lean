@@ -42,7 +42,7 @@ private theorem edgeDisjoint_of_support_inter {a b c d : U} (P : H.Walk a b) (Q 
     · exact hn he.symm
     · exact he.ne rfl
 
-private theorem extend_side_by_detour (S : TemplateSubdivision H G) (D : SurfaceGraphDrawing X G)
+theorem extend_side_by_detour (S : TemplateSubdivision H G) (D : SurfaceGraphDrawing X G)
     {a b c : U} (C : H.Walk c c) (P : H.Walk a b) (hP : P.IsPath) (hab : a ≠ b)
     (hn : ¬ H.Adj a b) {Y : Set U} (hY : (H.induce Y).Connected)
     (hCY : Disjoint Y (walkVertices C)) (hPside : walkInterior P ⊆ Y)

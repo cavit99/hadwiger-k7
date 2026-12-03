@@ -10,7 +10,7 @@ namespace Paper2.HighTangle
 
 open GraphMinor GM16 Surface Set SimpleGraph
 
-private theorem draw_disjoint_walks {U V X : Type} [LinearOrder U] [TopologicalSpace X] [T2Space X]
+theorem draw_disjoint_walks {U V X : Type} [LinearOrder U] [TopologicalSpace X] [T2Space X]
     {H : SimpleGraph U} {G : SimpleGraph V} (S : TemplateSubdivision H G)
     (D : SurfaceGraphDrawing X G) {a b c d : U} (P : H.Walk a b) (Q : H.Walk c d)
     (h : Disjoint (walkVertices P) (walkVertices Q)) :

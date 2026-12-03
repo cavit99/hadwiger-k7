@@ -95,5 +95,6 @@ public import Paper2.HighTangle.TorsoStarLift
 public import Paper2.HighTangle.TwoDispersedAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross
+public import Paper2.HighTangle.WheelTwoDispersed
 public import Paper2.HighTangle.ShortStarPacking
 public import Paper2.HighTangle.FanContactIntervals

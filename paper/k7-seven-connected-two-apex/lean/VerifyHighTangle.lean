@@ -407,6 +407,38 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_glue_registered_presentation
 #print axioms Paper2.HighTangle.receiver_glue_rural_neighborhood
 #print axioms Paper2.HighTangle.receiver_excludes_rural_triangle_deletion
+#print axioms Paper2.HighTangle.wheelGadget_includes_wheel
+#print axioms Paper2.HighTangle.wheelGadget_degree
+#print axioms Paper2.HighTangle.wheelGadget_leaf_degree
+#print axioms Paper2.HighTangle.wheelGadget_ring_adj
+#print axioms Paper2.HighTangle.wheelGadget_spoke_adj
+#print axioms Paper2.HighTangle.wheelGadgetRing_isCycle
+#print axioms Paper2.HighTangle.wheelGadgetRing_vertices
+#print axioms Paper2.HighTangle.wheelPoint_injective
+#print axioms Paper2.HighTangle.wheelGadgetPlane
+#print axioms Paper2.HighTangle.wheelCopies_subcubic
+#print axioms Paper2.HighTangle.wheelCopy_leaf_degree
+#print axioms Paper2.HighTangle.wheelCopies_sphere
+#print axioms Paper2.HighTangle.plant_wheel_copies
+#print axioms Paper2.HighTangle.literal_plane_disc
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.liftWalk_isCycle
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.liftWalk_cycle_image
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.liftWalk_cycle_domains
+#print axioms Paper2.HighTangle.wheelCopyRing_isCycle
+#print axioms Paper2.HighTangle.drawn_wheel_enclosure
+#print axioms Paper2.HighTangle.WheelEnclosure.nested
+#print axioms Paper2.HighTangle.some_clean_wheel_copy
+#print axioms Paper2.HighTangle.wheelRail_isPath
+#print axioms Paper2.HighTangle.wheelRails_disjoint
+#print axioms Paper2.HighTangle.wheelRailTail_ring_inter
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.walk_same_side_before_last
+#print axioms Paper2.HighTangle.TemplateSubdivision.replacement_in_liftWalk
+#print axioms Paper2.HighTangle.WheelEnclosure.planeRing_disjoint
+#print axioms Paper2.HighTangle.WheelEnclosure.planeRing_domains
+#print axioms Paper2.HighTangle.wheel_lifted_rails
+#print axioms Paper2.HighTangle.wheel_centre_support
+#print axioms Paper2.HighTangle.SphericalCut.planar_of_planted_wheel_copies
+#print axioms Paper2.HighTangle.two_dispersed_apices
 
 open Lean Elab Command in
 run_cmd do
@@ -815,7 +847,39 @@ run_cmd do
       ``Paper2.HighTangle.receiver_for_bounded_polygonal_templates,
       ``Paper2.HighTangle.receiver_glue_registered_presentation,
       ``Paper2.HighTangle.receiver_glue_rural_neighborhood,
-      ``Paper2.HighTangle.receiver_excludes_rural_triangle_deletion] do
+      ``Paper2.HighTangle.receiver_excludes_rural_triangle_deletion,
+      ``Paper2.HighTangle.wheelGadget_includes_wheel,
+      ``Paper2.HighTangle.wheelGadget_degree,
+      ``Paper2.HighTangle.wheelGadget_leaf_degree,
+      ``Paper2.HighTangle.wheelGadget_ring_adj,
+      ``Paper2.HighTangle.wheelGadget_spoke_adj,
+      ``Paper2.HighTangle.wheelGadgetRing_isCycle,
+      ``Paper2.HighTangle.wheelGadgetRing_vertices,
+      ``Paper2.HighTangle.wheelPoint_injective,
+      ``Paper2.HighTangle.wheelGadgetPlane,
+      ``Paper2.HighTangle.wheelCopies_subcubic,
+      ``Paper2.HighTangle.wheelCopy_leaf_degree,
+      ``Paper2.HighTangle.wheelCopies_sphere,
+      ``Paper2.HighTangle.plant_wheel_copies,
+      ``Paper2.HighTangle.literal_plane_disc,
+      ``Paper2.HighTangle.LiteralPlaneDisc.liftWalk_isCycle,
+      ``Paper2.HighTangle.LiteralPlaneDisc.liftWalk_cycle_image,
+      ``Paper2.HighTangle.LiteralPlaneDisc.liftWalk_cycle_domains,
+      ``Paper2.HighTangle.wheelCopyRing_isCycle,
+      ``Paper2.HighTangle.drawn_wheel_enclosure,
+      ``Paper2.HighTangle.WheelEnclosure.nested,
+      ``Paper2.HighTangle.some_clean_wheel_copy,
+      ``Paper2.HighTangle.wheelRail_isPath,
+      ``Paper2.HighTangle.wheelRails_disjoint,
+      ``Paper2.HighTangle.wheelRailTail_ring_inter,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.walk_same_side_before_last,
+      ``Paper2.HighTangle.TemplateSubdivision.replacement_in_liftWalk,
+      ``Paper2.HighTangle.WheelEnclosure.planeRing_disjoint,
+      ``Paper2.HighTangle.WheelEnclosure.planeRing_domains,
+      ``Paper2.HighTangle.wheel_lifted_rails,
+      ``Paper2.HighTangle.wheel_centre_support,
+      ``Paper2.HighTangle.SphericalCut.planar_of_planted_wheel_copies,
+      ``Paper2.HighTangle.two_dispersed_apices] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
