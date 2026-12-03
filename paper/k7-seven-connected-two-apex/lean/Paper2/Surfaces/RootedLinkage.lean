@@ -4,6 +4,7 @@ public import Paper2.Surfaces.Drawings
 public import Paper2.Surfaces.RootedPrefixes
 public import GraphMinor.GM12.Defs
 import GraphMinor.GM12.Section4FiniteBoundaryDisc
+import GraphMinor.GM11.Walks
 
 /-! Transfer the five connected subdrawings in the surface linkage theorem
 to a labelled clique model and extend the model through the cleared disc. -/
@@ -31,7 +32,7 @@ theorem exists_empty_disc_at_rim_vertices {s : SurfaceKind} [T2Space s.Space]
   intro x hx
   exact hMeet.subset ⟨Γ.V_subset_U hx.1, discBd_subset Δ hx.2⟩
 
-private theorem subdrawing_edge_adj_or_eq {s : SurfaceKind} {V : Type} {F : SimpleGraph V}
+theorem subdrawing_edge_adj_or_eq {s : SurfaceKind} {V : Type} {F : SimpleGraph V}
     (D : SimpleDrawing s F) {H : Drawing s.Space} (hH : H.IsSubdrawing D.drawing)
     {e : Set s.Space} {x y : V} (h : H.toGraph.IsLink e (D.vertex x).val (D.vertex y).val) :
     x = y ∨ F.Adj x y := by
@@ -81,9 +82,31 @@ private theorem connected_of_subdrawing {s : SurfaceKind} {V : Type} {F : Simple
   obtain ⟨W⟩ := hConn (D.vertex u.val).val u.property (D.vertex v.val).val v.property
   simpa [label] using hWalk W u.property v.property
 
-/-- Apply the connecting subdrawings to the actual edges of the cleared
-graph. Each selected contact belongs to the piece prescribed by the
-boundary partition. -/
+/-- Use the five pieces in a subdrawing together with the ten witness edges.
+Every bag stays on vertices of the subdrawing. -/
+theorem rooted_five_from_connecting_subdrawings_in {V : Type} {F : SimpleGraph V}
+    (D : SimpleDrawing .projective F) {H : Drawing SurfaceKind.projective.Space}
+    (hH : H.IsSubdrawing D.drawing) {Z : Set SurfaceKind.projective.Space}
+    {contact : Fin 5 → Set SurfaceKind.projective.Space}
+    (hLink : GM12.HasConnectingSubdrawings H Z contact)
+    (root : Fin 5 → V) (hRoot : ∀ i, (D.vertex (root i)).val ∈ contact i)
+    (hAdj : ∀ i j, i ≠ j → ∃ u v, F.Adj u v ∧
+      (D.vertex u).val ∈ contact i ∧ (D.vertex v).val ∈ contact j) :
+    ∃ M : MinorModel (clique 5) F, ∀ i, root i ∈ M.bag i ∧
+      ∀ x ∈ M.bag i, (D.vertex x).val ∈ H.V := by
+  obtain ⟨pieces, hSub, hConn, hDisj, hContact⟩ := hLink
+  have hV (i : Fin 5) : contact i ⊆ (pieces i).V := (hContact i) ▸ inter_subset_left
+  have hr (i : Fin 5) : (D.vertex (root i)).val ∈ (pieces i).V := hV i (hRoot i)
+  refine ⟨{ bag := fun i => {x | (D.vertex x).val ∈ (pieces i).V}
+            connected := fun i => connected_of_subdrawing D ((hSub i).trans hH) (hConn i) ⟨_, hr i⟩
+            disjoint := fun i j hij => Set.disjoint_left.mpr (fun _ hi hj =>
+              Set.disjoint_left.mp (hDisj i j hij) hi hj)
+            contact := ?_ }, fun i => ⟨hr i,fun _ hx => (hSub i).1 hx⟩⟩
+  intro i j hij
+  obtain ⟨u, v, huv, hi, hj⟩ := hAdj i j hij.ne
+  exact ⟨u, hV i hi, v, hV j hj, huv⟩
+
+/-- Use the connecting pieces and the witness edges in the same drawing. -/
 theorem rooted_five_from_connecting_subdrawings {V : Type} {F : SimpleGraph V}
     (D : SimpleDrawing .projective F) {Z : Set SurfaceKind.projective.Space}
     {contact : Fin 5 → Set SurfaceKind.projective.Space}
@@ -92,17 +115,9 @@ theorem rooted_five_from_connecting_subdrawings {V : Type} {F : SimpleGraph V}
     (hAdj : ∀ i j, i ≠ j → ∃ u v, F.Adj u v ∧
       (D.vertex u).val ∈ contact i ∧ (D.vertex v).val ∈ contact j) :
     ∃ M : MinorModel (clique 5) F, ∀ i, root i ∈ M.bag i := by
-  obtain ⟨H, hSub, hConn, hDisj, hContact⟩ := hLink
-  have hV (i : Fin 5) : contact i ⊆ (H i).V := (hContact i) ▸ inter_subset_left
-  have hr (i : Fin 5) : (D.vertex (root i)).val ∈ (H i).V := hV i (hRoot i)
-  refine ⟨{ bag := fun i => {x | (D.vertex x).val ∈ (H i).V}
-            connected := fun i => connected_of_subdrawing D (hSub i) (hConn i) ⟨_, hr i⟩
-            disjoint := fun i j hij => Set.disjoint_left.mpr (fun _ hi hj =>
-              Set.disjoint_left.mp (hDisj i j hij) hi hj)
-            contact := ?_ }, hr⟩
-  intro i j hij
-  obtain ⟨u, v, huv, hi, hj⟩ := hAdj i j hij.ne
-  exact ⟨u, hV i hi, v, hV j hj, huv⟩
+  obtain ⟨M, hM⟩ := rooted_five_from_connecting_subdrawings_in D
+    (Drawing.IsSubdrawing.refl _) hLink root hRoot hAdj
+  exact ⟨M, fun i => (hM i).1⟩
 
 /-- Add the five interior prefixes to the model in the cleared drawing.
 The sixth start stays outside both the cleared graph and the prefixes. -/

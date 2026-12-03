@@ -9,6 +9,9 @@ public import Paper2.Surfaces.MeshTangle
 public import Paper2.Surfaces.RootedPrefixes
 public import Paper2.Surfaces.RootedSpacing
 public import Paper2.Surfaces.RootedLinkage
+public import Paper2.Surfaces.RootedRim
+public import Paper2.Surfaces.RootedContactLinkage
+public import Paper2.Surfaces.RootedClearing
 public import Paper2.Surfaces.RootedRadial
 public import Paper2.Surfaces.RootedEdgeDiscs
 public import Paper2.Surfaces.VortexCore
@@ -35,7 +38,10 @@ public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
 public import Paper2.Surfaces.GeneralVortexCut
 public import Paper2.Surfaces.LowContactQuotient
+public import Paper2.Surfaces.LowContactClasses
+public import Paper2.Surfaces.LowContactProfiles
 public import Paper2.Surfaces.VortexCellDrawing
+public import Paper2.Surfaces.VortexClearedCore
 public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
@@ -49,3 +55,10 @@ public import Paper2.Surfaces.KleinConforming
 public import Paper2.Surfaces.KleinSplitChart
 public import Paper2.Surfaces.KleinSplitAmbient
 public import Paper2.Surfaces.KleinSplitEdges
+public import Paper2.Surfaces.KleinSplitDrawing
+public import Paper2.Surfaces.KleinSplitFaceLift
+public import Paper2.Surfaces.KleinSplitSectorLimits
+public import Paper2.Surfaces.KleinSplitSupport
+public import Paper2.Surfaces.KleinSplitCorners
+public import Paper2.Surfaces.KleinSplitRotation
+public import Paper2.Surfaces.KleinHalfEdges

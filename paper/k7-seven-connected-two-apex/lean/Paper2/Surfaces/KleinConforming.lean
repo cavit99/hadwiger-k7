@@ -28,6 +28,7 @@ structure FacialDrawing (s : SurfaceKind) {V : Type} (G : SimpleGraph V) (D : Di
   boundary : ∀ C, discBd (closure (face C)) =
     ⋃ e : G.edgeSet, ⋃ (_ : e.val ∈ C.val.edgeSet), closure (drawing.edge e).val
   circuit : ∀ C ∈ D, IsCircuit C
+  two_faces : ∀ e : G.edgeSet, {C ∈ D | e.val ∈ C.edgeSet}.ncard = 2
 
 /-- Each split introduces exactly one label, so finiteness is available
 throughout any conforming expansion. -/
@@ -177,7 +178,8 @@ noncomputable def facialDrawing {j : ℕ} (hj : 4 ≤ j) :
     closed_disc := fun C => closedDisc_closure_face hj (cell C)
     disc_interior := ?_
     boundary := ?_
-    circuit := (triangular_disks hj).1 }
+    circuit := (triangular_disks hj).1
+    two_faces := fun e => (triangular_disks hj).2.1 _ e.property }
   · rw [faces_cover hj]
     ext x
     simp only [mem_iUnion]

@@ -238,7 +238,7 @@ theorem exists_collapse_and_lift {X : Type} [TopologicalSpace X] [CompactSpace X
       |(chart.symm x).1.val| = 1 ∨ |(chart.symm x).2.val| = 1) :
     ∃ (f : X → X) (lift : ↥(({(chart point).val} : Set X)ᶜ) ≃ₜ
         ↥(((Subtype.val ∘ chart) '' splitEdge)ᶜ)),
-      (∀ x ∉ D, f x = x) ∧
+      Continuous f ∧ (∀ x ∉ D, f x = x) ∧
       (∀ p : Box, f (chart p).val = (chart (collapse p)).val) ∧
       (∀ x, f (lift x).val = x.val) ∧
       ∀ x, f x = (chart point).val ↔ x ∈ (Subtype.val ∘ chart) '' splitEdge := by
@@ -257,7 +257,7 @@ theorem exists_collapse_and_lift {X : Type} [TopologicalSpace X] [CompactSpace X
   obtain ⟨forward,hForward⟩ := GraphMinor.GM12.exists_homeomorph_collapse_complement
     (A := B) (B := B) Set.Subset.rfl (⟨f,hf⟩ : C(X,X)) hSurj hFib
   let h := forward.trans (Homeomorph.setCongr (congrArg compl hImage))
-  refine ⟨f,h.symm,hOutside,hInside,?_,?_⟩
+  refine ⟨f,h.symm,hf,hOutside,hInside,?_,?_⟩
   · intro x
     have hh : (h (h.symm x)).val = f (h.symm x).val := hForward (h.symm x)
     rw [h.apply_symm_apply] at hh
