@@ -1,5 +1,21 @@
 # Internal manuscript audit
 
+**Verdict: GREEN (and independently verified in Lean 4 from standard axioms alone).** A cold independent read-only audit on 3 December 2026 checked the full source diff against the audited 21 September 2026 baseline (`1a3868e`, `02d771ae...`) and reconstructed all theorems, hypotheses, matroid-union steps, radius-2 arguments, sharpness constructions, flow corollary and references, confirming zero mathematical gaps. Following a literature sweep and external review on 3 December 2026, four additions were made: crediting KPR Definition 7.2 / Theorem 5.3 / Proposition 7.5 / Corollary 7.6 alongside Neuen–Seppelt `arXiv:2601.18602v2` Theorem 5.20, updating KSJ to `v2` (Lemma 3.10 / Proposition 3.2) and citing Davies–Rzążewski–Spalding-Jamieson–Walczak `arXiv:2610.23792v1` (Sections 1 and 8), adding Figure 1 (a concrete $K_{2,3}$-scheme illustration of Lemma 2.2), adding Remark 2.3 (polynomial-time algorithmic extraction via Edmonds' augmenting-path matroid-partition algorithm and its exchange-digraph minimising set $X$, with matching Abstract sentence), and stating the bounded-depth open question cleanly at the end of Section 4. A second cold read-only audit on 3 December 2026 verified Figure 1, Remark 2.3, and all citations directly against primary texts, and its wording refinements were applied. Finally, a complete Lean 4.19.0 formalisation in `paper/bipartite-contractibility/lean/` (3,171 lines across 16 Lean modules + `Verify.lean`, Zenodo deposit `10.5281/zenodo.24784253`) formally verified all 42 manuscript results — Theorems 1.1 and 3.1, Corollary 4.1, Edmonds' labelled graphic matroid union rank formula (proved directly by tight-set induction), the property `(*)` and four-cycle equivalences, and both displayed counterexamples — with zero `sorry`s, zero `native_decide`, and zero custom axioms (`propext`, `Classical.choice`, `Quot.sound` only), and a separate `\section*{Formal verification}` was added before `\section*{Use of AI}`. Tectonic rebuilt all six A4 pages with zero warnings and zero overfull/underfull boxes, and all six rendered pages were visually inspected.
+
+## Current sealed revision — 3 December 2026 (Lean 4 formal verification + final polish)
+
+| Current artifact | SHA-256 |
+|---|---|
+| [Source](main.tex), including bibliography | `35cb9819134cdb2fd0fa42efad4f71029e78302ff2a086e89ed0d82a4d8b5f24` |
+| [6-page PDF](main.pdf) | `92e0dc6aae647dd80d3e18f9b0f8a174135f93938242657a886f864378fda7f6` |
+
+## Earlier sealed revision — 3 December 2026 (cold audit baseline)
+
+| Artifact | SHA-256 |
+|---|---|
+| [Source](main.tex), including bibliography | `4fa7e0206dea2c73d62d18213e49aab9ce5d1de37311029ccc2acb07fe245dce` |
+| [6-page PDF](main.pdf) | `5d6322a2c24d8b7a87016dbcfb9af09920c88194cd76cd24b86db511b367ae96` |
+
 ## Editorial prose rewrite — 2 December 2026
 
 **Status:** editorial prose and layout rewrite by the editor (not yet separately
