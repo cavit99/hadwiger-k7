@@ -34,6 +34,24 @@ private theorem radial_edge_at_region (hZ : IsClosedSurface Z) {D K : Drawing Z}
     closure e = (closure e \ K.V) ∪ (closure e ∩ K.V) := by ext z; simp
     _ = e ∪ {x, q} := by rw [K.closure_diff_V he, hends]
 
+omit [T2Space Z] in
+/-- A radial subdrawing can meet an original face only if it contains
+that face's hub. -/
+theorem radial_subdrawing_disjoint_region_of_disjoint_vertices
+    (hZ : IsClosedSurface Z) {D K C : Drawing Z}
+    (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K) (hCK : C.IsSubdrawing K)
+    {R : Set Z} (hR : R ∈ D.R) (hdis : Disjoint C.V R) : Disjoint C.U R := by
+  refine disjoint_left.mpr ?_
+  intro x hx hxR
+  rw [C.U_eq] at hx
+  rcases hx with hx | hx
+  · exact disjoint_left.mp hdis hx hxR
+  · obtain ⟨e, he, hxe⟩ := mem_iUnion₂.mp hx
+    obtain ⟨_, _, w, hw, hends, _, _⟩ :=
+      radial_edge_at_region hZ hK hR (hCK.2 he) ⟨x, hxe, hxR⟩
+    have hwE : w ∈ closure e ∩ K.V := hends.symm ▸ mem_insert_of_mem _ rfl
+    exact disjoint_left.mp hdis (GM19.mem_V_of_mem_U_sub hCK (C.closure_subset_U he hwE.1) hwE.2) hw.2
+
 set_option maxHeartbeats 500000 in
 /-- The part of a radial circuit inside a closed face with a simple boundary
 uses the two spokes at the face hub. The spokes reach distinct boundary

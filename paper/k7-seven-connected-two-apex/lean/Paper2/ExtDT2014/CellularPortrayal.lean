@@ -47,6 +47,8 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
       (∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty → ∀ x ∈ tilde c, ∀ y ∈ tilde c, x ≠ y →
         ∃! L, π.Γ.IsGap c L x y ∧ cap.emb '' (L \ π.Γ.N) ∈ D.E) ∧
       (∀ r ∈ D.R, CappedFaceAccess π.Γ cap r) ∧
+      (∀ c ∈ π.Γ.C, ¬ (c ∩ bd π.S).Nonempty → 3 ≤ (tilde c).ncard →
+        cap.emb '' discInt (closure c) ∈ D.R) ∧
       ∃ f : cuffs π.S → D.R, Function.Injective f ∧
         ∀ Θ, discInt (portrayalPartDisc π cap (.inr Θ)) ⊆ (f Θ).val := by
   classical
@@ -65,7 +67,7 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
   have h83 := fun (F : Set π.S) => GM17.theorem_8_3_proof hT π htrue hred' hw hord (F := F)
   have h88 := fun (c d : Set π.S) (hc : c ∈ π.Γ.C) (hd : d ∈ π.Γ.C) hne hsub => (GM17.theorem_8_8_proof hT π htrue hred' hw hord hc hd hne hsub).2
   have hdom := GM17.theorem_8_4_proof hT π htrue hred' hw hord
-  obtain ⟨D, hDV, hD, hedge, hall, hcaps, haccess, _⟩ := exists_cellular_cappedSkeleton cap π.isSurface π.Γ
+  obtain ⟨D, hDV, hD, hedge, hall, hcaps, haccess, htri⟩ := exists_cellular_cappedSkeleton cap π.isSurface π.Γ
     hcell hreg (fun hr hc hd hL hM hLr hMr =>
       region_borderCell_unique π.isSurface hreg hsix hcell h83 h88 hr hc hd hL hM hLr hMr)
   let f (n : π.Γ.N) : D.V := ⟨cap.emb n.val, hDV.symm ▸ mem_image_of_mem cap.emb n.2⟩
@@ -106,7 +108,7 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
     change π.nodeVertex n ∈ M.bag (f ⟨n, hn⟩)
     have hr := hM (f ⟨n, hn⟩)
     rwa [he] at hr
-  refine ⟨D, hDV, hD, ⟨M, hminorRoot⟩, hall, haccess, ?_⟩
+  refine ⟨D, hDV, hD, ⟨M, hminorRoot⟩, hall, haccess, htri, ?_⟩
   have hregion (Θ : cuffs π.S) :
       ∃ q ∈ D.R, discInt (portrayalPartDisc π cap (.inr Θ)) ⊆ q := by
     let P := portrayalPartDisc π cap (.inr Θ)

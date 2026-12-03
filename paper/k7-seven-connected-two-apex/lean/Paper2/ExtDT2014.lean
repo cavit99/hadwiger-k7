@@ -38,3 +38,4 @@ public import Paper2.ExtDT2014.CappedCircuitDiscs
 public import Paper2.ExtDT2014.NormalCurvePush
 public import Paper2.ExtDT2014.RadialFaceTrace
 public import Paper2.ExtDT2014.ClosedNormalCircuit
+public import Paper2.ExtDT2014.ClosedPortrayalTangle

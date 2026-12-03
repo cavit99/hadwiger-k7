@@ -94,3 +94,8 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.exists_two_spoke_trace_in_closed_face
 #print axioms Paper2.ExtDT2014.exists_push_off_radial_cell_discs
 #print axioms Paper2.ExtDT2014.exists_closed_normal_curve_of_radial_circuit
+#print axioms Paper2.ExtDT2014.exists_even_slope_skeletonTangle_of_no_cuffs
+#print axioms Paper2.ExtDT2014.exists_respectful_cuff_free_cappedSkeleton
+#print axioms Paper2.ExtDT2014.exists_slope_with_maximum_cuff_distance
+#print axioms Paper2.ExtDT2014.radial_subdrawing_disjoint_region_of_disjoint_vertices
+#print axioms Paper2.ExtDT2014.radial_trace_away_from_cuff_faces

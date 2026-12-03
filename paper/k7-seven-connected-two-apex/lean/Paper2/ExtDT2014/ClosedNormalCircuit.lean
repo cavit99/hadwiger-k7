@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtDT2014.CappedSkeleton
+public import Paper2.ExtDT2014.PortrayalArrangement
 public import Paper2.ExtDT2014.RadialFaceTrace
 import GraphMinor.GM11.Separate
 import GraphMinor.GM11.Section64
@@ -158,5 +159,80 @@ theorem exists_closed_normal_curve_of_radial_circuit {S Z : Type}
       · exact fun hx => ⟨⟨x, C.V_subset_U hx.2, he (Or.inr hx.1)⟩, hx.1⟩
     rw [← ncard_image_of_injective _ cap.isEmbedding.injective, htrace]
     exact two_mul_ncard_le_length D.V (bipartite_of_preRadial hK.2.1) hC hCK
+
+private theorem discInt_subset_of_subset {Z : Type} [TopologicalSpace Z] [T2Space Z]
+    (hZ : IsClosedSurface Z) {B A : Set Z} (hB : IsClosedDisc B) (hA : IsClosedDisc A)
+    (hsub : B ⊆ A) : discInt B ⊆ discInt A := by
+  rintro x ⟨hx, hxb⟩
+  have hi : x ∈ interior B := by
+    by_contra hn
+    exact hxb ((IsClosedDisc.frontier_eq_discBd hZ hB) ▸ ⟨subset_closure hx, hn⟩)
+  exact ⟨hsub hx, fun ha =>
+    ((IsClosedDisc.frontier_eq_discBd hZ hA).symm ▸ ha : x ∈ frontier A).2 (interior_mono hsub hi)⟩
+
+/-- A radial subdrawing missing the hubs of the cuff faces stays on the
+original surface and meets border-cell closures only at painting nodes. -/
+theorem radial_trace_away_from_cuff_faces {V E Z : Type} {G : Hypergraph V E}
+    [TopologicalSpace Z] [T2Space Z] (π : Portrayal G) (cap : GM19.IsCappedSurface π.S Z)
+    {D K C : Drawing Z} (hDV : D.V = cap.emb '' π.Γ.N)
+    (hK : (PaintingOrDrawing.drawing D).IsRadialDrawing K) (hCK : C.IsSubdrawing K)
+    (hedges : ∀ f ∈ D.E, ∃ c L u v, π.Γ.IsGap c L u v ∧ ¬ (c ∩ bd π.S).Nonempty ∧
+      f = cap.emb '' (L \ π.Γ.N))
+    (f : cuffs π.S → D.R)
+    (hpart : ∀ Θ, discInt (portrayalPartDisc π cap (.inr Θ)) ⊆ (f Θ).val)
+    (havoid : ∀ Θ, Disjoint C.V (f Θ).val) : C.U ⊆ range cap.emb ∧
+      ∀ c ∈ π.Γ.C, (c ∩ bd π.S).Nonempty → C.U ∩ (cap.emb '' closure c) ⊆ D.V := by
+  let : T2Space π.S := π.isSurface.2.1
+  have hdis (Θ : cuffs π.S) : Disjoint C.U (f Θ).val :=
+    radial_subdrawing_disjoint_region_of_disjoint_vertices cap.isClosedSurface hK hCK (f Θ).2 (havoid Θ)
+  have hcap (Θ : cuffs π.S) : cap.cuffDisc Θ.val ⊆ (f Θ).val := by
+    rw [cap.cuffDisc_eq_discInt π.isSurface Θ.2]
+    exact (discInt_subset_of_subset cap.isClosedSurface (cap.cuffDisc_closedDisc Θ.val Θ.2)
+      (portrayalPartDisc_isClosedDisc π cap (.inr Θ)).1 subset_union_left).trans (hpart Θ)
+  refine ⟨?_, ?_⟩
+  · intro z hz
+    by_contra hn
+    obtain ⟨Θ, hΘ, hzΘ⟩ := mem_iUnion₂.mp (cap.compl_eq ▸ hn : z ∈ ⋃ Θ ∈ cuffs π.S, cap.cuffDisc Θ)
+    exact disjoint_left.mp (hdis ⟨Θ, hΘ⟩) hz (hcap ⟨Θ, hΘ⟩ hzΘ)
+  · intro c hc hb
+    obtain ⟨y, hyc, hyb⟩ := hb
+    let Θ : cuffs π.S := ⟨connectedComponentIn (bd π.S) y, y, hyb, rfl⟩
+    have hcpart : c ∈ portrayalPartCells π (.inr Θ) := ⟨hc, y, hyc, mem_connectedComponentIn hyb⟩
+    have hdisD : Disjoint (cap.emb '' c) D.U := by
+      refine disjoint_left.mpr ?_
+      rintro _ ⟨x, hxc, rfl⟩ hxD
+      have hxN := (π.Γ.cell_subset_diff hc hxc).2
+      rw [D.U_eq] at hxD
+      rcases hxD with h | h
+      · exact hxN (cap.isEmbedding.injective.mem_set_image.mp (hDV ▸ h))
+      · obtain ⟨a, ha, hxa⟩ := mem_iUnion₂.mp h
+        obtain ⟨d, L, u, v, hL, hd, rfl⟩ := hedges a ha
+        have hx : x ∈ closure d := by
+          rw [(cap.isClosedEmbedding π.isSurface).closure_image_eq] at hxa
+          exact closure_minimal (sdiff_subset.trans hL.subset_closure)
+            isClosed_closure (cap.isEmbedding.injective.mem_set_image.mp hxa)
+        have hxd := π.Γ.closure_cell_diff_N hL.1 ▸ (show x ∈ closure d \ π.Γ.N from ⟨hx, hxN⟩)
+        exact hd ((π.Γ.cell_eq_of_mem hc hL.1 hxc hxd) ▸ ⟨y, hyc, hyb⟩)
+    let B := cap.emb '' closure c
+    have hB : IsClosedDisc B := image_emb_disc cap.isEmbedding (π.Γ.isClosedDisc_closure_cell hc)
+    have hBP : B ⊆ portrayalPartDisc π cap (.inr Θ) :=
+      fun _ hx => Or.inr (mem_iUnion₂.mpr ⟨c, hcpart, hx⟩)
+    obtain ⟨z, hz⟩ := hB.nonempty_discInt
+    have hzR : z ∈ (f Θ).val := hpart Θ (discInt_subset_of_subset cap.isClosedSurface hB
+      (portrayalPartDisc_isClosedDisc π cap (.inr Θ)).1 hBP hz)
+    have hzc : z ∈ cap.emb '' c := by
+      obtain ⟨x, hx, rfl⟩ := hz.1
+      refine ⟨x, ?_, rfl⟩
+      by_contra hxc
+      exact hz.2 (discBd_image cap.isEmbedding (closure c) ▸
+        mem_image_of_mem _ (π.Γ.tilde_subset_discBd hc ⟨hx, hxc⟩))
+    have hsub : cap.emb '' c ⊆ (f Θ).val :=
+      subset_region (f Θ).2 ((π.Γ.cell_isPathConnected hc).isConnected.isPreconnected.image cap.emb
+        cap.isEmbedding.continuous.continuousOn) hdisD hzc hzR
+    rintro x ⟨hxC, ⟨w, hw, rfl⟩⟩
+    by_contra hxV
+    have hwN : w ∉ π.Γ.N := fun h => hxV (hDV.symm ▸ mem_image_of_mem _ h)
+    have hwc := π.Γ.closure_cell_diff_N hc ▸ (show w ∈ closure c \ π.Γ.N from ⟨hw, hwN⟩)
+    exact disjoint_left.mp (hdis Θ) hxC (hsub (mem_image_of_mem _ hwc))
 
 end Paper2.ExtDT2014
