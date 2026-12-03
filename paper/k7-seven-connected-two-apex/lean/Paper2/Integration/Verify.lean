@@ -1,6 +1,7 @@
 module
 
 import Paper2.Integration
+import Paper2.Integration.SectionThreeAssembly
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 

@@ -7,7 +7,7 @@ edge, including in a drawing with parallel edges. -/
 
 public section
 
-namespace Paper2.Surfaces.ApexSegregation.Placed
+namespace Paper2.Surfaces.ApexSegregation
 
 open Set SimpleGraph GraphMinor Surface Hypergraph
 
@@ -17,14 +17,18 @@ variable {V I : Type} [Finite V] {G : SimpleGraph V} {A : Set V}
 /-- The rooted models in the ordinary cells combine to provide one
 connected branch set per boundary label and a distinct representative
 edge in the owner of each drawn edge. -/
-theorem exists_linked_cell_representatives (P : S.Placed ordinary s) :
+theorem LinkedDrawing.exists_linked_cell_representatives (P : S.LinkedDrawing ordinary s)
+    (hLinked : ∀ i ∈ ordinary, ∃ M : MinorModel (⊤ : SimpleGraph (S.boundary i))
+        (S.society i).coe,
+      ∀ x : S.boundary i,
+        (⟨x.val,S.boundary_subset i x.property⟩ : (S.society i).verts) ∈ M.bag x) :
     ∃ M : HostDrawingRepresentatives ((asHypergraph G).deleteVertices A) P.drawing.drawing,
       (∀ x : P.vertices, x.val ∈ M.bag (P.drawing.vertex x)) ∧
       (∀ e : P.Edge, M.edge (P.drawing.edge e) ∈ (S.society (P.owner e)).edgeSet) ∧
       Function.Injective M.edge := by
   classical
   let H := (asHypergraph G).deleteVertices A
-  choose L hRoot using fun i : ordinary => P.linked i.val i.property
+  choose L hRoot using fun i : ordinary => hLinked i.val i.property
   let X (i : ordinary) (x : P.vertices) (h : x.val ∈ S.boundary i.val) :
       (S.society i.val).verts := ⟨x.val,S.boundary_subset i.val h⟩
   let B (x : P.vertices) : Set V :=
@@ -158,4 +162,12 @@ theorem exists_linked_cell_representatives (P : S.Placed ordinary s) :
       (P.ordinary_owner f') (P.ends f').1 (P.ends f').2 (P.graph.loopless f')
     exact invE.injective ((hUnique e' ⟨hOwn,hEnds⟩).trans (hUnique f' ⟨rfl,rfl⟩).symm)
 
-end Paper2.Surfaces.ApexSegregation.Placed
+/-- The linked-cell representative model for a placed segregation. -/
+theorem Placed.exists_linked_cell_representatives (P : S.Placed ordinary s) :
+    ∃ M : HostDrawingRepresentatives ((asHypergraph G).deleteVertices A) P.drawing.drawing,
+      (∀ x : P.vertices, x.val ∈ M.bag (P.drawing.vertex x)) ∧
+      (∀ e : P.Edge, M.edge (P.drawing.edge e) ∈ (S.society (P.owner e)).edgeSet) ∧
+      Function.Injective M.edge :=
+  P.toLinkedDrawing.exists_linked_cell_representatives P.linked
+
+end Paper2.Surfaces.ApexSegregation
