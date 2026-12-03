@@ -46,7 +46,7 @@ noncomputable def orientDrawing [Nonempty S] (D : Drawing S) : SurfaceDigraph S 
         (edgeEnds_eq D he).symm
   }
 
-private theorem connected_induce_of_subdrawing {D B : Drawing S} (hBD : B.IsSubdrawing D)
+theorem connected_induce_of_subdrawing {D B : Drawing S} (hBD : B.IsSubdrawing D)
     (hB : B.IsConnected) :
     (D.toGraph.toSimpleGraph.induce {x | x.val ∈ B.V}).Connected := by
   let Q := D.toGraph.toSimpleGraph.induce {x | x.val ∈ B.V}
