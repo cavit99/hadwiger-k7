@@ -107,6 +107,19 @@ private theorem comp_path {v : V} {C : G.Walk v v} (hC : C.IsCycle) {i j : ℕ}
     have : l ≤ i := hl
     omega
 
+/-- Cutting a cycle at two ordered positions gives both directed arcs,
+with their full sets of vertices. -/
+theorem cycle_arcs {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}
+    (hij : i < j) (hj : j < C.length) :
+    (∃ A : G.Walk (C.getVert i) (C.getVert j), A.IsPath ∧
+      walkVertices A = cycleInterval C i j) ∧
+    (∃ B : G.Walk (C.getVert j) (C.getVert i), B.IsPath ∧
+      walkVertices B = cycleComplementArc C i j) := by
+  refine ⟨⟨cycleSegment C hij.le, ?_, cycleSegment_vertices C hij.le hj.le⟩,
+    ⟨(C.drop j).append (C.take i), comp_path hC hij hj, cycleComplement_vertices C hij hj⟩⟩
+  rw [Walk.isPath_def, cycleSegment, Walk.support_copy]
+  exact ((hC.isPath_take hj).drop i).support_nodup
+
 /-- A walk containing a vertex other than its two ends has at least two edges. -/
 theorem proper_length_of_three {a b : V} {P : G.Walk a b} {x : V}
     (hx : x ∈ P.support) (ha : x ≠ a) (hb : x ≠ b) : 1 < P.length := by
@@ -150,15 +163,7 @@ theorem cycles_from_detour {v : V} (C : G.Walk v v) (hC : C.IsCycle)
         C'.IsCycle ∧ walkVertices C' = cycleInterval C i j ∪ walkVertices P) ∧
       (∃ C' : G.Walk (C.getVert i) (C.getVert i),
         C'.IsCycle ∧ walkVertices C' = walkVertices P ∪ cycleComplementArc C i j) := by
-  let A := cycleSegment C hij.le
-  let B := (C.drop j).append (C.take i)
-  have hA : walkVertices A = cycleInterval C i j := cycleSegment_vertices C hij.le hj.le
-  have hB : walkVertices B = cycleComplementArc C i j := cycleComplement_vertices C hij hj
-  have hApath : A.IsPath := by
-    change (cycleSegment C hij.le).IsPath
-    rw [Walk.isPath_def, cycleSegment, Walk.support_copy]
-    exact ((hC.isPath_take hj).drop i).support_nodup
-  have hBpath : B.IsPath := comp_path hC hij hj
+  obtain ⟨⟨A, hApath, hA⟩, ⟨B, hBpath, hB⟩⟩ := cycle_arcs C hC hij hj
   have subA : walkVertices A ⊆ walkVertices C := by
     rw [hA]
     rintro x ⟨k, hk, rfl⟩

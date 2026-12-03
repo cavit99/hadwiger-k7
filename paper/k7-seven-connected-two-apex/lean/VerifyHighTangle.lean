@@ -39,6 +39,9 @@ import Lean
 #print axioms Paper2.HighTangle.spherical_cut_of_high_tangle
 #print axioms Paper2.HighTangle.k7_minor_of_marked_cycle
 #print axioms Paper2.HighTangle.cycle_vertex_inj
+#print axioms Paper2.HighTangle.cycle_arcs
+#print axioms Paper2.HighTangle.ladder_of_ordered_rims
+#print axioms Paper2.HighTangle.close_rim_across_annulus
 #print axioms Paper2.HighTangle.cycles_from_detour
 #print axioms Paper2.HighTangle.detour_across_marked_cut
 #print axioms Paper2.HighTangle.exists_marked_cycle_omitting_three
@@ -122,6 +125,9 @@ run_cmd do
       ``Paper2.HighTangle.spherical_cut_of_high_tangle,
       ``Paper2.HighTangle.k7_minor_of_marked_cycle,
       ``Paper2.HighTangle.cycle_vertex_inj,
+      ``Paper2.HighTangle.cycle_arcs,
+      ``Paper2.HighTangle.ladder_of_ordered_rims,
+      ``Paper2.HighTangle.close_rim_across_annulus,
       ``Paper2.HighTangle.cycles_from_detour,
       ``Paper2.HighTangle.detour_across_marked_cut,
       ``Paper2.HighTangle.exists_marked_cycle_omitting_three,
