@@ -27,7 +27,12 @@ def ProjectiveTriangulationExclusion : Prop :=
 
 /-- The minor and locally planar extension alternatives in the proof of
 Theorem 3.2. The same disk system is used in both alternatives. -/
-theorem klein_exclusion_of_disk_system (ext : SurfaceExternalInputs)
+theorem klein_exclusion_of_disk_system
+    (enlargement : ∀ {U V : Type} [Finite U] [Finite V] {F : SimpleGraph U} {G : SimpleGraph V}
+      {D : HegdeThomas.Disks F}, WeaklyFourConnected F → WeaklyFourConnected G →
+      IsMinor F G → HegdeThomas.IsDiskSystem D →
+      ¬ HegdeThomas.HasLocallyPlanarExtension D G →
+      ∃ (W : Type) (E : SimpleGraph W), HegdeThomas.Enlargement D E ∧ IsMinor E G)
     {U : Type} [Finite U] {F : SimpleGraph U} {D : HegdeThomas.Disks F}
     (hconn : IsKConnected 4 F) (hdisks : HegdeThomas.IsDiskSystem D)
     (henlarge : ∀ {W : Type} {E : SimpleGraph W},
@@ -41,7 +46,7 @@ theorem klein_exclusion_of_disk_system (ext : SurfaceExternalInputs)
   by_cases h : HegdeThomas.HasLocallyPlanarExtension D G
   · exact Or.inl (hplanar h)
   · obtain ⟨_, _, hE, hEG⟩ :=
-      ext.HT2018_2_1 (weaklyFourConnected_of_four hconn) hG hminor hdisks h
+      enlargement (weaklyFourConnected_of_four hconn) hG hminor hdisks h
     exact Or.inr ((henlarge hE).trans hEG)
 
 /-- The degree conclusion of Theorem 3.2 for a given obstruction. -/

@@ -121,11 +121,12 @@ theorem facialDisk_frontier (hj : 4 ≤ j) (c : Cell j) :
     · exact Or.inr h
     · exact Or.inl (Or.inr h)
 
-/-- Theorem 3.2 for a concrete mesh size, given the complete-minor models
-for its enlargements and the realisation of its locally planar extensions. -/
-theorem klein_exclusion_of_mesh (ext : SurfaceExternalInputs) (hj : 4 ≤ j)
-    (hEnlarge : ∀ {W : Type} {E : SimpleGraph W},
-      Enlargement (TriangularDisks (kleinMesh j)) E → HasK7Minor E)
+/-- Theorem 3.2 for a concrete mesh size, given the locally planar
+extension result and the realisation of those extensions. -/
+theorem klein_exclusion_of_mesh (hj : 4 ≤ j)
+    (hExtension : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+      WeaklyFourConnected G → IsMinor (kleinMesh j) G → ¬ HasK7Minor G →
+      HasLocallyPlanarExtension (TriangularDisks (kleinMesh j)) G)
     (hEmbed : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
       HasLocallyPlanarExtension (TriangularDisks (kleinMesh j)) G → HasSurfaceEmbedding .klein G) :
     KleinTriangulationExclusion := by
@@ -134,9 +135,12 @@ theorem klein_exclusion_of_mesh (ext : SurfaceExternalInputs) (hj : 4 ≤ j)
   refine ⟨_, _, (drawing hj).relabel r, (triangulates hj).relabel r,
     connected_order_of_iso r (kleinMesh_fourConnected hj), ?_⟩
   intro V _ G hc hminor
-  exact klein_exclusion_of_disk_system ext (kleinMesh_fourConnected hj) (triangular_disks hj)
-    hEnlarge hEmbed hc ((show IsMinor (kleinMesh j) ((kleinMesh j).comap e) from
-      ⟨MinorModel.ofHom r.symm.toHom r.symm.injective⟩).trans hminor)
+  classical
+  by_cases hfree : HasK7Minor G
+  · exact Or.inr hfree
+  · have hMesh : IsMinor (kleinMesh j) ((kleinMesh j).comap e) :=
+      ⟨MinorModel.ofHom r.symm.toHom r.symm.injective⟩
+    exact Or.inl (hEmbed (hExtension hc (hMesh.trans hminor) hfree))
 
 end
 

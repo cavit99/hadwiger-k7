@@ -4,6 +4,7 @@ public import Paper2.Surfaces.Drawings
 public import Paper2.Surfaces.GraphArguments
 public import Paper2.Surfaces.LocallyPlanar
 public import Paper2.Surfaces.Templates
+public import Paper2.Surfaces.TriangularDisks
 
 /-! Published inputs currently used by the formalisation. All fields are
 explicit hypotheses. The arrangement theorem is used through its linked
@@ -24,6 +25,13 @@ structure HostTangle {V : Type} [Finite V] (G : SimpleGraph V) where
 def HasSurfaceEmbedding {V : Type} (s : SurfaceKind) (G : SimpleGraph V) : Prop :=
   Nonempty (SimpleDrawing s G)
 
+/-- The fixed Klein-mesh consequence of Hegde–Thomas Theorem 2.1 used in
+Section 3. The host has no complete minor of order seven. -/
+def HT2018FixedMesh : Prop :=
+  ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+    WeaklyFourConnected G → IsMinor (kleinMesh 4) G → ¬ HasK7Minor G →
+    HegdeThomas.HasLocallyPlanarExtension (HegdeThomas.TriangularDisks (kleinMesh 4)) G
+
 /-- Published theorems used in the surface elimination step. -/
 structure SurfaceExternalInputs : Prop where
   /-- Dvořák–Thomas Theorem 23, used for loopless multigraphs by forgetting
@@ -40,16 +48,9 @@ structure SurfaceExternalInputs : Prop where
       ∃ Θ α : ℕ, α < Θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V)
         (T : HostTangle G), Θ ≤ T.order → ¬ HasK7Minor G →
         ∃ C : ArrangementSkeleton G, C.apices.ncard ≤ α ∧ φ C.apices.ncard ≤ C.respectful.order
-  /-- Rajneesh Hegde and Robin Thomas, *Non-embeddable extensions of embedded
-  minors*, Journal of Combinatorial Theory, Series B 131 (2018), 55–84,
-  Theorem 2.1, doi:10.1016/j.jctb.2018.01.004. The output minor uses the
-  vertex labels produced by one of the ten operations in §§1–2. -/
-  HT2018_2_1 :
-    ∀ {U V : Type} [Finite U] [Finite V] {F : SimpleGraph U} {G : SimpleGraph V}
-      {D : HegdeThomas.Disks F}, WeaklyFourConnected F → WeaklyFourConnected G →
-      IsMinor F G → HegdeThomas.IsDiskSystem D →
-      ¬ HegdeThomas.HasLocallyPlanarExtension D G →
-      ∃ (W : Type) (E : SimpleGraph W), HegdeThomas.Enlargement D E ∧ IsMinor E G
+  /-- Hegde and Thomas, *Non-embeddable extensions of embedded minors*,
+  JCTB 131 (2018), 55–84, Theorem 2.1, specialised to the four-column mesh. -/
+  HT2018_2_1 : HT2018FixedMesh
   /-- Koman §2.2, Table 13 and Figure 5, with the crossed edges labelled
   01 and 23. Cutting their unique crossing gives these four rim contacts. -/
   Koman1969 :

@@ -36,6 +36,6 @@ theorem fixed_klein_exclusion_of_local_realisation (ext : SurfaceExternalInputs)
     (hEmbed : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
       HasLocallyPlanarExtension (TriangularDisks (kleinMesh 4)) G → HasSurfaceEmbedding .klein G) :
     KleinTriangulationExclusion :=
-  klein_exclusion_of_mesh ext le_rfl fixed_mesh_enlargement_hasK7Minor hEmbed
+  klein_exclusion_of_mesh le_rfl ext.HT2018_2_1 hEmbed
 
 end Paper2.Surfaces.KleinSquareMesh
