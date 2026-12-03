@@ -350,3 +350,13 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_split_hasK7Minor
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.faceWidth_retained
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.exists_retained_component
+#check_surface_axioms Paper2.Surfaces.ArcLayout.induce
+#check_surface_axioms Paper2.Surfaces.ArcLayout.induce_support_subset
+#check_surface_axioms Paper2.Surfaces.ProjectiveCharts.chart_continuousOn
+#check_surface_axioms Paper2.Surfaces.ProjectiveCharts.chart_injOn
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.Subdivision.image_mono
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.existsUnique_bridge_of_off_vertex
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.exists_bridge_of_edge
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.existsUnique_bridgePatch_of_off_vertex
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.BridgePatchDrawing.of_plane_chart
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.exists_drawing_of_locallyPlanar

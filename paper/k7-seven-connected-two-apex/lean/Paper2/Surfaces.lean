@@ -14,6 +14,8 @@ public import Paper2.Surfaces.MeshRouting
 public import Paper2.Surfaces.ProjectiveExclusion
 public import Paper2.Surfaces.ProjectivePacking
 public import Paper2.Surfaces.ProjectiveSquareMesh
+public import Paper2.Surfaces.ProjectiveCharts
+public import Paper2.Surfaces.InducedArcLayout
 public import Paper2.Surfaces.TemplateCompletion
 public import Paper2.Surfaces.TriangularLinks
 public import Paper2.Surfaces.KleinMeshConnectivity
@@ -25,5 +27,6 @@ public import Paper2.Surfaces.SurgeryOwnership
 public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
+public import Paper2.Surfaces.KleinBridgeRealisation
 public import Paper2.Surfaces.KleinFixedJumps
 public import Paper2.Surfaces.KleinFixedSplits
