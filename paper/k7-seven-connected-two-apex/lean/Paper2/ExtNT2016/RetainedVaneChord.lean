@@ -152,6 +152,18 @@ private theorem markedColumn_far {i j : Fin 52} (h : i ≠ j) :
   have hij : i.val ≠ j.val := fun he => h (Fin.ext he)
   omega
 
+theorem pinwheelMinor_with_vaneChord_as_jump (i j : kept) (hne : i ≠ j) :
+    ∃ J : SimpleGraph (PinwheelVertex (kept \ {i.val, j.val})),
+      pinwheel (kept \ {i.val, j.val}) ≤ J ∧
+      J.Adj (.inl (0, markedColumn i.val)) (.inl (1, markedColumn j.val)) ∧
+      2 ≤ (markedColumn j.val - markedColumn i.val).val ∧
+      2 ≤ (markedColumn i.val - markedColumn j.val).val ∧
+      IsMinor J (pinwheelWithVaneChord kept i j) := by
+  have hne' : i.val ≠ j.val := fun h => hne (Subtype.ext h)
+  refine ⟨withRailJump i j, le_sup_left, ?_, markedColumn_far hne', markedColumn_far hne'.symm,
+    railJump_minor_of_vaneChord i j hne⟩
+  exact Or.inr ⟨rfl, fun he => first_ne_second i j (Sum.inl.inj he)⟩
+
 /-- A vane chord gives a seven-clique minor even when one other
 marked rung has already lost its vane. -/
 theorem hasK7Minor_of_retained_vaneChord (i j : kept) (hne : i ≠ j)

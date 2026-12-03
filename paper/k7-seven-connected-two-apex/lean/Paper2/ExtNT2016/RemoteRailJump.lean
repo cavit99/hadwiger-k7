@@ -28,7 +28,7 @@ private theorem turn_injective (flip : Bool) : Function.Injective (turn flip) :=
   · intro s t h
     exact sub_right_inj.mp h
 
-private theorem shift_markedColumn (i a : Fin 52) :
+theorem shift_markedColumn (i a : Fin 52) :
     markedColumn (i + a) = markedColumn i + evenColumn a := by
   apply Fin.ext
   simp only [markedColumn, evenColumn, Fin.val_add]
@@ -159,7 +159,7 @@ private theorem window_shift_val (d : Fin 4) (u : Fin 104) (hu : 12 * d.val ≤ 
     omega
   rw [h, Nat.add_mod_right, Nat.mod_eq_of_lt (by have := u.isLt; omega)]
 
-private theorem exists_jump_rotation {i j : Fin 104}
+theorem exists_jump_rotation {i j : Fin 104}
     (hlo : 2 ≤ (j - i).val) (hhi : (j - i).val ≤ 52) (hkept : keptᶜ.ncard ≤ 3) :
     ∃ a : Fin 52, 12 ≤ (i - evenColumn a).val ∧
       (i - evenColumn a).val + 2 ≤ (j - evenColumn a).val ∧

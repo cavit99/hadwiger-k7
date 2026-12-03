@@ -25,7 +25,7 @@ theorem RetainedVanes.bag_disjoint_exterior (B : RetainedVanes S hubs kept) (C :
   · exact h i
   · exact Set.disjoint_left.mpr fun _ hx hy => hD hx (Or.inr ⟨a, hy.symm⟩)
 
-private theorem exterior_connector_gives_vaneChord (B : RetainedVanes S hubs kept)
+theorem exterior_connector_gives_vaneChord (B : RetainedVanes S hubs kept)
     (h : ∃ i j : kept, i ≠ j ∧ ∃ u ∈ B.verts i, ∃ v ∈ B.verts j,
       ∃ p : G.Walk u v, {x | x ∈ p.support} ⊆ (S.carrier.verts ∪ range hubs)ᶜ) :
     ∃ i j : kept, i ≠ j ∧ IsMinor (pinwheelWithVaneChord kept i j) G := by

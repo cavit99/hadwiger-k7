@@ -20,11 +20,11 @@ theorem starArmAt_subset (S : LadderSubdivision G) (hubs : Fin 2 ↪ V) (s : Fin
     (j : Fin 3) : {x | x ∈ (starArmAt S s i j).support} ⊆ starLocalRegion S hubs (s, i + 1) :=
   fun x hx => Or.inl ⟨(starEdgeAt s i j).val, (starEdgeAt s i j).property, (starArmAt_mem S s i j x).mp hx⟩
 
-private theorem starLocalRegion_off_hubs (M : FeasibleMould S hubs) (b : LadderVertex) :
+private theorem starLocalRegion_off_hubs (hHub : Disjoint (range hubs) S.carrier.verts) (b : LadderVertex) :
     starLocalRegion S hubs b ⊆ (range hubs)ᶜ := by
   intro x hx hz
   rcases hx with ⟨e, _, h⟩ | ⟨C, hC, _⟩
-  · exact Set.disjoint_left.mp M.outside hz (segment_subset S e h)
+  · exact Set.disjoint_left.mp hHub hz (segment_subset S e h)
   · exact componentVerts_outside C hC (Or.inr hz)
 
 private theorem region_carrier_mem_star {b : LadderVertex} {x : V}
@@ -142,27 +142,34 @@ private theorem otherEnd_mem_tail (S : LadderSubdivision G) (s : Fin 2) (i : Fin
   obtain ⟨j, rfl⟩ := (starEdgeAt s i).surjective e
   exact Set.mem_iUnion.mpr ⟨j, ((starArmAt S s i j).drop _).end_mem_support⟩
 
-/-- Two disjoint cores with the same three star feet force a seven-clique
-minor in a six-connected full cast. The feet may move along the old arms. -/
-theorem hasK7Minor_of_local_tripod_cores [Finite V] (M : FeasibleMould S hubs)
-    (hM : ∀ i a, FullLink S.carrier (range hubs) (M.link i a)) (hc : IsKConnected 6 G)
-    (s : Fin 2) (i : Fin 104)
-    (seed : ∃ (p : ∀ j, Fin ((starArmAt S s i j).length + 1))
+def LocalTripodSeed (S : LadderSubdivision G) (hubs : Fin 2 ↪ V) (s : Fin 2) (i : Fin 104) : Prop :=
+    ∃ (p : ∀ j, Fin ((starArmAt S s i j).length + 1))
       (C : TripodCores G (fun j => (starArmAt S s i j).getVert (p j).val)
         (starLocalRegion S hubs (s, i + 1))),
       Disjoint C.first (tripodOuterTails (starArmAt S s i) p) ∧
-      Disjoint C.second (tripodOuterTails (starArmAt S s i) p)) : HasK7Minor G := by
+      Disjoint C.second (tripodOuterTails (starArmAt S s i) p)
+
+/-- Two disjoint cores with the same three star feet produce a
+jump after rerouting within the star and its local exterior. -/
+theorem exists_rerouted_star_jump [Finite V] (hHub : Disjoint (range hubs) S.carrier.verts)
+    (hc : IsKConnected 6 G) (s : Fin 2) (i : Fin 104) (seed : LocalTripodSeed S hubs s i) :
+    ∃ (S' : LadderSubdivision G) (u w : V) (P : OffLadderPath S' u w),
+      (∀ v, v ≠ (s, i + 1) → S'.vertex v = S.vertex v) ∧
+      (∀ e, ¬ e.incidentTo (s, i + 1) → segmentVerts S' e = segmentVerts S e) ∧
+      S'.carrier.verts ⊆ S.carrier.verts ∪ localExterior S hubs (s, i + 1) ∧
+      (¬ Cofacial S' u w) ∧ u ∈ starVertices S' (s, i + 1) ∧
+      ∀ a ∈ P.walk.support, a ∉ range hubs := by
   classical
   let b : LadderVertex := (s, i + 1)
   let P := starArmAt S s i
   let U := starLocalRegion S hubs b
-  have hUH : U ⊆ (range hubs)ᶜ := starLocalRegion_off_hubs M b
+  have hUH : U ⊆ (range hubs)ᶜ := starLocalRegion_off_hubs hHub b
   have hP (j : Fin 3) : {v | v ∈ (P j).support} ⊆ U := starArmAt_subset S hubs s i j
   have hcard : (range hubs).ncard + 3 < 6 := by
     rw [ncard_range_of_injective hubs.injective, Nat.card_fin]
     decide
   have hUout : (Uᶜ ∩ (range hubs)ᶜ).Nonempty := ⟨S.vertex (s, i + 1 + 1 + 1),
-    branch_beyond_star S hubs s i, fun h => Set.disjoint_left.mp M.outside h (branch_mem_carrier S _)⟩
+    branch_beyond_star S hubs s i, fun h => Set.disjoint_left.mp hHub h (branch_mem_carrier S _)⟩
   obtain ⟨p, C, hf, hs, x, hx, y, hy, Q, hQ, hQR, hQA⟩ :=
     exists_escape_from_maximal_tripod_cores hc P (starArmAt_path S s i) (starArmAt_meet S s i)
       hUH hcard hP hUout seed
@@ -238,15 +245,17 @@ theorem hasK7Minor_of_local_tripod_cores [Finite V] (M : FeasibleMould S hubs)
       · exact h.elim (Set.disjoint_left.mp C.disjoint ha) (Set.disjoint_left.mp hf ha)
       · exact Set.disjoint_left.mp hf ha (hunchanged e he (C.first_subset ha) h)
     · exact hUH (C.first_subset ha) ha'
-  obtain ⟨B⟩ := exists_retainedVanes_after_local_rerouting M hM b A.replace
-    (fun _ => A.replace_vertex_of_ne) (fun _ => A.replace_segmentVerts) (by
-      intro a ha
-      rcases hS' ha with h | ⟨e, _, h⟩
-      · rcases (h.elim (fun h => C.second_subset h) (fun h => hT h)) with ⟨e, _, he⟩ | h
-        · exact Or.inl (segment_subset S e he)
-        · exact Or.inr h
-      · exact Or.inl (segment_subset S e h))
-  obtain ⟨w, hw, hwU, W, hW, hWh, hWA, hWU⟩ := extend_escape_to_ladder b M.outside
+  have hNew : A.replace.carrier.verts ⊆ S.carrier.verts ∪ localExterior S hubs b := by
+    intro a ha
+    rcases hS' ha with h | ⟨e, _, h⟩
+    · rcases (h.elim (fun h => C.second_subset h) (fun h => hT h)) with ⟨e, _, he⟩ | h
+      · exact Or.inl (segment_subset S e he)
+      · exact Or.inr h
+    · exact Or.inl (segment_subset S e h)
+  have hHub' : Disjoint (range hubs) A.replace.carrier.verts :=
+    Set.disjoint_left.mpr fun _ hz ha => (hNew ha).elim
+      (Set.disjoint_left.mp hHub hz) (fun h => hUH (Or.inr h) hz)
+  obtain ⟨w, hw, hwU, W, hW, hWh, hWA, hWU⟩ := extend_escape_to_ladder b hHub
     (show E ⊆ U from union_subset (union_subset C.first_subset C.second_subset) hT)
     (show x ∈ E from Or.inl (Or.inl hx)) hy Q hQ hQR (by
       intro a ha h
@@ -278,7 +287,13 @@ theorem hasK7Minor_of_local_tripod_cores [Finite V] (M : FeasibleMould S hubs)
     have h := hfootMem 2
     rw [show (f 2).val = .rung (i + 1) from starEdgeAt_two s i] at h
     exact h
-  refine hasK7Minor_of_triad_core_escape s i B h₀ h₁ h₂
+  suffices hJump : ∃ u, ∃ P : OffLadderPath A.replace u w,
+      (¬ Cofacial A.replace u w) ∧ u ∈ starVertices A.replace (s, i + 1) ∧
+      ∀ a ∈ P.walk.support, a ∉ range hubs by
+    obtain ⟨u, P, hP, hu, hh⟩ := hJump
+    exact ⟨A.replace, u, w, P, fun _ => A.replace_vertex_of_ne, fun _ => A.replace_segmentVerts,
+      hNew, hP, hu, hh⟩
+  refine exists_jump_of_triad_core_escape s i hHub' h₀ h₁ h₂
     (star_feet_not_on_one_face A.replace s i h₀ h₁ h₂ (hfootNe 0) (hfootNe 1) (hfootNe 2))
     C.first hCfirst C.first_connected ?_ hx hw' ?_ W hW ?_ ?_ hWh
   · intro a ha
@@ -305,14 +320,23 @@ theorem hasK7Minor_of_local_tripod_cores [Finite V] (M : FeasibleMould S hubs)
         (fun h => hWA a ha hax (Or.inr (hunchanged e he h ha')))
         (fun h => h (segment_subset S e ha'))
 
-/-- A local triad in a full cast gives the two starting cores and hence
-a seven-clique minor, provided its component has pairwise cofacial feet. -/
-theorem hasK7Minor_of_localTriad [Finite V] (M : FeasibleMould S hubs)
+/-- Two disjoint cores with the same star feet force a seven-clique minor
+in a six-connected full cast. -/
+theorem hasK7Minor_of_local_tripod_cores [Finite V] (M : FeasibleMould S hubs)
     (hM : ∀ i a, FullLink S.carrier (range hubs) (M.link i a)) (hc : IsKConnected 6 G)
+    (s : Fin 2) (i : Fin 104) (seed : LocalTripodSeed S hubs s i) : HasK7Minor G := by
+  obtain ⟨T, _, _, P, hv, hs, hnew, hco, hu, hP⟩ := exists_rerouted_star_jump M.outside hc s i seed
+  obtain ⟨B⟩ := exists_retainedVanes_after_local_rerouting M hM (s, i + 1) T hv hs hnew
+  obtain ⟨A⟩ := exists_railJumpFeet T P.start_mem P.end_mem hco
+  exact hasK7Minor_of_retained_jump B (omitted_nonincidentMarks _) P A hco hP
+    (fun j => jumpFoot_on_star_avoids_retained_mark _ hu j)
+
+theorem exists_local_tripod_seed
     (C : ExteriorComponent G (S.carrier.verts ∪ range hubs))
     (hco : ∀ x ∈ componentFeet S (componentVerts C),
       ∀ y ∈ componentFeet S (componentVerts C), Cofacial S x y)
-    (htriad : LocalTriadFeet S (componentFeet S (componentVerts C))) : HasK7Minor G := by
+    (htriad : LocalTriadFeet S (componentFeet S (componentVerts C))) :
+    ∃ s i, LocalTripodSeed S hubs s i := by
   obtain ⟨s, i, f, hf, hfc, hff, hLocal⟩ := localTriad_star_attachments C hco htriad
   let P := starArmAt S s i
   let k := starEdgeAt s i
@@ -337,6 +361,17 @@ theorem hasK7Minor_of_localTriad [Finite V] (M : FeasibleMould S hubs)
   obtain ⟨D, _, h₁, h₂⟩ := exists_initial_tripod_cores P (starArmAt_path S s i)
     (starArmAt_meet S s i) p hpos (starArmAt_subset S hubs s i)
     (componentVerts_connected C) hD hDdisj hDFeet
-  exact hasK7Minor_of_local_tripod_cores M hM hc s i ⟨p, D, h₁, h₂⟩
+  exact ⟨s, i, p, D, h₁, h₂⟩
+
+/-- A local triad in a full cast gives the two starting cores and hence
+a seven-clique minor, provided its component has pairwise cofacial feet. -/
+theorem hasK7Minor_of_localTriad [Finite V] (M : FeasibleMould S hubs)
+    (hM : ∀ i a, FullLink S.carrier (range hubs) (M.link i a)) (hc : IsKConnected 6 G)
+    (C : ExteriorComponent G (S.carrier.verts ∪ range hubs))
+    (hco : ∀ x ∈ componentFeet S (componentVerts C),
+      ∀ y ∈ componentFeet S (componentVerts C), Cofacial S x y)
+    (htriad : LocalTriadFeet S (componentFeet S (componentVerts C))) : HasK7Minor G := by
+  obtain ⟨s, i, hseed⟩ := exists_local_tripod_seed C hco htriad
+  exact hasK7Minor_of_local_tripod_cores M hM hc s i hseed
 
 end Paper2.ExtNT2016

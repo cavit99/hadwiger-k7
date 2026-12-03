@@ -126,3 +126,9 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_localTriad_off_hubs
 #print axioms Paper2.ExtNT2016.FaceAllocation.exists_ladderCross_in_patch
 #print axioms Paper2.ExtNT2016.exists_allocated_nonfree_cross_of_counterexample
+#print axioms Paper2.ExtNT2016.exists_rerouted_star_jump
+#print axioms Paper2.ExtNT2016.RetainedVanes.transport_after_local_rerouting
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_retained_jump_with_two_omissions
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_retained_localTriad
+#print axioms Paper2.ExtNT2016.TunnelSpan.hasK7Minor_or_local_component
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_tunnel

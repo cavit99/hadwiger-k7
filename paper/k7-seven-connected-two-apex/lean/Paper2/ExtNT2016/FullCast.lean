@@ -32,7 +32,7 @@ theorem componentVerts_connected {T : Set V} (C : ExteriorComponent G T) :
   rintro ⟨x, y, hy, rfl⟩
   exact ⟨⟨y, hy⟩, rfl⟩
 
-private theorem connected_in_component {T X : Set V} (hX : X ⊆ Tᶜ)
+theorem connected_in_component {T X : Set V} (hX : X ⊆ Tᶜ)
     (hc : (G.induce X).Connected) :
     ∃ C : ExteriorComponent G T, X ⊆ componentVerts C := by
   obtain ⟨x⟩ := hc.nonempty

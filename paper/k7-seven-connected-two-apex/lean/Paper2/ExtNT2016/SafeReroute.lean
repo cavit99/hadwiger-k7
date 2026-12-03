@@ -302,7 +302,7 @@ theorem feasible_of_proper_segment_replacement {S S' : LadderSubdivision G}
     rw [hvertex]
     exact (B i).finish
 
-private theorem exists_ladder_with_replacement (S : LadderSubdivision G) (e : LadderEdge)
+theorem exists_ladder_with_replacement (S : LadderSubdivision G) (e : LadderEdge)
     (q : G.Walk (S.vertex e.start) (S.vertex e.finish)) (hq : q.IsPath) {C : Set V}
     (hC : C ⊆ S.carrier.vertsᶜ)
     (hsupp : {x | x ∈ q.support} ⊆ {x | x ∈ (S.path e).support} ∪ C) :
