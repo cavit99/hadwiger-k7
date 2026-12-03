@@ -13,6 +13,11 @@ import Lean
 #print axioms Paper2.HighTangle.append_drawn_paths
 #print axioms Paper2.HighTangle.restore_annulus_prefixes
 #print axioms Paper2.HighTangle.reroute_annulus_from_clean_prefixes
+#print axioms Paper2.HighTangle.lift_quotient_linkage
+#print axioms Paper2.HighTangle.singular_of_minimum_quotient_linkage
+#print axioms Paper2.HighTangle.project_quotient_walk
+#print axioms Paper2.HighTangle.quotient_image_connected
+#print axioms Paper2.HighTangle.quotient_linkage_no_return
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -129,6 +134,11 @@ run_cmd do
       ``Paper2.HighTangle.append_drawn_paths,
       ``Paper2.HighTangle.restore_annulus_prefixes,
       ``Paper2.HighTangle.reroute_annulus_from_clean_prefixes,
+      ``Paper2.HighTangle.lift_quotient_linkage,
+      ``Paper2.HighTangle.singular_of_minimum_quotient_linkage,
+      ``Paper2.HighTangle.project_quotient_walk,
+      ``Paper2.HighTangle.quotient_image_connected,
+      ``Paper2.HighTangle.quotient_linkage_no_return,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,
