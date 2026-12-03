@@ -300,7 +300,7 @@ private theorem Stars.range_prepend {n d : ℕ} (S : Stars G X n d) (T : Stars G
 every positive number of arms and in particular the four-arm application. -/
 theorem lt2019_3_5 [Finite V] (hXY : Disjoint X Y) (m d : ℕ) :
     (∃ F : Fin m → Fan G X Y (d + 1), Pairwise fun i j ↦ Disjoint (F i).vertices (F j).vertices) ∨
-      ∃ C : Set V, C.ncard ≤ (m * (d + 1) + 1) ^ (d + 2) ∧
+      ∃ C : Set V, C.ncard ≤ (m * (d + 1)) ^ (d + 2) ∧
         ∀ F : Fan G X Y (d + 1), ∃ v, v ∈ F.vertices ∧ v ∈ C := by
   classical
   by_cases hm : Packed G X Y m d
@@ -325,13 +325,14 @@ theorem lt2019_3_5 [Finite V] (hXY : Disjoint X Y) (m d : ℕ) :
       s.walk_hits (R i).walk (s.source (R i).first_mem) (s.sink (R i).last_mem))
   let k := A.ncard + d
   obtain ⟨C, hAC, hcard, hcover⟩ := TerminalSeparation.exists_cover k (by dsimp [k]; omega) hrank
-  have hk : k + 1 ≤ m * (d + 1) + 1 := by
+  have hk : k + 1 ≤ m * (d + 1) := by
     have hh := Nat.mul_le_mul_right (d + 1) (show n + 1 ≤ m by omega)
     simp only [Nat.add_mul, one_mul] at hh
     dsimp [k]
     omega
-  let b := m * (d + 1) + 1
-  have hb : 1 ≤ b ^ (d + 1) := Nat.one_le_pow _ _ (by dsimp [b]; omega)
+  let b := m * (d + 1)
+  have hb' : 1 ≤ b := (Nat.le_add_left 1 k).trans hk
+  have hb : 1 ≤ b ^ (d + 1) := Nat.one_le_pow _ _ hb'
   have hp : (k + 1) ^ (d + 1) ≤ b ^ (d + 1) := Nat.pow_le_pow_left hk (d + 1)
   have hae : k - A.ncard + 1 = d + 1 := by dsimp [k]; omega
   rw [hae] at hcard
@@ -340,7 +341,7 @@ theorem lt2019_3_5 [Finite V] (hXY : Disjoint X Y) (m d : ℕ) :
     have hq : b - 1 ≤ (b - 1) * b ^ (d + 1) := by
       simpa only [Nat.mul_one] using Nat.mul_le_mul_left (b - 1) hb
     change A.ncard + (k + 1) ^ (d + 1) ≤ b ^ (d + 2)
-    have hbe : b - 1 + 1 = b := Nat.sub_add_cancel (by dsimp [b]; omega)
+    have hbe : b - 1 + 1 = b := Nat.sub_add_cancel hb'
     calc
       _ ≤ (b - 1) * b ^ (d + 1) + b ^ (d + 1) := Nat.add_le_add (hAb.trans hq) hp
       _ = (b - 1 + 1) * b ^ (d + 1) := by rw [Nat.add_mul, Nat.one_mul]
