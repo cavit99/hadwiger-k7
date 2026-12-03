@@ -273,7 +273,7 @@ theorem kntwbdtw_2_4_cyclic_of_spanning_rails [Finite V] (R : SectionRailBoundar
 
 /-- The cylinder drawing and obstruction alternatives with cyclic
 consecutiveness, including the pair across the closing seam. -/
-theorem kntwbdtw_2_4_cyclic : KNTWbdtw_2_4_cyclic := by
+theorem kntwbdtw_2_4_cyclic : Paper2.KNTWbdtw_2_4 := by
   intro V _ G k R hk stable hconn noTriple
   by_cases hj : R.HasJump railCyclicNext
   · exact Or.inr (Or.inl hj)

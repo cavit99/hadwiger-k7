@@ -1,21 +1,21 @@
 module
 
-public import Paper2.External
+public import Paper2.KNTWSections
 import GraphMinor.Crossing.PlanarEuler
 
 public section
 
 namespace Paper2
 
-open SectionRailBoundary (railCyclicNext)
+open SectionRailBoundary (railLinearNext railCyclicNext)
 
-/-- The cylinder alternative with consecutive rails interpreted cyclically. -/
-@[expose] def KNTWbdtw_2_4_cyclic : Prop :=
+/-- The printed cylinder alternative, with linear indices in the twist case. -/
+@[expose] def KNTWbdtw_2_4_linear : Prop :=
   ∀ {V : Type} [Finite V] {G : SimpleGraph V} {k : ℕ} (R : SectionRailBoundary G k),
     3 ≤ k → R.inducedLinkage.StableBridges → R.PortalFourConnected →
     (k = 3 → R.NoTripleBridge) →
     Nonempty R.CylinderDrawing ∨ R.HasJump railCyclicNext ∨
-      R.HasTwist railCyclicNext ∨ R.HasTunnel railCyclicNext
+      R.HasTwist railLinearNext ∨ R.HasTunnel railCyclicNext
 
 end Paper2
 
@@ -161,7 +161,7 @@ theorem k33_cyclic_twist : ∃ (G : SimpleGraph (Fin 6)) (R : SectionRailBoundar
 
 /-- The cylinder field with linear twist indices fails on three rails of `K₃,₃`.
 The middle rail is oriented opposite to the first and last rails. -/
-theorem not_kntwbdtw_2_4 : ¬ KNTWbdtw_2_4 := by
+theorem not_kntwbdtw_2_4_linear : ¬ KNTWbdtw_2_4_linear := by
   intro input
   rcases input sectionOnK33 (by decide) stable portalFourConnected (fun _ => noTripleBridge) with
     hDrawing | ⟨i, j, hne, hij, hji, _⟩ | ⟨i, j, hij, P, Q, _, hP, hQ⟩ | hTunnel
@@ -194,7 +194,5 @@ theorem not_kntwbdtw_2_4 : ¬ KNTWbdtw_2_4 := by
     exact hbad i j hij hp
   · obtain ⟨_, i, _, _, _, _, _, _, h₁, h₂, _⟩ := hTunnel
     exact sectionOnK33.advances i ((beforeEnds h₂).1.symm.trans (beforeEnds h₁).2)
-
-theorem not_externalInputs : ¬ ExternalInputs := fun input => not_kntwbdtw_2_4 input.KNTWbdtw_2_4
 
 end Paper2.ExtBridges
