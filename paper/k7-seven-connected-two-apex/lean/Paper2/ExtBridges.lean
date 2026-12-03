@@ -7,3 +7,4 @@ public import Paper2.ExtBridges.Wagner
 public import Paper2.ExtBridges.FourTerminalPockets
 public import Paper2.ExtBridges.SurfaceEuler
 public import Paper2.ExtBridges.DiscSocieties
+public import Paper2.ExtBridges.RailRerouting
