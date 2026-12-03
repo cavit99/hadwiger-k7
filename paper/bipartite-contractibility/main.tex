@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{amsart}
-\usepackage[margin=0.83in]{geometry}
+\usepackage[hmargin=0.83in,vmargin=0.78in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -551,6 +551,14 @@ $H$-minor model whose branch sets have intrinsic radius (or, for $\ell\geq5$,
 ambient diameter as in the intended assertion of~\cite[Lemma~3.13]{BLR}, whose
 literal preprint statement omits independent-path disjointness) bounded solely
 by a function of $\ell$, independent of $|V(H)|$?
+
+\section*{Formal verification}
+A companion Lean~4 formalisation available at
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
+verifies Theorems~\ref{thm:main} and~\ref{thm:radius}, Corollary~\ref{cor:flow},
+Edmonds' graphic matroid union rank formula, the property~$(*)$ and
+four-cycle equivalences, and both displayed counterexamples from Lean's
+standard axioms alone, with zero \texttt{sorry}s and zero custom axioms.
 
 \section*{Use of AI}
 During the preparation of this work the author used OpenAI and Gemini models to
