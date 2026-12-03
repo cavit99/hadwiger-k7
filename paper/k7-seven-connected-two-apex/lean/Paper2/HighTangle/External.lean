@@ -1,8 +1,11 @@
 module
 
 public import Paper2.HighTangle.AnnulusObstruction
+public import Paper2.HighTangle.Combing
 public import Paper2.HighTangle.Fans
 public import Paper2.HighTangle.LowContact
+public import Paper2.HighTangle.RootedPlanting
+public import Paper2.HighTangle.Society
 public import Paper2.OrdinaryPinwheel
 public import Paper2.HighTangle.Threshold
 
@@ -66,6 +69,15 @@ def KW2010_unique_linkage : Prop :=
 /-- Published inputs represented by the checked modules in this branch. -/
 structure HighTangleExternalInputs (D : ArrangementProjection) : Prop where
   DT2014 : DT2014_28_projection D
+  /-- Dvořák–Thomas, Theorem 27, for minors rooted at vertices
+  separated in the metric of the respectful tangle. -/
+  DT2014_rooted : DT2014_27
+  /-- Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8. -/
+  KNTWlarge : KNTWlarge_1_8
+  /-- Kawarabayashi–Norin–Thomas–Wollan, Theorems 11.1 and 11.2. -/
+  KNTWlarge_minor : KNTWlarge_11_1_11_2
+  /-- Golovach–Stamoulis–Thilikos, Corollary 1 with middle belt width five. -/
+  GST2022 : GST2022_middleFive
   LT2019 : LT2019_3_5
   NT2016 : OrdinaryPinwheel.NT2016_10_2
   DKW2012 : DKW2012_5_1

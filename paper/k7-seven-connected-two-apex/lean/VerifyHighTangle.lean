@@ -15,6 +15,8 @@ import Lean
 #print axioms Paper2.HighTangle.grid_credit_lower_bound
 #print axioms Paper2.HighTangle.exists_unpaid_degree_five
 #print axioms Paper2.HighTangle.choose_dispersed_roots
+#print axioms Paper2.HighTangle.plant_from_dispersed_supplies
+#print axioms Paper2.HighTangle.IsNestedSociety.mono
 #print axioms Paper2.HighTangle.cover_of_no_dispersed_set
 #print axioms Paper2.HighTangle.intervals_disjoint_or_overlap
 #print axioms Paper2.HighTangle.nesting_of_nonalternating
@@ -29,6 +31,7 @@ import Lean
 #print axioms Paper2.HighTangle.thresholdMajorant_mono
 #print axioms Paper2.HighTangle.thresholdMajorant_pos
 #print axioms Paper2.HighTangle.highTangle_of_spherical_arrangements
+#print axioms Paper2.HighTangle.spherical_cut_of_high_tangle
 #print axioms Paper2.HighTangle.k7_minor_of_marked_cycle
 #print axioms Paper2.HighTangle.large_attachment_class_le
 #print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
@@ -46,6 +49,7 @@ import Lean
 #print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate
 #print axioms Paper2.HighTangle.minDegree_of_connected
 #print axioms Paper2.HighTangle.nonplanar_after_removing_three_edges
+#print axioms Paper2.HighTangle.receiver_cosmopolitan_count
 #print axioms Paper2.HighTangle.k7_minor_of_labelled_k6
 #print axioms Paper2.HighTangle.k7_minor_of_wheel_and_cross
 
@@ -65,6 +69,8 @@ run_cmd do
       ``Paper2.HighTangle.grid_credit_lower_bound,
       ``Paper2.HighTangle.exists_unpaid_degree_five,
       ``Paper2.HighTangle.choose_dispersed_roots,
+      ``Paper2.HighTangle.plant_from_dispersed_supplies,
+      ``Paper2.HighTangle.IsNestedSociety.mono,
       ``Paper2.HighTangle.cover_of_no_dispersed_set,
       ``Paper2.HighTangle.intervals_disjoint_or_overlap,
       ``Paper2.HighTangle.nesting_of_nonalternating,
@@ -79,6 +85,7 @@ run_cmd do
       ``Paper2.HighTangle.thresholdMajorant_mono,
       ``Paper2.HighTangle.thresholdMajorant_pos,
       ``Paper2.HighTangle.highTangle_of_spherical_arrangements,
+      ``Paper2.HighTangle.spherical_cut_of_high_tangle,
       ``Paper2.HighTangle.k7_minor_of_marked_cycle,
       ``Paper2.HighTangle.large_attachment_class_le,
       ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
@@ -96,6 +103,7 @@ run_cmd do
       ``Paper2.HighTangle.small_contact_blocks_do_not_separate,
       ``Paper2.HighTangle.minDegree_of_connected,
       ``Paper2.HighTangle.nonplanar_after_removing_three_edges,
+      ``Paper2.HighTangle.receiver_cosmopolitan_count,
       ``Paper2.HighTangle.k7_minor_of_labelled_k6,
       ``Paper2.HighTangle.k7_minor_of_wheel_and_cross] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
