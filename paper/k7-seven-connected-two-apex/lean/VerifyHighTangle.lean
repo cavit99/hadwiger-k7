@@ -3,6 +3,12 @@ module
 import Paper2.HighTangle
 import Lean
 
+#print axioms Paper2.HighTangle.indexed_path_segment
+#print axioms Paper2.HighTangle.singular_linkage_no_return
+#print axioms Paper2.HighTangle.path_start_mem
+#print axioms Paper2.HighTangle.trim_annulus_initial_boundary
+#print axioms Paper2.HighTangle.trim_both_annulus_boundaries
+#print axioms Paper2.HighTangle.uncross_annulus_at_prescribed_gates
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -109,6 +115,12 @@ open Lean Elab Command in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for theoremName in [
+      ``Paper2.HighTangle.indexed_path_segment,
+      ``Paper2.HighTangle.singular_linkage_no_return,
+      ``Paper2.HighTangle.path_start_mem,
+      ``Paper2.HighTangle.trim_annulus_initial_boundary,
+      ``Paper2.HighTangle.trim_both_annulus_boundaries,
+      ``Paper2.HighTangle.uncross_annulus_at_prescribed_gates,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,

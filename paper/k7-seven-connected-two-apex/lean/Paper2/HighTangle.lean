@@ -20,5 +20,6 @@ public import Paper2.HighTangle.ShortStar
 public import Paper2.HighTangle.SplicedRim
 public import Paper2.HighTangle.StarBypass
 public import Paper2.HighTangle.SubcubicLift
+public import Paper2.HighTangle.TerminalAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross

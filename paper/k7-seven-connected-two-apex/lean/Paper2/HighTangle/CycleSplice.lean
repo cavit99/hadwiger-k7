@@ -52,16 +52,16 @@ def cycleInterval {v : V} (C : G.Walk v v) (i j : ℕ) : Set V :=
 def cycleComplementArc {v : V} (C : G.Walk v v) (i j : ℕ) : Set V :=
   C.getVert '' ({k | k < C.length ∧ (k ≤ i ∨ j ≤ k)} : Set ℕ)
 
-private def cycleSegment {v : V} (C : G.Walk v v) {i j : ℕ} (hij : i ≤ j) :
+private def walkSegment {a b : V} (C : G.Walk a b) {i j : ℕ} (hij : i ≤ j) :
     G.Walk (C.getVert i) (C.getVert j) :=
   ((C.take j).drop i).copy (by rw [Walk.take_getVert, inf_eq_right.mpr hij]) rfl
 
-private theorem cycleSegment_vertices {v : V} (C : G.Walk v v) {i j : ℕ} (hij : i ≤ j)
-    (hj : j ≤ C.length) : walkVertices (cycleSegment C hij) = cycleInterval C i j := by
+private theorem walkSegment_vertices {a b : V} (C : G.Walk a b) {i j : ℕ} (hij : i ≤ j)
+    (hj : j ≤ C.length) : walkVertices (walkSegment C hij) = C.getVert '' Icc i j := by
   have hlen : (C.take j).length = j := by simp [min_eq_left hj]
   have hei : i ≤ (C.take j).length := by rwa [hlen]
-  rw [show walkVertices (cycleSegment C hij) = walkVertices ((C.take j).drop i) by
-    ext x; simp only [walkVertices, cycleSegment, Walk.support_copy, mem_ofPred_eq]]
+  rw [show walkVertices (walkSegment C hij) = walkVertices ((C.take j).drop i) by
+    ext x; simp only [walkVertices, walkSegment, Walk.support_copy, mem_ofPred_eq]]
   rw [drop_vertices _ hei, hlen]
   apply Set.image_congr
   exact fun k hk => by rw [Walk.take_getVert, inf_eq_right.mpr hk.2]
@@ -107,21 +107,30 @@ private theorem comp_path {v : V} {C : G.Walk v v} (hC : C.IsCycle) {i j : ℕ}
     have : l ≤ i := hl
     omega
 
+/-- The vertices of a segment of a simple path are the image of the closed
+index interval between its ends. -/
+theorem indexed_path_segment {a b : V} (C : G.Walk a b) (hC : C.IsPath) {i j : ℕ}
+    (hij : i ≤ j) (hj : j ≤ C.length) :
+    ∃ A : G.Walk (C.getVert i) (C.getVert j), A.IsPath ∧ walkVertices A = C.getVert '' Icc i j := by
+  refine ⟨walkSegment C hij, ?_, walkSegment_vertices C hij hj⟩
+  rw [Walk.isPath_def, walkSegment, Walk.support_copy]
+  exact ((hC.take j).drop i).support_nodup
+
 /-- The increasing arc between two cycle positions keeps the relative
 indices of all its vertices. -/
 theorem indexed_cycle_arc {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}
     (hij : i ≤ j) (hj : j < C.length) :
     ∃ A : G.Walk (C.getVert i) (C.getVert j), A.IsPath ∧ A.length = j - i ∧
       (∀ k ≤ A.length, A.getVert k = C.getVert (i + k)) ∧ walkVertices A = cycleInterval C i j := by
-  let A := cycleSegment C hij
+  let A := walkSegment C hij
   have hlen : A.length = j - i := by
-    simp [A, cycleSegment, min_eq_left hj.le]
-  refine ⟨A, ?_, hlen, ?_, cycleSegment_vertices C hij hj.le⟩
-  · rw [show A = cycleSegment C hij from rfl, Walk.isPath_def, cycleSegment, Walk.support_copy]
+    simp [A, walkSegment, min_eq_left hj.le]
+  refine ⟨A, ?_, hlen, ?_, walkSegment_vertices C hij hj.le⟩
+  · rw [show A = walkSegment C hij from rfl, Walk.isPath_def, walkSegment, Walk.support_copy]
     exact ((hC.isPath_take hj).drop i).support_nodup
   · intro k hk
     have hik : i + k ≤ j := by omega
-    simp [A, cycleSegment, Walk.drop_getVert, Walk.take_getVert, inf_eq_right.mpr hik]
+    simp [A, walkSegment, Walk.drop_getVert, Walk.take_getVert, inf_eq_right.mpr hik]
 
 /-- Cutting a cycle at two ordered positions gives both directed arcs,
 with their full sets of vertices. -/
