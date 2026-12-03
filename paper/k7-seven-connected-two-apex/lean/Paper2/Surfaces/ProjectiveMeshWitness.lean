@@ -2,6 +2,7 @@ module
 
 public import Paper2.Surfaces.DrawingRelabel
 public import Paper2.Surfaces.ProjectiveGridTangle
+import Paper2.Surfaces.PlanarK33
 
 /-! A projective triangulation whose surviving regions retain a complete
 bipartite minor, with the finite vertex labels used by Theorem 3.7. -/
@@ -59,12 +60,8 @@ theorem exists_triangulation_with_persistent_k33 (b : ℕ) :
     ⟨MinorModel.ofHom i.symm.toHom i.symm.injective⟩
 
 /-- For each deletion budget the concrete projective mesh retains a
-unique non-planar component, given the planar obstruction for a complete
-bipartite minor with two classes of size three. -/
-theorem exists_triangulation_with_unique_nonplanar_component
-    (hK33 : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
-      IsMinor (completeBipartiteGraph (Fin 3) (Fin 3)) G → ¬ IsPlanar G)
-    (b : ℕ) :
+unique non-planar component. -/
+theorem exists_triangulation_with_unique_nonplanar_component (b : ℕ) :
     ∃ (j : ℕ) (D : SimpleDrawing .projective (graph j)),
       Triangulates D ∧ UniqueNonplanarAfter (graph j) b := by
   let j := 6 * (4*b + 1) + 1
@@ -72,6 +69,7 @@ theorem exists_triangulation_with_unique_nonplanar_component
   refine ⟨j, drawing (by omega), triangulates hj, ?_⟩
   apply uniqueNonplanarAfter_of_cleanCross (by omega : 1 ≤ j) (by dsimp [j]; omega)
   intro Z hZ
-  exact hK33 (cleanCross_hasK33Minor (by omega : 1 ≤ j) Z (by dsimp [j]; omega))
+  exact not_planar_of_k33_minor
+    (cleanCross_hasK33Minor (by omega : 1 ≤ j) Z (by dsimp [j]; omega))
 
 end Paper2.Surfaces.ProjectiveSquareMesh

@@ -13,6 +13,7 @@ public import Paper2.Surfaces.RetainedComponent
 public import Paper2.Surfaces.RetainedDrawing
 public import Paper2.Surfaces.MeshRouting
 public import Paper2.Surfaces.ProjectiveExclusion
+public import Paper2.Surfaces.PlanarK33
 public import Paper2.Surfaces.ProjectivePacking
 public import Paper2.Surfaces.ProjectiveSquareMesh
 public import Paper2.Surfaces.ProjectiveCharts

@@ -339,12 +339,15 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.exists_triangulation_with_persistent_k33
 #check_surface_axioms Paper2.Surfaces.projective_exclusion_of_persistent_regions
 #check_surface_axioms Paper2.Surfaces.projective_exclusion_of_clean_cross
+#check_surface_axioms Paper2.Surfaces.not_planar_of_k33_minor
 #check_surface_axioms Paper2.Surfaces.MinorModel.isIsoMinor
 #check_surface_axioms Paper2.Surfaces.ArcLayout.toPlaneEmbedding
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar_of_chart
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar
 #check_surface_axioms Paper2.Surfaces.spaced_edges_along_walk
 #check_surface_axioms Paper2.Surfaces.klein_isClosedSurface
+#check_surface_axioms Paper2.Surfaces.ProjectiveCharts.chartHomeomorph
+#check_surface_axioms Paper2.Surfaces.ProjectiveCharts.projective_isClosedSurface
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixedMeshAutomorphism
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_jump_hasK7Minor
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_split_hasK7Minor

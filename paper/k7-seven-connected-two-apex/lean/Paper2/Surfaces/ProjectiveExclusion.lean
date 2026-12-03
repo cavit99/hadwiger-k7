@@ -5,6 +5,7 @@ public import Paper2.Surfaces.Exclusion
 public import Paper2.Surfaces.Planarity
 public import Paper2.Surfaces.ProjectiveMeshWitness
 public import Paper2.Surfaces.ProjectiveRegions
+import Paper2.Surfaces.PlanarK33
 
 /-! The threshold selection and surface case split in Theorem 3.7. The
 arrangement type is retained so the cut construction can use its vortex
@@ -144,9 +145,7 @@ theorem projective_exclusion_of_cut_results
 include ext hKlein hArrange hCut hProjective in
 /-- Use the concrete clean rows and columns for the mesh tangle in Theorem
 3.7. Their surviving bipartite minor certifies non-planarity. -/
-theorem projective_exclusion_of_clean_cross
-    (hK33 : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
-      IsMinor (completeBipartiteGraph (Fin 3) (Fin 3)) G → ¬ IsPlanar G) :
+theorem projective_exclusion_of_clean_cross :
     ProjectiveTriangulationExclusion := by
   apply projective_exclusion_of_mesh_witness ext hKlein Arr skeleton hArrange a₁ u₁ b₁ b₀
     limit hCut hProjective (fun D => D.isPlanar)
@@ -154,7 +153,7 @@ theorem projective_exclusion_of_clean_cross
   obtain ⟨n,F,D,hTri,R,hR⟩ := ProjectiveSquareMesh.exists_triangulation_with_persistent_k33 b
   refine ⟨n,F,D,hTri,R,?_⟩
   intro Z hZ X _ H hMinor
-  exact hK33 ((hR Z hZ).trans hMinor)
+  exact not_planar_of_k33_minor ((hR Z hZ).trans hMinor)
 
 end
 
