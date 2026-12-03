@@ -8,6 +8,63 @@ its rectangular grid cells. -/
 
 @[expose] public section
 
+namespace Paper2.Surfaces
+
+open GraphMinor Surface Set Topology
+
+theorem openDisc_connected {X : Type} [TopologicalSpace X] {A : Set X}
+    (hA : IsOpenDisc A) : IsConnected A := by
+  obtain ⟨_,⟨h⟩⟩ := hA
+  let : ConnectedSpace OpenUnitDisc := isConnected_iff_connectedSpace.mp
+    ((convex_ball _ _).isConnected ⟨0, by simp⟩)
+  let f : OpenUnitDisc → X := Subtype.val ∘ h
+  have hf : Continuous f := continuous_subtype_val.comp h.continuous
+  have hr : f '' univ = A := by
+    rw [image_univ, show f = Subtype.val ∘ h from rfl, Set.range_comp]
+    simp [h.surjective.range_eq]
+  rw [← hr]
+  exact isConnected_univ.image f hf.continuousOn
+
+/-- A disjoint partition of the complement into open discs enumerates the
+regions of the drawing. -/
+theorem regions_of_open_discs {X I : Type} [TopologicalSpace X]
+    (D : Drawing X) (face : I → Set X) (hU : D.Uᶜ = ⋃ c, face c)
+    (hdisc : ∀ c, IsOpenDisc (face c)) (hdis : Pairwise fun c d => Disjoint (face c) (face d)) :
+    D.R = range face := by
+  change componentsIn (univ \ D.U) = _
+  rw [← compl_eq_univ_sdiff]
+  have hs (c : I) : face c ⊆ D.Uᶜ := by rw [hU]; exact subset_iUnion _ c
+  have hpart (c : I) (x : X) (hx : x ∈ face c) : connectedComponentIn D.Uᶜ x = face c := by
+    refine subset_antisymm ?_
+      ((openDisc_connected (hdisc c)).isPreconnected.subset_connectedComponentIn hx (hs c))
+    let rest := ⋃ d : {d : I // d ≠ c}, face d.val
+    have hopen : IsOpen rest := isOpen_iUnion fun d => (hdisc d.val).1
+    have hd : Disjoint (face c) rest := by
+      refine Set.disjoint_left.mpr ?_
+      rintro z hzc hzr
+      obtain ⟨d,hzd⟩ := mem_iUnion.mp hzr
+      exact Set.disjoint_left.mp (hdis d.property.symm) hzc hzd
+    have hu : D.Uᶜ ⊆ face c ∪ rest := by
+      rw [hU]
+      intro z hz
+      obtain ⟨d,hd⟩ := mem_iUnion.mp hz
+      by_cases he : d = c
+      · exact Or.inl (he ▸ hd)
+      · exact Or.inr (mem_iUnion.mpr ⟨⟨d,he⟩,hd⟩)
+    exact (isPreconnected_connectedComponentIn.subset_or_subset (hdisc c).1 hopen hd
+      ((connectedComponentIn_subset _ _).trans hu)).resolve_right
+      (fun h => Set.disjoint_left.mp hd hx (h (mem_connectedComponentIn (hs c hx))))
+  ext z
+  constructor
+  · rintro ⟨x,hx,rfl⟩
+    obtain ⟨c,hc⟩ := mem_iUnion.mp (hU ▸ hx)
+    exact ⟨c,(hpart c x hc).symm⟩
+  · rintro ⟨c,rfl⟩
+    obtain ⟨x,hx⟩ := (openDisc_connected (hdisc c)).nonempty
+    exact ⟨x,hs c hx,hpart c x hx⟩
+
+end Paper2.Surfaces
+
 namespace Paper2.Surfaces.KleinSquareMesh
 
 open GraphMinor Surface Set Topology SimpleGraph
@@ -18,7 +75,7 @@ private def planePoint (x y : ℝ) : EuclideanPlane := WithLp.toLp 2 ![x, y]
 
 def squarePlane (p : Square) : EuclideanPlane := WithLp.toLp 2 ![p.1.val, p.2.val]
 
-private theorem squarePlane_continuous : Continuous squarePlane := by
+theorem squarePlane_continuous : Continuous squarePlane := by
   apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 => ℝ)).comp
   apply continuous_pi
   intro i
@@ -26,12 +83,12 @@ private theorem squarePlane_continuous : Continuous squarePlane := by
   · exact continuous_subtype_val.comp continuous_fst
   · exact continuous_subtype_val.comp continuous_snd
 
-private theorem squarePlane_injective : Function.Injective squarePlane := by
+theorem squarePlane_injective : Function.Injective squarePlane := by
   intro p q h
   exact Prod.ext (Subtype.ext (congrArg (fun z : EuclideanPlane => z 0) h))
     (Subtype.ext (congrArg (fun z : EuclideanPlane => z 1) h))
 
-private theorem squarePlane_range (z : EuclideanPlane) :
+theorem squarePlane_range (z : EuclideanPlane) :
     z ∈ range squarePlane ↔ (z 0 ∈ Icc (0 : ℝ) 1 ∧ z 1 ∈ Icc (0 : ℝ) 1) := by
   constructor
   · rintro ⟨p, rfl⟩
@@ -285,55 +342,8 @@ theorem faces_cover (hj : 4 ≤ j) : (drawing hj).drawing.Uᶜ = ⋃ c : Cell j,
     exact fun h => squareFace_away_trace c hp ((mem_drawing_iff_gridTrace hj
       ⟨fun h => hside.1 (Or.inr h), fun h => hside.2 (Or.inr h)⟩).1 h)
 
-private theorem faces_connected (c : Cell j) : IsConnected (face c) := by
-  obtain ⟨_, ⟨h⟩⟩ := face_isOpenDisc c
-  have h₀ : IsConnected (OpenUnitDisc : Set EuclideanPlane) :=
-    (convex_ball _ _).isConnected ⟨0, by simp⟩
-  let : ConnectedSpace OpenUnitDisc := isConnected_iff_connectedSpace.mp h₀
-  let f : OpenUnitDisc → SurfaceKind.klein.Space := Subtype.val ∘ h
-  have hf : Continuous f := continuous_subtype_val.comp h.continuous
-  have hr : f '' univ = face c := by
-    rw [image_univ, show f = Subtype.val ∘ h from rfl, Set.range_comp]
-    simp [h.surjective.range_eq]
-  rw [← hr]
-  exact isConnected_univ.image f hf.continuousOn
-
-theorem drawing_regions (hj : 4 ≤ j) : (drawing hj).drawing.R = range (face (j := j)) := by
-  change componentsIn (univ \ (drawing hj).drawing.U) = _
-  rw [← compl_eq_univ_sdiff]
-  let U := (drawing hj).drawing.Uᶜ
-  have hU : U = ⋃ c : Cell j, face c := faces_cover hj
-  have hs (c : Cell j) : face c ⊆ U := by rw [hU]; exact subset_iUnion _ c
-  have hpart (c : Cell j) : ∀ x ∈ face c, connectedComponentIn U x = face c := by
-    intro x hx
-    refine subset_antisymm ?_ ((faces_connected c).isPreconnected.subset_connectedComponentIn hx (hs c))
-    let D := ⋃ d : {d : Cell j // d ≠ c}, face d.val
-    have ho : IsOpen D := isOpen_iUnion fun d => (face_isOpenDisc d.val).1
-    have hd : Disjoint (face c) D := by
-      refine Set.disjoint_left.mpr ?_
-      intro z hzc hzD
-      obtain ⟨d, hzd⟩ := mem_iUnion.mp hzD
-      exact Set.disjoint_left.mp (faces_disjoint (d.property.symm)) hzc hzd
-    have hu : U ⊆ face c ∪ D := by
-      intro z hz
-      have hzu : z ∈ ⋃ d, face d := hU ▸ hz
-      obtain ⟨d, hd⟩ := mem_iUnion.mp hzu
-      by_cases he : d = c
-      · exact Or.inl (he ▸ hd)
-      · exact Or.inr (mem_iUnion.mpr ⟨⟨d, he⟩, hd⟩)
-    have hp := isPreconnected_connectedComponentIn.subset_or_subset (face_isOpenDisc c).1 ho hd
-      ((connectedComponentIn_subset U x).trans hu)
-    exact hp.resolve_right (fun h => Set.disjoint_left.mp hd hx (h (mem_connectedComponentIn (hs c hx))))
-  ext z
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x ∈ U := hx
-    have hxu : x ∈ ⋃ c, face c := hU ▸ hx'
-    obtain ⟨c, hc⟩ := mem_iUnion.mp hxu
-    exact ⟨c, (hpart c x hc).symm⟩
-  · rintro ⟨c, rfl⟩
-    obtain ⟨x, hx⟩ := (faces_connected c).nonempty
-    exact ⟨x, hs c hx, hpart c x hx⟩
+theorem drawing_regions (hj : 4 ≤ j) : (drawing hj).drawing.R = range (face (j := j)) :=
+  regions_of_open_discs _ _ (faces_cover hj) face_isOpenDisc faces_disjoint
 
 /-- The quotient drawing is cellular. -/
 theorem drawing_twoCell (hj : 4 ≤ j) : (drawing hj).drawing.IsTwoCell := by

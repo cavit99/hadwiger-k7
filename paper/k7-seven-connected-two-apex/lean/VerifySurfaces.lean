@@ -328,3 +328,5 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.template_minor_for_large_meshes
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.vertex_mem_patch
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.jump_minor_for_large_meshes
+#check_surface_axioms Paper2.Surfaces.regions_of_open_discs
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.triangulates

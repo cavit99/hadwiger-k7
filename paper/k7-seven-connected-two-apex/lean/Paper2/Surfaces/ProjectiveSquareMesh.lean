@@ -1,8 +1,9 @@
 module
 
-public import Paper2.Surfaces.KleinSquareMesh
+public import Paper2.Surfaces.KleinMeshFaces
 public import Paper2.Surfaces.PolygonMetric
 public import Paper2.Surfaces.RobustMesh
+import Mathlib.Analysis.Convex.GaugeRescale
 
 /-! The square grid on the projective plane, with one diagonal in each
 square and antipodal identification of its boundary. Closed squares
@@ -772,6 +773,508 @@ theorem carriers_cover (j : ℕ) : (⋃ c : Cell j, carrier c) = univ := by
   obtain ⟨c,hx,hx'⟩ := exists_subinterval j (p.1.val*n) (hBounds p.1).1 (hBounds p.1).2
   obtain ⟨r,hy,hy'⟩ := exists_subinterval j (p.2.val*n) (hBounds p.2).1 (hBounds p.2).2
   exact mem_iUnion.mpr ⟨(c,r),p,⟨hx,hx',hy,hy'⟩,rfl⟩
+
+section Faces
+
+open GraphMinor Surface
+open KleinSquareMesh (affine scaled squarePlane squarePlane_continuous squarePlane_injective
+  squarePlane_range)
+
+abbrev Triangle (j : ℕ) := Cell j × Bool
+
+variable {j : ℕ}
+
+/-- Which horizontal side contains the right-angle corner. The vertical
+side is given by the Boolean of the triangle itself. -/
+private def rightSide (c : Triangle j) : Bool := by
+  classical
+  exact if reverseDiagonal j c.1.1.val c.1.2.val then c.2 else !c.2
+
+private def localCoord (rev : Bool) (k : ℕ) (x : ℝ) : ℝ :=
+  if rev then (k : ℝ) + 1 - x else x - k
+
+private theorem localCoord_combo (b : Bool) (i : ℕ) (r s a d : ℝ) (h : a + d = 1) :
+    localCoord b i (a * r + d * s) = a * localCoord b i r + d * localCoord b i s := by
+  rw [show d = 1-a by linarith]
+  cases b <;> simp [localCoord] <;> ring
+
+private def tx (c : Triangle j) (p : Square) : ℝ :=
+  localCoord (rightSide c) c.1.1.val (scaledValue j p.1)
+
+private def ty (c : Triangle j) (p : Square) : ℝ :=
+  localCoord c.2 c.1.2.val (scaledValue j p.2)
+
+private def openTriangle (c : Triangle j) : Set Square :=
+  {p | 0 < tx c p ∧ 0 < ty c p ∧ tx c p + ty c p < 1}
+
+private def closedTriangle (c : Triangle j) : Set Square :=
+  {p | 0 ≤ tx c p ∧ 0 ≤ ty c p ∧ tx c p + ty c p ≤ 1}
+
+private def face (c : Triangle j) : Set SurfaceKind.projective.Space :=
+  projectivePoint '' openTriangle c
+
+private theorem localCoord_bounds (b : Bool) (k : ℕ) {x : ℝ}
+    (h₀ : 0 ≤ localCoord b k x) (h₁ : localCoord b k x ≤ 1) :
+    (k : ℝ) ≤ x ∧ x ≤ (k : ℝ) + 1 := by
+  cases b <;> simp [localCoord] at h₀ h₁ <;> constructor <;> linarith
+
+private theorem localCoord_strict (b : Bool) (k : ℕ) {x : ℝ}
+    (h₀ : 0 < localCoord b k x) (h₁ : localCoord b k x < 1) :
+    (k : ℝ) < x ∧ x < (k : ℝ) + 1 := by
+  cases b <;> simp [localCoord] at h₀ h₁ <;> constructor <;> linarith
+
+private theorem triangle_strict (c : Triangle j) {p : Square} (hp : p ∈ openTriangle c) :
+    let x := scaledValue j p.1
+    let y := scaledValue j p.2
+    ((c.1.1.val : ℝ) < x ∧ x < (c.1.1.val : ℝ) + 1) ∧
+      ((c.1.2.val : ℝ) < y ∧ y < (c.1.2.val : ℝ) + 1) := by
+  change 0 < tx c p ∧ 0 < ty c p ∧ tx c p + ty c p < 1 at hp
+  have hx : tx c p < 1 := by linarith [hp.2.1, hp.2.2]
+  have hy : ty c p < 1 := by linarith [hp.1, hp.2.2]
+  exact ⟨localCoord_strict _ _ hp.1 hx, localCoord_strict _ _ hp.2.1 hy⟩
+
+private theorem openTriangle_off_seam (c : Triangle j) (p : Square)
+    (hp : p ∈ openTriangle c) : ¬ SquareBoundary p := by
+  obtain ⟨⟨hx₀,hx₁⟩,hy₀,hy₁⟩ := triangle_strict c hp
+  have bound (i : Fin (j+1)) (t : unitInterval) (h₀ : (i.val : ℝ) < scaledValue j t)
+      (h₁ : scaledValue j t < (i.val : ℝ) + 1) : ¬ OnSide t := by
+    rintro (rfl | rfl)
+    · exact (Nat.cast_nonneg i.val).not_gt (by simpa [scaledValue] using h₀)
+    · have hi : (i.val : ℝ) + 1 ≤ (j+1 : ℕ) := by exact_mod_cast i.isLt
+      simp [scaledValue] at h₁
+      exact (not_lt_of_ge hi) (by simpa using h₁)
+  exact fun h => h.elim (bound c.1.1 p.1 hx₀ hx₁) (bound c.1.2 p.2 hy₀ hy₁)
+
+private theorem openTriangle_open (c : Triangle j) : IsOpen (openTriangle c) := by
+  have hx : Continuous (tx c) := by unfold tx localCoord scaledValue; split <;> fun_prop
+  have hy : Continuous (ty c) := by unfold ty localCoord scaledValue; split <;> fun_prop
+  exact (isOpen_lt continuous_const hx).inter
+    ((isOpen_lt continuous_const hy).inter (isOpen_lt (hx.add hy) continuous_const))
+
+private theorem closedTriangle_closed (c : Triangle j) : IsClosed (closedTriangle c) := by
+  have hx : Continuous (tx c) := by unfold tx localCoord scaledValue; split <;> fun_prop
+  have hy : Continuous (ty c) := by unfold ty localCoord scaledValue; split <;> fun_prop
+  exact (isClosed_le continuous_const hx).inter
+    ((isClosed_le continuous_const hy).inter (isClosed_le (hx.add hy) continuous_const))
+
+private def cellCoord (i : Fin (j+1)) (t : unitInterval) : unitInterval :=
+  scaled (j+1) (by omega) (i.val + t.val)
+    ⟨add_nonneg (Nat.cast_nonneg _) t.property.1, by
+      have hi : (i.val : ℝ) + 1 ≤ (j+1 : ℕ) := by exact_mod_cast i.isLt
+      exact (add_le_add_right t.property.2 (i.val : ℝ)).trans hi⟩
+
+private theorem cellCoord_scaled (i : Fin (j+1)) (t : unitInterval) :
+    scaledValue j (cellCoord i t) = i.val + t.val :=
+  div_mul_cancel₀ _ (by positivity)
+
+private theorem localCoord_cellCoord (b : Bool) (i : Fin (j+1)) (t : unitInterval) :
+    localCoord b i.val (scaledValue j (cellCoord i (intervalFlip b t))) = t.val := by
+  rw [cellCoord_scaled]
+  cases b <;> simp [localCoord, unitInterval.coe_symm_eq]
+
+private theorem triangle_nonempty (c : Triangle j) : (openTriangle c).Nonempty := by
+  let t : unitInterval := ⟨1/4, by norm_num, by norm_num⟩
+  let p : Square := (cellCoord c.1.1 (intervalFlip (rightSide c) t),
+    cellCoord c.1.2 (intervalFlip c.2 t))
+  refine ⟨p, ?_⟩
+  have hx : tx c p = t.val := localCoord_cellCoord _ _ _
+  have hy : ty c p = t.val := localCoord_cellCoord _ _ _
+  change 0 < tx c p ∧ 0 < ty c p ∧ tx c p + ty c p < 1
+  rw [hx,hy]
+  norm_num [t]
+
+private theorem face_openDisc (c : Triangle j) : IsOpenDisc (face c) := by
+  let x : EuclideanPlane → ℝ := fun z => localCoord (rightSide c) c.1.1.val (z 0 * (j+1 : ℕ))
+  let y : EuclideanPlane → ℝ := fun z => localCoord c.2 c.1.2.val (z 1 * (j+1 : ℕ))
+  let B : Set EuclideanPlane := {z | 0 < x z ∧ 0 < y z ∧ x z + y z < 1}
+  have hx : Continuous x := by unfold x localCoord; split <;> fun_prop
+  have hy : Continuous y := by unfold y localCoord; split <;> fun_prop
+  have hopen : IsOpen B := (isOpen_lt continuous_const hx).inter
+    ((isOpen_lt continuous_const hy).inter (isOpen_lt (hx.add hy) continuous_const))
+  have hconv : Convex ℝ B := by
+    intro u hu v hv a d ha hd had
+    change 0 < x u ∧ 0 < y u ∧ x u + y u < 1 at hu
+    change 0 < x v ∧ 0 < y v ∧ x v + y v < 1 at hv
+    have hx' : x (a • u + d • v) = a * x u + d * x v := by
+      change localCoord _ _ ((a * u 0 + d * v 0) * _) = _
+      rw [add_mul, mul_assoc, mul_assoc, localCoord_combo _ _ _ _ _ _ had]
+    have hy' : y (a • u + d • v) = a * y u + d * y v := by
+      change localCoord _ _ ((a * u 1 + d * v 1) * _) = _
+      rw [add_mul, mul_assoc, mul_assoc, localCoord_combo _ _ _ _ _ _ had]
+    change 0 < x (a • u + d • v) ∧ 0 < y (a • u + d • v) ∧
+      x (a • u + d • v) + y (a • u + d • v) < 1
+    rw [hx',hy']
+    have pos (r s : ℝ) (hr : 0 < r) (hs : 0 < s) : 0 < a*r + d*s := by
+      rcases ha.lt_or_eq with h | h
+      · exact add_pos_of_pos_of_nonneg (mul_pos h hr) (mul_nonneg hd hs.le)
+      · exact add_pos_of_nonneg_of_pos (mul_nonneg ha hr.le) (mul_pos (by linarith) hs)
+    exact ⟨pos _ _ hu.1 hv.1, pos _ _ hu.2.1 hv.2.1,
+      by nlinarith [pos _ _ (sub_pos.mpr hu.2.2) (sub_pos.mpr hv.2.2)]⟩
+  have hR : B ⊆ range squarePlane := by
+    intro z hz
+    change 0 < x z ∧ 0 < y z ∧ x z + y z < 1 at hz
+    have bound (i : Fin (j+1)) (v : ℝ) (b : Bool)
+        (h₀ : 0 ≤ localCoord b i.val (v * (j+1 : ℕ)))
+        (h₁ : localCoord b i.val (v * (j+1 : ℕ)) ≤ 1) : v ∈ Icc (0 : ℝ) 1 := by
+      obtain ⟨hlo,hhi⟩ := localCoord_bounds b i.val h₀ h₁
+      have hi : (i.val : ℝ) + 1 ≤ (j+1 : ℕ) := by exact_mod_cast i.isLt
+      exact ⟨nonneg_of_mul_nonneg_left ((Nat.cast_nonneg _).trans hlo) (by positivity),
+        le_of_mul_le_mul_right (by simpa using hhi.trans hi) (by positivity)⟩
+    exact (squarePlane_range z).mpr
+      ⟨bound c.1.1 (z 0) _ hz.1.le (by linarith [hz.2.1, hz.2.2]),
+        bound c.1.2 (z 1) _ hz.2.1.le (by linarith [hz.1, hz.2.2])⟩
+  obtain ⟨p,hp⟩ := triangle_nonempty c
+  have hB : (interior B).Nonempty := ⟨squarePlane p, hopen.interior_eq.symm ▸ hp⟩
+  obtain ⟨e,he,_,_⟩ := exists_homeomorph_image_interior_closure_frontier_eq_unitBall
+    hconv hB ((isCompact_range squarePlane_continuous).isBounded.subset hR)
+  rw [hopen.interior_eq] at he
+  let home : openTriangle c ≃ₜ B :=
+    (squarePlane_continuous.isClosedEmbedding squarePlane_injective).isEmbedding.homeomorphOfSubsetRange hR
+  exact ⟨isOpen_projectivePoint_image_interior (openTriangle_off_seam c) (openTriangle_open c),
+    ⟨(((e.image B).trans (Homeomorph.setCongr he)).symm.trans home.symm).trans
+      (projectivePoint_interiorChart (openTriangle_off_seam c) (openTriangle_open c))⟩⟩
+
+private theorem closure_openTriangle (c : Triangle j) : closure (openTriangle c) = closedTriangle c := by
+  refine subset_antisymm (closure_minimal (fun p hp => ?_) (closedTriangle_closed c)) ?_
+  · exact ⟨hp.1.le, hp.2.1.le, hp.2.2.le⟩
+  intro p hp
+  obtain ⟨q,hq⟩ := triangle_nonempty c
+  let mix := KleinSquareMesh.mixSquare p q
+  have hmix : Continuous mix := by
+    apply Continuous.prodMk <;> apply Continuous.subtype_mk <;> fun_prop
+  have hsub : mix '' arcInterior ⊆ openTriangle c := by
+    rintro _ ⟨t,ht,rfl⟩
+    have ht₀ : 0 < t.val := ht.1
+    have ht₁ : 0 ≤ 1-t.val := sub_nonneg.mpr ht.2.le
+    have hcoord (b : Bool) (i : ℕ) (u v : unitInterval) :
+        localCoord b i (scaledValue j (KleinSquareMesh.mixCoord u v t)) =
+          (1-t.val)*localCoord b i (scaledValue j u) + t.val*localCoord b i (scaledValue j v) := by
+      unfold scaledValue
+      change localCoord b i (((1-t.val)*u.val+t.val*v.val) * _) = _
+      rw [add_mul, mul_assoc, mul_assoc, localCoord_combo _ _ _ _ _ _ (sub_add_cancel _ _)]
+    have hx : tx c (mix t) = (1-t.val)*tx c p + t.val*tx c q := hcoord _ _ _ _
+    have hy : ty c (mix t) = (1-t.val)*ty c p + t.val*ty c q := hcoord _ _ _ _
+    change 0 < tx c (mix t) ∧ 0 < ty c (mix t) ∧ tx c (mix t) + ty c (mix t) < 1
+    rw [hx,hy]
+    exact ⟨add_pos_of_nonneg_of_pos (mul_nonneg ht₁ hp.1) (mul_pos ht₀ hq.1),
+      add_pos_of_nonneg_of_pos (mul_nonneg ht₁ hp.2.1) (mul_pos ht₀ hq.2.1),
+      by nlinarith [mul_nonneg ht₁ (sub_nonneg.mpr hp.2.2),
+        mul_pos ht₀ (sub_pos.mpr hq.2.2)]⟩
+  apply closure_mono hsub
+  rw [closure_arcInterior_image hmix]
+  exact ⟨0, by
+    apply Prod.ext <;> apply Subtype.ext <;>
+      simp [mix, KleinSquareMesh.mixSquare, KleinSquareMesh.mixCoord]⟩
+
+private theorem frontier_face (c : Triangle j) :
+    frontier (face c) = projectivePoint '' (closedTriangle c \ openTriangle c) := by
+  rw [frontier, (face_openDisc c).1.interior_eq]
+  change closure (projectivePoint '' openTriangle c) \ projectivePoint '' openTriangle c = _
+  rw [continuous_projectivePoint.isClosedMap.closure_image_eq_of_continuous continuous_projectivePoint,
+    closure_openTriangle]
+  ext z
+  constructor
+  · rintro ⟨⟨p,hp,rfl⟩,hn⟩
+    exact ⟨p,⟨hp,fun h => hn ⟨p,h,rfl⟩⟩,rfl⟩
+  · rintro ⟨p,⟨hp,hn⟩,rfl⟩
+    exact ⟨⟨p,hp,rfl⟩,fun h => hn
+      ((projectivePoint_image_preimage_interior (openTriangle_off_seam c)).subset h)⟩
+
+private def base (c : Triangle j) : Grid j := corner c.1 (rightSide c) c.2
+private def horizontalEnd (c : Triangle j) : Grid j := corner c.1 (!rightSide c) c.2
+private def verticalEnd (c : Triangle j) : Grid j := corner c.1 (rightSide c) (!c.2)
+
+private theorem corner_localCoord (b t : Bool) (i : ℕ) :
+    localCoord b i (i + if t then 1 else 0) = if b == t then 0 else 1 := by
+  cases b <;> cases t <;> simp [localCoord]
+
+private theorem corner_coords (c : Triangle j) (b d : Bool) :
+    tx c (square (corner c.1 b d)) = (if rightSide c == b then 0 else 1) ∧
+      ty c (square (corner c.1 b d)) = (if c.2 == d then 0 else 1) := by
+  have eqX : (corner c.1 b d).1.val = c.1.1.val + if b then 1 else 0 := rfl
+  have eqY : (corner c.1 b d).2.val = c.1.2.val + if d then 1 else 0 := rfl
+  unfold tx ty
+  change localCoord _ _ ((coord _).val * _) = _ ∧ localCoord _ _ ((coord _).val * _) = _
+  rw [coord_mul,coord_mul,eqX,eqY]
+  refine ⟨?_, ?_⟩
+  · cases b
+    · simpa using corner_localCoord (rightSide c) false c.1.1.val
+    · simpa using corner_localCoord (rightSide c) true c.1.1.val
+  · cases d
+    · simpa using corner_localCoord c.2 false c.1.2.val
+    · simpa using corner_localCoord c.2 true c.1.2.val
+
+private theorem base_coords (c : Triangle j) :
+    tx c (square (base c)) = 0 ∧ ty c (square (base c)) = 0 := by
+  simpa [base] using corner_coords c (rightSide c) c.2
+
+private theorem horizontal_coords (c : Triangle j) :
+    tx c (square (horizontalEnd c)) = 1 ∧ ty c (square (horizontalEnd c)) = 0 := by
+  simpa [horizontalEnd] using corner_coords c (!rightSide c) c.2
+
+private theorem vertical_coords (c : Triangle j) :
+    tx c (square (verticalEnd c)) = 0 ∧ ty c (square (verticalEnd c)) = 1 := by
+  simpa [verticalEnd] using corner_coords c (rightSide c) (!c.2)
+
+private theorem rawArc_coords (c : Triangle j) (a b : Grid j) (t : unitInterval) :
+    tx c (rawArc a b t) = (1-t.val)*tx c (square a) + t.val*tx c (square b) ∧
+      ty c (rawArc a b t) = (1-t.val)*ty c (square a) + t.val*ty c (square b) := by
+  unfold tx ty
+  rw [arc_scaled_x, arc_scaled_y]
+  simp only [scaledValue, square, coord_mul, affine]
+  exact ⟨localCoord_combo _ _ _ _ _ _ (sub_add_cancel _ _),
+    localCoord_combo _ _ _ _ _ _ (sub_add_cancel _ _)⟩
+
+private theorem triangle_coords_injective (c : Triangle j) {p q : Square}
+    (hx : tx c p = tx c q) (hy : ty c p = ty c q) : p = q := by
+  have injective (b : Bool) (i : ℕ) : Function.Injective (localCoord b i ∘ scaledValue j) := by
+    intro u v h
+    apply scaledValue_injective j
+    change localCoord b i _ = localCoord b i _ at h
+    cases b <;> simp [localCoord] at h <;> linarith
+  exact Prod.ext (injective (rightSide c) c.1.1.val hx) (injective c.2 c.1.2.val hy)
+
+private theorem triangle_boundary (c : Triangle j) :
+    closedTriangle c \ openTriangle c =
+      (range (rawArc (base c) (horizontalEnd c)) ∪ range (rawArc (horizontalEnd c) (verticalEnd c))) ∪
+        range (rawArc (base c) (verticalEnd c)) := by
+  have onHorizontal (t : unitInterval) :
+      tx c (rawArc (base c) (horizontalEnd c) t) = t.val ∧ ty c (rawArc (base c) (horizontalEnd c) t) = 0 := by
+    simpa [(base_coords c).1,(base_coords c).2,(horizontal_coords c).1,(horizontal_coords c).2]
+      using rawArc_coords c (base c) (horizontalEnd c) t
+  have onVertical (t : unitInterval) :
+      tx c (rawArc (base c) (verticalEnd c) t) = 0 ∧ ty c (rawArc (base c) (verticalEnd c) t) = t.val := by
+    simpa [(base_coords c).1,(base_coords c).2,(vertical_coords c).1,(vertical_coords c).2]
+      using rawArc_coords c (base c) (verticalEnd c) t
+  have onDiagonal (t : unitInterval) :
+      tx c (rawArc (horizontalEnd c) (verticalEnd c) t) = 1-t.val ∧ ty c (rawArc (horizontalEnd c) (verticalEnd c) t) = t.val := by
+    simpa [(horizontal_coords c).1,(horizontal_coords c).2,(vertical_coords c).1,(vertical_coords c).2]
+      using rawArc_coords c (horizontalEnd c) (verticalEnd c) t
+  ext p
+  constructor
+  · rintro ⟨hp,hn⟩
+    change 0 ≤ tx c p ∧ 0 ≤ ty c p ∧ tx c p + ty c p ≤ 1 at hp
+    change ¬ (0 < tx c p ∧ 0 < ty c p ∧ tx c p + ty c p < 1) at hn
+    have hx : tx c p ≤ 1 := by linarith [hp.2.1, hp.2.2]
+    have hy : ty c p ≤ 1 := by linarith [hp.1, hp.2.2]
+    rcases hp.1.eq_or_lt with h | h
+    · let t : unitInterval := ⟨ty c p,hp.2.1,hy⟩
+      exact Or.inr ⟨t,triangle_coords_injective c ((onVertical t).1.trans h) (onVertical t).2⟩
+    rcases hp.2.1.eq_or_lt with h' | h'
+    · let t : unitInterval := ⟨tx c p,hp.1,hx⟩
+      exact Or.inl (Or.inl ⟨t,triangle_coords_injective c (onHorizontal t).1 ((onHorizontal t).2.trans h')⟩)
+    have hs : tx c p + ty c p = 1 := hp.2.2.antisymm (le_of_not_gt fun he => hn ⟨h,h',he⟩)
+    let t : unitInterval := ⟨ty c p,hp.2.1,hy⟩
+    exact Or.inl (Or.inr ⟨t,triangle_coords_injective c ((onDiagonal t).1.trans (by
+      change 1-ty c p = tx c p
+      linarith)) (onDiagonal t).2⟩)
+  · rintro ((⟨t,rfl⟩ | ⟨t,rfl⟩) | ⟨t,rfl⟩)
+    all_goals
+      change (0 ≤ tx c _ ∧ 0 ≤ ty c _ ∧ tx c _ + ty c _ ≤ 1) ∧
+        ¬ (0 < tx c _ ∧ 0 < ty c _ ∧ tx c _ + ty c _ < 1)
+      first
+        | rw [(onHorizontal t).1,(onHorizontal t).2]
+        | rw [(onDiagonal t).1,(onDiagonal t).2]
+        | rw [(onVertical t).1,(onVertical t).2]
+      have ht := t.property
+      exact ⟨⟨by linarith [ht.1,ht.2], by linarith [ht.1],
+        by linarith [ht.2]⟩, by rintro ⟨a,b,h⟩; linarith⟩
+
+private theorem rawArc_reverse (a b : Grid j) (t : unitInterval) :
+    rawArc b a (unitInterval.symm t) = rawArc a b t := by
+  apply Prod.ext <;> apply scaledValue_injective j
+  · rw [arc_scaled_x,arc_scaled_x]
+    simp only [affine,unitInterval.coe_symm_eq]
+    ring
+  · rw [arc_scaled_y,arc_scaled_y]
+    simp only [affine,unitInterval.coe_symm_eq]
+    ring
+
+private theorem arc_range_reverse (a b : Grid j) : range (arc b a) = range (arc a b) := by
+  ext z
+  constructor <;> rintro ⟨t,rfl⟩
+  · exact ⟨unitInterval.symm t,congrArg projectivePoint (rawArc_reverse b a t)⟩
+  · exact ⟨unitInterval.symm t,congrArg projectivePoint (rawArc_reverse a b t)⟩
+
+private theorem triangle_steps (c : Triangle j) :
+    (Step (base c) (horizontalEnd c) ∨ Step (horizontalEnd c) (base c)) ∧
+    (Step (horizontalEnd c) (verticalEnd c) ∨ Step (verticalEnd c) (horizontalEnd c)) ∧
+    (Step (base c) (verticalEnd c) ∨ Step (verticalEnd c) (base c)) := by
+  classical
+  rcases c with ⟨⟨x,y⟩,b⟩
+  by_cases h : reverseDiagonal j x.val y.val <;> cases b <;>
+    simp [base,horizontalEnd,verticalEnd,corner,rightSide,Step,h]
+
+private theorem edge_of_side (hj : 2 ≤ j) {a b : Grid j} (h : Step a b ∨ Step b a) :
+    ∃ e : (graph j).edgeSet, e.val = s(vertex a,vertex b) ∧
+      closure ((drawing (by omega : 1 ≤ j)).edge e).val = range (arc a b) := by
+  rcases h with h | h
+  · exact ⟨⟨_,graph_step (by omega) h⟩,rfl,drawing_closed_edge_of_step hj h⟩
+  · exact ⟨⟨_,graph_step (by omega) h⟩,Sym2.eq_swap ..,
+      (drawing_closed_edge_of_step hj h).trans (arc_range_reverse a b)⟩
+
+private theorem side_in_support (hj : 2 ≤ j) {a b : Grid j} (h : Step a b ∨ Step b a) :
+    range (arc a b) ⊆ (drawing (by omega : 1 ≤ j)).drawing.U := by
+  rw [drawing_support hj]
+  rcases h with h | h
+  · exact fun _ hz => Or.inr (mem_iUnion.mpr ⟨a, mem_iUnion.mpr ⟨b, mem_iUnion.mpr ⟨h,hz⟩⟩⟩)
+  · rw [← arc_range_reverse a b]
+    exact fun _ hz => Or.inr (mem_iUnion.mpr ⟨b, mem_iUnion.mpr ⟨a, mem_iUnion.mpr ⟨h,hz⟩⟩⟩)
+
+private theorem image_rawArc (a b : Grid j) :
+    projectivePoint '' range (rawArc a b) = range (arc a b) := by
+  rw [← range_comp]
+  rfl
+
+private theorem boundary_in_support (hj : 2 ≤ j) (c : Triangle j) :
+    frontier (face c) ⊆ (drawing (by omega : 1 ≤ j)).drawing.U := by
+  simp only [frontier_face,triangle_boundary,image_union,image_rawArc]
+  obtain ⟨h₁,h₂,h₃⟩ := triangle_steps c
+  exact union_subset
+    (union_subset (side_in_support hj h₁) (side_in_support hj h₂)) (side_in_support hj h₃)
+
+private theorem triangle_complement (c : Cell j) (p : Square) :
+    tx (c,true) p = 1-tx (c,false) p ∧ ty (c,true) p = 1-ty (c,false) p := by
+  classical
+  by_cases h : reverseDiagonal j c.1.val c.2.val <;>
+    constructor <;> simp [tx,ty,localCoord,rightSide,h] <;> ring
+
+private theorem triangle_closed_cover (c : Cell j) {p : Square} (hp : p ∈ rect c) :
+    ∃ b : Bool, p ∈ closedTriangle (c,b) := by
+  have lower (b : Bool) (k : ℕ) (u : ℝ) (h₀ : k ≤ u) (h₁ : u ≤ (k : ℝ)+1) :
+      0 ≤ localCoord b k u := by cases b <;> simp [localCoord] <;> linarith
+  have inside (b : Bool) : 0 ≤ tx (c,b) p ∧ 0 ≤ ty (c,b) p :=
+    ⟨lower _ _ _ hp.1 hp.2.1,lower _ _ _ hp.2.2.1 hp.2.2.2⟩
+  by_cases h : tx (c,false) p + ty (c,false) p ≤ 1
+  · exact ⟨false,(inside false).1,(inside false).2,h⟩
+  · refine ⟨true,(inside true).1,(inside true).2,?_⟩
+    obtain ⟨hx,hy⟩ := triangle_complement c p
+    rw [hx,hy]
+    linarith
+
+private theorem face_disjoint : Pairwise fun c d : Triangle j => Disjoint (face c) (face d) := by
+  intro c d hcd
+  refine Set.disjoint_left.mpr ?_
+  rintro _ ⟨p,hp,rfl⟩ ⟨q,hq,he⟩
+  have hpq := projectivePoint_eq_of_interior (openTriangle_off_seam d _ hq) he
+  subst q
+  obtain ⟨⟨hx₀,hx₁⟩,hy₀,hy₁⟩ := triangle_strict c hp
+  obtain ⟨⟨hx₀',hx₁'⟩,hy₀',hy₁'⟩ := triangle_strict d hq
+  have hc : c.1 = d.1 := Prod.ext
+    (Fin.ext (congrArg Prod.fst ((code_interior _ hx₀ hx₁).symm.trans (code_interior _ hx₀' hx₁'))))
+    (Fin.ext (congrArg Prod.fst ((code_interior _ hy₀ hy₁).symm.trans (code_interior _ hy₀' hy₁'))))
+  rcases c with ⟨c,b⟩
+  rcases d with ⟨d,b'⟩
+  change c = d at hc
+  subst d
+  have hb : b ≠ b' := fun h => hcd (Prod.ext rfl h)
+  change 0 < tx (c,b) p ∧ 0 < ty (c,b) p ∧ tx (c,b) p + ty (c,b) p < 1 at hp
+  change 0 < tx (c,b') p ∧ 0 < ty (c,b') p ∧ tx (c,b') p + ty (c,b') p < 1 at hq
+  obtain ⟨hx,hy⟩ := triangle_complement c p
+  cases b <;> cases b' <;> first | exact hb rfl | linarith [hp.2.2,hq.2.2]
+
+private theorem triangle_off_grid (c : Triangle j) {p : Square} (hp : p ∈ openTriangle c)
+    (a : Grid j) : projectivePoint p ≠ point a := by
+  intro h
+  have he : p = square a := projectivePoint_eq_of_interior (openTriangle_off_seam c _ hp) h
+  have hx := (triangle_strict c hp).1
+  rw [he] at hx
+  change (c.1.1.val : ℝ) < (coord a.1).val * (j+1 : ℕ) ∧
+    (coord a.1).val * (j+1 : ℕ) < (c.1.1.val : ℝ)+1 at hx
+  rw [coord_mul] at hx
+  have hlo : c.1.1.val < a.1.val := by exact_mod_cast hx.1
+  have hhi : a.1.val < c.1.1.val+1 := by exact_mod_cast hx.2
+  omega
+
+private theorem triangle_off_arc (c : Triangle j) {p : Square} (hp : p ∈ openTriangle c)
+    {a b : Grid j} (hs : Step a b) (t : unitInterval) : projectivePoint p ≠ arc a b t := by
+  rcases ArcLayout.endpoint_or_interior t with rfl | rfl | ht
+  · rw [arc_at_first]
+    exact triangle_off_grid c hp a
+  · rw [arc_at_last]
+    exact triangle_off_grid c hp b
+  intro h
+  have he : p = rawArc a b t := projectivePoint_eq_of_interior (openTriangle_off_seam c _ hp) h
+  obtain ⟨⟨hx₀,hx₁⟩,hy₀,hy₁⟩ := triangle_strict c hp
+  have hcX := (code_interior _ hx₀ hx₁)
+  have hcY := (code_interior _ hy₀ hy₁)
+  rw [he] at hcX hcY
+  have ha := arc_codes hs ht
+  dsimp only at ha
+  rw [hcX,hcY] at ha
+  have tsum : tx c p + ty c p < 1 := hp.2.2
+  rw [he] at tsum
+  unfold tx ty at tsum
+  rw [arc_scaled_x,arc_scaled_y] at tsum
+  rcases ha with ⟨_,_,hy⟩ | ⟨_,hx,_⟩ | ⟨hx,hy,hdiag,hc,hd⟩ | ⟨hx,hy,hdiag,hc,hd⟩
+  · exact of_eq_true (congrArg Prod.snd hy)
+  · exact of_eq_true (congrArg Prod.snd hx)
+  · have hc' : c.1.1.val = a.1.val := congrArg Prod.fst hc
+    have hd' : c.1.2.val = a.2.val := congrArg Prod.fst hd
+    rw [hx,hy,KleinSquareMesh.affine_succ,KleinSquareMesh.affine_succ] at tsum
+    simp [rightSide,hc',hd',hdiag,localCoord] at tsum
+    cases hside : c.2 <;> simp [hside] at tsum
+  · have hc' : c.1.1.val = b.1.val := congrArg Prod.fst hc
+    have hd' : c.1.2.val = a.2.val := congrArg Prod.fst hd
+    rw [← hx,hy,KleinSquareMesh.affine_succ_rev,KleinSquareMesh.affine_succ] at tsum
+    simp [rightSide,hc',hd',hdiag,localCoord] at tsum
+    cases hside : c.2 <;> simp [hside] at tsum
+
+private theorem faces_cover (hj : 2 ≤ j) :
+    (drawing (by omega : 1 ≤ j)).drawing.Uᶜ = ⋃ c : Triangle j, face c := by
+  ext z
+  constructor
+  · intro hz
+    have hc : z ∈ ⋃ c : Cell j, carrier c := by rw [carriers_cover]; trivial
+    obtain ⟨c,p,hp,rfl⟩ := mem_iUnion.mp hc
+    obtain ⟨b,hb⟩ := triangle_closed_cover c hp
+    refine mem_iUnion.mpr ⟨(c,b),p,?_ ,rfl⟩
+    by_contra h
+    apply hz
+    apply boundary_in_support hj (c,b)
+    rw [frontier_face]
+    exact ⟨p,⟨hb,h⟩,rfl⟩
+  · intro hz
+    obtain ⟨c,p,hp,rfl⟩ := mem_iUnion.mp hz
+    intro h
+    rw [drawing_support hj] at h
+    rcases h with ⟨a,ha⟩ | h
+    · exact triangle_off_grid c hp a ha.symm
+    obtain ⟨a,h⟩ := mem_iUnion.mp h
+    obtain ⟨b,h⟩ := mem_iUnion.mp h
+    obtain ⟨hs,t,he⟩ := mem_iUnion.mp h
+    exact triangle_off_arc c hp hs t he.symm
+
+private theorem drawing_regions (hj : 2 ≤ j) :
+    (drawing (by omega : 1 ≤ j)).drawing.R = range (face (j := j)) :=
+  regions_of_open_discs _ _ (faces_cover hj) face_openDisc face_disjoint
+
+/-- The quotient drawing is a triangulation, including the faces incident
+with the identified sides of the square. -/
+theorem triangulates (hj : 2 ≤ j) : Triangulates (drawing (by omega : 1 ≤ j)) := by
+  refine ⟨⟨?_,?_⟩,?_⟩
+  · exact inferInstanceAs (ConnectedSpace (Quotient (Relation.EqvGen.setoid projectiveSide)))
+  · intro f hf
+    rw [drawing_regions hj] at hf
+    obtain ⟨c,rfl⟩ := hf
+    exact face_openDisc c
+  intro f hf
+  rw [drawing_regions hj] at hf
+  obtain ⟨c,rfl⟩ := hf
+  obtain ⟨h₁,h₂,h₃⟩ := triangle_steps c
+  obtain ⟨ab,eab,hab⟩ := edge_of_side hj h₁
+  obtain ⟨bc,ebc,hbc⟩ := edge_of_side hj h₂
+  obtain ⟨ca,eca,hca⟩ := edge_of_side hj h₃
+  have distinct {x y : Vertex j} (e : (graph j).edgeSet) (he : e.val = s(x,y)) : x ≠ y := by
+    have h := e.property
+    rw [he] at h
+    exact (show (graph j).Adj x y from h).ne
+  refine ⟨vertex (base c),vertex (horizontalEnd c),vertex (verticalEnd c),ab,bc,ca,
+    distinct ab eab,distinct bc ebc,distinct ca (eca.trans (Sym2.eq_swap ..)),
+    eab,ebc,eca.trans (Sym2.eq_swap ..),?_⟩
+  simp only [frontier_face,triangle_boundary,image_union,image_rawArc,hab,hbc,hca,union_assoc]
+
+end Faces
 
 theorem rect_diameter {j : ℕ} (c : Cell j) {p q : Square} (hp : p ∈ rect c) (hq : q ∈ rect c) :
     dist p q ≤ 1 / (j+1 : ℕ) := by
