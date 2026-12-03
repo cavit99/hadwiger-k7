@@ -16,6 +16,7 @@ public import Paper2.HighTangle.NestedLadder
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
 public import Paper2.HighTangle.ShortStar
+public import Paper2.HighTangle.StarBypass
 public import Paper2.HighTangle.SubcubicLift
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross

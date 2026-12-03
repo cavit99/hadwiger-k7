@@ -42,7 +42,8 @@ theorem cycle_support {v : V} (C : G.Walk v v) (hc : C.IsCycle) :
   · rintro ⟨k, _, rfl⟩
     exact C.getVert_mem_support k
 
-private theorem trim_between [Finite V] {a b : V} (P : G.Walk a b) (hp : P.IsPath)
+/-- Trim a path to the portion between two vertex sets. -/
+theorem trim_between_vertex_sets [Finite V] {a b : V} (P : G.Walk a b) (hp : P.IsPath)
     {U W : Set V} (ha : a ∈ U) (hb : b ∈ W) :
     ∃ a' ∈ U, ∃ b' ∈ W, ∃ Q : G.Walk a' b', Q.IsPath ∧
       walkVertices Q ⊆ walkVertices P ∧ Disjoint (walkInterior Q) (U ∪ W) := by
@@ -93,7 +94,7 @@ theorem detour_across_marked_cut [Finite V] {M : Set V} (hM : ThreeInseparable G
   let W := C.getVert '' {k : ℕ | k < C.length ∧ (k < a ∨ b < k)}
   obtain ⟨P, hP, hPZ⟩ := hM Z hZ _ ⟨hp, avoid (hpb.trans hb) hap.ne.symm hpb.ne⟩
     _ ⟨hq, avoid (hqa.trans (hap.trans (hpb.trans hb))) hqa.ne (hqa.trans (hap.trans hpb)).ne⟩
-  obtain ⟨x, hx, y, hy, Q, hQ, hsub, htrim⟩ := trim_between P hP
+  obtain ⟨x, hx, y, hy, Q, hQ, hsub, htrim⟩ := trim_between_vertex_sets P hP
     (show C.getVert p ∈ U from ⟨p, ⟨hap, hpb⟩, rfl⟩)
     (show C.getVert q ∈ W from ⟨q, ⟨hqa.trans (hap.trans (hpb.trans hb)), Or.inl hqa⟩, rfl⟩)
   have havoid : Disjoint (walkInterior Q) (walkVertices C) := by
