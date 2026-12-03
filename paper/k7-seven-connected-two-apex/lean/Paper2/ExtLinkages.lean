@@ -27,3 +27,4 @@ public import Paper2.ExtLinkages.SubdivisionMinor
 public import Paper2.ExtLinkages.CapGluing
 public import Paper2.ExtLinkages.ScreenWidth
 public import Paper2.ExtLinkages.DegreeTwoWidth
+public import Paper2.ExtLinkages.LinkageSuppression
