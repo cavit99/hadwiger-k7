@@ -38,3 +38,14 @@ public import Paper2.CylinderCrosses
 public import Paper2.CylinderTail
 public import Paper2.ExtremeTriple
 public import Paper2.GroupedComponentOrder
+public import Paper2.StripGluing
+public import Paper2.CylinderCapGluing
+public import Paper2.CylinderBagPartition
+public import Paper2.CapGridCells
+public import Paper2.PathRailRouting
+public import Paper2.RuralMarkedRims
+public import Paper2.HexagonK33
+public import Paper2.ExposedStripFace
+public import Paper2.CapCrossArms
+public import Paper2.CapPortalArms
+public import Paper2.CylinderHandoff

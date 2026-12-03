@@ -235,23 +235,35 @@ namespace ExteriorShores
 variable {P : CylindricalPortion G S 41 t} {Z : Set P.exterior.verts}
 variable (C : ExteriorShores P Z)
 
-/-- Two actual cap crosses avoiding the common separator are disjoint
-and give a forbidden minor in the clean singleton case. -/
-theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha : a ∈ S)
-    (clean : ∀ x ∈ (P.steppedMiddle (by decide)).core.verts, G.Adj x a)
-    (hfree : ¬ HasK7Minor G) (hL : (C.leftSociety (by decide)).HasCross)
-    (hR : (C.rightSociety (by decide)).HasCross) : False := by
-  let T := P.steppedMiddle (by decide)
+theorem lift_left_cross (hL : (C.leftSociety (by decide)).HasCross) :
+    Nonempty (RimCrossIn G ((P.steppedMiddle (by decide)).portal 0)
+      (C.steppedLeft.verts \ capDeletion (P := P) (Z := Z))) := by
   let D := capDeletion (P := P) (Z := Z)
-  let fL : (delete G D).induce C.leftSurvivors →g G := ⟨fun x => x.val.val, fun h => h⟩
-  let fR : (delete G D).induce C.rightSurvivors →g G := ⟨fun x => x.val.val, fun h => h⟩
-  have fLinj : Function.Injective fL := fun _ _ he => Subtype.ext (Subtype.ext he)
-  have fRinj : Function.Injective fR := fun _ _ he => Subtype.ext (Subtype.ext he)
-  obtain ⟨L⟩ := DiscSociety.lift_cross (C.leftSociety (by decide)) hL fL fLinj
-    (T.portal 0) (fun _ => rfl) (C.steppedLeft.verts \ D) (fun x => ⟨x.property, x.val.property⟩)
-  obtain ⟨R⟩ := DiscSociety.lift_cross (C.rightSociety (by decide)) hR fR fRinj
-    (T.portal (Fin.last 39)) (fun _ => rfl) (C.steppedRight.verts \ D)
+  let f : (delete G D).induce C.leftSurvivors →g G := ⟨fun x => x.val.val, fun h => h⟩
+  exact DiscSociety.lift_cross (C.leftSociety (by decide)) hL f
+    (fun _ _ he => Subtype.ext (Subtype.ext he)) _ (fun _ => rfl) _
     (fun x => ⟨x.property, x.val.property⟩)
+
+theorem lift_right_cross (hR : (C.rightSociety (by decide)).HasCross) :
+    Nonempty (RimCrossIn G ((P.steppedMiddle (by decide)).portal (Fin.last 39))
+      (C.steppedRight.verts \ capDeletion (P := P) (Z := Z))) := by
+  let D := capDeletion (P := P) (Z := Z)
+  let f : (delete G D).induce C.rightSurvivors →g G := ⟨fun x => x.val.val, fun h => h⟩
+  exact DiscSociety.lift_cross (C.rightSociety (by decide)) hR f
+    (fun _ _ he => Subtype.ext (Subtype.ext he)) _ (fun _ => rfl) _
+    (fun x => ⟨x.property, x.val.property⟩)
+
+/-- The two cap crosses give a forbidden minor. One of them may use
+the shared separator when the other avoids it. -/
+theorem reject_cap_cross_pair {AL AR : Set V} (input : KNTWbdtw_8_1) (ht : 5 ≤ t)
+    (a : V) (ha : a ∈ S)
+    (clean : ∀ x ∈ (P.steppedMiddle (by decide)).core.verts, G.Adj x a)
+    (hfree : ¬ HasK7Minor G)
+    (L : RimCrossIn G ((P.steppedMiddle (by decide)).portal 0) AL)
+    (R : RimCrossIn G ((P.steppedMiddle (by decide)).portal (Fin.last 39)) AR)
+    (hL : AL ⊆ C.steppedLeft.verts \ S) (hR : AR ⊆ C.steppedRight.verts \ S)
+    (avoids : Disjoint AL (Subtype.val '' Z) ∨ Disjoint AR (Subtype.val '' Z)) : False := by
+  let T := P.steppedMiddle (by decide)
   let ends : Fin 2 → Fin 4 → Fin t := Fin.cases L.ends (fun _ => R.ends)
   let paths (s p : Fin 2) : G.Walk (T.portal (capPortal 19 s) (ends s (firstCrossEnd p)))
       (T.portal (capPortal 19 s) (ends s (secondCrossEnd p))) :=
@@ -262,8 +274,8 @@ theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha
     intro x hx hy
     have hl := L.inside p hx
     have hr := R.inside q hy
-    have hz : x ∈ Subtype.val '' Z := C.stepped_overlap (by decide) ▸ And.intro hl.1 hr.1
-    exact hl.2 (Or.inr hz)
+    have hz : x ∈ Subtype.val '' Z := C.stepped_overlap (by decide) ▸ And.intro (hL hl).1 (hR hr).1
+    exact avoids.elim (fun h => Set.disjoint_left.mp h hl hz) (fun h => Set.disjoint_left.mp h hr hz)
   have same {P : Fin 2 → Set V} (d : Disjoint (P 0) (P 1)) {p q : Fin 2} (h : p ≠ q) :
       Disjoint (P p) (P q) := by
     have cases : ∀ p q : Fin 2, p ≠ q → (p = 0 ∧ q = 1) ∨ (p = 1 ∧ q = 0) := by decide
@@ -278,11 +290,11 @@ theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha
     outside := by
       intro s p x hx h₁ h₂ hT
       fin_cases s
-      · have h := L.inside p hx
+      · have h := hL (L.inside p hx)
         have hrim : x ∈ range (T.portal 0) :=
           C.stepped_left_rim (by decide) ▸ And.intro h.1 hT
         exact L.avoids p x hx h₁ h₂ hrim
-      · have h := R.inside p hx
+      · have h := hR (R.inside p hx)
         have hrim : x ∈ range (T.portal (Fin.last 39)) :=
           C.stepped_right_rim (by decide) ▸ And.intro h.1 hT
         exact R.avoids p x hx h₁ h₂ hrim
@@ -291,8 +303,8 @@ theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha
       rw [Set.disjoint_left]
       intro x hx hs
       fin_cases s
-      · exact (L.inside p hx).2 (Or.inl hs)
-      · exact (R.inside p hx).2 (Or.inl hs)
+      · exact (hL (L.inside p hx)).2 hs
+      · exact (hR (R.inside p hx)).2 hs
     disjoint_paths := by
       intro s p u q hne
       fin_cases s <;> fin_cases u
@@ -301,6 +313,19 @@ theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha
       · exact (opp q p).symm
       · exact same (P := fun p => walkVertices (R.path p)) R.disjoint (fun h => hne (Prod.ext rfl h)) }
   exact hfree (K.hasK7Minor_of_clean input ht (by decide) a ha clean)
+
+/-- Two actual cap crosses after deleting the shared separator are a
+special case of the double-crossed cylinder construction. -/
+theorem reject_two_cap_crosses (input : KNTWbdtw_8_1) (ht : 5 ≤ t) (a : V) (ha : a ∈ S)
+    (clean : ∀ x ∈ (P.steppedMiddle (by decide)).core.verts, G.Adj x a)
+    (hfree : ¬ HasK7Minor G) (hL : (C.leftSociety (by decide)).HasCross)
+    (hR : (C.rightSociety (by decide)).HasCross) : False := by
+  obtain ⟨L⟩ := C.lift_left_cross hL
+  obtain ⟨R⟩ := C.lift_right_cross hR
+  exact C.reject_cap_cross_pair input ht a ha clean hfree L R
+    (fun x hx => ⟨hx.1, fun hs => hx.2 (Or.inl hs)⟩)
+    (fun x hx => ⟨hx.1, fun hs => hx.2 (Or.inl hs)⟩)
+    (Or.inl (Set.disjoint_left.mpr (fun _ hx hz => hx.2 (Or.inr hz))))
 
 end ExteriorShores
 end CylindricalPortion

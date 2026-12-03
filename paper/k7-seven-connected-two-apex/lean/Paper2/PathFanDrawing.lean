@@ -88,11 +88,16 @@ private theorem is_extreme_ray_point {k : ℕ} {p : Fin k → ℂ} (A : PathFan.
   rw [hs, A.ray_zero]
 
 /-- Add both fans in the exterior collar of the original disc. -/
-private theorem fan_exterior_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
+theorem fan_exterior_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
     ∃ (A : Fin 2 → PathFan.SideArc (D.embedding.pt ∘ R.discBoundary))
       (E : HP25.PlaneEmbedding (R.fanAugment ht) univ),
       (∀ x : R.vertices, E.pt (.inl x) = D.embedding.pt x.val) ∧
       (∀ s, E.pt (.inr s) = (A s).tip) ∧
+      (∀ x y : R.vertices, E.line (.inl x) (.inl y) = D.embedding.line x.val y.val) ∧
+      (∀ x : R.vertices, ∀ s : Fin 2, ∃ v, E.line (.inl x) (.inr s) = range ((A s).ray v)) ∧
+      (∀ s, range (A s).point =
+        DrawnPath.lines D.embedding (R.walk (sideRail ht s)) (R.walk (sideRail ht s)).length) ∧
+      (Pairwise fun s r => Disjoint (range (A s).point) (range (A r).point)) ∧
       ∀ ⦃z⦄, z ∈ E.U →
         ‖z‖ ≤ 1 ∨ ∃ (s : Fin 2) (a b : unitInterval), z = (A s).ray a b := by
   classical
@@ -302,7 +307,8 @@ private theorem fan_exterior_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawin
     isLine := fun u _ v _ h => line u v h
     inter := fun u _ v _ x _ y _ h₁ h₂ h => inter u v x y h₁ h₂ h
     avoid := fun u _ v _ h w _ hw => avoid u v h w hw }
-  refine ⟨A, E, fun _ => rfl, fun _ => rfl, ?_⟩
+  refine ⟨A, E, fun _ => rfl, fun _ => rfl, fun _ _ => rfl,
+    fun x s => ⟨base x s, rfl⟩, hA, fun _ _ h => separated h, ?_⟩
   rintro z (⟨u, _, rfl⟩ | h)
   · cases u with
     | inl x => exact Or.inl (point_in_disc D x)
@@ -327,7 +333,7 @@ theorem fan_disc_drawing [Finite V] (ht : 2 ≤ t) (D : R.DiscDrawing) :
     ∃ E : HP25.PlaneEmbedding (R.fanAugment ht) univ,
       (E.U ⊆ {z : ℂ | ‖z‖ ≤ 1}) ∧
       diskBoundaryVertices E = Sum.inl '' (Subtype.val ⁻¹' R.portals) ∪ range Sum.inr := by
-  obtain ⟨A, E, hx, htip, hspace⟩ := fan_exterior_drawing ht D
+  obtain ⟨A, E, hx, htip, _, _, _, _, hspace⟩ := fan_exterior_drawing ht D
   let p := D.embedding.pt ∘ R.discBoundary
   let f := PathFan.squeeze p
   have hf : Continuous f := PathFan.squeeze_continuous p

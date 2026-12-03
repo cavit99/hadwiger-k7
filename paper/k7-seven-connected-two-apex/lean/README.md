@@ -134,15 +134,26 @@ strict order bounds.
   rails](Paper2/LadderRails.lean) assemble the open ladder and obtain
   exact returns from the common decomposition. [Pinwheel closure](Paper2/TwistedPinwheel.lean)
   uses the two-hub mould for the straight pairing and derives a
-  `K₇` minor for the swapped pairing.
+  `K₇` minor for the swapped pairing. The
+  [off-side pair theorem](Paper2/InternalRailLadder.lean) derives the
+  complete marked ladder from either of the two recurring pair types.
 
 The full bounded-treewidth theorem remains an explicit paper obligation.
-The cyclic branch reaches the drawn-cylinder implication of Theorem 5.3(1).
-The cylinder development proves the order obstruction for a contact-free
-interval and constructs the two cap societies in the singleton-contact case.
-The path development reaches the recurring literal pair or triple marks,
-with the cap shift and rural sector constructions still to be connected
-to the triple marks.
+[The reduction at N₀(w)](Paper2/BoundedWidthReduction.lean) closes both
+off-side cases and takes the drawn-cylinder implication of Theorem 5.3(1)
+for the cyclic case. Its remaining path premise is the recurring
+extreme-rail triple. [The drawn strip and exterior](Paper2/ExtremeStripData.lean)
+construct the actual societies for this case, and [cap grid cells](Paper2/CapGridCells.lean)
+take their common neighbours from the separated marked blocks.
+[Returned rims](Paper2/RuralMarkedRims.lean) realise the two rails,
+their marked rungs and collar returns. The cap-cross and rural-sector
+arguments still require their final assembly.
+
+[Cylinder cap gluing](Paper2/CylinderCapGluing.lean) proves Theorem 5.3(1)
+for empty and singleton homogenised contact sets. The singleton case
+uses the actual endpoint-allowing separator, the resulting rural caps
+and the planar drawing of their union. The cases with two or more
+common contacts and Theorem 5.3(2) remain open.
 
 ## Literature inputs
 

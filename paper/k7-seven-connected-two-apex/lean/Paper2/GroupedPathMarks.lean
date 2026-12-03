@@ -204,7 +204,7 @@ open SectionRailBoundary
 variable {V : Type} [Finite V] {G : SimpleGraph V} {q n m g t w : ℕ}
 variable (D : GroupedRailSections G q n m g)
 
-private theorem path_connected (ht : 0 < t) (J : SimpleGraph (Fin t))
+theorem path_connected (ht : 0 < t) (J : SimpleGraph (Fin t))
     (next : ∀ i j, railLinearNext i j → J.Adj i j) : J.Connected := by
   let u : Fin t := ⟨0, ht⟩
   have reach (k : ℕ) (hk : k < t) : J.Reachable u ⟨k, hk⟩ := by

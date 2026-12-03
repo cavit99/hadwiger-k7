@@ -360,11 +360,13 @@ structure Marks (S : Sector G) where
     reserve p ≠ S.xLeft ∧ reserve p ≠ S.xRight
   reserve_sees : ∀ p i, G.Adj (S.apex i) (reserve p)
   mark_sees : ∀ i j, G.Adj (S.apex i) (S.mark j)
+  spokeStart : Fin 3 → V
+  spoke_start_bag : ∀ i, spokeStart i ∈ S.triangle.bag i
   spokeFoot : Fin 3 → V
-  spoke : ∀ i, G.Walk (S.mark i) (spokeFoot i)
+  spoke : ∀ i, G.Walk (spokeStart i) (spokeFoot i)
   spoke_path : ∀ i, (spoke i).IsPath
   spoke_foot : ∀ i, spokeFoot i ∈ S.remainder
-  spoke_outer : ∀ i x, x ∈ walkVertices (spoke i) → x ∈ walkVertices S.outer → x = S.mark i
+  spoke_outer : ∀ i x, x ∈ walkVertices (spoke i) → x ∈ walkVertices S.outer → x = spokeStart i
   spoke_detour : ∀ i, Disjoint (walkVertices (spoke i)) (walkVertices S.detour)
   outer_avoids_apex : Disjoint (walkVertices S.outer) (Set.range S.apex)
   inner_avoids_apex : Disjoint (walkVertices S.inner) (Set.range S.apex)
@@ -402,16 +404,11 @@ private theorem connected_with_patches {A : Set V} {ι : Type} (P : ι → Set V
 
 private theorem Links.spoke_nonnil (L : Links S) (i : Fin 3) : ¬ (L.spoke i).Nil := by
   intro he
-  have hm : S.mark i ∈ walkVertices S.outer := by
-    apply S.outerRest_le
-    fin_cases i
-    · exact Walk.support_subset_support_append_left _ _
-        (Walk.support_subset_support_append_left _ _
-          (Walk.support_subset_support_append_right _ _ S.outer₀₁.start_mem_support))
-    · exact Walk.support_subset_support_append_left _ _
-        (Walk.support_subset_support_append_right _ _ S.outer₁₂.start_mem_support)
-    · exact Walk.support_subset_support_append_right _ _ S.outerTail.start_mem_support
-  exact Set.disjoint_left.mp S.rings_disjoint hm (he.eq.symm ▸ S.remainder_le (L.spoke_foot i))
+  have hs := S.rewired_vertices (S.triangle_on_rewired i (L.spoke_start_bag i))
+  have hr : L.spokeStart i ∈ S.remainder := he.eq ▸ L.spoke_foot i
+  rcases hs with hm | hd
+  · exact Set.disjoint_left.mp S.rings_disjoint hm (S.remainder_le hr)
+  · exact Set.disjoint_left.mp S.remainder_avoids_detour hr hd
 
 theorem Links.fourth_connected (L : Links S) : (G.induce L.fourth).Connected := by
   apply connected_with_patches _
@@ -433,7 +430,7 @@ theorem Links.fourth_avoids_frame (L : Links S) :
     rcases he with ho | hd
     · have hMark := L.spoke_outer i x hSub ho
       subst x
-      change S.mark i ∈ (L.spoke i).tail.support at hi
+      change L.spokeStart i ∈ (L.spoke i).tail.support at hi
       rw [(L.spoke i).support_tail_of_not_nil (L.spoke_nonnil i)] at hi
       exact path_tail_start_avoided (L.spoke_path i) hi
     · exact Set.disjoint_left.mp (L.spoke_detour i) hSub hd
@@ -464,7 +461,7 @@ theorem Links.triangle_avoids_apex (L : Links S) (i : Fin 3) :
 
 theorem Links.fourth_touches_triangle (L : Links S) (i : Fin 3) :
     ∃ x ∈ S.triangle.bag i, ∃ y ∈ L.fourth, G.Adj x y :=
-  ⟨S.mark i, S.mark_mem_triangle i, (L.spoke i).snd,
+  ⟨L.spokeStart i, L.spoke_start_bag i, (L.spoke i).snd,
     Or.inl (Or.inr (Set.mem_iUnion.mpr ⟨i, (L.spoke i).tail.start_mem_support⟩)),
     (L.spoke i).adj_snd (L.spoke_nonnil i)⟩
 
