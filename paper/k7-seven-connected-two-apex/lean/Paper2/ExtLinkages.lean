@@ -12,6 +12,7 @@ public import Paper2.ExtLinkages.SeparatorCover
 public import Paper2.ExtLinkages.SpiderPacking
 public import Paper2.ExtLinkages.PairedLinkage
 public import Paper2.ExtLinkages.SocietyTruncation
+public import Paper2.ExtLinkages.BoundaryConfigurations
 public import Paper2.ExtLinkages.VorticalDecomposition
 public import Paper2.ExtLinkages.NestedSocieties
 public import Paper2.ExtLinkages.IrrelevantVertex
