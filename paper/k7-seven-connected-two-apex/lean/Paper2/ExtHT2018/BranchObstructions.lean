@@ -13,11 +13,11 @@ open SimpleGraph Set
 variable {U V : Type} {F : SimpleGraph U} {G : SimpleGraph V}
 
 /-- Retain the old bags and contract a walk prefix into its initial bag. -/
-theorem exists_minorModel_addEdgeAlong (N : MinorModel F G) {u v : U} {a b : V}
+theorem exists_minorModel_addEdgeAlong_exact (N : MinorModel F G) {u v : U} {a b : V}
     (ha : a ∈ N.bag u) (hb : b ∈ N.bag v) (hab : a ≠ b) (p : G.Walk a b)
     (havoid : ∀ i, i ≠ u → Disjoint {x | x ∈ p.dropLast.support} (N.bag i)) :
-    ∃ N' : MinorModel (addEdge F u v) G, ∀ i, N.bag i ⊆ N'.bag i ∧
-      N'.bag i ⊆ N.bag i ∪ {x | x ∈ p.support} := by
+    ∃ N' : MinorModel (addEdge F u v) G, N'.bag u = N.bag u ∪ {x | x ∈ p.dropLast.support} ∧
+      ∀ i, i ≠ u → N'.bag i = N.bag i := by
   classical
   let P : Set V := {x | x ∈ p.dropLast.support}
   let bag (i : U) := if i = u then N.bag i ∪ P else N.bag i
@@ -31,7 +31,7 @@ theorem exists_minorModel_addEdgeAlong (N : MinorModel F G) {u v : U} {a b : V}
     bag := bag
     connected := ?_
     disjoint := ?_
-    contact := ?_ }, fun i => ⟨grow i, ?_⟩⟩
+    contact := ?_ }, by simp [bag,P], fun i hi => by simp [bag,hi]⟩
   · intro i
     by_cases h : i = u
     · subst i
@@ -55,15 +55,25 @@ theorem exists_minorModel_addEdgeAlong (N : MinorModel F G) {u v : U} {a b : V}
     · exact contact
     · obtain ⟨x, hx, y, hy, hxy⟩ := contact
       exact ⟨y, hy, x, hx, hxy.symm⟩
-  · by_cases h : i = u
-    · simp only [bag, ite_eq_left h]
-      apply union_subset_union_right
-      intro x hx
-      change x ∈ p.support
-      rw [← p.support_dropLast_concat hp, List.mem_append]
-      exact Or.inl hx
-    · simp only [bag, ite_eq_right h]
-      exact subset_union_left
+
+/-- Adding the walk contact retains all old bags, with new vertices only
+on the walk. -/
+theorem exists_minorModel_addEdgeAlong (N : MinorModel F G) {u v : U} {a b : V}
+    (ha : a ∈ N.bag u) (hb : b ∈ N.bag v) (hab : a ≠ b) (p : G.Walk a b)
+    (havoid : ∀ i, i ≠ u → Disjoint {x | x ∈ p.dropLast.support} (N.bag i)) :
+    ∃ N' : MinorModel (addEdge F u v) G, ∀ i, N.bag i ⊆ N'.bag i ∧
+      N'.bag i ⊆ N.bag i ∪ {x | x ∈ p.support} := by
+  obtain ⟨N',hu,hother⟩ := exists_minorModel_addEdgeAlong_exact N ha hb hab p havoid
+  refine ⟨N',fun i => ?_⟩
+  by_cases h : i = u
+  · subst i
+    rw [hu]
+    refine ⟨subset_union_left,union_subset_union_right _ (fun x hx => ?_)⟩
+    change x ∈ p.support
+    rw [← p.support_dropLast_concat (Walk.not_nil_of_ne hab),List.mem_append]
+    exact Or.inl hx
+  · rw [hother i h]
+    exact ⟨subset_rfl,subset_union_left⟩
 
 namespace Subdivision
 

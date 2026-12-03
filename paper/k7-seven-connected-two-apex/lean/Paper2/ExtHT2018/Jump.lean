@@ -74,7 +74,7 @@ theorem Carrier.unique {M : Subdivision F G} {x : V} {A B : Set U}
       · ext z
         simp [or_comm]
 
-private theorem Carrier.mem_image {M : Subdivision F G} {x : V} {A : Set U} (h : M.Carrier x A)
+theorem Carrier.mem_image {M : Subdivision F G} {x : V} {A : Set U} (h : M.Carrier x A)
     {C : F.Subgraph} (hv : A ⊆ C.verts)
     (he : ∀ a ∈ A, ∀ b ∈ A, F.Adj a b → C.Adj a b) : x ∈ (M.image C).verts := by
   cases h with
@@ -82,7 +82,7 @@ private theorem Carrier.mem_image {M : Subdivision F G} {x : V} {A : Set U} (h :
   | @segment u v huv hx _ _ =>
     exact Or.inr ⟨u, v, he u (Or.inl rfl) v (Or.inr rfl) huv, hx⟩
 
-private theorem Carrier.subset_of_mem_image {M : Subdivision F G} {x : V} {A : Set U}
+theorem Carrier.subset_of_mem_image {M : Subdivision F G} {x : V} {A : Set U}
     (h : M.Carrier x A) {C : F.Subgraph} (hx : x ∈ (M.image C).verts) : A ⊆ C.verts := by
   cases h with
   | branch u hxu =>
@@ -162,7 +162,7 @@ theorem exists_nonconfluent_branch_of_outside {D : Disks F} {C : F.Subgraph}
   · exact hadj ha
   · exact hfaces C hC ha hb hne
 
-private theorem Carrier.mem_bag [LinearOrder U] {M : Subdivision F G}
+theorem Carrier.mem_bag [LinearOrder U] {M : Subdivision F G}
     {x : V} {A : Set U} (h : M.Carrier x A)
     (N : MinorModel F G) (hroot : ∀ u, M.branch u ∈ N.bag u)
     (hsegment : ∀ ⦃u v⦄ (h : F.Adj u v), u < v → ∀ z ∈ (M.path h).support,

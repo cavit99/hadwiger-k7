@@ -119,6 +119,189 @@ namespace Paper2.Surfaces.HegdeThomas
 
 open SimpleGraph Set
 
+variable {U : Type} {F : SimpleGraph U} {D : Disks F}
+
+theorem subdivideEdge_adj_some {a b c d : U} :
+    (subdivideEdge F a b).Adj (some c) (some d) ↔ F.Adj c d ∧ s(c,d) ≠ s(a,b) := by
+  constructor
+  · rintro ⟨_,(⟨p,q,h,he,hp,hq⟩ | ⟨h,_⟩) | (⟨p,q,h,he,hp,hq⟩ | ⟨h,_⟩)⟩
+    · cases hp
+      cases hq
+      exact ⟨h,he⟩
+    · exact (Option.some_ne_none _ h).elim
+    · cases hp
+      cases hq
+      exact ⟨h.symm,fun hn => he (Sym2.eq_swap.trans hn)⟩
+    · exact (Option.some_ne_none _ h).elim
+  · rintro ⟨h,he⟩
+    exact ⟨fun hn => h.ne (Option.some.inj hn),Or.inl (Or.inl ⟨c,d,h,he,rfl,rfl⟩)⟩
+
+theorem subdivideEdge_adj_none {a b c : U} :
+    (subdivideEdge F a b).Adj none (some c) ↔ c = a ∨ c = b := by
+  simp [subdivideEdge,SimpleGraph.fromRel]
+
+/-- Contract the added subdivision vertex to one of the ends of its
+edge, leaving the edge to the third vertex as an added edge. -/
+theorem addEdge_minor_tEdge {a b u : U} :
+    IsMinor (addEdge F a u) (addEdge (subdivideEdge F a b) none (some u)) := by
+  let T := addEdge (subdivideEdge F a b) none (some u)
+  let bag (i : U) : Set (Option U) := {x | x.getD a = i}
+  have hbagₐ : bag a = {none,some a} := by
+    ext x
+    cases x <;> simp [bag]
+  have hbag {i : U} (hi : i ≠ a) : bag i = {some i} := by
+    ext x
+    cases x <;> simp [bag,hi.symm]
+  have hbase (i : U) : some i ∈ bag i := rfl
+  have hnone : none ∈ bag a := rfl
+  have hsub {i : U} (h : i = a ∨ i = b) : T.Adj none (some i) :=
+    Or.inl (subdivideEdge_adj_none.mpr h)
+  have hadd : T.Adj none (some u) :=
+    Or.inr ⟨fun e => Option.some_ne_none _ e.symm,Or.inl ⟨rfl,rfl⟩⟩
+  refine ⟨{ bag := bag
+            connected := ?_
+            disjoint := fun i j h => Set.disjoint_left.mpr (fun _ hᵢ hⱼ => h (hᵢ.symm.trans hⱼ))
+            contact := ?_ }⟩
+  · intro i
+    by_cases hi : i = a
+    · subst i
+      rw [hbagₐ]
+      exact induce_pair_connected_of_adj (hsub (Or.inl rfl))
+    · rw [hbag hi]
+      simp
+  · intro i j h
+    rcases h with h | ⟨_,⟨hi,hj⟩ | ⟨hj,hi⟩⟩
+    · by_cases he : s(i,j) = s(a,b)
+      · rcases Sym2.eq_iff.mp he with ⟨hi,hj⟩ | ⟨hi,hj⟩
+        · subst i j
+          exact ⟨none,hnone,some b,hbase b,hsub (Or.inr rfl)⟩
+        · subst i j
+          exact ⟨some b,hbase b,none,hnone,(hsub (Or.inr rfl)).symm⟩
+      · exact ⟨some i,hbase i,some j,hbase j,Or.inl (subdivideEdge_adj_some.mpr ⟨h,he⟩)⟩
+    · subst i j
+      exact ⟨none,hnone,some u,hbase u,hadd⟩
+    · subst i j
+      exact ⟨some u,hbase u,none,hnone,hadd.symm⟩
+
+/-- A T-edge on an edge joining distinct fibres descends through a
+projection, with its subdivision vertex kept in a singleton bag. -/
+theorem ExpansionProjection.tEdge_minor {W : Type} {H : SimpleGraph W}
+    (P : ExpansionProjection F H) {a b u : W}
+    (hp : P.project a ≠ P.project b) :
+    IsMinor (addEdge (subdivideEdge F (P.project a) (P.project b)) none (some (P.project u)))
+      (addEdge (subdivideEdge H a b) none (some u)) := by
+  let T := addEdge (subdivideEdge H a b) none (some u)
+  let bag (i : Option U) : Set (Option W) := {x | x.map P.project = i}
+  have hnone : none ∈ bag none := rfl
+  have hsome (x : W) : some x ∈ bag (some (P.project x)) := rfl
+  have hadded : T.Adj none (some u) :=
+    Or.inr ⟨fun e => Option.some_ne_none _ e.symm,Or.inl ⟨rfl,rfl⟩⟩
+  have hseg (x : W) (hx : x = a ∨ x = b) : T.Adj none (some x) :=
+    Or.inl (subdivideEdge_adj_none.mpr hx)
+  have horig {i j : U} (h : (subdivideEdge F (P.project a) (P.project b)).Adj (some i) (some j)) :
+      ∃ x ∈ bag (some i), ∃ y ∈ bag (some j), T.Adj x y := by
+    obtain ⟨he,hn⟩ := subdivideEdge_adj_some.mp h
+    obtain ⟨x,y,hx,hy,hxy⟩ := P.contact he
+    have hne : s(x,y) ≠ s(a,b) := by
+      intro he
+      exact hn (by simpa [hx,hy] using congrArg (Sym2.map P.project) he)
+    exact ⟨some x,hx ▸ hsome x,some y,hy ▸ hsome y,Or.inl (subdivideEdge_adj_some.mpr ⟨hxy,hne⟩)⟩
+  have hpin {i : U} (h : (subdivideEdge F (P.project a) (P.project b)).Adj none (some i)) :
+      ∃ x ∈ bag none, ∃ y ∈ bag (some i), T.Adj x y := by
+    rcases subdivideEdge_adj_none.mp h with hi | hi
+    · subst i
+      exact ⟨none,hnone,some a,hsome a,hseg a (Or.inl rfl)⟩
+    · subst i
+      exact ⟨none,hnone,some b,hsome b,hseg b (Or.inr rfl)⟩
+  refine ⟨{ bag := bag
+            connected := ?_
+            disjoint := fun i j h => Set.disjoint_left.mpr (fun _ hᵢ hⱼ => h (hᵢ.symm.trans hⱼ))
+            contact := ?_ }⟩
+  · intro i
+    cases i with
+    | none =>
+      have he : bag none = {none} := by ext x; cases x <;> simp [bag]
+      rw [he]
+      simp
+    | some i =>
+      let f : {x | P.project x = i} → bag (some i) := fun x => ⟨some x,congrArg some x.property⟩
+      let hmap : H.induce {x | P.project x = i} →g T.induce (bag (some i)) := ⟨f,by
+        intro x y he
+        have hn : s(x.val,y.val) ≠ s(a,b) := by
+          intro he'
+          rcases Sym2.eq_iff.mp he' with ⟨hx,hy⟩ | ⟨hx,hy⟩
+          · exact hp ((hx ▸ x.property).trans (hy ▸ y.property).symm)
+          · exact hp ((hy ▸ y.property).trans (hx ▸ x.property).symm)
+        exact Or.inl (subdivideEdge_adj_some.mpr ⟨he,hn⟩)⟩
+      refine (P.connected i).map hmap ?_
+      rintro ⟨_ | x,hx⟩
+      · exact (Option.some_ne_none _ hx.symm).elim
+      · exact ⟨⟨x,Option.some.inj hx⟩,rfl⟩
+  · intro i j h
+    rcases h with h | ⟨_,⟨hi,hj⟩ | ⟨hi,hj⟩⟩
+    · cases i with
+      | none =>
+        cases j with
+        | none => exact (h.ne rfl).elim
+        | some j => exact hpin h
+      | some i =>
+        cases j with
+        | none =>
+          obtain ⟨x,hx,y,hy,hxy⟩ := hpin h.symm
+          exact ⟨y,hy,x,hx,hxy.symm⟩
+        | some j => exact horig h
+    · subst i j
+      exact ⟨none,hnone,some u,hsome u,hadded⟩
+    · subst i j
+      exact ⟨some u,hsome u,none,hnone,hadded.symm⟩
+
+/-- At a vertex of degree three, every pair of incident edges lies on a
+common disk. The two disks through the first edge use distinct second
+neighbours, since their intersection consists of that edge. -/
+theorem exists_disk_of_degree_three [Finite U]
+    (hc : ∀ C ∈ D, IsCircuit C) (hi : DiskIntersections D)
+    (hd : ∀ e ∈ F.edgeSet, {C ∈ D | e ∈ C.edgeSet}.ncard = 2)
+    {a b u : U} (hab : F.Adj a b) (hau : F.Adj a u) (hbu : b ≠ u)
+    (hdeg : (F.neighborSet a).ncard = 3) :
+    ∃ C ∈ D, C.Adj a b ∧ C.Adj a u := by
+  obtain ⟨C,E,hCE,hpair⟩ := Set.ncard_eq_two.mp (hd s(a,b) hab)
+  have hC : C ∈ {C ∈ D | s(a,b) ∈ C.edgeSet} := hpair.symm ▸ Or.inl rfl
+  have hE : E ∈ {C ∈ D | s(a,b) ∈ C.edgeSet} := hpair.symm ▸ Or.inr rfl
+  have other {T : F.Subgraph} (hT : T ∈ D) (hTab : T.Adj a b) :
+      ∃ d, d ≠ b ∧ T.Adj a d := by
+    obtain ⟨p,q,hpq,h⟩ := exists_two_disk_neighbours (hc T hT) a hTab.fst_mem
+    rcases (h b).mp hTab with rfl | rfl
+    · exact ⟨q,hpq.symm,(h q).mpr (Or.inr rfl)⟩
+    · exact ⟨p,hpq,(h p).mpr (Or.inl rfl)⟩
+  have hc' : C.Adj a b := hC.2
+  have he' : E.Adj a b := hE.2
+  obtain ⟨d,hdb,had⟩ := other hC.1 hc'
+  obtain ⟨e,heb,hae⟩ := other hE.1 he'
+  have hde : d ≠ e := by
+    intro h
+    have hboth := (hi hC.1 hE.1 hCE hab.ne
+      ⟨hc'.fst_mem,he'.fst_mem⟩ ⟨hc'.snd_mem,he'.snd_mem⟩).2.2
+    exact (hboth d ⟨had.snd_mem,h.symm ▸ hae.snd_mem⟩).elim (C.adj_sub had).ne.symm hdb
+  have hNbr : ({b,d,e} : Set U) = F.neighborSet a := by
+    apply Set.eq_of_subset_of_ncard_le (ht := Set.toFinite _)
+    · rintro z (rfl | rfl | rfl)
+      · exact hab
+      · exact C.adj_sub had
+      · exact E.adj_sub hae
+    · rw [Set.ncard_insert_of_notMem (by simp [hdb.symm,heb.symm]),
+        Set.ncard_pair hde,hdeg]
+  have hu : u ∈ ({b,d,e} : Set U) := hNbr.symm ▸ hau
+  rcases hu with rfl | rfl | rfl
+  · exact (hbu rfl).elim
+  · exact ⟨C,hC.1,hc',had⟩
+  · exact ⟨E,hE.1,he',hae⟩
+
+end Paper2.Surfaces.HegdeThomas
+
+namespace Paper2.Surfaces.HegdeThomas
+
+open SimpleGraph Set
+
 variable {U : Type} {F : SimpleGraph U}
 
 theorem subdivideEdge_swap {a b : U} : subdivideEdge F a b = subdivideEdge F b a := by
@@ -130,7 +313,8 @@ least four yields a further split at that endpoint. -/
 theorem split_minor_of_tEdge_at_large_endpoint [Finite U] {a b u : U}
     (hab : F.Adj a b) (hau : F.Adj a u) (hbu : b ≠ u)
     (hdeg : 4 ≤ (F.neighborSet a).ncard) :
-    ∃ S : Split F a, IsMinor S.graph (addEdge (subdivideEdge F a b) none (some u)) := by
+    ∃ S : Split F a, S.first = F.neighborSet a \ {b,u} ∧
+      IsMinor S.graph (addEdge (subdivideEdge F a b) none (some u)) := by
   classical
   let P : Set U := {b,u}
   have hsub : P ⊆ F.neighborSet a := by rintro _ (rfl | rfl); exacts [hab,hau]
@@ -177,7 +361,7 @@ theorem split_minor_of_tEdge_at_large_endpoint [Finite U] {a b u : U}
     · exact new (Or.inl rfl)
     · exact old h
     · exact (old h).symm⟩
-  exact ⟨S,⟨MinorModel.ofHom f Function.injective_id⟩⟩
+  exact ⟨S,rfl,⟨MinorModel.ofHom f Function.injective_id⟩⟩
 
 end Paper2.Surfaces.HegdeThomas
 
@@ -293,9 +477,49 @@ theorem fixed_mesh_tEdge_degrees_of_no_split {A : GraphWithDisks}
       (A.graph.neighborSet a).ncard = 3 := by
     have ha : 3 ≤ (A.graph.neighborSet a).ncard := hdeg a
     by_contra hn
-    obtain ⟨S,hS⟩ := split_minor_of_tEdge_at_large_endpoint hab hau hbu (by omega)
+    obtain ⟨S,_,hS⟩ := split_minor_of_tEdge_at_large_endpoint hab hau hbu (by omega)
     exact hsplit a S (hS.trans hM)
   exact ⟨fun h => endpoint hab h hub.symm hminor,
     fun h => endpoint hab.symm h hua.symm (subdivideEdge_swap ▸ hminor)⟩
+
+/-- In a split-saturated expansion, the third vertex of a weak T-edge
+minor is nonadjacent to both ends of the subdivided edge. -/
+theorem fixed_mesh_tEdge_nonadjacent_of_no_split {A : GraphWithDisks}
+    (hexp : Relation.ReflTransGen ConformingStep
+      ⟨Vertex 4,kleinMesh 4,TriangularDisks (kleinMesh 4)⟩ A)
+    (hsplit : ∀ (v : A.Vertex) (S : Split A.graph v), ¬ IsMinor S.graph G)
+    {a b u : A.Vertex} (hab : A.graph.Adj a b) (hua : u ≠ a) (hub : u ≠ b)
+    (hno : ∀ C ∈ A.disks, C.Adj a b → u ∉ C.verts)
+    (hminor : IsMinor (addEdge (subdivideEdge A.graph a b) none (some u)) G) :
+    ¬ A.graph.Adj a u ∧ ¬ A.graph.Adj b u := by
+  obtain ⟨hfinite,_⟩ := circuits_of_conforming_expansion hexp (triangular_disks (j := 4) le_rfl).1
+  obtain ⟨hc,hd⟩ := circuit_double_cover_of_expansion hexp
+    (triangular_disks (j := 4) le_rfl).1 (triangular_disks (j := 4) le_rfl).2.1
+  have hi := diskIntersections_of_expansion hexp triangular_diskIntersections
+  obtain ⟨ha,hb⟩ := fixed_mesh_tEdge_degrees_of_no_split hexp hsplit hab hua hub hminor
+  constructor
+  · intro hau
+    obtain ⟨C,hC,hCab,hCau⟩ := exists_disk_of_degree_three hc hi hd hab hau hub.symm (ha hau)
+    exact hno C hC hCab hCau.snd_mem
+  · intro hbu
+    obtain ⟨C,hC,hCba,hCbu⟩ := exists_disk_of_degree_three hc hi hd hab.symm hbu hua.symm (hb hbu)
+    exact hno C hC hCba.symm hCbu.snd_mem
+
+/-- Both endpoints of a weak T-edge in a host with no complete minor
+of order seven share lifted disks with the third vertex. -/
+theorem fixed_mesh_tEdge_confluent {A : GraphWithDisks}
+    (hexp : Relation.ReflTransGen ConformingStep
+      ⟨Vertex 4,kleinMesh 4,TriangularDisks (kleinMesh 4)⟩ A)
+    (hfree : ¬ HasK7Minor G)
+    {a b u : A.Vertex} (hua : u ≠ a) (hub : u ≠ b)
+    (hminor : IsMinor (addEdge (subdivideEdge A.graph a b) none (some u)) G) :
+    Confluent A.disks a u ∧ Confluent A.disks b u := by
+  constructor
+  · by_contra h
+    exact hfree ((fixed_mesh_K7_of_expansion_branch_jump hexp hua.symm h).trans
+      (addEdge_minor_tEdge.trans hminor))
+  · by_contra h
+    exact hfree ((fixed_mesh_K7_of_expansion_branch_jump hexp hub.symm h).trans
+      (addEdge_minor_tEdge.trans (subdivideEdge_swap ▸ hminor)))
 
 end Paper2.Surfaces.KleinSquareMesh

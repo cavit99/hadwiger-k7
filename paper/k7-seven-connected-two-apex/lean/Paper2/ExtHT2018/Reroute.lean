@@ -42,14 +42,16 @@ private theorem support_replacingPath {u v : U} (h : F.Adj u v) (he : s(u, v) = 
   · rw [replacingPath_forward]
   · rw [replacingPath_backward M p h.symm, Walk.support_reverse, List.mem_reverse]
 
-/-- Replace one segment by a path which meets the old subdivision only
-at the two retained branch vertices. All other segment paths survive. -/
-theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
-    (havoid : ∀ x ∈ p.support, x ∈ (M.image ⊤).verts → x = M.branch a ∨ x = M.branch b) :
+/-- Replace one segment by a path avoiding other segments and branch
+vertices, except at its two ends. The replacement may reuse parts of
+the old segment. -/
+theorem exists_replaceSegment_preserving_others (hab : F.Adj a b) (hp : p.IsPath)
+    (havoid : ∀ x ∈ p.support, x ∈ range M.branch ∨
+      (∃ (u v : U) (e : F.Adj u v), s(u,v) ≠ s(a,b) ∧ x ∈ (M.path e).support) →
+      x = M.branch a ∨ x = M.branch b) :
     ∃ N : Subdivision F G, N.branch = M.branch ∧
-      ∀ ⦃u v⦄ (h : F.Adj u v) (x : V), x ∈ (N.path h).support ↔
-        (s(u, v) = s(a, b) ∧ x ∈ p.support) ∨
-          (s(u, v) ≠ s(a, b) ∧ x ∈ (M.path h).support) := by
+      (∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) = s(a,b) → (N.path h).toSubgraph = p.toSubgraph) ∧
+      ∀ ⦃u v⦄ (h : F.Adj u v), s(u,v) ≠ s(a,b) → (N.path h).toSubgraph = (M.path h).toSubgraph := by
   classical
   have hpath {u v : U} (h : F.Adj u v) : (replacingPath M p h).IsPath := by
     by_cases he : s(u, v) = s(a, b)
@@ -57,7 +59,6 @@ theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
       · simpa only [replacingPath_forward] using hp
       · simpa only [replacingPath_backward M p h.symm] using hp.reverse
     · simpa only [replacingPath_eq_of_ne M p h he] using M.isPath h
-  have branch_mem (u : U) : M.branch u ∈ (M.image ⊤).verts := Or.inl ⟨u, trivial, rfl⟩
   let N : Subdivision F G := {
     branch := M.branch
     path := fun {_ _} h => replacingPath M p h
@@ -74,7 +75,7 @@ theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
     no_inner_branch := by
       intro u v h w hw
       by_cases he : s(u, v) = s(a, b)
-      · have he' := havoid _ ((support_replacingPath M p h he).mp hw) (branch_mem w)
+      · have he' := havoid _ ((support_replacingPath M p h he).mp hw) (Or.inl ⟨w,rfl⟩)
         rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact he'.imp (fun h => M.branch.injective h) (fun h => M.branch.injective h)
         · exact he'.symm.imp (fun h => M.branch.injective h) (fun h => M.branch.injective h)
@@ -87,8 +88,8 @@ theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
           (hx : x ∈ (replacingPath M p hij).support) (hy : x ∈ (replacingPath M p hkl).support) :
           ∃ t, x = M.branch t ∧ (t = i ∨ t = j) ∧ (t = k ∨ t = l) := by
         rw [replacingPath_eq_of_ne M p hkl hs] at hy
-        have hxM : x ∈ (M.image ⊤).verts := Or.inr ⟨k, l, hkl, hy⟩
-        have hends := havoid x ((support_replacingPath M p hij he).mp hx) hxM
+        have hends := havoid x ((support_replacingPath M p hij he).mp hx)
+          (Or.inr ⟨k,l,hkl,hs,hy⟩)
         have hpos : x = M.branch i ∨ x = M.branch j := by
           rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · exact hends
@@ -104,12 +105,36 @@ theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
         · rw [replacingPath_eq_of_ne M p h he] at hx
           rw [replacingPath_eq_of_ne M p h' he'] at hy
           exact M.disjoint_paths h h' hne x hx hy }
-  refine ⟨N, rfl, ?_⟩
-  intro u v h x
-  change x ∈ (replacingPath M p h).support ↔ _
-  by_cases he : s(u, v) = s(a, b)
-  · simpa [he] using (support_replacingPath M p h (x := x) he)
-  · simp [he, replacingPath_eq_of_ne M p h he]
+  refine ⟨N, rfl, ?_,?_⟩
+  · intro u v h he
+    change (replacingPath M p h).toSubgraph = _
+    rcases Sym2.eq_iff.mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · rw [replacingPath_forward]
+    · rw [replacingPath_backward M p h.symm,Walk.toSubgraph_reverse]
+  · intro u v h he
+    change (replacingPath M p h).toSubgraph = _
+    rw [replacingPath_eq_of_ne M p h he]
+
+/-- Replace one segment by a path which meets the old subdivision only
+at the two retained branch vertices. All other segment paths survive. -/
+theorem exists_replaceSegment (hab : F.Adj a b) (hp : p.IsPath)
+    (havoid : ∀ x ∈ p.support, x ∈ (M.image ⊤).verts → x = M.branch a ∨ x = M.branch b) :
+    ∃ N : Subdivision F G, N.branch = M.branch ∧
+      ∀ ⦃u v⦄ (h : F.Adj u v) (x : V), x ∈ (N.path h).support ↔
+        (s(u, v) = s(a, b) ∧ x ∈ p.support) ∨
+          (s(u, v) ≠ s(a, b) ∧ x ∈ (M.path h).support) := by
+  obtain ⟨N,hbranch,hNew,hOld⟩ := M.exists_replaceSegment_preserving_others p hab hp (by
+    intro x hx h
+    apply havoid x hx
+    rcases h with ⟨u,rfl⟩ | ⟨u,v,h,_,hs⟩
+    · exact Or.inl ⟨u,trivial,rfl⟩
+    · exact Or.inr ⟨u,v,h,hs⟩)
+  refine ⟨N,hbranch,fun u v h x => ?_⟩
+  by_cases he : s(u,v) = s(a,b)
+  · rw [← Walk.mem_verts_toSubgraph,hNew h he,Walk.mem_verts_toSubgraph]
+    simp [he]
+  · rw [← Walk.mem_verts_toSubgraph,hOld h he,Walk.mem_verts_toSubgraph]
+    simp [he]
 
 end
 

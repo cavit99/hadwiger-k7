@@ -45,6 +45,13 @@ public import Paper2.ExtHT2018.SubdividedCircuits
 public import Paper2.ExtHT2018.ExpandedPatches
 public import Paper2.ExtHT2018.ExpandedCliques
 public import Paper2.ExtHT2018.TEdgeMinor
+public import Paper2.ExtHT2018.Tripod
+public import Paper2.ExtHT2018.SplitTriad
+public import Paper2.ExtHT2018.BridgeTriads
+public import Paper2.ExtHT2018.TriadDescent
+public import Paper2.ExtHT2018.TEdgeDescent
+public import Paper2.ExtHT2018.TwinGeometry
+public import Paper2.ExtHT2018.FixedMeshReduction
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -70,8 +77,8 @@ distinct carrier vertices of bridge attachments must share a lifted disk
 in a host with no such minor.
 
 For jumps with feet internal to segments, the remaining obstruction is
-a weak T-edge minor. In a split-saturated subdivision, an endpoint of the
-subdivided edge adjacent to the third vertex must have degree three.
+a weak T-edge minor. In a split-saturated subdivision the third vertex
+is nonadjacent to both ends of the subdivided edge.
 
 Subdivision preserves the lifted facial circuits. Given a face assignment
 for all bridge attachments, the weakly four-connected host has a locally
