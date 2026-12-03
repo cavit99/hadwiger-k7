@@ -19,6 +19,8 @@ import Lean
 #print axioms Paper2.HighTangle.intervals_disjoint_or_overlap
 #print axioms Paper2.HighTangle.nesting_of_nonalternating
 #print axioms Paper2.HighTangle.planar_of_ladder_centres
+#print axioms Paper2.HighTangle.MarkedLadderModel.lift
+#print axioms Paper2.HighTangle.planar_of_marked_ladder_model
 #print axioms Paper2.HighTangle.clique_minor_of_common_contacts
 #print axioms Paper2.HighTangle.k7_minor_of_five_common_contacts
 #print axioms Paper2.HighTangle.boundary_exceptional_card
@@ -66,6 +68,8 @@ run_cmd do
       ``Paper2.HighTangle.intervals_disjoint_or_overlap,
       ``Paper2.HighTangle.nesting_of_nonalternating,
       ``Paper2.HighTangle.planar_of_ladder_centres,
+      ``Paper2.HighTangle.MarkedLadderModel.lift,
+      ``Paper2.HighTangle.planar_of_marked_ladder_model,
       ``Paper2.HighTangle.clique_minor_of_common_contacts,
       ``Paper2.HighTangle.k7_minor_of_five_common_contacts,
       ``Paper2.HighTangle.boundary_exceptional_card,
