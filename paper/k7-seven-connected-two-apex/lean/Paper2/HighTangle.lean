@@ -1,7 +1,7 @@
 module
 
 public import Paper2.HighTangle.AnchoredFan
-public import Paper2.HighTangle.AnnulusDrawing
+public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.AnnularPocket
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
