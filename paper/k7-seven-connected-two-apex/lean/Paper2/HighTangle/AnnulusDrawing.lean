@@ -523,4 +523,126 @@ theorem annulus [ConnectedSpace S] (dkw : DKW2012_5_1) (hS : IsClosedSurface S)
     exact (sdiff_sdiff_eq_self interior_subset).symm
   exact (hInner.trans (hC j).2.2.2).trans he.symm.subset
 
+
+omit [T2Space S] in
+private theorem connected_set_avoiding_disc_frontier {D A : Set S} (hD : IsClosed D)
+    (hA : IsPreconnected A) (hDis : Disjoint A (frontier D)) :
+    A ⊆ interior D ∨ A ⊆ Dᶜ := by
+  apply IsPreconnected.subset_or_subset isOpen_interior hD.isOpen_compl
+    (Set.disjoint_left.2 fun _ hx hy => hy (interior_subset hx)) _ hA
+  intro x hx
+  by_cases hi : x ∈ D
+  · left
+    by_contra hn
+    apply Set.disjoint_left.1 hDis hx
+    rw [frontier, hD.closure_eq]
+    exact ⟨hi, hn⟩
+  · exact Or.inr hi
+
+private theorem proper_drawn_rung {H C D P : Drawing S}
+    (hC : C.IsSubdrawing H) (hD : D.IsSubdrawing H) (hP : P.IsSubdrawing H)
+    {A B : Set S} (hA : IsClosed A) (hB : IsClosed B)
+    (haC : frontier A = C.U) (hbD : frontier B = D.U) (hAB : A ⊆ interior B)
+    {a b : S} (hp : P.IsPathBetween a b) (ha : a ∈ interior A) (hb : b ∉ B) :
+    ∃ v ∈ C.V, ∃ w ∈ D.V, ∃ Q : Drawing S,
+      Q.IsSubdrawing P ∧ Q.IsPathBetween v w ∧ v ≠ w ∧
+      Q.U ∩ C.U = {v} ∧ Q.U ∩ D.U = {w} ∧ Q.U \ {v, w} ⊆ interior B \ A := by
+  obtain ⟨W, hW, hWV, _⟩ := id hp
+  obtain ⟨z, hzD, hzP⟩ := disc_separator_of_drawing hD hP hB hbD
+    (IsDrawingPath.isPreconnected_U ⟨a, b, hp⟩)
+    ⟨a, P.V_subset_U (path_start_mem hp), hAB (interior_subset ha)⟩
+    ⟨b, P.V_subset_U (path_start_mem (Drawing.IsPathBetween.symm hp)), hb⟩
+  obtain ⟨w, hw, L, M, hSplit, hFirst⟩ :=
+    exists_first_hit_split W ⟨z, (show z ∈ {x | x ∈ W.support} from hWV ▸ hzP), hzD⟩
+  have hL := (isSimple_of_append (hSplit ▸ hW)).1
+  have hLpath : (walkDrawing P L).IsPathBetween a w := walkDrawing_isPathBetween P hL
+  have hwB : w ∈ frontier B := hbD.symm ▸ D.V_subset_U hw
+  have hwA : w ∉ A := fun h => hwB.2 (hAB h)
+  obtain ⟨z', hzC, hzL⟩ := disc_separator_of_drawing hC ((walkDrawing_isSubdrawing P L).trans hP)
+    hA haC (IsDrawingPath.isPreconnected_U ⟨a, w, hLpath⟩)
+    ⟨a, (walkDrawing P L).V_subset_U (path_start_mem hLpath), ha⟩
+    ⟨w, (walkDrawing P L).V_subset_U (path_start_mem (Drawing.IsPathBetween.symm hLpath)), hwA⟩
+  have hzRev : z' ∈ L.reverse.support := by
+    rw [GraphWalk.support_reverse, List.mem_reverse]
+    exact (show z' ∈ {x | x ∈ L.support} from walkDrawing_V P L ▸ hzL)
+  have hLRev : L.reverse.IsSimple := hL.reverse
+  obtain ⟨v, hv, N, O, hSplit', hLast⟩ := exists_first_hit_split L.reverse ⟨z', hzRev, hzC⟩
+  have hN := (isSimple_of_append (hSplit' ▸ hLRev)).1
+  let Q := walkDrawing P N
+  have hQP : Q.IsSubdrawing P := walkDrawing_isSubdrawing P N
+  have hQH := hQP.trans hP
+  have hQrev : Q.IsPathBetween w v := walkDrawing_isPathBetween P hN
+  have hQ := Drawing.IsPathBetween.symm hQrev
+  have hVC : Q.V ∩ C.V = {v} := by
+    apply Set.Subset.antisymm
+    · rintro x ⟨hx, hxC⟩
+      exact hLast x (show x ∈ {x | x ∈ N.support} from walkDrawing_V P N ▸ hx) hxC
+    · rintro x (rfl : x = v)
+      exact ⟨path_start_mem hQ, hv⟩
+  have hVD : Q.V ∩ D.V = {w} := by
+    apply Set.Subset.antisymm
+    · rintro x ⟨hx, hxD⟩
+      have hx' : x ∈ {x | x ∈ N.support} := walkDrawing_V P N ▸ hx
+      have hxr : x ∈ L.reverse.support := hSplit'.symm ▸ (GraphWalk.mem_support_append N O).2 (Or.inl hx')
+      rw [GraphWalk.support_reverse, List.mem_reverse] at hxr
+      exact hFirst x hxr hxD
+    · rintro x (rfl : x = w)
+      exact ⟨path_start_mem hQrev, hw⟩
+  have hvA : v ∈ frontier A := haC.symm ▸ C.V_subset_U hv
+  have hvA' : v ∈ A := hA.frontier_subset hvA
+  have hvw : v ≠ w := fun he => hwA (he ▸ hvA')
+  have hc := path_meets_at_start hQH hC hQ hVC
+  have hd := path_meets_at_start hQH hD hQrev hVD
+  have hClosed_side₁ : Q.U \ {w} ⊆ interior B := by
+    have hLine : IsLineWithEnds Q.U w v := GM14.isLine_of_isPathBetween hQrev hvw.symm
+    have hDis : Disjoint (Q.U \ {w}) (frontier B) := by
+      refine Set.disjoint_left.2 ?_
+      intro x hx hxb
+      exact hx.2 (hd.subset ⟨hx.1, hbD ▸ hxb⟩)
+    have hSide := GraphMinor.GM09.PlanarNests.IsLineWithEnds.isPreconnected_diff_left hLine hvw.symm
+    rcases connected_set_avoiding_disc_frontier hB hSide.1 hDis with hi | ho
+    · exact hi
+    · exact (ho hSide.2 (interior_subset (hAB hvA'))).elim
+  have hClosed_side₂ : Q.U \ {v} ⊆ Aᶜ := by
+    have hLine : IsLineWithEnds Q.U v w := GM14.isLine_of_isPathBetween hQ hvw
+    have hDis : Disjoint (Q.U \ {v}) (frontier A) := by
+      refine Set.disjoint_left.2 ?_
+      intro x hx hxa
+      exact hx.2 (hc.subset ⟨hx.1, haC ▸ hxa⟩)
+    have hSide := GraphMinor.GM09.PlanarNests.IsLineWithEnds.isPreconnected_diff_left hLine hvw
+    rcases connected_set_avoiding_disc_frontier hA hSide.1 hDis with hi | ho
+    · exact (hwA (interior_subset (hi hSide.2))).elim
+    · exact ho
+  exact ⟨v, hv, w, hw, Q, hQP, hQ, hvw, hc, hd, fun _ hx =>
+    ⟨hClosed_side₁ ⟨hx.1, fun h => hx.2 (Or.inr h)⟩,
+      hClosed_side₂ ⟨hx.1, fun h => hx.2 (Or.inl h)⟩⟩⟩
+
+/-- Extract disjoint rungs for Lemma 4.8 from a family of paths crossing
+two nested rims. Each rung stays in its original path and its interior
+lies strictly between the rims. -/
+theorem extract_annular_rungs {H C D : Drawing S}
+    (hC : C.IsSubdrawing H) (hD : D.IsSubdrawing H)
+    {A B : Set S} (hA : IsClosed A) (hB : IsClosed B)
+    (haC : frontier A = C.U) (hbD : frontier B = D.U) (hAB : A ⊆ interior B)
+    {ι : Type} (P : ι → Drawing S) (a b : ι → S)
+    (hP : ∀ i, (P i).IsSubdrawing H ∧ (P i).IsPathBetween (a i) (b i))
+    (hDis : Pairwise fun i j => Disjoint (P i).V (P j).V)
+    (ha : ∀ i, a i ∈ interior A) (hb : ∀ i, b i ∉ B) :
+    ∃ (Q : ι → Drawing S) (v w : ι ↪ S),
+      (∀ i, (Q i).IsSubdrawing (P i) ∧ (Q i).IsPathBetween (v i) (w i) ∧
+        v i ∈ C.V ∧ w i ∈ D.V ∧ (Q i).U ∩ C.U = {v i} ∧ (Q i).U ∩ D.U = {w i} ∧
+        (Q i).U \ {v i, w i} ⊆ interior B \ A) ∧
+      Pairwise fun i j => Disjoint (Q i).V (Q j).V := by
+  choose v hv w hw Q hQP hQ _ hc hd hab using fun i =>
+    proper_drawn_rung hC hD (hP i).1 hA hB haC hbD hAB (hP i).2 (ha i) (hb i)
+  have hQdis : Pairwise fun i j => Disjoint (Q i).V (Q j).V :=
+    fun i j hne => (hDis hne).mono (hQP i).1 (hQP j).1
+  have inj (f : ι → S) (hf : ∀ i, f i ∈ (Q i).V) : Function.Injective f := by
+    intro i j he
+    by_contra hn
+    exact Set.disjoint_left.1 (hQdis hn) (hf i) (he.symm ▸ hf j)
+  exact ⟨Q, ⟨v, inj v (fun i => path_start_mem (hQ i))⟩,
+    ⟨w, inj w (fun i => path_start_mem (Drawing.IsPathBetween.symm (hQ i)))⟩,
+    fun i => ⟨hQP i, hQ i, hv i, hw i, hc i, hd i, hab i⟩, hQdis⟩
+
 end Paper2.HighTangle

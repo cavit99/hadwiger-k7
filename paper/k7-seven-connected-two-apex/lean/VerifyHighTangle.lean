@@ -23,6 +23,7 @@ import Lean
 #print axioms Paper2.HighTangle.exists_annular_linkage_without_return
 #print axioms Paper2.HighTangle.nested_annulus_rerouting
 #print axioms Paper2.HighTangle.annulus
+#print axioms Paper2.HighTangle.extract_annular_rungs
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -149,6 +150,7 @@ run_cmd do
       ``Paper2.HighTangle.exists_annular_linkage_without_return,
       ``Paper2.HighTangle.nested_annulus_rerouting,
       ``Paper2.HighTangle.annulus,
+      ``Paper2.HighTangle.extract_annular_rungs,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,
