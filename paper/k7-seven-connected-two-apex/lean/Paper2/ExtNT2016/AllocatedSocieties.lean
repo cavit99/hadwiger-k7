@@ -147,6 +147,10 @@ theorem ladderFrameSociety_edges (S : LadderSubdivision G) :
     E((ladderFrameSociety S).G) = S.carrier.edgeSet :=
   graphOfSubgraph_edges S.carrier
 
+theorem ladderFrameSociety_le (S : LadderSubdivision G) :
+    (ladderFrameSociety S).G ≤ Graph.ofSimpleGraph G :=
+  graphOfSubgraph_le S.carrier
+
 namespace FaceAllocation
 
 variable {S : LadderSubdivision G} (A : FaceAllocation S)

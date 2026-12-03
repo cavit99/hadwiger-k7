@@ -50,3 +50,11 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.rigid_bridges_off_hubs
 #print axioms Paper2.ExtNT2016.nt2016_10_2_iff_rigidFullCastPlanarity
 #print axioms Paper2.ExtNT2016.four_le_component_feet
+#print axioms Paper2.ExtNT2016.mobius_of_normalized_rail_jump
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_normalized_rail_jump
+#print axioms Paper2.ExtNT2016.mobius_of_normalized_remote_rail_jump
+#print axioms Paper2.ExtNT2016.CellPosition.exists_index
+#print axioms Paper2.ExtNT2016.CellPosition.get_index
+#print axioms Paper2.ExtNT2016.CellPosition.on_segment
+#print axioms Paper2.ExtNT2016.exists_polar_ladder_drawing
+#print axioms Paper2.ExtNT2016.polarLadderFaceDrawing

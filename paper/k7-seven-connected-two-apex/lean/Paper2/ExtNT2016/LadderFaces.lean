@@ -40,7 +40,7 @@ theorem carrier_has_face (S : LadderSubdivision G) {x : V} (hx : x ∈ S.carrier
   | rim s i => exact ⟨.rim s, .rim s i, rfl, hs⟩
   | rung i => exact ⟨.cell i, .rung i, Or.inl rfl, hs⟩
 
-private theorem branch_on_edge (S : LadderSubdivision G) (v : LadderVertex) (e : LadderEdge) :
+theorem branch_on_edge (S : LadderSubdivision G) (v : LadderVertex) (e : LadderEdge) :
     S.vertex v ∈ (S.path e).support ↔ v = e.start ∨ v = e.finish := by
   constructor
   · intro hx

@@ -65,8 +65,8 @@ private abbrev vane (j : kept) : PinwheelVertex kept := .inr (.inl j)
 private abbrev hub (kept : Set (Fin 52)) (a : Fin 2) : PinwheelVertex kept :=
   .inr (.inr a)
 
-private theorem rim_adj (kept : Set (Fin 52)) (s : Fin 2) (i : Fin 104) :
-    (pinwheel kept).Adj (rail kept s i) (rail kept s (i + 1)) :=
+theorem pinwheel_rim_adj (kept : Set (Fin 52)) (s : Fin 2) (i : Fin 104) :
+    (pinwheel kept).Adj (.inl (s, i)) (.inl (s, i + 1)) :=
   ⟨fun h => LadderEdge.ends_ne (.rim s i) (Sum.inl.inj h),
     Or.inl ⟨.rim s i, fun _ h => LadderEdge.noConfusion h, rfl, rfl⟩⟩
 
@@ -75,11 +75,11 @@ private theorem column_step_adj (kept : Set (Fin 52)) (c : Fin 104) (s : Fin 2)
     (pinwheel kept).Adj (rail kept s (cellColumn c i)) (rail kept s (cellColumn c (i + 1))) := by
   rcases cellColumn_step c i with h | h
   · rw [h]
-    exact rim_adj kept s _
-  · simpa only [h] using (rim_adj kept s (cellColumn c (i + 1))).symm
+    exact pinwheel_rim_adj kept s _
+  · simpa only [h] using (pinwheel_rim_adj kept s (cellColumn c (i + 1))).symm
 
-private theorem even_rung_adj (kept : Set (Fin 52)) (i : Fin 104) (he : i.val % 2 = 0) :
-    (pinwheel kept).Adj (rail kept 0 i) (rail kept 1 i) := by
+theorem pinwheel_even_rung_adj (kept : Set (Fin 52)) (i : Fin 104) (he : i.val % 2 = 0) :
+    (pinwheel kept).Adj (.inl (0, i)) (.inl (1, i)) := by
   refine ⟨by simp, Or.inl ⟨.rung i, ?_, rfl, rfl⟩⟩
   intro j h
   have hv := congrArg Fin.val (OrdinaryPinwheel.LadderEdge.rung.inj h)
@@ -89,15 +89,15 @@ private theorem even_rung_adj (kept : Set (Fin 52)) (i : Fin 104) (he : i.val % 
 def markedColumn (a : Fin 52) : Fin 104 :=
   ⟨2 * a.val + 1, by omega⟩
 
-private theorem vane_adj (s : Fin 2) (a : kept) :
-    (pinwheel kept).Adj (rail kept s (markedColumn a.val)) (vane a) := by
+theorem pinwheel_vane_adj (s : Fin 2) (a : kept) :
+    (pinwheel kept).Adj (.inl (s, markedColumn a.val)) (.inr (.inl a)) := by
   refine ⟨by simp, Or.inl ?_⟩
   fin_cases s
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-private theorem hub_adj (a : kept) (s : Fin 2) :
-    (pinwheel kept).Adj (vane a) (hub kept s) :=
+theorem pinwheel_hub_adj (a : kept) (s : Fin 2) :
+    (pinwheel kept).Adj (.inr (.inl a)) (.inr (.inr s)) :=
   ⟨by simp, Or.inl trivial⟩
 
 /-- One side of a crossed cell either uses an edge or passes through a
@@ -164,7 +164,7 @@ private noncomputable def CrossedCell.ofSingleVane {J : SimpleGraph (PinwheelVer
     intro t
     by_cases ht : t = s
     · subst t
-      have ha := vane_adj s q
+      have ha := pinwheel_vane_adj s q
       rw [hq] at ha
       simpa using And.intro (hJ ha) hv
     · have he : 1 - s = t := cell_side_other s t (fun h => ht h.symm)
@@ -529,15 +529,15 @@ private theorem bag_contact (hJ : pinwheel kept ≤ J) (X : CrossedCell kept J c
         rw [cellColumn_parity]
         change (2 * a.val + i.val) % 2 = 0
         omega
-      exact ⟨_, rail_root X a 0 i, _, rail_root X a 1 i, hJ (even_rung_adj kept _ he)⟩
+      exact ⟨_, rail_root X a 0 i, _, rail_root X a 1 i, hJ (pinwheel_even_rung_adj kept _ he)⟩
   · have hi : i = (⟨2 * j.val + 1, by omega⟩ : Fin 12) := Fin.ext huv
     have he : markedColumn (windowVane c a h j).val = cellColumn c (windowColumn a i) := by
       subst i
       exact mark_eq_column c a j
-    have hx := vane_adj s (windowVane c a h j)
+    have hx := pinwheel_vane_adj s (windowVane c a h j)
     rw [he] at hx
     exact ⟨_, rail_root X a s i, _, rfl, hJ hx⟩
-  · exact ⟨_, rfl, _, rfl, hJ (hub_adj (windowVane c a h i) t)⟩
+  · exact ⟨_, rfl, _, rfl, hJ (pinwheel_hub_adj (windowVane c a h i) t)⟩
 
 /-- A crossed cell supplies a twelve-rung Möbius pinwheel even after
 omitting three of the original marked rungs. -/
