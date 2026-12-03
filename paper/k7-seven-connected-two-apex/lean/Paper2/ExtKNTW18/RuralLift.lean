@@ -5,12 +5,15 @@ import Paper2.ExtLinkages.NestedSocieties
 import GraphMinor.GM09.DiscDrawing
 public import GraphMinor.GM09.Section6b
 import GraphMinor.GM09.Section9
+import GraphMinor.GM09.Section2d
+import GraphMinor.GM09.Section2e
+import GraphMinor.GM16.SeparationLift
 
 @[expose] public section
 
 namespace Paper2.ExtKNTW18
 
-open Set Graph GraphMinor.GM09
+open Set Graph GraphMinor GraphMinor.GM09
 
 variable {V E : Type} {S U : Society V E} {N : Neighborhood V E}
 
@@ -53,5 +56,101 @@ theorem nearlyRural_of_nearlyRural_core (hc : S.IsKConnected 5)
   obtain ⟨v, hv, hrv⟩ := nearlyRural_iff_deleteBarVertex.mp hU
   exact nearlyRural_iff_deleteBarVertex.mpr
     ⟨v, ht.1.1.1.vertexSet_mono hv, ExtLinkages.rural_delete_of_rural_core_delete hc ht hr v hrv⟩
+
+/-- Deleting one vertex costs at most one in the connectivity of a society. -/
+theorem connected_after_deleting_vertex {k : ℕ} {v : V} (hv : v ∈ V(S.G))
+    (hc : S.IsKConnected (k + 1)) : (S.deleteBarVertex v).IsKConnected k := by
+  intro j hj A B hsep
+  have hvG : ({v} : Set V) ⊆ V(S.G) := singleton_subset_iff.mpr hv
+  obtain ⟨hLift, horder⟩ := GM16.liftLocationPair_isSeparation (p := (A, B)) hvG hsep.1.1
+  apply hc (j + 1) (by omega) _ _
+  refine ⟨⟨hLift, ?_⟩, ?_, ?_⟩
+  · show S.Ω.bar ⊆ V(B) ∪ {v}
+    intro x hx
+    by_cases h : x = v
+    · exact Or.inr h
+    · apply Or.inl
+      apply hsep.1.2
+      rw [(isRestriction_deleteBarVertex S v).1]
+      exact ⟨hx, h⟩
+  · rw [horder]
+    have hmono := ncard_union_le ({v} : Set V) (V(A) ∩ V(B))
+    have hj' := hsep.2.1
+    simp only [ncard_singleton] at hmono
+    exact hmono.trans (by omega)
+  · intro he
+    apply hsep.2.2
+    apply hsep.1.1.2.1.vertexSet_mono.antisymm
+    rintro x ⟨hx, hxv⟩
+    change V(B) ∪ {v} = V(S.G) at he
+    exact (show x ∈ V(B) ∪ {v} from he.symm ▸ hx).resolve_right hxv
+
+private theorem path_le_delete_singleton {P : Graph V E} (hle : P ≤ S.G) {v : V}
+    (hv : v ∉ V(P)) : P ≤ (S.deleteBarVertex v).G := by
+  change P ≤ deleteVertices S.G {v}
+  have havoid {x : V} (hx : x ∈ V(P)) : x ∉ ({v} : Set V) := by
+    rintro rfl
+    exact hv hx
+  exact ⟨fun _ hx => ⟨hle.vertexSet_mono hx, havoid hx⟩,
+    fun _ _ _ h => (deleteVertices_isLink S.G {v}).mpr
+      ⟨h.mono hle, havoid h.left_mem, havoid h.right_mem⟩⟩
+
+/-- A cross survives the deletion of a vertex exactly when it avoids the vertex. -/
+theorem isCross_deleteBarVertex_iff {v : V} {P Q : Graph V E} :
+    (S.deleteBarVertex v).IsCross P Q ↔ S.IsCross P Q ∧ v ∉ V(P) ∪ V(Q) := by
+  have hR := isRestriction_deleteBarVertex S v
+  have hle := deleteVertices_le S.G ({v} : Set V)
+  constructor
+  · rintro ⟨hd, a, b, c, d, hP, hQ, hcross⟩
+    obtain ⟨ha, hb, hc, hd', hor⟩ := hR.crosses_iff.mp hcross
+    refine ⟨⟨hd, a, b, c, d, ⟨hP.1.mono hle, hP.2.1, hR.bar_subset ha, hR.bar_subset hb⟩,
+      ⟨hQ.1.mono hle, hQ.2.1, hR.bar_subset hc, hR.bar_subset hd'⟩, hor⟩, ?_⟩
+    rintro (hv | hv)
+    · exact (hP.1.le.vertexSet_mono hv).2 rfl
+    · exact (hQ.1.le.vertexSet_mono hv).2 rfl
+  · rintro ⟨⟨hd, a, b, c, d, hP, hQ, hcross⟩, hv⟩
+    have hp := path_le_delete_singleton hP.1.le (fun he => hv (Or.inl he))
+    have hq := path_le_delete_singleton hQ.1.le (fun he => hv (Or.inr he))
+    have mem_bar {R : Graph V E} {x : V} (hx : x ∈ V(R)) (hxbar : x ∈ S.Ω.bar)
+        (hRv : v ∉ V(R)) : x ∈ (S.deleteBarVertex v).Ω.bar := by
+      rw [hR.1]
+      exact ⟨hxbar, fun he => hRv (he ▸ hx)⟩
+    have ha := mem_bar hP.1.left_mem hP.2.2.1 (fun he => hv (Or.inl he))
+    have hb := mem_bar hP.1.right_mem hP.2.2.2 (fun he => hv (Or.inl he))
+    have hc := mem_bar hQ.1.left_mem hQ.2.2.1 (fun he => hv (Or.inr he))
+    have hd' := mem_bar hQ.1.right_mem hQ.2.2.2 (fun he => hv (Or.inr he))
+    refine ⟨hd, a, b, c, d, ⟨?_, hP.2.1, ha, hb⟩, ⟨?_, hQ.2.1, hc, hd'⟩,
+      hR.crosses_iff.mpr ⟨ha, hb, hc, hd', hcross⟩⟩
+    · exact ⟨hp, hP.1.2⟩
+    · exact ⟨hq, hQ.1.2⟩
+
+/-- In a 5-connected society, a vertex that meets every cross is precisely
+a vertex whose deletion gives a rural society. -/
+theorem rural_deleteBarVertex_iff_hits_crosses (hc : S.IsKConnected 5)
+    {v : V} (hv : v ∈ V(S.G)) :
+    (S.deleteBarVertex v).IsRuralSociety ↔ ∀ P Q, S.IsCross P Q → v ∈ V(P) ∪ V(Q) := by
+  constructor
+  · rintro ⟨I, hI, _, hr⟩ P Q h
+    by_contra hv'
+    exact not_omegaPathsCross_of_isRural hr (isCross_deleteBarVertex_iff.mpr ⟨h, hv'⟩)
+  · intro h
+    let A := S.deleteBarVertex v
+    have hconn : A.IsKConnected 4 := connected_after_deleting_vertex hv hc
+    have hcross : ¬ ∃ P Q : Graph V E, A.IsCross P Q := by
+      rintro ⟨P, Q, hPQ⟩
+      obtain ⟨hPQ, hv'⟩ := isCross_deleteBarVertex_iff.mp hPQ
+      exact hv' (h P Q hPQ)
+    apply A.theorem_2_4_proof (fun j hj => hconn j (by omega)) hcross
+    rintro ⟨P, Q, R, htripod⟩
+    obtain ⟨L, R, hsep, _⟩ := (theorem_2_3_proof A htripod).resolve_left hcross
+    exact hconn 3 (by decide) L R hsep.1
+
+/-- Near-rurality of a 5-connected society is equivalent to a one-vertex
+transversal of its crosses. -/
+theorem nearlyRural_iff_has_cross_transversal (hc : S.IsKConnected 5) :
+    IsNearlyRural S ↔ ∃ v ∈ V(S.G), ∀ P Q, S.IsCross P Q → v ∈ V(P) ∪ V(Q) :=
+  nearlyRural_iff_deleteBarVertex.trans
+    ⟨fun ⟨v, hv, hr⟩ => ⟨v, hv, (rural_deleteBarVertex_iff_hits_crosses hc hv).mp hr⟩,
+     fun ⟨v, hv, h⟩ => ⟨v, hv, (rural_deleteBarVertex_iff_hits_crosses hc hv).mpr h⟩⟩
 
 end Paper2.ExtKNTW18
