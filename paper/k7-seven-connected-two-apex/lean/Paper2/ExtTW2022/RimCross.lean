@@ -38,7 +38,9 @@ theorem exists_cross_walks {V : Type} [Finite V] {G : SimpleGraph V} {Ω : Cycli
   rw [q'.support_toSimpleGraphWalk, hq'] at hxQ
   exact Set.disjoint_left.mp hdisj (by rw [hVP]; exact hxP) (by rw [hVQ]; exact hxQ)
 
-private theorem exists_walk_section {V : Type} {G : SimpleGraph V} {u v : V}
+/-- The section between two positions of a walk has precisely the vertices
+at the intervening positions and uses only edges of the walk. -/
+theorem exists_walk_section {V : Type} {G : SimpleGraph V} {u v : V}
     (p : G.Walk u v) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ p.length) :
     ∃ q : G.Walk (p.getVert i) (p.getVert j), (∀ e ∈ q.edges, e ∈ p.edges) ∧
       ∀ x, x ∈ q.support ↔ ∃ k, i ≤ k ∧ k ≤ j ∧ p.getVert k = x := by

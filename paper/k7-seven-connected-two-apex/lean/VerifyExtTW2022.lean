@@ -97,3 +97,5 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.exists_minimum_separator_noose
 #check_tw_axioms Paper2.ExtTW2022.vortexFreeSide_or_rim_cross_packing_of_drawn_noose
 #check_tw_axioms Paper2.ExtTW2022.vortex_strictly_inside_of_two_cycles
+#check_tw_axioms Paper2.ExtTW2022.exists_walk_section
+#check_tw_axioms Paper2.ExtTW2022.isMinor_shallowVortexGrid_of_column_intervals

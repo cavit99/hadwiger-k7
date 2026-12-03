@@ -37,3 +37,4 @@ public import Paper2.ExtTW2022.RoutedMinor
 public import Paper2.ExtTW2022.SeparatorNoose
 public import Paper2.ExtTW2022.CleanCellCounterexample
 public import Paper2.ExtTW2022.Lemma31Reduction
+public import Paper2.ExtTW2022.ShallowGridRouting
