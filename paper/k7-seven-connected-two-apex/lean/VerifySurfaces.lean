@@ -61,6 +61,10 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.facialDisk_frontier
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.klein_exclusion_of_mesh
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.far_jumps_for_large_meshes
+#check_surface_axioms Paper2.Surfaces.ArcLayout.compactTemplate
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.exists_compactTemplate
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.koman_cut_compact_template
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.koman_models_in_large_meshes
 #check_surface_axioms Paper2.Surfaces.Triangulates.relabel
 #check_surface_axioms Paper2.Surfaces.connected_order_of_iso
 #check_surface_axioms Paper2.Surfaces.ArcLayout.endpoint_or_interior

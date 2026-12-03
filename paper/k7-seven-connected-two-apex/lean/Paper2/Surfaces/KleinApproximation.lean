@@ -5,6 +5,8 @@ public import Paper2.Surfaces.PolygonMetric
 public import Paper2.Surfaces.RobustMesh
 public import Paper2.Surfaces.TemplateCompletion
 public import Paper2.Surfaces.HegdeThomas
+public import Paper2.Surfaces.DrawingTemplates
+public import Paper2.Surfaces.External
 
 /-! Uniform approximation by the concrete Klein-bottle triangulations. -/
 
@@ -163,6 +165,46 @@ theorem far_jumps_for_large_meshes {δ : ℝ} (hδ : 0 < δ)
   have huv' : u ≠ v := fun h => hδ.not_ge (by simpa [h] using huv)
   exact hn p j hlarge _ le_sup_left u v (interior_subset hmarks.1) (interior_subset hmarks.2)
     (Or.inr ⟨huv', Or.inl ⟨rfl,rfl⟩⟩)
+
+/-- The published cut-open drawing yields a compact template whose support
+meets the cut disc at exactly the four original terminals. -/
+theorem koman_cut_compact_template (ext : SurfaceExternalInputs) :
+    ∃ (T : CompactTemplate kleinCut SurfaceKind.klein.Space) (Δ : Set SurfaceKind.klein.Space)
+      (rim : Circle ≃ₜ frontier Δ) (angle : Fin 4 → ℝ),
+      GraphMinor.Surface.IsClosedDisc Δ ∧ StrictMono angle ∧
+      (∀ i, angle i < angle 0 + 2 * Real.pi) ∧
+      Δ ∩ T.support = range (fun i : Fin 4 => (rim (Circle.exp (angle i))).val) ∧
+      ∀ i : Fin 4, (rim (Circle.exp (angle i))).val ∈ T.disc (Fin.natAdd 7 i) := by
+  obtain ⟨D, Δ, hΔ, hinter, rim, angle, hmono, hangle, hmarks⟩ := ext.Koman1969.2
+  obtain ⟨T, hT, hvertices⟩ := D.exists_compactTemplate
+  have hM i : (rim (Circle.exp (angle i))).val ∈ T.disc (Fin.natAdd 7 i) := by
+    rw [hmarks i]
+    exact hvertices (Fin.natAdd 7 i)
+  refine ⟨T, Δ, rim, angle, hΔ, hmono, hangle, ?_, hM⟩
+  have he : range (fun i : Fin 4 => (D.vertex (Fin.natAdd 7 i)).val) =
+      range (fun i => (rim (Circle.exp (angle i))).val) :=
+    congrArg range (funext fun i => (hmarks i).symm)
+  rw [← he, ← hinter]
+  refine inter_subset_inter_right _ hT |>.antisymm ?_
+  intro x hx
+  have hm := hinter ▸ hx
+  obtain ⟨i, rfl⟩ := hm
+  exact ⟨hx.1, T.disc_in_support _ (hvertices _)⟩
+
+/-- Both of Koman's embedded templates occur as minors of every
+sufficiently fine concrete Klein mesh. -/
+theorem koman_models_in_large_meshes (ext : SurfaceExternalInputs) :
+    ∃ n : ℕ, 4 ≤ n ∧ ∀ j : MeshSize, n ≤ j.val →
+      IsMinor kleinMissing (kleinMesh j.val) ∧ IsMinor kleinCut (kleinMesh j.val) := by
+  obtain ⟨D⟩ := ext.Koman1969.1
+  obtain ⟨T, _, _⟩ := D.exists_compactTemplate
+  obtain ⟨T', _, _, _, _, _, _, _, _⟩ := koman_cut_compact_template ext
+  obtain ⟨n, hn, h⟩ := template_minor_for_large_meshes T
+  obtain ⟨n', _, h'⟩ := template_minor_for_large_meshes T'
+  refine ⟨max n n', hn.trans (le_max_left _ _), fun j hj => ?_⟩
+  obtain ⟨M, _⟩ := h j ((le_max_left _ _).trans hj)
+  obtain ⟨M', _⟩ := h' j ((le_max_right _ _).trans hj)
+  exact ⟨⟨M⟩,⟨M'⟩⟩
 
 end
 

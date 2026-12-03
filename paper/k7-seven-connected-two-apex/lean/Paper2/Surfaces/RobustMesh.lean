@@ -11,11 +11,11 @@ namespace Paper2.Surfaces
 
 open SimpleGraph Set Topology Filter
 
-variable {U X : Type} [LinearOrder U] [MetricSpace X] {H : SimpleGraph U}
+variable {U X : Type} [LinearOrder U] {H : SimpleGraph U}
 
 /-- The closed connected pieces of a template, contained in one compact
 carrier. Edge pieces are used in the increasing orientation. -/
-structure CompactTemplate (H : SimpleGraph U) (X : Type) [MetricSpace X] where
+structure CompactTemplate (H : SimpleGraph U) (X : Type) [TopologicalSpace X] where
   support : Set X
   compact : IsCompact support
   disc : U → Set X
@@ -30,6 +30,8 @@ structure CompactTemplate (H : SimpleGraph U) (X : Type) [MetricSpace X] where
     Disjoint (lead i j) (lead k l)
   disc_in_support : ∀ i, disc i ⊆ support
   lead_in_support : ∀ ⦃i j⦄, i < j → H.Adj i j → lead i j ⊆ support
+
+variable [MetricSpace X]
 
 private theorem clearance_from_tuple {b : ℕ} (p : Fin b → X) {K : Set X}
     (hK : IsCompact K) (hd : Disjoint (range p) K) :
