@@ -7,14 +7,80 @@ import GraphMinor.GM09.Section2d
 import GraphMinor.GM09.Section3a
 import GraphMinor.GM09.Section10e
 
-/-! A turtle whose disjoint body paths land on different legs can
-produce three crossed paths by following portions of those legs. -/
+/-! Reduce intersecting turtle body paths to a fork. When the bodies
+are disjoint and reach different legs, portions of those legs supply
+three crossed paths. -/
 
 @[expose] public section
 
 namespace Paper2.ExtLinkages
 
 open Set Graph SimpleGraph GraphMinor.GM09
+
+private theorem turtle_start_avoids_legs_and_far_interval {V E : Type}
+    {S : Society V E} {u v : Fin 3 → V} {P : Fin 2 → Graph V E} {a : V}
+    (hcw : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
+    (hP : ∀ i, IsBump S (P i) (u i.castSucc) (v i.castSucc))
+    (ha : a ∈ S.Ω.interval (u 2) (v 2)) :
+    a ∉ V(P 0) ∪ V(P 1) ∪ closedSocietyInterval S.Ω (v 2) (u 2) := by
+  have hcw' : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a, v 2] :=
+    insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1]) (R := []) hcw ha
+  have h := hcw'.1
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false,
+    not_or, and_true] at h
+  rintro ((hp | hp) | ((he | he) | hi))
+  · rcases (hP 0).2 ⟨hp, ha.1.1⟩ with he | he
+    · exact h.1.2.2.2.2.1 he.symm
+    · exact h.2.2.1.2.2.1 he.symm
+  · rcases (hP 1).2 ⟨hp, ha.1.1⟩ with he | he
+    · exact h.2.1.2.2.2.1 he.symm
+    · exact h.2.2.2.1.2.1 he.symm
+  · exact ha.1.2 (Or.inr he)
+  · exact ha.1.2 (Or.inl he)
+  · exact Set.disjoint_left.mp (S.Ω.disjoint_interval_swap (u 2) (v 2)) ha hi
+
+/-- Intersecting turtle body paths can be shortened to three arms with
+one common end. The arm to the surviving start may consist of that vertex
+alone. The two original attachments and their positions are preserved. -/
+theorem turtle_body_fork_of_intersection {V E : Type}
+    {S : Society V E} {u v : Fin 3 → V} {P Q : Fin 2 → Graph V E} {a b : Fin 2 → V}
+    {K : Graph V E}
+    (hcw : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
+    (hP : ∀ i, IsBump S (P i) (u i.castSucc) (v i.castSucc))
+    (ha : ∀ i, a i ∈ S.Ω.interval (u 2) (v 2))
+    (hb : ∀ i, b i ∈ V(P 0) ∪ V(P 1) ∪ closedSocietyInterval S.Ω (v 2) (u 2))
+    (hbne : b 0 ≠ b 1) (hQ : ∀ i, IsGraphPathWithEnds S.G (Q i) (a i) (b i))
+    (hQi : ∀ i, Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(K) ∪ S.Ω.bar))
+    (hm : (V(Q 0) ∩ V(Q 1)).Nonempty) :
+    ∃ (w : V) (A B C : Graph V E), A ≤ Q 1 ∧ B ≤ Q 0 ∧ C ≤ Q 1 ∧
+      IsGraphPathWithEnds S.G A w (a 1) ∧ IsGraphPathWithEnds S.G B w (b 0) ∧
+      IsGraphPathWithEnds S.G C w (b 1) ∧ w ≠ b 0 ∧ w ≠ b 1 ∧
+      V(A) ∩ V(B) = {w} ∧ V(A) ∩ V(C) = {w} ∧ V(B) ∩ V(C) = {w} := by
+  have hbn (i : Fin 2) : b i ∈ V(P 0) ∪ V(P 1) ∪ V(K) ∪ S.Ω.bar := by
+    rcases hb i with hp | ((he | he) | hi)
+    · exact Or.inl (Or.inl hp)
+    · exact Or.inr (he.symm ▸ hcw.2.1 _ (by simp))
+    · exact Or.inr (he.symm ▸ hcw.2.1 _ (by simp))
+    · exact Or.inr hi.1.1
+  have hbQ {i j : Fin 2} (hne : b i ≠ b j) : b i ∉ V(Q j) := by
+    intro h
+    refine Set.disjoint_left.mp (hQi j) ⟨h, ?_⟩ (hbn i)
+    rintro (he | he)
+    · exact turtle_start_avoids_legs_and_far_interval hcw hP (ha j) (he ▸ hb i)
+    · exact hne he
+  obtain ⟨w, hw, B, _, hBQ, _, hB, _, _, _, _, hBi⟩ :=
+    (hQ 0).symm.exists_first_split_at_mem hm
+  obtain ⟨A, C, hAQ, hCQ, hA, hC, _, hAC, _⟩ := (hQ 1).exists_split_at hw.2
+  have h₀ : w ≠ b 0 := fun he => hbQ hbne (he ▸ hw.2)
+  have h₁ : w ≠ b 1 := fun he => hbQ hbne.symm (he ▸ hw.1)
+  have hBmeet {D : Graph V E} (hle : D ≤ Q 1) (hD : w ∈ V(D)) : V(B) ∩ V(D) = {w} := by
+    refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hB.right_mem, hD⟩)
+    rintro z ⟨hzB, hzD⟩
+    by_contra hn
+    exact Set.disjoint_left.mp hBi ⟨hzB, hn⟩ (hle.vertexSet_mono hzD)
+  exact ⟨w, A, B, C, hAQ, hBQ, hCQ, hA.symm.mono (hQ 1).le,
+    hB.symm.mono (hQ 0).le, hC.mono (hQ 1).le, h₀, h₁,
+    inter_comm V(A) V(B) ▸ hBmeet hAQ hA.right_mem, hAC, hBmeet hCQ hC.left_mem⟩
 
 private theorem different_leg_attachments_give_three_crossings {V E : Type}
     {S : Society V E} {u v : Fin 3 → V} {a b : Fin 2 → V}
@@ -35,19 +101,13 @@ private theorem different_leg_attachments_give_three_crossings {V E : Type}
       Pairwise fun i j => Disjoint V(F i) V(F j) := by
   have hcw' (i : Fin 2) : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a i, v 2] :=
     insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1]) (R := []) hcw (ha i)
-  have hna (i : Fin 2) :
-      a i ≠ u 0 ∧ a i ≠ u 1 ∧ a i ≠ v 0 ∧ a i ≠ v 1 := by
-    have h := (hcw' i).1
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false,
-      not_or, and_true] at h
-    exact ⟨Ne.symm h.1.2.2.2.2.1, Ne.symm h.2.1.2.2.2.1, Ne.symm h.2.2.1.2.2.1,
-      Ne.symm h.2.2.2.1.2.1⟩
   have haP (i j : Fin 2) : a i ∉ V(P j) := by
     intro h
-    have hm := (hP j).2 ⟨h, (ha i).1.1⟩
+    apply turtle_start_avoids_legs_and_far_interval hcw hP (ha i)
+    left
     fin_cases j
-    · exact hm.elim (hna i).1 (hna i).2.2.1
-    · exact hm.elim (hna i).2.1 (hna i).2.2.2
+    · exact Or.inl h
+    · exact Or.inr h
   have hshare (i : Fin 2) : V(Q i) ∩ V(P i) = {b i} := by
     refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨(hQ i).right_mem, hb i⟩)
     rintro z ⟨hzQ, hzP⟩
