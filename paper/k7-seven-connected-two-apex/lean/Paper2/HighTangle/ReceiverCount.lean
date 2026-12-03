@@ -99,4 +99,18 @@ theorem receiver_cosmopolitan_count [Fintype V] {D : ArrangementProjection}
   rw [Fintype.sum_option, show degree C none = B.ncard from degree_exterior B] at htotal
   omega
 
+/-- The edge-deletion outcome of the society theorem cannot planarise a
+graph of minimum degree six by deleting only a triangle. -/
+theorem receiver_not_planar_after_triangle_deletion [Finite V] {D : ArrangementProjection}
+    (ext : HighTangleExternalInputs D) (hn : 3 ≤ order V) (hdeg : MinDegree G 6)
+    (edges : Set (Sym2 V)) (hedges : edges.ncard ≤ 3) :
+    ¬ IsPlanar (G.deleteEdges edges) := by
+  intro hplanar
+  have hsum := edges_ge_of_minDegree hdeg
+  have hloss : edgeCount G ≤ edgeCount (G.deleteEdges edges) + edges.ncard := by
+    simp only [edgeCount, SimpleGraph.edgeSet_deleteEdges]
+    exact Set.ncard_le_ncard_sdiff_add_ncard _ _
+  have hupper := (ext.Euler (G.deleteEdges edges) hn hplanar).1
+  omega
+
 end Paper2.HighTangle

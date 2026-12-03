@@ -14,10 +14,14 @@ public import Paper2.HighTangle.CleanDiscEnclosures
 public import Paper2.HighTangle.CleanDiscLayout
 public import Paper2.HighTangle.CleanDiscPlane
 public import Paper2.HighTangle.CleanDiscSubdivision
+public import Paper2.HighTangle.CleanDiscSubdivisionIncidence
 public import Paper2.HighTangle.CleanDiscSubdivisionOrder
 public import Paper2.HighTangle.CleanDiscWalks
 public import Paper2.HighTangle.CleanDiscWall
+public import Paper2.HighTangle.CleanDiscWallAlternation
+public import Paper2.HighTangle.CleanDiscWallConnectivity
 public import Paper2.HighTangle.CleanDiscWallDrawing
+public import Paper2.HighTangle.CleanDiscWallSides
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
 public import Paper2.HighTangle.ContactContraction
@@ -38,9 +42,13 @@ public import Paper2.HighTangle.MarkedMinor
 public import Paper2.HighTangle.NestedLadder
 public import Paper2.HighTangle.PlanarMinor
 public import Paper2.HighTangle.PlaneContraction
+public import Paper2.HighTangle.PlaneFaceCycles
+public import Paper2.HighTangle.PlaneStar
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
 public import Paper2.HighTangle.ReceiverDisc
+public import Paper2.HighTangle.ReceiverForest
+public import Paper2.HighTangle.ReceiverPortMove
 public import Paper2.HighTangle.RimOrder
 public import Paper2.HighTangle.ShortStar
 public import Paper2.HighTangle.SplicedRim
@@ -52,5 +60,6 @@ public import Paper2.HighTangle.TorsoExceptions
 public import Paper2.HighTangle.TorsoFan
 public import Paper2.HighTangle.TorsoFaces
 public import Paper2.HighTangle.TorsoNeighbourhood
+public import Paper2.HighTangle.TwoDispersedAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross

@@ -14,29 +14,33 @@ abbrev WallVertex (n : ℕ) := Fin (2 * n + 1) × Fin n
 
 /-- A horizontal interval of a wall is a path through exactly its lattice
 vertices. -/
-theorem wall_row_path {n lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < 2 * n + 1) (row : Fin n) :
+theorem wall_row_path_ordered {n lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < 2 * n + 1) (row : Fin n) :
     ∃ P : (sphereWallSimpleGraph n).Walk (⟨lo, hlo.trans_lt hhi⟩, row) (⟨hi, hhi⟩, row),
-      P.IsPath ∧ walkVertices P = {v | v.2 = row ∧ lo ≤ v.1.val ∧ v.1.val ≤ hi} := by
+      P.IsPath ∧ walkVertices P = {v | v.2 = row ∧ lo ≤ v.1.val ∧ v.1.val ≤ hi} ∧
+      P.length = hi - lo ∧ ∀ i ≤ P.length, (P.getVert i).1.val = lo + i ∧ (P.getVert i).2 = row := by
   induction hi, hlo using Nat.le_induction with
   | base =>
-    refine ⟨.nil, Walk.IsPath.nil, ?_⟩
-    ext v
-    refine ⟨?_, ?_⟩
-    · intro h
-      have he : v = (⟨lo, hhi⟩, row) := List.mem_singleton.1 h
-      subst v
-      exact ⟨rfl, le_rfl, le_rfl⟩
-    · rintro ⟨he, ha, hb⟩
-      exact List.mem_singleton.2 (Prod.ext (Fin.ext (Nat.le_antisymm hb ha)) he)
+    refine ⟨.nil, Walk.IsPath.nil, ?_, (Nat.sub_self _).symm, ?_⟩
+    · ext v
+      refine ⟨?_, ?_⟩
+      · intro h
+        have he : v = (⟨lo, hhi⟩, row) := List.mem_singleton.1 h
+        subst v
+        exact ⟨rfl, le_rfl, le_rfl⟩
+      · rintro ⟨he, ha, hb⟩
+        exact List.mem_singleton.2 (Prod.ext (Fin.ext (Nat.le_antisymm hb ha)) he)
+    · intro i hi
+      have he : i = 0 := Nat.eq_zero_of_le_zero hi
+      simp [he]
   | succ i hli ih =>
     have hi : i < 2 * n + 1 := by omega
-    obtain ⟨P, hp, hP⟩ := ih hi
+    obtain ⟨P, hp, hP, hlen, hvert⟩ := ih hi
     let x : WallVertex n := (⟨i, hi⟩, row)
     let y : WallVertex n := (⟨i + 1, hhi⟩, row)
     have hxy : (sphereWallSimpleGraph n).Adj x y := Or.inl ⟨rfl, Or.inl rfl⟩
     let e := hxy.toWalk
     have he : e.IsPath := cons_isPath Walk.IsPath.nil (fun h => hxy.ne (List.mem_singleton.1 h))
-    refine ⟨P.append e, append_isPath hp he ?_, ?_⟩
+    refine ⟨P.append e, append_isPath hp he ?_, ?_, ?_, ?_⟩
     · intro v hv hve
       change v ∈ [x, y] at hve
       rcases List.mem_cons.1 hve with he | he
@@ -61,6 +65,26 @@ theorem wall_row_path {n lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < 2 * n + 1) (
         · exact Or.inl ⟨hr, hl, hn⟩
         · have hv : v.1.val = i + 1 := by omega
           exact Or.inr (List.mem_cons.2 (Or.inr (List.mem_singleton.2 (Prod.ext (Fin.ext hv) hr))))
+    · rw [Walk.length_append, hlen]
+      change i - lo + 1 = i + 1 - lo
+      omega
+    · intro j hj
+      have heLen : e.length = 1 := rfl
+      rw [Walk.length_append, heLen] at hj
+      by_cases hjP : j ≤ P.length
+      · rw [Walk.getVert_append', ite_eq_left hjP]
+        exact hvert j hjP
+      · have hlast : j = (P.append e).length := by rw [Walk.length_append, heLen]; omega
+        have hget : (P.append e).getVert j = y := by rw [hlast, Walk.getVert_length]
+        rw [hget]
+        exact ⟨by change i + 1 = lo + j; omega, rfl⟩
+
+/-- A horizontal interval of a wall is a path through exactly its lattice vertices. -/
+theorem wall_row_path {n lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < 2 * n + 1) (row : Fin n) :
+    ∃ P : (sphereWallSimpleGraph n).Walk (⟨lo, hlo.trans_lt hhi⟩, row) (⟨hi, hhi⟩, row),
+      P.IsPath ∧ walkVertices P = {v | v.2 = row ∧ lo ≤ v.1.val ∧ v.1.val ≤ hi} := by
+  obtain ⟨P, hP, hv, _, _⟩ := wall_row_path_ordered hlo hhi row
+  exact ⟨P, hP, hv⟩
 
 /-- Join two wall vertices through a different row, using the specified
 vertical edges at the ends. -/
@@ -151,15 +175,17 @@ theorem wall_strip_path {n col : ℕ} (hcol : col + 1 < 2 * n + 1)
 
 /-- A rectangular enclosure in the wall. Both horizontal sides are complete
 row intervals; the vertical sides stay in their two-column strips. -/
-theorem wall_rectangle_cycle {n l r : ℕ} (hgap : l + 1 < r) (hr : r + 1 < 2 * n + 1)
+theorem wall_rectangle_cycle_ordered {n l r : ℕ} (hgap : l + 1 < r) (hr : r + 1 < 2 * n + 1)
     (b t : Fin n) (hbt : b < t) :
     ∃ C : (sphereWallSimpleGraph n).Walk (⟨l + 1, by omega⟩, b) (⟨l + 1, by omega⟩, b),
       C.IsCycle ∧
       {v | (v.2 = b ∨ v.2 = t) ∧ l + 1 ≤ v.1.val ∧ v.1.val ≤ r} ⊆ walkVertices C ∧
       walkVertices C ⊆ {v | l ≤ v.1.val ∧ v.1.val ≤ r + 1 ∧ b ≤ v.2 ∧ v.2 ≤ t ∧
-        (v.2 = b ∨ v.2 = t ∨ v.1.val ≤ l + 1 ∨ r ≤ v.1.val)} := by
+        (v.2 = b ∨ v.2 = t ∨ v.1.val ≤ l + 1 ∨ r ≤ v.1.val)} ∧
+      ∃ k, k + (r - (l + 1)) < C.length ∧
+        ∀ i ≤ r - (l + 1), (C.getVert (k + i)).1.val = r - i ∧ (C.getVert (k + i)).2 = t := by
   obtain ⟨B, hB, hBv⟩ := wall_row_path hgap.le (by omega) b
-  obtain ⟨A, hA, hAv⟩ := wall_row_path hgap.le (by omega) t
+  obtain ⟨A, hA, hAv, hAlen, hAvert⟩ := wall_row_path_ordered hgap.le (by omega) t
   obtain ⟨L, hL, hLv⟩ := wall_strip_path (col := l) (by omega) b t hbt.le 1
   obtain ⟨R, hR, hRv⟩ := wall_strip_path (col := r) hr b t hbt.le 0
   have hbl (v : WallVertex n) (hvB : v ∈ B.support) (hvL : v ∈ L.support) :
@@ -183,7 +209,7 @@ theorem wall_rectangle_cycle {n l r : ℕ} (hgap : l + 1 < r) (hr : r + 1 < 2 * 
   have hP := append_isPath hB hR hbr
   have hQ := append_isPath hA.reverse hL.reverse (fun v hvA hvL =>
     hal v (by simpa using hvA) (by simpa using hvL))
-  refine ⟨P.append Q, join_isCycle hP hQ ?_ (Or.inl ?_), ?_, ?_⟩
+  refine ⟨P.append Q, join_isCycle hP hQ ?_ (Or.inl ?_), ?_, ?_, P.length, ?_, ?_⟩
   · refine Set.disjoint_left.2 ?_
     rintro v ⟨hvP, hn⟩ ⟨hvQ, _⟩
     have hvP' : v ∈ B.support ∨ v ∈ R.support := (Walk.mem_support_append_iff _ _).1 hvP
@@ -233,6 +259,30 @@ theorem wall_rectangle_cycle {n l r : ℕ} (hgap : l + 1 < r) (hr : r + 1 < 2 * 
       exact hrow t ⟨hbt.le, le_rfl⟩ (Or.inr rfl) hm
     · obtain ⟨h₁, h₂, h₃, h₄⟩ := hLv v hvL
       exact ⟨h₁, h₂.trans (hgap.le.trans (Nat.le_succ r)), h₃, h₄, Or.inr (Or.inr (Or.inl h₂))⟩
+  · have hLpos : 0 < L.length := by
+      exact Nat.pos_of_ne_zero fun h => hbt.ne (congrArg Prod.snd (Walk.eq_of_length_eq_zero h))
+    simp only [Walk.length_append, Q, Walk.length_reverse, hAlen]
+    omega
+  · intro i hi
+    rw [Walk.getVert_append, ite_eq_right (by omega), show P.length + i - P.length = i by omega]
+    have hi' : i ≤ A.reverse.length := by simpa only [Walk.length_reverse, hAlen]
+    change ((A.reverse.append L.reverse).getVert i).1.val = r - i ∧
+      ((A.reverse.append L.reverse).getVert i).2 = t
+    rw [Walk.getVert_append', ite_eq_left hi', Walk.getVert_reverse]
+    obtain ⟨hc, ht⟩ := hAvert (A.length - i) (Nat.sub_le _ _)
+    exact ⟨by omega, ht⟩
+
+/-- A rectangular enclosure in the wall contains both complete row intervals
+and stays in its prescribed boundary bands. -/
+theorem wall_rectangle_cycle {n l r : ℕ} (hgap : l + 1 < r) (hr : r + 1 < 2 * n + 1)
+    (b t : Fin n) (hbt : b < t) :
+    ∃ C : (sphereWallSimpleGraph n).Walk (⟨l + 1, by omega⟩, b) (⟨l + 1, by omega⟩, b),
+      C.IsCycle ∧
+      {v | (v.2 = b ∨ v.2 = t) ∧ l + 1 ≤ v.1.val ∧ v.1.val ≤ r} ⊆ walkVertices C ∧
+      walkVertices C ⊆ {v | l ≤ v.1.val ∧ v.1.val ≤ r + 1 ∧ b ≤ v.2 ∧ v.2 ≤ t ∧
+        (v.2 = b ∨ v.2 = t ∨ v.1.val ≤ l + 1 ∨ r ≤ v.1.val)} := by
+  obtain ⟨C, hC, hrows, hband, _, _, _⟩ := wall_rectangle_cycle_ordered hgap hr b t hbt
+  exact ⟨C, hC, hrows, hband⟩
 
 /-- Coordinate-separated rectangle bands give vertex-disjoint circuits.
 The complete row intervals remain available as four alternating feet. -/

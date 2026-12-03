@@ -263,6 +263,41 @@ import Lean
 #print axioms Paper2.HighTangle.circuit_eq_union_edgeClosures
 #print axioms Paper2.HighTangle.SphericalCut.some_unlabelled_circuit_copy
 #print axioms Paper2.HighTangle.SphericalCut.some_unlabelled_enclosure
+#print axioms Paper2.HighTangle.TemplateSubdivision.edgeDisjoint_liftWalks
+#print axioms Paper2.HighTangle.TemplateSubdivision.inter_liftWalks
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.walk_trace_inter
+#print axioms Paper2.HighTangle.TemplateSubdivision.drawn_liftWalks_inter
+#print axioms Paper2.HighTangle.receiver_not_planar_after_triangle_deletion
+#print axioms Paper2.HighTangle.acyclic_no_triangle_model
+#print axioms Paper2.HighTangle.at_most_two_forest_bags
+#print axioms Paper2.HighTangle.receiver_at_least_eight_ports
+#print axioms Paper2.HighTangle.k7_minor_of_labelled_receiver
+#print axioms Paper2.HighTangle.wall_row_path_ordered
+#print axioms Paper2.HighTangle.wall_rectangle_cycle_ordered
+#print axioms Paper2.HighTangle.wall_box_connected
+#print axioms Paper2.HighTangle.WallRectangle.interior_connected
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.walk_append
+#print axioms Paper2.HighTangle.TemplateSubdivision.connected_trace_avoiding
+#print axioms Paper2.HighTangle.WallRectangle.above_connected
+#print axioms Paper2.HighTangle.WallRectangle.to_top_row
+#print axioms Paper2.HighTangle.disjoint_from_disc_of_exterior_connection
+#print axioms Paper2.HighTangle.sphere_drawing_of_plane_embedding
+#print axioms Paper2.HighTangle.spherical_face_system_of_plane_embedding
+#print axioms Paper2.HighTangle.star_closure_of_deleted_face
+#print axioms Paper2.HighTangle.star_disc_of_deleted_facial_cycle
+#print axioms Paper2.HighTangle.TemplateSubdivision.vertex_mem_routedBag
+#print axioms Paper2.HighTangle.TemplateSubdivision.routedBag_subset_support
+#print axioms Paper2.HighTangle.wheelForkLeaf_injective
+#print axioms Paper2.HighTangle.wheelForkFoot_injective
+#print axioms Paper2.HighTangle.wheelForkTemplate_degrees
+#print axioms Paper2.HighTangle.TemplateSubdivision.wheelFork_bags
+#print axioms Paper2.HighTangle.plane_face_cycles_of_three_connected
+#print axioms Paper2.HighTangle.k7_minor_of_clean_wheelFork
+#print axioms Paper2.HighTangle.plane_face_cycles_of_spherical_face_system
+#print axioms Paper2.HighTangle.TemplateSubdivision.drawnWalk_mem_of_mem_support
+#print axioms Paper2.HighTangle.TemplateSubdivision.drawn_cycle_alternates
+#print axioms Paper2.HighTangle.move_receiver_port
+#print axioms Paper2.HighTangle.planar_of_drawn_wheelFork
 
 open Lean Elab Command in
 run_cmd do
@@ -527,7 +562,42 @@ run_cmd do
       ``Paper2.HighTangle.pairs_cross_on_arc_union,
       ``Paper2.HighTangle.circuit_eq_union_edgeClosures,
       ``Paper2.HighTangle.SphericalCut.some_unlabelled_circuit_copy,
-      ``Paper2.HighTangle.SphericalCut.some_unlabelled_enclosure] do
+      ``Paper2.HighTangle.SphericalCut.some_unlabelled_enclosure,
+      ``Paper2.HighTangle.TemplateSubdivision.edgeDisjoint_liftWalks,
+      ``Paper2.HighTangle.TemplateSubdivision.inter_liftWalks,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.walk_trace_inter,
+      ``Paper2.HighTangle.TemplateSubdivision.drawn_liftWalks_inter,
+      ``Paper2.HighTangle.receiver_not_planar_after_triangle_deletion,
+      ``Paper2.HighTangle.acyclic_no_triangle_model,
+      ``Paper2.HighTangle.at_most_two_forest_bags,
+      ``Paper2.HighTangle.receiver_at_least_eight_ports,
+      ``Paper2.HighTangle.k7_minor_of_labelled_receiver,
+      ``Paper2.HighTangle.wall_row_path_ordered,
+      ``Paper2.HighTangle.wall_rectangle_cycle_ordered,
+      ``Paper2.HighTangle.wall_box_connected,
+      ``Paper2.HighTangle.WallRectangle.interior_connected,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.walk_append,
+      ``Paper2.HighTangle.TemplateSubdivision.connected_trace_avoiding,
+      ``Paper2.HighTangle.WallRectangle.above_connected,
+      ``Paper2.HighTangle.WallRectangle.to_top_row,
+      ``Paper2.HighTangle.disjoint_from_disc_of_exterior_connection,
+      ``Paper2.HighTangle.sphere_drawing_of_plane_embedding,
+      ``Paper2.HighTangle.spherical_face_system_of_plane_embedding,
+      ``Paper2.HighTangle.star_closure_of_deleted_face,
+      ``Paper2.HighTangle.star_disc_of_deleted_facial_cycle,
+      ``Paper2.HighTangle.TemplateSubdivision.vertex_mem_routedBag,
+      ``Paper2.HighTangle.TemplateSubdivision.routedBag_subset_support,
+      ``Paper2.HighTangle.wheelForkLeaf_injective,
+      ``Paper2.HighTangle.wheelForkFoot_injective,
+      ``Paper2.HighTangle.wheelForkTemplate_degrees,
+      ``Paper2.HighTangle.TemplateSubdivision.wheelFork_bags,
+      ``Paper2.HighTangle.plane_face_cycles_of_three_connected,
+      ``Paper2.HighTangle.k7_minor_of_clean_wheelFork,
+      ``Paper2.HighTangle.plane_face_cycles_of_spherical_face_system,
+      ``Paper2.HighTangle.TemplateSubdivision.drawnWalk_mem_of_mem_support,
+      ``Paper2.HighTangle.TemplateSubdivision.drawn_cycle_alternates,
+      ``Paper2.HighTangle.move_receiver_port,
+      ``Paper2.HighTangle.planar_of_drawn_wheelFork] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
