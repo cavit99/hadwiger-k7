@@ -10,12 +10,12 @@ namespace Paper2.HighTangle
 
 open GraphMinor Surface Set Topology
 
-/-- Dvořák–Thomas, Lemma 26, citing Graph Minors XI (8.12). -/
+/-- Dvořák–Thomas, Lemma 26, at orders where the tangle guarantees at least two edges. -/
 def DT2014_far_edge : Prop :=
   ∀ {S : Type} [TopologicalSpace S] [T2Space S], IsClosedSurface S →
     ∀ {H : Drawing S} {θ : ℕ}
       {T : Set (Hypergraph S (Set S) × Hypergraph S (Set S))} {d : Set S → Set S → ℕ},
-      1 ≤ θ → GM14.HasTangleMetric H θ T d →
+      3 ≤ θ → GM14.HasTangleMetric H θ T d →
       ∀ a ∈ H.A, ∃ e ∈ H.E, d a e = θ
 
 /-- Dvořák–Thomas, Lemma 33, citing Graph Minors XIV (9.2). -/

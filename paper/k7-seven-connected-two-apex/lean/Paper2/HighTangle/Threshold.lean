@@ -8,6 +8,8 @@ namespace Paper2.HighTangle
 
 open SimpleGraph GraphMinor
 
+universe u
+
 /-- A monotone positive majorant of the thresholds selected separately
 for each number of exceptional vertices. -/
 def thresholdMajorant (f : ℕ → ℕ) : ℕ → ℕ
@@ -33,7 +35,7 @@ structure HostTangle {n : ℕ} (G : SimpleGraph (Fin n)) where
 /-- The data from a linked-skeleton arrangement inspected by the final
 threshold argument. The arrangement itself is retained as a parameter. -/
 structure ArrangementProjection where
-  Arrangement : {n : ℕ} → (G : SimpleGraph (Fin n)) → HostTangle G → Type
+  Arrangement : {n : ℕ} → (G : SimpleGraph (Fin n)) → HostTangle G → Type u
   originalApices : ∀ {n} {G : SimpleGraph (Fin n)} {T}, Arrangement G T → Set (Fin n)
   respectfulOrder : ∀ {n} {G : SimpleGraph (Fin n)} {T}, Arrangement G T → ℕ
   isSphere : ∀ {n} {G : SimpleGraph (Fin n)} {T}, Arrangement G T → Prop

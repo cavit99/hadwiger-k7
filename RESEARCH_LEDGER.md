@@ -168,9 +168,10 @@ apices on `N_1` and `N_2`):
      seven-connected `K_7`-minor-free graph on at least
      `N_7 = N_0(max{1, 3 Theta - 1})` vertices is two-apex planar (Corollary 6).
      The [Lean 4 formalisation of Section 5](paper/k7-seven-connected-two-apex/lean/README.md)
-     proves both cylinder implications and the bounded-treewidth theorem
-     at `N_0(w)` from explicit literature inputs. The axiom audit finds
-     only standard Lean axioms.
+     proves both cylinder implications and discharges the bounded-treewidth
+     theorem at `N_0(w)` unconditionally. The integrated axiom audit finds
+     only standard Lean axioms. The Lean assembly of Theorem 1.1 still
+     takes the high-tangle conclusion as a premise.
    - [High-order tangles in seven-connected `K_7`-minor-free graphs](results/hc7_high_order_tangle_two_apex.md)
      ([GREEN audit](results/hc7_high_order_tangle_two_apex_audit.md),
      [collar verifier](active/experiments/hc7_concentrated_probe/verify_collar.py),

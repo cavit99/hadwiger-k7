@@ -1,4 +1,5 @@
 import Paper2
+import Paper2.Integration.Verify
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 

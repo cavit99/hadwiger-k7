@@ -3,10 +3,10 @@
 [Theorem 1.1](Paper2/Parameters.lean) assembles the high-tangle and
 bounded-treewidth conclusions at the manuscript threshold
 `N₀ (max 1 (3 * θ - 1))`. The
-[Section 5 proof](Paper2/SectionFive.lean) fills the
-`PaperObligations.boundedTreewidth` field from `ExternalInputs`.
-`theorem_1_1_of_highTangle` takes the high-tangle conclusion as its
-remaining manuscript input. The treewidth-to-tangle implication is proved using
+[integrated Section 5 proof](Paper2/Integration/BoundedTwUnconditional.lean)
+discharges `BoundedTreewidthConclusion` unconditionally.
+`theorem_1_1_of_highTangle_unconditional` takes `HighTangleConclusion` as
+its sole premise. The treewidth-to-tangle implication is proved using
 Robertson–Seymour's Graph Minors X (5.2) from GraphMinor, which suffices in
 place of the manuscript's application of bramble duality.
 
@@ -24,8 +24,8 @@ strict order bounds.
 ## Section 5
 
 [Theorem 5.7](Paper2/SectionFive.lean) and both parts of
-[Theorem 5.3](Paper2/CylinderTheorem.lean) are proved end-to-end
-from the published inputs in `ExternalInputs`.
+[Theorem 5.3](Paper2/CylinderTheorem.lean) use `BoundedTwExternalInputs`.
+The integration supplies a checked proof of every field of that bundle.
 
 - [Lemma 5.1](Paper2/AdhesionChain.lean) is proved at the stated order
   bound. [Bag suppression](Paper2/ReduceLean.lean) preserves leanness,
@@ -189,6 +189,8 @@ alternatives, `KNTWbdtw_2_5` for the society cross theorem,
 `KNTWbdtw_7_3` for the disc order bound and `KNTWbdtw_8_1` for
 the double-crossed cylinder.
 `NT2016` records the two-hub instance of (10.2).
+The integrated proofs discharge all fourteen fields outside `RSST1997`.
+Among Corollaries 1.2–1.4, only Corollary 1.3 requires the Four Colour Theorem.
 [Primary text for the KNTW inputs](https://arxiv.org/pdf/1203.2171v2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity
 together with the large-order theorem.
@@ -202,18 +204,17 @@ From this directory, materialise the pinned packages and download the
 targeted Mathlib cache before building.
 
 ```sh
-export LEAN_NUM_THREADS=4
+export LEAN_NUM_THREADS=3
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build
-lake env lean -j 1 Verify.lean
 ```
 
 Lake 5.0.0 rejects `lake build -j 6`. The runtime setting above caps
 the worker threads. The default build targets are `Paper2` and `Verify`.
-[Verify.lean](Verify.lean) prints the trust dependencies. The introduction
-and the Section 5 theorems use only `propext`, `Classical.choice` and
-`Quot.sound`.
+[Verify.lean](Verify.lean) includes the [integrated audit](VerifyIntegrated.lean),
+which checks the external inputs, sanity witnesses and integrated theorems
+against the allowlist `propext`, `Classical.choice` and `Quot.sound`.
 
 ## GraphMinor dependency
 

@@ -59,3 +59,4 @@ public import Paper2.CrossedRuralRims
 public import Paper2.RuralFacialRims
 public import Paper2.RuralSectorBoundary
 public import Paper2.SectionFive
+public import Paper2.Integration
