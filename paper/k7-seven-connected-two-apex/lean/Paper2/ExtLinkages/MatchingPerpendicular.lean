@@ -19,6 +19,13 @@ namespace Paper2.ExtLinkages
 
 open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09 GraphMinor.Surface Topology
 
+/-- Agreement on crossings among any four labelled matching ends. -/
+def SameMatchingEndCrossings {V : Type} {r : ℕ} (Ω Ω' : CyclicPerm V)
+    (a b x y : Fin r → V) : Prop :=
+  ∀ i j k l : Fin r ⊕ Fin r, [i, j, k, l].Nodup →
+    (Ω'.Crosses (Sum.elim x y i) (Sum.elim x y j) (Sum.elim x y k) (Sum.elim x y l) ↔
+      Ω.Crosses (Sum.elim a b i) (Sum.elim a b j) (Sum.elim a b k) (Sum.elim a b l))
+
 /-- A crossed matching retained as a cap on a three-ring nest, with
 radial paths reaching every marked foot and meeting each ring in a path. -/
 def HasPerpendicularCrossedMatching {V : Type} (S : Society V (Sym2 V))
@@ -32,6 +39,7 @@ def HasPerpendicularCrossedMatching {V : Type} (S : Society V (Sym2 V))
     Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
     (∀ i j, i ≠ j → (N'.Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
       N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
+    SameMatchingEndCrossings N.Ω N'.Ω₀ a b x y ∧
     range a' = range a ∪ range b ∧ range b' = range x ∪ range y ∧
     (∀ j, Disjoint V(C' j) (⋃ i, V(M i))) ∧
     (∀ i, IsFromToPathWithEnds N'.G (L' i) N'.Ω.bar N'.Ω₀.bar (a' i) (b' i) ∧
@@ -158,20 +166,30 @@ theorem bounded_width_perpendicular_crossed_matching
     · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
       · exact ⟨Sum.inl i, rfl⟩
       · exact ⟨Sum.inr i, rfl⟩
+  have horder : SameMatchingEndCrossings N.Ω N'.Ω₀ a b x y := by
+    intro i j k l hnd
+    have hne : (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l) := by
+      simpa [List.nodup_cons, and_assoc] using hnd
+    obtain ⟨hij, hik, hil, hjk, hjl, hkl⟩ := hne
+    have ha₀ (t) : A₀ t ∈ N.Ω.bar :=
+      ((hP₀ t).2.1 ▸ mem_singleton (A₀ t) : A₀ t ∈ V(P₀ t) ∩ N.Ω.bar).2
+    have hb₀ (t) : B₀ t ∈ N.Ω₀.bar :=
+      ((hP₀ t).2.2 ▸ mem_singleton (B₀ t) : B₀ t ∈ V(P₀ t) ∩ N.Ω₀.bar).2
+    have hmem (t) : B₀ t ∈ range (B₀ ∘ e) := ⟨e.symm t, by simp⟩
+    change N'.Ω₀.Crosses (B₀ i) (B₀ j) (B₀ k) (B₀ l) ↔
+      N.Ω.Crosses (A₀ i) (A₀ j) (A₀ k) (A₀ l)
+    rw [hΩ₀', CyclicPerm.crosses_restrict_iff]
+    simp only [hmem, true_and]
+    exact (crosses_outer_iff_crosses_inner_of_disjoint_paths hrural
+      (hP₀ i).1 (ha₀ i) (hb₀ i) (hP₀ k).1 (ha₀ k) (hb₀ k)
+      (hP₀ j).1 (ha₀ j) (hb₀ j) (hP₀ l).1 (ha₀ l) (hb₀ l)
+      (hPd hik) (hPd hij) (hPd hil) (hPd hjk.symm) (hPd hkl) (hPd hjl)).symm
   refine ⟨M, x, y, N', D', C', L', a', b', hN', hNC, fun i => ⟨hM i, hxy i⟩,
-    fun i j h => (hML h).mono (hMF i).vertexSet_mono (hMF j).vertexSet_mono, ?_,
+    fun i j h => (hML h).mono (hMF i).vertexSet_mono (hMF j).vertexSet_mono, ?_, horder,
     ha'.trans ranges, hb'.trans ranges, hC', hL', hd', hMeet⟩
   intro i j hij
-  have hCrossing := (crosses_outer_iff_crosses_inner_of_disjoint_paths hrural
-    (hL i).1 (ha i) (hx i) (hL j).1 (ha j) (hx j)
-    (hR i).1 (hb i) (hy i) (hR j).1 (hb j) (hy j)
-    ((hML hij).mono (hLF i).vertexSet_mono (hLF j).vertexSet_mono) (hLR i)
-    ((hML hij).mono (hLF i).vertexSet_mono (hRF j).vertexSet_mono)
-    ((hML hij.symm).mono (hLF j).vertexSet_mono (hRF i).vertexSet_mono) (hLR j)
-    ((hML hij).mono (hRF i).vertexSet_mono (hRF j).vertexSet_mono)).symm
-  rw [hΩ₀', CyclicPerm.crosses_restrict_iff, show range (B₀ ∘ e) = range x ∪ range y from ranges]
-  simp only [mem_union, mem_range_self, true_or, or_true, true_and]
-  exact hCrossing
+  apply horder (Sum.inl i) (Sum.inr i) (Sum.inl j) (Sum.inr j)
+  simp [List.nodup_cons, hij]
 
 /-- The bounded-width matching construction starts from an arbitrary
 presented nest. A cut at the first ring supplies the clean inner
@@ -208,9 +226,9 @@ theorem bounded_width_perpendicular_crossed_matching_of_nest
   have h := bounded_width_perpendicular_crossed_matching hSG hcomp' hclean le_rfl hC'
     K hK hbd hi ho hstrict hwidth a b (hΩ.symm ▸ ha) (hΩ.symm ▸ hb)
     hne (hΩ.symm ▸ hcross) (hΩ.symm ▸ hex)
-  obtain ⟨M, x, y, N', D', C', L', a', b', hN', hNC, hM, hMd, hc, ha', hb', hC', hL', hd, hmeet⟩ := h
+  obtain ⟨M, x, y, N', D', C', L', a', b', hN', hNC, hM, hMd, hc, horder, ha', hb', hC', hL', hd, hmeet⟩ := h
   exact ⟨M, x, y, N', D', C', L', a', b', hN'.trans hO, hNC, hM, hMd, hΩ ▸ hc,
-    ha', hb', hC', hL', hd, hmeet⟩
+    hΩ ▸ horder, ha', hb', hC', hL', hd, hmeet⟩
 
 /-- The width bound can be removed when every boundary vertex is a
 prescribed matching end. The reduction keeps the full nest and all
@@ -279,12 +297,12 @@ theorem perpendicular_crossed_matching_of_marked_nest (r : ℕ) :
     · by_cases h : i = j
       · exact Or.inr (congrArg b h.symm)
       · exact (Set.disjoint_left.mp (hd h) hv.1 (hT j).right_mem).elim
-  obtain ⟨M, x, y, O, E, C', L', a', b', hO, hOC, hM, hMd, hcr, ha', hb', hCcap, hL, hLd, hMeet⟩ :=
+  obtain ⟨M, x, y, O, E, C', L', a', b', hO, hOC, hM, hMd, hcr, horder, ha', hb', hCcap, hL, hLd, hMeet⟩ :=
     bounded_width_perpendicular_crossed_matching_of_nest hJ hcomp' hs hC'
       (by simpa only [Nat.add_zero] using hwidth) a b ha hb hne
       (hΩ.symm ▸ hcross) ⟨T, fun i => ⟨hT i, hclean i⟩, hd⟩
   exact ⟨M, x, y, O, E, C', L', a', b', hO.trans hN', hOC,
-    fun i => ⟨(hM i).1.mono hSG', (hM i).2⟩, hMd, hΩ ▸ hcr, ha', hb', hCcap, hL, hLd, hMeet⟩
+    fun i => ⟨(hM i).1.mono hSG', (hM i).2⟩, hMd, hΩ ▸ hcr, hΩ ▸ horder, ha', hb', hCcap, hL, hLd, hMeet⟩
 
 /-- Combing a matching of crossed boundary paths requires only a fixed
 nest depth for that number of paths. Both the ambient width and the number
@@ -320,11 +338,17 @@ theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
     obtain ⟨j, hji, hj⟩ := hcross i
     exact ⟨j, hji, (hcr _ _ _ _ (ha' j) (hb' j) (ha' i) (hb' i)).mpr hj⟩
   obtain ⟨Q⟩ := paired_linkage_of_graph_paths hSG hP hPd
-  obtain ⟨M, x, y, O, E, C'', L, a', b', hO, hOC, hM, hMd, hCrs, hA, hB, hCcap, hL, hLd, hMeet⟩ :=
+  obtain ⟨M, x, y, O, E, C'', L, a', b', hO, hOC, hM, hMd, hCrs, horder, hA, hB, hCcap, hL, hLd, hMeet⟩ :=
     hs₀ (S := S.restrictOmega Y hY) a b hs hSG hcomp' hC' hbar hne hcross' Q
-  refine ⟨M, x, y, O, E, C'', L, a', b', hN' ▸ hO, hOC, hM, hMd, ?_,
+  refine ⟨M, x, y, O, E, C'', L, a', b', hN' ▸ hO, hOC, hM, hMd, ?_, ?_,
     hA, hB, hCcap, hL, hLd, hMeet⟩
-  intro i j hij
-  exact (hCrs i j hij).trans (hcr _ _ _ _ (ha' i) (hb' i) (ha' j) (hb' j))
+  · intro i j hij
+    exact (hCrs i j hij).trans (hcr _ _ _ _ (ha' i) (hb' i) (ha' j) (hb' j))
+  · intro i j k l hd
+    have hY' (t : Fin r ⊕ Fin r) : Sum.elim a b t ∈ Y := by
+      rcases t with t | t
+      · exact ha' t
+      · exact hb' t
+    exact (horder i j k l hd).trans (hcr _ _ _ _ (hY' i) (hY' j) (hY' k) (hY' l))
 
 end Paper2.ExtLinkages

@@ -96,13 +96,13 @@ private theorem rural_path_of_rim_list {V : Type} {G : SimpleGraph V}
   obtain ⟨u, _, rfl⟩ := List.mem_map.mp hm
   exact u.property
 
-private def forwardArc (a b : Fin 6) : List (Fin 6) :=
-  (List.range ((b - a).val + 1)).map (fun i => a + Fin.ofNat 6 i)
+private def forwardArc {r : ℕ} [NeZero r] (a b : Fin r) : List (Fin r) :=
+  (List.range ((b - a).val + 1)).map (fun i => a + Fin.ofNat r i)
 
-private def rimArc (a b : Fin 6) (reverse : Bool) : List (Fin 6) :=
+private def rimArc {r : ℕ} [NeZero r] (a b : Fin r) (reverse : Bool) : List (Fin r) :=
   if reverse then (forwardArc b a).reverse else forwardArc a b
 
-private instance : DecidableRel (railCycle 6).Adj := by
+private instance (r : ℕ) : DecidableRel (railCycle r).Adj := by
   intro a b
   unfold railCycle railCyclicNext railLinearNext
   dsimp
@@ -112,13 +112,13 @@ private theorem rimArc_spec : ∀ (a b : Fin 6) (reverse : Bool),
     (rimArc a b reverse).head? = some a ∧ (rimArc a b reverse).getLast? = some b ∧
     (rimArc a b reverse).IsChain (railCycle 6).Adj := by decide
 
-private def RimSeparated (a b c d : Fin 6) : Prop :=
+private def RimSeparated {r : ℕ} [NeZero r] (a b c d : Fin r) : Prop :=
   ∃ x y : Bool, (rimArc a b x).Disjoint (rimArc c d y)
 
-private instance (l p : List (Fin 6)) : Decidable (l.Disjoint p) :=
+private instance {r : ℕ} (l p : List (Fin r)) : Decidable (l.Disjoint p) :=
   List.decidableBAll (fun i => i ∉ p) l
 
-private instance (a b c d : Fin 6) : Decidable (RimSeparated a b c d) := by
+private instance {r : ℕ} [NeZero r] (a b c d : Fin r) : Decidable (RimSeparated a b c d) := by
   unfold RimSeparated
   infer_instance
 
@@ -134,14 +134,18 @@ private theorem avoid_short_arc : ∀ a b c d : Fin 6,
 
 private theorem not_crosses_of_rimSeparated {V : Type} {G : SimpleGraph V}
     {N : Neighborhood V (Sym2 V)} (hN : N.G ≤ Graph.ofSimpleGraph G) (hr : N.IsRural)
-    (R : MinorModel (ringGrid 3 6) (fromEdgeSet E(N.G))) {foot : Fin 6 → V}
+    {r : ℕ} [NeZero r]
+    (arcs : ∀ (a b : Fin r) (reverse : Bool),
+      (rimArc a b reverse).head? = some a ∧ (rimArc a b reverse).getLast? = some b ∧
+      (rimArc a b reverse).IsChain (railCycle r).Adj)
+    (R : MinorModel (ringGrid 3 r) (fromEdgeSet E(N.G))) {foot : Fin r → V}
     (hf : ∀ i, foot i ∈ R.bag (toLex (0, i))) (hb : ∀ i, foot i ∈ N.Ω₀.bar)
-    {a b c d : Fin 6} (h₁ : foot a ≠ foot b) (h₂ : foot c ≠ foot d)
+    {a b c d : Fin r} (h₁ : foot a ≠ foot b) (h₂ : foot c ≠ foot d)
     (hs : RimSeparated a b c d) :
     ¬ N.Ω₀.Crosses (foot a) (foot b) (foot c) (foot d) := by
   obtain ⟨u, v, hd⟩ := hs
-  obtain ⟨ha, hb', ht⟩ := rimArc_spec a b u
-  obtain ⟨hc, hd', ht'⟩ := rimArc_spec c d v
+  obtain ⟨ha, hb', ht⟩ := arcs a b u
+  obtain ⟨hc, hd', ht'⟩ := arcs c d v
   obtain ⟨P, hP, hPS⟩ := rural_path_of_rim_list hN R ha hb' ht (hf a) (hf b) h₁
   obtain ⟨Q, hQ, hQS⟩ := rural_path_of_rim_list hN R hc hd' ht' (hf c) (hf d) h₂
   refine not_crosses_inner_of_disjoint_paths hr hP (hb a) (hb b) hQ (hb c) (hb d) ?_
@@ -150,7 +154,7 @@ private theorem not_crosses_of_rimSeparated {V : Type} {G : SimpleGraph V}
   obtain ⟨j, hj, hwj⟩ := hQS hwQ
   have hne : i ≠ j := fun e => hd hi (e.symm ▸ hj)
   exact Set.disjoint_left.mp (R.disjoint (i := toLex (0, i)) (j := toLex (0, j)) (fun e => hne
-    (congrArg (fun k : CylinderCoordinate 3 6 => (ofLex k).2) e))) hwi hwj
+    (congrArg (fun k : CylinderCoordinate 3 r => (ofLex k).2) e))) hwi hwj
 
 private def crossedCap : List (Fin (6 + 0) × Fin (6 + 0)) :=
   [(0, 3), (1, 4), (2, 5)]
@@ -175,7 +179,7 @@ theorem minor_of_three_perpendicular_crossed_paths {V : Type} {G : SimpleGraph V
     (hcross : ∀ i j, i ≠ j → N.Ω.Crosses (a i) (b i) (a j) (b j))
     (h : HasPerpendicularCrossedMatching S N a b) : IsMinor (clique 6) G := by
   classical
-  obtain ⟨M, x, y, O, foot, R, hON, hrural, hbd, hM, hd, hcr, hfeet, hf, hout⟩ :=
+  obtain ⟨M, x, y, O, foot, R, hON, hrural, hbd, hM, hd, hcr, _, hfeet, hf, hout⟩ :=
     annular_grid_and_cap_of_perpendicular_matching (hN.trans hSG) (by decide : 0 < 2 * 3) h
   let X := ⋃ i, V(M i)
   have hroot (i : Fin 6) : foot i ∈ R.bag (toLex (0, i)) :=
@@ -214,7 +218,7 @@ theorem minor_of_three_perpendicular_crossed_paths {V : Type} {G : SimpleGraph V
     have hsep := avoid_short_arc (A i) (B i) (A j) (B j) (hAB i) hbad
       (hdiff hji (hAm j) (hAm i)) (hdiff hji (hAm j) (hBm i)) ha
       (hdiff hji (hBm j) (hAm i)) (hdiff hji (hBm j) (hBm i)) hb
-    have hno := not_crosses_of_rimSeparated ((hON.trans hN).trans hSG) hrural R hroot hbd
+    have hno := not_crosses_of_rimSeparated ((hON.trans hN).trans hSG) hrural rimArc_spec R hroot hbd
       (hfoot.ne (hAB i)) (hfoot.ne (hAB j)) hsep
     apply hno
     rw [hA, hB, hA, hB]
@@ -402,5 +406,355 @@ theorem shared_terminal_gridlet_minor_of_deep_nest :
   exact hm a b hs hSG hcomp hnest (fun i => hcomp.2.1.symm ▸ (hω i).2.2.1)
     (fun i => hcomp.2.1.symm ▸ (hω i).2.2.2) (fun i => (hω i).2.1)
     (hcomp.2.1.symm ▸ three_crossings_of_clockwise hcw') ⟨F, fun i => (hω i).1, hd⟩
+
+private theorem crossed_quadruple_of_clockwise {V : Type} {Ω : CyclicPerm V}
+    {r : ℕ} {t : Fin r → V} (hcw : Ω.IsClockwiseSeq (List.ofFn t))
+    {a b c d : Fin r} (hab : a < b) (hbc : b < c) (hcd : c < d) :
+    Ω.Crosses (t a) (t c) (t b) (t d) := by
+  left
+  apply hcw.sublist
+  let f : Fin 4 → Fin r := ![a, b, c, d]
+  have hf : StrictMono f := by
+    apply Fin.strictMono_iff_lt_succ.mpr
+    intro i
+    fin_cases i
+    · exact hab
+    · exact hbc
+    · exact hcd
+  refine List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
+    ⟨((OrderEmbedding.ofStrictMono f hf).trans
+      (Fin.castOrderIso (List.length_ofFn).symm).toOrderEmbedding), ?_⟩
+  intro i
+  fin_cases i <;> simp [f]
+
+private theorem nonadjacent_feet_cross {V : Type} {Ω : CyclicPerm V}
+    {r : ℕ} {t : Fin r → V} (hcw : Ω.IsClockwiseSeq (List.ofFn t))
+    {a b : Fin r} (hab : a ≠ b) (hn : ¬ (railCycle r).Adj a b) :
+    ∃ c d, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ c ≠ d ∧
+      Ω.Crosses (t a) (t b) (t c) (t d) := by
+  suffices h : ∀ {a b : Fin r}, a < b → ¬ (railCycle r).Adj a b →
+      ∃ c d, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ c ≠ d ∧
+        Ω.Crosses (t a) (t b) (t c) (t d) by
+    rcases lt_or_gt_of_ne hab with hlt | hgt
+    · exact h hlt hn
+    · obtain ⟨c, d, hca, hcb, hda, hdb, hcd, hcr⟩ := h hgt (fun h => hn h.symm)
+      exact ⟨c, d, hcb, hca, hdb, hda, hcd, hcr.swap_left⟩
+  intro a b hab hn
+  have hgap : a.val + 1 < b.val := by
+    have hne : a.val + 1 ≠ b.val :=
+      fun h => hn ⟨hab.ne, Or.inl (Or.inl h)⟩
+    exact lt_of_le_of_ne hab hne
+  let c : Fin r := ⟨a.val + 1, hgap.trans b.isLt⟩
+  have hac : a < c := Nat.lt_succ_self _
+  have hcb : c < b := hgap
+  by_cases h : b.val + 1 < r
+  · let d : Fin r := ⟨b.val + 1, h⟩
+    have hbd : b < d := Nat.lt_succ_self _
+    exact ⟨c, d, hac.ne', hcb.ne, (hab.trans hbd).ne', hbd.ne', (hcb.trans hbd).ne,
+      crossed_quadruple_of_clockwise hcw hac hcb hbd⟩
+  · have hlast : b.val + 1 = r := by have := b.isLt; omega
+    let d : Fin r := ⟨0, Nat.zero_lt_of_lt a.isLt⟩
+    have hda : d < a := Nat.pos_of_ne_zero
+      (fun he => hn ⟨hab.ne, Or.inr (Or.inr ⟨hlast, he⟩)⟩)
+    exact ⟨c, d, hac.ne', hcb.ne, hda.ne, (hda.trans hab).ne, (hda.trans hac).ne',
+      (crossed_quadruple_of_clockwise hcw hda hac hcb).symm.swap_right⟩
+
+private theorem rimArc_spec_eight : ∀ (a b : Fin 8) (rev : Bool),
+    (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+    (rimArc a b rev).IsChain (railCycle 8).Adj := by decide
+
+private theorem separated_from_rim_edge : ∀ a b c d : Fin 8, (railCycle 8).Adj a b →
+    c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by decide
+
+private theorem reflects_adj_of_perm {r : ℕ} (π : Equiv.Perm (Fin r))
+    (h : ∀ i j, (railCycle r).Adj i j → (railCycle r).Adj (π i) (π j)) :
+    ∀ i j, (railCycle r).Adj (π i) (π j) → (railCycle r).Adj i j := by
+  let A := {p : Fin r × Fin r // (railCycle r).Adj p.1 p.2}
+  let f : A → A := fun p => ⟨(π p.val.1, π p.val.2), h _ _ p.property⟩
+  have hi : Function.Injective f := by
+    intro p q he
+    apply Subtype.ext
+    exact Prod.ext (π.injective (congrArg (Prod.fst ∘ Subtype.val) he))
+      (π.injective (congrArg (Prod.snd ∘ Subtype.val) he))
+  have hs := Finite.surjective_of_injective hi
+  intro i j hij
+  obtain ⟨p, hp⟩ := hs ⟨(π i, π j), hij⟩
+  have h₁ : p.val.1 = i := π.injective (congrArg (Prod.fst ∘ Subtype.val) hp)
+  have h₂ : p.val.2 = j := π.injective (congrArg (Prod.snd ∘ Subtype.val) hp)
+  simpa only [h₁, h₂] using p.property
+
+private def orderedColumn {r : ℕ} (π : Equiv.Perm (Fin r)) :
+    CylinderCoordinate 3 r → CylinderCoordinate 3 r :=
+  fun k => toLex ((ofLex k).1, π.symm (ofLex k).2)
+
+private def reorderColumns {V : Type} {G : SimpleGraph V} {r : ℕ}
+    (R : MinorModel (ringGrid 3 r) G) (π : Equiv.Perm (Fin r))
+    (hπ : ∀ i j, (railCycle r).Adj i j → (railCycle r).Adj (π.symm i) (π.symm j)) :
+    MinorModel (ringGrid 3 r) G where
+  bag k := R.bag (orderedColumn π k)
+  connected k := R.connected (orderedColumn π k)
+  disjoint := fun i j h => R.disjoint fun e => h (ofLex.injective
+    (Prod.ext (congrArg (fun k => (ofLex k).1) e)
+      (π.symm.injective (congrArg (fun k => (ofLex k).2) e))))
+  contact := by
+    rintro i j (⟨hr, hc⟩ | ⟨hc, hr⟩)
+    · exact R.contact (Or.inl ⟨hr, hπ _ _ hc⟩)
+    · exact R.contact (Or.inr ⟨congrArg π.symm hc, hr⟩)
+
+private theorem matching_ends_injective {V : Type} {G : SimpleGraph V} {k : ℕ}
+    {M : Fin k → Graph V (Sym2 V)} {x y : Fin k → V}
+    (hM : ∀ i, IsGraphPathWithEnds (Graph.ofSimpleGraph G) (M i) (x i) (y i) ∧ x i ≠ y i)
+    (hd : Pairwise fun i j => Disjoint V(M i) V(M j)) :
+    Function.Injective (Sum.elim x y) := by
+  have hsame {i j : Fin k} {u v : V} (hu : u ∈ V(M i)) (hv : v ∈ V(M j)) (h : u = v) :
+      i = j := by
+    by_contra hn
+    exact Set.disjoint_left.mp (hd hn) hu (h ▸ hv)
+  rintro (i | i) (j | j) he
+  · exact congrArg Sum.inl (hsame (hM i).1.left_mem (hM j).1.left_mem he)
+  · have e := hsame (hM i).1.left_mem (hM j).1.right_mem he
+    subst j
+    exact ((hM i).2 he).elim
+  · have e := hsame (hM i).1.right_mem (hM j).1.left_mem he
+    subst j
+    exact ((hM i).2 he.symm).elim
+  · exact congrArg Sum.inr (hsame (hM i).1.right_mem (hM j).1.right_mem he)
+
+/-- On eight rails a combed matching cap can be attached using any
+clockwise numbering of its original ends. -/
+theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+    {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
+    (t : Fin 8 → V) (e : Fin 4 ⊕ Fin 4 ≃ Fin 8)
+    (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
+    (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
+    (certificate : IsMinor F (cappedCylinder (rails := 8) (junctions := 0)
+      (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G := by
+  classical
+  obtain ⟨M, x, y, O, foot, R, hON, hr, hbd, hM, hd, _, horder, hfeet, hf, hout⟩ :=
+    annular_grid_and_cap_of_perpendicular_matching (hN.trans hSG) (by decide : 0 < 2 * 4) h
+  let X := ⋃ i, V(M i)
+  have hroot (i : Fin 8) : foot i ∈ R.bag (toLex (0, i)) :=
+    ((hf i).symm ▸ mem_singleton (foot i) : foot i ∈ R.bag (toLex (0, i)) ∩ X).1
+  have hfi : Function.Injective foot := by
+    intro i j he
+    by_contra hn
+    exact Set.disjoint_left.mp (R.disjoint (i := toLex (0, i)) (j := toLex (0, j))
+      (fun h => hn (congrArg (fun k : CylinderCoordinate 3 8 => (ofLex k).2) h)))
+      (hroot i) (he ▸ hroot j)
+  let w := Sum.elim x y ∘ e.symm
+  have hwi : Function.Injective w :=
+    (matching_ends_injective (fun i => ⟨(hM i).1.mono hSG, (hM i).2⟩) hd).comp e.symm.injective
+  have hwleft (i : Fin 4) : w (e (Sum.inl i)) = x i := by simp [w]
+  have hwright (i : Fin 4) : w (e (Sum.inr i)) = y i := by simp [w]
+  have hw : range w = range foot := by
+    rw [range_comp, e.symm.surjective.range_eq, image_univ, hfeet]
+    ext v
+    constructor
+    · rintro ⟨i | i, rfl⟩
+      · exact Or.inl (mem_range_self i)
+      · exact Or.inr (mem_range_self i)
+    · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
+      · exact ⟨Sum.inl i, rfl⟩
+      · exact ⟨Sum.inr i, rfl⟩
+  have hp (i : Fin 8) : foot i ∈ range w := hw.symm ▸ mem_range_self i
+  choose p hpe using hp
+  have hpi : Function.Injective p :=
+    fun i j he => hfi ((hpe i).symm.trans ((congrArg w he).trans (hpe j)))
+  let π : Equiv.Perm (Fin 8) := Equiv.ofBijective p ⟨hpi, Finite.surjective_of_injective hpi⟩
+  have hπ (i : Fin 8) : w (π i) = foot i := hpe i
+  have hπadj (i j : Fin 8) (hij : (railCycle 8).Adj i j) :
+      (railCycle 8).Adj (π i) (π j) := by
+    by_contra hn
+    obtain ⟨c, d, hci, hcj, hdi, hdj, hcd, hcr⟩ :=
+      nonadjacent_feet_cross hcw (π.injective.ne hij.ne) hn
+    have hs := separated_from_rim_edge i j (π.symm c) (π.symm d) hij
+      (fun he => hci (by simpa using congrArg π he))
+      (fun he => hcj (by simpa using congrArg π he))
+      (fun he => hdi (by simpa using congrArg π he))
+      (fun he => hdj (by simpa using congrArg π he))
+    have hno := not_crosses_of_rimSeparated ((hON.trans hN).trans hSG) hr rimArc_spec_eight R hroot hbd
+      (hfi.ne hij.ne) (hfi.ne (π.symm.injective.ne hcd)) hs
+    apply hno
+    have hnd : [π i, π j, c, d].Nodup := by
+      simp [List.nodup_cons, π.injective.ne hij.ne, hci.symm, hdi.symm, hcj.symm, hdj.symm, hcd]
+    have htransfer := (horder _ _ _ _ (hnd.map e.symm.injective)).mpr
+    have houter (k : Fin 8) :
+        Sum.elim (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr) (e.symm k) = t k := by
+      have he (z : Fin 4 ⊕ Fin 4) :
+          Sum.elim (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr) z = t (e z) := by cases z <;> rfl
+      rw [he, e.apply_symm_apply]
+    simp only [houter] at htransfer
+    have hinner : O.Ω₀.Crosses (w (π i)) (w (π j)) (w c) (w d) := htransfer hcr
+    have hcw' (k : Fin 8) : w k = foot (π.symm k) := by simpa using hπ (π.symm k)
+    rwa [hπ, hπ, hcw', hcw'] at hinner
+  have hadj (i j : Fin 8) (hij : (railCycle 8).Adj i j) :
+      (railCycle 8).Adj (π.symm i) (π.symm j) :=
+    reflects_adj_of_perm π hπadj _ _ (by simpa using hij)
+  let T := reorderColumns (widenMinorModel (shadow_le_of_labelled_le ((hON.trans hN).trans hSG)) R) π hadj
+  let Y := ⋃ k, T.bag k
+  have hTw (i : Fin 8) : w i ∈ T.bag (toLex (0, i)) := by
+    change w i ∈ R.bag (toLex (0, π.symm i))
+    have hw' := hπ (π.symm i)
+    simpa only [Equiv.apply_symm_apply, ← hw'] using hroot (π.symm i)
+  have hXw (i : Fin 8) : w i ∈ X := by
+    have ht : w i ∈ range x ∪ range y := hfeet ▸ hw ▸ mem_range_self i
+    rcases ht with ⟨j, hj⟩ | ⟨j, hj⟩
+    · rw [← hj]
+      exact mem_iUnion.mpr ⟨j, (hM j).1.left_mem⟩
+    · rw [← hj]
+      exact mem_iUnion.mpr ⟨j, (hM j).1.right_mem⟩
+  let edges : List (Fin (8 + 0) × Fin (8 + 0)) :=
+    List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))
+  have hmatch (d : (capGraph (r := 8) (j := 0) edges).edgeSet) :
+      ∃ i : Fin 4, d.val = s(e (Sum.inl i), e (Sum.inr i)) := by
+    obtain ⟨d, hd⟩ := d
+    induction d using Sym2.inductionOn with
+    | _ a b =>
+      have h : (capGraph (r := 8) (j := 0) edges).Adj a b := hd
+      rcases h.2 with h | h
+      · obtain ⟨i, hi⟩ := List.mem_ofFn.mp h
+        exact ⟨i, congrArg (fun q => s(q.1, q.2)) hi.symm⟩
+      · obtain ⟨i, hi⟩ := List.mem_ofFn.mp h
+        exact ⟨i, (Sym2.eq_swap).trans (congrArg (fun q => s(q.1, q.2)) hi.symm)⟩
+  choose m hm using hmatch
+  refine minor_of_subdivided_cap_on_rooted_model (r := 8) (j := 0) (edges := edges)
+    (X := X) (S := Y) T (subset_iUnion _) w hwi hXw w (fun _ => rfl) hTw ?_
+    (fun d => M (m d)) (fun d => subset_iUnion (fun i => V(M i)) (m d)) ?_ ?_ certificate
+  · rintro v ⟨hvX, hvY⟩
+    obtain ⟨k, hk⟩ := mem_iUnion.mp hvY
+    let l := orderedColumn π k
+    change v ∈ R.bag l at hk
+    by_cases h0 : (ofLex l).1 = 0
+    · let j := (ofLex l).2
+      have he : l = toLex (0, j) := ofLex.injective (Prod.ext h0 rfl)
+      have hv : v ∈ R.bag (toLex (0, j)) ∩ X := ⟨he ▸ hk, hvX⟩
+      exact ⟨π j, (hπ j).trans (mem_singleton_iff.mp (hf j ▸ hv)).symm⟩
+    · exact (Set.disjoint_left.mp (hout l h0) hk hvX).elim
+  · intro d
+    refine ⟨e (Sum.inl (m d)), e (Sum.inr (m d)), hm d, ?_, ?_⟩
+    · rw [hwleft, hwright]
+      exact (hM (m d)).1.mono hSG
+    · rw [hwleft, hwright, hw, hfeet]
+      refine subset_antisymm ?_ ?_
+      · rintro v ⟨hv, hv'⟩
+        rcases hv' with ⟨j, rfl⟩ | ⟨j, rfl⟩
+        · by_cases he : m d = j
+          · exact Or.inl (congrArg x he.symm)
+          · exact (Set.disjoint_left.mp (hd he) hv (hM j).1.left_mem).elim
+        · by_cases he : m d = j
+          · exact Or.inr (congrArg y he.symm)
+          · exact (Set.disjoint_left.mp (hd he) hv (hM j).1.right_mem).elim
+      · rintro _ (rfl | rfl)
+        · exact ⟨(hM _).1.left_mem, Or.inl (mem_range_self _)⟩
+        · exact ⟨(hM _).1.right_mem, Or.inr (mem_range_self _)⟩
+  · intro d₁ d₂ hne
+    have hne' : m d₁ ≠ m d₂ := by
+      intro h
+      apply hne
+      apply Subtype.ext
+      rw [hm, hm, h]
+    rintro v ⟨hv₁, hv₂⟩
+    exact (Set.disjoint_left.mp (hd hne') hv₁ hv₂).elim
+
+private def gridletLeft (secondOrder : Bool) : Fin 4 → Fin 8 :=
+  ![0, 1, 2, if secondOrder then 3 else 4]
+
+private def gridletRight (secondOrder : Bool) : Fin 4 → Fin 8 :=
+  ![5, if secondOrder then 4 else 3, 7, 6]
+
+private noncomputable def gridletLabels (secondOrder : Bool) : Fin 4 ⊕ Fin 4 ≃ Fin 8 :=
+  Equiv.ofBijective (Sum.elim (gridletLeft secondOrder) (gridletRight secondOrder)) (by
+    unfold Function.Bijective Function.Injective Function.Surjective
+    cases secondOrder <;> decide)
+
+/-- Both gridlet orders with eight distinct terminals force a `K₆`
+minor in a sufficiently deep nest. -/
+theorem eight_terminal_gridlet_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (secondOrder : Bool) (t : Fin 8 → V) (P : Fin 4 → Graph V (Sym2 V)),
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      S.Ω.IsClockwiseSeq (List.ofFn t) →
+      (∀ i, S.IsOmegaPathWithEnds (P i)
+        (t ((![0, 1, 2, if secondOrder then 3 else 4] : Fin 4 → Fin 8) i))
+        (t ((![5, if secondOrder then 4 else 3, 7, 6] : Fin 4 → Fin 8) i))) →
+      Pairwise (fun i j => Disjoint V(P i) V(P j)) → IsMinor (clique 6) G := by
+  obtain ⟨s₀, hs₀⟩ := perpendicular_crossed_matching_of_deep_nest 4
+  refine ⟨max 1 s₀, le_max_left _ _, ?_⟩
+  intro V _ G S S₀ N s second t P hs hSG hcomp hn hcw hP hd
+  let e := gridletLabels second
+  let a : Fin 4 → V := t ∘ e ∘ Sum.inl
+  let b : Fin 4 → V := t ∘ e ∘ Sum.inr
+  have hP' (i : Fin 4) : S.IsOmegaPathWithEnds (P i) (a i) (b i) := hP i
+  have hcw' : N.Ω.IsClockwiseSeq (List.ofFn t) := hcomp.2.1.symm ▸ hcw
+  have h02 : N.Ω.Crosses (a 0) (b 0) (a 2) (b 2) :=
+    crossed_quadruple_of_clockwise hcw' (by decide : (0 : Fin 8) < 2)
+      (by decide : (2 : Fin 8) < 5) (by decide : (5 : Fin 8) < 7)
+  have h12 : N.Ω.Crosses (a 1) (b 1) (a 2) (b 2) := by
+    apply crossed_quadruple_of_clockwise hcw' (by decide : (1 : Fin 8) < 2)
+      (c := gridletRight second 1) (d := 7) <;> cases second <;> decide
+  have h03 : N.Ω.Crosses (a 0) (b 0) (a 3) (b 3) := by
+    apply crossed_quadruple_of_clockwise hcw' (a := 0) (b := gridletLeft second 3)
+      (c := 5) (d := 6) <;> cases second <;> decide
+  have hc (i : Fin 4) : ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i) := by
+    fin_cases i
+    · exact ⟨2, by decide, h02.symm⟩
+    · exact ⟨2, by decide, h12.symm⟩
+    · exact ⟨0, by decide, h02⟩
+    · exact ⟨0, by decide, h03⟩
+  have h := hs₀ a b ((le_max_right _ _).trans hs) hSG hcomp hn
+    (fun i => hcomp.2.1.symm ▸ (hP' i).2.2.1)
+    (fun i => hcomp.2.1.symm ▸ (hP' i).2.2.2) (fun i => (hP' i).2.1) hc
+    ⟨P, fun i => (hP' i).1, hd⟩
+  apply minor_of_clockwise_eight_rail_matching_cap hSG hcomp.1.1.2.1 t e hcw' h
+  cases second
+  · exact eight_rail_gridlet_certificate false
+  · exact eight_rail_gridlet_certificate true
+
+/-- All three gridlet attachment orders share a deep-nest threshold. -/
+theorem gridlet_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (u v : Fin 4 → V) (P : Fin 4 → Graph V (Sym2 V)),
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (S.Ω.IsClockwiseSeq [u 0, u 1, u 2, v 1, u 3, v 0, v 3, v 2] ∨
+        S.Ω.IsClockwiseSeq [u 0, u 1, u 2, u 3, v 1, v 0, v 3, v 2] ∨
+        (v 1 = u 3 ∧ S.Ω.IsClockwiseSeq [u 0, u 1, u 2, v 1, v 0, v 3, v 2])) →
+      (∀ i, S.IsOmegaPathWithEnds (P i) (u i) (v i)) →
+      (∀ i j, i ≠ j → ∀ w ∈ V(P i) ∩ V(P j),
+        w = v 1 ∧ w = u 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1))) →
+      IsMinor (clique 6) G := by
+  obtain ⟨L₁, hL₁, hshared⟩ := shared_terminal_gridlet_minor_of_deep_nest
+  obtain ⟨L₂, _, hDistinct⟩ := eight_terminal_gridlet_minor_of_deep_nest
+  refine ⟨max L₁ L₂, hL₁.trans (le_max_left _ _), ?_⟩
+  intro V _ G S S₀ N s u v P hs hSG hcomp hn hcw hP hmeet
+  have hdisj (hne : v 1 ≠ u 3) : Pairwise fun i j => Disjoint V(P i) V(P j) := by
+    intro i j hij
+    refine Set.disjoint_left.mpr (fun w hwi hwj => ?_)
+    obtain ⟨h₁, h₂, _⟩ := hmeet i j hij w ⟨hwi, hwj⟩
+    exact hne (h₁.symm.trans h₂)
+  rcases hcw with hc | hc | ⟨he, hc⟩
+  · have hl : ([v 1, u 3] : List V).Sublist [u 0, u 1, u 2, v 1, u 3, v 0, v 3, v 2] := by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+    have hne : v 1 ≠ u 3 := by simpa using (hc.sublist hl).1
+    let t : Fin 8 → V := ![u 0, u 1, u 2, v 1, u 3, v 0, v 3, v 2]
+    apply hDistinct false t P ((le_max_right _ _).trans hs) hSG hcomp hn _ _ (hdisj hne)
+    · convert hc using 1
+      simp only [List.ofFn_succ, List.ofFn_zero]
+      rfl
+    · intro i
+      fin_cases i <;> exact hP _
+  · have hl : ([u 3, v 1] : List V).Sublist [u 0, u 1, u 2, u 3, v 1, v 0, v 3, v 2] := by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+    have hne : u 3 ≠ v 1 := by simpa using (hc.sublist hl).1
+    let t : Fin 8 → V := ![u 0, u 1, u 2, u 3, v 1, v 0, v 3, v 2]
+    apply hDistinct true t P ((le_max_right _ _).trans hs) hSG hcomp hn _ _ (hdisj hne.symm)
+    · convert hc using 1
+      simp only [List.ofFn_succ, List.ofFn_zero]
+      rfl
+    · intro i
+      fin_cases i <;> exact hP _
+  · exact hshared u v P ((le_max_left _ _).trans hs) hSG hcomp hn hc he hP hmeet
 
 end Paper2.ExtLinkages

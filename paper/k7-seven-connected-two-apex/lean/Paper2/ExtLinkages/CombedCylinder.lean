@@ -556,11 +556,12 @@ theorem annular_grid_and_cap_of_perpendicular_matching
       Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
       (∀ i j, i ≠ j → (O.Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
         N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
+      SameMatchingEndCrossings N.Ω O.Ω₀ a b x y ∧
       range foot = range x ∪ range y ∧
       (∀ i, R.bag (toLex (0, i)) ∩ (⋃ j, V(M j)) = {foot i}) ∧
       ∀ k : CylinderCoordinate 3 (2 * r), (ofLex k).1 ≠ 0 →
         Disjoint (R.bag k) (⋃ j, V(M j)) := by
-  obtain ⟨M, x, y, N', D', C, L, u, v, hNG, hC, hM, hMdisj, hcr, _, hv, hCcap,
+  obtain ⟨M, x, y, N', D', C, L, u, v, hNG, hC, hM, hMdisj, hcr, horder, _, hv, hCcap,
     hL, hLd, hI⟩ := h
   let cap := ⋃ j, V(M j)
   have hann : N'.G ≤ Graph.ofSimpleGraph (fromEdgeSet E(N'.G)) := by
@@ -591,7 +592,7 @@ theorem annular_grid_and_cap_of_perpendicular_matching
       by_cases hk : k = toLex (0, i)
       · exact ⟨i, hk, hzi⟩
       · exact (Set.disjoint_left.mp (R.disjoint hk) hz hi).elim
-  refine ⟨M, x, y, N', foot, R, hNG, ?_, ?_, hM, hMdisj, hcr, hfeet, ?_, ?_⟩
+  refine ⟨M, x, y, N', foot, R, hNG, ?_, ?_, hM, hMdisj, hcr, horder, hfeet, ?_, ?_⟩
   · exact ⟨D'.Γ, D'.Δ, D'.Δ₀, D'.isClosedDisc_Δ, D'.Δ₀_subset_Δ, D'.U_subset,
       D'.mem_bd_Δ_iff, D'.mem_bd_Δ₀_iff, D'.agrees_Δ, D'.agrees_Δ₀⟩
   · intro i
@@ -626,7 +627,7 @@ theorem rooted_grid_and_cap_of_perpendicular_matching
       (∀ i, R.bag (toLex (0, i)) ∩ (⋃ j, V(M j)) = {foot i}) ∧
       ∀ k : CylinderCoordinate 3 (2 * r), (ofLex k).1 ≠ 0 →
         Disjoint (R.bag k) (⋃ j, V(M j)) := by
-  obtain ⟨M, x, y, O, foot, R, hON, _, _, hM, hd, hc, hf, hroot, hcap⟩ :=
+  obtain ⟨M, x, y, O, foot, R, hON, _, _, hM, hd, hc, _, hf, hroot, hcap⟩ :=
     annular_grid_and_cap_of_perpendicular_matching hN hr h
   let R' := widenMinorModel (shadow_le_of_labelled_le (hON.trans hN)) R
   exact ⟨M, x, y, O.Ω₀, foot, R', hM, hd, hc, hf, hroot, hcap⟩
