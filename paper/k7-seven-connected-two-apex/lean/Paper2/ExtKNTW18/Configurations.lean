@@ -39,9 +39,9 @@ theorem hasSeparatedDoublecross_of_open (h : ExtLinkages.OpenSeparatedDoublecros
       repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
   have hb : S.Ω.IsClockwise3 (t 3) (t 4) (t 6) := hclock.sublist (by
     repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
-  refine ⟨![t 0, t 1, t 5, t 6], ![t 2, t 3, t 7, t 8], fun i => P i.castSucc, P 4, t 9, t 4,
-    Or.inl (hclock.sublist (by
-      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)), ?_, ?_, (hP 4).1.1, ?_, ?_, ?_⟩
+  refine ⟨S.Ω, ![t 0, t 1, t 5, t 6], ![t 2, t 3, t 7, t 8], fun i => P i.castSucc, P 4, t 9, t 4,
+    Or.inl rfl, hclock.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil), ?_, ?_, (hP 4).1.1, ?_, ?_, ?_⟩
   · intro i
     fin_cases i <;> exact ⟨(hP _).1, (hP _).2.subset⟩
   · intro i j hij
