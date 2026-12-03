@@ -112,7 +112,7 @@ private theorem gridPoint_reflect_y (hj : 0 < j) {x : ℕ} (hx : x ≤ j) :
     _ = kleinPoint (unitInterval.symm p.1, 0) := kleinPoint_reflect_top _
     _ = kleinPoint q := congrArg kleinPoint (Prod.ext hRef hBot).symm
 
-private theorem gridPoint_normalises (hj : 0 < j) {x y : ℕ} (hx : x ≤ j) (hy : y ≤ 2 * j) :
+theorem gridPoint_normalises (hj : 0 < j) {x y : ℕ} (hx : x ≤ j) (hy : y ≤ 2 * j) :
     kleinPoint (gridPoint hj x y hx hy) = vertexPoint hj (canonicalVertex hj x y) := by
   rcases hy.lt_or_eq with hy | rfl
   · refine (gridPoint_wrap_x hj hx hy.le).trans (congrArg kleinPoint ?_)
@@ -198,16 +198,16 @@ theorem arc_at_last (hj : 0 < j) (e : Segment j) : arc hj e 1 = vertexPoint hj (
     (gridPoint_normalises hj _ _)
   apply Prod.ext <;> apply Subtype.ext <;> simp [squareArc, gridPoint, scaled, affine]
 
-private theorem affine_const (a : ℕ) (t : Interval) : affine a a t = a := by
+theorem affine_const (a : ℕ) (t : Interval) : affine a a t = a := by
   unfold affine
   ring
 
-private theorem affine_succ (a : ℕ) (t : Interval) : affine a (a + 1) t = a + t.val := by
+theorem affine_succ (a : ℕ) (t : Interval) : affine a (a + 1) t = a + t.val := by
   unfold affine
   push_cast
   ring
 
-private theorem affine_succ_rev (a : ℕ) (t : Interval) : affine (a + 1) a t = a + (1 - t.val) := by
+theorem affine_succ_rev (a : ℕ) (t : Interval) : affine (a + 1) a t = a + (1 - t.val) := by
   unfold affine
   push_cast
   ring
@@ -620,6 +620,161 @@ def layout (hj : 4 ≤ j) :
 quotient for every mesh size used by the enlargement lemma. -/
 def drawing (hj : 4 ≤ j) : SimpleDrawing .klein (kleinMesh j) :=
   (layout hj).toLabelledDrawing
+
+/-- Horizontal coordinate in grid units. -/
+def gridX (j : ℕ) (p : Square) : ℝ := p.1.val * j
+
+/-- Vertical coordinate in grid units. -/
+def gridY (j : ℕ) (p : Square) : ℝ := p.2.val * ↑(2 * j : ℕ)
+
+theorem gridCoords_eq {p q : Square} (hj : 0 < j)
+    (hx : gridX j p = gridX j q) (hy : gridY j p = gridY j q) : p = q := by
+  apply Prod.ext <;> apply Subtype.ext
+  · exact mul_right_cancel₀ (by positivity : (j : ℝ) ≠ 0) hx
+  · exact mul_right_cancel₀ (by positivity : (↑(2 * j : ℕ) : ℝ) ≠ 0) hy
+
+theorem gridArc_x (hj : 0 < j) (e : Segment j) (t : Interval) :
+    gridX j (squareArc hj e t) = affine (startX e) (endX e) t :=
+  div_mul_cancel₀ _ (by positivity)
+
+theorem gridArc_y (hj : 0 < j) (e : Segment j) (t : Interval) :
+    gridY j (squareArc hj e t) = affine e.2.2.val (endY e) t :=
+  div_mul_cancel₀ _ (by positivity)
+
+private theorem gridVertex_x (hj : 0 < j) (u : Vertex j) : gridX j (represented hj u) = u.1.val :=
+  div_mul_cancel₀ _ (by positivity)
+
+private theorem gridVertex_y (hj : 0 < j) (u : Vertex j) : gridY j (represented hj u) = u.2.val :=
+  div_mul_cancel₀ _ (by positivity)
+
+/-- The diagonal has level zero in the cell. The slope alternates from one
+row to the next. -/
+def diagonalLevel (c r : ℕ) (x y : ℝ) : ℝ :=
+  if r % 2 = 0 then x + y - c - r - 1 else y - x + c - r
+
+/-- The union of the horizontal and vertical grid lines and the diagonals,
+read from the half-open representative of a point. -/
+def gridTrace (j : ℕ) (p : Square) : Prop :=
+  gridX j p = ⌊gridX j p⌋₊ ∨ gridY j p = ⌊gridY j p⌋₊ ∨
+    diagonalLevel ⌊gridX j p⌋₊ ⌊gridY j p⌋₊ (gridX j p) (gridY j p) = 0
+
+theorem drawing_support (hj : 4 ≤ j) :
+    (drawing hj).drawing.U =
+      range (vertexPoint (j := j) (by omega)) ∪ ⋃ e : Segment j, arc (by omega) e '' arcInterior := by
+  let hpos : 0 < j := by omega
+  let A := layout hj
+  have hEdge : A.support \ range A.point = ⋃ e : Segment j, arc hpos e '' arcInterior := by
+    rw [A.support_diff_vertices]
+    ext x
+    constructor
+    · intro h
+      obtain ⟨f, hf⟩ := mem_iUnion.mp h
+      exact mem_iUnion.mpr ⟨(edgeEquiv hj).symm f, hf⟩
+    · intro h
+      obtain ⟨e, he⟩ := mem_iUnion.mp h
+      refine mem_iUnion.mpr ⟨edgeEquiv hj e, ?_⟩
+      change x ∈ arc hpos ((edgeEquiv hj).symm (edgeEquiv hj e)) '' arcInterior
+      rwa [Equiv.symm_apply_apply]
+  change A.support = range A.point ∪ _
+  rw [← hEdge]
+  rw [union_comm, sdiff_union_of_subset (show range A.point ⊆ A.support from subset_union_left)]
+
+private theorem vertexTrace (hj : 0 < j) (u : Vertex j) : gridTrace j (represented hj u) := by
+  unfold gridTrace
+  rw [gridVertex_x, Nat.floor_natCast]
+  exact Or.inl rfl
+
+private theorem segmentTrace (hj : 0 < j) (e : Segment j) {t : Interval}
+    (ht : t ∈ arcInterior) : gridTrace j (squareArc hj e t) := by
+  unfold gridTrace
+  rw [gridArc_x, gridArc_y, xCoord_floor e ht, yCoord_floor e ht]
+  rcases e with ⟨k, c, r⟩
+  fin_cases k
+  · exact Or.inr (Or.inl (by simp [endY, affine_const]))
+  · exact Or.inl (by simp [startX, endX, affine_const])
+  · refine Or.inr (Or.inr ?_)
+    by_cases hr : r.val % 2 = 0
+    · simp [diagonalLevel, startX, endX, endY, hr, affine_succ, affine_succ_rev]
+      ring
+    · simp [diagonalLevel, startX, endX, endY, hr, affine_succ]
+
+/-- The geometric drawing has the advertised trace in the half-open square.
+This identifies the complement using ordinary triangular cells. -/
+theorem mem_drawing_iff_gridTrace (hj : 4 ≤ j) {p : Square} (hp : p.1 ≠ 1 ∧ p.2 ≠ 1) :
+    kleinPoint p ∈ (drawing hj).drawing.U ↔ gridTrace j p := by
+  let hpos : 0 < j := by omega
+  rw [drawing_support hj]
+  constructor
+  · intro h
+    rcases h with ⟨u, hu⟩ | h
+    · have he := kleinPoint_injOn_halfOpen (represented_halfOpen hpos u) hp hu
+      exact he ▸ vertexTrace hpos u
+    · obtain ⟨e, t, ht, he⟩ := mem_iUnion.mp h
+      have hq := kleinPoint_injOn_halfOpen (squareArc_halfOpen hpos e ht) hp he
+      exact hq ▸ segmentTrace hpos e ht
+  · intro h
+    let x := gridX j p
+    let y := gridY j p
+    have hx0 : 0 ≤ x := mul_nonneg p.1.property.1 (by positivity)
+    have hy0 : 0 ≤ y := mul_nonneg p.2.property.1 (by positivity)
+    have hxlt : x < j := by
+      have hlt : p.1.val < 1 := lt_of_le_of_ne p.1.property.2 (fun h => hp.1 (Subtype.ext h))
+      calc
+        x = p.1.val * (j : ℝ) := rfl
+        _ < 1 * (j : ℝ) := mul_lt_mul_of_pos_right hlt (by positivity)
+        _ = j := one_mul _
+    have hylt : y < ↑(2 * j : ℕ) := by
+      have hlt : p.2.val < 1 := lt_of_le_of_ne p.2.property.2 (fun h => hp.2 (Subtype.ext h))
+      calc
+        y = p.2.val * (↑(2 * j : ℕ) : ℝ) := rfl
+        _ < 1 * (↑(2 * j : ℕ) : ℝ) := mul_lt_mul_of_pos_right hlt (by positivity)
+        _ = ↑(2 * j : ℕ) := one_mul _
+    let c : Fin j := ⟨⌊x⌋₊, Nat.floor_lt hx0 |>.mpr hxlt⟩
+    let r : Fin (2 * j) := ⟨⌊y⌋₊, Nat.floor_lt hy0 |>.mpr hylt⟩
+    have hc : (c.val : ℝ) ≤ x ∧ x < (c.val : ℝ) + 1 :=
+      ⟨Nat.floor_le hx0, Nat.lt_floor_add_one _⟩
+    have hr : (r.val : ℝ) ≤ y ∧ y < (r.val : ℝ) + 1 :=
+      ⟨Nat.floor_le hy0, Nat.lt_floor_add_one _⟩
+    have useSegment (e : Segment j) {t : Interval} (ht : t ∈ arcInterior)
+        (hx : xCoord e t = x) (hy : yCoord e t = y) :
+        kleinPoint p ∈ range (vertexPoint hpos) ∪ ⋃ f : Segment j, arc hpos f '' arcInterior := by
+      have he : squareArc hpos e t = p := gridCoords_eq hpos
+        ((gridArc_x hpos e t).trans hx) ((gridArc_y hpos e t).trans hy)
+      exact Or.inr (mem_iUnion.mpr ⟨e, t, ht, congrArg kleinPoint he⟩)
+    by_cases hx : x = c.val
+    · by_cases hy : y = r.val
+      · have he : represented hpos (c, r) = p := gridCoords_eq hpos
+          ((gridVertex_x hpos _).trans hx.symm) ((gridVertex_y hpos _).trans hy.symm)
+        exact Or.inl ⟨(c, r), congrArg kleinPoint he⟩
+      · let t : Interval := ⟨y - r.val, by linarith [hr.1], by linarith [hr.2]⟩
+        have ht : t ∈ arcInterior := ⟨sub_pos.mpr (hr.1.lt_of_ne (fun he => hy he.symm)), by
+          change y - r.val < 1
+          linarith [hr.2]⟩
+        apply useSegment (1, c, r) ht
+        · simpa [xCoord, startX, endX, affine_const] using hx.symm
+        · simp [yCoord, endY, affine_succ, t]
+    · by_cases hy : y = r.val
+      · let t : Interval := ⟨x - c.val, by linarith [hc.1], by linarith [hc.2]⟩
+        have ht : t ∈ arcInterior := ⟨sub_pos.mpr (hc.1.lt_of_ne (fun he => hx he.symm)), by
+          change x - c.val < 1
+          linarith [hc.2]⟩
+        apply useSegment (0, c, r) ht
+        · simp [xCoord, startX, endX, affine_succ, t]
+        · simpa [yCoord, endY, affine_const] using hy.symm
+      · have hz : diagonalLevel c.val r.val x y = 0 := (h.resolve_left hx).resolve_left hy
+        let t : Interval := ⟨y - r.val, by linarith [hr.1], by linarith [hr.2]⟩
+        have ht : t ∈ arcInterior := ⟨sub_pos.mpr (hr.1.lt_of_ne (fun he => hy he.symm)), by
+          change y - r.val < 1
+          linarith [hr.2]⟩
+        apply useSegment (2, c, r) ht
+        · by_cases he : r.val % 2 = 0
+          · simp [diagonalLevel, he] at hz
+            simp [xCoord, startX, endX, he, affine_succ_rev, t]
+            linarith
+          · simp [diagonalLevel, he] at hz
+            simp [xCoord, startX, endX, he, affine_succ, t]
+            linarith
+        · simp [yCoord, endY, affine_succ, t]
 
 end
 

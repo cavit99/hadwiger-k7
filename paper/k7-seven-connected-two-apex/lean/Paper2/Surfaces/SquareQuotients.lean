@@ -186,6 +186,48 @@ theorem kleinPoint_exists_halfOpen (z : SurfaceKind.klein.Space) :
       exact ⟨(0, y), zero_ne_one, hy, (kleinPoint_wrap_right y).symm⟩
     · exact ⟨(x, y), hx, hy, rfl⟩
 
+theorem kleinPoint_eq_of_interior {p q : Square}
+    (hx : ¬ OnSide p.1) (hy : ¬ OnSide p.2) (he : kleinPoint p = kleinPoint q) : p = q := by
+  obtain ⟨h, v, hh, hv, rfl⟩ := (kleinPoint_eq_iff p q).mp he
+  cases h <;> cases v
+  · rfl
+  · exact (hy (hv rfl)).elim
+  · exact (hx (hh rfl)).elim
+  · exact (hx (hh rfl)).elim
+
+/-- Open sets away from the seams are open in the quotient, with no other
+preimages under the projection. -/
+theorem kleinPoint_image_preimage_interior {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ OnSide p.1 ∧ ¬ OnSide p.2) :
+    kleinPoint ⁻¹' (kleinPoint '' A) = A := by
+  refine subset_antisymm ?_ (subset_preimage_image _ _)
+  intro q h
+  obtain ⟨p, hp, he⟩ := h
+  exact (kleinPoint_eq_of_interior (hA p hp).1 (hA p hp).2 he) ▸ hp
+
+theorem isOpen_kleinPoint_image_interior {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ OnSide p.1 ∧ ¬ OnSide p.2) (ho : IsOpen A) :
+    IsOpen (kleinPoint '' A) := by
+  apply isQuotientMap_quotient_mk'.isOpen_preimage.mp
+  change IsOpen (kleinPoint ⁻¹' (kleinPoint '' A))
+  rwa [kleinPoint_image_preimage_interior hA]
+
+/-- An open part of the interior of the polygon is a chart in the Klein bottle. -/
+noncomputable def kleinPoint_interiorChart {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ OnSide p.1 ∧ ¬ OnSide p.2) (ho : IsOpen A) :
+    A ≃ₜ kleinPoint '' A := by
+  let f : A → SurfaceKind.klein.Space := kleinPoint ∘ Subtype.val
+  have hf : Topology.IsOpenEmbedding f := .of_continuous_injective_isOpenMap
+    (continuous_kleinPoint.comp continuous_subtype_val)
+    (fun p q he => Subtype.ext (kleinPoint_eq_of_interior (hA p p.property).1 (hA p p.property).2 he))
+    (fun T hT => by
+      rw [show f '' T = kleinPoint '' (Subtype.val '' T) from
+        (Set.image_image kleinPoint (Subtype.val : A → Square) T).symm]
+      exact isOpen_kleinPoint_image_interior
+        (fun p ⟨q, _, he⟩ => he ▸ hA q q.property) (ho.isOpenMap_subtype_val _ hT))
+  exact hf.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr (by
+    simp [f, Set.range_comp]))
+
 private theorem isClosed_side : IsClosed {x : Interval | OnSide x} := by
   exact isClosed_singleton.union isClosed_singleton
 
