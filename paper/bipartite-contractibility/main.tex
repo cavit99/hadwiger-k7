@@ -4,6 +4,8 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit}
 \usepackage[hidelinks,pdftitle={A matroid proof of bipartite contractibility},pdfauthor={Cavit Erginsoy}]{hyperref}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
@@ -11,6 +13,8 @@
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
 \title[Bipartite contractibility]{A matroid proof of bipartite contractibility}
 \author{Cavit Erginsoy}
@@ -60,8 +64,9 @@ Theorem~\ref{thm:main} resolves the bipartite contractibility questions raised
 by K\"undgen, Pelsmajer and Ramamurthi~\cite[Section~8, Questions~2--4]{KPR},
 including $K_{2,4}$, $K_{3,3}$ and bipartite theta graphs, extending their
 result for the canonical two-copy host $M'(H)$~\cite[Definition~7.2 and
-Corollary~7.6]{KPR} to arbitrary schemes (for $K_{3,3}$, an unrooted minor
-already follows from weak-oddomorphism closure~\cite[Theorem~5.20]{NS}). It
+Corollary~7.6]{KPR} to arbitrary schemes (for $K_{3,3}$, an unrooted minor was
+already established by~\cite[Theorem~5.3]{KPR} and also follows from
+weak-oddomorphism closure~\cite[Theorem~5.20]{NS}). It
 also supplies a proof of the bipartite-flow minor assertion of Biswal, Lee and
 Rao~\cite[Lemmas~3.2 and~3.4]{BLR}, whose prefix construction does not yield
 disjoint branch sets (Section~\ref{sec:flow}). When all paths of the scheme
@@ -228,6 +233,93 @@ whereas $|V(G)|=\sum_{a\in A}|W_a|+|B|+|E|$, giving
 which is strictly positive whenever $X\neq\varnothing$.
 \end{proof}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  root/.style={rectangle,draw,fill=black!12,minimum size=5.4mm,inner sep=1pt,font=\footnotesize},
+  nonroot/.style={circle,draw,fill=white,minimum size=5.2mm,inner sep=1pt,font=\footnotesize},
+  own/.style={line width=1.2pt,black},
+  other/.style={dashed,line width=0.8pt,black!75},
+  del/.style={dotted,line width=0.9pt,black!65},
+  surv/.style={line width=0.65pt,black!65},
+  elbl/.style={font=\scriptsize,inner sep=1.2pt,fill=white}
+]
+% Panel (a): Projection multigraphs M_{a_0} and M_{a_1}
+\begin{scope}[xshift=0cm]
+  \node[font=\footnotesize] at (2.15,2.72) {\textbf{(a)} Projections $M_{a_0}$, $M_{a_1}$};
+
+  % M_{a_0}
+  \node[font=\footnotesize,anchor=east] at (-0.45,1.32) {$M_{a_0}$:};
+  \node[root] (ra0) at (0.3,1.32) {$r_{a_0}$};
+  \node[nonroot] (u0) at (2.3,1.32) {$u_0$};
+  \node[nonroot] (v0) at (4.0,1.32) {$v_0$};
+  \draw[own] (ra0) to[bend left=36] node[elbl] {$x$} (u0);
+  \draw[other] (ra0) -- node[elbl] {$y$} (u0);
+  \draw[del] (ra0) to[bend right=36] node[elbl] {$w$} (u0);
+  \draw[surv] (u0) -- node[elbl,above=1pt] {$z$} (v0);
+  \node[draw=black!45,dashed,rounded corners=5pt,inner xsep=5pt,inner ysep=10pt,fit=(ra0)(u0)] (K0) {};
+  \node[font=\scriptsize,black!70,anchor=south east,xshift=-2pt,yshift=1pt] at (K0.north east) {$K_0$};
+
+  % M_{a_1}
+  \node[font=\footnotesize,anchor=east] at (-0.45,-0.62) {$M_{a_1}$:};
+  \node[root] (ra1) at (0.3,-0.62) {$r_{a_1}$};
+  \node[nonroot] (u1) at (2.3,-0.62) {$u_1$};
+  \node[nonroot] (v1) at (4.0,-0.62) {$v_1$};
+  \draw[other] (ra1) to[bend left=36] node[elbl] {$x$} (u1);
+  \draw[own] (ra1) -- node[elbl] {$y$} (u1);
+  \draw[del] (ra1) to[bend right=36] node[elbl] {$w$} (u1);
+  \draw[surv] (u1) -- node[elbl,above=1pt] {$z$} (v1);
+  \node[draw=black!45,dashed,rounded corners=5pt,inner xsep=5pt,inner ysep=10pt,fit=(ra1)(u1)] (K1) {};
+  \node[font=\scriptsize,black!70,anchor=south east,xshift=-2pt,yshift=1pt] at (K1.north east) {$K_1$};
+
+  % Compact legend beneath panel (a)
+  \node[font=\scriptsize,anchor=west] at (-0.45,-1.82) {%
+    \tikz[baseline=-0.5ex]\draw[own](0,0)--(0.45,0);\;own $F_a$\quad
+    \tikz[baseline=-0.5ex]\draw[other](0,0)--(0.45,0);\;other $F_{a'}$};
+  \node[font=\scriptsize,anchor=west] at (-0.45,-2.22) {%
+    \tikz[baseline=-0.5ex]\draw[del](0,0)--(0.45,0);\;deleted ($X\setminus(F_{a_0}\cup F_{a_1})$)\quad
+    \tikz[baseline=-0.5ex]\draw[surv](0,0)--(0.45,0);\;$E\setminus X$};
+\end{scope}
+
+% Transition arrow
+\draw[->,line width=0.9pt,black!70] (4.85,0.38) -- node[above,font=\scriptsize] {Lemma~\ref{lem:reduction}} (6.35,0.38);
+
+% Panel (b): Resulting K_{2,3}-scheme in Q (zero crossings)
+\begin{scope}[xshift=7.05cm]
+  \node[font=\footnotesize] at (2.7,2.72) {\textbf{(b)} Contracted minor $Q$};
+
+  \node[root] (d0) at (0.0,0.45) {$d_0$};
+  \node[root] (d1) at (5.4,0.45) {$d_1$};
+  \node[root] (rb1) at (2.7,1.80) {$r_{b_1}$};
+  \node[root] (rb2) at (2.7,0.92) {$r_{b_2}$};
+  \node[nonroot] (z) at (2.7,-0.10) {$z$};
+  \node[nonroot] (qv0) at (1.45,-1.05) {$v_0$};
+  \node[nonroot] (qv1) at (3.95,-1.05) {$v_1$};
+  \node[root] (rb0) at (2.7,-1.90) {$r_{b_0}$};
+
+  \draw[line width=0.75pt] (d0) -- (rb1) -- (d1);
+  \draw[line width=0.75pt] (d0) -- (rb2) -- (d1);
+  \draw[line width=0.75pt] (d0) -- (z) -- (d1);
+  \draw[line width=0.75pt] (z) -- (qv0) -- (rb0) -- (qv1) -- (z);
+\end{scope}
+\end{tikzpicture}
+\caption{Simultaneous contraction in Lemma~\ref{lem:reduction} on a
+$K_{2,3}$-scheme with $W_{a_i}=\{r_{a_i},u_i,v_i\}$, $E=\{x,y,w,z\}$
+($f(x)=f(z)=b_0$, $f(y)=b_1$, $f(w)=b_2$), paths
+$P_{a_i b_0}=r_{a_i}\,x\,u_i\,z\,v_i\,r_{b_0}$,
+$P_{a_i b_1}=r_{a_i}\,y\,u_i\,r_{b_1}$ and
+$P_{a_i b_2}=r_{a_i}\,w\,u_i\,r_{b_2}$ ($i\in\{0,1\}$).
+A maximising packing is $I_{a_0}=\{x,z\}$, $I_{a_1}=\{y\}$ ($R=3<4=N_A=N_B$),
+with minimising witness $X=\{x,y,w\}$, $F_{a_0}=\{x\}$ and $F_{a_1}=\{y\}$.
+Contracting $D_{a_0,K_0}=\{r_{a_0},x,u_0\}$ to $d_0$ and
+$D_{a_1,K_1}=\{r_{a_1},y,u_1\}$ to $d_1$, while deleting $w$ and keeping $z$,
+reduces $|V(G)|$ by $|X|+r_{a_0}(X)+r_{a_1}(X)=5$ and yields the $K_{2,3}$-scheme
+in $Q$ (squares denote roots). In particular, omitting $x$ along $P_{a_1 b_0}$
+still lands in $d_1$ because $y\in F_{a_1}$ spans $K_1$.}
+\label{fig:reduction}
+\end{figure}
+
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Isolated vertices of $H$ may be removed along with their roots and restored as
 original singleton branch sets afterwards; in particular, the theorem is
@@ -264,12 +356,34 @@ Lemma~\ref{lem:union}. Since~\eqref{eq:union} equals $|E|>R$ at
 $X=\varnothing$, we have $X\neq\varnothing$, and the disjoint forests
 $F_a = I_a\cap X$ span every component of $M_a(X)$ for all $a\in A$.
 Lemma~\ref{lem:reduction} therefore gives a root-preserving minor $Q$ of $K$
-containing an $H$-scheme with $|V(Q)| < |V(K)| \leq |V(G)|$. Applying the
+containing an $H$-scheme with $|V(Q)| < |V(K)| \leq |V(G)|$
+(Figure~\ref{fig:reduction}). Applying the
 induction hypothesis to $Q$ and lifting the resulting rooted $H$-minor model
 back to $G$ completes the proof. (Note that the orientation of $(A,B)$ may
 reverse between recursive steps, so branch sets on both shores may expand in
 the lifted model.)
 \end{proof}
+
+\begin{remark}\label{rem:algorithm}
+The proof of Theorem~\ref{thm:main} is algorithmic and runs in polynomial time
+in $|V(G)|$ given any bipartite $H$-scheme in $G$. Because the roots
+$(r_v : v\in V(H))$ are distinct vertices of $G$, we have
+$|V(H)|\leq |V(G)|$ and $|E(H)|\leq \binom{|V(G)|}{2}$, so colour
+normalisation (Lemma~\ref{lem:normalization}) and projection build the graphic
+matroids $(M_a : a\in A)$ on $E$ in polynomial time. Edmonds' augmenting-path
+matroid-partition algorithm~\cite{Edmonds} then computes in polynomial time
+both a maximising disjoint forest family $(I_a)_{a\in A}$ and a minimising set
+$X\subseteq E$ attaining~\eqref{eq:union} (nonempty whenever $R<|E|$): in the
+final exchange digraph on $E$ (with an arc $e\to e'$ whenever
+$e\in E_a\setminus I_a$ creates a cycle in $I_a\cup\{e\}$ in $M_a$ and
+$e'\in I_a$ lies on that cycle), the set $X$ of vertices reachable from
+$S=E\setminus\bigcup_{a\in A} I_a$ satisfies
+$E\setminus X\subseteq\bigcup_{a\in A} I_a$ and $|I_a\cap X|=r_a(X)$ for every
+$a\in A$. Since Lemma~\ref{lem:reduction} strictly decreases vertex order at
+every recursive step, at most $|V(G)|$ rounds suffice to construct and lift a
+rooted $H$-minor model (and the same algorithm achieves the radius-two bound of
+Theorem~\ref{thm:radius} whenever every scheme path has length at most three).
+\end{remark}
 
 \section{A sharp radius bound for short paths}\label{sec:radius}
 
@@ -352,7 +466,6 @@ image by the same two-edge witnesses in $G_0$, yielding a rooted $H$-minor
 model in $G_0$ whose branch sets all have intrinsic radius at most two at their
 prescribed roots (isolated roots remain singletons).
 
-\newpage
 For sharpness, let $H$ be the two-edge path $K_{1,2}$ with edges $ab,ac$, and
 let $G_0$ be the canonical host $M'(H)$ of~\cite[Definition~7.2]{KPR} on six
 vertices $a,b,c,a',b',c'$, consisting of the two three-edge paths
@@ -419,16 +532,20 @@ $K_{2,2}$-minor model for $(a_0,a_1,b_0,b_1)$.
 
 Lee~\cite[Lemma~3.3]{Lee} later invoked the bipartite-flow assertion
 of~\cite{BLR} for region intersection graphs (whose separator estimates were
-recently reproved without~\cite{BLR} by Davies, Rz\k{a}\.zewski,
-Spalding-Jamieson and Walczak~\cite[Sections~1 and~8]{DRSW}), while Kolbe and
+recently reproved without using the bipartite minor-extraction lemma
+of~\cite{BLR} by Davies, Rz\k{a}\.zewski, Spalding-Jamieson and
+Walczak~\cite[Sections~1 and~8]{DRSW}), while Kolbe and
 Spalding-Jamieson~\cite[Lemma~3.10 and Proposition~3.2]{KSJ} (using Korhonen
 and Lokshtanov~\cite[Lemmas~4.3--4.4]{KL}) bypass the extraction step for
 clique-flow eigenvalue bounds by constructing an unrooted clique minor from a
 tailored bounded-degree demand graph. Theorem~\ref{thm:radius} gives the sharp
-intrinsic radius two only for schemes of path length at most three; whether the
-intended general bounded-depth assertion of~\cite[Lemma~3.13]{BLR} (whose
-literal preprint statement omits independent-path disjointness) holds remains
-outside the present argument.
+intrinsic radius two for schemes of path length at most three, leaving open a
+natural bounded-depth question: for fixed $\ell\geq4$, does every bipartite
+$H$-scheme whose paths each have length at most $\ell$ admit a rooted
+$H$-minor model whose branch sets have intrinsic radius (or, for $\ell\geq5$,
+ambient diameter as in the intended assertion of~\cite[Lemma~3.13]{BLR}, whose
+literal preprint statement omits independent-path disjointness) bounded solely
+by a function of $\ell$, independent of $|V(H)|$?
 
 \section*{Use of AI}
 During the preparation of this work the author used OpenAI and Gemini models to
