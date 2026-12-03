@@ -342,3 +342,172 @@ import Paper2
 
 -- RailTwists
 #print axioms Paper2.RailDecomp.orderedTwist_of_triangle
+
+-- RailTwists
+#print axioms Paper2.RailDecomp.Homogeneous.outside_neighbour
+
+-- SectionSeparator
+#print axioms Paper2.SectionPocket.rail_cut_card
+
+-- ClawPage
+#print axioms Paper2.MarkedClawPage.no_small_cut
+#print axioms Paper2.MarkedClawPage.component_meets_endpoints
+
+-- ComponentOrder
+#print axioms Paper2.path_interior_neighbours
+#print axioms Paper2.exists_path_or_cycle_order
+
+-- HandoffRails
+#print axioms Paper2.Handoff.RailPorts.support_connected
+#print axioms Paper2.Handoff.RailPorts.lo_mem
+#print axioms Paper2.Handoff.RailPorts.hi_mem
+#print axioms Paper2.Handoff.RailPorts.support_position
+#print axioms Paper2.Handoff.RailPorts.support_subset_rail
+#print axioms Paper2.Handoff.RailPorts.support_disjoint
+#print axioms Paper2.Handoff.RailPorts.region_connected
+#print axioms Paper2.Handoff.RailPorts.region_disjoint
+#print axioms Paper2.Handoff.RailPorts.straight_path
+#print axioms Paper2.Handoff.RailPorts.hasK7Minor
+
+-- KNTWSections
+#print axioms Paper2.SectionRailBoundary.disc_of_no_obstructions
+#print axioms Paper2.SectionRailBoundary.cylinder_of_no_obstructions
+#print axioms Paper2.SectionBridgeBoundary.no_triple_bridge
+#print axioms Paper2.RailDecomp.railPath_bridgeAdjacent
+#print axioms Paper2.RailDecomp.no_jump_of_order
+#print axioms Paper2.SectionRailBoundary.induced_rail_iff
+#print axioms Paper2.SectionRailBoundary.induced_vertices_iff
+#print axioms Paper2.SectionRailBoundary.induced_edge_iff
+#print axioms Paper2.RailDecomp.Homogeneous.section_stable
+#print axioms Paper2.RailDecomp.Homogeneous.draw_advancing_section
+
+-- CapSociety
+#print axioms Paper2.DiscSociety.cross_of_nonrural
+#print axioms Paper2.DiscSociety.fourConnected_of_exterior
+
+-- DiscBlocks
+#print axioms Paper2.low_degree_in_large_disk
+#print axioms Paper2.IsKConnected.minDegree
+#print axioms Paper2.stationary_neighbours_of_block_degree
+
+-- RootedRings
+#print axioms Paper2.RailDecomp.Homogeneous.rooted_ring
+
+-- ReturnGlobal
+#print axioms Paper2.WalkIn.refl
+#print axioms Paper2.WalkIn.symm
+#print axioms Paper2.WalkIn.trans
+#print axioms Paper2.WalkIn.adj
+#print axioms Paper2.WalkIn.mono
+#print axioms Paper2.WalkIn.of_reachable
+#print axioms Paper2.returnGraph_le
+#print axioms Paper2.WalkIn.reachable_returnGraph
+#print axioms Paper2.ReturnSplit.connect_of_intervals
+#print axioms Paper2.ReturnSplit.Interval.in_region
+#print axioms Paper2.return_linkage_of_interval_replacement
+#print axioms Paper2.ReturnCollar.clean
+#print axioms Paper2.ReturnCollar.route
+#print axioms Paper2.ReturnSlab.linkage
+
+-- ReturnSections
+#print axioms Paper2.LinearDecomp.overlap_portal
+#print axioms Paper2.ReturnSplit.Interval.in_linear_bag
+#print axioms Paper2.RailDecomp.bridgeGraph_reachable_of_walk
+#print axioms Paper2.railAttached_or_stationary_bridge
+#print axioms Paper2.RailDecomp.Homogeneous.bridgeAdjacent_slab
+#print axioms Paper2.RailDecomp.classify_return_piece
+#print axioms Paper2.RailDecomp.bridge_walk_avoids_stationary
+#print axioms Paper2.RailDecomp.exists_return_core
+#print axioms Paper2.WalkIn.map_to_retained
+
+-- ReturnFrame
+#print axioms Paper2.ReturnFrame.left_order
+#print axioms Paper2.ReturnFrame.right_order
+#print axioms Paper2.ReturnFrame.width
+#print axioms Paper2.ReturnFrame.even_nonempty
+#print axioms Paper2.ReturnFrame.even_gap
+#print axioms Paper2.ReturnFrame.before_even
+#print axioms Paper2.ReturnFrame.after_even
+#print axioms Paper2.ReturnFrame.markCut_strictMono
+#print axioms Paper2.ReturnFrame.classify_zone
+#print axioms Paper2.RailDecomp.contact_in_slab_index
+#print axioms Paper2.ReturnFrame.half_nonempty
+#print axioms Paper2.ReturnFrame.half_eq
+#print axioms Paper2.ReturnFrame.contact_on_half_rail
+#print axioms Paper2.ReturnFrame.marked_mem_terminal
+#print axioms Paper2.ReturnFrame.terminalContact_vertex
+#print axioms Paper2.ReturnFrame.classify_piece
+#print axioms Paper2.ReturnFrame.nominated_disjoint_preliminary
+#print axioms Paper2.ReturnFrame.linkage_with_arms
+
+-- ReturnArms
+#print axioms Paper2.ReturnFrame.Contact.armBounds_le
+#print axioms Paper2.ReturnFrame.Contact.railArm_vertices
+#print axioms Paper2.ReturnFrame.Contact.tip_on_even_rail
+#print axioms Paper2.ReturnFrame.Contact.stationary_tip_eq
+#print axioms Paper2.ReturnFrame.Contact.tip_avoids_deleted
+#print axioms Paper2.ReturnFrame.Contact.railArm_ownership
+#print axioms Paper2.RailDecomp.route_vertices_union
+#print axioms Paper2.RailDecomp.moving_segment_after
+#print axioms Paper2.RailDecomp.moving_segment_before
+#print axioms Paper2.ReturnFrame.Contact.railArm_fixed_contact
+#print axioms Paper2.ReturnFrame.retain_left
+#print axioms Paper2.ReturnFrame.retain_right
+#print axioms Paper2.ReturnFrame.Contact.railArm_retained
+#print axioms Paper2.ReturnFrame.linkage
+
+-- ReturnExact
+#print axioms Paper2.RailDecomp.route_edges
+#print axioms Paper2.RailDecomp.route_edge_position
+#print axioms Paper2.RailDecomp.edge_mem_route_of_position
+#print axioms Paper2.RailDecomp.route_edges_mono
+#print axioms Paper2.RailDecomp.route_edges_union
+#print axioms Paper2.ReturnFrame.Contact.railArm_edges
+#print axioms Paper2.ReturnFrame.EdgeInReturn.symm
+#print axioms Paper2.ReturnFrame.returnSupportGraph_le
+#print axioms Paper2.ReturnFrame.Contact.railArm_edge_scope
+#print axioms Paper2.ReturnFrame.linkage_exact
+
+-- RuralStrip
+#print axioms Paper2.RuralStrip.dropLast_support_append
+#print axioms Paper2.RuralStrip.mem_support_dropLast
+#print axioms Paper2.RuralStrip.edge_to_start
+#print axioms Paper2.RuralStrip.Sector.rewired_isCycle
+#print axioms Paper2.RuralStrip.Sector.remainder_connected
+#print axioms Paper2.RuralStrip.Sector.remainder_avoids_detour
+#print axioms Paper2.RuralStrip.Sector.mark_mem_triangle
+#print axioms Paper2.RuralStrip.Sector.triangle_on_rewired
+#print axioms Paper2.RuralStrip.Sector.gap_interior_avoids_rewired
+#print axioms Paper2.RuralStrip.Links.fourth_connected
+#print axioms Paper2.RuralStrip.Links.fourth_avoids_frame
+#print axioms Paper2.RuralStrip.Links.fourth_avoids_apex
+#print axioms Paper2.RuralStrip.Links.triangle_avoids_apex
+#print axioms Paper2.RuralStrip.Links.fourth_touches_triangle
+#print axioms Paper2.RuralStrip.Links.hasK7Minor
+#print axioms Paper2.RuralStrip.SectorBoundary.reroute
+#print axioms Paper2.RuralStrip.exists_sector_avoiding_anchors
+#print axioms Paper2.RuralStrip.exists_sector_and_rerouted_anchors
+#print axioms Paper2.RuralStrip.Sector.remainder_eq_inner_diff_gap
+#print axioms Paper2.RuralStrip.hasK7Minor_of_annular_sectors
+
+-- RuralRegion
+#print axioms Paper2.RuralStrip.edge_enters_through_boundary
+#print axioms Paper2.RuralStrip.sector_entry_of_frontier
+
+-- SectionLocality
+#print axioms Paper2.RailDecomp.support_in_advancing_section
+#print axioms Paper2.RailDecomp.sectionRailPath_local
+#print axioms Paper2.RailDecomp.vertexPosition_bounds
+#print axioms Paper2.RailDecomp.vertexPosition_section_order
+#print axioms Paper2.RailDecomp.before_iff_vertexPosition
+#print axioms Paper2.RailDecomp.Homogeneous.twist_local
+#print axioms Paper2.RailDecomp.same_index_of_between
+#print axioms Paper2.RailDecomp.Homogeneous.tunnel_local
+#print axioms Paper2.RailDecomp.slabBridge_local
+#print axioms Paper2.RailDecomp.two_rails_of_local
+
+-- GroupedIntervalDrawing
+#print axioms Paper2.GroupedRailSections.grouped_moving
+#print axioms Paper2.GroupedRailSections.boundary_eq_fine
+#print axioms Paper2.GroupedRailSections.flanking_intervals
+#print axioms Paper2.GroupedRailSections.draw_grouped_interval

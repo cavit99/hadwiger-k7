@@ -2,7 +2,7 @@ module
 
 public import Paper2.HandoffTwists
 public import Paper2.RailStationary
-public import Paper2.Returns
+public import Paper2.SectionComponents
 
 @[expose] public section
 
@@ -159,6 +159,82 @@ theorem orderedTwist_of_triangle {D : RailDecomp G q (n + 1)} (hD : D.Homogeneou
   · exact fun z hz hR => clean_bridge hcd (hab.trans hbc.le) df huSlab huOff hz hR
   · exact route_order_in_separated_slabs hD af hab hcd le_rfl hbc df hr hx hx'
   · exact route_order_in_separated_slabs hD af hcd hef (hab.trans hbc.le) hde le_rfl hs hy' hy
+
+/-- At most three selected advancing rails have a recurrent neighbour
+outside the selected set. The two sections about their middle portal
+supply a nonempty interior even for one-edge rail sections. -/
+theorem Homogeneous.outside_neighbour [Finite V] {D : RailDecomp G q (n + 1)}
+    (hD : D.Homogeneous) (hG : IsSevenConnected G) (hq : 7 ≤ q) (hn : 2 ≤ n)
+    {k : ℕ} (hk : 1 ≤ k) (hk' : k ≤ 3) (ρ : Fin k ↪ Fin q)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (j : Fin n) :
+    ∃ i s, s ∉ range ρ ∧
+      D.BridgeAdjacent j.castSucc_le_succ (ρ i) s := by
+  classical
+  let a : Fin (n + 1) := 0
+  let mid : Fin (n + 1) := ⟨1, by omega⟩
+  let b : Fin (n + 1) := ⟨2, by omega⟩
+  have ham : a < mid := show (0 : ℕ) < 1 by decide
+  have hmb : mid < b := show (1 : ℕ) < 2 by decide
+  have hab := ham.trans hmb
+  have advances (i : Fin k) : D.contact a (ρ i) ≠ D.contact b (ρ i) :=
+    neq_of_not_stationary hD hab (moving i)
+  let R := D.asSectionRailBoundary hab.le ρ ρ.injective advances
+  let B := R.vertices \ R.portals
+  by_contra! hnone
+  have closed (i : Fin k) (s : Fin q) (hadj : D.BridgeAdjacent hab.le (ρ i) s) :
+      s ∈ range ρ := by
+    obtain ⟨j', _, _, he⟩ := (D.bridgeAdjacent_iff_exists_fine hab).1 hadj
+    by_contra hn
+    exact hnone i s hn ((hD.bridgeAdjacent j' j (ρ i) s).1 he)
+  have bnon : B.Nonempty := by
+    let i₀ : Fin k := ⟨0, hk⟩
+    refine ⟨D.contact mid (ρ i₀), D.rail_in_advancingSection hab.le ρ i₀
+      (D.contact_mem_route ham.le hmb.le (ρ i₀)), ?_⟩
+    rintro (⟨i, hi⟩ | ⟨i, hi⟩)
+    · change D.contact a (ρ i) = D.contact mid (ρ i₀) at hi
+      by_cases e : i = i₀
+      · subst i
+        exact neq_of_not_stationary hD ham (moving i₀) hi
+      · exact Set.disjoint_left.1 (D.disjoint (ρ.injective.ne e)) (D.contact_mem a (ρ i)).1
+          (hi.symm ▸ (D.contact_mem mid (ρ i₀)).1)
+    · change D.contact b (ρ i) = D.contact mid (ρ i₀) at hi
+      by_cases e : i = i₀
+      · subst i
+        exact neq_of_not_stationary hD hmb (moving i₀) hi.symm
+      · exact Set.disjoint_left.1 (D.disjoint (ρ.injective.ne e)) (D.contact_mem b (ρ i)).1
+          (hi.symm ▸ (D.contact_mem mid (ρ i₀)).1)
+  have snone : D.advancingSectionStationary hab.le ρ = ∅ := by
+    apply Set.eq_empty_of_forall_notMem
+    rintro _ ⟨s, hs, _, i, he⟩
+    obtain ⟨l, rfl⟩ := closed i s he
+    exact moving l hs
+  have hfar : (B ∪ R.portals)ᶜ.Nonempty := by
+    have hn : ¬ D.cuts.decomposition.portal a ⊆ R.portals := by
+      intro h
+      have hcard := Set.ncard_le_ncard h
+      rw [D.portal_ncard a, R.ncard_portals] at hcard
+      omega
+    obtain ⟨x, hx, hx'⟩ := Set.not_subset.1 hn
+    refine ⟨x, fun h => hx' (h.elim (fun hb => Or.inl ?_) id)⟩
+    exact D.advancingSection_inter_left hab.le ρ ρ.injective advances ⟨hb.1, hx⟩
+  have neighbor (x : V) (hx : x ∈ B) (y : V) (e : G.Adj x y) :
+      y ∈ B ∪ R.portals := by
+    have hy := D.advancingSection_closed hab.le ρ ρ.injective advances
+      (fun i s h => Or.inl (closed i s h)) hx.1 hx.2 e
+    rw [snone, Set.union_empty] at hy
+    by_cases he : y ∈ R.portals
+    · exact Or.inr he
+    · exact Or.inl ⟨hy, he⟩
+  have hsep : (B ∪ (B ∪ R.portals)ᶜ)ᶜ ⊆ R.portals := by
+    intro x hx
+    by_contra! hn
+    exact hx (Or.inr (fun he => he.elim (fun h => hx (Or.inl h)) hn))
+  have h := hG.2 B (B ∪ R.portals)ᶜ bnon hfar
+    (Set.disjoint_left.2 (fun _ hx hy => hy (Or.inl hx)))
+    (fun x hx y hy e => hy (neighbor x hx y e))
+  have hcard := h.trans (Set.ncard_le_ncard hsep)
+  rw [R.ncard_portals] at hcard
+  omega
 
 end RailDecomp
 

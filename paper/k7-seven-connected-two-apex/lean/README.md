@@ -49,11 +49,14 @@ strict order bounds.
   give at most four stationary neighbours for a whole component and
   at most three for a proper connected subset, using an actual bypass
   rail in the latter case.
-- The [Return Lemma routing](Paper2/Returns.lean) proves the disjoint
-  paths across clean even sections, pure stationary routing, and
-  reassembly from balanced directed pieces.
-  [Path splitting](Paper2/ReturnSplitting.lean) preserves darts and
-  owns each piece's interior on a specified shore.
+- [Lemma 5.5](Paper2/ReturnExact.lean) is proved on the common homogeneous
+  decomposition at the manuscript interval length `4q+4`. The proof
+  classifies actual path pieces, derives the two collars'
+  rail arms and clean even sections, and pushes a proposed separator
+  of size at most one back to the preliminary host linkage. The
+  returned paths use literal edges of the enlarged end graphs and
+  unprotected middle rail segments. The four nominated vertices
+  are the only permitted contacts with the protected middle rails.
 - The [three-handoff model](Paper2/Handoff.lean) handles both return
   pairings. The [routing lift](Paper2/HandoffRouting.lean) preserves
   branch-set ownership. Concrete [crossed paths](Paper2/HandoffTwists.lean)
@@ -65,6 +68,10 @@ strict order bounds.
   The [clean interval lemma](Paper2/CleanInterval.lean) proves the
   consecutive interval selection at the manuscript constants once
   the occurrence bound for each obstruction type is established.
+  [Handoff rails](Paper2/HandoffRails.lean) supply the straight
+  handoff edges from the ordered port intervals. The
+  [claw page separator](Paper2/ClawPage.lean) verifies both dummy-path
+  exclusions and the host cut contradiction for an augmented page.
 - The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
   proves the exact neighbour-set saturation, both cases of the escape
   argument, and the resulting `K₇` model. It applies to an advancing
@@ -74,12 +81,29 @@ strict order bounds.
   [ordinary 104-rung mould](Paper2/OrdinaryPinwheel.lean). The finite
   models use kernel-checked proofs and lift by minor composition.
 
+- [The disc and annulus drawings](Paper2/GroupedIntervalDrawing.lean)
+  combine the verified separator with the published drawing alternatives.
+  Localisation applies the alternatives to the entire clean interval.
+  The global annulus has two cuffs. [Rooted rings](Paper2/RootedRings.lean)
+  build the individual cycle minor models with both portal contacts.
+- The [disc block argument](Paper2/DiscBlocks.lean) derives an interior
+  vertex of degree at most five and counts its actual stationary
+  neighbours. The [cap society](Paper2/CapSociety.lean) inherits relative
+  four-connectivity and yields a cross in the non-rural case.
+  The [rural minor](Paper2/RuralStrip.lean) reroutes anchors through an
+  available sector and builds seven disjoint branch sets on the
+  rewired cycles. [Frontier ownership](Paper2/RuralRegion.lean)
+  proves that a drawn edge entering a sector crosses its boundary only
+  at an allowed endpoint.
+
 The full bounded-treewidth theorem remains an explicit paper obligation.
-The remaining work includes the global Return Lemma, the repeated handoff
-and isolated claw exclusions in Lemma 5.6, and the drawn strip and cylinder
-closures in Theorem 5.7. The cap and pinwheel models still need their host
-constructions, and the rural case needs the annular sector argument.
-Sections 2–4 remain open in Lean.
+The repeated handoff exclusions and the passage from the augmented claw
+pages to the page inequalities still need to be composed. The cylindrical
+branch needs registration at all intermediate portal circles and the
+drawn-cylinder closure. The path branch needs the extraction of the
+repeated marked blocks, their cap or pinwheel routing, and the
+realisation of the rural sectors and off-face connectivity in the
+drawn strip. Sections 2–4 remain open in Lean.
 
 ## Literature inputs
 
@@ -90,8 +114,11 @@ Mader's Satz 6 for seven colours (`Mader1968b`), and Mader's all-order
 edge bound (`Mader1968a`). The last field records the statement after
 Corollary 1.4. The Section 5 fields are `KNTWbdtw` for the [consecutive
 record unions](Paper2/Homogenisation.lean) of Lemma 3.4,
-`KNTWbdtw_2_1` for the disjoint-path case of Lemma 2.1, and
-`NT2016` for the two-hub instance of (10.2). The proofs of the corollaries use
+`KNTWbdtw_2_1` for the disjoint-path case of Lemma 2.1,
+`KNTWbdtw_2_3` and `KNTWbdtw_2_4` for the disk and cylinder drawing
+alternatives, `KNTWbdtw_2_5` for the society cross theorem, and
+`KNTWbdtw_7_3` for the disc order bound.
+`NT2016` records the two-hub instance of (10.2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity
 together with the large-order theorem.
 

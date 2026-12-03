@@ -261,7 +261,7 @@ private theorem neighbour_of_pocket_rail_mem_cut {i : Fin t} {x : V}
   obtain ⟨hnK, y, hyK, ha⟩ := hn
   exact (K.closed hyK (R.within i hx) ha).resolve_left hnK
 
-private theorem rail_cut_card [Finite V] {i : Fin t}
+theorem rail_cut_card [Finite V] {i : Fin t}
     (hi : (K.vertices ∩ R.rail i).Nonempty) : 2 ≤ (Z ∩ R.rail i).ncard := by
   obtain ⟨a, b, hab, hb, haN, hbN, _, _⟩ := K.rail_neighbour_arms i hi
   let p := R.walk i

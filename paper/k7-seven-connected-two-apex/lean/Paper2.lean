@@ -16,3 +16,10 @@ public import Paper2.BoundedWidthSetup
 public import Paper2.ComponentStationary
 public import Paper2.CleanInterval
 public import Paper2.RailTwists
+public import Paper2.ReturnExact
+public import Paper2.ClawPage
+public import Paper2.ComponentOrder
+public import Paper2.HandoffRails
+public import Paper2.RootedRings
+public import Paper2.RuralRegion
+public import Paper2.GroupedIntervalDrawing
