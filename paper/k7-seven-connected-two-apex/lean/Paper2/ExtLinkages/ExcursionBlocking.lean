@@ -15,7 +15,9 @@ namespace Paper2.ExtLinkages
 open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09 GraphMinor.Surface
 open Topology
 
-private theorem exists_ear_of_return {V E : Type} {N : Neighborhood V E}
+/-- In a clean presentation, a path with just its ends on the inner
+boundary determines an ear. -/
+theorem exists_ear_of_return {V E : Type} {N : Neighborhood V E}
     {D : Presentation N} (hclean : IsCleanPresentation D)
     {P : Graph V E} {a b : V} (hP : IsGraphPathWithEnds N.G P a b) (hab : a ≠ b)
     (ha : a ∈ N.Ω₀.bar) (hb : b ∈ N.Ω₀.bar)

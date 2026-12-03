@@ -8,6 +8,8 @@ import Paper2.ExtLinkages.SubdivisionMinor
 import GraphMinor.GM03.Section4a
 import GraphMinor.GM01.SubdivisionConnected
 import GraphMinor.GM09.Section10c
+import GraphMinor.GM09.Section9
+import GraphMinor.GM09.Section11b
 
 /-! The screen bound for clean returns of a linkage in a nested society.
 This is the path-only case of the excursion bound in KNTW (10.2). -/
@@ -221,5 +223,85 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
       exact ⟨z, hz₂, hz₁⟩)
   rw [min_self] at hh
   exact (Nat.not_succ_le_self w) (hh.trans hwidth)
+
+/-- The middle part of a linkage path between its first and last inner
+contacts avoids the rings excluded by the clean-return bound. This lets
+the middle part remain fixed while GM09 combs the radial legs. -/
+theorem middle_path_avoids_retained_ring {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) {D : Presentation N}
+    (hclean : IsCleanPresentation D) (hstrict : D.Δ₀ ⊆ interior D.Δ)
+    (houter : ∀ {H : Graph V E}, H ≤ N.G → Disjoint V(H) N.Ω.bar →
+      graphDrawingSubgraphU D.Γ H ⊆ interior D.Δ)
+    {r : ℕ} {F : Fin r → Graph V E} {i : Fin r} {M K : Graph V E} (hK : K ≤ N.G)
+    (hKi : Disjoint V(K) N.Ω₀.bar)
+    (hNo : ∀ T : LinkageReturn D F, Disjoint V(T.graph) V(K))
+    {a b : V} (hM : IsGraphPathWithEnds S.G M a b) (hMF : M ≤ F i)
+    (ha : a ∈ N.Ω₀.bar) (hb : b ∈ N.Ω₀.bar) (hMout : Disjoint V(M) N.Ω.bar) :
+    Disjoint V(M) V(K) := by
+  classical
+  have hSep := hcomp.1.1
+  have hV₀ : N.Ω₀.bar = V(S₀.G) ∩ V(N.G) := hcomp.2.2.1 ▸ hcomp.2.2.2
+  refine disjoint_left.mpr fun q hqM hqK => ?_
+  have hqN := hK.vertexSet_mono hqK
+  have hq₀ : q ∉ N.Ω₀.bar := disjoint_left.mp hKi hqK
+  have hqCore : q ∉ V(S₀.G) := fun h => hq₀ (hV₀.symm ▸ ⟨h, hqN⟩)
+  have firstInner {T : Graph V E} {t : V} (hT : IsGraphPathWithEnds S.G T q t)
+      (ht : t ∈ N.Ω₀.bar) :
+      ∃ U ≤ T, ∃ x ∈ N.Ω₀.bar, IsGraphPathWithEnds N.G U q x ∧
+        Disjoint (V(U) \ {x}) N.Ω₀.bar := by
+    obtain ⟨x, hx, U, _, hUT, _, hU, _, _, _, _, hd⟩ :=
+      hT.exists_first_split_at_mem ⟨t, hT.right_mem, ht⟩
+    have hU' := hU.mono hT.le
+    have hsepU : Disjoint (V(U) \ {q, x}) (V(S₀.G) ∩ V(N.G)) := by
+      rw [← hV₀]
+      exact hd.mono_left (sdiff_subset_sdiff_right (singleton_subset_iff.mpr
+        (mem_insert_of_mem _ (mem_singleton _))))
+    have hUN := (le_or_le_of_isGraphPathWithEnds hSep hU' hsepU).resolve_left
+      (fun h => hqCore (h.vertexSet_mono hU.left_mem))
+    exact ⟨U, hUT, x, hx.2, hU'.of_le hUN, hd⟩
+  obtain ⟨A, B, hAM, hBM, hA, hB, _, hAB, _⟩ := hM.exists_split_at hqM
+  obtain ⟨U, hUA, x, hx, hU, hUd⟩ := firstInner (hA.symm.mono hM.le) ha
+  obtain ⟨W, hWB, y, hy, hW, hWd⟩ := firstInner (hB.mono hM.le) hb
+  have hUW : V(U) ∩ V(W) = {q} := subset_antisymm
+    ((inter_subset_inter hUA.vertexSet_mono hWB.vertexSet_mono).trans hAB.subset)
+    (singleton_subset_iff.mpr ⟨hU.left_mem, hW.left_mem⟩)
+  have hxy : x ≠ y := by
+    rintro rfl
+    have hv : x ∈ V(U) ∩ V(W) := ⟨hU.right_mem, hW.right_mem⟩
+    rw [hUW, mem_singleton_iff] at hv
+    exact hq₀ (hv ▸ hx)
+  let Q := subgraphUnion N.G U W
+  have hQ : IsGraphPathWithEnds N.G Q x y := hU.symm.subgraphUnion hW hUW
+  have hQM : Q ≤ M := by
+    apply (Compatible.of_le_le (hQ.le.trans hSep.2.1) hM.le).le_iff.mpr
+    change V(subgraphUnion N.G U W) ⊆ V(M) ∧ E(subgraphUnion N.G U W) ⊆ E(M)
+    rw [vertexSet_subgraphUnion, edgeSet_subgraphUnion hU.le hW.le]
+    exact ⟨union_subset (hUA.trans hAM).vertexSet_mono (hWB.trans hBM).vertexSet_mono,
+      union_subset (hUA.trans hAM).edgeSet_mono (hWB.trans hBM).edgeSet_mono⟩
+  have hQd : Disjoint (V(Q) \ {x, y}) N.Ω₀.bar := by
+    rw [disjoint_left]
+    rintro z ⟨hz, hn⟩ hz₀
+    change z ∈ V(subgraphUnion N.G U W) at hz
+    rw [vertexSet_subgraphUnion] at hz
+    rcases hz with hz | hz
+    · exact disjoint_left.mp hUd ⟨hz, fun h => hn (Or.inl h)⟩ hz₀
+    · exact disjoint_left.mp hWd ⟨hz, fun h => hn (Or.inr h)⟩ hz₀
+  obtain ⟨L, C, B, hear⟩ := exists_ear_of_return hclean hQ hxy hx hy hQd
+  have hline := houter hQ.le (hMout.mono_left hQM.vertexSet_mono)
+  have hbd : discBd L ⊆ interior D.Δ := by
+    rw [hear.bdL]
+    exact union_subset (fun z hz => hstrict (Surface.discBd_subset _ (hear.A_subset hz))) hline
+  have hLD : L ⊆ D.Δ := subset_of_discBd_subset D.isClosedDisc_Δ hear.disc
+    (hbd.trans interior_subset)
+  have hLD' : L ⊆ interior D.Δ := by
+    intro z hz
+    by_cases hzbd : z ∈ discBd L
+    · exact hbd hzbd
+    · apply interior_mono hLD
+      rw [interior_eq_discInt_plane hear.disc]
+      exact ⟨hz, hzbd⟩
+  let T : LinkageReturn D F := ⟨i, Q, x, y, hQM.trans hMF, hQ, hxy, hx, hy, hQd,
+    L, C, B, hear, hLD'⟩
+  exact disjoint_left.mp (hNo T) ((le_subgraphUnion_left hU.le hW.le).vertexSet_mono hU.left_mem) hqK
 
 end Paper2.ExtLinkages
