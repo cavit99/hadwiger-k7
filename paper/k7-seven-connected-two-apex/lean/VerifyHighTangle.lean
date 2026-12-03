@@ -521,6 +521,17 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc
 #print axioms Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover
 #print axioms Paper2.HighTangle.k7_minor_of_nested_receiver
+#print axioms Paper2.HighTangle.SphericalCut.literal_receiver_disc
+#print axioms Paper2.HighTangle.draw_receiver_disc_portion
+#print axioms Paper2.HighTangle.receiver_cyclic_order_in_plane
+#print axioms Paper2.HighTangle.SphericalCut.receiver_cut_after_clearing
+#print axioms Paper2.HighTangle.WallRectangle.receiverGateway_degree
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_cycle
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_strips
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_line_avoids_hole
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_drawing
+#print axioms Paper2.HighTangle.receiver_matched_sum_drawing
+#print axioms Paper2.HighTangle.WallRectangle.receiverShell_place
 
 open Lean Elab Command in
 run_cmd do
@@ -1043,7 +1054,18 @@ run_cmd do
       ``Paper2.HighTangle.receiver_polygonal_registration_of_topological_drawing,
       ``Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc,
       ``Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover,
-      ``Paper2.HighTangle.k7_minor_of_nested_receiver] do
+      ``Paper2.HighTangle.k7_minor_of_nested_receiver,
+      ``Paper2.HighTangle.SphericalCut.literal_receiver_disc,
+      ``Paper2.HighTangle.draw_receiver_disc_portion,
+      ``Paper2.HighTangle.receiver_cyclic_order_in_plane,
+      ``Paper2.HighTangle.SphericalCut.receiver_cut_after_clearing,
+      ``Paper2.HighTangle.WallRectangle.receiverGateway_degree,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_cycle,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_strips,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_line_avoids_hole,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_drawing,
+      ``Paper2.HighTangle.receiver_matched_sum_drawing,
+      ``Paper2.HighTangle.WallRectangle.receiverShell_place] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
