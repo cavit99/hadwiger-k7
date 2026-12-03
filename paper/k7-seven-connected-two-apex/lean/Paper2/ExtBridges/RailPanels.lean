@@ -346,6 +346,30 @@ theorem edge_mem_railPanel (R : SectionRailBoundary G k) (next : Fin k → Fin k
       exact ⟨i, j, hn, ha, hb⟩
   · exact off hu hv hu' e
 
+/-- The panels for consecutive rails cover the whole section, including
+the vertices of its rails. -/
+theorem iUnion_railPanel (R : SectionRailBoundary G k) (next : Fin k → Fin k → Prop)
+    (hasNeighbour : ∀ i, ∃ j, next i j ∨ next j i)
+    (assigned : ∀ (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent),
+      ∃ i j, next i j ∧ R.OffRailAttaches C i ∧ R.OffRailAttaches C j ∧
+        ∀ l, R.OffRailAttaches C l → l = i ∨ l = j) :
+    (⋃ p : {p : Fin k × Fin k // next p.1 p.2}, railPanel R p.val.1 p.val.2) = R.vertices := by
+  refine Subset.antisymm ?_ ?_
+  · intro u hu
+    obtain ⟨p, hp⟩ := mem_iUnion.mp hu
+    exact railPanel_subset R p.val.1 p.val.2 hp
+  · intro u hu
+    by_cases h : u ∈ R.rails
+    · obtain ⟨i, hi⟩ := mem_iUnion.mp h
+      obtain ⟨j, hn | hn⟩ := hasNeighbour i
+      · exact mem_iUnion.mpr ⟨⟨(i, j), hn⟩, Or.inl (Or.inl hi)⟩
+      · exact mem_iUnion.mpr ⟨⟨(j, i), hn⟩, Or.inl (Or.inr hi)⟩
+    · let u' : ↥(R.vertices \ R.rails) := ⟨u, hu, h⟩
+      let C := (G.induce (R.vertices \ R.rails)).connectedComponentMk u'
+      obtain ⟨i, j, hn, hi, hj, hOnly⟩ := assigned C
+      exact mem_iUnion.mpr ⟨⟨(i, j), hn⟩, Or.inr
+        ⟨C, hi, hj, hOnly, u', (ConnectedComponent.mem_supp_iff C u').mpr rfl, rfl⟩⟩
+
 /-- Different unordered pairs of rails share only vertices of their common rails. -/
 theorem railPanel_inter (R : SectionRailBoundary G k) {i j a b : Fin k}
     (hab : a ≠ b) (h : ¬ (i = a ∧ j = b) ∧ ¬ (i = b ∧ j = a)) :

@@ -27,3 +27,8 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.mader1968a_of_neighbourhoodTests
 #print axioms Paper2.ExtBridges.mader_neighbourhoodTests
 #print axioms Paper2.ExtBridges.mader1968a
+#print axioms Paper2.ExtBridges.rural_embedding_prescribed_angles
+#print axioms Paper2.ExtBridges.rural_exact_contacts
+#print axioms Paper2.ExtBridges.iUnion_railPanel
+#print axioms Paper2.ExtBridges.glue_panel_embeddings
+#print axioms Paper2.ExtBridges.glue_rail_panels

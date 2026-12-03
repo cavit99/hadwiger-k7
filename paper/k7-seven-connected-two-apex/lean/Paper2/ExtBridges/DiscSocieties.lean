@@ -72,13 +72,14 @@ private theorem society_four_connected [Finite V] {S : DiscSociety G k}
     | cons h _ ih => exact fun hu => ih (closed h hu)
   exact walkClosed P hv (hbar (List.mem_ofFn.mpr ⟨j, hj⟩))
 
-private theorem rural_of_complex_drawing [Finite V] (S : DiscSociety G k)
+private theorem embedding_of_complex_drawing [Finite V] (S : DiscSociety G k)
     {ν : V → ℂ} {Γ : GraphDrawing (Graph.ofSimpleGraph G) ℂ}
     (hU : Γ.drawing.U ⊆ Metric.closedBall (0 : ℂ) 1)
     (hν : ∀ v : (Graph.ofSimpleGraph G).vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val)
-    (θ : Fin k → ℝ) (hmono : StrictMono θ) (hturn : ∀ i j, θ i < θ j + 2 * Real.pi)
+    (θ : Fin k → ℝ)
     (hpt : ∀ i, ν (S.boundary i) = (Circle.exp (θ i) : ℂ)) :
-    S.Rural := by
+    ∃ E : PlaneEmbedding G univ, E.U ⊆ {z : ℂ | ‖z‖ ≤ 1} ∧
+      ∀ i, E.pt (S.boundary i) = Complex.exp (-(θ i : ℂ) * Complex.I) := by
   let f := Complex.conjLIE.trans complexPlane
   let g := complexPlane.symm
   obtain ⟨D, hDU, _, hD⟩ := GraphDrawing.transport Γ
@@ -125,7 +126,7 @@ private theorem rural_of_complex_drawing [Finite V] (S : DiscSociety G k)
     rw [hDU] at hp
     obtain ⟨z, hz, rfl⟩ := hp
     simpa only [g.norm_map, f.norm_map] using mem_closedBall_zero_iff.mp (hU hz)
-  refine ⟨F, ?_, θ, hmono, hturn, fun i => ?_⟩
+  refine ⟨F, ?_, fun i => ?_⟩
   · rintro z (⟨v, _, rfl⟩ | hz)
     · exact hnorm (D.drawing.V_subset_U (hptV v))
     · simp only [mem_iUnion] at hz
@@ -138,42 +139,64 @@ private theorem rural_of_complex_drawing [Finite V] (S : DiscSociety G k)
     rw [← Complex.exp_conj]
     simp [mul_neg, neg_mul]
 
+/-- A cross-free, relatively four-connected society can be drawn with any
+prescribed clockwise positions of its boundary vertices. -/
+theorem rural_embedding_prescribed_angles [Finite V] (S : DiscSociety G k)
+    (hk : 0 < k) (hS : S.FourConnected) (hcross : ¬ S.HasCross)
+    (θ : Fin k → ℝ) (hmono : StrictMono θ) (hturn : ∀ i j, θ i < θ j + 2 * Real.pi) :
+    ∃ E : PlaneEmbedding G univ, E.U ⊆ {z : ℂ | ‖z‖ ≤ 1} ∧
+      ∀ i, E.pt (S.boundary i) = Complex.exp (-(θ i : ℂ) * Complex.I) := by
+  classical
+  let : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  let L := List.ofFn S.boundary
+  have hne : L ≠ [] := by simpa [L] using hk.ne'
+  let hnd := List.nodup_ofFn_ofInjective S.boundary.injective
+  let T := cycleSociety G L hnd hne
+  have hnocross : ¬ ∃ P Q, T.IsCross P Q :=
+    fun hc => hcross (discSociety_cross (isCrossed_of_hasCross hnd hne hc))
+  have hconn : T.IsKConnected 4 := society_four_connected hS
+  have hnotripod : ¬ ∃ P Q R, T.IsTripod P Q R := by
+    rintro ⟨P, Q, R, h⟩
+    obtain ⟨A, B, hab, _⟩ := (GM09.theorem_2_3_proof T h).resolve_left hnocross
+    exact hconn 3 (by decide) A B hab.1
+  obtain ⟨T₀, hred⟩ := exists_isSimpleReduction T
+    (fun n hn => hconn n (by omega)) hnocross hnotripod
+  have hL : T.Ω.IsOrbitList L := CyclicPerm.isOrbitList_ofNodupList L hnd hne
+  let β := θ ∘ Function.invFun S.boundary
+  have hβ (i : Fin k) : β (S.boundary i) = θ i :=
+    congrArg θ (Function.leftInverse_invFun S.boundary.injective i)
+  have hvalid : IsValidAngle L β := by
+    constructor
+    · intro i j hi hj hij
+      simpa only [L, List.getElem_ofFn, hβ] using
+        hmono (show (⟨i, by simpa [L] using hi⟩ : Fin k) < ⟨j, by simpa [L] using hj⟩ from hij)
+    · intro i hi
+      simpa only [L, List.getElem_ofFn, hβ] using hturn ⟨i, by simpa [L] using hi⟩ ⟨0, hk⟩
+  obtain ⟨ν, Γ, _, hbar, hU, _, hν⟩ :=
+    exists_disc_drawing_of_isSimpleReduction _ T₀ T hred rfl L hL β hvalid
+  apply embedding_of_complex_drawing S hU hν θ
+  intro i
+  simpa only [hβ] using hbar _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
+
 /-- The four-connected society alternative with clockwise boundary order in the unit disc. -/
 theorem kntwbdtw_2_5 : KNTWbdtw_2_5 := by
   intro V _ G k S hS
   classical
-  let L := List.ofFn S.boundary
-  by_cases hne : L ≠ []
-  · let hnd := List.nodup_ofFn_ofInjective S.boundary.injective
-    let T := cycleSociety G L hnd hne
-    by_cases hc : GM13.HasCross T
-    · exact Or.inr (discSociety_cross (isCrossed_of_hasCross hnd hne hc))
-    have hconn : T.IsKConnected 4 := society_four_connected hS
-    have hnocross : ¬ ∃ P Q, T.IsCross P Q := hc
-    have hnotripod : ¬ ∃ P Q R, T.IsTripod P Q R := by
-      rintro ⟨P, Q, R, h⟩
-      obtain ⟨A, B, hab, _⟩ := (GM09.theorem_2_3_proof T h).resolve_left hnocross
-      exact hconn 3 (by decide) A B hab.1
-    obtain ⟨T₀, hred⟩ := exists_isSimpleReduction T
-      (fun n hn => hconn n (by omega)) hnocross hnotripod
-    have hL : T.Ω.IsOrbitList L := CyclicPerm.isOrbitList_ofNodupList L hnd hne
-    obtain ⟨θ, hθ⟩ := hL.exists_isValidAngle
-    obtain ⟨ν, Γ, _, hbar, hU, _, hν⟩ :=
-      exists_disc_drawing_of_isSimpleReduction _ T₀ T hred rfl L hL θ hθ
-    have hmono : StrictMono (θ ∘ S.boundary) := by
-      intro i j hij
-      simpa [L] using hθ.1 i.val j.val (by simp [L]) (by simp [L]) hij
-    refine Or.inl (rural_of_complex_drawing S hU hν (θ ∘ S.boundary) hmono ?_ ?_)
-    · intro i j
-      let z : Fin k := ⟨0, Nat.zero_lt_of_lt j.isLt⟩
-      have hi := hθ.2 i.val (by simp [L])
-      have hi' : θ (S.boundary i) < θ (S.boundary z) + 2 * Real.pi := by
-        simpa [L, z] using hi
-      have hz : z ≤ j := Nat.zero_le _
-      exact hi'.trans_le (add_le_add_left (hmono.monotone hz) _)
-    · intro i
-      exact hbar _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
-  · have hk : k = 0 := by simpa [L] using hne
+  by_cases hcross : S.HasCross
+  · exact Or.inr hcross
+  by_cases hk : 0 < k
+  · let θ (i : Fin k) : ℝ := i.val / ((k : ℝ) + 1)
+    have hden : 0 < (k : ℝ) + 1 := by positivity
+    have hmono : StrictMono θ := by
+      intro i j h
+      exact (div_lt_div_iff_of_pos_right hden).mpr (by exact_mod_cast (show i.val < j.val from h))
+    have hturn (i j : Fin k) : θ i < θ j + 2 * Real.pi := by
+      have hi : θ i < 1 := (div_lt_one hden).mpr (by exact_mod_cast (show i.val < k + 1 from by omega))
+      have hj : 0 ≤ θ j := div_nonneg (by positivity) hden.le
+      linarith [Real.pi_gt_three]
+    obtain ⟨E, hE, hpts⟩ := rural_embedding_prescribed_angles S hk hS hcross θ hmono hturn
+    exact Or.inl ⟨E, hE, θ, hmono, hturn, fun i => by simp [hpts]⟩
+  · have hk : k = 0 := by omega
     subst k
     have emptyV (v : V) : False := by
       let v₀ : ↥((∅ : Set V)ᶜ) := ⟨v, by simp⟩
