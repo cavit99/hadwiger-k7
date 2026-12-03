@@ -5,3 +5,6 @@ public import Paper2.ExtMader.PlanarMinor
 public import Paper2.ExtMader.CriticalColouring
 public import Paper2.ExtMader.Kempe
 public import Paper2.ExtMader.CriticalStructure
+public import Paper2.ExtMader.Triangulation
+public import Paper2.ExtMader.Separator
+public import Paper2.ExtMader.CappedRings

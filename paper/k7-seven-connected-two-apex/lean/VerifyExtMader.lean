@@ -18,6 +18,7 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.sanity_K7
 #audit_ext_mader Paper2.joinTwo_isTwoApex
 #audit_ext_mader Paper2.icosahedron_planar
+#audit_ext_mader Paper2.icosahedron_triangulation
 #audit_ext_mader Paper2.icosahedron_fiveConnected
 #audit_ext_mader Paper2.icosahedron_edgeCount
 #audit_ext_mader Paper2.planar_excludes_clique_five
@@ -28,3 +29,7 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.ExtMader.reachable_of_max_colors
 #audit_ext_mader Paper2.ExtMader.critical_no_clique_separator
 #audit_ext_mader Paper2.ExtMader.critical_min_degree_seven
+#audit_ext_mader Paper2.ExtMader.critical_no_independent_minimum_boundary
+#audit_ext_mader Paper2.ExtMader.critical_threeConnected
+#audit_ext_mader Paper2.ExtMader.cappedRings_join_sevenConnected
+#audit_ext_mader Paper2.ExtMader.cappedRings_join_order
