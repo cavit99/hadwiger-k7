@@ -54,7 +54,9 @@ private theorem IsBridge.exists_path_to_attachment {S B : G.Subgraph} (hB : IsBr
     · intro z hz hzS
       exact ((rSupp z).mp hz).resolve_left (fun h => dis h hzS)
 
-private theorem IsBridge.snd_off_of_rigid_segment_leg
+/-- A clean path within a rigid bridge with both feet on one segment
+leaves the subdivision on its first edge. -/
+theorem IsBridge.snd_off_of_rigid_segment_leg
     (M : Subdivision F G) {B : G.Subgraph} (hB : M.RigidBridge B) {a b : U} (e : F.Adj a b)
     {x y : V} (p : G.Walk x y) (hne : x ≠ y) (hP : p.toSubgraph ≤ B)
     (hx : x ∈ (M.path e).support) (hy : y ∈ (M.path e).support)
@@ -167,7 +169,9 @@ theorem Subdivision.exists_cross_arm_of_distinct_bridges
   have hzL := (hq z hzq hzS).resolve_left (fun he' => hvo ((he'.symm.trans he) ▸ hk))
   exact ⟨he,he.symm.trans hzL⟩
 
-private theorem path_with_cross_arm [DecidableEq V] {T : List V} {x y w v : V} (p : G.Walk x y)
+/-- The part of a leg before its meeting with a clean arm can be
+extended along that arm. -/
+theorem path_with_cross_arm [DecidableEq V] {T : List V} {x y w v : V} (p : G.Walk x y)
     (hp : GraphMinor.HP25.IsTPath G T p) (hw : w ∈ p.support) (hwT : w ∉ T)
     {r : G.Walk w v} (hr : r.IsPath) (hvT : v ∈ T)
     (hrP : ∀ z ∈ r.support, z ∈ p.support → z = w)
@@ -205,6 +209,47 @@ private theorem path_with_cross_arm [DecidableEq V] {T : List V} {x y w v : V} (
 /-- If the arm avoids the other leg and its new foot lies outside the
 interval of the old same-segment feet, it extends one of the two
 halves of the first leg to a new crossing. -/
+theorem exists_cross_with_extended_leg_exact {T : List V} {x y k l w v : V}
+    (p : G.Walk x y) (q : G.Walk k l) (r : G.Walk w v)
+    (hp : GraphMinor.HP25.IsTPath G T p) (hq : GraphMinor.HP25.IsTPath G T q)
+    (hd : p.support.Disjoint q.support) (hr : r.IsPath) (hrq : r.support.Disjoint q.support)
+    (hw : w ∈ p.support) (hwT : w ∉ T) (hvT : v ∈ T)
+    (hrP : ∀ z ∈ r.support, z ∈ p.support → z = w)
+    (hrT : ∀ z ∈ r.support, z ∈ T → z = v)
+    {i j k' l' m : ℕ} (hik : i < k') (hkj : k' < j) (hjl : j < l')
+    (hi : T[i]? = some x) (hk : T[k']? = some k) (hj : T[j]? = some y) (hl : T[l']? = some l)
+    (hm : T[m]? = some v) (hmOut : m < i ∨ j < m) (hmNe : m ≠ l') :
+    ∃ z ∈ ({x,y} : Set V), ∃ s : G.Walk z v,
+      (∀ t ∈ s.support, t ∈ p.support ∨ t ∈ r.support) ∧
+      (GraphMinor.HP25.IsCrossing G T s q ∨ GraphMinor.HP25.IsCrossing G T s.reverse q ∨
+        GraphMinor.HP25.IsCrossing G T q s) := by
+  classical
+  have revMem : w ∈ p.reverse.support := by rwa [Walk.support_reverse,List.mem_reverse]
+  let P := (p.takeUntil w hw).append r
+  let Q := (p.reverse.takeUntil w revMem).append r
+  obtain ⟨hP,hPS⟩ := path_with_cross_arm p hp hw hwT hr hvT hrP hrT
+  obtain ⟨hQ,hQS⟩ := path_with_cross_arm p.reverse hp.reverse revMem hwT hr hvT
+    (fun z hz hz' => hrP z hz (by simpa only [Walk.support_reverse,List.mem_reverse] using hz')) hrT
+  have hPD : P.support.Disjoint q.support := fun z hz hq =>
+    (hPS z hz).elim (fun h => hd h hq) (fun h => hrq h hq)
+  have hQD : Q.support.Disjoint q.support := fun z hz hq =>
+    (hQS z hz).elim (fun h => hd (by simpa only [Walk.support_reverse,List.mem_reverse] using h) hq)
+      (fun h => hrq h hq)
+  have hQS' : ∀ z ∈ Q.support, z ∈ p.support ∨ z ∈ r.support := by
+    simpa only [Walk.support_reverse,List.mem_reverse] using hQS
+  rcases hmOut with hmi | hjm
+  · have hQrev : Q.reverse.support.Disjoint q.support := by
+      rw [Walk.support_reverse]
+      exact List.disjoint_reverse_left.mpr hQD
+    exact ⟨y,Or.inr rfl,Q,hQS',Or.inr (Or.inl ⟨⟨m,k',j,l',hmi.trans hik,hkj,hjl,hm,hk,hj,hl⟩,
+      hQ.reverse,hq,hQrev⟩)⟩
+  · rcases lt_or_gt_of_ne hmNe with hml | hlm
+    · exact ⟨x,Or.inl rfl,P,hPS,Or.inl ⟨⟨i,k',m,l',hik,hkj.trans hjm,hml,hi,hk,hm,hl⟩,hP,hq,hPD⟩⟩
+    · exact ⟨y,Or.inr rfl,Q,hQS',Or.inr (Or.inr ⟨⟨k',j,l',m,hkj,hjl,hlm,hk,hj,hl,hm⟩,
+        hq,hQ,hQD.symm⟩)⟩
+
+/-- An arm with a foot outside the old same-segment interval extends
+one half of the old leg to a crossing. -/
 theorem exists_cross_with_extended_leg {T : List V} {x y k l w v : V}
     (p : G.Walk x y) (q : G.Walk k l) (r : G.Walk w v)
     (hp : GraphMinor.HP25.IsTPath G T p) (hq : GraphMinor.HP25.IsTPath G T q)
@@ -218,28 +263,9 @@ theorem exists_cross_with_extended_leg {T : List V} {x y k l w v : V}
     ∃ z ∈ ({x,y} : Set V), ∃ s : G.Walk z v,
       GraphMinor.HP25.IsCrossing G T s q ∨ GraphMinor.HP25.IsCrossing G T s.reverse q ∨
         GraphMinor.HP25.IsCrossing G T q s := by
-  classical
-  have revMem : w ∈ p.reverse.support := by rwa [Walk.support_reverse,List.mem_reverse]
-  let P := (p.takeUntil w hw).append r
-  let Q := (p.reverse.takeUntil w revMem).append r
-  obtain ⟨hP,hPS⟩ := path_with_cross_arm p hp hw hwT hr hvT hrP hrT
-  obtain ⟨hQ,hQS⟩ := path_with_cross_arm p.reverse hp.reverse revMem hwT hr hvT
-    (fun z hz hz' => hrP z hz (by simpa only [Walk.support_reverse,List.mem_reverse] using hz')) hrT
-  have hPD : P.support.Disjoint q.support := fun z hz hq =>
-    (hPS z hz).elim (fun h => hd h hq) (fun h => hrq h hq)
-  have hQD : Q.support.Disjoint q.support := fun z hz hq =>
-    (hQS z hz).elim (fun h => hd (by simpa only [Walk.support_reverse,List.mem_reverse] using h) hq)
-      (fun h => hrq h hq)
-  rcases hmOut with hmi | hjm
-  · have hQrev : Q.reverse.support.Disjoint q.support := by
-      rw [Walk.support_reverse]
-      exact List.disjoint_reverse_left.mpr hQD
-    exact ⟨y,Or.inr rfl,Q,Or.inr (Or.inl ⟨⟨m,k',j,l',hmi.trans hik,hkj,hjl,hm,hk,hj,hl⟩,
-      hQ.reverse,hq,hQrev⟩)⟩
-  · rcases lt_or_gt_of_ne hmNe with hml | hlm
-    · exact ⟨x,Or.inl rfl,P,Or.inl ⟨⟨i,k',m,l',hik,hkj.trans hjm,hml,hi,hk,hm,hl⟩,hP,hq,hPD⟩⟩
-    · exact ⟨y,Or.inr rfl,Q,Or.inr (Or.inr ⟨⟨k',j,l',m,hkj,hjl,hlm,hk,hj,hl,hm⟩,
-        hq,hQ,hQD.symm⟩)⟩
+  obtain ⟨z,hz,s,_,hc⟩ := exists_cross_with_extended_leg_exact p q r hp hq hd hr hrq hw hwT hvT
+    hrP hrT hik hkj hjl hi hk hj hl hm hmOut hmNe
+  exact ⟨z,hz,s,hc⟩
 
 private theorem Subdivision.no_shared_segment_of_internal_foot (M : Subdivision F G)
     {a b : U} (e : F.Adj a b) {x y : V} (hx : x ∈ (M.path e).support)

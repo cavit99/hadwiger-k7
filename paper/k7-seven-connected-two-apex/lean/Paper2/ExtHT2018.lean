@@ -69,17 +69,25 @@ public import Paper2.ExtHT2018.CrossCorners
 public import Paper2.ExtHT2018.PatchCrossPaths
 public import Paper2.ExtHT2018.NoExpansionJumps
 public import Paper2.ExtHT2018.TriangleAttachment
+public import Paper2.ExtHT2018.KleinNormalisation
+public import Paper2.ExtHT2018.FinalExtension
+public import Paper2.ExtHT2018.PatchNormalise
+public import Paper2.ExtHT2018.TripodEscape
+public import Paper2.ExtHT2018.WeaklyFreePatch
+public import Paper2.ExtHT2018.SharedSegment
+public import Paper2.ExtHT2018.IncidentCross
+public import Paper2.ExtHT2018.SmallCircuits
+public import Paper2.ExtHT2018.CycleOrientation
 public import Paper2.ExtHT2018.CrossReroute
-
 public import Paper2.ExtHT2018.KleinCrossPromotion
-
 public import Paper2.ExtHT2018.SegmentProjection
-
 public import Paper2.ExtHT2018.RimArcs
-
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
+`KleinSquareMesh.fixed_mesh_HT2018` proves the extension alternative for
+the fixed Klein mesh in every finite weakly four-connected host.
+
 Nonconforming splits descend through arbitrary conforming expansions.
 A fixed Klein mesh minor in a host with no complete minor of order seven
 therefore has a conforming expansion with a subdivision and no split minor.
@@ -101,13 +109,11 @@ descend every branch jump to a complete minor of order seven. As a result,
 distinct carrier vertices of bridge attachments must share a lifted disk
 in a host with no such minor.
 
-For jumps with feet internal to segments, the remaining obstruction is
-a weak T-edge minor. In a split-saturated subdivision the third vertex
-is nonadjacent to both ends of the subdivided edge.
-
-Subdivision preserves the lifted facial circuits. Given a face assignment
-for all bridge attachments, the weakly four-connected host has a locally
-planar extension or a crossed facial patch.
-A weakly free cross based at a branch vertex of degree at least four
-forces a further split minor.
+Weak T-edges and triads force complete minors of order seven. Every bridge
+therefore has a whole-face assignment in the minor-free case, including after
+rerouting. A nonplanar patch gives a cross. Segment rerouting and a
+minimum-leg tripod reduce arbitrary crosses to weakly free ones or produce
+a split or cubic twin minor. Free crosses give complete minors of order
+seven, using four ordered branch vertices or an escape from a triangular
+rim.
 -/
