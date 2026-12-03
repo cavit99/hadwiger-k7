@@ -244,6 +244,25 @@ import Lean
 #print axioms Paper2.HighTangle.AnchoredTorso.exists_two_labelled_fan
 #print axioms Paper2.HighTangle.torso_euler_curvature_lower
 #print axioms Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds
+#print axioms Paper2.HighTangle.plane_edge_leaves_cycle_at_vertex
+#print axioms Paper2.HighTangle.plane_cycle_boundary_guard
+#print axioms Paper2.HighTangle.annular_region_in_bridge
+#print axioms Paper2.HighTangle.componentVertices_subset_of_guard
+#print axioms Paper2.HighTangle.annular_bridge_component
+#print axioms Paper2.HighTangle.annular_cross_of_separating_rings
+#print axioms Paper2.HighTangle.annular_cross_of_drawn_rings
+#print axioms Paper2.HighTangle.WallRectangle.alternating_feet
+#print axioms Paper2.HighTangle.exists_wall_enclosure_layout
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_append
+#print axioms Paper2.HighTangle.TemplateSubdivision.getVert_liftWalk
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_prefix_strict
+#print axioms Paper2.HighTangle.TemplateSubdivision.liftWalk_prefix_lt_length
+#print axioms Paper2.HighTangle.plant_wall_in_subdrawing
+#print axioms Paper2.HighTangle.face_edge_incidence_upper
+#print axioms Paper2.HighTangle.pairs_cross_on_arc_union
+#print axioms Paper2.HighTangle.circuit_eq_union_edgeClosures
+#print axioms Paper2.HighTangle.SphericalCut.some_unlabelled_circuit_copy
+#print axioms Paper2.HighTangle.SphericalCut.some_unlabelled_enclosure
 
 open Lean Elab Command in
 run_cmd do
@@ -489,7 +508,26 @@ run_cmd do
       ``Paper2.HighTangle.discarded_component_contact_bound,
       ``Paper2.HighTangle.AnchoredTorso.exists_two_labelled_fan,
       ``Paper2.HighTangle.torso_euler_curvature_lower,
-      ``Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds] do
+      ``Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds,
+      ``Paper2.HighTangle.plane_edge_leaves_cycle_at_vertex,
+      ``Paper2.HighTangle.plane_cycle_boundary_guard,
+      ``Paper2.HighTangle.annular_region_in_bridge,
+      ``Paper2.HighTangle.componentVertices_subset_of_guard,
+      ``Paper2.HighTangle.annular_bridge_component,
+      ``Paper2.HighTangle.annular_cross_of_separating_rings,
+      ``Paper2.HighTangle.annular_cross_of_drawn_rings,
+      ``Paper2.HighTangle.WallRectangle.alternating_feet,
+      ``Paper2.HighTangle.exists_wall_enclosure_layout,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_append,
+      ``Paper2.HighTangle.TemplateSubdivision.getVert_liftWalk,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_prefix_strict,
+      ``Paper2.HighTangle.TemplateSubdivision.liftWalk_prefix_lt_length,
+      ``Paper2.HighTangle.plant_wall_in_subdrawing,
+      ``Paper2.HighTangle.face_edge_incidence_upper,
+      ``Paper2.HighTangle.pairs_cross_on_arc_union,
+      ``Paper2.HighTangle.circuit_eq_union_edgeClosures,
+      ``Paper2.HighTangle.SphericalCut.some_unlabelled_circuit_copy,
+      ``Paper2.HighTangle.SphericalCut.some_unlabelled_enclosure] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

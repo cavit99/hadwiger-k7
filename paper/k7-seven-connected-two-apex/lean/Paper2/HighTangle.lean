@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.AnchoredFan
+public import Paper2.HighTangle.AnnularBridgeComponent
 public import Paper2.HighTangle.AnnularCross
 public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.AnnularPocket
@@ -9,18 +10,24 @@ public import Paper2.HighTangle.BridgeReembedding
 public import Paper2.HighTangle.CleanDisc
 public import Paper2.HighTangle.CleanDiscCopies
 public import Paper2.HighTangle.CleanDiscDrawing
+public import Paper2.HighTangle.CleanDiscEnclosures
+public import Paper2.HighTangle.CleanDiscLayout
 public import Paper2.HighTangle.CleanDiscPlane
 public import Paper2.HighTangle.CleanDiscSubdivision
+public import Paper2.HighTangle.CleanDiscSubdivisionOrder
 public import Paper2.HighTangle.CleanDiscWalks
 public import Paper2.HighTangle.CleanDiscWall
+public import Paper2.HighTangle.CleanDiscWallDrawing
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
 public import Paper2.HighTangle.ContactContraction
 public import Paper2.HighTangle.Curvature
 public import Paper2.HighTangle.Dispersion
 public import Paper2.HighTangle.DispersedApex
+public import Paper2.HighTangle.DrawnAnnularCross
 public import Paper2.HighTangle.DrawnPaths
 public import Paper2.HighTangle.External
+public import Paper2.HighTangle.FaceCounts
 public import Paper2.HighTangle.FacialCycleLift
 public import Paper2.HighTangle.FanIntervals
 public import Paper2.HighTangle.Ladder
