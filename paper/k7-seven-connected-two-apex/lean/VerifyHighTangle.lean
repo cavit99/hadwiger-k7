@@ -104,6 +104,19 @@ import Lean
 #print axioms Paper2.HighTangle.clear_bounded_diameter_groups
 #print axioms Paper2.HighTangle.clear_nondispersed_vertices
 #print axioms Paper2.HighTangle.carry_designated_faces
+#print axioms Paper2.HighTangle.carry_designated_faces_cover
+#print axioms Paper2.HighTangle.clear_nondispersed_and_track
+#print axioms Paper2.HighTangle.SphericalCut.disc_portion_after_clearing
+#print axioms Paper2.HighTangle.SphericalCut.some_unlabelled_copy
+#print axioms Paper2.HighTangle.SphericalCut.clear_major_apices
+#print axioms Paper2.HighTangle.enclosing_disc_of_alternating_paths
+#print axioms Paper2.HighTangle.disjoint_discs_of_distinct_exteriors
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.restrictDrawing
+#print axioms Paper2.HighTangle.plant_subcubic_in_subdrawing
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.path_subdrawing
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.circuit_subdrawing
+#print axioms Paper2.HighTangle.exists_plane_chart_omitting
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.plane_embedding_in_chart
 #print axioms Paper2.HighTangle.some_disc_avoids_designated_faces
 #print axioms Paper2.HighTangle.exists_disjoint_member_of_small_set
 #print axioms Paper2.HighTangle.independent_of_outdegree_bound
@@ -233,6 +246,19 @@ run_cmd do
       ``Paper2.HighTangle.clear_bounded_diameter_groups,
       ``Paper2.HighTangle.clear_nondispersed_vertices,
       ``Paper2.HighTangle.carry_designated_faces,
+      ``Paper2.HighTangle.carry_designated_faces_cover,
+      ``Paper2.HighTangle.clear_nondispersed_and_track,
+      ``Paper2.HighTangle.SphericalCut.disc_portion_after_clearing,
+      ``Paper2.HighTangle.SphericalCut.some_unlabelled_copy,
+      ``Paper2.HighTangle.SphericalCut.clear_major_apices,
+      ``Paper2.HighTangle.enclosing_disc_of_alternating_paths,
+      ``Paper2.HighTangle.disjoint_discs_of_distinct_exteriors,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.restrictDrawing,
+      ``Paper2.HighTangle.plant_subcubic_in_subdrawing,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.path_subdrawing,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.circuit_subdrawing,
+      ``Paper2.HighTangle.exists_plane_chart_omitting,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.plane_embedding_in_chart,
       ``Paper2.HighTangle.some_disc_avoids_designated_faces,
       ``Paper2.HighTangle.exists_disjoint_member_of_small_set,
       ``Paper2.HighTangle.independent_of_outdegree_bound,

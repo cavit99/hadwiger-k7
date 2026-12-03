@@ -54,6 +54,11 @@ structure SphericalCut {n : ℕ} {G : SimpleGraph (Fin n)} (T : HostTangle G)
   designated : Set (Set SphereSpace)
   designated_faces : designated ⊆ coreDrawing.drawing.R
   designated_bound : designated.ncard ≤ b₁
+  interior_core : ∀ (Δ : Set SphereSpace), IsClosedDisc Δ →
+    ∀ boundary : Set coreGraph.edgeSet,
+    frontier Δ = ⋃ e ∈ boundary, closure (coreDrawing.edge e).val →
+    (∀ f ∈ designated, Disjoint Δ f) →
+    ∀ x : vertices, (drawing.vertex x).val ∈ interior Δ → x.val ∈ coreVertices
   disc_portion : ∀ (Δ : Set SphereSpace), IsClosedDisc Δ →
     ∀ boundary : Set coreGraph.edgeSet,
     frontier Δ = ⋃ e ∈ boundary, closure (coreDrawing.edge e).val →

@@ -3,6 +3,11 @@ module
 public import Paper2.HighTangle.AnchoredFan
 public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.AnnularPocket
+public import Paper2.HighTangle.CleanDisc
+public import Paper2.HighTangle.CleanDiscCopies
+public import Paper2.HighTangle.CleanDiscDrawing
+public import Paper2.HighTangle.CleanDiscPlane
+public import Paper2.HighTangle.CleanDiscWalks
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets
 public import Paper2.HighTangle.ContactContraction
