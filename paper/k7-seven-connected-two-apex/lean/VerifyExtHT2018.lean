@@ -34,3 +34,12 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.ofHom
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.image_ofHom_verts
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_locallyPlanar_of_subgraph
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.boundsUnboundedFace_or_cross_of_weaklyFourConnected
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.locallyPlanar_or_assigned_cross_of_weaklyFourConnected
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_minorContacts
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.MinorContacts.exists_split_minor
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.tree_contact_split_or_arms
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.BranchArms.exists_subdivision
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.MinorContacts.split_or_arms
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.subdivision_or_split_minor
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_conforming_expansion_subdivision_or_nonconforming_split

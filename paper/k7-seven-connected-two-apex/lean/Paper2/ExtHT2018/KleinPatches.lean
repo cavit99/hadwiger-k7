@@ -106,11 +106,11 @@ namespace Paper2.Surfaces.KleinSquareMesh
 
 open SimpleGraph Set HegdeThomas GraphMinor
 
-/-- A four-connected, seven-clique-minor-free host with a subdivision of
+/-- A weakly four-connected, seven-clique-minor-free host with a subdivision of
 the fixed Klein mesh and no locally planar extension contains a cross in
 the patch assigned to some facial triangle of that subdivision. -/
 theorem fixed_mesh_face_cross {V : Type} [Finite V] {G : SimpleGraph V}
-    (hG : IsKConnected 4 G) (M : Subdivision (kleinMesh 4) G) (hfree : ¬ HasK7Minor G)
+    (hG : WeaklyFourConnected G) (M : Subdivision (kleinMesh 4) G) (hfree : ¬ HasK7Minor G)
     (hnot : ¬ HasLocallyPlanarExtension (TriangularDisks (kleinMesh 4)) G) :
     ∃ assign : {B : G.Subgraph // IsBridge (M.image ⊤) B} → G.Subgraph,
       (∀ B, assign B ∈ M.image '' TriangularDisks (kleinMesh 4) ∧
@@ -121,9 +121,9 @@ theorem fixed_mesh_face_cross {V : Type} [Finite V] {G : SimpleGraph V}
   obtain ⟨assign, hAssign⟩ := fixed_mesh_bridge_assignment M hfree
   refine ⟨assign, hAssign, ?_⟩
   have hBoundary : ∀ C' ∈ M.image '' TriangularDisks (kleinMesh 4),
-      C' ≤ M.image ⊤ ∧ IsCircuit C' ∧ ((M.image ⊤).verts \ C'.verts).Nonempty := by
+      IsCircuit C' ∧ 1 < ((M.image ⊤).verts \ C'.verts).ncard := by
     rintro _ ⟨C, hC, rfl⟩
-    refine ⟨M.image_mono le_top, ?_, ?_⟩
+    constructor
     · obtain ⟨a, b, c, hab, hac, hbc, he⟩ := ncard_eq_three.mp hC.2.1
       have hv : C = inducedSubgraph (kleinMesh 4) {a, b, c} :=
         hC.1.trans (congrArg (inducedSubgraph (kleinMesh 4)) he)
@@ -134,25 +134,26 @@ theorem fixed_mesh_face_cross {V : Type} [Finite V] {G : SimpleGraph V}
         (hclique (Or.inl rfl) (Or.inr (Or.inl rfl)) hab)
         (hclique (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) hbc)
         (hclique (Or.inr (Or.inr rfl)) (Or.inl rfl) hac.symm)
-    · have hnonempty : C.vertsᶜ.Nonempty := by
-        rw [← ncard_pos, ncard_compl, hC.2.1]
-        change 0 < Nat.card (Fin 4 × Fin 8) - 3
-        simp
-      obtain ⟨x, hx⟩ := hnonempty
-      refine ⟨M.branch x, Or.inl ⟨x, trivial, rfl⟩, ?_⟩
-      rintro (⟨y, hy, he⟩ | ⟨a, b, h, ha⟩)
-      · exact hx (M.branch.injective he ▸ hy)
-      · rcases M.no_inner_branch (C.adj_sub h) x ha with rfl | rfl
-        · exact hx h.fst_mem
-        · exact hx h.snd_mem
-  apply (locallyPlanar_or_assigned_cross hG assign hAssign hBoundary).resolve_left
+    · have hsub : M.branch '' C.vertsᶜ ⊆ (M.image ⊤).verts \ (M.image C).verts := by
+        rintro _ ⟨x, hx, rfl⟩
+        refine ⟨Or.inl ⟨x, trivial, rfl⟩, ?_⟩
+        rintro (⟨y, hy, he⟩ | ⟨a, b, h, ha⟩)
+        · exact hx (M.branch.injective he ▸ hy)
+        · rcases M.no_inner_branch (C.adj_sub h) x ha with rfl | rfl
+          · exact hx h.fst_mem
+          · exact hx h.snd_mem
+      apply Nat.lt_of_lt_of_le ?_ (Set.ncard_le_ncard hsub)
+      rw [Set.ncard_image_of_injective _ M.branch.injective, ncard_compl, hC.2.1]
+      change 1 < Nat.card (Fin 4 × Fin 8) - 3
+      simp
+  apply (locallyPlanar_or_assigned_cross_of_weaklyFourConnected hG assign hAssign hBoundary).resolve_left
   intro hp
   exact hnot ⟨⟨_, _, _⟩, Relation.ReflTransGen.refl, M, hp⟩
 
-/-- A four-connected, seven-clique-minor-free graph containing the fixed
+/-- A weakly four-connected, seven-clique-minor-free graph containing the fixed
 Klein mesh as a subgraph has a locally planar extension. -/
 theorem fixed_mesh_locallyPlanar_of_subgraph {V : Type} [Finite V] {G : SimpleGraph V}
-    (hG : IsKConnected 4 G) (hfree : ¬ HasK7Minor G)
+    (hG : WeaklyFourConnected G) (hfree : ¬ HasK7Minor G)
     (f : kleinMesh 4 →g G) (hf : Function.Injective f) :
     HasLocallyPlanarExtension (TriangularDisks (kleinMesh 4)) G := by
   classical

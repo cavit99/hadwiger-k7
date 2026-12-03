@@ -2,6 +2,10 @@ module
 
 public import Paper2.ExtHT2018.Connectivity
 public import Paper2.ExtHT2018.KleinPatches
+public import Paper2.ExtHT2018.MinorContacts
+public import Paper2.ExtHT2018.BranchTrees
+public import Paper2.ExtHT2018.MinorArms
+public import Paper2.ExtHT2018.Expansion
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
