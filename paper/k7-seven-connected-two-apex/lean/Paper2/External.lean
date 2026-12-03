@@ -1,6 +1,8 @@
 module
 
 public import Paper2.Basic
+public import Paper2.Homogenisation
+public import Paper2.OrdinaryPinwheel
 
 @[expose] public section
 
@@ -26,6 +28,10 @@ structure ExternalInputs : Prop where
   Mader1968b :
     ∀ {n} (G : SimpleGraph (Fin n)), G.Colorable 7 →
       MinorMinimalNonSixColourable G → IsEmpty (G ≃g clique 7) → IsSevenConnected G
+  /-- Kawarabayashi–Norine–Thomas–Wollan, consecutive record unions. -/
+  KNTWbdtw : KNTWbdtw_3_4
+  /-- Norin–Thomas (10.2), two hubs. -/
+  NT2016 : OrdinaryPinwheel.NT2016_10_2
   /-- Mader's extremal bound for a complete minor of order seven. -/
   Mader1968a :
     ∀ {n} (G : SimpleGraph (Fin n)), 5 ≤ n → ¬ HasK7Minor G → edgeCount G ≤ 5 * n - 15

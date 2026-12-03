@@ -1,3 +1,4 @@
+Mathlib.Algebra.BigOperators.Fin
 Mathlib.Algebra.BigOperators.Group.Finset.Basic
 Mathlib.Algebra.Order.BigOperators.Group.Finset
 Mathlib.Analysis.Complex.Circle
@@ -6,6 +7,7 @@ Mathlib.Combinatorics.Graph.Maps
 Mathlib.Combinatorics.Graph.Simple
 Mathlib.Combinatorics.SimpleGraph.Acyclic
 Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 Mathlib.Combinatorics.SimpleGraph.DegreeSum
 Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 Mathlib.Combinatorics.SimpleGraph.Metric
@@ -13,14 +15,18 @@ Mathlib.Combinatorics.SimpleGraph.Operations
 Mathlib.Combinatorics.SimpleGraph.Paths
 Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 Mathlib.Data.DFinsupp.WellFounded
+Mathlib.Data.Fin.VecNotation
 Mathlib.Data.Finset.Card
-Mathlib.Data.Nat.Choose.Sum
+Mathlib.Data.Finset.Powerset
+Mathlib.Data.Finset.Sort
+Mathlib.Data.List.Basic
+Mathlib.Data.Nat.Basic
 Mathlib.Data.Set.Card
+Mathlib.Data.Set.Card.Arithmetic
 Mathlib.Data.Set.Finite.Lattice
 Mathlib.Geometry.Manifold.Instances.Real
 Mathlib.Order.Lattice.Nat
 Mathlib.Order.Preorder.Finite
 Mathlib.Tactic.FinCases
-Mathlib.Tactic.NormNum
 Mathlib.Topology.Connected.PathConnected
 Mathlib.Topology.Homotopy.Path

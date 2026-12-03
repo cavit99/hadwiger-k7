@@ -9,9 +9,12 @@ namespace Paper2
 
 open scoped BigOperators
 
+/-- The manuscript's bound for one round of homogenisation. -/
+def homogenisationBound (n m : ℕ) : ℕ := (m + 2) ^ (n + 1) * (n + 1).factorial
+
 def sectionCount (w : ℕ) : ℕ :=
   let u := w + w.choose 2
-  let expand (n : ℕ) := (n + 2) ^ (u + 1) * (u + 1).factorial
+  let expand := homogenisationBound u
   let cylinder := (1000 * (w + 1) ^ 3) ^ (w + 1) * w.factorial
   let group := 100 * (w + 2) ^ 2
   let buffers := 10 ^ 5 * (w + 2) ^ 6

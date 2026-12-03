@@ -18,15 +18,60 @@ join, and extracts a five-bag minor in the remainder from a hypothetical
 seven-bag model. The finite-representative lemma applies to both
 strict order bounds.
 
-[ExternalInputs](Paper2/External.lean) gives the introduction's literature
-boundary. It contains the planar Euler bound and its triangulation case
-(`Euler`), the exclusion of a five-clique minor in planar graphs
-(`Wagner1937`), the Four Colour Theorem (`RSST1997`), Mader's Satz 6
-specialised to the seven-colour case (`Mader1968b`), and Mader's
-all-order edge bound for `K₇`-minor-free graphs (`Mader1968a`). The
-last field records the statement after Corollary 1.4 and is independent
-of its proof. Sections 2–5 still require formalisation, including their
-remaining literature interfaces.
+## Section 5
+
+- [Lemma 5.1](Paper2/AdhesionChain.lean) is proved at the stated order
+  bound. [Bag suppression](Paper2/ReduceLean.lean) preserves leanness,
+  [the branching bound](Paper2/BranchTree.lean) uses the explicit
+  `K₆,₆` minor argument, and [the tree-path bound](Paper2/TreeVolume.lean)
+  supplies the required number of adhesions. The linkage visits the
+  adhesions in order, allowing the same contact at successive
+  adhesions. [Linear sections](Paper2/ChainSections.lean) have the
+  selected adhesions as their actual portals, with both incident sections
+  strictly larger. `boundedTreewidth_of_linked_sections` reduces the exact
+  `N₀(w)` theorem to the closure of these linked sections.
+- The [stationary-neighbour argument](Paper2/HandoffStationary.lean)
+  proves the pocket count and the five-stationary exclusion from
+  disjoint connected slices. It also gives the four-stationary
+  completion for three pairwise adjacent moving bags.
+- The [Return Lemma routing](Paper2/Returns.lean) proves the disjoint
+  paths across clean even sections, pure stationary routing, and
+  reassembly from balanced directed pieces.
+  [Path splitting](Paper2/ReturnSplitting.lean) preserves darts and
+  owns each piece's interior on a specified shore.
+- The [three-handoff model](Paper2/Handoff.lean) handles both return
+  pairings. The [routing lift](Paper2/HandoffRouting.lean) preserves
+  branch-set ownership. Concrete [crossed paths](Paper2/HandoffTwists.lean)
+  and [tunnel detachment](Paper2/HandoffTunnel.lean) supply local routing
+  steps, and [the page count](Paper2/SectionCounts.lean) bounds the sum
+  of leaf lengths of an isolated claw by 22 under the stated edge and
+  degree inequalities.
+- The endpoint-allowing [escape linkage](Paper2/BridgeEscape.lean)
+  proves the three-path Menger step and the two exits on one rail.
+  Lean checks the [three cap-cross models](Paper2/CapModels.lean),
+  the [24-rung Möbius reduction](Paper2/MobiusPinwheel.lean), and the
+  [ordinary 104-rung mould](Paper2/OrdinaryPinwheel.lean). The finite
+  models use kernel-checked proofs and lift by minor composition.
+
+The full bounded-treewidth theorem still requires a common stabilised
+rail decomposition, including the global bridge rerouting and both
+collars' transferred incidences. The remaining proof must derive the
+drawn section and cylinder hypotheses, assemble the cap and pinwheel
+models in the host, and close the rural sector case. Sections 2–4 remain
+open in Lean.
+
+## Literature inputs
+
+[ExternalInputs](Paper2/External.lean) contains Euler's planar edge bound
+and its triangulation case (`Euler`), the planar exclusion of a
+five-clique minor (`Wagner1937`), the Four Colour Theorem (`RSST1997`),
+Mader's Satz 6 for seven colours (`Mader1968b`), and Mader's all-order
+edge bound (`Mader1968a`). The last field records the statement after
+Corollary 1.4. The Section 5 fields are `KNTWbdtw` for the [consecutive
+record unions](Paper2/Homogenisation.lean) of Lemma 3.4 and `NT2016`
+for the two-hub instance of (10.2). The proofs of the corollaries use
+the literature fields for planarity, colouring and connectivity
+together with the large-order theorem.
 
 ## Reproduction
 
@@ -69,8 +114,8 @@ transitive GraphMinor source files. Mathlib archives are cached separately.
 The introduction uses `GM10.TreeWidth` and the topological plane
 embeddings and face definitions of `HP25.Web`. It uses the finite
 hypergraph conversion in `Minor.Model` and defines branch sets directly
-on Mathlib's simple graphs. Menger and the lean decomposition theorem
-also built successfully as targeted modules. The wider planarity and
+on Mathlib's simple graphs. Section 5 uses the simple-graph Menger theorem and the proved
+Bellenbaum–Diestel lean decomposition theorem. The wider planarity and
 Euler developments have larger transitive dependencies, including
 `Compute` modules for the latter. The project imports only the light
 modules above that its proofs use. [GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).
