@@ -74,10 +74,33 @@ theorem restrictLadder_mem_carrier (S : LadderSubdivision G) {U : Set V}
   simp only [LadderSubdivision.carrier, Subgraph.verts_iSup, Set.mem_iUnion,
     Walk.mem_verts_toSubgraph, restrictLadder_mem_support]
 
+theorem restrictLadder_adj_carrier (S : LadderSubdivision G) {U : Set V}
+    (h : S.carrier.verts ⊆ U) (x y : U) :
+    (restrictLadder S h).carrier.Adj x y ↔ S.carrier.Adj x.val y.val := by
+  simp only [LadderSubdivision.carrier, Subgraph.iSup_adj]
+  apply exists_congr
+  intro e
+  change (inducedSegment S h e).toSubgraph.Adj x y ↔ _
+  have hmap : (inducedSegment S h e).toSubgraph.map (Embedding.induce U).toHom =
+      (S.path e).toSubgraph := by
+    calc
+      _ = ((inducedSegment S h e).map (Embedding.induce U).toHom).toSubgraph :=
+        (Walk.toSubgraph_map _ _).symm
+      _ = _ := congrArg Walk.toSubgraph (map_inducedSegment S h e)
+  rw [← hmap]
+  exact ⟨fun ha => ⟨x, y, ha, rfl, rfl⟩, fun ⟨a, b, ha, hax, hby⟩ =>
+    (Subtype.ext hax : a = x) ▸ (Subtype.ext hby : b = y) ▸ ha⟩
+
 /-- A full cast keeps its underlying ladder in the graph with both hubs
 deleted. -/
 @[no_expose] def ladderOffHubs (S : LadderSubdivision G) (hubs : Fin 2 ↪ V)
     (M : FeasibleMould S hubs) : LadderSubdivision (delete G (range hubs)) :=
   restrictLadder S (fun _ hx hy => Set.disjoint_left.1 M.outside hy hx)
+
+theorem ladderOffHubs_eq_restrict (S : LadderSubdivision G) (hubs : Fin 2 ↪ V)
+    (M : FeasibleMould S hubs) (h : S.carrier.verts ⊆ (range hubs)ᶜ) :
+    ladderOffHubs S hubs M = restrictLadder S h := by
+  unfold ladderOffHubs
+  rfl
 
 end Paper2.ExtNT2016

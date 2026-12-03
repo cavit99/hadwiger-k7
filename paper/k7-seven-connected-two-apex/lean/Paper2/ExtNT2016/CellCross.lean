@@ -261,29 +261,31 @@ private theorem disjoint_window_marks (c : Fin 104) {a b : Fin 46}
   change 2 * a.val + (2 * i.val + 1) = 2 * b.val + (2 * j.val + 1) at hn
   omega
 
-private theorem exists_window (c : Fin 104) (h : keptᶜ.ncard ≤ 2) :
+private theorem exists_window (c : Fin 104) (h : keptᶜ.ncard ≤ 3) :
     ∃ a : Fin 46, ∀ j, windowMark c a j ∈ kept := by
   classical
   by_contra! hn
-  obtain ⟨i, hi⟩ := hn 0
-  obtain ⟨j, hj⟩ := hn 6
-  obtain ⟨k, hk⟩ := hn 12
-  let x := windowMark c 0 i
-  let y := windowMark c 6 j
-  let z := windowMark c 12 k
-  have hxy : x ≠ y := disjoint_window_marks c (by decide : (0 : Fin 46).val + 6 ≤ (6 : Fin 46).val) i j
-  have hxz : x ≠ z := disjoint_window_marks c (by decide : (0 : Fin 46).val + 6 ≤ (12 : Fin 46).val) i k
-  have hyz : y ≠ z := disjoint_window_marks c (by decide : (6 : Fin 46).val + 6 ≤ (12 : Fin 46).val) j k
-  have hl : ({x, y, z} : Set (Fin 52)) ⊆ keptᶜ := by
-    intro w hw
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl | rfl
-    · exact hi
-    · exact hj
-    · exact hk
-  have hc : ({x, y, z} : Set (Fin 52)).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem (by simp [hxy, hxz]), Set.ncard_pair hyz]
-  exact (by omega : ¬ ({x, y, z} : Set (Fin 52)).ncard ≤ keptᶜ.ncard) (Set.ncard_le_ncard hl)
+  let start (i : Fin 4) : Fin 46 := ⟨6 * i.val, by omega⟩
+  let j (i : Fin 4) : Fin 6 := Classical.choose (hn (start i))
+  let miss (i : Fin 4) : Fin 52 := windowMark c (start i) (j i)
+  have hd (i k : Fin 4) (hik : i < k) : miss i ≠ miss k := by
+    apply disjoint_window_marks c _ (j i) (j k)
+    change 6 * i.val + 6 ≤ 6 * k.val
+    change i.val < k.val at hik
+    omega
+  have hm : Function.Injective miss := by
+    intro i k he
+    rcases lt_trichotomy i k with hik | hik | hki
+    · exact (hd i k hik he).elim
+    · exact hik
+    · exact (hd k i hki he.symm).elim
+  have hsub : range miss ⊆ keptᶜ := by
+    rintro _ ⟨i, rfl⟩
+    exact Classical.choose_spec (hn (start i))
+  have hr : (range miss).ncard = 4 := by
+    rw [Set.ncard_range_of_injective hm, Nat.card_fin]
+  have hle := Set.ncard_le_ncard hsub
+  omega
 
 private def clip (a : Fin 46) (k : Fin 104) : Fin 12 :=
   ⟨min (k.val - 2 * a.val) 11, by omega⟩
@@ -538,8 +540,8 @@ private theorem bag_contact (hJ : pinwheel kept ≤ J) (X : CrossedCell kept J c
   · exact ⟨_, rfl, _, rfl, hJ (hub_adj (windowVane c a h i) t)⟩
 
 /-- A crossed cell supplies a twelve-rung Möbius pinwheel even after
-omitting two of the original marked rungs. -/
-theorem mobius_of_crossedCell (hJ : pinwheel kept ≤ J) (hkept : keptᶜ.ncard ≤ 2)
+omitting three of the original marked rungs. -/
+theorem mobius_of_crossedCell (hJ : pinwheel kept ≤ J) (hkept : keptᶜ.ncard ≤ 3)
     (X : CrossedCell kept J c) : IsMinor (MobiusPinwheel.graph 12) J := by
   obtain ⟨a, h⟩ := exists_window c hkept
   refine ⟨⟨bag X a h, ?_, fun _ _ hne => bags_disjoint X a h hne, ?_⟩⟩
@@ -553,7 +555,7 @@ theorem mobius_of_crossedCell (hJ : pinwheel kept ≤ J) (hkept : keptᶜ.ncard 
     · obtain ⟨y, hy, x, hx, hadj⟩ := bag_contact hJ X a h hrel
       exact ⟨x, hx, y, hy, hadj.symm⟩
 
-theorem hasK7Minor_of_crossedCell (hJ : pinwheel kept ≤ J) (hkept : keptᶜ.ncard ≤ 2)
+theorem hasK7Minor_of_crossedCell (hJ : pinwheel kept ≤ J) (hkept : keptᶜ.ncard ≤ 3)
     (X : CrossedCell kept J c) : HasK7Minor J :=
   MobiusPinwheel.twelve_hasK7Minor.trans (mobius_of_crossedCell hJ hkept X)
 

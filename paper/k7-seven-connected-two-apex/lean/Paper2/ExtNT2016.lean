@@ -12,3 +12,5 @@ public import Paper2.ExtNT2016.CutPinwheel
 public import Paper2.ExtNT2016.RigidBridges
 public import Paper2.ExtNT2016.TriadLocalisation
 public import Paper2.ExtNT2016.PatchCross
+public import Paper2.ExtNT2016.PolarFaces
+public import Paper2.ExtNT2016.RigidReduction

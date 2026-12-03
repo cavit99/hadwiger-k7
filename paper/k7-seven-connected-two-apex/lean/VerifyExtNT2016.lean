@@ -37,3 +37,16 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.exists_fullCast_rigid_ladder
 #print axioms Paper2.ExtNT2016.local_triad_contains_all_feet
 #print axioms Paper2.ExtNT2016.FaceAllocation.exists_ordered_offLadder_cross
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_cell_paths_with_cuts
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_ordered_cell_feet
+#print axioms Paper2.ExtNT2016.ladderPolarCell_closed
+#print axioms Paper2.ExtNT2016.ladderPolarCell_inter
+#print axioms Paper2.ExtNT2016.ladderPolarFrame_inter_cell
+#print axioms Paper2.ExtNT2016.ladderPolarInnerCap_closed
+#print axioms Paper2.ExtNT2016.ladderPolarOuterCap_closed
+#print axioms Paper2.ExtNT2016.ladderPolarCell_inter_caps
+#print axioms Paper2.ExtNT2016.ladderPolarRimLine_isLine
+#print axioms Paper2.ExtNT2016.ladderPolarRungLine_isLine
+#print axioms Paper2.ExtNT2016.rigid_bridges_off_hubs
+#print axioms Paper2.ExtNT2016.nt2016_10_2_iff_rigidFullCastPlanarity
+#print axioms Paper2.ExtNT2016.four_le_component_feet

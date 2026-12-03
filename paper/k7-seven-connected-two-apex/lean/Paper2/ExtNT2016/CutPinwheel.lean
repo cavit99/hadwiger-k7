@@ -108,7 +108,8 @@ An end-owned interior foot must be later in the segment orientation than
 every start-owned interior foot on that segment. -/
 theorem exists_segmentCuts_with_feet {ι : Type} [Fintype ι]
     (edge : ι → {e // unmarked kept e}) (pos : ι → ℕ) (atFinish : ι → Bool)
-    (hpos₀ : ∀ i, 0 < pos i) (hpos : ∀ i, pos i < (S.path (edge i).val).length)
+    (hpos₀ : ∀ i, atFinish i = true → 0 < pos i)
+    (hpos : ∀ i, atFinish i = false → pos i < (S.path (edge i).val).length)
     (horder : ∀ i j, edge i = edge j → atFinish i = false → atFinish j = true → pos i < pos j) :
     ∃ C : SegmentCuts S kept, ∀ i,
       (S.path (edge i).val).getVert (pos i) ∈ segmentHalf S (edge i).val (C (edge i)) (atFinish i) := by
@@ -122,8 +123,8 @@ theorem exists_segmentCuts_with_feet {ι : Type} [Fintype ι]
     have hb : last e ≤ (S.path e.val).length - 1 := by
       apply Finset.sup_le
       intro i hi
-      obtain ⟨he, _⟩ := (Finset.mem_filter.mp hi).2
-      have h := hpos i
+      obtain ⟨he, hs⟩ := (Finset.mem_filter.mp hi).2
+      have h := hpos i hs
       rw [he] at h
       omega
     have := hlen e
@@ -142,7 +143,7 @@ theorem exists_segmentCuts_with_feet {ι : Type} [Fintype ι]
       omega
     exact segmentHalf_drop_mem (edge i).val (C (edge i)) (by
       change last (edge i) < pos i
-      have := hpos₀ i
+      have := hpos₀ i h
       omega)
 
 def cutRailBag (C : SegmentCuts S kept) (v : LadderVertex) : Set V :=
