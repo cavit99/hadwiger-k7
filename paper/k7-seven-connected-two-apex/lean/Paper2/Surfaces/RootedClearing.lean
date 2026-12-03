@@ -16,7 +16,7 @@ open GraphMinor GM10 GM14 Surface Set SimpleGraph
 /-- Five free contacts on the cleared rim give a rooted minor on the far
 side. Disjoint interior prefixes attach it to the original starts and
 keep the unused sixth start outside the model. -/
-theorem rooted_five_after_clearing (LT2019_5_8 : GM19.GM12Theorem32Statement.{0}) :
+theorem rooted_five_after_clearing :
     ∃ threshold : ℕ, ∀ {V : Type} {F : SimpleGraph V}
       (D : SimpleDrawing .projective F)
       {θ lam : ℕ} {T T' : Set (Hypergraph SurfaceKind.projective.Space (Set SurfaceKind.projective.Space) ×
@@ -36,7 +36,7 @@ theorem rooted_five_after_clearing (LT2019_5_8 : GM19.GM12Theorem32Statement.{0}
           ∀ sixth : V, (D.vertex sixth).val ∈ B \ subBd B →
             (∀ i, sixth ∉ (lead i).support) →
             ∃ M : MinorModel (clique 5) F, ∀ i, start i ∈ M.bag i ∧ sixth ∉ M.bag i := by
-  obtain ⟨threshold, hLink⟩ := rooted_five_of_free_projective_rim LT2019_5_8
+  obtain ⟨threshold, hLink⟩ := rooted_five_of_free_projective_rim
   refine ⟨threshold, ?_⟩
   intro V F D θ lam T T' d d' z B hθ hB hZone hClear root hRoot hFree
     start lead hDisj hInterior sixth hSixth hAvoid

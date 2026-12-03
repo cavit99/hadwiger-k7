@@ -21,6 +21,7 @@ public import Paper2.Surfaces.MeshRouting
 public import Paper2.Surfaces.ProjectiveExclusion
 public import Paper2.Surfaces.PlanarK33
 public import Paper2.Surfaces.ProjectivePacking
+public import Paper2.Surfaces.ProjectiveRootZones
 public import Paper2.Surfaces.ProjectiveSquareMesh
 public import Paper2.Surfaces.ProjectiveK6
 public import Paper2.Surfaces.ProjectiveContactSource
@@ -75,6 +76,7 @@ public import Paper2.Surfaces.KleinColourBlocks
 public import Paper2.Surfaces.KleinPolarBox
 public import Paper2.Surfaces.KleinPolarFaces
 public import Paper2.Surfaces.VortexRimLens
+public import Paper2.Surfaces.VortexCollarCells
 
 public import Paper2.Surfaces.KleinSplitIntegration
 public import Paper2.Surfaces.RootedNestedLinkage

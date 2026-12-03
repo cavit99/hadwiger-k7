@@ -537,3 +537,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.HegdeThomas.Split.exists_facialDrawing
 #check_surface_axioms Paper2.Surfaces.klein_triangulation_exclusion
 #check_surface_axioms Paper2.Surfaces.rooted_five_of_nested_linkage
+#check_surface_axioms Paper2.Surfaces.exists_vortex_collar_cells
+#check_surface_axioms Paper2.Surfaces.exists_root_linkage_zones
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.no_edge_leaving_open_zone
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.vertex_metric_properties

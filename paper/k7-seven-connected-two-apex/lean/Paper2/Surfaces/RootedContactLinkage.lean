@@ -3,7 +3,7 @@ module
 public import Paper2.Surfaces.ProjectiveContactTransport
 public import Paper2.Surfaces.RootedEdgeDiscs
 public import Paper2.Surfaces.RootedLinkage
-public import GraphMinor.GM19.Cited
+import GraphMinor.GM12.Section3SeparatedMetric
 import GraphMinor.GM12.Section3DiscRegion
 import GraphMinor.GM11.CitedResults
 import Mathlib.Data.Set.Card.Arithmetic
@@ -37,7 +37,7 @@ private theorem rootedFiveContact_union {X : Type} (root : Fin 5 → X)
 /-- Liu–Thomas Theorem 5.8, applied with one disc for the free rim
 contacts and ten separated free-edge discs. The resulting pieces give
 a clique minor with all five prescribed roots. -/
-theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32Statement.{0}) :
+theorem rooted_five_of_free_projective_rim :
     ∃ threshold : ℕ, ∀ {V : Type} {F : SimpleGraph V}
       (D : SimpleDrawing .projective F) {Γ : Drawing SurfaceKind.projective.Space}
       (_hΓ : Γ.IsSubdrawing D.drawing) {θ : ℕ}
@@ -56,7 +56,7 @@ theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32State
     change ConnectedSpace (Quotient (Relation.EqvGen.setoid projectiveSide))
     infer_instance
   let hS := ProjectiveCharts.projective_isClosedSurface
-  obtain ⟨η, _, hLink⟩ := LT2019_5_8 _ hS inferInstance 11 25
+  obtain ⟨η, _, hLink⟩ := GM12.theorem_3_2_separated_metric hS 11 25 (Or.inr (by decide))
   refine ⟨5 + 11 * (2 * max η 3 + 7), ?_⟩
   intro V F D Γ hΓ θ T d hθ hm B root hB hInside hRootBd hRootFree
   let p (i : Fin 5) := (D.vertex (root i)).val
@@ -74,19 +74,17 @@ theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32State
   let points (i : Fin 11) : Set SurfaceKind.projective.Space :=
     Fin.cases (range p) (fun e => {a e,b e}) i
   have hInfo (i : Fin 11) : IsClosedDisc (sites i) ∧
-      Γ.U ∩ sites i = Γ.V ∩ subBd (sites i) ∧ Γ.V ∩ subBd (sites i) = points i ∧
+      Γ.U ∩ sites i = Γ.V ∩ discBd (sites i) ∧ Γ.V ∩ discBd (sites i) = points i ∧
       IsFreeSet Γ.toHypergraph T θ (points i) ∧
       regions i ∈ Γ.R ∧ (regions i ∩ sites i).Nonempty := by
     refine Fin.cases ?_ (fun e => ?_) i
-    · change IsClosedDisc R ∧ Γ.U ∩ R = Γ.V ∩ subBd R ∧ Γ.V ∩ subBd R = range p ∧
+    · change IsClosedDisc R ∧ Γ.U ∩ R = Γ.V ∩ discBd R ∧ Γ.V ∩ discBd R = range p ∧
         IsFreeSet Γ.toHypergraph T θ (range p) ∧ r₀ ∈ Γ.R ∧ (r₀ ∩ R).Nonempty
-      rw [GM14.IsClosedDisc.subBd_eq_discBd hS hR]
       exact ⟨hR,hRnormal,hVR,hRootFree,hr₀,hRmeet⟩
     · obtain ⟨_, _, hDisc, hMarks, hNormal, hFree, hr, hMeet, _, _⟩ := hE e
-      change IsClosedDisc (E e) ∧ Γ.U ∩ E e = Γ.V ∩ subBd (E e) ∧
-        Γ.V ∩ subBd (E e) = {a e,b e} ∧ IsFreeSet Γ.toHypergraph T θ {a e,b e} ∧
+      change IsClosedDisc (E e) ∧ Γ.U ∩ E e = Γ.V ∩ discBd (E e) ∧
+        Γ.V ∩ discBd (E e) = {a e,b e} ∧ IsFreeSet Γ.toHypergraph T θ {a e,b e} ∧
         ρ e ∈ Γ.R ∧ (ρ e ∩ E e).Nonempty
-      rw [GM14.IsClosedDisc.subBd_eq_discBd hS hDisc]
       exact ⟨hDisc,hNormal,hNormal.symm.trans hMarks,
         (hNormal.symm.trans hMarks) ▸ hFree,hr,hMeet⟩
   have hAvoid (e : Fin 10) : Disjoint R (E e) := (hE e).2.2.2.2.2.2.2.2.1
@@ -109,7 +107,7 @@ theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32State
     intro i j hij
     rw [← he i, ← he j]
     exact (hQ i j hij).mono inter_subset_left inter_subset_left
-  have hAll : (⋃ i, rootedFiveContact p a b i) = ⋃ t : Fin 11, Γ.V ∩ subBd (sites t) := by
+  have hAll : (⋃ i, rootedFiveContact p a b i) = ⋃ t : Fin 11, Γ.V ∩ discBd (sites t) := by
     rw [rootedFiveContact_union]
     ext x
     constructor
@@ -123,7 +121,7 @@ theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32State
       induction i using Fin.cases with
       | zero => exact Or.inl hi'
       | succ e => exact Or.inr (mem_iUnion.mpr ⟨e,hi'⟩)
-  have hCard : (⋃ t : Fin 11, Γ.V ∩ subBd (sites t)).ncard ≤ 25 := by
+  have hCard : (⋃ t : Fin 11, Γ.V ∩ discBd (sites t)).ncard ≤ 25 := by
     refine (ncard_iUnion_le_of_fintype _).trans ?_
     simp_rw [(hInfo _).2.2.1]
     rw [Fin.sum_univ_succ]
@@ -146,13 +144,12 @@ theorem rooted_five_of_free_projective_rim (LT2019_5_8 : GM19.GM12Theorem32State
       (he : (r ∩ sites i).Nonempty) : r = regions i := by
     have hDisc := (hInfo i).1
     have hN := (hInfo i).2.1
-    rw [GM14.IsClosedDisc.subBd_eq_discBd hS hDisc] at hN
     obtain ⟨_, _, _, _, hUnique⟩ := GM12.exists_unique_region_meeting_disc hS hDisc hN
     exact (hUnique r hr he).trans (hUnique (regions i) (hInfo i).2.2.2.2.1
       (hInfo i).2.2.2.2.2).symm
   have hEta : η ≤ θ := by have := le_max_left η 3; omega
   have hPieces := hLink sites Γ θ T d 5 (rootedFiveContact p a b)
-    (fun t => ⟨(hInfo t).1,(hInfo t).2.1⟩) (fun _ _ h => hSites h) hCard hAll
+    (fun t => ⟨(hInfo t).1,(hInfo t).2.1⟩) hSites hCard hAll
     (fun _ _ h => hClasses h) hFeasible hEta hm
     (fun i j hij ri hi hri rj hj hrj => by rw [hRegion i ri hi hri, hRegion j rj hj hrj]; exact hFar i j hij)
     (fun i => ((hInfo i).2.2.1).symm ▸ (hInfo i).2.2.2.1)

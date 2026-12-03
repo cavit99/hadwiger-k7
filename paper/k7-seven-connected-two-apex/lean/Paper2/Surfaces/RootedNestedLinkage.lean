@@ -16,7 +16,7 @@ open GraphMinor GM14 Surface Set SimpleGraph
 rooted minor back along the five prefixes. Three intervening disjoint
 circuits suffice when all atoms of distance below six lie in the outer
 zone. -/
-theorem rooted_five_of_nested_linkage (LT2019_5_8 : GM19.GM12Theorem32Statement.{0}) :
+theorem rooted_five_of_nested_linkage :
     ∃ threshold : ℕ, ∀ {V : Type} {F : SimpleGraph V}
       (D : SimpleDrawing .projective F)
       {θ lam : ℕ} {T : Set (Hypergraph SurfaceKind.projective.Space (Set SurfaceKind.projective.Space) ×
@@ -49,7 +49,7 @@ theorem rooted_five_of_nested_linkage (LT2019_5_8 : GM19.GM12Theorem32Statement.
             (D.vertex (start 5)).val ∈ B₀ \ subBd B₀ →
             ∃ M : MinorModel (clique 5) F, ∀ i : Fin 5,
               start i.castSucc ∈ M.bag i ∧ start 5 ∉ M.bag i := by
-  obtain ⟨threshold,hRooted⟩ := rooted_five_after_clearing LT2019_5_8
+  obtain ⟨threshold,hRooted⟩ := rooted_five_after_clearing
   refine ⟨threshold,?_⟩
   intro V F D θ lam T d z B₀ B₁ C₀ C₁ hθ hm hC₀ hC₀s hB₀ hb₀
     hC₁ hC₁s hB₁ hb₁ hNest hZone₀ hZone₁ hBall C B hC hCD rim tails finish
