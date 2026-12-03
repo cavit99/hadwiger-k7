@@ -18,7 +18,9 @@ private theorem carrier_member {X Y : Set V} (L : SourceLinkage G X Y) (i : X) {
 /-- Apply annular combing to the chains after stripping their junction
 edges. Neither the junctions nor any frozen chains disjoint from the
 compass can meet a new path. Reattaching the saved edges restores the
-original junction pairs, with no new intersections between chains. -/
+original junction pairs, with no new intersections between chains. An
+edge of the restored path off the junctions still belongs to the
+corresponding combed chain. -/
 theorem receiver_comb_stripped_chains [Finite V] (gst : GST2022_middleFive) (k : ℕ) :
     ∃ p₀ q₀ : ℕ, ∃ hp₀ : 5 ≤ p₀, 3 ≤ q₀ ∧
       ∀ {p q : ℕ} (hp : p₀ ≤ p) (_hq : q₀ ≤ q) (A : RailedAnnulus G p q)
@@ -39,8 +41,10 @@ theorem receiver_comb_stripped_chains [Finite V] (gst : GST2022_middleFive) (k :
           (∀ i w, w ∈ (Q i).support ↔
             w = first i ∨ w = last i ∨ w ∈ (R.walk i).support) ∧
           (∀ i w, w ∈ (R.walk i).support → w ∉ J ∪ F) ∧
-          ∀ i j, i ≠ j → ∀ w, w ∈ (Q i).support → w ∈ (Q j).support →
-            (w = first i ∨ w = last i) ∧ (w = first j ∨ w = last j) := by
+          (∀ i j, i ≠ j → ∀ w, w ∈ (Q i).support → w ∈ (Q j).support →
+            (w = first i ∨ w = last i) ∧ (w = first j ∨ w = last j)) ∧
+          ∀ i ⦃u v⦄, (Q i).toSubgraph.Adj u v → u ∉ J → v ∉ J →
+            (R.walk i).toSubgraph.Adj u v := by
   obtain ⟨p₀, q₀, hp₀, hq₀, hcomb⟩ := gst k
   refine ⟨p₀, q₀, hp₀, hq₀, ?_⟩
   intro p q hp hq A X Y L size apart outside J F avoidCompass avoidOld first last firstJ lastJ
@@ -64,17 +68,29 @@ theorem receiver_comb_stripped_chains [Finite V] (gst : GST2022_middleFive) (k :
     change w ∈ ((Walk.cons (firstEdge i) (R.walk i)).concat (tailEdge i)).support ↔ _
     rw [Walk.support_concat, List.mem_append, Walk.support_cons, List.mem_cons, List.mem_singleton]
     tauto
-  refine ⟨R, Q, hr, hedges, hbelt, simple, support, avoids, ?_⟩
-  intro i j h w hi hj
-  have step {i j : X} (h : i ≠ j) (hi : w ∈ (Q i).support) (hj : w ∈ (Q j).support) :
-      w = first i ∨ w = last i := by
-    rcases (support i w).1 hi with rfl | rfl | hi'
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-    · rcases (support j w).1 hj with rfl | rfl | hj'
-      · exact (avoids i _ hi' (Or.inl (firstJ j))).elim
-      · exact (avoids i _ hi' (Or.inl (lastJ j))).elim
-      · exact (disjoint_left.1 (R.disjoint h) hi' hj').elim
-  exact ⟨step h hi hj, step h.symm hj hi⟩
+  refine ⟨R, Q, hr, hedges, hbelt, simple, support, avoids, ?_, ?_⟩
+  · intro i j h w hi hj
+    have step {i j : X} (h : i ≠ j) (hi : w ∈ (Q i).support) (hj : w ∈ (Q j).support) :
+        w = first i ∨ w = last i := by
+      rcases (support i w).1 hi with rfl | rfl | hi'
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      · rcases (support j w).1 hj with rfl | rfl | hj'
+        · exact (avoids i _ hi' (Or.inl (firstJ j))).elim
+        · exact (avoids i _ hi' (Or.inl (lastJ j))).elim
+        · exact (disjoint_left.1 (R.disjoint h) hi' hj').elim
+    exact ⟨step h hi hj, step h.symm hj hi⟩
+  · intro i u v edge hu hv
+    change ((Walk.cons (firstEdge i) (R.walk i)).concat (tailEdge i)).toSubgraph.Adj u v at edge
+    rw [Walk.concat_eq_append, Walk.toSubgraph_append, Walk.toSubgraph_cons_nil_eq_subgraphOfAdj] at edge
+    simp only [Walk.toSubgraph, Subgraph.sup_adj, subgraphOfAdj_adj] at edge
+    rcases edge with (start | edge) | finish
+    · rcases Sym2.eq_iff.1 start with ⟨eq, _⟩ | ⟨eq, _⟩
+      · exact (hu (eq ▸ firstJ i)).elim
+      · exact (hv (eq ▸ firstJ i)).elim
+    · exact edge
+    · rcases Sym2.eq_iff.1 finish with ⟨_, eq⟩ | ⟨_, eq⟩
+      · exact (hv (eq ▸ lastJ i)).elim
+      · exact (hu (eq ▸ lastJ i)).elim
 
 end Paper2.HighTangle

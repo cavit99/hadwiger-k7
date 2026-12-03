@@ -608,6 +608,32 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_cylinder_ring_is_disc
 #print axioms Paper2.HighTangle.receiver_cylinder_ring_disc_nested
 #print axioms Paper2.HighTangle.receiver_grid_ring_disc_boundary
+#print axioms Paper2.HighTangle.receiver_nested_cut_decomposition
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.portion_link
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.portion_mono
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.draw_cut_collar
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.cut_collar_circuit
+#print axioms Paper2.HighTangle.LiteralPlaneDisc.nested_exterior
+#print axioms Paper2.HighTangle.SphericalCut.receiver_nested_exterior_after_clearing
+#print axioms Paper2.HighTangle.SphericalCut.select_protected_receiver_cut
+#print axioms Paper2.HighTangle.receiver_circuit_of_cycle
+#print axioms Paper2.HighTangle.receiver_exact_walk_trace
+#print axioms Paper2.HighTangle.receiver_clockwise_boundary_order
+#print axioms Paper2.HighTangle.receiver_registered_presentation
+#print axioms Paper2.HighTangle.receiver_annular_presentation
+#print axioms Paper2.HighTangle.receiver_pull_back_outer_order
+#print axioms Paper2.HighTangle.receiver_nest_of_disc_coordinates
+#print axioms Paper2.HighTangle.receiver_nested_of_exact_presentation
+#print axioms Paper2.HighTangle.receiver_junction_free_nested_band
+#print axioms Paper2.HighTangle.link_through_receiver_guards_of_le
+#print axioms Paper2.HighTangle.link_receiver_ports_through_guards
+#print axioms Paper2.HighTangle.receiver_obstruction_restrict_boundary
+#print axioms Paper2.HighTangle.receiver_matched_minor_model
+#print axioms Paper2.HighTangle.receiver_matched_forest_components
+#print axioms Paper2.HighTangle.receiver_two_apex_of_apex_deletion
+#print axioms Paper2.HighTangle.IsPlanarTruncation.edge_disjointify
+#print axioms Paper2.HighTangle.receiver_reduce_selected_cut
+#print axioms Paper2.HighTangle.k7_minor_of_matched_receiver_society
 
 open Lean Elab Command in
 run_cmd do
@@ -1217,7 +1243,33 @@ run_cmd do
       ``Paper2.HighTangle.receiver_cylinder_place_in_disc,
       ``Paper2.HighTangle.receiver_cylinder_ring_is_disc,
       ``Paper2.HighTangle.receiver_cylinder_ring_disc_nested,
-      ``Paper2.HighTangle.receiver_grid_ring_disc_boundary] do
+      ``Paper2.HighTangle.receiver_grid_ring_disc_boundary,
+      ``Paper2.HighTangle.receiver_nested_cut_decomposition,
+      ``Paper2.HighTangle.LiteralPlaneDisc.portion_link,
+      ``Paper2.HighTangle.LiteralPlaneDisc.portion_mono,
+      ``Paper2.HighTangle.LiteralPlaneDisc.draw_cut_collar,
+      ``Paper2.HighTangle.LiteralPlaneDisc.cut_collar_circuit,
+      ``Paper2.HighTangle.LiteralPlaneDisc.nested_exterior,
+      ``Paper2.HighTangle.SphericalCut.receiver_nested_exterior_after_clearing,
+      ``Paper2.HighTangle.SphericalCut.select_protected_receiver_cut,
+      ``Paper2.HighTangle.receiver_circuit_of_cycle,
+      ``Paper2.HighTangle.receiver_exact_walk_trace,
+      ``Paper2.HighTangle.receiver_clockwise_boundary_order,
+      ``Paper2.HighTangle.receiver_registered_presentation,
+      ``Paper2.HighTangle.receiver_annular_presentation,
+      ``Paper2.HighTangle.receiver_pull_back_outer_order,
+      ``Paper2.HighTangle.receiver_nest_of_disc_coordinates,
+      ``Paper2.HighTangle.receiver_nested_of_exact_presentation,
+      ``Paper2.HighTangle.receiver_junction_free_nested_band,
+      ``Paper2.HighTangle.link_through_receiver_guards_of_le,
+      ``Paper2.HighTangle.link_receiver_ports_through_guards,
+      ``Paper2.HighTangle.receiver_obstruction_restrict_boundary,
+      ``Paper2.HighTangle.receiver_matched_minor_model,
+      ``Paper2.HighTangle.receiver_matched_forest_components,
+      ``Paper2.HighTangle.receiver_two_apex_of_apex_deletion,
+      ``Paper2.HighTangle.IsPlanarTruncation.edge_disjointify,
+      ``Paper2.HighTangle.receiver_reduce_selected_cut,
+      ``Paper2.HighTangle.k7_minor_of_matched_receiver_society] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

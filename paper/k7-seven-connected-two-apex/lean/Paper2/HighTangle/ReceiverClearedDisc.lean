@@ -30,7 +30,9 @@ theorem SphericalCut.literal_receiver_disc (cut : SphericalCut T A₀ a₁ u₁ 
       (∀ x, (f x).val = x.val) ∧ R.IsCycle ∧
       L.drawing.cycleImage R.support.dropLast = L.chart ⁻¹' frontier Δ ∧
       L.vertices = I ∪ rim ∧ Disjoint I rim ∧ L.graph ≤ delete G {a} ∧
-      ∀ x ∈ I, ∀ y, (delete G {a}).Adj x y → y ∈ L.vertices ∧ L.graph.Adj x y := by
+      (∀ x ∈ I, ∀ y, (delete G {a}).Adj x y → y ∈ L.vertices ∧ L.graph.Adj x y) ∧
+      (∀ x, x ∈ I ↔ ∃ u, f u = x ∧ cut.coreDrawing.vertexPoint u ∈ interior Δ) ∧
+      (∀ x, x ∈ rim ↔ ∃ u, f u = x ∧ cut.coreDrawing.vertexPoint u ∈ frontier Δ) := by
   classical
   let f : cut.coreVertices ↪ ↥({a}ᶜ : Set (Fin n)) := ⟨fun x => ⟨x.val, fun hx =>
     (disjoint_left.1 cut.disjoint) (cut.original_apices (cut.major_original
@@ -80,7 +82,20 @@ theorem SphericalCut.literal_receiver_disc (cut : SphericalCut T A₀ a₁ u₁ 
     intro x y e
     obtain ⟨u, v, h, rfl, rfl, _⟩ := (L.edge_eq x y).1 e
     exact cut.core_literal h
-  refine ⟨f, L, R, fun _ => rfl, hR, drawR, hpart, hIR, host, ?_⟩
+  have exactVertex {x : ↥({a}ᶜ : Set (Fin n))} {B : Set SphereSpace} (hB : B ⊆ Δ) :
+      x ∈ L.vertices ∧ L.chart (L.drawing.pt x) ∈ B ↔
+        ∃ u, f u = x ∧ cut.coreDrawing.vertexPoint u ∈ B := by
+    constructor
+    · rintro ⟨hx, hu⟩
+      obtain ⟨u, _, rfl⟩ := L.vertices_eq ▸ hx
+      exact ⟨u, rfl, (L.vertex_position u) ▸ hu⟩
+    · rintro ⟨u, rfl, hu⟩
+      exact ⟨L.vertices_eq.symm ▸ ⟨u, hB hu, rfl⟩, (L.vertex_position u).symm ▸ hu⟩
+  have exactRim x := (show x ∈ rim ↔ x ∈ L.vertices ∧ L.chart (L.drawing.pt x) ∈ frontier Δ from
+    ⟨fun hx => ⟨hRpos _ hx, (locateR (hRpos _ hx)).1 hx⟩, fun hx => (locateR hx.1).2 hx.2⟩).trans
+      (exactVertex hΔ.isClosed.frontier_subset)
+  refine ⟨f, L, R, fun _ => rfl, hR, drawR, hpart, hIR, host, ?_,
+    fun x => locateI.trans (exactVertex interior_subset), exactRim⟩
   intro x hx y e
   obtain ⟨hxV, hxI⟩ := locateI.1 hx
   rw [L.vertices_eq] at hxV

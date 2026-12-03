@@ -9,6 +9,21 @@ namespace Paper2.HighTangle
 
 open GraphMinor GraphMinor.Surface GraphMinor.GM09 Graph Set SimpleGraph
 
+/-- Add the deleted vertex to an apex set of the remaining graph. -/
+theorem receiver_two_apex_of_apex_deletion {V : Type} [Finite V] {G : SimpleGraph V}
+    (a : V) (h : IsKApex 1 (delete G {a})) : IsTwoApex G := by
+  obtain ⟨S, size, planar⟩ := h
+  let A : Set V := {a} ∪ Subtype.val '' S
+  have card : A.ncard ≤ 2 := by
+    calc
+      A.ncard ≤ ({a} : Set V).ncard + (Subtype.val '' S).ncard := ncard_union_le _ _
+      _ = 1 + S.ncard := by rw [ncard_singleton, ncard_image_of_injective _ Subtype.val_injective]
+      _ ≤ 2 := by omega
+  refine ⟨A, card, planar.ofEmbedding ?_⟩
+  let vertex (x : {v // v ∉ A}) : ↥(({a} : Set V)ᶜ) := ⟨x.val, fun ha => x.2 (Or.inl ha)⟩
+  exact ⟨⟨fun x => ⟨vertex x, fun hx => x.2 (Or.inr (mem_image_of_mem _ hx))⟩,
+    fun _ _ eq => Subtype.ext (congrArg (fun z => z.val.val) eq)⟩, Iff.rfl⟩
+
 /-- At a nested receiver cut, the protected size supplies the
 cosmopolitan hypothesis. The almost rural case makes the host apex;
 the other possible outcome is a nested society obstruction. -/

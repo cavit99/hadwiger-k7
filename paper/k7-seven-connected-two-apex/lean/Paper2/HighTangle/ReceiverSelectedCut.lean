@@ -1,0 +1,149 @@
+module
+
+public import Paper2.HighTangle.ReceiverManyClean
+public import Paper2.HighTangle.ReceiverNestedCut
+public import Paper2.HighTangle.ReceiverProtectedRow
+public import Paper2.HighTangle.ReceiverProtectedSociety
+import Paper2.HighTangle.PackedWallRerouting
+import Paper2.Join
+
+@[expose] public section
+
+namespace Paper2.HighTangle
+
+open Set SimpleGraph Graph GraphMinor GraphMinor.GM09 GraphMinor.GM16 GraphMinor.Surface
+
+/-- Select a clean receiver copy and construct its exact nested exterior.
+The protected row remains inside the cut and supplies a lower bound on
+the number of strict interior host vertices. -/
+theorem SphericalCut.select_protected_receiver_cut
+    {n a₁ u₁ b₁ h b w r : ℕ} {H : SimpleGraph (Fin n)} {T : HostTangle H} {A₀ : Set (Fin n)}
+    (cut : SphericalCut T A₀ a₁ u₁ b₁ h) (C : TrackedClearing cut.coreDrawing.drawing cut.designated b)
+    (a : Fin n) (ha : a ∈ cut.major)
+    (cleared : ∀ c ∈ cut.major, c ≠ a → cut.apexNeighbours C.drawing c = ∅)
+    (hole : Fin (b + 1) → WallRectangle w) (working : Fin (b + 1) → Fin (r + 2) → WallRectangle w)
+    (low : Fin w) (htop : ∀ c, (hole c).top = low)
+    (contains : ∀ c i, (working c i).contains (hole c))
+    (space : ∀ c i, low.val + 1 < (working c i).top.val)
+    (nest : ∀ c ⦃i j⦄, i < j → (working c i).contains (working c j))
+    (columns : ∀ ⦃c d⦄, c < d → ∀ i j, (working c i).right + 1 < (working d j).left)
+    [LinearOrder ↥(receiverMultiOutside hole)]
+    (S : TemplateSubdivision (receiverMultiShell hole) (cut.coreDrawing.restrictGraph C.drawing))
+    {p : ℕ} (hp : 0 < p) (start : Fin (b + 1) → ℕ)
+    (startIn : ∀ c, (working c (Fin.last (r + 1))).left + 1 < start c)
+    (endIn : ∀ c, start c + p - 1 < (working c (Fin.last (r + 1))).right) :
+    let V := ↥({a}ᶜ : Set (Fin n))
+    let G := delete H {a}
+    let D := cut.coreDrawing.restrictDrawing C.subdrawing
+    ∃ (c : Fin (b + 1)) (A : ∀ i, RetainedWallEnclosure (working c i) low S D)
+      (K : Graph V (Sym2 V)) (E : Society V (Sym2 V)) (Γ : GraphDrawing K SphereSpace)
+      (ν : V → SphereSpace) (φ : Circle ≃ₜ discBd (interior (A (Fin.last (r + 1))).disc)ᶜ),
+      let B := (A (Fin.last (r + 1))).disc
+      let O := (interior B)ᶜ
+      (∀ ⦃i j⦄, i < j → (A j).disc ⊆ interior (A i).disc) ∧
+      (∀ f ∈ C.designated, Disjoint (A 0).disc f) ∧
+      K ≤ Graph.ofSimpleGraph G ∧ E.G ≤ Graph.ofSimpleGraph G ∧
+      K.vertexSet ∩ E.G.vertexSet = E.Ω.bar ∧ K.vertexSet ∪ E.G.vertexSet = univ ∧
+      K.edgeSet ∪ E.G.edgeSet = (Graph.ofSimpleGraph G).edgeSet ∧ Disjoint K.edgeSet E.G.edgeSet ∧
+      IsClosedDisc O ∧ Γ.drawing.U ⊆ B ∧ B ∩ O ⊆ discBd O ∧
+      (∀ v : K.vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val) ∧
+      AgreesWithOArcHomeo ν E.Ω (discBd O) φ ∧ IsNestedSociety E r ∧
+      p ≤ (K.vertexSet \ E.G.vertexSet).ncard := by
+  classical
+  intro V G D
+  obtain ⟨c, A, nested, clean⟩ := receiver_many_clean_working_discs hole working low htop contains space
+    nest columns S D C.designated C.designated_faces (by simpa using C.bound)
+  let inner := Fin.last (r + 1)
+  let mid (i : Fin r) : Fin (r + 2) := i.succ.castSucc
+  have firstMid (i : Fin r) : (0 : Fin (r + 2)) < mid i := by
+    change 0 < i.val + 1
+    omega
+  have midLast (i : Fin r) : mid i < inner := by
+    change i.val + 1 < r + 1
+    exact Nat.succ_lt_succ i.isLt
+  have middle (i j : Fin r) (hij : i < j) : mid i < mid j := Nat.succ_lt_succ hij
+  have hA : (A inner).disc ⊆ interior (A 0).disc := nested (by change 0 < r + 1; omega)
+  have upper : {v : WallVertex w | low ≤ v.2} ⊆ receiverMultiOutside hole := by
+    intro v hv d hd
+    exact hd.2.2.2.not_ge ((htop d).symm ▸ hv)
+  have exit : ((A 0).disc)ᶜ.Nonempty := by
+    let row : Fin w := ⟨(working c 0).top.val + 1, (working c 0).above⟩
+    have lowRow : low ≤ row := by
+      have := space c 0
+      change low.val ≤ (working c 0).top.val + 1
+      omega
+    let v : ↥(receiverMultiOutside hole) := ⟨(0, row), upper lowRow⟩
+    let W : (receiverMultiShell hole).Walk v v := .nil
+    have past : walkVertices W ⊆ {u | (working c 0).top < u.val.2} := by
+      intro u hu
+      have eq : u = v := List.mem_singleton.1 hu
+      subst u
+      exact Nat.lt_succ_self _
+    refine ⟨D.vertexPoint (S.vertex v), fun hz => ?_⟩
+    exact disjoint_left.1 (A 0).apart hz
+      ((A 0).above W past (S.drawnWalk_mem_of_mem_support D W W.start_mem_support))
+  let incl : cut.coreDrawing.restrictGraph C.drawing →g cut.coreGraph := ⟨Subtype.val, fun e => e.1⟩
+  have inj : Function.Injective incl := Subtype.val_injective
+  have positions (x : cut.coreDrawing.SurvivingVertices C.drawing) :
+      cut.coreDrawing.vertexPoint (incl x) = D.vertexPoint x := rfl
+  have edges (x y : cut.coreDrawing.SurvivingVertices C.drawing)
+      (e : (cut.coreDrawing.restrictGraph C.drawing).Adj x y) :
+      (cut.coreDrawing.edge ⟨s(incl x, incl y), incl.map_adj e⟩).val = (D.edge ⟨s(x, y), e⟩).val := rfl
+  let ring (i : Fin (r + 2)) := (S.liftWalk (A i).circuit).map incl
+  have simple (i : Fin (r + 2)) := (S.liftWalk_isCycle (A i).isCycle).map inj
+  have drawnRing (i : Fin (r + 2)) : frontier (A i).disc = cut.coreDrawing.walkTrace (ring i) :=
+    (A i).frontier_eq.trans (congrArg Drawing.U
+      (D.walkDrawing_map_eq cut.coreDrawing incl positions edges (S.liftWalk (A i).circuit))).symm
+  obtain ⟨K, E, Γ, ν, φ, f, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
+      drawn, meet, pos, order, nesting, _, strict⟩ :=
+    cut.receiver_nested_exterior_after_clearing C a ha cleared (A inner).isClosedDisc (A 0).isClosedDisc
+      exit clean hA (ring inner) (ring 0) (simple inner) (simple 0)
+      (drawnRing inner) (drawnRing 0) (fun i => (A (mid i)).disc)
+      (fun i => incl (S.vertex (A (mid i)).anchor)) (fun i => ring (mid i)) (fun i => simple (mid i))
+      (fun i => (A (mid i)).isClosedDisc) (fun i => drawnRing (mid i))
+      (fun i => ⟨nested (midLast i), nested (firstMid i)⟩) (fun i j hij => nested (middle i j hij))
+  obtain ⟨u, v, path, _, size, stay⟩ := (A inner).lift_protected_row upper hp (startIn c) (endIn c)
+    low le_rfl (Nat.lt_of_succ_lt (space c inner))
+  have enough := size.trans (ncard_le_ncard_of_injOn (f ∘ incl)
+    (fun x hx => strict (incl x) ((positions x).symm ▸ stay (D.vertex_mem_walkTrace path hx)))
+    (f.injective.comp inj).injOn)
+  exact ⟨c, A, K, E, Γ, ν, φ, nested, clean, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
+    drawn, meet, pos, order, nesting, enough⟩
+
+/-- In a selected protected receiver, the two rural outcomes are settled
+in the original host. In the obstruction outcome the retained collar
+owns no edge of the truncated society. -/
+theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTangleExternalInputs D) (r : ℕ) :
+    ∃ k : ℕ, 1 ≤ k ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}, IsSevenConnected G →
+      ∀ a : V, let X := ↥({a}ᶜ : Set V)
+      let H := delete G {a}
+      ∀ {K : Graph X (Sym2 X)} (E : Society X (Sym2 X)) (Γ : GraphDrawing K SphereSpace),
+        K ≤ Graph.ofSimpleGraph H → E.G ≤ Graph.ofSimpleGraph H →
+        K.vertexSet ∪ E.G.vertexSet = univ →
+        K.edgeSet ∪ E.G.edgeSet = (Graph.ofSimpleGraph H).edgeSet →
+        Disjoint K.edgeSet E.G.edgeSet → K.vertexSet ∩ E.G.vertexSet = E.Ω.bar →
+        ∀ {A O : Set SphereSpace}, IsClosedDisc O → Γ.drawing.U ⊆ A → A ∩ O ⊆ discBd O →
+        ∀ {ν : X → SphereSpace} {φ : Circle ≃ₜ discBd O},
+          (∀ v : K.vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val) →
+          AgreesWithOArcHomeo ν E.Ω (discBd O) φ →
+          ∀ p : ℕ, 3 ≤ p → (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * p →
+          p ≤ (K.vertexSet \ E.G.vertexSet).ncard → IsNestedSociety E r →
+          IsTwoApex G ∨ ∃ U N, IsPlanarTruncation E U N ∧
+            Disjoint N.G.edgeSet U.G.edgeSet ∧ IsNestedSociety U r ∧ HasSocietyObstruction U := by
+  obtain ⟨k, hk, reduce⟩ := receiver_reduce_protected_nested_society ext r
+  refine ⟨k, hk, ?_⟩
+  intro V fv G connected a X H K E Γ hK hE allV allE apart rim A O disc inside meet ν φ
+    register order p hp margin size nested
+  have conn : IsKConnected 6 H := by
+    simpa only [ncard_singleton] using IsKConnected.delete connected (S := {a}) (by rw [ncard_singleton]; decide)
+  have strict : (K.vertexSet \ E.G.vertexSet).Nonempty :=
+    (ncard_pos (Set.toFinite _)).1 ((show 0 < p by omega).trans_le size)
+  let : Nonempty SphereSpace := ⟨(disc.isOArc_discBd.some (1 : Circle)).val⟩
+  rcases reduce conn sphereSpace_isClosedSurface sphereSpace_isSphere E Γ hK hE allV allE apart rim
+    strict A disc inside meet register order p (size.trans (ncard_le_ncard sdiff_subset)) hp margin nested with
+    apex | ⟨U, N, truncate, hU, obstruction⟩
+  · exact Or.inl (receiver_two_apex_of_apex_deletion a apex)
+  · obtain ⟨M, truncation, _, _, _, _, edgeApart⟩ := truncate.edge_disjointify
+    exact Or.inr ⟨U, M, truncation, edgeApart, hU, obstruction⟩
+
+end Paper2.HighTangle

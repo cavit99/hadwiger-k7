@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.ReceiverDisc
+public import Paper2.HighTangle.Linkage
 
 @[expose] public section
 
@@ -113,10 +114,10 @@ theorem protected_disc_has_annular_paths [Finite V]
   have e : (delete G Z).Adj w' ⟨s, hsZ⟩ := (outer w'.val).2 hwB
   exact disjoint_left.1 hUD ⟨w', hw', rfl⟩ ⟨w', ConnectedComponent.sound e.reachable, rfl⟩
 
-/-- Outward stems, inward stems and separating guard cycles force as
-many disjoint gateway paths as the size of each family. -/
-theorem link_through_receiver_guards [Finite V] {A B : Set V} {q : ℕ}
-    (outward inward guard : Fin q → Set V)
+/-- The stems of the active ports meet every guard. Enough independent
+guards and inward stems let each active port have its own gateway path. -/
+theorem link_through_receiver_guards_of_le [Finite V] {A B : Set V} {t q : ℕ}
+    (le : t ≤ q) (outward : Fin t → Set V) (inward guard : Fin q → Set V)
     (connOut : ∀ i, (G.induce (outward i)).Connected)
     (connIn : ∀ i, (G.induce (inward i)).Connected)
     (connGuard : ∀ i, (G.induce (guard i)).Connected)
@@ -125,13 +126,13 @@ theorem link_through_receiver_guards [Finite V] {A B : Set V} {q : ℕ}
     (disjGuard : Pairwise fun i j => Disjoint (guard i) (guard j))
     (start : ∀ i, (outward i ∩ A).Nonempty) (finish : ∀ i, (inward i ∩ B).Nonempty)
     (meetOut : ∀ i j, (outward i ∩ guard j).Nonempty)
-    (meetIn : ∀ i j, (guard i ∩ inward j).Nonempty) : HasDisjointPaths G A B q := by
+    (meetIn : ∀ i j, (guard i ∩ inward j).Nonempty) : HasDisjointPaths G A B t := by
   classical
-  refine Menger.exists_disjointPaths G A B inferInstance q fun Z cut => ?_
+  refine Menger.exists_disjointPaths G A B inferInstance t fun Z cut => ?_
   by_contra! hZ
   obtain ⟨i, hi⟩ := exists_disjoint_member_of_small_set disjOut hZ
-  obtain ⟨j, hj⟩ := exists_disjoint_member_of_small_set disjIn hZ
-  obtain ⟨k, hk⟩ := exists_disjoint_member_of_small_set disjGuard hZ
+  obtain ⟨j, hj⟩ := exists_disjoint_member_of_small_set disjIn (hZ.trans_le le)
+  obtain ⟨k, hk⟩ := exists_disjoint_member_of_small_set disjGuard (hZ.trans_le le)
   obtain ⟨u, hu, huA⟩ := start i
   obtain ⟨v, hv, hvB⟩ := finish j
   obtain ⟨w, hw, hwg⟩ := meetOut i k
@@ -149,5 +150,65 @@ theorem link_through_receiver_guards [Finite V] {A B : Set V} {q : ℕ}
   rw [Walk.support_map] at ha'
   obtain ⟨b, _, rfl⟩ := List.mem_map.1 ha'
   exact disjoint_left.1 hUZ b.2 haZ
+
+/-- Equal numbers of stems and guards force that many disjoint links. -/
+theorem link_through_receiver_guards [Finite V] {A B : Set V} {q : ℕ}
+    (outward inward guard : Fin q → Set V)
+    (connOut : ∀ i, (G.induce (outward i)).Connected)
+    (connIn : ∀ i, (G.induce (inward i)).Connected)
+    (connGuard : ∀ i, (G.induce (guard i)).Connected)
+    (disjOut : Pairwise fun i j => Disjoint (outward i) (outward j))
+    (disjIn : Pairwise fun i j => Disjoint (inward i) (inward j))
+    (disjGuard : Pairwise fun i j => Disjoint (guard i) (guard j))
+    (start : ∀ i, (outward i ∩ A).Nonempty) (finish : ∀ i, (inward i ∩ B).Nonempty)
+    (meetOut : ∀ i j, (outward i ∩ guard j).Nonempty)
+    (meetIn : ∀ i j, (guard i ∩ inward j).Nonempty) : HasDisjointPaths G A B q :=
+  link_through_receiver_guards_of_le le_rfl outward inward guard connOut connIn connGuard
+    disjOut disjIn disjGuard start finish meetOut meetIn
+
+/-- A linkage indexed by all active ports meets the port set at its own
+source and the gateway set at its own target. Apply this inside the
+induced annulus to confine the links to the allowed vertices. -/
+theorem link_receiver_ports_through_guards [Finite V] (A B : Set V) {q : ℕ}
+    (le : A.ncard ≤ q) (outward : Fin A.ncard → Set V) (inward guard : Fin q → Set V)
+    (connOut : ∀ i, (G.induce (outward i)).Connected)
+    (connIn : ∀ i, (G.induce (inward i)).Connected)
+    (connGuard : ∀ i, (G.induce (guard i)).Connected)
+    (disjOut : Pairwise fun i j => Disjoint (outward i) (outward j))
+    (disjIn : Pairwise fun i j => Disjoint (inward i) (inward j))
+    (disjGuard : Pairwise fun i j => Disjoint (guard i) (guard j))
+    (start : ∀ i, (outward i ∩ A).Nonempty) (finish : ∀ i, (inward i ∩ B).Nonempty)
+    (meetOut : ∀ i j, (outward i ∩ guard j).Nonempty)
+    (meetIn : ∀ i j, (guard i ∩ inward j).Nonempty) :
+    ∃ L : SourceLinkage G A B, ∀ i : A,
+      {v | v ∈ (L.walk i).support} ∩ A = {i.val} ∧
+      {v | v ∈ (L.walk i).support} ∩ B = {L.finish i} := by
+  classical
+  obtain ⟨L⟩ := linkable_iff_sourceLinkage.1
+    (link_through_receiver_guards_of_le le outward inward guard connOut connIn connGuard
+      disjOut disjIn disjGuard start finish meetOut meetIn)
+  let F := (Set.toFinite B).toFinset
+  have firstHit (i : A) : ∃ b ∈ B, ∃ P : G.Walk i.val b, P.IsPath ∧
+      {v | v ∈ P.support} ⊆ {v | v ∈ (L.walk i).support} ∧ {v | v ∈ P.support} ∩ B = {b} := by
+    have hit : (F.filter fun v => v ∈ (L.walk i).support).Nonempty :=
+      ⟨L.finish i, Finset.mem_filter.2 ⟨(Set.toFinite B).mem_toFinset.2 (L.finish_mem i),
+        (L.walk i).end_mem_support⟩⟩
+    obtain ⟨b, hb, hP, first⟩ := (L.walk i).exists_mem_support_forall_mem_support_imp_eq F hit
+    have hB := (Set.toFinite B).mem_toFinset.1 hb
+    let P := (L.walk i).takeUntil b hP
+    refine ⟨b, hB, P, (L.isPath i).takeUntil hP, fun _ hx =>
+      (L.walk i).support_takeUntil_subset_support hP hx, ?_⟩
+    exact subset_antisymm (fun x hx => first x ((Set.toFinite B).mem_toFinset.2 hx.2) hx.1)
+      (singleton_subset_iff.2 ⟨P.end_mem_support, hB⟩)
+  choose target target_mem path simple sub meet using firstHit
+  let L' : SourceLinkage G A B := ⟨target, target_mem, path, simple,
+    fun i j h => (L.disjoint h).mono (sub i) (sub j)⟩
+  refine ⟨L', fun i => ⟨?_, meet i⟩⟩
+  refine subset_antisymm ?_ (singleton_subset_iff.2 ⟨(L'.walk i).start_mem_support, i.2⟩)
+  rintro v ⟨hv, hA⟩
+  let j : A := ⟨v, hA⟩
+  by_contra ne
+  have hij : i ≠ j := fun eq => ne (congrArg Subtype.val eq.symm)
+  exact disjoint_left.1 (L'.disjoint hij) hv (L'.walk j).start_mem_support
 
 end Paper2.HighTangle

@@ -39,7 +39,7 @@ theorem SphericalCut.receiver_cut_after_clearing (cut : SphericalCut T A₀ a₁
       K.vertexSet \ E.G.vertexSet = {v ∈ K.vertexSet | ν v ∈ interior Δ} := by
   classical
   intro V J B
-  obtain ⟨f, L, R, _, hR, trace, partition, sep, host, incidence⟩ :=
+  obtain ⟨f, L, R, _, hR, trace, partition, sep, host, incidence, _, _⟩ :=
     cut.literal_receiver_disc C a ha cleared hΔ outside clean P hP front
   let F := L.drawing.cycleImage R.support.dropLast
   let rim : Set V := {x | x ∈ R.support.dropLast}

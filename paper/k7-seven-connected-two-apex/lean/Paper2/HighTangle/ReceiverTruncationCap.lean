@@ -12,6 +12,33 @@ namespace Paper2.HighTangle
 
 open Set SimpleGraph Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
 
+/-- Assign shared rim edges to the retained society before drawing the
+remaining collar. Its original vertices and both cyclic orders are kept. -/
+theorem IsPlanarTruncation.edge_disjointify {V E : Type} {S U : Society V E}
+    {N : Neighborhood V E} (h : IsPlanarTruncation S U N) :
+    ∃ M : Neighborhood V E, IsPlanarTruncation S U M ∧
+      M.G.vertexSet = N.G.vertexSet ∧ M.G.edgeSet = N.G.edgeSet \ U.G.edgeSet ∧
+      M.Ω = N.Ω ∧ M.Ω₀ = N.Ω₀ ∧ Disjoint M.G.edgeSet U.G.edgeSet := by
+  obtain ⟨us, ns, cover, outer, inner, shared, rural⟩ := h
+  let M : Neighborhood V E := ⟨N.G.deleteEdges U.G.edgeSet, N.Ω, N.Ω₀, N.finite_V,
+    N.finite_E.subset sdiff_subset, N.bar_subset, N.bar₀_subset⟩
+  have mn : M.G ≤ N.G := Graph.deleteEdges_le
+  have ms := mn.trans ns
+  have verts : M.G.vertexSet = N.G.vertexSet := rfl
+  have edges : M.G.edgeSet = N.G.edgeSet \ U.G.edgeSet := rfl
+  have same : subgraphUnion S.G U.G M.G = subgraphUnion S.G U.G N.G := by
+    refine (Compatible.of_le_le (subgraphUnion_le us ms) (subgraphUnion_le us ns)).ext ?_ ?_
+    · rw [vertexSet_subgraphUnion, vertexSet_subgraphUnion, verts]
+    · rw [edgeSet_subgraphUnion us ms, edgeSet_subgraphUnion us ns, edges]
+      ext e
+      simp only [mem_union, mem_sdiff]
+      tauto
+  have hR : M.IsRural := rural.ofSubgraph mn
+    (inter_eq_left.2 N.bar_subset).symm (fun _ _ _ he => he)
+    (inter_eq_left.2 N.bar₀_subset).symm (fun _ _ _ he => he)
+  exact ⟨M, ⟨us, ms, same.trans cover, outer, inner, verts.symm ▸ shared, hR⟩,
+    verts, edges, rfl, rfl, edges.symm ▸ disjoint_sdiff_left⟩
+
 variable {V S : Type} [TopologicalSpace S] [T2Space S] [Nonempty S] {G : SimpleGraph V}
 
 private theorem toSimpleGraph_label_iso {K : Graph V (Sym2 V)} (leHost : K ≤ Graph.ofSimpleGraph G) :

@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.ReceiverSociety
+import GraphMinor.GM09.Basic
 
 @[expose] public section
 
@@ -113,5 +114,74 @@ theorem receiver_cut_isKConnected [Finite V] {G : SimpleGraph V} {K : Graph V (S
     · exact ⟨by_contra fun hn => hx (Or.inr (Or.inl ⟨h₂x, hn⟩)), h₂x⟩
   have hk := (hG.2 A B hA hB hab hsep).trans ((ncard_le_ncard hc).trans hcard)
   exact hm.not_ge hk
+
+/-- The collar between two exact cuts retains the outer disc edges that
+were assigned to the inner exterior. The remaining exterior shares just
+its rim with this collar. -/
+def receiverCutCollar (inner outer : Graph V (Sym2 V)) (I : Set V) : Graph V (Sym2 V) :=
+  (outer.induce (outer.vertexSet ∩ Iᶜ)).restrict inner.edgeSetᶜ
+
+theorem receiver_nested_cut_decomposition [Finite V] {G : SimpleGraph V}
+    {inner outer : Graph V (Sym2 V)} (houter : outer ≤ Graph.ofSimpleGraph G)
+    (nested : inner ≤ outer) {I J : Set V} {Ω Φ : CyclicPerm V}
+    (rim : inner.vertexSet = I ∪ Ω.bar) (innerRim : Ω.bar ⊆ Iᶜ) (outerRim : Φ.bar ⊆ Jᶜ)
+    (outside : outer.vertexSet = J ∪ Φ.bar) (strict : inner.vertexSet ⊆ J)
+    (incident : ∀ ⦃e x y⦄, (Graph.ofSimpleGraph G).IsLink e x y →
+      x ∈ J ∨ y ∈ J → e ∈ outer.edgeSet) :
+    let E := receiverCutSociety G inner I Ω innerRim
+    let U := receiverCutSociety G outer J Φ outerRim
+    let K := receiverCutCollar inner outer I
+    U.G ≤ E.G ∧ K ≤ E.G ∧ subgraphUnion E.G U.G K = E.G ∧
+      U.G.vertexSet ∩ K.vertexSet = Φ.bar ∧ Ω.bar ⊆ K.vertexSet ∧
+      Disjoint U.G.edgeSet K.edgeSet := by
+  intro E U K
+  have hIJ : I ⊆ J := fun _ hx => strict (rim.symm ▸ Or.inl hx)
+  have eV : E.G.vertexSet = Iᶜ := rfl
+  have uV : U.G.vertexSet = Jᶜ := rfl
+  have kV : K.vertexSet = outer.vertexSet ∩ Iᶜ := rfl
+  have uE : U.G.edgeSet = ((Graph.ofSimpleGraph G).induce Jᶜ).edgeSet ∩ outer.edgeSetᶜ := rfl
+  have kE : K.edgeSet = (outer.induce (outer.vertexSet ∩ Iᶜ)).edgeSet ∩ inner.edgeSetᶜ := rfl
+  have hU : U.G ≤ E.G := by
+    refine ⟨fun _ hx => fun hi => hx (hIJ hi), ?_⟩
+    intro e x y link
+    obtain ⟨he, host, hx, hy⟩ := link
+    exact ⟨fun hi => he (nested.edgeSet_mono hi), host, fun hi => hx (hIJ hi), fun hi => hy (hIJ hi)⟩
+  have hK : K ≤ E.G := by
+    refine ⟨fun _ hx => hx.2, ?_⟩
+    intro e x y link
+    obtain ⟨he, hout, hx, hy⟩ := link
+    exact ⟨he, houter.isLink_mono hout, hx.2, hy.2⟩
+  have coverV : U.G.vertexSet ∪ K.vertexSet = E.G.vertexSet := by
+    rw [eV, uV, kV, outside]
+    ext x
+    constructor
+    · rintro (h | h)
+      · exact fun hi => h (hIJ hi)
+      · exact h.2
+    · intro hi
+      by_cases hj : x ∈ J
+      · exact Or.inr ⟨Or.inl hj, hi⟩
+      · exact Or.inl hj
+  have coverE : U.G.edgeSet ∪ K.edgeSet = E.G.edgeSet := by
+    refine (union_subset hU.edgeSet_mono hK.edgeSet_mono).antisymm ?_
+    intro e he
+    obtain ⟨x, y, hinner, host, hx, hy⟩ := E.G.exists_isLink_of_mem_edgeSet he
+    by_cases hout : e ∈ outer.edgeSet
+    · have link := (houter.isLink_iff hout).2 host
+      exact Or.inr ((show K.IsLink e x y from
+        ⟨hinner, link, ⟨link.left_mem, hx⟩, ⟨link.right_mem, hy⟩⟩).edge_mem)
+    · have hJ : x ∉ J ∧ y ∉ J := ⟨fun h => hout (incident host (Or.inl h)),
+        fun h => hout (incident host (Or.inr h))⟩
+      exact Or.inl ((show U.G.IsLink e x y from ⟨hout, host, hJ.1, hJ.2⟩).edge_mem)
+  refine ⟨hU, hK, (Compatible.of_le_le (subgraphUnion_le hU hK) le_rfl).ext ?_ ?_, ?_, ?_, ?_⟩
+  · rw [vertexSet_subgraphUnion, coverV]
+  · rw [edgeSet_subgraphUnion hU hK, coverE]
+  · rw [uV, kV, outside]
+    refine subset_antisymm ?_ (fun _ hx => ⟨outerRim hx, Or.inr hx, fun hi => outerRim hx (hIJ hi)⟩)
+    exact fun _ hx => hx.2.1.resolve_left hx.1
+  · exact fun _ hx => ⟨nested.vertexSet_mono (rim.symm ▸ Or.inr hx), innerRim hx⟩
+  · rw [uE, kE]
+    exact disjoint_left.2 fun e he hk => he.2
+      ((Graph.induce_le (inter_subset_left : outer.vertexSet ∩ Iᶜ ⊆ outer.vertexSet)).edgeSet_mono hk.1)
 
 end Paper2.HighTangle

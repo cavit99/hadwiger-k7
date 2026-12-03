@@ -78,6 +78,7 @@ public import Paper2.HighTangle.ReceiverCosmopolitan
 public import Paper2.HighTangle.ReceiverBand
 public import Paper2.HighTangle.ReceiverCollar
 public import Paper2.HighTangle.ReceiverCombing
+public import Paper2.HighTangle.ReceiverCombedForest
 public import Paper2.HighTangle.ReceiverCut
 public import Paper2.HighTangle.ReceiverDegrees
 public import Paper2.HighTangle.ReceiverDoublecross
@@ -90,8 +91,11 @@ public import Paper2.HighTangle.ReceiverBelt
 public import Paper2.HighTangle.ReceiverClearedDisc
 public import Paper2.HighTangle.ReceiverCap
 public import Paper2.HighTangle.ReceiverTruncationCap
+public import Paper2.HighTangle.ReceiverWitnessForest
 public import Paper2.HighTangle.ReceiverSphericalCut
+public import Paper2.HighTangle.ReceiverSelectedCut
 public import Paper2.HighTangle.ReceiverProtectedSociety
+public import Paper2.HighTangle.ReceiverReconstructedNest
 public import Paper2.HighTangle.ReceiverCompressedDrawing
 public import Paper2.HighTangle.ReceiverMarkedArms
 public import Paper2.HighTangle.ReceiverCatalogue
@@ -101,6 +105,9 @@ public import Paper2.HighTangle.ReceiverTurtle
 public import Paper2.HighTangle.ReceiverShellPlanting
 public import Paper2.HighTangle.ReceiverShellProtection
 public import Paper2.HighTangle.ReceiverManyClean
+public import Paper2.HighTangle.ReceiverModelBoundary
+public import Paper2.HighTangle.ReceiverModelGluing
+public import Paper2.HighTangle.ReceiverNestedCut
 public import Paper2.HighTangle.ReceiverManyCatalogue
 public import Paper2.HighTangle.ReceiverManyLayout
 public import Paper2.HighTangle.ReceiverProtectedRow
