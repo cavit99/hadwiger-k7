@@ -15,7 +15,7 @@ section
 
 variable {j : ℕ} [NeZero j] [NeZero (2 * j)]
 
-private def seam (r : Fin (2 * j)) (x : Fin j) : Fin j :=
+def seam (r : Fin (2 * j)) (x : Fin j) : Fin j :=
   if r.val + 1 = 2 * j then -x else x
 
 omit [NeZero j] [NeZero (2 * j)] in
@@ -26,7 +26,7 @@ omit [NeZero j] [NeZero (2 * j)] in
 private theorem seam_injective (r : Fin (2 * j)) : Function.Injective (seam r) :=
   (show Function.Involutive (seam r) from seam_twice r).injective
 
-private def stagger (hj : 4 ≤ j) (r : Fin (2 * j)) : Fin j :=
+def stagger (hj : 4 ≤ j) (r : Fin (2 * j)) : Fin j :=
   ⟨r.val % 2, by omega⟩
 
 private theorem fin_one_val {n : ℕ} [NeZero n] (hn : 2 ≤ n) : (1 : Fin n).val = 1 := by
@@ -105,7 +105,7 @@ private theorem forward_iff (hj : 4 ≤ j) (x y : Fin j) (r s : Fin (2 * j)) :
   unfold kleinMeshRelation
   simp only [← seam_value r y, ← row, ← col₁, ← col₀, ← col₂, Fin.val_inj, col_iff]
 
-private theorem in_row (hj : 4 ≤ j) (x y : Fin j) (r : Fin (2 * j)) :
+theorem in_row (hj : 4 ≤ j) (x y : Fin j) (r : Fin (2 * j)) :
     (kleinMesh j).Adj (x,r) (y,r) ↔ x + 1 = y ∨ y + 1 = x := by
   have hr : r + 1 ≠ r := fun h =>
     (fin_small_ne_zero (by omega : 4 ≤ 2 * j)).1 (add_left_cancel (h.trans (add_zero r).symm))
@@ -121,7 +121,7 @@ private theorem in_row (hj : 4 ≤ j) (x y : Fin j) (r : Fin (2 * j)) :
     subst y
     exact hn (add_left_cancel ((h.elim id id).trans (add_zero _).symm))
 
-private theorem next_row (hj : 4 ≤ j) (x y : Fin j) (r : Fin (2 * j)) :
+theorem next_row (hj : 4 ≤ j) (x y : Fin j) (r : Fin (2 * j)) :
     (kleinMesh j).Adj (x,r) (y,r+1) ↔
       seam r (x + stagger hj r) = y ∨ seam r (x + stagger hj r - 1) = y := by
   have hsmall := fin_small_ne_zero (by omega : 4 ≤ 2 * j)

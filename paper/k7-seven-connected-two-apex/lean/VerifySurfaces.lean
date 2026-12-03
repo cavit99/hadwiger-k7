@@ -163,6 +163,16 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.no_six_common_neighbour_paths
 #check_surface_axioms Paper2.Surfaces.projective_core_order_of_rooted_zones
 #check_surface_axioms Paper2.Surfaces.kleinMesh_fourConnected
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.in_row
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.next_row
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_fundamental
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_surjective
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_translate
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_glide
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.latticeProjection_eq_of_close
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_step
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.axialProjection_injectiveOn_box
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.jump_paths_in_axial_chart
 #check_surface_axioms Paper2.Surfaces.LiteralDrawing.ofInduced
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.ofVortexFreeInduced
 #check_surface_axioms Paper2.Surfaces.LabelledDrawing.boundary_uses_whole_edges

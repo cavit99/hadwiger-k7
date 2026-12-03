@@ -16,6 +16,7 @@ public import Paper2.Surfaces.TriangularLinks
 public import Paper2.Surfaces.KleinMeshConnectivity
 public import Paper2.Surfaces.KleinApproximation
 public import Paper2.Surfaces.KleinFacialDisks
+public import Paper2.Surfaces.KleinLattice
 public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
 public import Paper2.Surfaces.DoubleSplit
