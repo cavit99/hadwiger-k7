@@ -33,13 +33,16 @@ theorem quotient_of_registered_annular_arms [Finite V] {ι : Type} [Fintype ι]
       Finite W ∧ (∀ w, (G.induce (f ⁻¹' {w})).Connected) ∧
       (∀ k, f ⁻¹' {block k} = walkVertices ((R k.1).contact k.2)) ∧
       (∀ v, (∀ k : ι × Bool, v ∉ walkVertices ((R k.1).contact k.2)) → f ⁻¹' {f v} = {v}) ∧
-      C₀.IsCycle ∧ φ.cycleImage C₀.support.dropLast = φ.cycleImage C.support.dropLast ∧
+      C₀.IsCycle ∧ walkVertices C₀ = walkVertices C ∧
+      φ.cycleImage C₀.support.dropLast = φ.cycleImage C.support.dropLast ∧
       C'.IsCycle ∧ D'.IsCycle ∧ walkVertices C' = f '' walkVertices C ∧ walkVertices D' = f '' walkVertices D ∧
       Disjoint (walkVertices C') (walkVertices D') ∧
       (∀ i, r i < C₀.length ∧ C₀.getVert (r i) = (R i).left) ∧
       (∀ i, p i < C'.length ∧ C'.getVert (p i) = f (R i).left) ∧
       (∀ i, q i < D'.length ∧ D'.getVert (q i) = f (R i).right) ∧
       (∀ i j, p i < p j ↔ r i < r j) ∧ (∀ i j, p i < p j → q i < q j) ∧
+      (∀ i j : ℕ, i < j → j < C₀.length → f (C₀.getVert i) ≠ f (C₀.getVert j) →
+        ∃ k l : ℕ, k < l ∧ l < C'.length ∧ C'.getVert k = f (C₀.getVert i) ∧ C'.getVert l = f (C₀.getVert j)) ∧
       ∀ i, (rail i).IsPath ∧ walkVertices (rail i) = f '' walkVertices (R i).rail ∧
         Disjoint (walkInterior (rail i)) (walkVertices C' ∪ walkVertices D') := by
   let B (k : ι × Bool) := walkVertices ((R k.1).contact k.2)
@@ -100,7 +103,7 @@ theorem quotient_of_registered_annular_arms [Finite V] {ι : Type} [Fintype ι]
     · obtain ⟨v, hvB, hvD⟩ := hk
       exact (Set.disjoint_left.1 hCD (by simpa only [h', Bool.false_eq_true, ite_false] using hB k hvB) hvD).elim
     · simpa only [h', ite_true] using ((R k.1).contact_edges k.2 e he).2
-  obtain ⟨x', y', C₀, C', D', r, p, q, h₀, hGeom, hc', hd', hCV, hDV, hpos, hp, hq, hEq, hreg⟩ :=
+  obtain ⟨x', y', C₀, C', D', r, p, q, h₀, hC₀V, hGeom, hc', hd', hCV, hDV, hpos, hp, hq, hEq, hreg, hAll⟩ :=
     registered_feet_of_contact_quotient hsize φ f block B fibre fixe
       (fun k => (R k.1).start k.2) (fun k => (R k.1).finish k.2) (fun k => (R k.1).contact k.2)
       (fun _ => rfl) C D hc hd shareC shareD (fun i => (R i).left) (fun i => (R i).right)
@@ -112,8 +115,8 @@ theorem quotient_of_registered_annular_arms [Finite V] {ι : Type} [Fintype ι]
     exact Set.disjoint_left.2 (fun z ⟨v, hv, h'⟩ ⟨u, hu, h''⟩ => Bdis hv hu (h'.trans h''.symm))
   have lift (i) := (R i).project_rail f (Bdis (hleft i).2 (hright i).2) fixed
   choose rail hPath hRailV hOff using lift
-  refine ⟨W, f, block, x', y', C₀, C', D', r, p, q, rail, hW, conn, fibre, fixe, h₀, hGeom,
-    hc', hd', hCV, hDV, apart, hpos, hp, hq, hEq, hreg, fun i => ⟨hPath i, hRailV i, ?_⟩⟩
+  refine ⟨W, f, block, x', y', C₀, C', D', r, p, q, rail, hW, conn, fibre, fixe, h₀, hC₀V, hGeom,
+    hc', hd', hCV, hDV, apart, hpos, hp, hq, hEq, hreg, hAll, fun i => ⟨hPath i, hRailV i, ?_⟩⟩
   rw [hCV, hDV, ← image_union]
   exact hOff i
 

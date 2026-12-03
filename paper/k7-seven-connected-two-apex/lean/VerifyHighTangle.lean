@@ -454,6 +454,25 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_reduce_to_nested_obstruction
 #print axioms Paper2.HighTangle.plane_surjective_arc_collapse_closed
 #print axioms Paper2.HighTangle.planar_edge_quotient_transport_closed
+#print axioms Paper2.HighTangle.replace_registered_feet_by_representatives
+#print axioms Paper2.HighTangle.ShortClosedStar.rim_subset_vertices
+#print axioms Paper2.HighTangle.high_tangle_of_receiver_and_packed_fans
+#print axioms Paper2.HighTangle.Fan.bypass_on_ordered_rim
+#print axioms Paper2.HighTangle.walkVertices_map_eq_image
+#print axioms Paper2.HighTangle.walkInterior_map_eq_image
+#print axioms Paper2.HighTangle.quotient_preimage_of_whole_contact_blocks
+#print axioms Paper2.HighTangle.Fan.cavity_carrier_injOn
+#print axioms Paper2.HighTangle.fan_ladder_routing_of_cavity
+#print axioms Paper2.HighTangle.extend_induced_contact_quotient
+#print axioms Paper2.HighTangle.planar_of_registered_cavity_routings
+#print axioms Paper2.HighTangle.FanLadderRouting.map_routing
+#print axioms Paper2.HighTangle.sorted_fan_feet_nonalternating
+#print axioms Paper2.HighTangle.planar_of_component_fan_routings
+#print axioms Paper2.HighTangle.path_trace_in_chart
+#print axioms Paper2.HighTangle.cycle_trace_in_chart
+#print axioms Paper2.HighTangle.working_disc_in_chart
+#print axioms Paper2.HighTangle.plant_marked_receiver_and_literal_collar
+#print axioms Paper2.HighTangle.realize_template_in_marked_receiver
 
 open Lean Elab Command in
 run_cmd do
@@ -909,7 +928,26 @@ run_cmd do
       ``Paper2.HighTangle.receiver_split_doublecross_bumps,
       ``Paper2.HighTangle.receiver_reduce_to_nested_obstruction,
       ``Paper2.HighTangle.plane_surjective_arc_collapse_closed,
-      ``Paper2.HighTangle.planar_edge_quotient_transport_closed] do
+      ``Paper2.HighTangle.planar_edge_quotient_transport_closed,
+      ``Paper2.HighTangle.replace_registered_feet_by_representatives,
+      ``Paper2.HighTangle.ShortClosedStar.rim_subset_vertices,
+      ``Paper2.HighTangle.high_tangle_of_receiver_and_packed_fans,
+      ``Paper2.HighTangle.Fan.bypass_on_ordered_rim,
+      ``Paper2.HighTangle.walkVertices_map_eq_image,
+      ``Paper2.HighTangle.walkInterior_map_eq_image,
+      ``Paper2.HighTangle.quotient_preimage_of_whole_contact_blocks,
+      ``Paper2.HighTangle.Fan.cavity_carrier_injOn,
+      ``Paper2.HighTangle.fan_ladder_routing_of_cavity,
+      ``Paper2.HighTangle.extend_induced_contact_quotient,
+      ``Paper2.HighTangle.planar_of_registered_cavity_routings,
+      ``Paper2.HighTangle.FanLadderRouting.map_routing,
+      ``Paper2.HighTangle.sorted_fan_feet_nonalternating,
+      ``Paper2.HighTangle.planar_of_component_fan_routings,
+      ``Paper2.HighTangle.path_trace_in_chart,
+      ``Paper2.HighTangle.cycle_trace_in_chart,
+      ``Paper2.HighTangle.working_disc_in_chart,
+      ``Paper2.HighTangle.plant_marked_receiver_and_literal_collar,
+      ``Paper2.HighTangle.realize_template_in_marked_receiver] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

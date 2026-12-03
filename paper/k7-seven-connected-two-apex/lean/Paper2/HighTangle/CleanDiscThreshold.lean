@@ -9,19 +9,24 @@ namespace Paper2.HighTangle
 
 open GraphMinor Surface Set
 
-/-- The wall-based clean-disc reduction uses the two-dispersed theorem at
-its original face budget. The remaining dispersion test is evaluated
-in the smaller drawing at the increased face budget. -/
-theorem clean_wall_system_of_one_dispersed {D : ArrangementProjection}
-    (ext : HighTangleExternalInputs D) (faceBound rings guards width : ℕ)
-    (one : ∀ faces : ℕ, ∃ r m : ℕ,
+/-- The one-dispersed-apex implication in the drawing that remains after
+clearing any other major apex. -/
+abbrev OneDispersedInClearedCut : Prop :=
+  ∀ faces : ℕ, ∃ r m : ℕ,
       ∀ {n a₁ u₁ b h : ℕ} {G : SimpleGraph (Fin n)} {T : HostTangle G} {A₀ : Set (Fin n)}
         (cut : SphericalCut T A₀ a₁ u₁ b h), IsSevenConnected G → ¬ HasK7Minor G →
         ∀ (C : TrackedClearing cut.coreDrawing.drawing cut.designated faces)
           {θ : ℕ} {t : Set (Hypergraph SphereSpace (Set SphereSpace) × Hypergraph SphereSpace (Set SphereSpace))}
           {d : Set SphereSpace → Set SphereSpace → ℕ}, GM14.HasTangleMetric C.drawing θ t d →
           r ≤ θ → ∀ a ∈ cut.major, (∀ c ∈ cut.major, c ≠ a → cut.apexNeighbours C.drawing c = ∅) →
-          cut.ApexDispersed C.drawing d r m a → IsTwoApex G) :
+          cut.ApexDispersed C.drawing d r m a → IsTwoApex G
+
+/-- The wall-based clean-disc reduction uses the two-dispersed theorem at
+its original face budget and the remaining dispersion test at the
+increased face budget. -/
+theorem clean_wall_system_of_one_dispersed {D : ArrangementProjection}
+    (ext : HighTangleExternalInputs D) (faceBound rings guards width : ℕ)
+    (one : OneDispersedInClearedCut) :
     ∃ order : ℕ, 1 ≤ order ∧ ∀ {n a₁ u₁ h : ℕ} {G : SimpleGraph (Fin n)}
       {T : HostTangle G} {A₀ : Set (Fin n)} (cut : SphericalCut T A₀ a₁ u₁ faceBound h),
       IsSevenConnected G → ¬ HasK7Minor G → order ≤ h →

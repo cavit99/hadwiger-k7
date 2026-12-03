@@ -1,6 +1,7 @@
 module
 
 public import Paper2.HighTangle.ShortStarAssembly
+import Paper2.HighTangle.StarFanBypass
 
 @[expose] public section
 
@@ -33,6 +34,30 @@ theorem ShortClosedStar.vertices_eq {d : PlaneEmbedding F univ} {x : W}
       have hj : (B.face j).val = (A.face i).val := congrArg Subtype.val (B.face.apply_symm_apply _)
       exact Or.inr (Or.inr (mem_iUnion.2 ⟨j, (onFace B j v).2 (hj.symm ▸ (onFace A i v).1 hi)⟩))
   exact le_antisymm (incl S R) (incl R S)
+
+/-- The boundary of the star is carried by its five literal facial
+cycles, so each rim vertex belongs to the closed star. -/
+theorem ShortClosedStar.rim_subset_vertices {d : PlaneEmbedding F univ} {x : W}
+    (S : ShortClosedStar d x) : {v | v ∈ S.rim} ⊆ S.vertices := by
+  let Δ := ⋃ i, closure (S.face i).val
+  intro v hv
+  have hvR : d.pt v ∈ d.cycleImage S.rim := by
+    obtain ⟨_, C, hC, h⟩ := cycle_walk_of_list S.rim_cycle
+    rw [← h] at hv ⊢
+    exact (pt_mem_cycleImage_iff d C hC v).2 hv
+  have hvB : d.pt v ∈ discBd Δ := S.rim_boundary.symm ▸ hvR
+  obtain ⟨i, hi⟩ := mem_iUnion.1 (discBd_subset Δ hvB)
+  have hOut : d.pt v ∉ (S.face i).val := by
+    intro hi'
+    have hfopen := (d.isOpen_of_mem_faces (S.face i).2.1).1
+    have hiΔ : (S.face i).val ⊆ Δ := subset_closure.trans (subset_iUnion (fun j => closure (S.face j).val) i)
+    have hvΔ : d.pt v ∈ interior Δ := hfopen.subset_interior_iff.2 hiΔ hi'
+    rw [← subBd_eq_discBd_complex S.disc, GraphMinor.Surface.subBd_eq_frontier] at hvB
+    exact hvB.2 hvΔ
+  have hFront : d.pt v ∈ frontier (S.face i).val :=
+    ⟨hi, fun h => hOut (interior_subset h)⟩
+  rw [S.boundary i, pt_mem_cycleImage_iff d _ (S.simpleCycle i)] at hFront
+  exact Or.inr (Or.inr (mem_iUnion.2 ⟨i, List.mem_of_mem_dropLast hFront⟩))
 
 /-- Clean guarded grids supply the deletion-robust premise of Lemma 4.7,
 while retaining the cavity of each selected star in the original drawing. -/

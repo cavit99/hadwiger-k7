@@ -189,6 +189,7 @@ theorem SurfaceGraphDrawing.register_working_rims {V : Type} {F : SimpleGraph V}
       (W : ∀ i, AnnularArm (P i) L R),
       L.IsCycle ∧ R.IsCycle ∧ (C 0).V = d.vertexPoint '' walkVertices L ∧
       (C 1).V = d.vertexPoint '' walkVertices R ∧
+      (C 0).E = d.edgePoint '' {e | e ∈ L.edges} ∧ (C 1).E = d.edgePoint '' {e | e ∈ R.edges} ∧
       (∀ i, d.vertexPoint (b i) = Y i ∧ (P i).IsPath ∧ (Q i).V = d.vertexPoint '' walkVertices (P i)) ∧
       (Pairwise fun k l : ι × Bool => Disjoint (walkVertices ((W k.1).contact k.2))
         (walkVertices ((W l.1).contact l.2))) ∧
@@ -236,7 +237,8 @@ theorem SurfaceGraphDrawing.register_working_rims {V : Type} {F : SimpleGraph V}
     hInner.2.1 hOuter.2.1 hAB (hC 0).1 (hC 1).1 hInner.2.2 hOuter.2.2 L R hLV hRV hLE hRE a b P Q
     (fun i => ⟨(hQ i).1, by rw [hPos]; exact (hQ i).2⟩) hPV hPE hQD hStart
     (fun i => by rw [hPos]; exact hbOut i) (fun i => touch i 0) (fun i => touch i 1)
-  exact ⟨x, y, L, R, b, P, W, hL, hR, hLV, hRV, fun i => ⟨hPos i, hP i, hPV i⟩, hApart, hIn, hOrder⟩
+  exact ⟨x, y, L, R, b, P, W, hL, hR, hLV, hRV, hLE, hRE,
+    fun i => ⟨hPos i, hP i, hPV i⟩, hApart, hIn, hOrder⟩
 
 /-- Stop a rerouted arm at its first working-rim vertex and keep the
 original prefix labels. Its last vertex and the proper rail's first

@@ -43,6 +43,11 @@ public import Paper2.HighTangle.FanIntervals
 public import Paper2.HighTangle.FanRouting
 public import Paper2.HighTangle.FanRimAlignment
 public import Paper2.HighTangle.PackedWallRerouting
+public import Paper2.HighTangle.PackedWallPlane
+public import Paper2.HighTangle.CavityFanRouting
+public import Paper2.HighTangle.FanRoutingMap
+public import Paper2.HighTangle.ReceiverPlanting
+public import Paper2.HighTangle.HighTangleAssembly
 public import Paper2.HighTangle.PackedContactQuotient
 public import Paper2.HighTangle.ReceiverNearRural
 public import Paper2.HighTangle.ReceiverPathPieces

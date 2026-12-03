@@ -101,14 +101,12 @@ theorem SphericalCut.CleanWallSystem.star_avoids_working_disc {n b₁ order b ri
       omega
     exact S.ordered hi hv)
 
-set_option maxHeartbeats 1000000 in
-/-- Lemmas 4.6 and 4.7, applied to the literal guarded grids. The component
-and its plane chart retain the original spherical vertex and edge positions. -/
-theorem SphericalCut.pack_clean_wall_fans (lt : LT2019_3_5) (fmw : FMW2013_9) (u : ℕ) :
-    ∃ h : ℕ, ∀ {n b₁ order b rings : ℕ} {G : SimpleGraph (Fin n)} {T : HostTangle G} {A₀ : Set (Fin n)}
-      (cut : SphericalCut T A₀ a₁ u₁ b₁ order) {C : TrackedClearing cut.coreDrawing.drawing cut.designated b}
-      (S : cut.CleanWallSystem C rings (h + 1) (shortStarGridWidth a₁ u₁ h)),
-      IsSevenConnected G → ¬ HasK7Minor G →
+/-- Packed fans and star cavities on the literal wall component, with a
+chart retaining the original spherical vertex and edge positions. -/
+abbrev SphericalCut.HasPackedWallFans {n b₁ order b rings guards width : ℕ}
+    {G : SimpleGraph (Fin n)} {T : HostTangle G} {A₀ : Set (Fin n)}
+    (cut : SphericalCut T A₀ a₁ u₁ b₁ order) {C : TrackedClearing cut.coreDrawing.drawing cut.designated b}
+    (S : cut.CleanWallSystem C rings guards width) (u : ℕ) : Prop :=
       ∃ (R : Set (Fin n)) (inc : R ⊆ cut.vertices) (d : PlaneEmbedding (G.induce R) univ)
         (chart : ℂ → SphereSpace),
         cut.coreVertices ⊆ R ∧ IsOpenEmbedding chart ∧ (S.workingDisc 0).disc ⊆ range chart ∧
@@ -126,7 +124,15 @@ theorem SphericalCut.pack_clean_wall_fans (lt : LT2019_3_5) (fmw : FMW2013_9) (u
           Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) ∧
           ∀ i, inner (d.cycleImage (star i).rim) ∈
             (induced_plane_drawing d ({center i}ᶜ : Set R)).faces ∧
-            d.pt (center i) ∈ inner (d.cycleImage (star i).rim) := by
+            d.pt (center i) ∈ inner (d.cycleImage (star i).rim)
+
+set_option maxHeartbeats 1000000 in
+/-- Lemmas 4.6 and 4.7, applied to the literal guarded grids. -/
+theorem SphericalCut.pack_clean_wall_fans (lt : LT2019_3_5) (fmw : FMW2013_9) (u : ℕ) :
+    ∃ h : ℕ, ∀ {n b₁ order b rings : ℕ} {G : SimpleGraph (Fin n)} {T : HostTangle G} {A₀ : Set (Fin n)}
+      (cut : SphericalCut T A₀ a₁ u₁ b₁ order) {C : TrackedClearing cut.coreDrawing.drawing cut.designated b}
+      (S : cut.CleanWallSystem C rings (h + 1) (shortStarGridWidth a₁ u₁ h)),
+      IsSevenConnected G → ¬ HasK7Minor G → cut.HasPackedWallFans S u := by
   classical
   obtain ⟨h, pack⟩ := pack_short_stars_from_guarded_grids lt a₁ u₁ u
   refine ⟨h, ?_⟩

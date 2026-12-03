@@ -111,12 +111,15 @@ theorem registered_feet_of_contact_quotient [Finite W] {ι κ : Type} [Fintype �
       PairsCrossOn (φ.cycleImage D.support.dropLast) (φ.pt (w a)) (φ.pt (w c)) (φ.pt (w b)) (φ.pt (w d))) :
     ∃ (x' y' : V) (C₀ : G.Walk x' x') (C' : (quotientGraph G f).Walk (f x') (f x'))
       (D' : (quotientGraph G f).Walk (f y') (f y')) (r p q : ι → ℕ),
-      C₀.IsCycle ∧ φ.cycleImage C₀.support.dropLast = φ.cycleImage C.support.dropLast ∧
+      C₀.IsCycle ∧ walkVertices C₀ = walkVertices C ∧
+      φ.cycleImage C₀.support.dropLast = φ.cycleImage C.support.dropLast ∧
       C'.IsCycle ∧ D'.IsCycle ∧ walkVertices C' = f '' walkVertices C ∧ walkVertices D' = f '' walkVertices D ∧
       (∀ i, r i < C₀.length ∧ C₀.getVert (r i) = v i) ∧
       (∀ i, p i < C'.length ∧ C'.getVert (p i) = f (v i)) ∧
       (∀ i, q i < D'.length ∧ D'.getVert (q i) = f (w i)) ∧
-      (∀ i j, p i < p j ↔ r i < r j) ∧ ∀ i j, p i < p j → q i < q j := by
+      (∀ i j, p i < p j ↔ r i < r j) ∧ (∀ i j, p i < p j → q i < q j) ∧
+      ∀ i j : ℕ, i < j → j < C₀.length → f (C₀.getVert i) ≠ f (C₀.getVert j) →
+        ∃ k l : ℕ, k < l ∧ l < C'.length ∧ C'.getVert k = f (C₀.getVert i) ∧ C'.getVert l = f (C₀.getVert j) := by
   have enough {u : V} (M : G.Walk u u) (z : ι → V) (hz : ∀ i, z i ∈ walkVertices M)
       (inj : Function.Injective (f ∘ z)) : 3 ≤ (f '' walkVertices M).ncard := by
     have hsub : range (f ∘ z) ⊆ f '' walkVertices M := by
@@ -169,13 +172,41 @@ theorem registered_feet_of_contact_quotient [Finite W] {ι κ : Type} [Fintype �
     · exact hr'
     · exact (h.ne (congrArg p (hrInj hr'))).elim
     · exact (h.asymm (hOrderC _ _ hr')).elim
-  refine ⟨x', y', C₀, C', D', r, p, q, hc₀, hC₀U φ, hc', hd', hC'V, hFinalV, hr, hp, hq, hpr,
-    fun i j h => ?_⟩
+  refine ⟨x', y', C₀, C', D', r, p, q, hc₀, hC₀V, hC₀U φ, hc', hd', hC'V, hFinalV, hr, hp, hq, hpr,
+    (fun i j h => ?_), orderC⟩
   have ht' (i) := (ht i).2.trans (hs i).2
   have htt := orderD₁ i j (orderD₀ i j ((hpr i j).1 h))
   obtain ⟨k, l, hkl, hl, hki, hlj⟩ := orderD (t i) (t j) htt (ht j).1 (by
     rw [ht', ht']
     exact hfw.ne (fun he => h.ne (congrArg p he)))
   exact hqorder i j k l hkl hl (hki.trans (congrArg f (ht' i))) (hlj.trans (congrArg f (ht' j)))
+
+/-- Any chosen representative of a contact fibre has the same order
+relative to the other contact fibres. In particular, the first prefix
+contact can replace the proper rail's endpoint in the plane argument. -/
+theorem replace_registered_feet_by_representatives {ι : Type} (f : V → W) {x : V}
+    (C : G.Walk x x) (hc : C.IsCycle) (v : ι → V) (hv : ∀ i, v i ∈ walkVertices C)
+    {y : W} (D : (quotientGraph G f).Walk y y) (hd : D.IsCycle)
+    (p : ι → ℕ) (hp : ∀ i, p i < D.length ∧ D.getVert (p i) = f (v i))
+    (hi : Function.Injective (f ∘ v))
+    (order : ∀ i j : ℕ, i < j → j < C.length → f (C.getVert i) ≠ f (C.getVert j) →
+      ∃ k l : ℕ, k < l ∧ l < D.length ∧ D.getVert k = f (C.getVert i) ∧ D.getVert l = f (C.getVert j)) :
+    ∃ r : ι → ℕ, (∀ i, r i < C.length ∧ C.getVert (r i) = v i) ∧
+      ∀ i j, r i < r j ↔ p i < p j := by
+  obtain ⟨r, hr, _⟩ := ordered_foot_positions C hc v hv
+  have below (i j) (hlt : r i < r j) : p i < p j := by
+    have hne : i ≠ j := fun e => hlt.ne (congrArg r e)
+    obtain ⟨k, l, hkl, hl, hkV, hlV⟩ := order _ _ hlt (hr j).1 (by
+      rw [(hr i).2, (hr j).2]
+      exact hi.ne hne)
+    have hik := cycle_vertex_inj hd (hp i).1 (hkl.trans hl)
+      ((hp i).2.trans ((congrArg f (hr i).2).symm.trans hkV.symm))
+    have hjl := cycle_vertex_inj hd (hp j).1 hl ((hp j).2.trans ((congrArg f (hr j).2).symm.trans hlV.symm))
+    rwa [hik, hjl]
+  refine ⟨r, hr, fun i j => ⟨below i j, fun h => ?_⟩⟩
+  rcases lt_trichotomy (r i) (r j) with h' | h' | h'
+  · exact h'
+  · exact (h.ne (congrArg p (hi (congrArg f ((hr i).2.symm.trans ((congrArg C.getVert h').trans (hr j).2)))))).elim
+  · exact (h.asymm (below j i h')).elim
 
 end Paper2.HighTangle
