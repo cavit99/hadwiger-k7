@@ -16,6 +16,14 @@ namespace LiteralDrawing
 
 variable {V : Type} {G : SimpleGraph V} {s : SurfaceKind}
 
+/-- A drawing of an induced subgraph uses the corresponding host edges
+literally. -/
+def ofInduced {W : Set V} (D : SimpleDrawing s (G.induce W)) : LiteralDrawing G s where
+  vertices := W
+  graph := G.induce W
+  literal := fun _ _ h => h
+  drawing := D
+
 /-- The tangle of the literal core is conformal with the deleted host
 orientation. Edge restriction uses each actual host edge as its own
 witness. -/
@@ -64,6 +72,55 @@ structure VortexCutResult {V : Type} [Finite V] {G : SimpleGraph V}
   designated_faces : designated ⊆ core.drawing.drawing.R
   designated_card : designated.ncard ≤ b₁
   incident_outside : core.IncidenceOutsideFaces major designated
+
+/-- The no-surgery case of Proposition 3.4. A literal drawing of the entire
+apex-deleted graph, with all remaining apex contacts major, has empty
+contact and designated-face sets. -/
+def VortexCutResult.ofVortexFreeInduced {V : Type} [Finite V] {G : SimpleGraph V}
+    {T : HostTangle G} {s : SurfaceKind} {A₀ major : Set V} {a₁ u₁ b₁ h : ℕ}
+    (D : SimpleDrawing s (delete G A₀)) (hA : A₀.ncard ≤ a₁)
+    (hMajor : major ⊆ A₀) (hMajorCard : major.ncard ≤ if s = .sphere then 2 else 0)
+    (hEdges : ∀ x ∉ A₀, ∀ y ∈ A₀ \ major, ¬ G.Adj x y)
+    (hConn : (delete G A₀).Connected) (hCellular : D.drawing.IsTwoCell)
+    (τ : RespectfulTangle D.drawing) (hOrder : h ≤ τ.order)
+    (hConformal : (LiteralDrawing.ofInduced D).Conformal T A₀ τ) :
+    VortexCutResult T s A₀ a₁ u₁ b₁ h where
+  A₁ := A₀
+  W := A₀ᶜ
+  disjoint := disjoint_compl_right
+  apices_subset := subset_rfl
+  apices_card := hA
+  embedding := D
+  core := LiteralDrawing.ofInduced D
+  core_subset := subset_rfl
+  same_vertices := fun _ => rfl
+  same_edges := fun _ _ _ => rfl
+  connected := hConn
+  cellular := hCellular
+  respectful := τ
+  order_bound := hOrder
+  conformal := hConformal
+  contacts := ∅
+  contacts_subset := empty_subset _
+  contacts_card := by simp
+  contacts_cover := by
+    classical
+    intro x hx y hy _
+    by_cases h : y ∈ A₀
+    · exact (hy (Or.inr h)).elim
+    · exact (hy (Or.inl h)).elim
+  major := major
+  major_subset := hMajor
+  major_card := hMajorCard
+  designated := ∅
+  designated_faces := empty_subset _
+  designated_card := by simp
+  incident_outside := by
+    classical
+    intro x y _ hy hxy _
+    by_cases h : y ∈ A₀
+    · exact (hEdges x.val x.property y ⟨h, hy⟩ hxy).elim
+    · exact ⟨⟨y, h⟩, rfl, hxy⟩
 
 /-- The recorded incidence control implies the full disc conclusion, including
 retention of every edge incident with a strict interior vertex. -/

@@ -26,6 +26,68 @@ private theorem closure_subset_of_inside_vertex {X : Type} [TopologicalSpace X]
   · have hd' : Disjoint (interior Δ) edge := hi.mono_right houtside
     exact (Set.disjoint_left.mp (hd'.closure_right isOpen_interior) hin hx).elim
 
+namespace LabelledDrawing
+
+variable {V E : Type} {s : SurfaceKind} {inc : V → E → Prop}
+    (D : LabelledDrawing s inc)
+
+/-- When a frontier consists of closed edge arcs, each open edge is used in
+full or is disjoint from the frontier. -/
+theorem boundary_uses_whole_edges {Δ : Set s.Space} {boundary : Set E}
+    (hBoundary : frontier Δ = ⋃ e ∈ boundary, closure (D.edge e).val) :
+    ∀ e : E, (D.edge e).val ⊆ frontier Δ ∨ Disjoint (D.edge e).val (frontier Δ) := by
+  classical
+  intro e
+  by_cases he : e ∈ boundary
+  · left
+    intro x hx
+    rw [hBoundary]
+    exact mem_iUnion.2 ⟨e, mem_iUnion.2 ⟨he, subset_closure hx⟩⟩
+  · right
+    refine Set.disjoint_left.2 ?_
+    intro x hx hFront
+    rw [hBoundary] at hFront
+    obtain ⟨f, hf, hxf⟩ := mem_iUnion₂.mp hFront
+    have hnV : x ∉ D.drawing.V := ((D.edge e).property.2.1 hx).2
+    have hxOld : x ∈ (D.edge f).val := by
+      rw [← D.drawing.closure_diff_V (D.edge f).property]
+      exact ⟨hxf, hnV⟩
+    have heq := D.drawing.edge_eq_of_mem (D.edge e).property (D.edge f).property hx hxOld
+    exact he ((D.edge.injective (Subtype.ext heq)).symm ▸ hf)
+
+/-- An edge incident with a vertex in the strict interior of a closed
+region with an edge frontier lies wholly in the region. -/
+theorem edge_stays_inside {Δ : Set s.Space} (hClosed : IsClosed Δ)
+    (hBoundary : ∀ e : E, (D.edge e).val ⊆ frontier Δ ∨
+      Disjoint (D.edge e).val (frontier Δ))
+    (x : V) (e : E) (hx : (D.vertex x).val ∈ interior Δ) (hInc : inc x e) :
+    closure (D.edge e).val ⊆ Δ := by
+  obtain hOn | hOff := hBoundary e
+  · have hcl : closure Δ ⊆ Δ := hClosed.closure_eq.subset
+    exact closure_minimal (hOn.trans (frontier_subset_closure.trans hcl)) hClosed
+  · have hPath : IsPathConnected (D.edge e).val := (D.edge e).property.2.2.1
+    exact closure_subset_of_inside_vertex hClosed hPath.isConnected.isPreconnected hOff
+      ((D.incident x e).2 hInc) hx
+
+end LabelledDrawing
+
+/-- The zone boundary separates its strict interior vertices from its
+exterior vertices, in the form needed for the Menger cut in Proposition 3.6. -/
+theorem zone_boundary_guards {V : Type} {G : SimpleGraph V} {s : SurfaceKind}
+    (D : SimpleDrawing s G) {Δ : Set s.Space} (hClosed : IsClosed Δ)
+    {boundary : Set G.edgeSet}
+    (hBoundary : frontier Δ = ⋃ e ∈ boundary, closure (D.edge e).val) :
+    ∀ x ∈ {x | (D.vertex x).val ∈ Δ} \ {x | (D.vertex x).val ∈ frontier Δ},
+      ∀ y ∉ {y | (D.vertex y).val ∈ Δ}, ¬ G.Adj x y := by
+  intro x hx y hy hxy
+  have hin : (D.vertex x).val ∈ interior Δ := by
+    by_contra hn
+    exact hx.2 ⟨subset_closure hx.1, hn⟩
+  let e : G.edgeSet := ⟨s(x, y), hxy⟩
+  have hInside := D.edge_stays_inside hClosed (D.boundary_uses_whole_edges hBoundary)
+    x e hin (Sym2.mem_mk_left x y)
+  exact hy (hInside ((D.incident y e).2 (Sym2.mem_mk_right x y)))
+
 /-- The remaining drawing carries literal host edges on a subset of the
 host vertices. -/
 structure LiteralDrawing {V : Type} (G : SimpleGraph V) (s : SurfaceKind) where
@@ -51,26 +113,8 @@ each open edge is either used in full or disjoint from the boundary. -/
 theorem boundary_uses_whole_edges {Δ : Set s.Space} {boundary : Set Q.graph.edgeSet}
     (hBoundary : frontier Δ = ⋃ e ∈ boundary, closure (Q.drawing.edge e).val) :
     ∀ e : Q.graph.edgeSet, (Q.drawing.edge e).val ⊆ frontier Δ ∨
-      Disjoint (Q.drawing.edge e).val (frontier Δ) := by
-  classical
-  intro e
-  by_cases he : e ∈ boundary
-  · left
-    intro x hx
-    rw [hBoundary]
-    exact mem_iUnion.2 ⟨e, mem_iUnion.2 ⟨he, subset_closure hx⟩⟩
-  · right
-    refine Set.disjoint_left.2 ?_
-    intro x hx hFront
-    rw [hBoundary] at hFront
-    obtain ⟨f, hf, hxf⟩ := mem_iUnion₂.mp hFront
-    have hnV : x ∉ Q.drawing.drawing.V := ((Q.drawing.edge e).property.2.1 hx).2
-    have hxOld : x ∈ (Q.drawing.edge f).val := by
-      rw [← Q.drawing.drawing.closure_diff_V (Q.drawing.edge f).property]
-      exact ⟨hxf, hnV⟩
-    have heq := Q.drawing.drawing.edge_eq_of_mem
-      (Q.drawing.edge e).property (Q.drawing.edge f).property hx hxOld
-    exact he ((Q.drawing.edge.injective (Subtype.ext heq)).symm ▸ hf)
+      Disjoint (Q.drawing.edge e).val (frontier Δ) :=
+  Q.drawing.boundary_uses_whole_edges hBoundary
 
 /-- Every edge incident with a strictly interior vertex of a disc avoiding
 the designated faces is a literal edge drawn entirely in the disc.
@@ -92,15 +136,7 @@ theorem designated_face_preservation {major : Set V} {designated : Set (Set s.Sp
     exact Set.disjoint_left.mp (hd.closure_right isOpen_interior) hx
   obtain ⟨z, rfl, hz⟩ := hInc x y hxMajor hyMajor hxy hAway
   refine ⟨z, hz, rfl, ?_⟩
-  let e : Q.graph.edgeSet := ⟨s(x, z), hz⟩
-  have hVertex : (Q.drawing.vertex x).val ∈ closure (Q.drawing.edge e).val :=
-    (Q.drawing.incident x e).2 (Sym2.mem_mk_left x z)
-  obtain hOn | hOff := hBoundary e
-  · exact closure_minimal (hOn.trans (frontier_subset_closure.trans (show closure Δ ⊆ Δ by rw [hClosed.closure_eq]))) hClosed
-  · have hPath : IsPathConnected (Q.drawing.edge e).val :=
-      (Q.drawing.edge e).property.2.2.1
-    exact closure_subset_of_inside_vertex hClosed
-      (IsConnected.isPreconnected (IsPathConnected.isConnected hPath)) hOff hVertex hx
+  exact Q.drawing.edge_stays_inside hClosed hBoundary x ⟨s(x, z), hz⟩ hx (Sym2.mem_mk_left x z)
 
 end LiteralDrawing
 

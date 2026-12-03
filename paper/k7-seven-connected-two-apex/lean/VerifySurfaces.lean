@@ -113,3 +113,9 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.apex_neighbours_cover
 #check_surface_axioms Paper2.Surfaces.no_six_common_neighbour_paths
 #check_surface_axioms Paper2.Surfaces.projective_core_order_of_rooted_zones
+#check_surface_axioms Paper2.Surfaces.kleinMesh_fourConnected
+#check_surface_axioms Paper2.Surfaces.LiteralDrawing.ofInduced
+#check_surface_axioms Paper2.Surfaces.VortexCutResult.ofVortexFreeInduced
+#check_surface_axioms Paper2.Surfaces.LabelledDrawing.boundary_uses_whole_edges
+#check_surface_axioms Paper2.Surfaces.LabelledDrawing.edge_stays_inside
+#check_surface_axioms Paper2.Surfaces.zone_boundary_guards
