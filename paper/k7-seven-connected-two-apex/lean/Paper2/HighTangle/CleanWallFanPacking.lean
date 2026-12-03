@@ -112,6 +112,7 @@ theorem SphericalCut.pack_clean_wall_fans (lt : LT2019_3_5) (fmw : FMW2013_9) (u
       ∃ (R : Set (Fin n)) (inc : R ⊆ cut.vertices) (d : PlaneEmbedding (G.induce R) univ)
         (chart : ℂ → SphereSpace),
         cut.coreVertices ⊆ R ∧ IsOpenEmbedding chart ∧ (S.workingDisc 0).disc ⊆ range chart ∧
+        cut.drawing.drawing.U ⊆ range chart ∧
         (∀ v : R, chart (d.pt v) = cut.drawing.vertexPoint ⟨v.val, inc v.2⟩) ∧
         (∀ x y : R, ∀ e : (G.induce R).Adj x y, d.line x y = chart ⁻¹'
           closure (cut.drawing.edge ⟨s(⟨x.val, inc x.2⟩, ⟨y.val, inc y.2⟩), e⟩).val) ∧
@@ -218,7 +219,7 @@ theorem SphericalCut.pack_clean_wall_fans (lt : LT2019_3_5) (fmw : FMW2013_9) (u
   obtain ⟨center, star, F, B, hB, hcard, hlabel, hstar, hfan, hCavity⟩ := pack hc hfree fmw d hcR A Sep
     (hA.symm ▸ cut.disjoint.mono_right hR) outside ha hu Y hY guard
   have hB' : (B : Set (Fin n)) ⊆ cut.apices := fun z hz => hA ▸ (show z ∈ (A : Set (Fin n)) from hB hz)
-  refine ⟨R, hR, d, chart, hcore, hchart, inRange hp, fun v => hpt ⟨v.val, hR v.2⟩,
+  refine ⟨R, hR, d, chart, hcore, hchart, inRange hp, inRange hpD, fun v => hpt ⟨v.val, hR v.2⟩,
     fun x y e => hline ⟨x.val, hR x.2⟩ ⟨y.val, hR y.2⟩ e,
     center, star, F, B, hB', hcard, ?_, hstar, hfan, hCavity⟩
   simpa only [hA] using hlabel

@@ -1,0 +1,116 @@
+module
+
+public import Paper2.HighTangle.Society
+public import GraphMinor.GM09.RuralClean
+import GraphMinor.GM09.DiscDrawing
+import GraphMinor.GM12.Section3DiscBoundaryExtension
+
+@[expose] public section
+
+namespace Paper2.HighTangle
+
+open GraphMinor GraphMinor.Surface GraphMinor.GM09 Set Function Graph
+
+variable {V E S : Type} [TopologicalSpace S] [T2Space S]
+
+/-- Glue a clean rural presentation to the receiver interior along its registered rim. -/
+theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhood V E}
+    [Nonempty S] (inside : GraphDrawing K S) (P : Presentation N)
+    (clean : P.Γ.drawing.U ∩ subBd P.Δ = ⋃ v ∈ N.Ω.bar, graphDrawingVertexSet P.Γ v)
+    (hK : K ≤ J) (hN : N.G ≤ J) (hv : V(K) ∪ V(N.G) = V(J))
+    (he : E(K) ∪ E(N.G) = E(J)) (hd : Disjoint E(K) E(N.G))
+    (hshared : V(K) ∩ V(N.G) = N.Ω.bar)
+    (A : Set S) {B : Set S} (hB : IsClosedDisc B)
+    (hin : inside.drawing.U ⊆ A) (hab : A ∩ B ⊆ discBd B)
+    {ν : V → S} (e : discBd P.Δ ≃ₜ discBd B)
+    (hregister : ∀ v : V(K), (inside.iso.vertexEquiv v).val = ν v.val)
+    (align : ∀ v ∈ N.Ω.bar, ∀ z : discBd P.Δ, z.val = vertexPt P.Γ v → (e z).val = ν v) :
+    ∃ (outside : GraphDrawing N.G S) (joint : GraphDrawing J S),
+      outside.drawing.U ⊆ B ∧ joint.drawing.U = inside.drawing.U ∪ outside.drawing.U ∧
+      ∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
+        (inside.iso.vertexEquiv v).val := by
+  classical
+  have νinj : InjOn ν V(K) := by
+    intro x hx y hy eq
+    exact congrArg Subtype.val (inside.iso.vertexEquiv.injective
+      (Subtype.ext ((hregister ⟨x, hx⟩).trans (eq.trans (hregister ⟨y, hy⟩).symm))))
+  have bar_K : N.Ω.bar ⊆ V(K) := hshared ▸ inter_subset_left
+  let η := vertexPt P.Γ
+  have hbP : subBd P.Δ = discBd P.Δ := subBd_eq_discBd_plane P.isClosedDisc_Δ
+  obtain ⟨F, hF⟩ := GM12.exists_disc_homeomorph_extending_boundary P.isClosedDisc_Δ hB e
+  let f (x : EuclideanPlane) : S :=
+    if hx : x ∈ P.Δ then (F ⟨x, hx⟩).val else Classical.choice (inferInstance : Nonempty S)
+  have hfval (x : P.Δ) : f x.val = (F x).val := dite_eq_left x.2
+  have hf : MapsTo f P.Δ B := fun x hx => (hfval ⟨x, hx⟩).symm ▸ (F ⟨x, hx⟩).2
+  have hc : ContinuousOn f P.Δ := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    rw [show P.Δ.domRestrict f = (fun x : P.Δ => (F x).val) from funext hfval]
+    exact continuous_subtype_val.comp F.continuous
+  have f_inj : InjOn f P.Δ := by
+    intro x hx y hy eq
+    exact congrArg Subtype.val (F.injective
+      (Subtype.ext ((hfval ⟨x, hx⟩).symm.trans (eq.trans (hfval ⟨y, hy⟩)))))
+  have hfb (z : discBd P.Δ) : f z.val = (e z).val :=
+    (hfval ⟨z.val, Surface.discBd_subset _ z.2⟩).trans (hF z)
+  have hη (v : V) (hv : v ∈ N.Ω.bar) : f (η v) = ν v := by
+    have h := (P.mem_bd_Δ_iff v (N.bar_subset hv)).2 hv
+    rw [vertexSet_eq_vertexPt P.Γ (N.bar_subset hv)] at h
+    have hx : η v ∈ discBd P.Δ := hbP ▸ h (mem_singleton _)
+    exact (hfb ⟨η v, hx⟩).trans (align v hv ⟨η v, hx⟩ rfl)
+  have bd_pre {x : EuclideanPlane} (hx : x ∈ P.Δ) (hfx : f x ∈ discBd B) : x ∈ subBd P.Δ := by
+    let b : discBd P.Δ := e.symm ⟨f x, hfx⟩
+    have eq : f b.val = f x := (hfb b).trans (congrArg Subtype.val (e.apply_symm_apply _))
+    exact hbP.symm ▸ (f_inj (Surface.discBd_subset _ b.2) hx eq ▸ b.2)
+  have vin {x : V} (hx : x ∈ V(N.G)) : η x ∈ P.Γ.drawing.U := vertexPt_mem_U P.Γ hx
+  have inΔ : P.Γ.drawing.U ⊆ P.Δ := P.U_subset.trans sdiff_subset
+  have hcompact := P.isClosedDisc_Δ.isCompact.of_isClosed_subset P.Γ.drawing.isClosed_U inΔ
+  obtain ⟨outside, hout, _, hout_v, _, _, _⟩ :=
+    GM09.GraphDrawing.transportOn P.Γ hcompact (hc.mono inΔ) (f_inj.mono inΔ)
+  have hout_B : outside.drawing.U ⊆ B := hout.subset.trans (image_subset_iff.2 (hf.mono_left inΔ))
+  have hout_bd {p : S} (hp : p ∈ outside.drawing.U) (hpb : p ∈ discBd B) :
+      ∃ x ∈ N.Ω.bar, ν x = p := by
+    obtain ⟨z, hz, rfl⟩ := hout.subset hp
+    have hz_clean : z ∈ P.Γ.drawing.U ∩ subBd P.Δ := ⟨hz, bd_pre (inΔ hz) hpb⟩
+    rw [clean] at hz_clean
+    obtain ⟨x, hx, hz'⟩ := mem_iUnion₂.1 hz_clean
+    rw [vertexSet_eq_vertexPt P.Γ (N.bar_subset hx), mem_singleton_iff] at hz'
+    exact ⟨x, hx, (hη x hx).symm.trans (congrArg f hz'.symm)⟩
+  let τ : V → S := fun v => if v ∈ V(K) then ν v else f (η v)
+  have τK (v : V) (hv : v ∈ V(K)) : τ v = ν v := ite_eq_left hv
+  have τN (v : V) (hv : v ∈ V(N.G)) : τ v = f (η v) := by
+    by_cases hk : v ∈ V(K)
+    · exact (τK v hk).trans (hη v (hshared ▸ ⟨hk, hv⟩)).symm
+    · exact ite_eq_right hk
+  have outτ (v : V(N.G)) : (outside.iso.vertexEquiv v).val = τ v.val :=
+    (hout_v v).trans ((congrArg f (vertexEquiv_eq_vertexPt P.Γ v)).trans (τN v.val v.2).symm)
+  have inτ (v : V(K)) : (inside.iso.vertexEquiv v).val = τ v.val :=
+    (hregister v).trans (τK v.val v.2).symm
+  have τinj : InjOn τ V(J) := by
+    have mixed {x y : V} (hx : x ∈ V(K)) (hy : y ∈ V(N.G)) (eq : τ x = τ y) : x = y := by
+      have px : τ x ∈ inside.drawing.U := inτ ⟨x, hx⟩ ▸
+        inside.drawing.V_subset_U (inside.iso.vertexEquiv ⟨x, hx⟩).2
+      have py : τ y ∈ outside.drawing.U := outτ ⟨y, hy⟩ ▸
+        outside.drawing.V_subset_U (outside.iso.vertexEquiv ⟨y, hy⟩).2
+      obtain ⟨u, hu, hu_eq⟩ := hout_bd py (hab ⟨hin (eq ▸ px), hout_B py⟩)
+      have hux : u = x := νinj (bar_K hu) hx (hu_eq.trans (eq.symm.trans (τK x hx)))
+      have hui : f (η u) = f (η y) := (hη u hu).trans (hu_eq.trans (τN y hy))
+      exact hux.symm.trans ((vertexPt_injOn P.Γ) (N.bar_subset hu) hy
+        (f_inj (inΔ (vin (N.bar_subset hu))) (inΔ (vin hy)) hui))
+    intro x hx y hy eq
+    rcases (hv.symm ▸ hx : x ∈ V(K) ∪ V(N.G)) with hx | hx <;>
+      rcases (hv.symm ▸ hy : y ∈ V(K) ∪ V(N.G)) with hy | hy
+    · exact νinj hx hy ((τK x hx).symm.trans (eq.trans (τK y hy)))
+    · exact mixed hx hy eq
+    · exact (mixed hy hx eq.symm).symm
+    · exact (vertexPt_injOn P.Γ) hx hy (f_inj (inΔ (vin hx)) (inΔ (vin hy))
+        ((τN x hx).symm.trans (eq.trans (τN y hy))))
+  have meet : inside.drawing.U ∩ outside.drawing.U ⊆ τ '' (V(K) ∩ V(N.G)) := by
+    rintro p ⟨hp, hp'⟩
+    obtain ⟨u, hu, eq⟩ := hout_bd hp' (hab ⟨hin hp, hout_B hp'⟩)
+    exact ⟨u, hshared.symm ▸ hu, (τK u (bar_K hu)).trans eq⟩
+  obtain ⟨joint, hj, hjregister⟩ :=
+    GM09.GraphDrawing.glue hK hN hv he hd τinj inside outside inτ outτ meet
+  exact ⟨outside, joint, hout_B, hj, fun v =>
+    (hjregister ⟨v.val, hK.vertexSet_mono v.2⟩).trans (inτ v).symm⟩
+
+end Paper2.HighTangle

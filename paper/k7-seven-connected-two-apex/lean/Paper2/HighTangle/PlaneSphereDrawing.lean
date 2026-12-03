@@ -9,17 +9,18 @@ import GraphMinor.Surface.SphereDisc
 
 namespace Paper2.HighTangle
 
-open GraphMinor GraphMinor.HP25 GraphMinor.Surface Set SimpleGraph
+open GraphMinor GraphMinor.HP25 GraphMinor.Surface Set SimpleGraph Topology
 
 variable {V : Type} {G : SimpleGraph V}
 
-/-- Compactify a fixed plane drawing while retaining its literal vertex
-positions and edge lines. The point at infinity is outside the drawing. -/
-theorem sphere_drawing_of_plane_embedding [Finite V] (d : PlaneEmbedding G univ) :
-    ∃ Γ : GraphDrawing (Graph.ofSimpleGraph G) (OnePoint EuclideanPlane),
-      (∀ v : V, (SurfaceGraphDrawing.ofGraphDrawing Γ).vertexPoint v = sph (d.pt v)) ∧
+/-- Draw a fixed plane embedding in the chosen chart, keeping every
+literal vertex position and edge line. -/
+theorem drawing_of_plane_embedding_in_chart {S : Type} [TopologicalSpace S] [T2Space S]
+    [Finite V] (d : PlaneEmbedding G univ) (chart : ℂ → S) (hchart : IsEmbedding chart) :
+    ∃ Γ : GraphDrawing (Graph.ofSimpleGraph G) S,
+      (∀ v : V, (SurfaceGraphDrawing.ofGraphDrawing Γ).vertexPoint v = chart (d.pt v)) ∧
       ∀ u v (e : G.Adj u v), closure ((SurfaceGraphDrawing.ofGraphDrawing Γ).edge
-        ⟨s(u, v), e⟩).val = sph '' d.line u v := by
+        ⟨s(u, v), e⟩).val = chart '' d.line u v := by
   classical
   let H := Graph.ofSimpleGraph G
   let L : Sym2 V → Set ℂ := Sym2.lift ⟨d.line, d.line_comm⟩
@@ -54,7 +55,67 @@ theorem sphere_drawing_of_plane_embedding [Finite V] (d : PlaneEmbedding G univ)
     exact ⟨v, mem_univ _, hv⟩
   obtain ⟨Γ, _, hpt, he⟩ := GM16.exists_graphDrawing_of_embedded_lines
     H (Set.toFinite _) (Set.toFinite _) d.pt d.injOn L hNoLoop hLine hVertex hMeet
-    sph isOpenEmbedding_sph.isEmbedding
+    chart hchart
   exact ⟨Γ, fun v => hpt ⟨v, mem_univ _⟩, fun u v e => he ⟨s(u, v), e⟩⟩
+
+/-- Compactify a fixed plane drawing while retaining its literal vertex
+positions and edge lines. The point at infinity is outside the drawing. -/
+theorem sphere_drawing_of_plane_embedding [Finite V] (d : PlaneEmbedding G univ) :
+    ∃ Γ : GraphDrawing (Graph.ofSimpleGraph G) (OnePoint EuclideanPlane),
+      (∀ v : V, (SurfaceGraphDrawing.ofGraphDrawing Γ).vertexPoint v = sph (d.pt v)) ∧
+      ∀ u v (e : G.Adj u v), closure ((SurfaceGraphDrawing.ofGraphDrawing Γ).edge
+        ⟨s(u, v), e⟩).val = sph '' d.line u v :=
+  drawing_of_plane_embedding_in_chart d sph isOpenEmbedding_sph.isEmbedding
+
+/-- If the plane embedding was obtained from a literal subgraph in the
+chart, its spherical drawing is a subdrawing with the same edge sets. -/
+theorem literal_subdrawing_in_chart {S W : Type} [TopologicalSpace S] [T2Space S] [Finite W]
+    {F : SimpleGraph W} (D : SurfaceGraphDrawing S G) (i : F ↪g G)
+    (d : PlaneEmbedding F univ) (chart : ℂ → S) (hchart : IsEmbedding chart)
+    (hRange : D.drawing.U ⊆ range chart)
+    (hPt : ∀ a, chart (d.pt a) = D.vertexPoint (i a))
+    (hLine : ∀ a b, ∀ h : F.Adj a b, d.line a b = chart ⁻¹' closure (D.edge ⟨s(i a, i b), i.toHom.map_adj h⟩).val) :
+    ∃ E : SurfaceGraphDrawing S F, E.drawing.IsSubdrawing D.drawing ∧
+      (∀ a, E.vertexPoint a = D.vertexPoint (i a)) ∧
+      ∀ a b, ∀ h : F.Adj a b, (E.edge ⟨s(a, b), h⟩).val = (D.edge ⟨s(i a, i b), i.toHom.map_adj h⟩).val := by
+  obtain ⟨Γ, hV, hE⟩ := drawing_of_plane_embedding_in_chart d chart hchart
+  let E := SurfaceGraphDrawing.ofGraphDrawing Γ
+  have point (a : W) : E.vertexPoint a = D.vertexPoint (i a) := (hV a).trans (hPt a)
+  have edge (a b : W) (h : F.Adj a b) :
+      (E.edge ⟨s(a, b), h⟩).val = (D.edge ⟨s(i a, i b), i.toHom.map_adj h⟩).val := by
+    let e : F.edgeSet := ⟨s(a, b), h⟩
+    let f : G.edgeSet := ⟨s(i a, i b), i.toHom.map_adj h⟩
+    have hc : closure (E.edge e).val = closure (D.edge f).val := by
+      rw [hE a b h, hLine a b h, image_preimage_eq_inter_range,
+        inter_eq_left.2 (D.drawing.closure_subset_U (D.edge f).property |>.trans hRange)]
+    have hbE : closure (E.edge e).val ∩ E.drawing.V = {E.vertexPoint a, E.vertexPoint b} :=
+      (E.isLink h).2.2.2
+    have hbD : closure (D.edge f).val ∩ D.drawing.V = {D.vertexPoint (i a), D.vertexPoint (i b)} :=
+      (D.isLink (i.toHom.map_adj h)).2.2.2
+    rw [point, point, hc, ← hbD] at hbE
+    change (E.edge e).val = (D.edge f).val
+    rw [← E.drawing.closure_diff_V (E.edge e).property, ← D.drawing.closure_diff_V (D.edge f).property, hc]
+    ext z
+    constructor
+    · rintro ⟨hz, hv⟩
+      refine ⟨hz, fun hv' => hv ?_⟩
+      exact (show z ∈ closure (D.edge f).val ∩ E.drawing.V from hbE.symm ▸ ⟨hz, hv'⟩).2
+    · rintro ⟨hz, hv⟩
+      refine ⟨hz, fun hv' => hv ?_⟩
+      exact (show z ∈ closure (D.edge f).val ∩ D.drawing.V from hbE ▸ ⟨hz, hv'⟩).2
+  refine ⟨E, ⟨?_, ?_⟩, point, edge⟩
+  · intro p hp
+    obtain ⟨v, hv⟩ := E.vertex.surjective ⟨p, hp⟩
+    have hp' : E.vertexPoint v = p := congrArg Subtype.val hv
+    rw [← hp', point]
+    exact (D.vertex (i v)).property
+  · intro p hp
+    obtain ⟨⟨e, he⟩, heq⟩ := E.edge.surjective ⟨p, hp⟩
+    induction e using Sym2.inductionOn with
+    | _ a b =>
+      have h := G.mem_edgeSet.2 (i.toHom.map_adj (F.mem_edgeSet.1 he))
+      have hp' : (E.edge ⟨s(a, b), he⟩).val = p := congrArg Subtype.val heq
+      rw [← hp', edge a b (F.mem_edgeSet.1 he)]
+      exact (D.edge ⟨_, h⟩).property
 
 end Paper2.HighTangle

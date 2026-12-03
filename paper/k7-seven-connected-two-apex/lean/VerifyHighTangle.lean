@@ -400,6 +400,13 @@ import Lean
 #print axioms Paper2.HighTangle.shared_gridlet_yields_crossed_paths
 #print axioms Paper2.HighTangle.receiver_prune_intersecting_turtle_body
 #print axioms Paper2.HighTangle.receiver_match_society_boundaries
+#print axioms Paper2.HighTangle.drawing_of_plane_embedding_in_chart
+#print axioms Paper2.HighTangle.literal_subdrawing_in_chart
+#print axioms Paper2.HighTangle.receiver_overlay_polygonal_templates
+#print axioms Paper2.HighTangle.receiver_for_bounded_polygonal_templates
+#print axioms Paper2.HighTangle.receiver_glue_registered_presentation
+#print axioms Paper2.HighTangle.receiver_glue_rural_neighborhood
+#print axioms Paper2.HighTangle.receiver_excludes_rural_triangle_deletion
 
 open Lean Elab Command in
 run_cmd do
@@ -801,7 +808,14 @@ run_cmd do
       ``Paper2.HighTangle.SphericalCut.pack_clean_wall_fans,
       ``Paper2.HighTangle.shared_gridlet_yields_crossed_paths,
       ``Paper2.HighTangle.receiver_prune_intersecting_turtle_body,
-      ``Paper2.HighTangle.receiver_match_society_boundaries] do
+      ``Paper2.HighTangle.receiver_match_society_boundaries,
+      ``Paper2.HighTangle.drawing_of_plane_embedding_in_chart,
+      ``Paper2.HighTangle.literal_subdrawing_in_chart,
+      ``Paper2.HighTangle.receiver_overlay_polygonal_templates,
+      ``Paper2.HighTangle.receiver_for_bounded_polygonal_templates,
+      ``Paper2.HighTangle.receiver_glue_registered_presentation,
+      ``Paper2.HighTangle.receiver_glue_rural_neighborhood,
+      ``Paper2.HighTangle.receiver_excludes_rural_triangle_deletion] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
