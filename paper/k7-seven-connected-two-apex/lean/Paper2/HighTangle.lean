@@ -2,7 +2,7 @@ module
 
 public import Paper2.HighTangle.AnchoredFan
 public import Paper2.HighTangle.AnnulusGraft
-public import Paper2.HighTangle.AnnulusPartition
+public import Paper2.HighTangle.AnnulusMinimum
 public import Paper2.HighTangle.AnnularPocket
 public import Paper2.HighTangle.Conflicts
 public import Paper2.HighTangle.ConnectedPockets

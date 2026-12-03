@@ -20,6 +20,7 @@ import Lean
 #print axioms Paper2.HighTangle.quotient_linkage_no_return
 #print axioms Paper2.HighTangle.linkage_subgraph_component_interval
 #print axioms Paper2.HighTangle.minimum_annular_linkage_no_return
+#print axioms Paper2.HighTangle.exists_annular_linkage_without_return
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -143,6 +144,7 @@ run_cmd do
       ``Paper2.HighTangle.quotient_linkage_no_return,
       ``Paper2.HighTangle.linkage_subgraph_component_interval,
       ``Paper2.HighTangle.minimum_annular_linkage_no_return,
+      ``Paper2.HighTangle.exists_annular_linkage_without_return,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,
