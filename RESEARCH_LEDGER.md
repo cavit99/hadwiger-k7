@@ -36,11 +36,15 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    and **every minor-minimal counterexample to `HC_7` (including at
    `delta(G) = 7`) satisfies `tw(G) <= C` and `|V(G)| <= N` for unconditionally
    computable, WQO-free constants `C, N`** (Theorem A); moreover, purely
-   structurally, **every seven-connected `K_7`-minor-free graph with
-   `delta(G) >= 8` satisfies `tw(G) <= C`** (Corollary A.3) and **every
-   seven-connected `K_7`-minor-free graph with a tangle of order at least
-   `Theta` (equivalently `tw(G) >= 3 Theta`) is globally two-apex planar**
-   (closing the entire high-order tangle half of Norin–Thomas 2010).
+   structurally and WQO-free, **every seven-connected `K_7`-minor-free graph on
+   at least `N_7` vertices is two-apex planar** (Corollary 6 of the
+   bounded-treewidth theorem, combining the high-order tangle threshold
+   `tw(G) >= 3 Theta` with the explicit bounded-width bound `N_0(w)` —
+   establishing Norin–Thomas for `K_7`), **only finitely many seven-connected
+   `K_7`-minor-free graphs have `delta(G) >= 8`** (Corollary 4), and **no
+   counterexample to all-order `K_7`-Jørgensen exists through `n <= 14`** (and
+   no `delta >= 8` `K_7`-minor-free graph through `n <= 15`).
+   [Bounded-treewidth & Norin–Thomas for `K_7`](results/hc7_bounded_treewidth_two_apex.md) ·
    [High-order tangle two-apex theorem](results/hc7_high_order_tangle_two_apex.md) ·
    [Constant treewidth & bounded order](results/hc7_constant_treewidth_and_bounded_order.md) ·
    [Projective-plane tangle elimination](results/hc7_projective_plane_tangle_elimination.md) ·
@@ -65,9 +69,10 @@ literal `K_7` at sufficiently large order, leaving `t = 7` open.
    Minimising marked neighbours can leave one, with all five two-colour paths;
    at a sparse edge, all five paths can persist across every five-colouring of
    a fixed remainder while a different quotient class frees an endpoint. The
-   open step is Rung 3: completing Norin–Thomas (2010) (every sufficiently
-   large seven-connected `K_7`-minor-free graph is two-apex planar) and pushing
-   past the finite-order constant `N` to full all-order `HC_7` without GMST.
+   open step is Rung 4 (GMST-free all-order `HC_7` / `K_7`-Jørgensen): pushing
+   past the finite-order threshold `N_7` to all finite graphs (e.g. via
+   all-order 3-apex planar and split-planar 2-apex pullbacks plus 7-cut /
+   contractible-edge reductions).
    [Two-root theorem](results/hc7_two_root_independent_omissions.md) ·
    [Extremal nonedge barrier](barriers/hc7_two_root_kempe_minimum.md) ·
    [Fixed-class edge barrier](barriers/hc7_fixed_edge_colour_class.md)
@@ -145,8 +150,23 @@ apices on `N_1` and `N_2`):
      and explicit Rung 2 barriers. Additional reconnaissance is preserved in
      [hc7_rung2_vortex_nest_working.md](active/hc7_rung2_vortex_nest_working.md)
      and [hc7_n2_tangle_elimination_working.md](active/hc7_n2_tangle_elimination_working.md).
-3. **Rung 3 (Norin–Thomas 2010 high-tangle half CLOSED — GREEN audited;
-   bounded-treewidth half & all-order `HC_7` active):**
+3. **Rung 3 (Norin–Thomas for `K_7` CLOSED — GREEN audited):**
+   - [Bounded-treewidth two-apex planarity & Norin–Thomas for `K_7`](results/hc7_bounded_treewidth_two_apex.md)
+     ([GREEN audit](results/hc7_bounded_treewidth_two_apex_audit.md),
+     [finite model verifier](active/experiments/hc7_bounded_tw_probe/verify_models.py))
+     proves an explicit WQO-free order bound `N_0(w)` such that every
+     seven-connected `K_7`-minor-free graph with `tw(G) <= w` and
+     `|V(G)| >= N_0(w)` is two-apex planar (Main Theorem), via lean
+     tree-decompositions, bridge normalisation after stationary deletion, a
+     self-contained return lemma bypassing printed KNTW (L6), drawn cylinder
+     reductions, Norin–Thomas pinwheel theorems (10.1)–(10.2), cap-cross models,
+     and peripheral-cycle sector routing. Combining with Corollary A.3, Theorem
+     A + 4CT, and the high-order tangle theorem yields: **only finitely many
+     seven-connected `K_7`-minor-free graphs have `delta(G) >= 8`**
+     (Corollary 4), a 4CT bounded-order bound `N_0(ceil(C))` for minimum `HC_7`
+     hosts (Corollary 5), and **Full Norin–Thomas for `K_7`**: every
+     seven-connected `K_7`-minor-free graph on at least
+     `N_7 = N_0(max{1, 3 Theta - 1})` vertices is two-apex planar (Corollary 6).
    - [High-order tangles in seven-connected `K_7`-minor-free graphs](results/hc7_high_order_tangle_two_apex.md)
      ([GREEN audit](results/hc7_high_order_tangle_two_apex_audit.md),
      [collar verifier](active/experiments/hc7_concentrated_probe/verify_collar.py),
@@ -154,19 +174,20 @@ apices on `N_1` and `N_2`):
      proves purely structurally (no colouring assumptions, no WQO) that there is
      an absolute integer `Theta` such that **every seven-connected
      `K_7`-minor-free graph with a tangle of order at least `Theta`
-     (equivalently `tw(G) >= 3 Theta`) is two-apex planar**, closing the single
-     dispersed apex case via an annular separator + DeVos–Seymour disk bound and
-     the concentrated case via deletion-robust Euler curvature, spider packing,
-     flow augmentation, and a 104-rung circular ladder into Norin–Thomas
-     Theorem (10.2).
-   - Remaining Rung 3 obligations: close the bounded-treewidth half of
-     Norin–Thomas (2010), and push past the finite-order threshold `N` to full
-     all-order `HC_7` without GMST.
+     (equivalently `tw(G) >= 3 Theta`) is two-apex planar**, closing the
+     high-order tangle half of Norin–Thomas for `K_7`.
+4. **Rung 4 (GMST-free all-order `HC_7` & `K_7`-Jørgensen — OPEN):**
+   Push past the asymptotic threshold `N_7` to all finite graphs without GMST
+   (starting from all-order 3-apex planar and split-planar 2-apex pullbacks plus
+   7-contractible-edge / 7-cut reductions, guided by the
+   [finite census](active/experiments/hc7_jorgensen7_census/FINDINGS.md) showing
+   zero exceptions through `n <= 14` and zero `delta >= 8` through `n <= 15`).
 
 ## Integrated `HC_7` claims
 
 | Claim | Status and scope |
 |---|---|
+| [Bounded-treewidth two-apex planarity and Norin–Thomas for `K_7`](results/hc7_bounded_treewidth_two_apex.md) | Audited written proof ([GREEN audit](results/hc7_bounded_treewidth_two_apex_audit.md), verified [finite model checker](active/experiments/hc7_bounded_tw_probe/verify_models.py)). Proves purely structurally (no WQO) an explicit order bound `N_0(w)` such that every seven-connected `K_7`-minor-free graph with `tw(G) <= w` and `|V(G)| >= N_0(w)` is two-apex planar (Main Theorem), bypassing the refuted printed KNTW (L6) with a self-contained return lemma. Yields **finiteness of seven-connected `K_7`-minor-free graphs with `delta(G) >= 8`** (Corollary 4), a 4CT order bound `N_0(ceil(C))` for minimum `HC_7` hosts (Corollary 5), and—combining with the audited high-order tangle theorem—**Full Norin–Thomas for `K_7`**: every seven-connected `K_7`-minor-free graph on at least `N_7 = N_0(max{1, 3 Theta - 1})` vertices is two-apex planar (Corollary 6). |
 | [High-order tangles in seven-connected `K_7`-minor-free graphs force two-apex planarity](results/hc7_high_order_tangle_two_apex.md) | Audited written proof ([GREEN audit](results/hc7_high_order_tangle_two_apex_audit.md), verified [collar checker](active/experiments/hc7_concentrated_probe/verify_collar.py) and [pinwheel routing checker](active/experiments/hc7_concentrated_probe/verify_pinwheel_routing.py)). Proves purely structurally (no colouring assumptions, no WQO) that there is an absolute integer `Theta` such that **every seven-connected `K_7`-minor-free graph with a tangle of order at least `Theta` (equivalently `tw(G) >= 3 Theta`) is globally two-apex planar**, closing the entire high-order tangle half of Norin–Thomas (2010) via annular minimal separators + DeVos–Seymour disk bounds (Lemma 1), deletion-robust Euler curvature in anchored torsos (Lemma 3), Liu–Thomas spider packing + flow augmentation (Lemma 4), and a 104-rung circular ladder into Norin–Thomas Theorem (10.2) (Lemma 5). |
 | [Constant treewidth and bounded order for `HC_7`, structural `delta >= 8` treewidth bound, and dispersed two-apex planarity](results/hc7_constant_treewidth_and_bounded_order.md) | Audited written proof ([GREEN audit](results/hc7_constant_treewidth_and_bounded_order_audit.md), verified [charge checker](active/experiments/hc7_s0_constant_tw_probe/verify_charges.py) and [family checker](active/experiments/hc7_s0_constant_tw_probe/verify_families.py)). Proves **WQO-free, unconditionally computable uniform constants `C, N`** (bypassing the Arnon-refuted KTW 2.8 via GSW Flat Mesh Theorem 6.2 + KTW 11.4 post-Claim-1) such that **every minor-minimal counterexample to `HC_7` (at all minimum degrees, including `delta(G) = 7`) satisfies `tw(G) <= C` and `|V(G)| <= N`** (Theorem A), via anchored internally 4-connected plane torso + Fabila-Monroy–Wood Theorem 9 facial cover (Lemma A.1) and multi-pair two-star discharging with exact `2|S|` Euler face-length cancellation (Lemma A.2). Purely structurally, proves **`tw(G) <= C` for every seven-connected `K_7`-minor-free graph with `delta(G) >= 8`** (Corollary A.3), linear two-apex patch bounds across nested separating triangles (Theorem 1), **global two-apex planarity for two dispersed apices on `S_0`** (Theorem 3), a 97 common-neighbour cap for any four vertices (Proposition 4), and the single-dispersed-vertex dichotomy (Theorem 9). |
 | [Projective-plane tangle elimination and sphere-only high-order tangles](results/hc7_projective_plane_tangle_elimination.md) | Audited written proof ([GREEN audit](results/hc7_projective_plane_tangle_elimination_audit.md), verified [finite cuff checker](active/experiments/hc7_n1_tangle_probe/verify_cuff_model.py)). Proves purely structurally—combining a `97·2^{|A|}` low-contact component bound (Lemma 1), Möbius-band rooted `K_5` routing via Liu–Thomas Theorems 5.2 and 5.8 (Lemmas 2–4), pairwise common-neighbour Menger cuts with projective-plane Euler diameter collapse (Proposition 5), and tangle-preserving Thilikos–Wiederrecht Lemmas 28 and 31 vortex surgery (Proposition 6)—that there is a fixed projective-plane triangulation `P` such that **every seven-connected graph with a `P` minor contains `K_7`** (Theorem A), yielding a fixed representativity threshold `R_1`. Together with the Klein-bottle exclusion, **every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every seven-connected `K_7`-minor-free graph (and every minimum `HC_7` host) has surface strictly `S_0`** (Theorem B), which is structurally sharp by `K_2 \vee H` for 5-connected cylindrical triangulations `H` of unbounded treewidth. |

@@ -179,18 +179,24 @@ with `0` major apices on `N_1` and `N_2`:
    Additional reconnaissance is preserved in
    [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md) and
    [hc7_n2_tangle_elimination_working.md](hc7_n2_tangle_elimination_working.md).
-3. **Rung 3 (Norin–Thomas 2010 high-tangle half CLOSED — GREEN audited;
-   bounded-treewidth half & all-order `HC_7` active):**
-   [High-order tangles in seven-connected `K_7`-minor-free graphs](../results/hc7_high_order_tangle_two_apex.md)
+3. **Rung 3 (Norin–Thomas for `K_7` CLOSED — GREEN audited):**
+   [Bounded-treewidth two-apex planarity & Norin–Thomas for `K_7`](../results/hc7_bounded_treewidth_two_apex.md)
+   ([GREEN audit](../results/hc7_bounded_treewidth_two_apex_audit.md),
+   [finite model verifier](experiments/hc7_bounded_tw_probe/verify_models.py))
+   and [High-order tangles in seven-connected `K_7`-minor-free graphs](../results/hc7_high_order_tangle_two_apex.md)
    ([GREEN audit](../results/hc7_high_order_tangle_two_apex_audit.md),
    [collar verifier](experiments/hc7_concentrated_probe/verify_collar.py),
    [pinwheel routing verifier](experiments/hc7_concentrated_probe/verify_pinwheel_routing.py))
-   proves purely structurally (no colouring assumptions, no WQO) that every
-   seven-connected `K_7`-minor-free graph with a tangle of order at least `Theta`
-   (equivalently `tw(G) >= 3 Theta`) is globally two-apex planar, closing the
-   entire high-order tangle half of Norin–Thomas (2010). Remaining obligations:
-   close the bounded-treewidth half of Norin–Thomas (2010), and push from
-   bounded order `N` to all-order `HC_7` without GMST (with the
+   together prove purely structurally and WQO-free that **every seven-connected
+   `K_7`-minor-free graph on at least `N_7 = N_0(max{1, 3 Theta - 1})` vertices
+   is two-apex planar** (Corollary 6 — establishing Norin–Thomas for `K_7`),
+   **only finitely many seven-connected `K_7`-minor-free graphs have
+   `delta(G) >= 8`** (Corollary 4), and every minimum `HC_7` host has order
+   `< N_0(ceil(C))` via 4CT (Corollary 5).
+4. **Rung 4 (GMST-free all-order `HC_7` & `K_7`-Jørgensen — OPEN):**
+   Push past the asymptotic threshold `N_7` to all finite graphs without GMST
+   (starting from all-order 3-apex planar and split-planar 2-apex pullbacks plus
+   7-contractible-edge / 7-cut reductions, with the
    [generalized Jørgensen-`K_7` finite census](experiments/hc7_jorgensen7_census/FINDINGS.md)
    certifying zero exceptions through `n <= 14` and zero `delta >= 8` through
    `n <= 15`).

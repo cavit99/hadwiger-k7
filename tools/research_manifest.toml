@@ -605,6 +605,41 @@ kind = "uses"
 note = "Uses Theorem 3 (two dispersed apices), Lemma 8 (clearing), Lemma A.1 (anchored internally 4-connected torso and facial cover), and Theorem 9 (single dispersed vertex construction)."
 
 [[claims]]
+id = "hc7.bounded_treewidth_two_apex"
+title = "Bounded-treewidth two-apex planarity and Norin-Thomas for K7"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_bounded_treewidth_two_apex.md"
+audit = "results/hc7_bounded_treewidth_two_apex_audit.md"
+expected_source_sha256 = "71ae58e94988178489d5dec4864b546cb4d92348c701aa3f65fc5115a512cc24"
+active = true
+scope = "all finite simple seven-connected K7-minor-free graphs of bounded treewidth (Main Theorem, Lemmas 1 and 3, Theorem 2), seven-connected K7-minor-free graphs with delta(G) >= 8 (Corollary 4), minor-minimal non-six-colourable K7-minor-free hosts (Corollary 5), and all sufficiently large seven-connected K7-minor-free graphs (Corollary 6 — Norin-Thomas for K7)"
+strict_parameter = "explicit WQO-free order bound N_0(w) in terms of treewidth w via Bellenbaum-Diestel lean tree-decompositions (Lemma 1), KNTW Lemma 3.4 homogenisation, self-contained stationary-deletion Return Lemma, and Norin-Thomas (10.1)-(10.2) 104-rung pinwheel threshold; N_7 = N_0(max{1, 3 Theta - 1}) in Corollary 6"
+colour_compatibility = "Main Theorem, Corollary 4, and Corollary 6 are purely structural with zero colouring hypotheses; Corollary 5 uses the Four Colour Theorem on the two-apex planar deletion"
+label_fidelity = "bridge normalisation operates after stationary deletion directly (bypassing the refuted printed KNTW (L6) condition); Return Lemma proves two disjoint return paths in 2q+1 collars via Menger and directed balance without (L6); drawn cylindrical portions handle all apex counts including end-cap apices outside S; path components apply Norin-Thomas (10.1)-(10.2) with shared-tail interior links, three KNTW Figure 7 cap-cross arrays, and peripheral-cycle sector routing"
+conclusions = ["for every w >= 1 there is an explicit WQO-free N_0(w) such that every seven-connected K7-minor-free graph with tw(G) <= w and |V(G)| >= N_0(w) is two-apex planar (Main Theorem)", "only finitely many seven-connected K7-minor-free graphs have delta(G) >= 8, each of order < N_0(ceil(C)) (Corollary 4)", "every minor-minimal non-six-colourable K7-minor-free graph has order < N_0(ceil(C)) via the Four Colour Theorem (Corollary 5)", "Full Norin-Thomas for K7: there is an absolute WQO-free constant N_7 = N_0(max{1, 3 Theta - 1}) such that every seven-connected K7-minor-free graph on at least N_7 vertices is two-apex planar (Corollary 6)"]
+does_not_prove = ["all-order K7-Jorgensen conjecture (eliminating N_7)", "all-order HC7", "Norin-Thomas for t >= 8"]
+keywords = ["Norin-Thomas 2010", "bounded treewidth", "two-apex planar", "lean tree-decomposition", "Return Lemma", "pinwheel theorem", "cylindrical portion", "delta>=8 finiteness", "KNTW", "WQO-free"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.bounded_treewidth_two_apex"
+kind = "uses"
+note = "Proves explicit WQO-free bounded-treewidth two-apex planarity, finiteness of delta>=8 seven-connected K7-minor-free graphs, a 4CT bounded-order bound for HC7, and (combined with the high-order tangle theorem) Full Norin-Thomas for K7."
+
+[[relations]]
+source = "hc7.bounded_treewidth_two_apex"
+target = "hc7.constant_treewidth_and_bounded_order"
+kind = "uses"
+note = "Uses Corollary A.3 (structural width bound C at delta>=8) for Corollary 4 and Theorem A (minimum-host width bound C) for Corollary 5."
+
+[[relations]]
+source = "hc7.bounded_treewidth_two_apex"
+target = "hc7.high_order_tangle_two_apex"
+kind = "uses"
+note = "Combines the high-order treewidth threshold tw(G) >= 3 Theta with the Main Theorem at w_* = max{1, 3 Theta - 1} to prove Full Norin-Thomas for K7 (Corollary 6)."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22867,7 +22902,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "f9f8f3f1d874523ce38ba8c3c35ed7551b8f9a3b83952dc3bfbbfaaa5f2d2608"
+expected_source_sha256 = "16fc6c349c3ed7d966d7f9da04122e1bc23cdf882da1c74f31182266d8d8605f"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]
