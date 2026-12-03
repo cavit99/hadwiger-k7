@@ -907,4 +907,18 @@ theorem gap_doublecross_minor_of_deep_nest :
   exact minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
     hSG hcomp.1.1.2.1 t e Ω hcw hΩcr h (gap_doublecross_cylinder_certificate first second)
 
+
+/-- On ten rails a combed matching cap can be attached using any
+clockwise numbering of its original ends. -/
+theorem minor_of_clockwise_ten_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+    {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
+    (t : Fin 10 → V) (e : Fin 5 ⊕ Fin 5 ≃ Fin 10)
+    (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
+    (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
+    (certificate : IsMinor F (cappedCylinder (rails := 10) (junctions := 0)
+      (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
+  minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
+    hSG hN t e N.Ω hcw (fun _ _ _ _ h => h) h certificate
+
 end Paper2.ExtLinkages

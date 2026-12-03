@@ -417,4 +417,14 @@ theorem split_neck_turtle_certificate (a b : Fin 4) (h : a.val % 2 ≠ b.val % 2
   refine minor_of_lists _ (numberedBags (splitTurtleBags a b)) ?_ ?_ ?_ <;>
     fin_cases a <;> fin_cases b <;> first | exact (h (by decide)).elim | decide
 
+
+/-- A single-neck turtle with two separate far boundary attachments
+flanking the leg ends. -/
+theorem single_neck_turtle_boundary_ends_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      [(1, 3), (2, 4), (6, 9), (8, 0), (7, 5)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [18, 8, 0, 1, 3], [27, 26, 28, 25, 24, 29, 23, 20, 21, 22, 10, 11, 12, 2],
+    [4, 5], [19, 9, 6], [17, 7], [16, 15, 14, 13]]) ?_ ?_ ?_ <;> decide
+
 end Paper2.ExtLinkages
