@@ -551,3 +551,10 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.closed_sdiff_subBd_eq_interior
 #check_surface_axioms Paper2.Surfaces.reroute_annular_paths
 #check_surface_axioms Paper2.Surfaces.rooted_five_in_linkage_zones
+#check_surface_axioms Paper2.Surfaces.DT2014RootedMinor
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPreconnected_carrier
+#check_surface_axioms Paper2.Surfaces.VortexCutResult.exists_retained_metric
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.projective_core_zones
+#check_surface_axioms Paper2.Surfaces.projective_retained_order_bound
+#check_surface_axioms Paper2.Surfaces.projective_exclusion_of_vortex_cuts
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.cutResult_of_glued_patches

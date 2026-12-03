@@ -5,6 +5,7 @@ public import Paper2.Surfaces.Exclusion
 public import Paper2.Surfaces.Planarity
 public import Paper2.Surfaces.ProjectiveMeshWitness
 public import Paper2.Surfaces.ProjectiveRegions
+public import Paper2.Surfaces.ProjectiveCoreBound
 import Paper2.Surfaces.PlanarK33
 import Paper2.Surfaces.KleinSplitIntegration
 
@@ -157,5 +158,33 @@ theorem projective_exclusion_of_clean_cross :
   exact not_planar_of_k33_minor ((hR Z hZ).trans hMinor)
 
 end
+
+/-- Apply the projective core bound to the outputs of vortex surgery
+and use the refining mesh to exclude surgery on a sphere. -/
+theorem projective_exclusion_of_vortex_cuts
+    (ext : SurfaceExternalInputs)
+    (hRootedMinor : DT2014RootedMinor)
+    (hEuler : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+      SimpleDrawing .projective G → edgeCount G ≤ 3 * order V)
+    (hAnnulus : AnnulusRerouting)
+    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type)
+    (skeleton : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G},
+      Arr G T → ArrangementSkeleton G)
+    (hArrange : ∀ φ : ℕ → ℕ, Monotone φ → (∀ a, 1 ≤ φ a) →
+      ∃ Θ α : ℕ, α < Θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V) (T : HostTangle G),
+        Θ ≤ T.order → ¬ HasK7Minor G →
+        ∃ C : Arr G T, (skeleton C).apices.ncard ≤ α ∧
+          φ (skeleton C).apices.ncard ≤ (skeleton C).respectful.order)
+    (a₁ u₁ b₁ : ℕ → ℕ) (b₀ : ℕ → ℕ → ℕ)
+    (hCut : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G}
+      (C : Arr G T) {h : ℕ}, 1 ≤ h → IsSevenConnected G → ¬ HasK7Minor G →
+      (skeleton C).surface ≠ .klein →
+      b₀ (skeleton C).apices.ncard h ≤ (skeleton C).respectful.order →
+      Nonempty (VortexCutResult T (skeleton C).surface (skeleton C).apices
+        (a₁ (skeleton C).apices.ncard) (u₁ (skeleton C).apices.ncard)
+        (b₁ (skeleton C).apices.ncard) h)) :
+    ProjectiveTriangulationExclusion := by
+  obtain ⟨limit,hProjective⟩ := projective_retained_order_bound hRootedMinor hEuler hAnnulus
+  exact projective_exclusion_of_clean_cross ext Arr skeleton hArrange a₁ u₁ b₁ b₀ limit hCut hProjective
 
 end Paper2.Surfaces
