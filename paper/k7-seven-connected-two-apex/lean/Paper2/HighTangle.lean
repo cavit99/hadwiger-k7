@@ -12,6 +12,7 @@ public import Paper2.HighTangle.Ladder
 public import Paper2.HighTangle.LadderAssembly
 public import Paper2.HighTangle.LadderLift
 public import Paper2.HighTangle.MarkedMinor
+public import Paper2.HighTangle.NestedLadder
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
 public import Paper2.HighTangle.ShortStar

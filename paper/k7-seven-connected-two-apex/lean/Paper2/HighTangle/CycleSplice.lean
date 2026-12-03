@@ -107,6 +107,22 @@ private theorem comp_path {v : V} {C : G.Walk v v} (hC : C.IsCycle) {i j : ℕ}
     have : l ≤ i := hl
     omega
 
+/-- The increasing arc between two cycle positions keeps the relative
+indices of all its vertices. -/
+theorem indexed_cycle_arc {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}
+    (hij : i ≤ j) (hj : j < C.length) :
+    ∃ A : G.Walk (C.getVert i) (C.getVert j), A.IsPath ∧ A.length = j - i ∧
+      (∀ k ≤ A.length, A.getVert k = C.getVert (i + k)) ∧ walkVertices A = cycleInterval C i j := by
+  let A := cycleSegment C hij
+  have hlen : A.length = j - i := by
+    simp [A, cycleSegment, min_eq_left hj.le]
+  refine ⟨A, ?_, hlen, ?_, cycleSegment_vertices C hij hj.le⟩
+  · rw [show A = cycleSegment C hij from rfl, Walk.isPath_def, cycleSegment, Walk.support_copy]
+    exact ((hC.isPath_take hj).drop i).support_nodup
+  · intro k hk
+    have hik : i + k ≤ j := by omega
+    simp [A, cycleSegment, Walk.drop_getVert, Walk.take_getVert, inf_eq_right.mpr hik]
+
 /-- Cutting a cycle at two ordered positions gives both directed arcs,
 with their full sets of vertices. -/
 theorem cycle_arcs {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}
@@ -115,10 +131,9 @@ theorem cycle_arcs {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}
       walkVertices A = cycleInterval C i j) ∧
     (∃ B : G.Walk (C.getVert j) (C.getVert i), B.IsPath ∧
       walkVertices B = cycleComplementArc C i j) := by
-  refine ⟨⟨cycleSegment C hij.le, ?_, cycleSegment_vertices C hij.le hj.le⟩,
-    ⟨(C.drop j).append (C.take i), comp_path hC hij hj, cycleComplement_vertices C hij hj⟩⟩
-  rw [Walk.isPath_def, cycleSegment, Walk.support_copy]
-  exact ((hC.isPath_take hj).drop i).support_nodup
+  obtain ⟨P, hP, _, _, hv⟩ := indexed_cycle_arc C hC hij.le hj
+  exact ⟨⟨P, hP, hv⟩, (C.drop j).append (C.take i), comp_path hC hij hj,
+    cycleComplement_vertices C hij hj⟩
 
 /-- A walk containing a vertex other than its two ends has at least two edges. -/
 theorem proper_length_of_three {a b : V} {P : G.Walk a b} {x : V}

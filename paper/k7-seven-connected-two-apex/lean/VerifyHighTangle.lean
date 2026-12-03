@@ -44,6 +44,10 @@ import Lean
 #print axioms Paper2.HighTangle.cycle_vertex_inj
 #print axioms Paper2.HighTangle.cycle_arcs
 #print axioms Paper2.HighTangle.ladder_of_ordered_rims
+#print axioms Paper2.HighTangle.indexed_cycle_arc
+#print axioms Paper2.HighTangle.order_disjoint_intervals
+#print axioms Paper2.HighTangle.order_nested_intervals
+#print axioms Paper2.HighTangle.ladder_of_nested_intervals
 #print axioms Paper2.HighTangle.close_rim_across_annulus
 #print axioms Paper2.HighTangle.cycles_from_detour
 #print axioms Paper2.HighTangle.detour_across_marked_cut
@@ -133,6 +137,10 @@ run_cmd do
       ``Paper2.HighTangle.cycle_vertex_inj,
       ``Paper2.HighTangle.cycle_arcs,
       ``Paper2.HighTangle.ladder_of_ordered_rims,
+      ``Paper2.HighTangle.indexed_cycle_arc,
+      ``Paper2.HighTangle.order_disjoint_intervals,
+      ``Paper2.HighTangle.order_nested_intervals,
+      ``Paper2.HighTangle.ladder_of_nested_intervals,
       ``Paper2.HighTangle.close_rim_across_annulus,
       ``Paper2.HighTangle.cycles_from_detour,
       ``Paper2.HighTangle.detour_across_marked_cut,

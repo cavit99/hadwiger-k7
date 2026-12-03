@@ -91,6 +91,57 @@ theorem nesting_of_nonalternating {ι : Type} {left right : ι → ℕ} {p : ℕ
   exact lt_of_le_of_ne (le_of_not_gt (fun hr => hnoncross i j ⟨h, hmiddle, hr⟩))
     (fun he => h.ne (congrArg left (hinj he).symm))
 
+private theorem order_selected_by_left {ι : Type} (S : Finset ι) (left : ι → ℕ)
+    (hinj : Function.Injective left) {r : ℕ} (hs : r ≤ S.card) :
+    ∃ select : Fin r ↪ ι, (∀ i, select i ∈ S) ∧ StrictMono (left ∘ select) := by
+  classical
+  let I := S.image left
+  have hI : r ≤ I.card := by
+    rw [show I.card = S.card from Finset.card_image_of_injective S hinj]
+    exact hs
+  let p := I.orderEmbOfCardLe hI
+  have hp (i : Fin r) : ∃ u ∈ S, left u = p i :=
+    Finset.mem_image.1 (Finset.orderEmbOfCardLe_mem I hI i)
+  choose f hf hfp using hp
+  have hi : StrictMono (left ∘ f) := by
+    intro i j hij
+    change left (f i) < left (f j)
+    rw [hfp, hfp]
+    exact p.strictMono hij
+  exact ⟨⟨f, fun _ _ he => hi.injective (congrArg left he)⟩, hf, hi⟩
+
+/-- Order a selected family of disjoint fan intervals along the working rim. -/
+theorem order_disjoint_intervals {ι : Type} (S : Finset ι) (left right : ι → ℕ)
+    (hinj : Function.Injective left) (hends : ∀ i, left i ≤ right i) {r : ℕ} (hs : r ≤ S.card)
+    (hd : (S : Set ι).Pairwise fun i j => Disjoint (Icc (left i) (right i)) (Icc (left j) (right j))) :
+    ∃ select : Fin r ↪ ι, (∀ i, select i ∈ S) ∧
+      ∀ i j, i < j → right (select i) < left (select j) := by
+  obtain ⟨select, hmem, hord⟩ := order_selected_by_left S left hinj hs
+  refine ⟨select, hmem, fun i j hij => ?_⟩
+  by_contra! hn
+  exact Set.disjoint_left.1 (hd (hmem i) (hmem j) (select.injective.ne hij.ne))
+    (show left (select j) ∈ Icc (left (select i)) (right (select i)) from ⟨(hord hij).le, hn⟩)
+    ⟨le_rfl, hends (select j)⟩
+
+/-- Ordered first feet and reverse-ordered last feet for selected fans whose
+intervals share a point. Distinct feet give a strict gap between the two
+families, even when the common point is at an endpoint. -/
+theorem order_nested_intervals {ι : Type} (S : Finset ι) (left right : ι → ℕ)
+    (hl : Function.Injective left) (hr : Function.Injective right)
+    (hends : ∀ i j, left i ≠ right j) {r : ℕ} (hs : r ≤ S.card)
+    (p : ℕ) (hp : ∀ i ∈ S, p ∈ Icc (left i) (right i))
+    (hnonalternating : ∀ i j, ¬ (left i < left j ∧ left j < right i ∧ right i < right j)) :
+    ∃ select : Fin r ↪ ι, (∀ i, select i ∈ S) ∧ StrictMono (left ∘ select) ∧
+      StrictAnti (right ∘ select) ∧ ∀ i j, left (select i) < right (select j) := by
+  obtain ⟨select, hmem, hord⟩ := order_selected_by_left S left hl hs
+  have gap (i j) : left (select i) < right (select j) :=
+    lt_of_le_of_ne ((hp _ (hmem i)).1.trans (hp _ (hmem j)).2) (hends _ _)
+  refine ⟨select, hmem, hord, ?_, gap⟩
+  intro i j hij
+  have hn := hnonalternating (select i) (select j)
+  exact lt_of_le_of_ne (le_of_not_gt (fun h => hn ⟨hord hij, gap j i, h⟩))
+    (fun he => hij.ne (select.injective (hr he.symm)))
+
 /-- The final use of Norin–Thomas in Lemma 4.8. The planar construction
 must supply the subdivision and an internal centre on each rung. -/
 theorem planar_of_ladder_centres {V : Type} [Finite V] {G : SimpleGraph V}
