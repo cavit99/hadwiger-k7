@@ -121,6 +121,27 @@ theorem lift_project_mem {x : Option U} (hx : x ∈ (S.lift C).verts) : x.getD v
   rw [ExpansionProjection.projected_endpoint]
   exact h.fst_mem
 
+theorem crosses_of_both_lift_vertices :
+    none ∈ (S.lift C).verts → some v ∈ (S.lift C).verts → S.Crosses C := by
+  rintro ⟨⟨b,c⟩,hbc,he⟩ ⟨⟨d,e⟩,hde,he'⟩
+  change S.endpoint b c = none at he
+  change S.endpoint d e = some v at he'
+  have hb : v = b := (congrArg (fun t : Option U => t.getD v) he.symm).trans
+    (ExpansionProjection.projected_endpoint S b c)
+  have hd : v = d := (congrArg (fun t : Option U => t.getD v) he'.symm).trans
+    (ExpansionProjection.projected_endpoint S d e)
+  subst b
+  subst d
+  classical
+  have hc : c ∉ S.first := by
+    intro h
+    rw [S.endpoint_of_first h] at he
+    exact Option.some_ne_none _ he
+  have he'' : e ∈ S.first := by
+    by_contra hn
+    simp [Split.endpoint,hn] at he'
+  exact ⟨e,he'',c,hc,hde,hbc⟩
+
 private theorem lift_fibre_connected (hC : ∀ a ∈ C.verts, ∃ b, C.Adj a b)
     (a : C.verts) :
     ((S.lift C).coe.induce {x | x.val.getD v = a.val}).Connected := by
@@ -132,26 +153,6 @@ private theorem lift_fibre_connected (hC : ∀ a ∈ C.verts, ∃ b, C.Adj a b)
     · have hxy : x.val.val ≠ y.val.val := fun he' => he (Subtype.ext (Subtype.ext he'))
       obtain ⟨⟨x,hx⟩,hxa⟩ := x
       obtain ⟨⟨y,hy⟩,hya⟩ := y
-      have hcross :
-          none ∈ (S.lift C).verts → some v ∈ (S.lift C).verts → S.Crosses C := by
-        rintro ⟨⟨b,c⟩,hbc,he⟩ ⟨⟨d,e⟩,hde,he'⟩
-        change S.endpoint b c = none at he
-        change S.endpoint d e = some v at he'
-        have hb : v = b := (congrArg (fun t : Option U => t.getD v) he.symm).trans
-          (ExpansionProjection.projected_endpoint S b c)
-        have hd : v = d := (congrArg (fun t : Option U => t.getD v) he'.symm).trans
-          (ExpansionProjection.projected_endpoint S d e)
-        subst b
-        subst d
-        classical
-        have hc : c ∉ S.first := by
-          intro h
-          rw [S.endpoint_of_first h] at he
-          exact Option.some_ne_none _ he
-        have he'' : e ∈ S.first := by
-          by_contra hn
-          simp [Split.endpoint,hn] at he'
-        exact ⟨e,he'',c,hc,hde,hbc⟩
       cases x with
       | none =>
         cases y with
@@ -160,14 +161,14 @@ private theorem lift_fibre_connected (hC : ∀ a ∈ C.verts, ∃ b, C.Adj a b)
           have hb : b = v := hya.trans hxa.symm
           subst b
           apply Adj.reachable
-          exact ((S.lift_first_mate C).mpr (hcross hx hy)).symm
+          exact ((S.lift_first_mate C).mpr (S.crosses_of_both_lift_vertices C hx hy)).symm
       | some b =>
         cases y with
         | none =>
           have hb : b = v := hxa.trans hya.symm
           subst b
           apply Adj.reachable
-          exact (S.lift_first_mate C).mpr (hcross hy hx)
+          exact (S.lift_first_mate C).mpr (S.crosses_of_both_lift_vertices C hy hx)
         | some c =>
           exact (hxy (congrArg some (hxa.trans hya.symm))).elim
   · obtain ⟨b,hb⟩ := hC a.val a.property

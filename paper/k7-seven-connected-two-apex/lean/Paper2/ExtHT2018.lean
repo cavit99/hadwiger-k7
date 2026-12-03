@@ -30,6 +30,7 @@ public import Paper2.ExtHT2018.ProjectedBridge
 public import Paper2.ExtHT2018.OneSplitJump
 public import Paper2.ExtHT2018.ProjectionTrees
 public import Paper2.ExtHT2018.DiskProjection
+public import Paper2.ExtHT2018.DiskIntersections
 public import Paper2.ExtHT2018.FibreCut
 public import Paper2.ExtHT2018.TreeCut
 public import Paper2.ExtHT2018.CutContacts
@@ -42,6 +43,8 @@ public import Paper2.ExtHT2018.OppositeJump
 public import Paper2.ExtHT2018.ExpansionBridge
 public import Paper2.ExtHT2018.SubdividedCircuits
 public import Paper2.ExtHT2018.ExpandedPatches
+public import Paper2.ExtHT2018.ExpandedCliques
+public import Paper2.ExtHT2018.TEdgeMinor
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -65,6 +68,10 @@ The lifted disks form a circuit double cover. Cuts of the vertex trees
 descend every branch jump to a complete minor of order seven. As a result,
 distinct carrier vertices of bridge attachments must share a lifted disk
 in a host with no such minor.
+
+For jumps with feet internal to segments, the remaining obstruction is
+a weak T-edge minor. In a split-saturated subdivision, an endpoint of the
+subdivided edge adjacent to the third vertex must have degree three.
 
 Subdivision preserves the lifted facial circuits. Given a face assignment
 for all bridge attachments, the weakly four-connected host has a locally

@@ -119,3 +119,10 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_bridge_carriers_confluent
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.image_isCircuit
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_locallyPlanar_or_expansion_patch_cross
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.diskIntersections_of_expansion
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_expansion_clique_le_three
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_expansion_unshared_edge_pair
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.isMinor_tEdge_of_carrier
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.split_minor_of_tEdge_at_large_endpoint
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_expansion_jump_or_tEdge
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_tEdge_degrees_of_no_split

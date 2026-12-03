@@ -13,7 +13,7 @@ open SimpleGraph Set
 variable {U V : Type} {F : SimpleGraph U} {G : SimpleGraph V}
 variable (M : Subdivision F G)
 
-private theorem exterior_internal {a b : U} (hab : F.Adj a b) (E : Set (Sym2 U))
+theorem exterior_internal {a b : U} (hab : F.Adj a b) (E : Set (Sym2 U))
     (he : s(a,b) ∈ E) {x : V} (hx : x ∈ (M.path hab).support)
     (ha : x ≠ M.branch a) (hb : x ≠ M.branch b) :
     x ∉ ((M.restrictEdges (deleteEdges_le E)).image ⊤).verts := by
@@ -26,18 +26,18 @@ private theorem exterior_internal {a b : U} (hab : F.Adj a b) (E : Set (Sym2 U))
     exact hw'.elim (fun e => ha (hw.trans (congrArg M.branch e)))
       (fun e => hb (hw.trans (congrArg M.branch e)))
 
-private theorem support_prefix_mem {x y : V} (p : G.Walk x y) (hx : x ≠ y)
+theorem support_prefix_mem {x y : V} (p : G.Walk x y) (hx : x ≠ y)
     {z : V} (hz : z ∈ p.dropLast.support) : z ∈ p.support := by
   rw [← p.support_dropLast_concat (Walk.not_nil_of_ne hx)]
   exact List.mem_append_left _ hz
 
-private theorem support_prefix_ne_end {x y : V} (p : G.Walk x y) (hp : p.IsPath) (hx : x ≠ y)
+theorem support_prefix_ne_end {x y : V} (p : G.Walk x y) (hp : p.IsPath) (hx : x ≠ y)
     {z : V} (hz : z ∈ p.dropLast.support) : z ≠ y := by
   have hN := hp.support_nodup
   rw [← p.support_dropLast_concat (Walk.not_nil_of_ne hx), List.nodup_append'] at hN
   exact fun he => hN.2.2 hz (he.symm ▸ List.mem_singleton_self y)
 
-private theorem drop_excludes_start [DecidableEq V] {x y z : V} (p : G.Walk x y) (hp : p.IsPath)
+theorem drop_excludes_start [DecidableEq V] {x y z : V} (p : G.Walk x y) (hp : p.IsPath)
     (hz : z ∈ p.support) (hne : z ≠ x) : x ∉ (p.dropUntil z hz).support := by
   intro hx
   have hx' : x ∈ (p.dropUntil z hz).support.tail := by
@@ -48,7 +48,7 @@ private theorem drop_excludes_start [DecidableEq V] {x y z : V} (p : G.Walk x y)
   rw [← p.take_spec hz, Walk.support_append, List.nodup_append'] at hn
   exact hn.2.2 (p.takeUntil z hz).start_mem_support hx'
 
-private theorem take_excludes_end [DecidableEq V] {x y z : V} (p : G.Walk x y) (hp : p.IsPath)
+theorem take_excludes_end [DecidableEq V] {x y z : V} (p : G.Walk x y) (hp : p.IsPath)
     (hz : z ∈ p.support) (hne : z ≠ y) : y ∉ (p.takeUntil z hz).support := by
   intro hy
   have hy' : y ∈ (p.dropUntil z hz).support.tail :=
