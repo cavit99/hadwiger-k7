@@ -91,3 +91,10 @@ public import Paper2.Surfaces.TWPatchDrawing
 public import Paper2.Surfaces.ArrangementCore
 public import Paper2.Surfaces.TWDepth
 public import Paper2.Surfaces.TWCrop
+public import Paper2.Surfaces.TWCropTightness
+public import Paper2.Surfaces.ProjectiveCoreConformality
+public import Paper2.Surfaces.ProjectiveCoreLinkedModel
+public import Paper2.Surfaces.ArrangementConformalCore
+public import Paper2.Surfaces.ArrangementMajor
+public import Paper2.Surfaces.ArrangementTorso
+public import Paper2.Surfaces.ArrangementTorsoModel
