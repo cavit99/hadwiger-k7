@@ -92,17 +92,19 @@ $\partial\Delta$. By Dvo\v r\'ak and Thomas~\cite[Theorem~24]{DT2014}, every
 $2$-cell embedding on a non-spherical surface of representativity~$r$ carries a
 natural respectful tangle of order~$r$.
 
-Following~\cite{DT2014}, an \emph{atom} of a $2$-cell embedded graph $H$ is a
-vertex, edge, or face of $H$; the tangle metric $d_{\mathcal T}(x,y)$ between
-distinct atoms $x,y$ is the least integer $k\leq\theta$ such that some
-$H$-normal simple closed curve meeting $H$ in fewer than $k$ vertices encloses
-both $x$ and $y$ inside its tangle-selected closed disc (with
-$d_{\mathcal T}(x,x)=0$). Adjacent vertices or incident atoms lie at distance at
-most four (traced around the radial quadrangle of an edge). For a vertex or face atom $x$
-and $2\leq t\leq\theta-3$, a \emph{$t$-zone} about $x$ is a closed disc
-$\Delta\subset\Sigma$ bounded by an $H$-normal cycle (or cycle of $H$ after
-clearing) containing $x$ such that every atom inside $\Delta$ lies at distance
-at most $t$ from $x$. We use the following basic properties from Dvo\v r\'ak
+Following~\cite[\S2.4]{DT2014}, an \emph{atom} of a $2$-cell embedded graph $H$ is a
+vertex, edge, or face of $H$. The radial graph joins each face centre to each
+occurrence of a vertex on its facial walk. Represent a vertex by itself, a face
+by its centre, and an edge by its radial quadrangle. For distinct atoms $x,y$,
+$d_{\mathcal T}(x,y)$ is the least integer $k<\theta$ for which the trace of a
+closed radial walk of length less than $2k$, together with the tangle-selected
+closed discs of its cycles, contains both representatives. The distance is
+$\theta$ if no such walk exists, and $d_{\mathcal T}(x,x)=0$. Adjacent vertices
+or incident atoms lie at distance at most four (traced around the radial
+quadrangle of an edge). A \emph{$t$-zone} about an atom $x$ is an open disc
+bounded by a cycle of $H$, containing $x$, in which every contained atom lies
+at distance at most $t$ from $x$. We also use the closed disc of a zone when
+including its boundary. We use the following basic properties from Dvo\v r\'ak
 and Thomas~\cite{DT2014}:
 \begin{itemize}
 \item \emph{Far edges}~\cite[Lemma~26]{DT2014}: from any atom $x$, there is an
@@ -139,9 +141,10 @@ with distinct vortex-containing faces at pairwise tangle distance at least
 $\varphi(|A_0|)$.
 \end{itemize}
 Here a tangle $\mathcal T'$ in a minor $H$ of $G$ is \emph{conformal} with a
-tangle $\mathcal T$ in $G$ (relative to a fixed minor model) if every
-separation $(A',B')\in\mathcal T'$ lifts under the minor model to a separation
-in $\mathcal T$ (see~\cite[\S2.3]{DT2014}).
+tangle $\mathcal T$ in $G$ relative to a fixed minor model if every separation
+$(A,B)$ of $G$ of order less than the order of $\mathcal T'$ is in $\mathcal T$
+whenever the witness edges of $H$ in $A$ are exactly those of the small side of
+some separation in $\mathcal T'$ (see~\cite[\S2.5]{DT2014}).
 
 Finally, a \emph{society} is a pair $(H,\Omega)$ consisting of a graph $H$ and
 a cyclic permutation $\Omega$ of a subset $V(\Omega)\subseteq V(H)$. It is
@@ -153,7 +156,7 @@ with $V(\Omega)\subseteq V(A)$ and $V(B)\setminus V(A)\neq\varnothing$. A
 four distinct endpoints appearing in alternating cyclic order along~$\Omega$
 and with no other vertices in $V(\Omega)$. By the two-disjoint-paths theorem
 (in the society formulation of~\cite[Theorem~2.5]{KNTWbdtw} and
-\cite[Theorem~3.1]{KNTWlarge}; see also~\cite[Theorem~(2.2)]{Yu2003}), a
+\cite[Theorem~3.1]{KNTWlarge}; see also~\cite[Theorem~(2.4)]{Yu2003}), a
 society $(H,\Omega)$ that is four-connected relative to $\Omega$ is rural if and
 only if it has no cross.
 
@@ -188,16 +191,20 @@ Suppose for a contradiction that $J'$ has at least $98$ marks. First observe
 that no set $Z\subseteq V(J')$ of size at most two separates two surviving marks
 in $J'$. In case~(1) this is immediate because $J=G-U$ is three-connected. In
 case~(2), suppose $J'-Z$ separates two surviving marks into disjoint unions of
-components $C_1,C_2$. For each mark $m\in Z$, place its original connected
-component $D_m$ into whichever of $C_1,C_2$ contains at least half of its at
-most three neighbours in $J-Z$, and delete its at most one remaining neighbour
+components $C_1,C_2$. Delete the uncontracted vertices of $Z$ from $J$. For
+each mark $m\in Z$, place its original connected component $D_m$ on the side
+containing at least half of its at most three surviving neighbours, and delete
+its at most one remaining neighbour
 on the other side instead. Since original marked components are non-adjacent,
 the resulting vertex cut in $J$ has size at most $|Z|\leq2$ and still separates
 the two surviving marked components, contradicting three-connectivity of~$J$.
 
 By the same connectivity property, any three marks $x,y,z$ lie on a cycle of
-$J'$: Menger's theorem gives three internally disjoint $x$--$y$ paths forming a
-theta graph, and if $z$ lies off it then Menger's theorem gives two internally
+$J'$. Menger's theorem gives three internally disjoint $x$--$y$ paths forming a
+theta graph. If $xy$ is an edge, apply Menger's theorem after deleting it to
+obtain the other two paths: a separator of size at most one there, together
+with $x$ or $y$, would separate another surviving mark from one of $x,y$ in
+$J'$. If $z$ lies off the theta graph, Menger's theorem gives two internally
 disjoint paths from $z$ to distinct vertices of the theta graph, which always
 bound a simple path in the theta graph passing through both $x$ and~$y$. Choose
 a cycle $C$ in $J'$ containing at least three marks. We claim that $J'$ has a
@@ -240,7 +247,7 @@ $|N_G(D)|\geq7$ and hence $U=N_G(D)\cap A$ has size at least four. Partition
 the components by their exact attachment set $U\subseteq A$. If $|U|=4$, the
 argument above bounds the class by $97$. If $|U|=5$ and six components share
 $U$, contract them to marks in the connected graph $G-U$; a shortest path
-between any two distinct marks in the quotient avoids all other marks and splits
+between a closest pair of marks in the quotient avoids all other marks and splits
 at an edge into two adjacent bags, which together with four mark-vertex pairs
 and the fifth singleton of $U$ give a $K_7$ model. If $|U|\geq6$ and six components
 share $U$, contracting them yields a $K_{6,6}$ subgraph with six vertices of

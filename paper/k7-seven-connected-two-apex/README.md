@@ -2,7 +2,7 @@
 
 **Author:** Cavit Erginsoy. **Date:** 3 December 2026.
 
-[LaTeX entry point](main.tex) · [PDF](main.pdf) · [Research ledger](../../RESEARCH_LEDGER.md).
+[LaTeX entry point](main.tex) · [PDF](main.pdf) · [separate internal audit](main_audit.md) · [Research ledger](../../RESEARCH_LEDGER.md).
 
 Every sufficiently large seven-connected graph with no $K_7$ minor becomes
 planar upon deleting at most two vertices (Theorem 1.1). This establishes the

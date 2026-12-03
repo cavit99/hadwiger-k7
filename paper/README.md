@@ -6,7 +6,7 @@ the [results map](../results/README.md) covers the larger proof library.
 All manuscripts are drafts. Internal audits establish neither external
 acceptance nor publication priority.
 
-The collection has one principal paper, two independent specialist papers
+The collection has two principal papers, two independent specialist papers
 and three preserved precursors.
 
 The [7 October external research review](../archive/openai_math_review_2026-10-07/README.md)
@@ -15,7 +15,7 @@ Neither settles the case `t=7` or invalidates the theorem statements
 in this collection. They are external contributions; this documentation
 update does not revise the manuscripts or extend their audit coverage.
 
-## Principal paper
+## Principal papers
 
 [Every graph with no K7-minus minor is six-colourable](k7minus-six-colour/main.pdf),
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
@@ -26,6 +26,14 @@ five-connected equality theorem and the elementary nine-vertex lemma.
 The [Lean project](k7minus-six-colour/lean/README.md) records formal coverage. The
 [original proof package](../results/hc7_k7minus_bilight_extremal.md)
 and its two internal audits remain unchanged.
+
+[Large seven-connected graphs with no K7 minor are two-apex](k7-seven-connected-two-apex/main.pdf),
+by Cavit Erginsoy, with [source](k7-seven-connected-two-apex/main.tex),
+[separate manuscript audit](k7-seven-connected-two-apex/main_audit.md) and
+[build and verification instructions](k7-seven-connected-two-apex/README.md).
+It proves the large-order Norin–Thomas theorem for K7 and gives structural
+corollaries on minimum degree, the order of minimal counterexamples to
+Hadwiger's conjecture for t=7, and the extremal edge count.
 
 ## Independent specialist papers
 
