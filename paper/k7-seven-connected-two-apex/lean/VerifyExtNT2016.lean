@@ -132,3 +132,7 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_retained_localTriad
 #print axioms Paper2.ExtNT2016.TunnelSpan.hasK7Minor_or_local_component
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_tunnel
+#print axioms Paper2.ExtNT2016.exists_tripod_cores_of_adjacent_cross
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_adjacent_cross_intervals
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_adjacent_patch_cross
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_weakly_free_patch_cross

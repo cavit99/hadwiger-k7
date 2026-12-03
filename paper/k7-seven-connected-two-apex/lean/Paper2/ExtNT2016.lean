@@ -47,3 +47,4 @@ public import Paper2.ExtNT2016.MaximalCoreEscape
 public import Paper2.ExtNT2016.StarLocalEscape
 public import Paper2.ExtNT2016.LocalTriadMinor
 public import Paper2.ExtNT2016.TunnelClosure
+public import Paper2.ExtNT2016.AdjacentCrossReduction
