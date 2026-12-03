@@ -598,4 +598,99 @@ theorem turtle_boundary_ends_minor_of_deep_nest :
       · exact Or.inr (Or.inr h₀)
       · exact Or.inr (Or.inr h₁)
 
+
+/-- All turtles with vertex-disjoint bodies and a path through the neck
+force a minor in a sufficiently deep nest. The two body attachments may
+lie on different legs, on one leg and the far boundary, or on the far
+boundary alone. -/
+theorem turtle_disjoint_bodies_neck_path_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ},
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (∃ (u v : Fin 3 → V) (P Q : Fin 2 → Graph V (Sym2 V)) (K : Graph V (Sym2 V))
+        (Z : Set V) (a b : Fin 2 → V),
+        S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2] ∧
+        (∀ i, IsBump S (P i) (u i.castSucc) (v i.castSucc)) ∧
+        IsTurtleNeck S (u 2) (v 2) K Z ∧ IsGraphPathWithEnds S.G K (u 2) (v 2) ∧
+        Disjoint V(P 0) V(P 1) ∧ (∀ i, Disjoint V(P i) V(K)) ∧
+        (∀ j, b j ∈ (V(P 0) ∪ V(P 1) ∪ closedSocietyInterval S.Ω (v 2) (u 2)) \ {u 2, v 2}) ∧
+        ¬ ({b 0, b 1} : Set V) ⊆ V(P 0) ∪ closedSocietyInterval S.Ω (v 2) (u 0) ∧
+        ¬ ({b 0, b 1} : Set V) ⊆ V(P 1) ∪ closedSocietyInterval S.Ω (v 1) (u 2) ∧
+        (∀ i, a i ∈ S.Ω.interval (u 2) (v 2) \ Z ∧ IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
+          Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(K) ∪ S.Ω.bar)) ∧
+        Disjoint V(Q 0) V(Q 1)) →
+      IsMinor (clique 6) G := by
+  classical
+  obtain ⟨L₂, hL₂, htwo⟩ := turtle_different_legs_minor_of_deep_nest
+  obtain ⟨L₁, _, hone⟩ := turtle_one_leg_one_boundary_minor_of_deep_nest
+  obtain ⟨L₀, _, hnone⟩ := turtle_boundary_ends_minor_of_deep_nest
+  refine ⟨max L₂ (max L₁ L₀), hL₂.trans (le_max_left _ _), ?_⟩
+  intro V _ G S S₀ N s hs hSG hcomp hn
+    ⟨u, v, P, Q, K, Z, a, b, hcw, hP, hneck, hK, hPd, hPK, hb, hbl, hbr, hQ, hQd⟩
+  have hQd' {i j : Fin 2} (hne : i ≠ j) : Disjoint V(Q i) V(Q j) := by
+    fin_cases i <;> fin_cases j <;> first | exact (hne rfl).elim | exact hQd | exact hQd.symm
+  have hno_same (j : Fin 2) (h₀ : b 0 ∈ V(P j)) (h₁ : b 1 ∈ V(P j)) : False := by
+    fin_cases j
+    · apply hbl
+      rintro z (rfl | rfl)
+      · exact Or.inl h₀
+      · exact Or.inl h₁
+    · apply hbr
+      rintro z (rfl | rfl)
+      · exact Or.inl h₀
+      · exact Or.inl h₁
+  have hfar {i : Fin 2} (hoff : ¬ ∃ j, b i ∈ V(P j)) :
+      b i ∈ closedSocietyInterval S.Ω (v 2) (u 2) \ {u 2, v 2} := by
+    refine ⟨?_, (hb i).2⟩
+    rcases (hb i).1 with (h | h) | h
+    · exact (hoff ⟨0, h⟩).elim
+    · exact (hoff ⟨1, h⟩).elim
+    · exact h
+  have hcase₂ {i j : Fin 2} (hne : i ≠ j) (hi : b i ∈ V(P 0)) (hj : b j ∈ V(P 1)) :
+      IsMinor (clique 6) G := by
+    let ix : Fin 2 → Fin 2 := ![i, j]
+    have hattach (k : Fin 2) : b (ix k) ∈ V(P k) := by
+      fin_cases k
+      · exact hi
+      · exact hj
+    have hint (k : Fin 2) :
+        Disjoint (V(Q (ix k)) \ {a (ix k), b (ix k)}) ((⋃ j, V(P j)) ∪ V(K)) := by
+      apply (hQ (ix k)).2.2.mono_right
+      rintro z (hz | hz)
+      · obtain ⟨j, hz⟩ := mem_iUnion.mp hz
+        fin_cases j
+        · exact Or.inl (Or.inl (Or.inl hz))
+        · exact Or.inl (Or.inl (Or.inr hz))
+      · exact Or.inl (Or.inr hz)
+    exact htwo ((le_max_left _ _).trans hs) hSG hcomp hn ⟨u, v, a ∘ ix, b ∘ ix, P, Q ∘ ix,
+      K, Z, hcw, hP, hneck, hK, hPd, hPK, fun k => (hQ (ix k)).1, hattach,
+      fun k => (hQ (ix k)).2.1, hQd' hne, hint⟩
+  have hcase₁ {i j : Fin 2} (hne : i ≠ j) (hi : ∃ k, b i ∈ V(P k))
+      (hj : ¬ ∃ k, b j ∈ V(P k)) : IsMinor (clique 6) G :=
+    hone ((le_max_left _ _).trans ((le_max_right _ _).trans hs)) hSG hcomp hn
+      ⟨u, v, P, K, Q i, Q j, Z, a i, a j, b i, b j, hcw, hP, hneck, hK, hPd, hPK,
+        (hQ i).1, (hQ j).1, hi, fun k h => hj ⟨k, h⟩, hfar hj,
+        (hQ i).2.1, (hQ j).2.1, hQd' hne, (hQ i).2.2, (hQ j).2.2⟩
+  by_cases h₀ : ∃ i, b 0 ∈ V(P i)
+  · by_cases h₁ : ∃ i, b 1 ∈ V(P i)
+    · obtain ⟨i, hi⟩ := h₀
+      obtain ⟨j, hj⟩ := h₁
+      fin_cases i <;> fin_cases j
+      · exact (hno_same 0 hi hj).elim
+      · exact hcase₂ (i := 0) (j := 1) (by decide) hi hj
+      · exact hcase₂ (i := 1) (j := 0) (by decide) hj hi
+      · exact (hno_same 1 hi hj).elim
+    · exact hcase₁ (i := 0) (j := 1) (by decide) h₀ h₁
+  · by_cases h₁ : ∃ i, b 1 ∈ V(P i)
+    · exact hcase₁ (i := 1) (j := 0) (by decide) h₁ h₀
+    · have hoff (i j : Fin 2) : b i ∉ V(P j) := by
+        intro h
+        fin_cases i
+        · exact h₀ ⟨j, h⟩
+        · exact h₁ ⟨j, h⟩
+      exact hnone ((le_max_right _ _).trans ((le_max_right _ _).trans hs)) hSG hcomp hn
+        ⟨u, v, P, Q, K, Z, a, b, hcw, hP, hneck, hK, hPd, hPK, fun i => (hQ i).1,
+          fun i => hfar (fun ⟨j, h⟩ => hoff i j h), hoff, hbl, hbr,
+          fun i => (hQ i).2.1, hQd, fun i => (hQ i).2.2⟩
+
 end Paper2.ExtLinkages
