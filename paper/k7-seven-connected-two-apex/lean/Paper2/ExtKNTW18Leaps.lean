@@ -5,3 +5,9 @@ public import Paper2.ExtKNTW18Leaps.NestCut
 public import Paper2.ExtKNTW18Leaps.FrameLinkage
 public import Paper2.ExtKNTW18Leaps.ArcDepth
 public import Paper2.ExtKNTW18Leaps.NormalDisc
+public import Paper2.ExtKNTW18Leaps.BandSplice
+public import Paper2.ExtKNTW18Leaps.BandContacts
+public import Paper2.ExtKNTW18Leaps.BandReindex
+public import Paper2.ExtKNTW18Leaps.NormalBand
+public import Paper2.ExtKNTW18Leaps.CleanCuff
+public import Paper2.ExtKNTW18Leaps.InitialTruncation
