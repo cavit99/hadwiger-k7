@@ -11,3 +11,4 @@ public import Paper2.ExtBridges.RailRerouting
 public import Paper2.ExtBridges.KleinQuotient
 public import Paper2.ExtBridges.ShallowVortex
 public import Paper2.ExtBridges.RailPanels
+public import Paper2.ExtBridges.MaderDensity

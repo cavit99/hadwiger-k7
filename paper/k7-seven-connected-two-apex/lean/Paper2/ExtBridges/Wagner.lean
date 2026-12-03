@@ -16,7 +16,7 @@ namespace Paper2.ExtBridges
 
 open GraphMinor GraphMinor.HP25 GraphMinor.Surface SimpleGraph Set Topology
 
-private theorem minor_of_model {V W : Type} [Finite V] [Finite W]
+theorem minor_of_model {V W : Type} [Finite V] [Finite W]
     {G : SimpleGraph V} {H : SimpleGraph W} (M : MinorModel H G) :
     IsIsoMinor (Graph.ofSimpleGraph H) (Graph.ofSimpleGraph G) := by
   classical

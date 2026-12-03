@@ -22,3 +22,6 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.railPanel_inter
 #print axioms Paper2.ExtBridges.railPanel_rural_or_unbalancedCross
 #print axioms Paper2.ExtBridges.discDrawing_width_one
+#print axioms Paper2.ExtBridges.mader1968a_minimal_counterexample
+#print axioms Paper2.ExtBridges.false_of_small_neighbourhood_components
+#print axioms Paper2.ExtBridges.mader1968a_of_neighbourhoodTests
