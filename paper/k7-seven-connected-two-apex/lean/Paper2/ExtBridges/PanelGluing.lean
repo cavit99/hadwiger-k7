@@ -13,7 +13,7 @@ open GraphMinor.HP25 Set SimpleGraph
 variable {V I : Type} {G : SimpleGraph V}
 
 /-- The vertices and edges of a drawing retained on both vertex sets. -/
-def sharedDrawing {A B : Set V} (E : PlaneEmbedding G A) : Set ℂ :=
+@[expose] def sharedDrawing {A B : Set V} (E : PlaneEmbedding G A) : Set ℂ :=
   E.pt '' (A ∩ B) ∪ ⋃ u ∈ A ∩ B, ⋃ v ∈ A ∩ B, ⋃ (_ : G.Adj u v), E.line u v
 
 /-- Glue plane embeddings when every edge is covered and pairwise overlap

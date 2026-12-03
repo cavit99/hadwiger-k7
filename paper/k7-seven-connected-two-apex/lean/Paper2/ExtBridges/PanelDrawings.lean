@@ -1,9 +1,9 @@
 module
 
 public import Paper2.CapSociety
-import GraphMinor.GM09.ArcSides
+public import GraphMinor.GM09.ArcSides
 import GraphMinor.GM09.DiscDrawing
-import GraphMinor.HP25.Embedding
+public import GraphMinor.HP25.Embedding
 
 public section
 
@@ -16,7 +16,7 @@ variable {V : Type} {G : SimpleGraph V} {A : Set V}
 /-- Postcompose a plane embedding with a continuous injection defined on a
 set containing its drawing. The vertices and the full edge lines are
 transported by the same map. -/
-def mapPlaneEmbedding (E : PlaneEmbedding G A) {D : Set ℂ} (hU : E.U ⊆ D)
+@[expose] def mapPlaneEmbedding (E : PlaneEmbedding G A) {D : Set ℂ} (hU : E.U ⊆ D)
     (f : ℂ → ℂ) (hc : ContinuousOn f D) (hi : InjOn f D) : PlaneEmbedding G A where
   pt := f ∘ E.pt
   line := fun u v => f '' E.line u v

@@ -18,10 +18,15 @@ public import Paper2.ExtBridges.PanelGluing
 public import Paper2.ExtBridges.PanelArcs
 public import Paper2.ExtBridges.TwoRailDisc
 
+public import Paper2.ExtBridges.PanelSquare
 public import Paper2.ExtBridges.DiscPeeling
+public import Paper2.ExtBridges.PanelSquareRail
+public import Paper2.ExtBridges.FMWCofacial
+public import Paper2.ExtBridges.PanelPlacement
+public import Paper2.ExtBridges.LinearPanels
+public import Paper2.ExtBridges.CyclicPanels
+public import Paper2.ExtBridges.FMWFaceTransfer
 public import Paper2.ExtBridges.DiscGraphPeeling
 public import Paper2.ExtBridges.DiscOrder
 public import Paper2.ExtBridges.BoundaryCycle
 public import Paper2.ExtBridges.KNTWDiscBound
-public import Paper2.ExtBridges.FMWCofacial
-public import Paper2.ExtBridges.FMWFaceTransfer

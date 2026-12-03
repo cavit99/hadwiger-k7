@@ -3,6 +3,8 @@ module
 public import Paper2.CapSociety
 import Paper2.ExtBridges.DiscSocieties
 import GraphMinor.GM07.Section5b
+import GraphMinor.HP25.Gap43Core
+import GraphMinor.HP25.Lemma33
 
 @[expose] public section
 
@@ -431,11 +433,11 @@ theorem railPanelSociety_fourConnected [Finite V] (R : SectionRailBoundary G k)
     (railPanelSociety R hij).FourConnected :=
   railPanel_fourConnected R hconn i j _ (railPanelSociety_range R hij)
 
-private def panelLift (R : SectionRailBoundary G k) {i j : Fin k} (hij : i ≠ j)
+private def panelLift (R : SectionRailBoundary G k) {i j : Fin k} (hij : i ≠ j) {a b : Fin k}
     {u v : railPanel R i j} (p : (G.induce (railPanel R i j)).Walk u v)
-    (hp : p.IsPath) (hneq : u ≠ v) (hu : u.val ∈ R.rail i) (hv : v.val ∈ R.rail j)
+    (hp : p.IsPath) (hneq : u ≠ v) (hu : u.val ∈ R.rail a) (hv : v.val ∈ R.rail b)
     (internal : ∀ x ∈ p.support, x ≠ u → x ≠ v → x ∉ range (railPanelSociety R hij).boundary) :
-    R.RailPath i j := by
+    R.RailPath a b := by
   let f := (SimpleGraph.Embedding.induce (G := G) (railPanel R i j)).toHom
   have hf : Function.Injective f := Subtype.val_injective
   refine {
@@ -594,6 +596,1702 @@ private theorem no_rail_edge_of_gap (R : SectionRailBoundary G k)
   · have e₁ := hinj hn.le hb' h₁
     have e₂ := hinj (Nat.succ_le_of_lt hn) ha h₂
     omega
+
+/-- The index of a vertex in the support of a rail. -/
+noncomputable def railPosition (R : SectionRailBoundary G k) (i : Fin k) (v : V) :
+    ℕ := by
+  classical
+  exact (R.walk i).support.idxOf v
+
+theorem railPosition_getVert (R : SectionRailBoundary G k) (i : Fin k)
+    {n : ℕ} (hn : n ≤ (R.walk i).length) :
+    railPosition R i ((R.walk i).getVert n) = n := by
+  classical
+  unfold railPosition
+  rw [(R.walk i).getVert_eq_support_getElem hn]
+  exact (R.path i).support_nodup.idxOf_getElem n _
+
+theorem getVert_railPosition (R : SectionRailBoundary G k) {i : Fin k} {v : V}
+    (hv : v ∈ R.rail i) :
+    railPosition R i v ≤ (R.walk i).length ∧ (R.walk i).getVert (railPosition R i v) = v := by
+  classical
+  change v ∈ (R.walk i).support at hv
+  have hn : railPosition R i v ≤ (R.walk i).length := by
+    have ht := List.idxOf_lt_length_of_mem hv
+    rw [Walk.length_support] at ht
+    exact Nat.le_of_lt_succ ht
+  refine ⟨hn, ?_⟩
+  rw [(R.walk i).getVert_eq_support_getElem hn]
+  exact List.getElem_idxOf _
+
+private theorem before_iff_railPosition (R : SectionRailBoundary G k) {i : Fin k}
+    {u v : V} (hu : u ∈ R.rail i) (hv : v ∈ R.rail i) :
+    R.Before i u v ↔ railPosition R i u < railPosition R i v := by
+  constructor
+  · rintro ⟨a, b, hab, hb, rfl, rfl⟩
+    simpa only [railPosition_getVert R i hb, railPosition_getVert R i (hab.le.trans hb)] using hab
+  · intro h
+    exact ⟨_, _, h, (getVert_railPosition R hv).1, (getVert_railPosition R hu).2,
+      (getVert_railPosition R hv).2⟩
+
+private theorem no_rail_edge_across (R : SectionRailBoundary G k)
+    (stable : R.inducedLinkage.StableBridges) {i : Fin k} {a b c : V}
+    (ha : a ∈ R.rail i) (hb : b ∈ R.rail i) (hc : c ∈ R.rail i)
+    (hab : R.Before i a b) (hbc : R.Before i b c) : ¬ G.Adj a c := by
+  have h₁ := (before_iff_railPosition R ha hb).mp hab
+  have h₂ := (before_iff_railPosition R hb hc).mp hbc
+  obtain ⟨_, h₃⟩ := getVert_railPosition R ha
+  obtain ⟨hn, h₄⟩ := getVert_railPosition R hc
+  rw [← h₃, ← h₄]
+  exact no_rail_edge_of_gap R stable i (by omega) hn
+
+private theorem offRail_path_to_attachment (R : SectionRailBoundary G k) {x : V}
+    (hx : x ∈ R.vertices \ R.rails)
+    (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent)
+    (hxC : (⟨x, hx⟩ : ↥(R.vertices \ R.rails)) ∈ C.supp)
+    {j : Fin k} (hj : R.OffRailAttaches C j) :
+    ∃ y ∈ R.rail j, ∃ p : G.Walk x y, p.IsPath ∧ walkVertices p ⊆ R.vertices ∧
+      ∀ z ∈ p.support, z ≠ y → z ∉ R.rails := by
+  classical
+  obtain ⟨y, hy, u, hu, e⟩ := hj
+  obtain ⟨w⟩ := C.reachable_of_mem_supp hxC hu
+  let q : G.Walk x u.val := w.map (SimpleGraph.Embedding.induce (R.vertices \ R.rails)).toHom
+  let p := q.append e.toWalk
+  have hq : walkVertices q ⊆ R.vertices \ R.rails := by
+    intro v hv
+    change v ∈ (w.map _).support at hv
+    rw [Walk.support_map] at hv
+    obtain ⟨z, _, rfl⟩ := List.mem_map.mp hv
+    exact z.property
+  refine ⟨y, hy, p.toPath, p.toPath.property, ?_, ?_⟩
+  · intro z hz
+    rcases (Walk.mem_support_append_iff _ _).mp (p.support_toPath_subset_support hz)
+      with h | h
+    · exact (hq h).1
+    · rcases (show z = u.val ∨ z = y by simpa only [Adj.support_toWalk, List.mem_cons,
+        List.not_mem_nil, or_false] using h) with rfl | rfl
+      · exact u.property.1
+      · exact R.within j hy
+  · intro z hz hzy
+    rcases (Walk.mem_support_append_iff _ _).mp (p.support_toPath_subset_support hz)
+      with h | h
+    · exact (hq h).2
+    · have he' : z = u.val ∨ z = y := by
+        simpa only [Adj.support_toWalk, List.mem_cons, List.not_mem_nil, or_false] using h
+      exact (he'.resolve_right hzy).symm ▸ u.property.2
+
+private theorem offRailAttaches_of_walk (R : SectionRailBoundary G k)
+    (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent) {j : Fin k} {x y : V}
+    (p : G.Walk x y) (hx : x ∈ R.vertices \ R.rails)
+    (hxC : (⟨x, hx⟩ : ↥(R.vertices \ R.rails)) ∈ C.supp)
+    (hy : y ∈ R.rail j) (hsec : walkVertices p ⊆ R.vertices)
+    (hoff : ∀ z ∈ p.support, z ≠ y → z ∉ R.rails) :
+    R.OffRailAttaches C j := by
+  induction p with
+  | nil => exact (hx.2 (R.rail_subset_rails j hy)).elim
+  | @cons a b c e q ih =>
+    by_cases he : b = c
+    · exact ⟨c, hy, ⟨a, hx⟩, hxC, he ▸ e⟩
+    · let w : ↥(R.vertices \ R.rails) := ⟨b, hsec (by simp [walkVertices]),
+        hoff b (by simp) he⟩
+      have hwC := C.mem_supp_of_adj_mem_supp hxC
+        (show (G.induce (R.vertices \ R.rails)).Adj ⟨a, hx⟩ w from e)
+      exact ih w.property hwC hy (fun v hv =>
+        hsec (show v ∈ (Walk.cons e q).support from List.mem_cons.mpr (Or.inr hv)))
+        (fun v hv hvc => hoff v (by simp [hv]) hvc)
+
+private theorem railPath_component_attachments (R : SectionRailBoundary G k)
+    {i j : Fin k} (P : R.RailPath i j) {x : V} (hpx : x ∈ P.walk.support)
+    (hx : x ∈ R.vertices \ R.rails)
+    (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent)
+    (hxC : (⟨x, hx⟩ : ↥(R.vertices \ R.rails)) ∈ C.supp) :
+    R.OffRailAttaches C i ∧ R.OffRailAttaches C j := by
+  classical
+  have hxa : x ≠ P.start := fun h => hx.2 (h.symm ▸ R.rail_subset_rails i P.start_rail)
+  have hxc : x ≠ P.finish := fun h => hx.2 (h.symm ▸ R.rail_subset_rails j P.finish_rail)
+  let A := P.walk.takeUntil x hpx
+  let B := P.walk.dropUntil x hpx
+  have hA : walkVertices A ⊆ walkVertices P.walk := P.walk.support_takeUntil_subset_support hpx
+  have hB : walkVertices B ⊆ walkVertices P.walk := P.walk.support_dropUntil_subset_support hpx
+  have hs {z : V} (h : z ∈ A.support) (h' : z ∈ B.support) : z = x :=
+    GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil P.path hpx h h'
+  have hAr : walkVertices A.reverse ⊆ walkVertices P.walk := by
+    intro z hz
+    change z ∈ A.reverse.support at hz
+    rw [Walk.support_reverse, List.mem_reverse] at hz
+    exact hA hz
+  refine ⟨offRailAttaches_of_walk R C A.reverse hx hxC P.start_rail (hAr.trans P.in_section) ?_,
+    offRailAttaches_of_walk R C B hx hxC P.finish_rail (hB.trans P.in_section) ?_⟩
+  · intro z hz hza
+    rw [Walk.support_reverse, List.mem_reverse] at hz
+    have hzc : z ≠ P.finish := fun e => hxc ((hs hz (e.symm ▸ B.end_mem_support)).symm.trans e)
+    exact P.off_rails (hA hz) hza hzc
+  · intro z hz hzc
+    have hza : z ≠ P.start := fun e => hxa ((hs (e.symm ▸ A.start_mem_support) hz).symm.trans e)
+    exact P.off_rails (hB hz) hza hzc
+
+/-- The part of a tripod from its attachment to the opposite rail. -/
+structure PanelLeg (R : SectionRailBoundary G k) (j : Fin k) where
+  start : V
+  finish : V
+  walk : G.Walk start finish
+  path : walk.IsPath
+  finish_rail : finish ∈ R.rail j
+  in_section : walkVertices walk ⊆ R.vertices
+  off_rails : ∀ z ∈ walk.support, z ≠ finish → z ∉ R.rails
+
+/-- The tripod from the proof of Lemma 3.2 in Kawarabayashi–Norine–Thomas–Wollan,
+*K₆ minors in large 6-connected graphs* (arXiv:1203.2192). The bypass joins
+the outer contacts `a,c`, and the middle contact `b` reaches the opposite
+rail through the fixed leg. -/
+structure PanelTripod (R : SectionRailBoundary G k) (i : Fin k) {j : Fin k}
+    (L : PanelLeg R j) where
+  a : V
+  b : V
+  c : V
+  joint : V
+  bypass : G.Walk a c
+  middle : G.Walk b L.start
+  connector : G.Walk joint L.start
+  a_rail : a ∈ R.rail i
+  b_rail : b ∈ R.rail i
+  c_rail : c ∈ R.rail i
+  ab : R.Before i a b
+  bc : R.Before i b c
+  joint_mem : joint ∈ bypass.support
+  joint_ne_a : joint ≠ a
+  joint_ne_c : joint ≠ c
+  bypass_path : bypass.IsPath
+  middle_path : middle.IsPath
+  connector_path : connector.IsPath
+  bypass_disjoint_middle : Disjoint (walkVertices bypass) (walkVertices middle)
+  connector_meets_bypass : walkVertices connector ∩ walkVertices bypass ⊆ {joint}
+  connector_meets_middle : walkVertices connector ∩ walkVertices middle ⊆ {L.start}
+  meets_leg : (walkVertices bypass ∪ walkVertices middle ∪ walkVertices connector) ∩
+    walkVertices L.walk ⊆ {L.start}
+  in_section : walkVertices bypass ∪ walkVertices middle ∪ walkVertices connector ⊆ R.vertices
+  off_rails : (walkVertices bypass ∪ walkVertices middle ∪ walkVertices connector) ∩
+    R.rails ⊆ {a, b, c, L.start}
+
+private theorem panelTripod_of_connector (R : SectionRailBoundary G k) {i j : Fin k}
+    (P : R.RailPath i i) (Q : R.RailPath i j)
+    (hab : R.Before i P.start Q.start) (hbc : R.Before i Q.start P.finish)
+    (hdis : Disjoint (walkVertices P.walk) (walkVertices Q.walk))
+    {t s : V} (ht : t ∈ P.walk.support) (hta : t ≠ P.start) (htc : t ≠ P.finish)
+    (hs : s ∈ Q.walk.support) (hsb : s ≠ Q.start)
+    (E : G.Walk t s) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEB : walkVertices E ∩ walkVertices P.walk ⊆ {t})
+    (hEM : walkVertices E ∩ walkVertices Q.walk ⊆ {s})
+    (hEoff : ∀ z ∈ E.support, z ≠ s → z ∉ R.rails) :
+    ∃ L : PanelLeg R j, Nonempty (PanelTripod R i L) := by
+  classical
+  let q := Q.walk.takeUntil s hs
+  let l := Q.walk.dropUntil s hs
+  have hq : walkVertices q ⊆ walkVertices Q.walk := Q.walk.support_takeUntil_subset_support hs
+  have hl : walkVertices l ⊆ walkVertices Q.walk := Q.walk.support_dropUntil_subset_support hs
+  have hs' : Q.start ∉ l.support := fun h =>
+    hsb (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil Q.path hs q.start_mem_support h).symm
+  let L : PanelLeg R j := {
+    start := s
+    finish := Q.finish
+    walk := l
+    path := Q.path.dropUntil hs
+    finish_rail := Q.finish_rail
+    in_section := hl.trans Q.in_section
+    off_rails := fun z hz hzd =>
+      Q.off_rails (hl hz) (fun h => hs' (h ▸ hz)) hzd }
+  refine ⟨L, ⟨{
+    a := P.start
+    b := Q.start
+    c := P.finish
+    joint := t
+    bypass := P.walk
+    middle := q
+    connector := E
+    a_rail := P.start_rail
+    b_rail := Q.start_rail
+    c_rail := P.finish_rail
+    ab := hab
+    bc := hbc
+    joint_mem := ht
+    joint_ne_a := hta
+    joint_ne_c := htc
+    bypass_path := P.path
+    middle_path := Q.path.takeUntil hs
+    connector_path := hE
+    bypass_disjoint_middle := hdis.mono_right hq
+    connector_meets_bypass := hEB
+    connector_meets_middle := fun _ h => hEM ⟨h.1, hq h.2⟩
+    meets_leg := ?_
+    in_section := union_subset (union_subset P.in_section (hq.trans Q.in_section)) hEsec
+    off_rails := ?_ }⟩⟩
+  · rintro z ⟨(hz | hz) | hz, hlz⟩
+    · exact (disjoint_left.mp hdis hz (hl hlz)).elim
+    · exact GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil Q.path hs hz hlz
+    · exact hEM ⟨hz, hl hlz⟩
+  · rintro z ⟨(hz | hz) | hz, hzR⟩
+    · by_contra! hn
+      exact P.off_rails hz (fun h => hn (Or.inl h)) (fun h => hn (Or.inr (Or.inr (Or.inl h)))) hzR
+    · by_contra! hn
+      have hzd : z ≠ Q.finish := by
+        intro he
+        have hzl : z ∈ l.support := he ▸ l.end_mem_support
+        exact hn (Or.inr (Or.inr (Or.inr
+          (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil Q.path hs hz hzl))))
+      exact Q.off_rails (hq hz) (fun h => hn (Or.inr (Or.inl h))) hzd hzR
+    · by_contra! hn
+      exact hEoff z hz (fun h => hn (Or.inr (Or.inr (Or.inr h)))) hzR
+
+private def reverseRailPath (R : SectionRailBoundary G k) {i j : Fin k}
+    (P : R.RailPath i j) : R.RailPath j i where
+  start := P.finish
+  finish := P.start
+  walk := P.walk.reverse
+  path := P.path.reverse
+  nontrivial := P.nontrivial.symm
+  start_rail := P.finish_rail
+  finish_rail := P.start_rail
+  in_section := by simpa only [walkVertices, Walk.support_reverse, List.mem_reverse] using P.in_section
+  off_rails := by
+    intro z hz he₁ he₂
+    change z ∈ P.walk.reverse.support at hz
+    rw [Walk.support_reverse, List.mem_reverse] at hz
+    exact P.off_rails hz he₂ he₁
+
+private theorem twist_of_rail_rungs (R : SectionRailBoundary G k) {i j : Fin k}
+    {next : Fin k → Fin k → Prop} (hn : next i j ∨ next j i) (P Q : R.RailPath i j)
+    (hdis : Disjoint (walkVertices P.walk) (walkVertices Q.walk))
+    (hi : R.Before i P.start Q.start) (hj : R.Before j Q.finish P.finish) :
+    R.HasTwist next := by
+  rcases hn with h | h
+  · exact ⟨i, j, h, P, Q, hdis, hi, hj⟩
+  · refine ⟨j, i, h, reverseRailPath R Q, reverseRailPath R P, ?_, hj, hi⟩
+    simpa only [reverseRailPath, walkVertices, Walk.support_reverse, List.mem_reverse] using hdis.symm
+
+private noncomputable def rung_of_bypass_prefix (R : SectionRailBoundary G k) {i j : Fin k} (hij : i ≠ j)
+    (P : R.RailPath i i) {t y : V} (ht : t ∈ P.walk.support) (htc : t ≠ P.finish)
+    (hy : y ∈ R.rail j) (E : G.Walk t y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEP : walkVertices E ∩ walkVertices P.walk ⊆ {t})
+    (hEoff : ∀ z ∈ E.support, z ≠ y → z ∉ R.rails) : R.RailPath i j := by
+  classical
+  let p := P.walk.takeUntil t ht
+  have hp : walkVertices p ⊆ walkVertices P.walk := P.walk.support_takeUntil_subset_support ht
+  refine {
+    start := P.start
+    finish := y
+    walk := p.append E
+    path := GraphMinor.HP25.isPath_append_of (P.path.takeUntil ht) hE (fun z hz he => hEP ⟨he, hp hz⟩)
+    nontrivial := fun h => hij (rail_unique R P.start_rail (h.symm ▸ hy))
+    start_rail := P.start_rail
+    finish_rail := hy
+    in_section := ?_
+    off_rails := ?_ }
+  · intro z hz
+    exact (Walk.mem_support_append_iff p E).mp hz |>.elim
+      (fun h => P.in_section (hp h)) (fun h => hEsec h)
+  · intro z hz hza hzy
+    rcases (Walk.mem_support_append_iff p E).mp hz with h | h
+    · have he : z ≠ P.finish := fun he => htc
+        ((GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil P.path ht h
+          (show z ∈ (P.walk.dropUntil t ht).support from
+            he.symm ▸ (P.walk.dropUntil t ht).end_mem_support)).symm.trans he)
+      exact P.off_rails (hp h) hza he
+    · exact hEoff z h hzy
+
+private theorem twist_of_bypass_spur (R : SectionRailBoundary G k) {i j : Fin k}
+    (hij : i ≠ j) {next : Fin k → Fin k → Prop} (hn : next i j ∨ next j i)
+    (P : R.RailPath i i) (Q : R.RailPath i j)
+    (hab : R.Before i P.start Q.start) (hbc : R.Before i Q.start P.finish)
+    (hPQ : Disjoint (walkVertices P.walk) (walkVertices Q.walk))
+    {t y : V} (ht : t ∈ P.walk.support) (hta : t ≠ P.start) (htc : t ≠ P.finish)
+    (hy : y ∈ R.rail j) (hyQ : y ≠ Q.finish)
+    (E : G.Walk t y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEP : walkVertices E ∩ walkVertices P.walk ⊆ {t})
+    (hEQ : Disjoint (walkVertices E) (walkVertices Q.walk))
+    (hEoff : ∀ z ∈ E.support, z ≠ y → z ∉ R.rails) : R.HasTwist next := by
+  classical
+  have hlt : R.Before j Q.finish y ∨ R.Before j y Q.finish := by
+    have hne : railPosition R j Q.finish ≠ railPosition R j y := by
+      intro h
+      exact hyQ ((getVert_railPosition R hy).2.symm.trans
+        ((congrArg (R.walk j).getVert h.symm).trans (getVert_railPosition R Q.finish_rail).2))
+    exact (lt_or_gt_of_ne hne).imp (before_iff_railPosition R Q.finish_rail hy).mpr
+      (before_iff_railPosition R hy Q.finish_rail).mpr
+  have hRung (B : R.RailPath i i) (htB : t ∈ B.walk.support) (htB' : t ≠ B.finish)
+      (hBP : walkVertices B.walk ⊆ walkVertices P.walk) :
+      let T := rung_of_bypass_prefix R hij B htB htB' hy
+        E hE hEsec (fun _ hu => hEP ⟨hu.1, hBP hu.2⟩) hEoff
+      Disjoint (walkVertices T.walk) (walkVertices Q.walk) := by
+    intro T
+    apply Set.disjoint_left.mpr
+    intro u hu huQ
+    change u ∈ ((B.walk.takeUntil t htB).append E).support at hu
+    rcases (Walk.mem_support_append_iff _ _).mp hu with hu' | hu'
+    · exact Set.disjoint_left.mp hPQ (hBP (B.walk.support_takeUntil_subset_support htB hu')) huQ
+    · exact Set.disjoint_left.mp hEQ hu' huQ
+  rcases hlt with h | h
+  · let T := rung_of_bypass_prefix R hij P ht htc hy E hE hEsec hEP hEoff
+    exact twist_of_rail_rungs R hn T Q (hRung P ht htc (subset_refl _)) hab h
+  · let B := reverseRailPath R P
+    have htB : t ∈ B.walk.support := by
+      simpa only [B, reverseRailPath, Walk.support_reverse, List.mem_reverse] using ht
+    have hBP : walkVertices B.walk ⊆ walkVertices P.walk := by
+      simp only [B, reverseRailPath, walkVertices, Walk.support_reverse, List.mem_reverse, subset_refl]
+    let T := rung_of_bypass_prefix R hij B htB hta hy E hE hEsec
+      (fun _ hu => hEP ⟨hu.1, hBP hu.2⟩) hEoff
+    exact twist_of_rail_rungs R hn Q T (hRung B htB hta hBP).symm hbc h
+
+private theorem tripod_or_twist_of_mixed_cross (R : SectionRailBoundary G k) {i j : Fin k}
+    (hij : i ≠ j) {next : Fin k → Fin k → Prop} (hn : next i j ∨ next j i)
+    (stable : R.inducedLinkage.StableBridges)
+    (P : R.RailPath i i) (Q : R.RailPath i j)
+    (hab : R.Before i P.start Q.start) (hbc : R.Before i Q.start P.finish)
+    (hPpanel : walkVertices P.walk ⊆ railPanel R i j)
+    (hdis : Disjoint (walkVertices P.walk) (walkVertices Q.walk)) :
+    R.HasTwist next ∨ ∃ L : PanelLeg R j, Nonempty (PanelTripod R i L) := by
+  classical
+  have hxExists : ∃ x ∈ P.walk.support, x ≠ P.start ∧ x ≠ P.finish := by
+    by_contra! h
+    exact no_rail_edge_across R stable P.start_rail Q.start_rail P.finish_rail hab hbc
+      (adj_of_support_pair P.walk P.nontrivial (fun v hv => by
+        by_cases he : v = P.start
+        · exact Or.inl he
+        · exact Or.inr (h v hv he)))
+  obtain ⟨x, hx, hxa, hxc⟩ := hxExists
+  have hxOff := P.off_rails hx hxa hxc
+  have hxP := (hPpanel hx).resolve_left (fun h => hxOff (h.elim
+    (fun hi => R.rail_subset_rails i hi) (fun hj => R.rail_subset_rails j hj)))
+  obtain ⟨C, _, hCj, _, w, hw, rfl⟩ := hxP
+  obtain ⟨y, hy, F, hFpath, hFsec, hFoff⟩ := offRail_path_to_attachment R w.property C hw hCj
+  let D : Set V := walkVertices Q.walk ∪ {y}
+  obtain ⟨z, hzD, F', hF', hD, hF'path⟩ :=
+    GraphMinor.HP25.exists_first_hit D F (Or.inr rfl)
+  obtain ⟨t, ht, E', hE', hP, hE'path⟩ :=
+    GraphMinor.HP25.exists_first_hit (walkVertices P.walk) F'.reverse hx
+  let E := E'.reverse
+  have hsub {u : V} (hu : u ∈ E.support) : u ∈ F.support := by
+    have hu' : u ∈ E'.support := by simpa only [E, Walk.support_reverse, List.mem_reverse] using hu
+    exact hF' u (by simpa only [Walk.support_reverse, List.mem_reverse] using hE' u hu')
+  have hzP : z ∉ P.walk.support := by
+    rcases hzD with hz | rfl
+    · exact fun hz' => Set.disjoint_left.mp hdis hz' hz
+    · intro hyP
+      have hyR := R.rail_subset_rails j hy
+      by_cases he : z = P.start
+      · exact hij (rail_unique R P.start_rail (he ▸ hy))
+      by_cases he' : z = P.finish
+      · exact hij (rail_unique R P.finish_rail (he' ▸ hy))
+      exact P.off_rails hyP he he' hyR
+  have hEoff : ∀ u ∈ E.support, u ≠ z → u ∉ R.rails := by
+    intro u hu huz
+    have hu' : u ∈ E'.support := by simpa only [E, Walk.support_reverse, List.mem_reverse] using hu
+    have hu'' : u ∈ F'.support := by
+      simpa only [Walk.support_reverse, List.mem_reverse] using hE' u hu'
+    exact hFoff u (hF' u hu'') (fun h => hD u hu'' huz (Or.inr h))
+  have htR := hEoff t E.start_mem_support (fun he => hzP (he ▸ ht))
+  have hta : t ≠ P.start := fun h => htR (h ▸ R.rail_subset_rails i P.start_rail)
+  have htc : t ≠ P.finish := fun h => htR (h ▸ R.rail_subset_rails i P.finish_rail)
+  have hEpath := (hE'path ((hF'path hFpath).reverse)).reverse
+  have hEsec : walkVertices E ⊆ R.vertices := fun _ hu => hFsec (hsub hu)
+  have hEP : walkVertices E ∩ walkVertices P.walk ⊆ {t} := by
+    rintro u ⟨huE, huP⟩
+    change u ∈ E.support at huE
+    by_contra hne
+    exact hP u (by simpa only [E, Walk.support_reverse, List.mem_reverse] using huE) hne huP
+  have hEQ {u : V} (hu : u ∈ E.support) (huQ : u ∈ Q.walk.support) : u = z := by
+    have hu' : u ∈ E'.support := by simpa only [E, Walk.support_reverse, List.mem_reverse] using hu
+    have hu'' : u ∈ F'.support := by
+      simpa only [Walk.support_reverse, List.mem_reverse] using hE' u hu'
+    by_contra hne
+    exact hD u hu'' hne (Or.inl huQ)
+  by_cases hz : z ∈ Q.walk.support
+  · have hzb : z ≠ Q.start := by
+      intro he
+      apply hFoff z (hF' z F'.end_mem_support) ?_ (he.symm ▸ R.rail_subset_rails i Q.start_rail)
+      exact fun h => hij (rail_unique R Q.start_rail ((he.symm.trans h) ▸ hy))
+    exact Or.inr (panelTripod_of_connector R P Q hab hbc hdis ht hta htc hz hzb E hEpath hEsec
+      hEP (fun _ hu => hEQ hu.1 hu.2) hEoff)
+  · have hzy : z = y := hzD.resolve_left hz
+    have hne : z ≠ Q.finish := fun h => hz (h.symm ▸ Q.walk.end_mem_support)
+    have hd : Disjoint (walkVertices E) (walkVertices Q.walk) :=
+      Set.disjoint_left.mpr (fun _ h₁ h₂ => hz (hEQ h₁ h₂ ▸ h₂))
+    exact Or.inl (twist_of_bypass_spur R hij hn P Q hab hbc hdis ht hta htc
+      (hzy.symm ▸ hy) hne E hEpath hEsec hEP hd hEoff)
+
+private theorem tripod_or_twist_of_four_on_rail (R : SectionRailBoundary G k) {i j : Fin k}
+    (hij : i ≠ j) {next : Fin k → Fin k → Prop} (hn : next i j ∨ next j i)
+    (stable : R.inducedLinkage.StableBridges) (P Q : R.RailPath i i)
+    (hab : R.Before i P.start Q.start) (hbc : R.Before i Q.start P.finish)
+    (hcd : R.Before i P.finish Q.finish)
+    (hPpanel : walkVertices P.walk ⊆ railPanel R i j)
+    (hQpanel : walkVertices Q.walk ⊆ railPanel R i j)
+    (hdis : Disjoint (walkVertices P.walk) (walkVertices Q.walk)) :
+    R.HasTwist next ∨ ∃ L : PanelLeg R j, Nonempty (PanelTripod R i L) := by
+  classical
+  have hxExists : ∃ x ∈ P.walk.support, x ≠ P.start ∧ x ≠ P.finish := by
+    by_contra! h
+    exact no_rail_edge_across R stable P.start_rail Q.start_rail P.finish_rail hab hbc
+      (adj_of_support_pair P.walk P.nontrivial (fun v hv => by
+        by_cases he : v = P.start
+        · exact Or.inl he
+        · exact Or.inr (h v hv he)))
+  obtain ⟨x, hx, hxa, hxc⟩ := hxExists
+  have hxOff := P.off_rails hx hxa hxc
+  have hxP := (hPpanel hx).resolve_left (fun h => hxOff (h.elim
+    (fun hi => R.rail_subset_rails i hi) (fun hj => R.rail_subset_rails j hj)))
+  obtain ⟨C, _, hCj, _, w, hw, rfl⟩ := hxP
+  obtain ⟨y, hy, F, hFpath, hFsec, hFoff⟩ := offRail_path_to_attachment R w.property C hw hCj
+  let D := walkVertices P.walk ∪ walkVertices Q.walk
+  obtain ⟨t, ht, E', hE', hD, hE'path⟩ :=
+    GraphMinor.HP25.exists_first_hit D F.reverse (Or.inl hx)
+  let E := E'.reverse
+  have hsub {u : V} (hu : u ∈ E.support) : u ∈ F.support := by
+    have hu' : u ∈ E'.support := by simpa only [E, Walk.support_reverse, List.mem_reverse] using hu
+    simpa only [Walk.support_reverse, List.mem_reverse] using hE' u hu'
+  have hOut {u : V} (hu : u ∈ E.support) (hut : u ≠ t) : u ∉ D := by
+    apply hD u ?_ hut
+    simpa only [E, Walk.support_reverse, List.mem_reverse] using hu
+  have hEpath := (hE'path hFpath.reverse).reverse
+  have hEsec : walkVertices E ⊆ R.vertices := fun _ hu => hFsec (hsub hu)
+  have hEoff : ∀ u ∈ E.support, u ≠ y → u ∉ R.rails := fun u hu h => hFoff u (hsub hu) h
+  have htOff : t ∉ R.rails := by
+    apply hEoff t E.start_mem_support
+    intro he
+    rcases ht with hP | hQ
+    · have ha : t ≠ P.start := fun h => hij (rail_unique R P.start_rail ((h.symm.trans he).symm ▸ hy))
+      have hc : t ≠ P.finish := fun h => hij (rail_unique R P.finish_rail ((h.symm.trans he).symm ▸ hy))
+      exact P.off_rails hP ha hc (he.symm ▸ R.rail_subset_rails j hy)
+    · have ha : t ≠ Q.start := fun h => hij (rail_unique R Q.start_rail ((h.symm.trans he).symm ▸ hy))
+      have hc : t ≠ Q.finish := fun h => hij (rail_unique R Q.finish_rail ((h.symm.trans he).symm ▸ hy))
+      exact Q.off_rails hQ ha hc (he.symm ▸ R.rail_subset_rails j hy)
+  have splice (A B : R.RailPath i i) (hA : t ∈ A.walk.support)
+      (hAin : walkVertices A.walk ⊆ D) (hBin : walkVertices B.walk ⊆ D)
+      (hAB : Disjoint (walkVertices A.walk) (walkVertices B.walk)) :
+      ∃ T : R.RailPath i j, T.start = A.start ∧
+        Disjoint (walkVertices T.walk) (walkVertices B.walk) := by
+    have hta : t ≠ A.finish := fun h => htOff (h.symm ▸ R.rail_subset_rails i A.finish_rail)
+    have hEA : walkVertices E ∩ walkVertices A.walk ⊆ {t} := by
+      rintro u ⟨huE, huA⟩
+      by_contra he
+      exact hOut huE he (hAin huA)
+    let T := rung_of_bypass_prefix R hij A hA hta hy E hEpath hEsec hEA hEoff
+    refine ⟨T, rfl, Set.disjoint_left.mpr ?_⟩
+    intro u hu huB
+    change u ∈ ((A.walk.takeUntil t hA).append E).support at hu
+    rcases (Walk.mem_support_append_iff _ _).mp hu with hu' | hu'
+    · exact Set.disjoint_left.mp hAB (A.walk.support_takeUntil_subset_support hA hu') huB
+    · by_cases hut : u = t
+      · exact Set.disjoint_left.mp hAB hA (hut ▸ huB)
+      · exact hOut hu' hut (hBin huB)
+  rcases ht with htP | htQ
+  · let P' := reverseRailPath R P
+    have he : walkVertices P'.walk = walkVertices P.walk := by
+      ext v
+      change v ∈ P.walk.reverse.support ↔ v ∈ P.walk.support
+      simp only [Walk.support_reverse, List.mem_reverse]
+    have htP' : t ∈ walkVertices P'.walk := he.symm ▸ (show t ∈ walkVertices P.walk from htP)
+    obtain ⟨T, hT, hd⟩ := splice P' Q htP'
+      (he.symm ▸ (show walkVertices P.walk ⊆ D from subset_union_left))
+      subset_union_right (he.symm ▸ hdis)
+    change T.start = P.finish at hT
+    exact tripod_or_twist_of_mixed_cross R hij hn stable Q T (hT.symm ▸ hbc) (hT.symm ▸ hcd)
+      hQpanel hd.symm
+  · obtain ⟨T, hT, hd⟩ := splice Q P htQ subset_union_right subset_union_left hdis.symm
+    exact tripod_or_twist_of_mixed_cross R hij hn stable P T (hT.symm ▸ hab) (hT.symm ▸ hbc)
+      hPpanel hd.symm
+
+private theorem railPanel_comm (R : SectionRailBoundary G k) (i j : Fin k) :
+    railPanel R i j = railPanel R j i := by
+  ext v
+  have swap (a b : Fin k) : v ∈ railPanel R a b → v ∈ railPanel R b a := by
+    rintro (h | ⟨C, ha, hb, hother, w, hw, rfl⟩)
+    · exact Or.inl h.symm
+    · exact Or.inr ⟨C, hb, ha, fun t ht => (hother t ht).symm, w, hw, rfl⟩
+  exact ⟨swap i j, swap j i⟩
+
+/-- A panel cross yields a twist or a tripod based on one of its two rails. -/
+theorem tripod_or_twist_of_panel_cross (R : SectionRailBoundary G k) {i j : Fin k}
+    (hij : i ≠ j) {next : Fin k → Fin k → Prop} (hn : next i j)
+    (stable : R.inducedLinkage.StableBridges)
+    (hcross : (railPanelSociety R hij).HasCross) :
+    R.HasTwist next ∨
+      (∃ L : PanelLeg R j, Nonempty (PanelTripod R i L)) ∨
+      ∃ L : PanelLeg R i, Nonempty (PanelTripod R j L) := by
+  let S := railPanelSociety R hij
+  obtain ⟨a, b, c, d, p, q, hab, hbc, hcd, hp, hq, hdis, hP, hQ⟩ := hcross
+  let m := (R.walk i).support.length
+  have inLeft (x : Fin (railPanelBoundary R i j).length) (hx : x.val < m) :
+      (S.boundary x).val ∈ R.rail i := by
+    change ((R.walk i).support ++ (R.walk j).support.reverse)[x.val] ∈ (R.walk i).support
+    rw [List.getElem_append_left hx]
+    exact List.getElem_mem hx
+  have inRight (x : Fin (railPanelBoundary R i j).length) (hx : m ≤ x.val) :
+      (S.boundary x).val ∈ R.rail j := by
+    change ((R.walk i).support ++ (R.walk j).support.reverse)[x.val] ∈ (R.walk j).support
+    rw [List.getElem_append_right hx, ← List.mem_reverse]
+    exact List.getElem_mem _
+  have hneP : S.boundary a ≠ S.boundary c := fun h => (hab.trans hbc).ne (S.boundary.injective h)
+  have hneQ : S.boundary b ≠ S.boundary d := fun h => (hbc.trans hcd).ne (S.boundary.injective h)
+  let f := (SimpleGraph.Embedding.induce (G := G) (railPanel R i j)).toHom
+  have hMap {u v : railPanel R i j} (w : (G.induce (railPanel R i j)).Walk u v) :
+      walkVertices (w.map f) ⊆ railPanel R i j := by
+    intro x hx
+    change x ∈ (w.map f).support at hx
+    rw [Walk.support_map] at hx
+    obtain ⟨z, _, rfl⟩ := List.mem_map.mp hx
+    exact z.property
+  have hdMap : Disjoint (walkVertices (p.map f)) (walkVertices (q.map f)) := by
+    apply Set.disjoint_left.mpr
+    intro x hx hx'
+    change x ∈ (p.map f).support at hx
+    change x ∈ (q.map f).support at hx'
+    rw [Walk.support_map] at hx hx'
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨v, hv, he⟩ := List.mem_map.mp hx'
+    exact Set.disjoint_left.mp hdis hu ((Subtype.ext he : v = u) ▸ hv)
+  by_cases hc : c.val < m
+  · have ha : a.val < m := (show a.val < c.val from hab.trans hbc).trans hc
+    have hb : b.val < m := (show b.val < c.val from hbc).trans hc
+    let P := panelLift R hij p hp hneP (inLeft a ha) (inLeft c hc) hP
+    have h₁ := panel_left_before R hij hab hb
+    have h₂ := panel_left_before R hij hbc hc
+    by_cases hd : d.val < m
+    · let Q := panelLift R hij q hq hneQ (inLeft b hb) (inLeft d hd) hQ
+      exact (tripod_or_twist_of_four_on_rail R hij (Or.inl hn) stable P Q h₁ h₂
+        (panel_left_before R hij hcd hd) (hMap p) (hMap q) hdMap).imp id Or.inl
+    · let Q := panelLift R hij q hq hneQ (inLeft b hb) (inRight d (Nat.le_of_not_lt hd)) hQ
+      exact (tripod_or_twist_of_mixed_cross R hij (Or.inl hn) stable P Q h₁ h₂
+        (hMap p) hdMap).imp id Or.inl
+  · by_cases hb : b.val < m
+    · exact Or.inl (twist_of_panel_cross R hij hn hab hbc hcd hb (Nat.le_of_not_lt hc) p q
+        hp hq hdis hP hQ)
+    · have hb' : m ≤ b.val := Nat.le_of_not_lt hb
+      have hc' : m ≤ c.val := hb'.trans hbc.le
+      have hd' : m ≤ d.val := hc'.trans hcd.le
+      let Q := reverseRailPath R (panelLift R hij q hq hneQ (inRight b hb') (inRight d hd') hQ)
+      have h₁ := panel_right_before R hij hcd hc'
+      have h₂ := panel_right_before R hij hbc hb'
+      have hRev {u v : V} (w : G.Walk u v) : walkVertices w.reverse = walkVertices w := by
+        ext z
+        change z ∈ w.reverse.support ↔ z ∈ w.support
+        simp only [Walk.support_reverse, List.mem_reverse]
+      have hQmap : walkVertices Q.walk ⊆ railPanel R j i := by
+        change walkVertices (q.map f).reverse ⊆ railPanel R j i
+        rw [hRev, railPanel_comm R j i]
+        exact hMap q
+      by_cases ha : a.val < m
+      · let P := reverseRailPath R (panelLift R hij p hp hneP (inLeft a ha) (inRight c hc') hP)
+        have hdQP : Disjoint (walkVertices Q.walk) (walkVertices P.walk) := by
+          change Disjoint (walkVertices (q.map f).reverse) (walkVertices (p.map f).reverse)
+          simpa only [hRev] using hdMap.symm
+        exact (tripod_or_twist_of_mixed_cross R hij.symm (Or.inr hn) stable Q P h₁ h₂
+          hQmap hdQP).imp id Or.inr
+      · have ha' : m ≤ a.val := Nat.le_of_not_lt ha
+        let P := reverseRailPath R (panelLift R hij p hp hneP (inRight a ha') (inRight c hc') hP)
+        have hPmap : walkVertices P.walk ⊆ railPanel R j i := by
+          change walkVertices (p.map f).reverse ⊆ railPanel R j i
+          rw [hRev, railPanel_comm R j i]
+          exact hMap p
+        have hdQP : Disjoint (walkVertices Q.walk) (walkVertices P.walk) := by
+          change Disjoint (walkVertices (q.map f).reverse) (walkVertices (p.map f).reverse)
+          simpa only [hRev] using hdMap.symm
+        exact (tripod_or_twist_of_four_on_rail R hij.symm (Or.inr hn) stable Q P h₁ h₂
+          (panel_right_before R hij hab ha') hQmap hPmap hdQP).imp id Or.inr
+
+private theorem exists_sheltered_interval {S : ℕ → Prop} {n m : ℕ}
+    (h₀ : ¬ S 0) (hn : ¬ S n) (hm : S m) (hmn : m ≤ n) :
+    ∃ a c, a < m ∧ m < c ∧ c ≤ n ∧ ¬ S a ∧ ¬ S c ∧ ∀ t, a < t → t < c → S t := by
+  classical
+  have hLeft : ∃ d, ¬ S (m - d) := ⟨m, by simpa using h₀⟩
+  have hRight : ∃ d, ¬ S (m + d) := ⟨n - m, by rwa [Nat.add_sub_of_le hmn]⟩
+  let a := m - Nat.find hLeft
+  let c := m + Nat.find hRight
+  have ha : ¬ S a := Nat.find_spec hLeft
+  have hc : ¬ S c := Nat.find_spec hRight
+  have ha' : a ≤ m := Nat.sub_le _ _
+  have hc' : m ≤ c := Nat.le_add_right _ _
+  have hBound : c ≤ n := by
+    have := Nat.find_min' hRight (show ¬ S (m + (n - m)) by rwa [Nat.add_sub_of_le hmn])
+    dsimp [c]
+    omega
+  refine ⟨a, c, lt_of_le_of_ne ha' (fun h => ha (h.symm ▸ hm)),
+    lt_of_le_of_ne hc' (fun h => hc (h ▸ hm)), hBound, ha, hc, ?_⟩
+  intro t hat htc
+  by_contra ht
+  by_cases h : t ≤ m
+  · have he := Nat.find_min' hLeft (show ¬ S (m - (m - t)) by
+      rwa [Nat.sub_sub_self h])
+    dsimp [a] at hat
+    omega
+  · have he := Nat.find_min' hRight (show ¬ S (m + (t - m)) by
+      rwa [Nat.add_sub_of_le (Nat.le_of_not_ge h)])
+    dsimp [c] at htc
+    omega
+
+private theorem first_escape_after_three_deletions (R : SectionRailBoundary G k)
+    (hconn : R.PortalFourConnected) {X Y Z : Set V}
+    (hZ : Z ⊆ R.vertices) (hcard : Z.ncard ≤ 3) (hne : (X ∩ (R.vertices \ Z)).Nonempty)
+    (hdis : Disjoint X Y) (hY : R.portals \ Z ⊆ Y) :
+    ∃ x ∈ X, ∃ y ∈ Y, x ≠ y ∧ ∃ p : G.Walk x y, p.IsPath ∧ walkVertices p ⊆ R.vertices \ Z ∧
+      ∀ z ∈ p.support, z ≠ x → z ≠ y → z ∉ X ∪ Y := by
+  classical
+  obtain ⟨v, hvX, hvV⟩ := hne
+  let W := G.induce (R.vertices \ Z)
+  let a : ↥(R.vertices \ Z) := ⟨v, hvV⟩
+  let C := W.connectedComponentMk a
+  obtain ⟨b, hb, hbP⟩ := hconn Z hZ hcard C
+  have haC : a ∈ C.supp := (ConnectedComponent.mem_supp_iff C a).mpr rfl
+  obtain ⟨w⟩ := C.reachable_of_mem_supp haC hb
+  let q := w.map (SimpleGraph.Embedding.induce (R.vertices \ Z)).toHom
+  have hq : walkVertices q ⊆ R.vertices \ Z := by
+    intro z hz
+    change z ∈ (w.map _).support at hz
+    rw [Walk.support_map] at hz
+    obtain ⟨u, _, rfl⟩ := List.mem_map.mp hz
+    exact u.property
+  obtain ⟨y, hy, p₁, hp₁, hY₁, _⟩ :=
+    GraphMinor.HP25.exists_first_hit Y q (hY ⟨hbP, b.property.2⟩)
+  obtain ⟨x, hx, p₂, hp₂, hX₂, _⟩ :=
+    GraphMinor.HP25.exists_first_hit X p₁.reverse hvX
+  let p := p₂.reverse.toPath
+  have h₂ {z : V} (hz : z ∈ p.val.support) : z ∈ p₂.support := by
+    have hz' := p₂.reverse.support_toPath_subset_support hz
+    simpa only [Walk.support_reverse, List.mem_reverse] using hz'
+  have h₁ {z : V} (hz : z ∈ p.val.support) : z ∈ p₁.support := by
+    have hz' := hp₂ z (h₂ hz)
+    simpa only [Walk.support_reverse, List.mem_reverse] using hz'
+  refine ⟨x, hx, y, hy, fun h => Set.disjoint_left.mp hdis hx (h.symm ▸ hy),
+    p, p.property, fun _ hz => hq (hp₁ _ (h₁ hz)), ?_⟩
+  intro z hz hzx hzy hzXY
+  exact hzXY.elim (hX₂ z (h₂ hz) hzx) (hY₁ z (h₁ hz) hzy)
+
+/-- The vertices in the tripod up to the start of its leg. -/
+def PanelTripod.body {R : SectionRailBoundary G k} {i j : Fin k} {L : PanelLeg R j}
+    (T : PanelTripod R i L) : Set V :=
+  walkVertices T.bypass ∪ walkVertices T.middle ∪ walkVertices T.connector
+
+/-- The position lies strictly between the ends of the tripod's bypass. -/
+def PanelTripod.shelters {R : SectionRailBoundary G k} {i j : Fin k} {L : PanelLeg R j}
+    (T : PanelTripod R i L) (n : ℕ) : Prop :=
+  railPosition R i T.a < n ∧ n < railPosition R i T.c
+
+def shelteredAt (R : SectionRailBoundary G k) (i : Fin k) {j : Fin k}
+    (L : PanelLeg R j) (n : ℕ) : Prop :=
+  ∃ T : PanelTripod R i L, T.shelters n
+
+/-- A nonempty consecutive run of sheltered vertices with unsheltered ends. -/
+structure PanelShelteredInterval (R : SectionRailBoundary G k) (i : Fin k) {j : Fin k}
+    (L : PanelLeg R j) where
+  first : ℕ
+  last : ℕ
+  seed : ℕ
+  first_lt_seed : first < seed
+  seed_lt_last : seed < last
+  last_le_length : last ≤ (R.walk i).length
+  first_unsheltered : ¬ shelteredAt R i L first
+  last_unsheltered : ¬ shelteredAt R i L last
+  interior_sheltered : ∀ n, first < n → n < last → shelteredAt R i L n
+
+theorem panelShelteredInterval_exists {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) : Nonempty (PanelShelteredInterval R i L) := by
+  have hm : shelteredAt R i L (railPosition R i T.b) := ⟨T,
+    (before_iff_railPosition R T.a_rail T.b_rail).mp T.ab,
+    (before_iff_railPosition R T.b_rail T.c_rail).mp T.bc⟩
+  obtain ⟨a, c, ha, hc, hn, h₁, h₂, h₃⟩ :=
+    exists_sheltered_interval
+      (show ¬ shelteredAt R i L 0 from fun ⟨_, h, _⟩ => Nat.not_lt_zero _ h)
+      (show ¬ shelteredAt R i L (R.walk i).length from fun ⟨T', _, h⟩ =>
+        (Nat.not_lt_of_ge (getVert_railPosition R T'.c_rail).1) h)
+      hm (getVert_railPosition R T.b_rail).1
+  exact ⟨⟨a, c, railPosition R i T.b, ha, hc, hn, h₁, h₂, h₃⟩⟩
+
+def PanelShelteredInterval.interior {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  {v | v ∈ R.rail i ∧ B.first < railPosition R i v ∧ railPosition R i v < B.last}
+
+def PanelShelteredInterval.closedInterval {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  {v | v ∈ R.rail i ∧ B.first ≤ railPosition R i v ∧ railPosition R i v ≤ B.last}
+
+def PanelShelteredInterval.tripods {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  ⋃ (T : PanelTripod R i L) (_ : ∃ v ∈ B.interior, T.shelters (railPosition R i v)), T.body
+
+def PanelShelteredInterval.deleted {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  {(R.walk i).getVert B.first, (R.walk i).getVert B.last, L.start}
+
+def PanelShelteredInterval.source {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  (B.interior ∪ B.tripods) \ (walkVertices L.walk ∪ B.deleted)
+
+def PanelShelteredInterval.target {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (B : PanelShelteredInterval R i L) : Set V :=
+  (R.rails \ B.closedInterval) ∪ (walkVertices L.walk \ {L.start})
+
+private theorem PanelShelteredInterval.tripod_contacts {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L)
+    (T : PanelTripod R i L) {v : V} (hv : v ∈ B.interior) (hT : T.shelters (railPosition R i v)) :
+    T.a ∈ B.closedInterval ∧ T.b ∈ B.closedInterval ∧ T.c ∈ B.closedInterval := by
+  have hab := (before_iff_railPosition R T.a_rail T.b_rail).mp T.ab
+  have hbc := (before_iff_railPosition R T.b_rail T.c_rail).mp T.bc
+  have ha : B.first ≤ railPosition R i T.a := by
+    by_contra! h
+    exact B.first_unsheltered ⟨T, h, hv.2.1.trans hT.2⟩
+  have hc : railPosition R i T.c ≤ B.last := by
+    by_contra! h
+    exact B.last_unsheltered ⟨T, hT.1.trans hv.2.2, h⟩
+  exact ⟨⟨T.a_rail, ha, (hab.trans hbc).le.trans hc⟩,
+    ⟨T.b_rail, ha.trans hab.le, hbc.le.trans hc⟩,
+    ⟨T.c_rail, ha.trans (hab.trans hbc).le, hc⟩⟩
+
+private theorem PanelShelteredInterval.source_rail {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L)
+    {v : V} (hv : v ∈ B.source) (hvR : v ∈ R.rails) : v ∈ B.interior := by
+  rcases hv.1 with h | h
+  · exact h
+  obtain ⟨T, hT⟩ := mem_iUnion.mp h
+  obtain ⟨⟨u, hu, hTu⟩, hvT⟩ := mem_iUnion.mp hT
+  obtain ⟨ha, hb, hc⟩ := B.tripod_contacts T hu hTu
+  have hvc : v ∈ B.closedInterval := by
+    rcases T.off_rails ⟨hvT, hvR⟩ with (rfl | rfl | rfl | rfl)
+    · exact ha
+    · exact hb
+    · exact hc
+    · exact (hv.2 (Or.inl L.walk.start_mem_support)).elim
+  refine ⟨hvc.1, lt_of_le_of_ne hvc.2.1 ?_, lt_of_le_of_ne hvc.2.2 ?_⟩
+  · intro h
+    have he : v = (R.walk i).getVert B.first := by rw [h, (getVert_railPosition R hvc.1).2]
+    exact hv.2 (Or.inr (Or.inl he))
+  · intro h
+    have he : v = (R.walk i).getVert B.last := by rw [← h, (getVert_railPosition R hvc.1).2]
+    exact hv.2 (Or.inr (Or.inr (Or.inl he)))
+
+private theorem PanelShelteredInterval.source_disjoint_target {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L) :
+    Disjoint B.source B.target := by
+  apply Set.disjoint_left.mpr
+  intro v hv htarget
+  rcases htarget with ⟨hrail, houtside⟩ | ⟨hL, _⟩
+  · have hI := B.source_rail hv hrail
+    exact houtside ⟨hI.1, hI.2.1.le, hI.2.2.le⟩
+  · exact hv.2 (Or.inl hL)
+
+private theorem PanelShelteredInterval.escape {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L)
+    (hij : i ≠ j) (hconn : R.PortalFourConnected) :
+    ∃ x ∈ B.source, ∃ y ∈ B.target, x ≠ y ∧ ∃ p : G.Walk x y, p.IsPath ∧
+      walkVertices p ⊆ R.vertices \ B.deleted ∧
+      ∀ z ∈ p.support, z ≠ x → z ≠ y → z ∉ B.source ∪ B.target := by
+  have hfirst := B.first_lt_seed.le.trans (B.seed_lt_last.le.trans B.last_le_length)
+  have hseed := B.seed_lt_last.le.trans B.last_le_length
+  have hZ : B.deleted ⊆ R.vertices := by
+    rintro _ (rfl | rfl | rfl)
+    · exact R.within i ((R.walk i).getVert_mem_support _)
+    · exact R.within i ((R.walk i).getVert_mem_support _)
+    · exact L.in_section L.walk.start_mem_support
+  have hcard : B.deleted.ncard ≤ 3 := by
+    unfold PanelShelteredInterval.deleted
+    have h₁ := Set.ncard_insert_le ((R.walk i).getVert B.first)
+      ({(R.walk i).getVert B.last, L.start} : Set V)
+    have h₂ := Set.ncard_insert_le ((R.walk i).getVert B.last) ({L.start} : Set V)
+    rw [Set.ncard_singleton] at h₂
+    omega
+  have hne : (B.source ∩ (R.vertices \ B.deleted)).Nonempty := by
+    let x := (R.walk i).getVert B.seed
+    have hx : x ∈ R.rail i := (R.walk i).getVert_mem_support _
+    have hpos : railPosition R i x = B.seed := railPosition_getVert R i hseed
+    have hxI : x ∈ B.interior := ⟨hx, hpos.symm ▸ B.first_lt_seed, hpos.symm ▸ B.seed_lt_last⟩
+    have hL : x ∉ walkVertices L.walk := by
+      intro h
+      have he : x ≠ L.finish := fun he => hij (rail_unique R hx (he.symm ▸ L.finish_rail))
+      exact L.off_rails x h he (R.rail_subset_rails i hx)
+    have hD : x ∉ B.deleted := by
+      rintro (he | he | he)
+      · have h := congrArg (railPosition R i) he
+        rw [hpos, railPosition_getVert R i hfirst] at h
+        exact B.first_lt_seed.ne h.symm
+      · have h := congrArg (railPosition R i) he
+        rw [hpos, railPosition_getVert R i B.last_le_length] at h
+        exact B.seed_lt_last.ne h
+      · exact hL (he.symm ▸ L.walk.start_mem_support)
+    exact ⟨x, ⟨Or.inl hxI, fun h => h.elim hL hD⟩, R.within i hx, hD⟩
+  have hTarget : R.portals \ B.deleted ⊆ B.target := by
+    rintro v ⟨hportal, hdelete⟩
+    refine Or.inl ⟨R.portals_subset_rails hportal, ?_⟩
+    intro hclosed
+    rcases hportal with hleft | hright
+    · have he := R.rail_leftPortal hclosed.1 hleft
+      have hz : railPosition R i v = 0 := by
+        rw [he]
+        simpa only [Walk.getVert_zero] using railPosition_getVert R i (n := 0) (Nat.zero_le _)
+      have h := hclosed.2.1
+      have hf : B.first = 0 := by omega
+      exact hdelete (Or.inl (by simpa only [hf, Walk.getVert_zero] using he))
+    · have he := R.rail_rightPortal hclosed.1 hright
+      have hz : railPosition R i v = (R.walk i).length := by
+        rw [he]
+        simpa only [Walk.getVert_length] using railPosition_getVert R i (le_refl (R.walk i).length)
+      have h := hclosed.2.2
+      have hf : B.last = (R.walk i).length := by have := B.last_le_length; omega
+      exact hdelete (Or.inr (Or.inl (by simpa only [hf, Walk.getVert_length] using he)))
+  exact first_escape_after_three_deletions R hconn hZ hcard hne B.source_disjoint_target hTarget
+
+private theorem PanelShelteredInterval.clean_escape {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L) (hij : i ≠ j)
+    {x y : V} (hx : x ∈ B.source) (hy : y ∈ B.target) (E : G.Walk x y)
+    (hE : walkVertices E ⊆ R.vertices \ B.deleted)
+    (hEavoid : ∀ z ∈ E.support, z ≠ x → z ≠ y → z ∉ B.source ∪ B.target) :
+    ∃ T : PanelTripod R i L,
+      (T.a ∈ B.closedInterval ∧ T.b ∈ B.closedInterval ∧ T.c ∈ B.closedInterval) ∧
+      ((x ∈ B.interior ∧ T.shelters (railPosition R i x)) ∨ (x ∉ R.rails ∧ x ∈ T.body)) ∧
+      walkVertices E ∩ T.body ⊆ {x} ∧
+      walkVertices E ∩ walkVertices L.walk ⊆ {y} ∧ walkVertices E ∩ R.rails ⊆ {x, y} := by
+  classical
+  have hTi : ∃ (T : PanelTripod R i L) (u : V), u ∈ B.interior ∧ T.shelters (railPosition R i u) ∧
+      ((x ∈ B.interior ∧ T.shelters (railPosition R i x)) ∨ (x ∉ R.rails ∧ x ∈ T.body)) := by
+    by_cases hxR : x ∈ R.rails
+    · have hxI := B.source_rail hx hxR
+      obtain ⟨T, hT⟩ := B.interior_sheltered _ hxI.2.1 hxI.2.2
+      exact ⟨T, x, hxI, hT, Or.inl ⟨hxI, hT⟩⟩
+    · have ht := hx.1.resolve_left (fun h => hxR (R.rail_subset_rails i h.1))
+      obtain ⟨T, hT'⟩ := mem_iUnion.mp ht
+      obtain ⟨⟨u, hu, hTu⟩, hTx⟩ := mem_iUnion.mp hT'
+      exact ⟨T, u, hu, hTu, Or.inr ⟨hxR, hTx⟩⟩
+  obtain ⟨T, u, hu, hT, hxT⟩ := hTi
+  have hContact := B.tripod_contacts T hu hT
+  have hBody {z : V} (hz : z ∈ T.body) (hzD : z ∉ B.deleted) : z ∈ B.source := by
+    have hzT : z ∈ B.tripods := mem_iUnion.mpr ⟨T, mem_iUnion.mpr ⟨⟨u, hu, hT⟩, hz⟩⟩
+    refine ⟨Or.inr hzT, ?_⟩
+    rintro (hzL | hzD')
+    · have he : z = L.start := T.meets_leg ⟨hz, hzL⟩
+      exact hzD (Or.inr (Or.inr he))
+    · exact hzD hzD'
+  have hLeg {z : V} (hz : z ∈ walkVertices L.walk) (hzD : z ∉ B.deleted) : z ∈ B.target :=
+    Or.inr ⟨hz, fun he => hzD (Or.inr (Or.inr he))⟩
+  have hRail {z : V} (hz : z ∈ R.rails) (hzD : z ∉ B.deleted) : z ∈ B.source ∪ B.target := by
+    by_cases hc : z ∈ B.closedInterval
+    · left
+      have hI : z ∈ B.interior := by
+        refine ⟨hc.1, lt_of_le_of_ne hc.2.1 ?_, lt_of_le_of_ne hc.2.2 ?_⟩
+        · intro h
+          have he : z = (R.walk i).getVert B.first := by rw [h, (getVert_railPosition R hc.1).2]
+          exact hzD (Or.inl he)
+        · intro h
+          have he : z = (R.walk i).getVert B.last := by rw [← h, (getVert_railPosition R hc.1).2]
+          exact hzD (Or.inr (Or.inl he))
+      refine ⟨Or.inl hI, ?_⟩
+      rintro (hzL | hzD')
+      · have hne : z ≠ L.finish := fun he => hij (rail_unique R hc.1 (he.symm ▸ L.finish_rail))
+        exact L.off_rails z hzL hne hz
+      · exact hzD hzD'
+    · exact Or.inr (Or.inl ⟨hz, hc⟩)
+  refine ⟨T, hContact, hxT, ?_, ?_, ?_⟩
+  · rintro z ⟨hzE, hzT⟩
+    by_contra hzx
+    have hzX := hBody hzT (hE hzE).2
+    have hzy : z ≠ y := fun e => Set.disjoint_left.mp B.source_disjoint_target hzX (e.symm ▸ hy)
+    exact hEavoid z hzE hzx hzy (Or.inl hzX)
+  · rintro z ⟨hzE, hzL⟩
+    by_contra hzy
+    have hzx : z ≠ x := fun h => hx.2 (Or.inl (h ▸ hzL))
+    exact hEavoid z hzE hzx hzy (Or.inr (hLeg hzL (hE hzE).2))
+  · rintro z ⟨hzE, hzR⟩
+    by_contra h
+    exact hEavoid z hzE (fun e => h (Or.inl e)) (fun e => h (Or.inr e))
+      (hRail hzR (hE hzE).2)
+
+private noncomputable def PanelLeg.suffix {R : SectionRailBoundary G k} {j : Fin k}
+    (L : PanelLeg R j) {y : V} (hy : y ∈ L.walk.support) : PanelLeg R j := by
+  classical
+  exact {
+    start := y
+    finish := L.finish
+    walk := L.walk.dropUntil y hy
+    path := L.path.dropUntil hy
+    finish_rail := L.finish_rail
+    in_section := fun _ h => L.in_section (L.walk.support_dropUntil_subset_support hy h)
+    off_rails := fun z hz h => L.off_rails z (L.walk.support_dropUntil_subset_support hy hz) h }
+
+private theorem PanelLeg.suffix_shorter {R : SectionRailBoundary G k} {j : Fin k}
+    (L : PanelLeg R j) {y : V} (hy : y ∈ L.walk.support) (hys : y ≠ L.start) :
+    (L.suffix hy).walk.length < L.walk.length := by
+  classical
+  change (L.walk.dropUntil y hy).length < L.walk.length
+  have hpos : 0 < (L.walk.takeUntil y hy).length :=
+    Walk.not_nil_iff_lt_length.mp (fun h => hys h.eq.symm)
+  have he := congrArg Walk.length (Walk.take_spec L.walk hy)
+  rw [Walk.length_append] at he
+  omega
+
+private theorem PanelTripod.bypass_avoids_leg {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) :
+    Disjoint (walkVertices T.bypass) (walkVertices L.walk) := by
+  apply Set.disjoint_left.mpr
+  intro z hz hL
+  have hs : z = L.start := T.meets_leg ⟨Or.inl (Or.inl hz), hL⟩
+  exact Set.disjoint_left.mp T.bypass_disjoint_middle hz (hs.symm ▸ T.middle.end_mem_support)
+
+private def PanelTripod.railBypass {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) : R.RailPath i i where
+  start := T.a
+  finish := T.c
+  walk := T.bypass
+  path := T.bypass_path
+  nontrivial := by
+    have hab := (before_iff_railPosition R T.a_rail T.b_rail).mp T.ab
+    have hbc := (before_iff_railPosition R T.b_rail T.c_rail).mp T.bc
+    exact fun h => (hab.trans hbc).ne (congrArg (railPosition R i) h)
+  start_rail := T.a_rail
+  finish_rail := T.c_rail
+  in_section := fun _ h => T.in_section (Or.inl (Or.inl h))
+  off_rails := by
+    intro z hz ha hc hR
+    rcases T.off_rails ⟨Or.inl (Or.inl hz), hR⟩ with (h | h | h | h)
+    · exact ha h
+    · exact Set.disjoint_left.mp T.bypass_disjoint_middle hz (h.symm ▸ T.middle.start_mem_support)
+    · exact hc h
+    · exact Set.disjoint_left.mp T.bypass_disjoint_middle hz (h.symm ▸ T.middle.end_mem_support)
+
+private def PanelTripod.rung {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j) : R.RailPath i j where
+  start := T.b
+  finish := L.finish
+  walk := T.middle.append L.walk
+  path := GraphMinor.HP25.isPath_append_of T.middle_path L.path
+    (fun _ h hs => T.meets_leg ⟨Or.inl (Or.inr h), hs⟩)
+  nontrivial := fun h => hij (rail_unique R T.b_rail (h.symm ▸ L.finish_rail))
+  start_rail := T.b_rail
+  finish_rail := L.finish_rail
+  in_section := by
+    intro z hz
+    rcases (Walk.mem_support_append_iff _ _).mp hz with h | h
+    · exact T.in_section (Or.inl (Or.inr h))
+    · exact L.in_section h
+  off_rails := by
+    intro z hz hb hd hzR
+    rcases (Walk.mem_support_append_iff _ _).mp hz with h | h
+    · rcases T.off_rails ⟨Or.inl (Or.inr h), hzR⟩ with (ha | hb' | hc | hs)
+      · exact Set.disjoint_left.mp T.bypass_disjoint_middle (ha.symm ▸ T.bypass.start_mem_support) h
+      · exact hb hb'
+      · exact Set.disjoint_left.mp T.bypass_disjoint_middle (hc.symm ▸ T.bypass.end_mem_support) h
+      · exact L.off_rails z (hs.symm ▸ L.walk.start_mem_support) hd hzR
+    · exact L.off_rails z h hd hzR
+
+private theorem PanelTripod.railBypass_disjoint_rung {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j) :
+    Disjoint (walkVertices T.railBypass.walk) (walkVertices (T.rung hij).walk) := by
+  apply Set.disjoint_left.mpr
+  intro z hz h
+  rcases (Walk.mem_support_append_iff _ _).mp h with hm | hL
+  · exact Set.disjoint_left.mp T.bypass_disjoint_middle hz hm
+  · exact Set.disjoint_left.mp T.bypass_avoids_leg hz hL
+
+private theorem PanelTripod.spurOffRail {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) :
+    ∀ z ∈ (T.connector.append L.walk).support, z ≠ L.finish → z ∉ R.rails := by
+  intro z hz hzd hzR
+  rcases (Walk.mem_support_append_iff _ _).mp hz with h | h
+  · rcases T.off_rails ⟨Or.inr h, hzR⟩ with (ha | hb | hc | hs)
+    · have ht : z = T.joint := T.connector_meets_bypass ⟨h, ha.symm ▸ T.bypass.start_mem_support⟩
+      exact T.joint_ne_a (ht.symm.trans ha)
+    · have ht : z = L.start := T.connector_meets_middle ⟨h, hb.symm ▸ T.middle.start_mem_support⟩
+      exact L.off_rails z (ht.symm ▸ L.walk.start_mem_support) hzd hzR
+    · have ht : z = T.joint := T.connector_meets_bypass ⟨h, hc.symm ▸ T.bypass.end_mem_support⟩
+      exact T.joint_ne_c (ht.symm.trans hc)
+    · exact L.off_rails z (hs.symm ▸ L.walk.start_mem_support) hzd hzR
+  · exact L.off_rails z h hzd hzR
+
+private theorem reverse_prefix_eq_suffix {u v x : V} (p : G.Walk u v) (hp : p.IsPath)
+    (hx : x ∈ p.support) :
+    letI := Classical.decEq V
+    p.reverse.takeUntil x (by simpa only [Walk.support_reverse, List.mem_reverse] using hx) =
+      (p.dropUntil x hx).reverse := by
+  classical
+  let A := (p.takeUntil x hx).reverse
+  let B := (p.dropUntil x hx).reverse
+  have he : p.reverse = B.append A := by
+    have h := congrArg Walk.reverse (p.take_spec hx)
+    simpa only [Walk.reverse_append] using h.symm
+  have append_eq {W : G.Walk v u} (hw : W = B.append A) (hwx : x ∈ W.support) :
+      W.takeUntil x hwx = B.takeUntil x B.end_mem_support := by
+    subst W
+    exact Walk.takeUntil_append_of_mem_left B A B.end_mem_support
+  rw [append_eq he]
+  apply Walk.ext_support
+  have hb : B.IsPath := (hp.dropUntil hx).reverse
+  have hl := (hb.getVert_eq_end_iff (B.length_takeUntil_le_length B.end_mem_support)).mp
+    (B.getVert_length_takeUntil B.end_mem_support)
+  exact (B.support_takeUntil_prefix_support B.end_mem_support).eq_of_length (by
+    simp only [Walk.length_support, hl])
+
+private theorem PanelTripod.body_component_attachments {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j)
+    {x : V} (hxT : x ∈ T.body) (hx : x ∈ R.vertices \ R.rails)
+    (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent)
+    (hxC : (⟨x, hx⟩ : ↥(R.vertices \ R.rails)) ∈ C.supp) :
+    R.OffRailAttaches C i ∧ R.OffRailAttaches C j := by
+  classical
+  let P := T.railBypass
+  let P' := reverseRailPath R P
+  let D := T.connector.append L.walk
+  have hD := GraphMinor.HP25.isPath_append_of T.connector_path L.path
+    (fun _ hc hL => T.meets_leg ⟨Or.inr hc, hL⟩)
+  have hDsec : walkVertices D ⊆ R.vertices := by
+    intro z hz
+    rcases (Walk.mem_support_append_iff T.connector L.walk).mp hz with h | h
+    · exact T.in_section (Or.inr h)
+    · exact L.in_section h
+  have hDP : walkVertices D ∩ walkVertices P.walk ⊆ {T.joint} := by
+    rintro z ⟨hzD, hzP⟩
+    rcases (Walk.mem_support_append_iff T.connector L.walk).mp hzD with h | h
+    · exact T.connector_meets_bypass ⟨h, hzP⟩
+    · exact (Set.disjoint_left.mp T.bypass_avoids_leg hzP h).elim
+  have hRev (z : V) : z ∈ P'.walk.support ↔ z ∈ P.walk.support := by
+    change z ∈ P.walk.reverse.support ↔ z ∈ P.walk.support
+    simp only [Walk.support_reverse, List.mem_reverse]
+  let U := rung_of_bypass_prefix R hij P T.joint_mem T.joint_ne_c L.finish_rail D hD hDsec hDP T.spurOffRail
+  have ht : T.joint ∈ P'.walk.support := (hRev _).mpr T.joint_mem
+  let U' := rung_of_bypass_prefix R hij P' ht T.joint_ne_a L.finish_rail D hD hDsec
+    (fun z hz => hDP ⟨hz.1, (hRev z).mp hz.2⟩) T.spurOffRail
+  rcases hxT with (hxP | hxM) | hxC'
+  · change x ∈ T.bypass.support at hxP
+    have hsplit := Walk.take_spec T.bypass T.joint_mem
+    rw [← hsplit, Walk.mem_support_append_iff] at hxP
+    rcases hxP with h | h
+    · exact railPath_component_attachments R U ((Walk.mem_support_append_iff _ _).mpr (Or.inl h)) hx C hxC
+    · have h' : x ∈ (P'.walk.takeUntil T.joint ht).support := by
+        change x ∈ (T.bypass.reverse.takeUntil T.joint ht).support
+        rw [reverse_prefix_eq_suffix T.bypass T.bypass_path T.joint_mem, Walk.support_reverse,
+          List.mem_reverse]
+        exact h
+      exact railPath_component_attachments R U' ((Walk.mem_support_append_iff _ _).mpr (Or.inl h')) hx C hxC
+  · exact railPath_component_attachments R (T.rung hij)
+      ((Walk.mem_support_append_iff _ _).mpr (Or.inl hxM)) hx C hxC
+  · have h : x ∈ D.support := (Walk.mem_support_append_iff _ _).mpr (Or.inl hxC')
+    exact railPath_component_attachments R U ((Walk.mem_support_append_iff _ _).mpr (Or.inr h)) hx C hxC
+
+theorem PanelTripod.offrail_exit_on_pair {R : SectionRailBoundary G k}
+    {i j l : Fin k} {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j)
+    (hOnly : ∀ C : (G.induce (R.vertices \ R.rails)).ConnectedComponent,
+      R.OffRailAttaches C i → R.OffRailAttaches C j →
+      ∀ a, R.OffRailAttaches C a → a = i ∨ a = j)
+    {x y : V} (hxT : x ∈ T.body) (hxR : x ∉ R.rails) (hy : y ∈ R.rail l)
+    (E : G.Walk x y) (hEsec : walkVertices E ⊆ R.vertices)
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) : l = i ∨ l = j := by
+  have hx : x ∈ R.vertices \ R.rails := ⟨hEsec E.start_mem_support, hxR⟩
+  let v : ↥(R.vertices \ R.rails) := ⟨x, hx⟩
+  let C := (G.induce (R.vertices \ R.rails)).connectedComponentMk v
+  have hv : v ∈ C.supp := (ConnectedComponent.mem_supp_iff C v).mpr rfl
+  obtain ⟨hi, hj⟩ := T.body_component_attachments hij hxT hx C hv
+  apply hOnly C hi hj l
+  refine offRailAttaches_of_walk R C E hx hv hy hEsec ?_
+  intro z hz hzy hzR
+  exact hxR (((hER ⟨hz, hzR⟩).resolve_right hzy) ▸ hzR)
+
+private theorem PanelTripod.graft_along_middle {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) {x y : V}
+    (hx : x ∈ R.rail i) (hxT : T.shelters (railPosition R i x)) (hy : y ∈ L.walk.support)
+    (E : G.Walk x y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEP : Disjoint (walkVertices T.bypass) (walkVertices E))
+    (hEC : walkVertices E ∩ walkVertices T.connector ⊆ {y})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    Nonempty (PanelTripod R i (L.suffix hy)) := by
+  classical
+  let U := L.walk.takeUntil y hy
+  let M := L.walk.dropUntil y hy
+  have hU : walkVertices U ⊆ walkVertices L.walk := L.walk.support_takeUntil_subset_support hy
+  have hM : walkVertices M ⊆ walkVertices L.walk := L.walk.support_dropUntil_subset_support hy
+  have hUM {z : V} (hu : z ∈ U.support) (hm : z ∈ M.support) : z = y :=
+    GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil L.path hy hu hm
+  have hsM : L.start ∉ M.support ∨ L.start = y := by
+    by_cases h : L.start ∈ M.support
+    · exact Or.inr (hUM U.start_mem_support h)
+    · exact Or.inl h
+  let C := T.connector.append U
+  have hCpart {z : V} (h : z ∈ C.support) : z ∈ T.connector.support ∨ z ∈ U.support :=
+    (Walk.mem_support_append_iff _ _).mp h
+  have hab := (before_iff_railPosition R T.a_rail hx).mpr hxT.1
+  have hbc := (before_iff_railPosition R hx T.c_rail).mpr hxT.2
+  refine ⟨{
+    a := T.a
+    b := x
+    c := T.c
+    joint := T.joint
+    bypass := T.bypass
+    middle := E
+    connector := C
+    a_rail := T.a_rail
+    b_rail := hx
+    c_rail := T.c_rail
+    ab := hab
+    bc := hbc
+    joint_mem := T.joint_mem
+    joint_ne_a := T.joint_ne_a
+    joint_ne_c := T.joint_ne_c
+    bypass_path := T.bypass_path
+    middle_path := hE
+    connector_path := GraphMinor.HP25.isPath_append_of T.connector_path
+      (L.path.takeUntil hy) (fun z hz hU' => T.meets_leg ⟨Or.inr hz, hU hU'⟩)
+    bypass_disjoint_middle := hEP
+    connector_meets_bypass := ?_
+    connector_meets_middle := ?_
+    meets_leg := ?_
+    in_section := ?_
+    off_rails := ?_ }⟩
+  · rintro z ⟨hzC, hzP⟩
+    rcases hCpart hzC with h | h
+    · exact T.connector_meets_bypass ⟨h, hzP⟩
+    · exact (Set.disjoint_left.mp T.bypass_avoids_leg hzP (hU h)).elim
+  · rintro z ⟨hzC, hzE⟩
+    rcases hCpart hzC with h | h
+    · exact hEC ⟨hzE, h⟩
+    · exact hEL ⟨hzE, hU h⟩
+  · rintro z ⟨(hzP | hzE) | hzC, hzM⟩
+    · exact (Set.disjoint_left.mp T.bypass_avoids_leg hzP (hM hzM)).elim
+    · exact hEL ⟨hzE, hM hzM⟩
+    · rcases hCpart hzC with h | h
+      · have hs : z = L.start := T.meets_leg ⟨Or.inr h, hM hzM⟩
+        exact hs.trans (hsM.resolve_left (fun hn => hn (hs ▸ hzM)))
+      · exact hUM h hzM
+  · rintro z ((hzP | hzE) | hzC)
+    · exact T.in_section (Or.inl (Or.inl hzP))
+    · exact hEsec hzE
+    · exact (hCpart hzC).elim (fun h => T.in_section (Or.inr h)) (fun h => L.in_section (hU h))
+  · have hLegRail {z : V} (hz : z ∈ U.support) (hzR : z ∈ R.rails) : z = y := by
+      have hf : z = L.finish := by
+        by_contra hn
+        exact L.off_rails z (hU hz) hn hzR
+      exact hUM hz (hf.symm ▸ M.end_mem_support)
+    have hStartRail (h : L.start ∈ R.rails) : L.start = y := hLegRail U.start_mem_support h
+    rintro z ⟨(hzP | hzE) | hzC, hzR⟩
+    · rcases T.off_rails ⟨Or.inl (Or.inl hzP), hzR⟩ with (h | h | h | h)
+      · exact Or.inl h
+      · exact (Set.disjoint_left.mp T.bypass_disjoint_middle hzP (h.symm ▸ T.middle.start_mem_support)).elim
+      · exact Or.inr (Or.inr (Or.inl h))
+      · exact Or.inr (Or.inr (Or.inr (h.trans (hStartRail (h ▸ hzR)))))
+    · rcases hER ⟨hzE, hzR⟩ with h | h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr (Or.inr h))
+    · rcases hCpart hzC with h | h
+      · rcases T.off_rails ⟨Or.inr h, hzR⟩ with (ha | hb | hc | hs)
+        · have ht : z = T.joint := T.connector_meets_bypass ⟨h, ha.symm ▸ T.bypass.start_mem_support⟩
+          exact (T.joint_ne_a (ht.symm.trans ha)).elim
+        · have ht : z = L.start := T.connector_meets_middle ⟨h, hb.symm ▸ T.middle.start_mem_support⟩
+          exact Or.inr (Or.inr (Or.inr (ht.trans (hStartRail (ht ▸ hzR)))))
+        · have ht : z = T.joint := T.connector_meets_bypass ⟨h, hc.symm ▸ T.bypass.end_mem_support⟩
+          exact (T.joint_ne_c (ht.symm.trans hc)).elim
+        · exact Or.inr (Or.inr (Or.inr (hs.trans (hStartRail (hs ▸ hzR)))))
+      · exact Or.inr (Or.inr (Or.inr (hLegRail h hzR)))
+
+private theorem PanelTripod.sheltered_contact {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j) {x : V}
+    (hx : x ∈ R.rail i) (hxT : T.shelters (railPosition R i x)) :
+    (x ∈ T.body → x = T.b) ∧ x ∉ T.bypass.support ∧ x ∉ T.connector.support := by
+  have hxL : x ∉ L.walk.support := by
+    intro h
+    have hne : x ≠ L.finish := fun he => hij (rail_unique R hx (he.symm ▸ L.finish_rail))
+    exact L.off_rails x h hne (R.rail_subset_rails i hx)
+  have hxOnly (h : x ∈ T.body) : x = T.b := by
+    rcases T.off_rails ⟨h, R.rail_subset_rails i hx⟩ with h | h | h | h
+    · exact (hxT.1.ne (congrArg (railPosition R i) h).symm).elim
+    · exact h
+    · exact (hxT.2.ne (congrArg (railPosition R i) h)).elim
+    · exact (hxL (h.symm ▸ L.walk.start_mem_support)).elim
+  have hxP : x ∉ T.bypass.support := fun h =>
+    Set.disjoint_left.mp T.bypass_disjoint_middle h
+      ((hxOnly (Or.inl (Or.inl h))).symm ▸ T.middle.start_mem_support)
+  have hxC : x ∉ T.connector.support := by
+    intro h
+    have he := hxOnly (Or.inr h)
+    have hm : x ∈ T.middle.support := he.symm ▸ T.middle.start_mem_support
+    have hs : x = L.start := T.connector_meets_middle ⟨h, hm⟩
+    exact hxL (hs.symm ▸ L.walk.start_mem_support)
+  exact ⟨hxOnly, hxP, hxC⟩
+
+private theorem PanelTripod.graft_at_sheltered_vertex {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j) {x y : V}
+    (hx : x ∈ R.rail i) (hxT : T.shelters (railPosition R i x)) (hy : y ∈ L.walk.support)
+    (E : G.Walk x y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    Nonempty (PanelTripod R i (L.suffix hy)) := by
+  obtain ⟨_, hxP, hxC⟩ := T.sheltered_contact hij hx hxT
+  refine T.graft_along_middle hx hxT hy E hE hEsec (Set.disjoint_left.mpr ?_) ?_ hEL hER
+  · intro z hzP hzE
+    have he : z = x := hEB ⟨hzE, Or.inl (Or.inl hzP)⟩
+    exact hxP (he ▸ hzP)
+  · rintro z ⟨hzE, hzC⟩
+    have he : z = x := hEB ⟨hzE, Or.inr hzC⟩
+    exact (hxC (he ▸ hzC)).elim
+
+private theorem PanelTripod.redirect_middle {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) {x y : V}
+    (hx : x ∈ T.middle.support) (hxR : x ∉ R.rails) (hxs : x ≠ L.start)
+    (E : G.Walk x y) (hE : E.IsPath)
+    (hEsec : walkVertices E ⊆ R.vertices) (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    ∃ M : G.Walk T.b y, M.IsPath ∧ walkVertices M ⊆ R.vertices ∧
+      Disjoint (walkVertices T.bypass) (walkVertices M) ∧
+      Disjoint (walkVertices T.connector) (walkVertices M) ∧
+      walkVertices M ∩ walkVertices L.walk ⊆ {y} ∧ walkVertices M ∩ R.rails ⊆ {T.b, y} := by
+  classical
+  let P := T.middle.takeUntil x hx
+  have hP : walkVertices P ⊆ walkVertices T.middle := T.middle.support_takeUntil_subset_support hx
+  have hsP : L.start ∉ P.support := fun h =>
+    hxs (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil T.middle_path hx h
+      (T.middle.dropUntil x hx).end_mem_support).symm
+  let M := P.append E
+  have hParts {z : V} (h : z ∈ M.support) : z ∈ P.support ∨ z ∈ E.support :=
+    (Walk.mem_support_append_iff _ _).mp h
+  have hM := GraphMinor.HP25.isPath_append_of (T.middle_path.takeUntil hx) hE
+    (fun _ hp he => hEB ⟨he, Or.inl (Or.inr (hP hp))⟩)
+  refine ⟨M, hM, ?_, Set.disjoint_left.mpr ?_, Set.disjoint_left.mpr ?_, ?_, ?_⟩
+  · intro z hz
+    exact (hParts hz).elim (fun h => T.in_section (Or.inl (Or.inr (hP h)))) (fun h => hEsec h)
+  · intro z hzP hzM
+    rcases hParts hzM with h | h
+    · exact Set.disjoint_left.mp T.bypass_disjoint_middle hzP (hP h)
+    · have he : z = x := hEB ⟨h, Or.inl (Or.inl hzP)⟩
+      exact Set.disjoint_left.mp T.bypass_disjoint_middle hzP (he.symm ▸ hx)
+  · intro z hzC hzM
+    rcases hParts hzM with h | h
+    · have he : z = L.start := T.connector_meets_middle ⟨hzC, hP h⟩
+      exact hsP (he ▸ h)
+    · have he : z = x := hEB ⟨h, Or.inr hzC⟩
+      have hs : z = L.start := T.connector_meets_middle ⟨hzC, he.symm ▸ hx⟩
+      exact hxs (he.symm.trans hs)
+  · rintro z ⟨hzM, hzL⟩
+    rcases hParts hzM with h | h
+    · have he : z = L.start := T.meets_leg ⟨Or.inl (Or.inr (hP h)), hzL⟩
+      exact (hsP (he ▸ h)).elim
+    · exact hEL ⟨h, hzL⟩
+  · rintro z ⟨hzM, hzR⟩
+    rcases hParts hzM with h | h
+    · rcases T.off_rails ⟨Or.inl (Or.inr (hP h)), hzR⟩ with (he | he | he | he)
+      · exact (Set.disjoint_left.mp T.bypass_disjoint_middle
+          (he.symm ▸ T.bypass.start_mem_support) (hP h)).elim
+      · exact Or.inl he
+      · exact (Set.disjoint_left.mp T.bypass_disjoint_middle
+          (he.symm ▸ T.bypass.end_mem_support) (hP h)).elim
+      · exact (hsP (he ▸ h)).elim
+    · exact Or.inr ((hER ⟨h, hzR⟩).resolve_left (fun he => hxR (he ▸ hzR)))
+
+private theorem PanelTripod.graft_at_middle_vertex {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) {x y : V}
+    (hx : x ∈ T.middle.support) (hxR : x ∉ R.rails) (hxs : x ≠ L.start)
+    (hy : y ∈ L.walk.support) (E : G.Walk x y) (hE : E.IsPath)
+    (hEsec : walkVertices E ⊆ R.vertices) (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    Nonempty (PanelTripod R i (L.suffix hy)) := by
+  obtain ⟨M, hM, hMsec, hMP, hMC, hML, hMR⟩ := T.redirect_middle hx hxR hxs E hE hEsec hEB hEL hER
+  have hB : T.shelters (railPosition R i T.b) :=
+    ⟨(before_iff_railPosition R T.a_rail T.b_rail).mp T.ab,
+      (before_iff_railPosition R T.b_rail T.c_rail).mp T.bc⟩
+  exact T.graft_along_middle T.b_rail hB hy M hM hMsec hMP
+    (fun _ h => (Set.disjoint_left.mp hMC h.2 h.1).elim) hML hMR
+
+private theorem PanelTripod.graft_along_connector {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) {x y : V} (hy : y ∈ L.walk.support)
+    (hx : x ∈ T.bypass.support) (hxa : x ≠ T.a) (hxc : x ≠ T.c)
+    (E : G.Walk x y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEP : walkVertices E ∩ walkVertices T.bypass ⊆ {x})
+    (hEM : walkVertices E ∩ walkVertices T.middle ⊆ {y})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {y}) :
+    Nonempty (PanelTripod R i (L.suffix hy)) := by
+  classical
+  let U := L.walk.takeUntil y hy
+  let L' := L.suffix hy
+  let M := T.middle.append U
+  have hU : walkVertices U ⊆ walkVertices L.walk := L.walk.support_takeUntil_subset_support hy
+  have hL' : walkVertices L'.walk ⊆ walkVertices L.walk := L.walk.support_dropUntil_subset_support hy
+  have hParts {z : V} (h : z ∈ M.support) : z ∈ T.middle.support ∨ z ∈ U.support :=
+    (Walk.mem_support_append_iff _ _).mp h
+  have hUM {z : V} (hu : z ∈ U.support) (hm : z ∈ L'.walk.support) : z = y :=
+    GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil L.path hy hu hm
+  have hLegRail {z : V} (hz : z ∈ U.support) (hzR : z ∈ R.rails) : z = y := by
+    have hf : z = L.finish := by
+      by_contra hn
+      exact L.off_rails z (hU hz) hn hzR
+    exact hUM hz (hf.symm ▸ L'.walk.end_mem_support)
+  refine ⟨{
+    a := T.a
+    b := T.b
+    c := T.c
+    joint := x
+    bypass := T.bypass
+    middle := M
+    connector := E
+    a_rail := T.a_rail
+    b_rail := T.b_rail
+    c_rail := T.c_rail
+    ab := T.ab
+    bc := T.bc
+    joint_mem := hx
+    joint_ne_a := hxa
+    joint_ne_c := hxc
+    bypass_path := T.bypass_path
+    middle_path := GraphMinor.HP25.isPath_append_of T.middle_path
+      (L.path.takeUntil hy) (fun z hz hU' => T.meets_leg ⟨Or.inl (Or.inr hz), hU hU'⟩)
+    connector_path := hE
+    bypass_disjoint_middle := Set.disjoint_left.mpr ?_
+    connector_meets_bypass := hEP
+    connector_meets_middle := ?_
+    meets_leg := ?_
+    in_section := ?_
+    off_rails := ?_ }⟩
+  · intro z hzP hzM
+    rcases hParts hzM with h | h
+    · exact Set.disjoint_left.mp T.bypass_disjoint_middle hzP h
+    · exact Set.disjoint_left.mp T.bypass_avoids_leg hzP (hU h)
+  · rintro z ⟨hzE, hzM⟩
+    rcases hParts hzM with h | h
+    · exact hEM ⟨hzE, h⟩
+    · exact hEL ⟨hzE, hU h⟩
+  · rintro z ⟨(hzP | hzM) | hzE, hzL⟩
+    · exact (Set.disjoint_left.mp T.bypass_avoids_leg hzP (hL' hzL)).elim
+    · rcases hParts hzM with h | h
+      · have he : z = L.start := T.meets_leg ⟨Or.inl (Or.inr h), hL' hzL⟩
+        exact hUM (he.symm ▸ U.start_mem_support) hzL
+      · exact hUM h hzL
+    · exact hEL ⟨hzE, hL' hzL⟩
+  · rintro z ((hzP | hzM) | hzE)
+    · exact T.in_section (Or.inl (Or.inl hzP))
+    · exact (hParts hzM).elim (fun h => T.in_section (Or.inl (Or.inr h))) (fun h => L.in_section (hU h))
+    · exact hEsec hzE
+  · rintro z ⟨(hzP | hzM) | hzE, hzR⟩
+    · rcases T.off_rails ⟨Or.inl (Or.inl hzP), hzR⟩ with (h | h | h | h)
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr (Or.inl h))
+      · exact Or.inr (Or.inr (Or.inr (hLegRail (h.symm ▸ U.start_mem_support) hzR)))
+    · rcases hParts hzM with h | h
+      · rcases T.off_rails ⟨Or.inl (Or.inr h), hzR⟩ with (h' | h' | h' | h')
+        · exact Or.inl h'
+        · exact Or.inr (Or.inl h')
+        · exact Or.inr (Or.inr (Or.inl h'))
+        · exact Or.inr (Or.inr (Or.inr (hLegRail (h'.symm ▸ U.start_mem_support) hzR)))
+      · exact Or.inr (Or.inr (Or.inr (hLegRail h hzR)))
+    · exact Or.inr (Or.inr (Or.inr (hER ⟨hzE, hzR⟩)))
+
+private theorem PanelTripod.graft_at_offrail_vertex {R : SectionRailBoundary G k} {i j : Fin k}
+    {L : PanelLeg R j} (T : PanelTripod R i L) {x y : V}
+    (hx : x ∈ T.body) (hxR : x ∉ R.rails) (hxs : x ≠ L.start)
+    (hy : y ∈ L.walk.support) (E : G.Walk x y) (hE : E.IsPath)
+    (hEsec : walkVertices E ⊆ R.vertices) (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    Nonempty (PanelTripod R i (L.suffix hy)) := by
+  classical
+  have hER' : walkVertices E ∩ R.rails ⊆ {y} :=
+    fun _ hz => (hER hz).resolve_left (fun h => hxR (h ▸ hz.2))
+  rcases hx with (hxP | hxM) | hxC
+  · have hxa : x ≠ T.a := fun h => hxR (h.symm ▸ R.rail_subset_rails i T.a_rail)
+    have hxc : x ≠ T.c := fun h => hxR (h.symm ▸ R.rail_subset_rails i T.c_rail)
+    refine T.graft_along_connector hy hxP hxa hxc E hE hEsec (fun _ hz => hEB ⟨hz.1, Or.inl (Or.inl hz.2)⟩)
+      ?_ hEL hER'
+    rintro z ⟨hzE, hzM⟩
+    have he : z = x := hEB ⟨hzE, Or.inl (Or.inr hzM)⟩
+    exact (Set.disjoint_left.mp T.bypass_disjoint_middle hxP (he ▸ hzM)).elim
+  · exact T.graft_at_middle_vertex hxM hxR hxs hy E hE hEsec hEB hEL hER
+  · let P := T.connector.takeUntil x hxC
+    have hP : walkVertices P ⊆ walkVertices T.connector := T.connector.support_takeUntil_subset_support hxC
+    have hsP : L.start ∉ P.support := fun h =>
+      hxs (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil T.connector_path hxC h
+        (T.connector.dropUntil x hxC).end_mem_support).symm
+    let C := P.append E
+    have hParts {z : V} (h : z ∈ C.support) : z ∈ P.support ∨ z ∈ E.support :=
+      (Walk.mem_support_append_iff _ _).mp h
+    have hC := GraphMinor.HP25.isPath_append_of (T.connector_path.takeUntil hxC) hE
+      (fun _ hp he => hEB ⟨he, Or.inr (hP hp)⟩)
+    refine T.graft_along_connector hy T.joint_mem T.joint_ne_a T.joint_ne_c C hC ?_ ?_ ?_ ?_ ?_
+    · intro z hz
+      exact (hParts hz).elim (fun h => T.in_section (Or.inr (hP h))) (fun h => hEsec h)
+    · rintro z ⟨hzC, hzP⟩
+      rcases hParts hzC with h | h
+      · exact T.connector_meets_bypass ⟨hP h, hzP⟩
+      · have he : z = x := hEB ⟨h, Or.inl (Or.inl hzP)⟩
+        exact T.connector_meets_bypass ⟨he.symm ▸ hxC, hzP⟩
+    · rintro z ⟨hzC, hzM⟩
+      rcases hParts hzC with h | h
+      · have he : z = L.start := T.connector_meets_middle ⟨hP h, hzM⟩
+        exact (hsP (he ▸ h)).elim
+      · have he : z = x := hEB ⟨h, Or.inl (Or.inr hzM)⟩
+        have hs : z = L.start := T.connector_meets_middle ⟨he.symm ▸ hxC, hzM⟩
+        exact (hxs (he.symm.trans hs)).elim
+    · rintro z ⟨hzC, hzL⟩
+      rcases hParts hzC with h | h
+      · have he : z = L.start := T.meets_leg ⟨Or.inr (hP h), hzL⟩
+        exact (hsP (he ▸ h)).elim
+      · exact hEL ⟨h, hzL⟩
+    · rintro z ⟨hzC, hzR⟩
+      rcases hParts hzC with h | h
+      · rcases T.off_rails ⟨Or.inr (hP h), hzR⟩ with (ha | hb | hc | hs)
+        · have he : z = T.joint :=
+            T.connector_meets_bypass ⟨hP h, ha.symm ▸ T.bypass.start_mem_support⟩
+          exact (T.joint_ne_a (he.symm.trans ha)).elim
+        · have he : z = L.start :=
+            T.connector_meets_middle ⟨hP h, hb.symm ▸ T.middle.start_mem_support⟩
+          exact (hsP (he ▸ h)).elim
+        · have he : z = T.joint :=
+            T.connector_meets_bypass ⟨hP h, hc.symm ▸ T.bypass.end_mem_support⟩
+          exact (T.joint_ne_c (he.symm.trans hc)).elim
+        · exact (hsP (hs ▸ h)).elim
+      · exact hER' ⟨h, hzR⟩
+
+theorem shortest_tripod_leg {R : SectionRailBoundary G k} {i j : Fin k}
+    (hex : ∃ L : PanelLeg R j, Nonempty (PanelTripod R i L)) :
+    ∃ L : PanelLeg R j, Nonempty (PanelTripod R i L) ∧
+      ∀ L' : PanelLeg R j, Nonempty (PanelTripod R i L') → L.walk.length ≤ L'.walk.length := by
+  classical
+  have hLen : ∃ n, ∃ L : PanelLeg R j, L.walk.length = n ∧ Nonempty (PanelTripod R i L) := by
+    obtain ⟨L, hT⟩ := hex
+    exact ⟨_, L, rfl, hT⟩
+  obtain ⟨L, hn, hT⟩ := Nat.find_spec hLen
+  refine ⟨L, hT, fun L' hT' => ?_⟩
+  exact hn.symm ▸ Nat.find_min' hLen ⟨L', rfl, hT'⟩
+
+/-- After deleting the ends of a sheltered interval and the start of a
+shortest leg, a surviving path leaves the interval or its tripods. Its
+endpoint lies on a rail outside the interval. -/
+theorem PanelShelteredInterval.shortest_leg_escape {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} (B : PanelShelteredInterval R i L)
+    (hij : i ≠ j) (hconn : R.PortalFourConnected)
+    (hmin : ∀ L' : PanelLeg R j, Nonempty (PanelTripod R i L') → L.walk.length ≤ L'.walk.length) :
+    ∃ x ∈ B.source, ∃ y ∈ B.target, x ≠ y ∧ ∃ E : G.Walk x y, E.IsPath ∧
+      walkVertices E ⊆ R.vertices \ B.deleted ∧ y ∈ R.rails \ B.closedInterval ∧
+      y ∉ walkVertices L.walk ∧
+      ∃ T : PanelTripod R i L,
+        (T.a ∈ B.closedInterval ∧ T.b ∈ B.closedInterval ∧ T.c ∈ B.closedInterval) ∧
+        ((x ∈ B.interior ∧ T.shelters (railPosition R i x)) ∨ (x ∉ R.rails ∧ x ∈ T.body)) ∧
+        walkVertices E ∩ T.body ⊆ {x} ∧
+        walkVertices E ∩ walkVertices L.walk ⊆ {y} ∧ walkVertices E ∩ R.rails ⊆ {x, y} := by
+  obtain ⟨x, hx, y, hy, hxy, E, hE, hEsec, hAvoid⟩ := B.escape hij hconn
+  obtain ⟨T, hContacts, hXT, hEB, hEL, hER⟩ := B.clean_escape hij hx hy E hEsec hAvoid
+  have hyL : y ∉ walkVertices L.walk := by
+    intro hy'
+    have hyS : y ≠ L.start := fun he => (hEsec E.end_mem_support).2 (Or.inr (Or.inr he))
+    have hxS : x ≠ L.start := fun he => (hEsec E.start_mem_support).2 (Or.inr (Or.inr he))
+    have hT' : Nonempty (PanelTripod R i (L.suffix hy')) := by
+      rcases hXT with ⟨hxI, hxT⟩ | ⟨hxR, hxT⟩
+      · exact T.graft_at_sheltered_vertex hij hxI.1 hxT hy' E hE
+          (hEsec.trans sdiff_subset) hEB hEL hER
+      · exact T.graft_at_offrail_vertex hxT hxR hxS hy' E hE (hEsec.trans sdiff_subset) hEB hEL hER
+    exact (Nat.not_lt_of_ge (hmin _ hT')) (L.suffix_shorter hy' hyS)
+  exact ⟨x, hx, y, hy, hxy, E, hE, hEsec, hy.resolve_right (fun h => hyL h.1), hyL,
+    T, hContacts, hXT, hEB, hEL, hER⟩
+
+theorem PanelTripod.obstruction_of_sheltered_exit {R : SectionRailBoundary G k}
+    {i j l : Fin k} {L : PanelLeg R j} (T : PanelTripod R i L) (hij : i ≠ j) (hil : i ≠ l)
+    {next : Fin k → Fin k → Prop} (hn : next i j ∨ next j i)
+    (hThrough : j ≠ l → (next i l ∨ next l i) →
+      (next j i ∧ next i l) ∨ (next l i ∧ next i j))
+    {x y : V} (hx : x ∈ R.rail i) (hshelter : T.shelters (railPosition R i x))
+    (hy : y ∈ R.rail l) (hyL : y ∉ walkVertices L.walk)
+    (E : G.Walk x y) (hE : E.IsPath) (hEsec : walkVertices E ⊆ R.vertices)
+    (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x,y}) :
+    R.HasTwist next ∨ R.HasJump next ∨ R.HasTunnel next := by
+  let P := T.railBypass
+  let Q : R.RailPath i l := {
+    start := x
+    finish := y
+    walk := E
+    path := hE
+    nontrivial := fun he => hil (rail_unique R hx (he.symm ▸ hy))
+    start_rail := hx
+    finish_rail := hy
+    in_section := hEsec
+    off_rails := fun _ h ha hb hR => (hER ⟨h, hR⟩).elim ha hb }
+  have hab : R.Before i P.start Q.start := (before_iff_railPosition R T.a_rail hx).mpr hshelter.1
+  have hbc : R.Before i Q.start P.finish := (before_iff_railPosition R hx T.c_rail).mpr hshelter.2
+  obtain ⟨hOnly, hxP, hxC⟩ := T.sheltered_contact hij hx hshelter
+  have hPQ : Disjoint (walkVertices P.walk) (walkVertices Q.walk) := by
+    apply Set.disjoint_left.mpr
+    intro z hp hq
+    have he : z = x := hEB ⟨hq, Or.inl (Or.inl hp)⟩
+    exact hxP (he ▸ hp)
+  have hLQ : Disjoint (walkVertices L.walk) (walkVertices Q.walk) := by
+    apply Set.disjoint_left.mpr
+    intro z hzL hzQ
+    have he : z = y := hEL ⟨hzQ, hzL⟩
+    exact hyL (he ▸ hzL)
+  by_cases hjl : j = l
+  · subst l
+    let D := T.connector.append L.walk
+    have hD := GraphMinor.HP25.isPath_append_of T.connector_path L.path
+      (fun _ hc hL => T.meets_leg ⟨Or.inr hc, hL⟩)
+    have hDsec : walkVertices D ⊆ R.vertices := by
+      intro z hz
+      rcases (Walk.mem_support_append_iff T.connector L.walk).mp hz with h | h
+      · exact T.in_section (Or.inr h)
+      · exact L.in_section h
+    have hDP : walkVertices D ∩ walkVertices P.walk ⊆ {T.joint} := by
+      rintro z ⟨hzD, hzP⟩
+      rcases (Walk.mem_support_append_iff T.connector L.walk).mp hzD with h | h
+      · exact T.connector_meets_bypass ⟨h, hzP⟩
+      · exact (Set.disjoint_left.mp T.bypass_avoids_leg hzP h).elim
+    have hdQ : Disjoint (walkVertices D) (walkVertices Q.walk) := by
+      apply Set.disjoint_left.mpr
+      intro z hzD hzQ
+      rcases (Walk.mem_support_append_iff T.connector L.walk).mp hzD with h | h
+      · have e : z = x := hEB ⟨hzQ, Or.inr h⟩
+        exact hxC (e ▸ h)
+      · exact Set.disjoint_left.mp hLQ h hzQ
+    have hne : L.finish ≠ Q.finish := by
+      change L.finish ≠ y
+      intro e
+      exact hyL (e ▸ (show L.finish ∈ walkVertices L.walk from L.walk.end_mem_support))
+    exact Or.inl (twist_of_bypass_spur R hij hn P Q hab hbc hPQ
+      T.joint_mem T.joint_ne_a T.joint_ne_c L.finish_rail hne D hD hDsec hDP hdQ T.spurOffRail)
+  · by_cases hn' : next i l ∨ next l i
+    · let U := T.rung hij
+      have hUV {z : V} (hu : z ∈ walkVertices U.walk) (hq : z ∈ walkVertices Q.walk) :
+          z = U.start ∧ z = Q.start := by
+        rcases (Walk.mem_support_append_iff T.middle L.walk).mp hu with h | h
+        · have he : z = x := hEB ⟨hq, Or.inl (Or.inr h)⟩
+          exact ⟨he.trans (hOnly (Or.inl (Or.inr (he ▸ h)))), he⟩
+        · exact (Set.disjoint_left.mp hLQ h hq).elim
+      right
+      right
+      rcases hThrough hjl hn' with ⟨hj, hl⟩ | ⟨hl, hj⟩
+      · exact ⟨j, i, l, hj, hl, P, U, Q, T.ab, T.bc, hab, hbc,
+          T.railBypass_disjoint_rung hij, hPQ, by
+            intro _ hu hq
+            exact hUV hu hq⟩
+      · exact ⟨l, i, j, hl, hj, P, Q, U, hab, hbc, T.ab, T.bc,
+          hPQ, T.railBypass_disjoint_rung hij, by
+            intro _ hq hu
+            exact (hUV hu hq).symm⟩
+    · exact Or.inr (Or.inl ⟨i, l, hil, fun h => hn' (Or.inl h), fun h => hn' (Or.inr h), ⟨Q⟩⟩)
+
+/-- An escape from an off-rail tripod vertex to the opposite rail,
+away from the leg, produces a twist. -/
+theorem PanelTripod.twist_of_offrail_exit {R : SectionRailBoundary G k}
+    {i j : Fin k} {L : PanelLeg R j} {next : Fin k → Fin k → Prop}
+    (T : PanelTripod R i L) (hij : i ≠ j) (hn : next i j ∨ next j i)
+    {x y : V} (hx : x ∉ R.rails) (hxT : x ∈ T.body) (hy : y ∈ R.rail j)
+    (hyL : y ∉ walkVertices L.walk) (E : G.Walk x y) (hE : E.IsPath)
+    (hEsec : walkVertices E ⊆ R.vertices)
+    (hEB : walkVertices E ∩ T.body ⊆ {x})
+    (hEL : walkVertices E ∩ walkVertices L.walk ⊆ {y})
+    (hER : walkVertices E ∩ R.rails ⊆ {x, y}) : R.HasTwist next := by
+  classical
+  let P := T.railBypass
+  let Q := T.rung hij
+  have hsepL : Disjoint (walkVertices E) (walkVertices L.walk) := by
+    apply Set.disjoint_left.mpr
+    intro z hz hL
+    exact hyL (hEL ⟨hz, hL⟩ ▸ hL)
+  have hxL : x ≠ L.start := fun he =>
+    Set.disjoint_left.mp hsepL E.start_mem_support (he.symm ▸ L.walk.start_mem_support)
+  have hyD : y ≠ L.finish := fun he => hyL (he.symm ▸ L.walk.end_mem_support)
+  have hEoff (z : V) (hz : z ∈ E.support) (hzy : z ≠ y) : z ∉ R.rails := by
+    intro hR
+    exact (hER ⟨hz, hR⟩).elim (fun h => hx (h ▸ hR)) hzy
+  rcases hxT with (hxP | hxM) | hxC
+  · refine twist_of_bypass_spur R hij hn P Q T.ab T.bc (T.railBypass_disjoint_rung hij)
+      hxP (fun h => hx (h.symm ▸ R.rail_subset_rails i T.a_rail))
+      (fun h => hx (h.symm ▸ R.rail_subset_rails i T.c_rail)) hy hyD E hE hEsec
+      (fun _ h => hEB ⟨h.1, Or.inl (Or.inl h.2)⟩) ?_ hEoff
+    apply Set.disjoint_left.mpr
+    intro z hz hQ
+    rcases (Walk.mem_support_append_iff T.middle L.walk).mp hQ with hm | hL
+    · have h := hEB ⟨hz, Or.inl (Or.inr hm)⟩
+      exact Set.disjoint_left.mp T.bypass_disjoint_middle hxP (h ▸ hm)
+    · exact Set.disjoint_left.mp hsepL hz hL
+  · let A := T.middle.takeUntil x hxM
+    have hA : walkVertices A ⊆ walkVertices T.middle := T.middle.support_takeUntil_subset_support hxM
+    have hAs : L.start ∉ A.support := fun h =>
+      hxL (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil T.middle_path hxM h
+        (T.middle.dropUntil x hxM).end_mem_support).symm
+    let B := T.connector.append L.walk
+    have hB := GraphMinor.HP25.isPath_append_of T.connector_path L.path
+      (fun _ hc hL => T.meets_leg ⟨Or.inr hc, hL⟩)
+    have hBs : walkVertices B ⊆ R.vertices := by
+      intro z hz
+      exact ((Walk.mem_support_append_iff T.connector L.walk).mp hz).elim
+        (fun h => T.in_section (Or.inr h)) (fun h => L.in_section h)
+    have hBP : walkVertices B ∩ walkVertices P.walk ⊆ {T.joint} := by
+      rintro z ⟨hz, hp⟩
+      rcases (Walk.mem_support_append_iff T.connector L.walk).mp hz with hc | hl
+      · exact T.connector_meets_bypass ⟨hc, hp⟩
+      · exact (Set.disjoint_left.mp T.bypass_avoids_leg hp hl).elim
+    let Q' : R.RailPath i j := {
+      start := T.b
+      finish := y
+      walk := A.append E
+      path := GraphMinor.HP25.isPath_append_of (T.middle_path.takeUntil hxM) hE
+        (fun _ h₁ h₂ => hEB ⟨h₂, Or.inl (Or.inr (hA h₁))⟩)
+      nontrivial := fun he => hij (rail_unique R T.b_rail (he.symm ▸ hy))
+      start_rail := T.b_rail
+      finish_rail := hy
+      in_section := fun _ h =>
+        ((Walk.mem_support_append_iff A E).mp h).elim
+          (fun h => T.in_section (Or.inl (Or.inr (hA h)))) (fun h => hEsec h)
+      off_rails := by
+        intro z hz hb hy' hR
+        rcases (Walk.mem_support_append_iff A E).mp hz with ha | he
+        · rcases T.off_rails ⟨Or.inl (Or.inr (hA ha)), hR⟩ with h | h | h | h
+          · exact Set.disjoint_left.mp T.bypass_disjoint_middle (h.symm ▸ T.bypass.start_mem_support) (hA ha)
+          · exact hb h
+          · exact Set.disjoint_left.mp T.bypass_disjoint_middle (h.symm ▸ T.bypass.end_mem_support) (hA ha)
+          · exact hAs (h ▸ ha)
+        · exact hEoff z he hy' hR }
+    refine twist_of_bypass_spur R hij hn P Q' T.ab T.bc (Set.disjoint_left.mpr ?_)
+      T.joint_mem T.joint_ne_a T.joint_ne_c L.finish_rail hyD.symm B hB hBs hBP
+      (Set.disjoint_left.mpr ?_) T.spurOffRail
+    · intro z hp hq
+      rcases (Walk.mem_support_append_iff A E).mp hq with h | h
+      · exact Set.disjoint_left.mp T.bypass_disjoint_middle hp (hA h)
+      · have he := hEB ⟨h, Or.inl (Or.inl hp)⟩
+        exact Set.disjoint_left.mp T.bypass_disjoint_middle (he ▸ hp) hxM
+    · intro z hz hq
+      rcases (Walk.mem_support_append_iff T.connector L.walk).mp hz with hc | hl <;>
+        rcases (Walk.mem_support_append_iff A E).mp hq with ha | he
+      · exact hAs (T.connector_meets_middle ⟨hc, hA ha⟩ ▸ ha)
+      · have h := hEB ⟨he, Or.inr hc⟩
+        exact hxL (T.connector_meets_middle ⟨h ▸ hc, hxM⟩)
+      · exact hAs (T.meets_leg ⟨Or.inl (Or.inr (hA ha)), hl⟩ ▸ ha)
+      · exact Set.disjoint_left.mp hsepL he hl
+  · let A := T.connector.takeUntil x hxC
+    have hA : walkVertices A ⊆ walkVertices T.connector := T.connector.support_takeUntil_subset_support hxC
+    have hAs : L.start ∉ A.support := fun h =>
+      hxL (GraphMinor.HP25.eq_of_mem_takeUntil_dropUntil T.connector_path hxC h
+        (T.connector.dropUntil x hxC).end_mem_support).symm
+    let D := A.append E
+    have hD := GraphMinor.HP25.isPath_append_of (T.connector_path.takeUntil hxC) hE
+      (fun _ h₁ h₂ => hEB ⟨h₂, Or.inr (hA h₁)⟩)
+    refine twist_of_bypass_spur R hij hn P Q T.ab T.bc (T.railBypass_disjoint_rung hij)
+      T.joint_mem T.joint_ne_a T.joint_ne_c hy hyD D hD ?_ ?_ (Set.disjoint_left.mpr ?_) ?_
+    · intro z hz
+      exact ((Walk.mem_support_append_iff A E).mp hz).elim
+        (fun h => T.in_section (Or.inr (hA h))) (fun h => hEsec h)
+    · rintro z ⟨hz, hp⟩
+      rcases (Walk.mem_support_append_iff A E).mp hz with h | h
+      · exact T.connector_meets_bypass ⟨hA h, hp⟩
+      · have he := hEB ⟨h, Or.inl (Or.inl hp)⟩
+        exact he.trans (T.connector_meets_bypass ⟨hxC, he ▸ hp⟩)
+    · intro z hz hq
+      rcases (Walk.mem_support_append_iff A E).mp hz with ha | he <;>
+        rcases (Walk.mem_support_append_iff T.middle L.walk).mp hq with hm | hl
+      · exact hAs (T.connector_meets_middle ⟨hA ha, hm⟩ ▸ ha)
+      · exact hAs (T.meets_leg ⟨Or.inr (hA ha), hl⟩ ▸ ha)
+      · have h := hEB ⟨he, Or.inl (Or.inr hm)⟩
+        exact hxL (T.connector_meets_middle ⟨hxC, h ▸ hm⟩)
+      · exact Set.disjoint_left.mp hsepL he hl
+    · intro z hz hy' hR
+      rcases (Walk.mem_support_append_iff A E).mp hz with ha | he
+      · have hzd : z ≠ L.finish := fun h => hAs (T.meets_leg
+          ⟨Or.inr (hA ha), h.symm ▸ L.walk.end_mem_support⟩ ▸ ha)
+        exact T.spurOffRail z ((Walk.mem_support_append_iff _ _).mpr (Or.inl (hA ha))) hzd hR
+      · exact hEoff z he hy' hR
 
 /-- When the rails cover a section, every cross in a two-rail panel is a
 twist. An unbalanced cross would need a rail chord. -/
