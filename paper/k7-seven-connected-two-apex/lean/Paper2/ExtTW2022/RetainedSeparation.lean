@@ -11,13 +11,14 @@ open Paper2.Surfaces Set SimpleGraph
 /-- The components of the graph minus a path separator that meet the
 surviving sources give the retained shore. Its strict side is disjoint
 from the targets. -/
-theorem exists_separation_of_path_separator {V : Type} {G : SimpleGraph V}
+theorem exists_reachable_shore_of_path_separator {V : Type} {G : SimpleGraph V}
     {X Y Z : Set V}
     (hHit : ∀ ⦃x y⦄, x ∈ X → y ∈ Y → ∀ p : G.Walk x y, p.IsPath →
       (twWalkVertices p ∩ Z).Nonempty) :
     ∃ A B : Set V, A ∪ B = univ ∧ A ∩ B = Z ∧
       (∀ ⦃x y⦄, x ∈ A \ B → y ∈ B \ A → ¬ G.Adj x y) ∧
-      X ∩ B ⊆ A ∩ B ∧ Disjoint (A \ B) Y := by
+      X ∩ B ⊆ A ∩ B ∧ Disjoint (A \ B) Y ∧
+      ∀ y ∈ A \ B, ∃ x ∈ X, ∃ p : G.Walk x y, twWalkVertices p ⊆ Zᶜ := by
   classical
   let H := G.induce Zᶜ
   let K : Set V := {v | ∃ x y : ↥(Zᶜ : Set V), x.val ∈ X ∧ y.val = v ∧ H.Reachable x y}
@@ -36,7 +37,7 @@ theorem exists_separation_of_path_separator {V : Type} {G : SimpleGraph V}
   have hKeep : A \ B = K := by
     ext v
     simp [A, B]
-  refine ⟨A, B, ?_, hAB, ?_, ?_, ?_⟩
+  refine ⟨A, B, ?_, hAB, ?_, ?_, ?_, ?_⟩
   · apply eq_univ_of_forall
     intro v
     by_cases hv : v ∈ K
@@ -62,5 +63,26 @@ theorem exists_separation_of_path_separator {V : Type} {G : SimpleGraph V}
     rw [Walk.support_map, List.mem_map] at huW
     obtain ⟨v, _, rfl⟩ := huW
     exact v.property huZ
+  · intro y hy
+    obtain ⟨x, z, hx, rfl, ⟨w⟩⟩ := hKeep ▸ hy
+    let e : H →g G := ⟨Subtype.val, fun h => h⟩
+    refine ⟨x.val, hx, w.map e, ?_⟩
+    intro u hu
+    change u ∈ (w.map e).support at hu
+    rw [Walk.support_map, List.mem_map] at hu
+    obtain ⟨v, _, rfl⟩ := hu
+    exact v.property
+
+/-- The components of the graph minus a path separator that meet the
+surviving sources give a strict retained shore disjoint from the targets. -/
+theorem exists_separation_of_path_separator {V : Type} {G : SimpleGraph V}
+    {X Y Z : Set V}
+    (hHit : ∀ ⦃x y⦄, x ∈ X → y ∈ Y → ∀ p : G.Walk x y, p.IsPath →
+      (twWalkVertices p ∩ Z).Nonempty) :
+    ∃ A B : Set V, A ∪ B = univ ∧ A ∩ B = Z ∧
+      (∀ ⦃x y⦄, x ∈ A \ B → y ∈ B \ A → ¬ G.Adj x y) ∧
+      X ∩ B ⊆ A ∩ B ∧ Disjoint (A \ B) Y := by
+  obtain ⟨A, B, hAB, hZ, hSep, hRim, hY, _⟩ := exists_reachable_shore_of_path_separator hHit
+  exact ⟨A, B, hAB, hZ, hSep, hRim, hY⟩
 
 end Paper2.ExtTW2022
