@@ -719,6 +719,9 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_join_cylinder_in_either_orientation
 #print axioms Paper2.HighTangle.receiver_assemble_selected_annulus
 #print axioms Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex
+#print axioms Paper2.HighTangle.receiver_comb_and_split_at_inward_ports
+#print axioms Paper2.HighTangle.receiver_plant_protected_catalogue
+#print axioms Paper2.HighTangle.receiver_cut_component_ports_le
 
 open Lean Elab Command in
 run_cmd do
@@ -1439,7 +1442,10 @@ run_cmd do
       ``Paper2.HighTangle.receiver_reflect_cylinder_presentation,
       ``Paper2.HighTangle.receiver_join_cylinder_in_either_orientation,
       ``Paper2.HighTangle.receiver_assemble_selected_annulus,
-      ``Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex] do
+      ``Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex,
+      ``Paper2.HighTangle.receiver_comb_and_split_at_inward_ports,
+      ``Paper2.HighTangle.receiver_plant_protected_catalogue,
+      ``Paper2.HighTangle.receiver_cut_component_ports_le] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

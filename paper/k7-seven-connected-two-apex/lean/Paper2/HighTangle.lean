@@ -83,6 +83,7 @@ public import Paper2.HighTangle.ReceiverBand
 public import Paper2.HighTangle.ReceiverCollar
 public import Paper2.HighTangle.ReceiverCombing
 public import Paper2.HighTangle.ReceiverCombChains
+public import Paper2.HighTangle.ReceiverCutAssembly
 public import Paper2.HighTangle.ReceiverCombedForest
 public import Paper2.HighTangle.ReceiverCut
 public import Paper2.HighTangle.ReceiverDegrees
@@ -108,6 +109,7 @@ public import Paper2.HighTangle.ReceiverWitnessChains
 public import Paper2.HighTangle.ReceiverWitnessForest
 public import Paper2.HighTangle.ReceiverSphericalCut
 public import Paper2.HighTangle.ReceiverSelectedCut
+public import Paper2.HighTangle.ReceiverPlantedCatalogue
 public import Paper2.HighTangle.ReceiverProtectedSociety
 public import Paper2.HighTangle.ReceiverReconstructedNest
 public import Paper2.HighTangle.ReceiverCompressedDrawing
