@@ -111,4 +111,42 @@ theorem isMinor_of_directed_drawing_minor {W : Type} {F : SimpleGraph W}
       have hy : y.val ∈ (branch (vertex i)).V := hi ▸ hc.2
       exact ⟨y, hy, x, hx, (hcontact j i hij.ne.symm hx hy).symm, hlink.symm⟩
 
+/-- A relabelling of the vertices and edges of a multigraph induces a
+relabelling of its underlying simple graph. -/
+def simpleIsoOfGraphIso {V W E F : Type} {G : Graph V E} {H : Graph W F}
+    (e : Iso G H) : G.toSimpleGraph ≃g H.toSimpleGraph where
+  __ := e.vertexEquiv
+  map_rel_iff' := by
+    intro x y
+    constructor
+    · rintro ⟨hne, f, hf⟩
+      let f' := e.edgeEquiv.symm ⟨f, hf.edge_mem⟩
+      have hf' : H.IsLink (e.edgeEquiv f') (e.vertexEquiv x) (e.vertexEquiv y) := by
+        simpa only [f', Equiv.apply_symm_apply] using hf
+      exact ⟨fun h => hne (congrArg e.vertexEquiv h), f', (e.isLink_iff f' x y).mpr hf'⟩
+    · rintro ⟨hne, f, hf⟩
+      let f' : G.edgeSet := ⟨f, hf.edge_mem⟩
+      exact ⟨fun h => hne (e.vertexEquiv.injective h), e.edgeEquiv f',
+        (e.isLink_iff f' x y).mp hf⟩
+
+/-- Transport Paper 2's branch sets along an isomorphism of the host. -/
+theorem isMinor_of_hostIso {U V W : Type} {F : SimpleGraph U} {G : SimpleGraph V}
+    {H : SimpleGraph W} (e : G ≃g H) (h : IsMinor F G) : IsMinor F H := by
+  obtain ⟨M⟩ := h
+  let bag (i : U) : Set W := e '' M.bag i
+  refine ⟨⟨bag, ?_, ?_, ?_⟩⟩
+  · intro i
+    let b : G.induce (M.bag i) ≃g H.induce (bag i) := {
+      __ := e.toEquiv.image (M.bag i)
+      map_rel_iff' := by intro x y; exact e.map_rel_iff
+    }
+    exact b.connected_iff.mp (M.connected i)
+  · intro i j hij
+    rw [Set.disjoint_left]
+    rintro w ⟨x, hx, rfl⟩ ⟨y, hy, hey⟩
+    exact Set.disjoint_left.mp (M.disjoint hij) hx (e.injective hey ▸ hy)
+  · intro i j hij
+    obtain ⟨x, hx, y, hy, hxy⟩ := M.contact hij
+    exact ⟨e x, mem_image_of_mem _ hx, e y, mem_image_of_mem _ hy, e.map_rel_iff.mpr hxy⟩
+
 end Paper2.ExtDT2014

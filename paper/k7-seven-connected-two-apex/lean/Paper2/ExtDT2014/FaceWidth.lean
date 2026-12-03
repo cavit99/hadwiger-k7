@@ -3,6 +3,7 @@ module
 public import GraphMinor.GM07.Section8
 public import GraphMinor.Surface.Epstein
 import GraphMinor.Surface.DiscArcs
+import GraphMinor.GM11.Section6
 
 @[expose] public section
 
@@ -19,11 +20,18 @@ def HasFaceWidthAtLeast (D : Drawing S) (r : ℕ) : Prop :=
   ∀ F : Set S, IsOArc F → D.IsNormal F → (F ∩ D.V).ncard < r →
     ∃ Δ, IsClosedDisc Δ ∧ discBd Δ = F
 
-theorem closedSurface_isSurface (hS : IsClosedSurface S) : IsSurface S :=
-  ⟨hS.1, hS.2.1, fun x => (hS.2.2 x).isManifoldPoint⟩
-
 theorem closedSurface_bd_eq_empty (hS : IsClosedSurface S) : bd S = ∅ :=
   eq_empty_iff_forall_notMem.mpr fun x hx => hx (hS.2.2 x)
+
+/-- The frontier convention in Paper 2's surface interface agrees with the
+disc boundary on a closed surface. -/
+theorem hasFaceWidthAtLeast_of_frontier (hS : IsClosedSurface S) (D : Drawing S) {r : ℕ}
+    (h : ∀ F : Set S, IsOArc F → D.IsNormal F → (F ∩ D.V).ncard < r →
+      ∃ Δ, IsClosedDisc Δ ∧ subBd Δ = F) : HasFaceWidthAtLeast D r := by
+  intro F hF hnormal hcard
+  obtain ⟨Δ, hΔ, hbd⟩ := h F hF hnormal hcard
+  exact ⟨Δ, hΔ, (GraphMinor.GM11.IsClosedDisc.frontier_eq_discBd hS hΔ).symm.trans
+    ((GraphMinor.GM11.subBd_eq_frontier' Δ).trans hbd)⟩
 
 variable [ConnectedSpace S]
 
@@ -37,7 +45,7 @@ theorem hasFaceWidthAtLeast_iff_isRepresentative (hS : IsClosedSurface S)
     exact isNullHomotopicOArcIn_of_subset_disc hF (subset_univ Δ) hΔ
       (discBd_subset Δ)
   · intro h F hF hnormal hcard
-    obtain ⟨Δ, _, hΔ, hbd⟩ := epstein_first (closedSurface_isSurface hS) hF
+    obtain ⟨Δ, _, hΔ, hbd⟩ := epstein_first hS.isSurface hF
       (subset_univ F) (by rw [closedSurface_bd_eq_empty hS]; exact disjoint_bot_right)
       (h.2 F hF hnormal hcard)
     exact ⟨Δ, hΔ, hbd⟩
@@ -47,7 +55,7 @@ A solid nonplanar normal set contains a non-null-homotopic normal circle. -/
 theorem le_alpha_of_faceWidth (hS : IsClosedSurface S) (hns : ¬ IsSphere S)
     {D : Drawing S} {r : ℕ} (h : HasFaceWidthAtLeast D r) : r ≤ GraphMinor.GM07.alpha D := by
   let : T2Space S := hS.2.1
-  have hs := closedSurface_isSurface hS
+  have hs := hS.isSurface
   have hbd := closedSurface_bd_eq_empty hS
   have hrep := (hasFaceWidthAtLeast_iff_isRepresentative hS D r).mp h
   obtain ⟨X, hX⟩ := GraphMinor.GM07.gm07_alpha_exists_core S hs inferInstance hbd hns D
