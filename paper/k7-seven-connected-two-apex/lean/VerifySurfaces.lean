@@ -209,6 +209,21 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.kleinSpace_t2
 #check_surface_axioms Paper2.Surfaces.projectiveSpace_t2
 
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.square_opposite
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.vertex_eq_iff
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.step_endpoints_distinct
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.step_both_boundary_same_side
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.graph_step
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.step_lifts
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.carrier_closed
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.vertices_connected
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.vertex_on_carrier
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.touching_carriers_share_vertex
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.carriers_cover
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.rect_diameter
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.carriers_eventually_small
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.eventually_minor_after_deletion
+
 #check_surface_axioms Paper2.Surfaces.closure_arcInterior_image
 #check_surface_axioms Paper2.Surfaces.ArcLayout.support_diff_vertices
 #check_surface_axioms Paper2.Surfaces.ArcLayout.arcComponents_support
