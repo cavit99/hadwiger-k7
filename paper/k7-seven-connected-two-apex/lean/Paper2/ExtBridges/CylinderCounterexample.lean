@@ -5,6 +5,20 @@ import GraphMinor.Crossing.PlanarEuler
 
 public section
 
+namespace Paper2
+
+open SectionRailBoundary (railCyclicNext)
+
+/-- The cylinder alternative with consecutive rails interpreted cyclically. -/
+def KNTWbdtw_2_4_cyclic : Prop :=
+  ∀ {V : Type} [Finite V] {G : SimpleGraph V} {k : ℕ} (R : SectionRailBoundary G k),
+    3 ≤ k → R.inducedLinkage.StableBridges → R.PortalFourConnected →
+    (k = 3 → R.NoTripleBridge) →
+    Nonempty R.CylinderDrawing ∨ R.HasJump railCyclicNext ∨
+      R.HasTwist railCyclicNext ∨ R.HasTunnel railCyclicNext
+
+end Paper2
+
 namespace Paper2.ExtBridges
 
 open GraphMinor SimpleGraph Set
@@ -104,17 +118,52 @@ private theorem beforeEnds {i : Fin 3} {x y : Fin 6} (h : sectionOnK33.Before i 
   obtain rfl : b = 1 := by omega
   exact ⟨hx.symm, hy.symm⟩
 
+private theorem portalFourConnected : sectionOnK33.PortalFourConnected := fun _ _ _ C => by
+  obtain ⟨v, hv⟩ := C.nonempty_supp
+  exact ⟨v, hv, all_portals v.val⟩
+
+private theorem noTripleBridge : sectionOnK33.NoTripleBridge := fun C _ _ _ _ _ _ _ _ _ => by
+  obtain ⟨v, _⟩ := C.nonempty_supp
+  exact v.property.2 no_offRail
+
+private def singleEdge {i j : Fin 3} {u v : Fin 6} (h : bipartite.Adj u v)
+    (hu : u ∈ sectionOnK33.rail i) (hv : v ∈ sectionOnK33.rail j) :
+    sectionOnK33.RailPath i j where
+  start := u
+  finish := v
+  walk := h.toWalk
+  path := by simp [Walk.isPath_def, h.ne]
+  nontrivial := h.ne
+  start_rail := hu
+  finish_rail := hv
+  in_section := subset_univ _
+  off_rails := by
+    intro x hx hxu hxv
+    have : x = u ∨ x = v := by simpa [walkVertices, Adj.toWalk] using hx
+    exact (this.elim hxu hxv).elim
+
+/-- The three-rail section of `K₃,₃` has a twist between the last and first rails. -/
+theorem k33_cyclic_twist : ∃ (G : SimpleGraph (Fin 6)) (R : SectionRailBoundary G 3),
+    R.inducedLinkage.StableBridges ∧ R.PortalFourConnected ∧ R.NoTripleBridge ∧
+      R.HasTwist railCyclicNext := by
+  let R := sectionOnK33
+  let P : R.RailPath 2 0 :=
+    singleEdge (show bipartite.Adj (left 2) (right 0) by decide)
+      (R.left_mem_rail 2) (R.right_mem_rail 0)
+  let Q : R.RailPath 2 0 :=
+    singleEdge (show bipartite.Adj (right 2) (left 0) by decide)
+      (R.right_mem_rail 2) (R.left_mem_rail 0)
+  refine ⟨bipartite, R, stable, portalFourConnected, noTripleBridge, 2, 0, Or.inr ⟨rfl, rfl⟩,
+    P, Q, ?_, ⟨0, 1, by decide, by decide, rfl, rfl⟩, ⟨0, 1, by decide, by decide, rfl, rfl⟩⟩
+  apply Set.disjoint_left.mpr
+  have h : ∀ x : Fin 6, x = left 2 ∨ x = right 0 → ¬ (x = right 2 ∨ x = left 0) := by decide
+  simpa [P, Q, singleEdge, walkVertices, Adj.toWalk] using h
+
 /-- The cylinder field with linear twist indices fails on three rails of `K₃,₃`.
 The middle rail is oriented opposite to the first and last rails. -/
 theorem not_kntwbdtw_2_4 : ¬ KNTWbdtw_2_4 := by
   intro input
-  have hconn : sectionOnK33.PortalFourConnected := fun _ _ _ C => by
-    obtain ⟨v, hv⟩ := C.nonempty_supp
-    exact ⟨v, hv, all_portals v.val⟩
-  have hthree : sectionOnK33.NoTripleBridge := fun C _ _ _ _ _ _ _ _ _ => by
-    obtain ⟨v, _⟩ := C.nonempty_supp
-    exact v.property.2 no_offRail
-  rcases input sectionOnK33 (by decide) stable hconn (fun _ => hthree) with
+  rcases input sectionOnK33 (by decide) stable portalFourConnected (fun _ => noTripleBridge) with
     hDrawing | ⟨i, j, hne, hij, hji, _⟩ | ⟨i, j, hij, P, Q, _, hP, hQ⟩ | hTunnel
   · obtain ⟨drawing⟩ := hDrawing
     let a (i : Fin 3) : Fin 6 := ⟨2 * i.val, by omega⟩
