@@ -10,3 +10,6 @@ import Paper2.ExtGST
 #print axioms Paper2.ExtGST.annular_sectors
 #print axioms Paper2.ExtGST.combed_linkage_of_sameEffectOn
 #print axioms Paper2.ExtGST.exists_sphericalCompass
+#print axioms Paper2.ExtGST.trim_rung
+#print axioms Paper2.ExtGST.exists_proper_rungs
+#print axioms Paper2.ExtGST.exists_middleFive_separator
