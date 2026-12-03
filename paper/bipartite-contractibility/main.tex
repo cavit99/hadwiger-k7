@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{amsart}
-\usepackage[margin=0.88in]{geometry}
+\usepackage[margin=0.83in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -34,10 +34,12 @@ The proof applies Edmonds' matroid union rank formula to edge-labelled
 multigraphs on one shore of the bipartition: either disjoint spanning trees
 yield the rooted model directly, or a minimising witness simultaneously
 contracts components on that shore into a strictly smaller root-preserving
-minor still supporting an $H$-scheme. When every scheme path has at most three
-edges, the same induction maintains star projections and produces branch sets
-of intrinsic radius at most two from their prescribed roots; a six-vertex
-example shows that radius one does not always suffice.
+minor still supporting an $H$-scheme. The proof also yields a polynomial-time
+algorithm for extracting a rooted minor from a given bipartite scheme. When
+every scheme path has at most three edges, the same induction maintains star
+projections and produces branch sets of intrinsic radius at most two from their
+prescribed roots; a six-vertex example shows that radius one does not always
+suffice.
 \end{abstract}
 
 \maketitle
@@ -376,10 +378,13 @@ both a maximising disjoint forest family $(I_a)_{a\in A}$ and a minimising set
 $X\subseteq E$ attaining~\eqref{eq:union} (nonempty whenever $R<|E|$): in the
 final exchange digraph on $E$ (with an arc $e\to e'$ whenever
 $e\in E_a\setminus I_a$ creates a cycle in $I_a\cup\{e\}$ in $M_a$ and
-$e'\in I_a$ lies on that cycle), the set $X$ of vertices reachable from
-$S=E\setminus\bigcup_{a\in A} I_a$ satisfies
-$E\setminus X\subseteq\bigcup_{a\in A} I_a$ and $|I_a\cap X|=r_a(X)$ for every
-$a\in A$. Since Lemma~\ref{lem:reduction} strictly decreases vertex order at
+$e'\in I_a$ lies on that cycle), let $X$ be the set of vertices reachable from
+$S=E\setminus\bigcup_{a\in A} I_a$. At termination, no vertex of $X$ can be
+added freely to any forest $I_a$ without creating a cycle, as a shortest path
+from $S$ to such a vertex would augment the packing; hence every
+$e\in(E_a\cap X)\setminus I_a$ closes a cycle inside $(I_a\cap X)\cup\{e\}$,
+giving $E\setminus X\subseteq\bigcup_{a\in A} I_a$ and $|I_a\cap X|=r_a(X)$ for
+every $a\in A$. Since Lemma~\ref{lem:reduction} strictly decreases vertex order at
 every recursive step, at most $|V(G)|$ rounds suffice to construct and lift a
 rooted $H$-minor model (and the same algorithm achieves the radius-two bound of
 Theorem~\ref{thm:radius} whenever every scheme path has length at most three).

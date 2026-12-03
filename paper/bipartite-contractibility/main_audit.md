@@ -6,8 +6,8 @@
 
 | Current artifact | SHA-256 |
 |---|---|
-| [Source](main.tex), including bibliography | `7815d9df28441f7fc60bde172fb65fbf577e80f5754f0c0a303c5230876e2ada` |
-| [6-page PDF](main.pdf) | `7c4a9b591b441321b3f4690d3753ab71ed27efc74abb2adb448a16c83bfff032` |
+| [Source](main.tex), including bibliography | `a8bcf4836e9593ef464af69c0b696c032719d72af98dc4b127d3a79bed8aef3e` |
+| [6-page PDF](main.pdf) | `39d57855f46217b9ee3753b9e1c3dc9b01189342db6e8600cf430e5e4deb6036` |
 
 ## Earlier sealed revision — 3 December 2026 (cold audit baseline)
 
