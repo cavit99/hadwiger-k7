@@ -12,6 +12,22 @@ namespace Paper2.ExtDT2014
 
 open GraphMinor GraphMinor.Surface GraphMinor.GM19 Set
 
+/-- A cap meets the original surface precisely in its cuff. -/
+theorem cuffClosure_inter_range {S T : Type} [TopologicalSpace S] [TopologicalSpace T]
+    (hS : IsSurface S) (cap : IsCappedSurface S T) {Θ : Set S} (hΘ : Θ ∈ cuffs S) :
+    closure (cap.cuffDisc Θ) ∩ range cap.emb = cap.emb '' Θ := by
+  let : T2Space S := hS.2.1
+  have hbd := cap.cuffDisc_bd Θ hΘ
+  refine subset_antisymm ?_ ?_
+  · rintro x ⟨hx, hxR⟩
+    apply hbd ▸ (show x ∈ discBd (closure (cap.cuffDisc Θ)) from ?_)
+    by_contra hxB
+    have hxcap : x ∈ cap.cuffDisc Θ := (cap.cuffDisc_eq_discInt hS hΘ).symm ▸
+      (show x ∈ discInt (closure (cap.cuffDisc Θ)) from ⟨hx, hxB⟩)
+    exact cap.notMem_range hΘ hxcap hxR
+  · intro x hx
+    exact ⟨discBd_subset _ (hbd.symm ▸ hx), image_subset_range _ _ hx⟩
+
 private theorem glue_discs_along_boundary_segments {T I : Type} [TopologicalSpace T]
     [T2Space T] {D : Set T} (hD : IsClosedDisc D) (indices : Finset I)
     (E L : I → Set T) (a b : I → T)
@@ -89,16 +105,7 @@ theorem cuff_with_borderCells_isClosedDisc {S T : Type} [TopologicalSpace S]
   have hIm (c : C) := (Γ.isClosedDisc_closure_cell c.2.1).image_injOn
     cap.isEmbedding.continuous.continuousOn cap.isEmbedding.injective.injOn
   have hXb : discBd X = cap.emb '' Θ := cap.cuffDisc_bd Θ hΘ
-  have hXR : X ∩ range cap.emb = cap.emb '' Θ := by
-    refine subset_antisymm ?_ ?_
-    · rintro x ⟨hx, hxR⟩
-      apply hXb ▸ (show x ∈ discBd X from ?_)
-      by_contra hxB
-      have hxcap : x ∈ cap.cuffDisc Θ := (cap.cuffDisc_eq_discInt hS hΘ).symm ▸
-        (show x ∈ discInt X from ⟨hx, hxB⟩)
-      exact cap.notMem_range hΘ hxcap hxR
-    · intro x hx
-      exact ⟨discBd_subset X (hXb.symm ▸ hx), image_subset_range _ _ hx⟩
+  have hXR : X ∩ range cap.emb = cap.emb '' Θ := cuffClosure_inter_range hS cap hΘ
   have hinter (c : C) : X ∩ E c = L c := by
     have hER : E c ⊆ range cap.emb := image_subset_range _ _
     calc

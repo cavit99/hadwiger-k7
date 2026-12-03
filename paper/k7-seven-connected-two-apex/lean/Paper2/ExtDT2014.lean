@@ -11,3 +11,6 @@ public import Paper2.ExtDT2014.CuffedDiscs
 public import Paper2.ExtDT2014.PortrayalSkeleton
 public import Paper2.ExtDT2014.SurfaceMinor
 public import Paper2.ExtDT2014.CuffAdhesion
+public import Paper2.ExtDT2014.SphereSkeleton
+public import Paper2.ExtDT2014.Portrayal
+public import Paper2.ExtDT2014.PortrayalArrangement
