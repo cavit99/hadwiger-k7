@@ -101,22 +101,22 @@ def ofGraphSegregation {A : Set V} {K : Set (GM09.Society V (Sym2 V))}
 
 variable {A : Set V} {I : Type} (S : ApexSegregation G A I)
 
-/-- Once all non-major apex neighbours have been absorbed into distinguished
-societies, the surviving linked cells have no interior.  Four skeleton
-vertices suffice for the vertex on the opposite side of each cut. -/
-theorem verts_eq_boundary_of_localised [Finite V] {K : Set I} {major : Set V}
+/-- An ordinary cell with at most three boundary vertices has empty
+interior if none of its interior vertices has a non-major apex neighbour.
+The comparison set of boundary labels can include any societies. -/
+theorem verts_eq_boundary_of_small_cell [Finite V] {K : Set I} {major : Set V}
     (hConn : IsSevenConnected G) (hMajor : major.ncard ≤ 2) (hMajorA : major ⊆ A)
-    (hSkeleton : 4 ≤ (⋃ i ∈ K, S.boundary i).ncard)
-    (hSmall : ∀ i ∈ K, (S.boundary i).ncard ≤ 3)
-    (hLocalised : ∀ i ∈ K, ∀ x ∈ (S.society i).verts \ S.boundary i,
-      ∀ a ∈ A \ major, ¬ G.Adj x a) (i : I) (hi : i ∈ K) :
+    (hSkeleton : 4 ≤ (⋃ i ∈ K, S.boundary i).ncard) (i : I)
+    (hSmall : (S.boundary i).ncard ≤ 3)
+    (hLocalised : ∀ x ∈ (S.society i).verts \ S.boundary i,
+      ∀ a ∈ A \ major, ¬ G.Adj x a) :
     (S.society i).verts = S.boundary i := by
   let B := S.boundary i
   let X := (S.society i).verts \ B
   have hOut : (X ∪ (major ∪ B))ᶜ.Nonempty := by
     let R := ⋃ j ∈ K, S.boundary j
     have hR : 4 ≤ R.ncard := hSkeleton
-    have hB : B.ncard ≤ 3 := hSmall i hi
+    have hB : B.ncard ≤ 3 := hSmall
     obtain ⟨x,hx,hxB⟩ := not_subset.mp (show ¬ R ⊆ B from fun h => by
       have := ncard_le_ncard h
       omega)
@@ -133,12 +133,12 @@ theorem verts_eq_boundary_of_localised [Finite V] {K : Set I} {major : Set V}
     · exact hxB (S.shared hne ⟨hxX.1,hxC⟩)
     · exact Set.disjoint_left.mp (S.verts_outside j) hxC (hMajorA hxMajor)
     · exact hxB hxB'
-  have hEmpty : X = ∅ := cell_interior_empty hConn (hSmall i hi) hMajor hOut (by
+  have hEmpty : X = ∅ := cell_interior_empty hConn (hSmall) hMajor hOut (by
     intro x hx y hy hxy
     have hyM : y ∉ major := fun h => hy (Or.inr (Or.inl h))
     have hyB : y ∉ B := fun h => hy (Or.inr (Or.inr h))
     by_cases hyA : y ∈ A
-    · exact hLocalised i hi x hx y ⟨hyA,hyM⟩ hxy
+    · exact hLocalised x hx y ⟨hyA,hyM⟩ hxy
     · have hxA : x ∉ A := fun h => Set.disjoint_left.mp (S.verts_outside i) hx.1 h
       obtain ⟨j,hj⟩ := S.cover hxA hyA hxy
       by_cases h : i = j
@@ -149,6 +149,19 @@ theorem verts_eq_boundary_of_localised [Finite V] {K : Set I} {major : Set V}
     by_contra hn
     have : x ∈ X := ⟨hx,hn⟩
     simp only [hEmpty, mem_empty_iff_false] at this) (S.boundary_subset i)
+
+/-- Once all non-major apex neighbours have been absorbed into distinguished
+societies, the surviving linked cells have no interior.  Four skeleton
+vertices suffice for the vertex on the opposite side of each cut. -/
+theorem verts_eq_boundary_of_localised [Finite V] {K : Set I} {major : Set V}
+    (hConn : IsSevenConnected G) (hMajor : major.ncard ≤ 2) (hMajorA : major ⊆ A)
+    (hSkeleton : 4 ≤ (⋃ i ∈ K, S.boundary i).ncard)
+    (hSmall : ∀ i ∈ K, (S.boundary i).ncard ≤ 3)
+    (hLocalised : ∀ i ∈ K, ∀ x ∈ (S.society i).verts \ S.boundary i,
+      ∀ a ∈ A \ major, ¬ G.Adj x a) (i : I) (hi : i ∈ K) :
+    (S.society i).verts = S.boundary i :=
+  S.verts_eq_boundary_of_small_cell hConn hMajor hMajorA hSkeleton i (hSmall i hi)
+    (hLocalised i hi)
 
 /-- Edges of the linked skeleton are literal after localisation.  Two
 boundary vertices cannot be joined by parallel skeleton edges, since

@@ -11,18 +11,6 @@ namespace Paper2.Surfaces
 
 open GraphMinor Surface GM09 GM09.PlanarNests GM11 GM14 Set Topology
 
-private theorem simple_walk_no_loop {V E : Type*} {G : Graph V E} {a b x : V} {f : E}
-    (W : GraphWalk G a b) (hW : W.IsSimple) (hf : f ∈ W.edges) (hl : G.IsLink f x x) :
-    False := by
-  induction W with
-  | nil _ => simp at hf
-  | @cons u v _ e he W ih =>
-    rcases List.mem_cons.mp hf with rfl | hf
-    · have hu : u = x := by rcases he.left_eq_or_eq hl with h | h <;> exact h
-      have hv : v = x := by rcases he.symm.left_eq_or_eq hl with h | h <;> exact h
-      exact (List.nodup_cons.mp hW).1 ((hu.trans hv.symm) ▸ W.start_mem_support)
-    · exact ih (List.nodup_cons.mp hW).2 hf
-
 /-- The prefix up to a first contact meets the rim in just that contact.
 Both pieces retain their original vertices and edges. -/
 theorem first_rim_contact {S : Type*} [TopologicalSpace S] [T2Space S]
@@ -53,7 +41,7 @@ theorem first_rim_contact {S : Type*} [TopologicalSpace S] [T2Space S]
     have hu := hFirst u (W.left_mem_support_of_mem_edges he hl) hlC.left_mem
     have hw := hFirst w (W.left_mem_support_of_mem_edges he hl.symm) hlC.right_mem
     rw [hu,hw] at hl
-    exact simple_walk_no_loop W hW he hl
+    exact not_isLink_self_of_mem_edges_of_isSimple W hW he hl
   refine ⟨v,hv,W,W',hS,hP_eq.trans (congrArg (walkDrawing H) hSplit),?_⟩
   rw [GM11.U_inter_of_disjoint (walkDrawing_isSubdrawing H W) hC hEdges,walkDrawing_V]
   ext x

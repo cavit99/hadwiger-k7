@@ -84,3 +84,10 @@ public import Paper2.Surfaces.AnnularPath
 public import Paper2.Surfaces.ProjectiveAnnulus
 public import Paper2.Surfaces.ProjectiveRootedAnnulus
 public import Paper2.Surfaces.VortexPatchAssembly
+public import Paper2.Surfaces.ArrangementDiscs
+public import Paper2.Surfaces.ArrangementExterior
+public import Paper2.Surfaces.TWCollarCells
+public import Paper2.Surfaces.TWPatchDrawing
+public import Paper2.Surfaces.ArrangementCore
+public import Paper2.Surfaces.TWDepth
+public import Paper2.Surfaces.TWCrop

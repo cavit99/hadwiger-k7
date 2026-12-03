@@ -17,27 +17,27 @@ namespace Paper2.Surfaces
 open GraphMinor Surface Set GM10 GM11 GM14 GM16
 
 /-- About every specified vortex atom, choose a nested sequence of zones
-with radii (4+7j). The outer zones are disjoint under the assumed
+with radii `r + 2 + 7*j`. The outer zones are disjoint under the assumed
 distance lower bound, and their boundaries are circuits in the drawing. -/
-theorem exists_separated_vortex_collars
+theorem exists_separated_vortex_collars_from
     {S : Type} [TopologicalSpace S] [T2Space S] [ConnectedSpace S]
-    (hS : IsClosedSurface S) {H : Drawing S} {θ n : ℕ}
+    (hS : IsClosedSurface S) {H : Drawing S} {θ r n : ℕ}
     {T : Set (Hypergraph S (Set S) × Hypergraph S (Set S))}
     {d : Set S → Set S → ℕ} (hMetric : HasTangleMetric H θ T d)
     {I : Type} (z : I → Set S) (hz : ∀ i, z i ∈ H.A)
-    (hθ : 5 + 7*n ≤ θ)
-    (hSeparate : ∀ ⦃i j⦄, i ≠ j → 2*(4+7*n) < d (z i) (z j)) :
+    (hr : 2 ≤ r) (hθ : r + 3 + 7*n ≤ θ)
+    (hSeparate : ∀ ⦃i j⦄, i ≠ j → 2*(r+2+7*n) < d (z i) (z j)) :
     ∃ Λ : I → Fin (n+1) → Set S,
-      (∀ i k, IsLambdaZoneAround H d (4+7*k.val) (z i) (Λ i k)) ∧
-      (∀ i k a, a ∈ H.A → d (z i) a < 2+7*k.val → a ⊆ Λ i k) ∧
+      (∀ i k, IsLambdaZoneAround H d (r+2+7*k.val) (z i) (Λ i k)) ∧
+      (∀ i k a, a ∈ H.A → d (z i) a < r+7*k.val → a ⊆ Λ i k) ∧
       (∀ i k l, k < l → closure (Λ i k) ⊆ Λ i l) ∧
       (Pairwise fun i j => Disjoint (closure (Λ i (Fin.last n))) (closure (Λ j (Fin.last n)))) ∧
       (∀ i k, (H.interSet (subBd (Λ i k))).IsCircuit) := by
   have hExists (i : I) (k : Fin (n+1)) :
-      ∃ A, IsLambdaZoneAround H d (4+7*k.val) (z i) A ∧
-        ∀ a ∈ H.A, d (z i) a < 2+7*k.val → a ⊆ A := by
+      ∃ A, IsLambdaZoneAround H d (r+2+7*k.val) (z i) A ∧
+        ∀ a ∈ H.A, d (z i) a < r+7*k.val → a ⊆ A := by
     have hk : k.val ≤ n := Nat.le_of_lt_succ k.isLt
-    obtain ⟨A,hA,hCover⟩ := theorem_9_2_proof H θ (2+7*k.val) T d (z i) hS inferInstance
+    obtain ⟨A,hA,hCover⟩ := theorem_9_2_proof H θ (r+7*k.val) T d (z i) hS inferInstance
       hMetric (hz i) (by omega) (by omega)
     exact ⟨A,by convert hA using 1; omega,hCover⟩
   choose Λ hΛ hCover using hExists
@@ -65,5 +65,25 @@ theorem exists_separated_vortex_collars
       hSymm hTriangle le_rfl (hSeparate hij)
   · intro i k
     exact interSet_isCircuit_of_oArc (hΛ i k).isOArc_bd (hΛ i k).bd_subset_U
+
+/-- About every specified vortex atom, choose a nested sequence of zones
+with radii (4+7j). The outer zones are disjoint under the assumed
+distance lower bound, and their boundaries are circuits in the drawing. -/
+theorem exists_separated_vortex_collars
+    {S : Type} [TopologicalSpace S] [T2Space S] [ConnectedSpace S]
+    (hS : IsClosedSurface S) {H : Drawing S} {θ n : ℕ}
+    {T : Set (Hypergraph S (Set S) × Hypergraph S (Set S))}
+    {d : Set S → Set S → ℕ} (hMetric : HasTangleMetric H θ T d)
+    {I : Type} (z : I → Set S) (hz : ∀ i, z i ∈ H.A)
+    (hθ : 5 + 7*n ≤ θ)
+    (hSeparate : ∀ ⦃i j⦄, i ≠ j → 2*(4+7*n) < d (z i) (z j)) :
+    ∃ Λ : I → Fin (n+1) → Set S,
+      (∀ i k, IsLambdaZoneAround H d (4+7*k.val) (z i) (Λ i k)) ∧
+      (∀ i k a, a ∈ H.A → d (z i) a < 2+7*k.val → a ⊆ Λ i k) ∧
+      (∀ i k l, k < l → closure (Λ i k) ⊆ Λ i l) ∧
+      (Pairwise fun i j => Disjoint (closure (Λ i (Fin.last n))) (closure (Λ j (Fin.last n)))) ∧
+      (∀ i k, (H.interSet (subBd (Λ i k))).IsCircuit) := by
+  simpa only [Nat.reduceAdd] using
+    exists_separated_vortex_collars_from hS hMetric z hz (r := 2) (n := n) le_rfl hθ hSeparate
 
 end Paper2.Surfaces
