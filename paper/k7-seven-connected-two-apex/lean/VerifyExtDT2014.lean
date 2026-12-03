@@ -53,3 +53,11 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.exists_cellular_drawnMinor_of_redundant_portrayal
 #print axioms Paper2.ExtDT2014.no_short_normal_path_between_cuffs
 #print axioms Paper2.ExtDT2014.no_short_region_walk_between_cuffs
+#print axioms Paper2.ExtDT2014.cellPartition_separation_order
+#print axioms Paper2.ExtDT2014.cellPartition_small_iff
+#print axioms Paper2.ExtDT2014.portrayalCellHypergraph
+#print axioms Paper2.ExtDT2014.portrayalCellTangle
+#print axioms Paper2.ExtDT2014.isTangle_portrayalCellTangle
+#print axioms Paper2.ExtDT2014.exists_skeleton_tangle_of_no_border
+#print axioms Paper2.ExtDT2014.isRespectful_of_sphere
+#print axioms Paper2.ExtDT2014.exists_respectful_spherical_cappedSkeleton
