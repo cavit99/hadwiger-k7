@@ -32,7 +32,7 @@ private theorem exterior_portals_disjoint : Disjoint P.exteriorLeft P.exteriorRi
 
 /-- Trim an exterior path to the last departure from the left portal
 before its first arrival at the right portal. -/
-private theorem trim_exterior_path
+theorem trim_exterior_path
     (L : PathFromTo P.exterior.coe P.exteriorLeft P.exteriorRight) :
     ∃ u v : Fin t, ∃ p : G.Walk (P.portal 0 u) (P.portal (Fin.last m) v),
       p.IsPath ∧ walkVertices p ⊆ Subtype.val '' walkVertices L.walk ∧

@@ -138,37 +138,31 @@ strict order bounds.
   [off-side pair theorem](Paper2/InternalRailLadder.lean) derives the
   complete marked ladder from either of the two recurring pair types.
 
-The full bounded-treewidth theorem remains an explicit paper obligation.
-[The reduction at N₀(w)](Paper2/BoundedWidthReduction.lean) closes both
-off-side cases and takes the drawn-cylinder implication of Theorem 5.3(1)
-for the cyclic case. Its remaining path premise is the recurring
-extreme-rail triple. [The drawn strip and exterior](Paper2/ExtremeStripData.lean)
-construct the actual societies for this case, and [cap grid cells](Paper2/CapGridCells.lean)
-take their common neighbours from the separated marked blocks.
-[The ordinary cap-cross theorem](Paper2/ExtremeCapReindex.lean) constructs
-the Figure 4 minor for every cross with four ordinary end contacts,
-including both orders of the marked extreme rail. The case in which the
-remaining stationary vertex is a cross endpoint is separate.
-[Returned rims](Paper2/RuralMarkedRims.lean) realise the two rails,
-their marked rungs and collar returns. In a planar graph the returns
-are [necessarily straight](Paper2/CrossedRuralRims.lean). The
-[facial-disc theorem](Paper2/RuralSectorBoundary.lean) constructs the
-seven pairwise disjoint sectors from the actual marked rungs and
-produces the minor when all three marked vertices have off-face
-neighbours. The rural argument still needs the facial cycle containing
-the marked rail and the connected off-face part of the graph.
+The [reduction at N₀(w)](Paper2/SectionFive.lean) applies the proved
+Theorem 5.3(1) in the cyclic case and closes both off-side pair cases.
+In the remaining extreme-triple case, [the cap-cross theorem](Paper2/ExtremeStationaryCap.lean)
+constructs the Figure 4 minor from every cross of the actual exterior,
+including a cross that uses the surviving stationary vertex.
+[The rural gluing theorem](Paper2/ExtremeStripClosure.lean) puts the
+marked rail in the frontier of one face of the four-connected planar
+deletion. The returned rims and their 154 marks use the same strip.
+[The facial-cycle closure](Paper2/RuralFaceApex.lean) then either
+draws a stationary vertex as a star or produces a K₇ minor using
+the seven disjoint sectors.
 
-[Cylinder cap gluing](Paper2/CylinderCapGluing.lean) proves Theorem 5.3(1)
-for empty and singleton homogenised contact sets. The singleton case
-uses the actual endpoint-allowing separator, the resulting rural caps
-and the planar drawing of their union. [The three-contact case](Paper2/CylinderContactCompletion.lean)
-builds the (K_7) minor by taking four moving branch sets and three
-actual stationary contacts. Theorem 5.3(1) thus reduces to exactly two
-common contacts. With no exterior return, the
-[middle-shore reduction](Paper2/CylinderTwoCapSplit.lean) gives either
-two-apexness by gluing or a cross on the shared middle rim. The
-exterior-return and middle-rim cross constructions remain to close
-Theorem 5.3.
+The remaining `FacialRimCompletion` premise extracts the cycle containing
+the marked rail, places the other rim and rungs on its closed disc side,
+and gives connectedness after deleting the cycle. Theorem 5.7 remains
+an explicit paper obligation.
+
+[Both parts of Theorem 5.3](Paper2/CylinderTheorem.lean) are proved
+from the literature inputs. The drawn case handles zero, one and at
+least three common contacts. The two-contact proof rules out an
+exterior return by an explicit K₇ model and splits the remaining
+graph at its middle rim. A cross in either shore gives another
+K₇ model by routing four bags through the opposite cylinder.
+When both shores are rural, their disc drawings glue to a planar
+drawing of the two-vertex deletion.
 
 ## Literature inputs
 
@@ -182,8 +176,10 @@ Corollary 1.4. The Section 5 fields are `KNTWbdtw` for the [consecutive
 record unions](Paper2/Homogenisation.lean) of Lemma 3.4,
 `KNTWbdtw_2_1` for the disjoint-path case of Lemma 2.1,
 `KNTWbdtw_2_3` and `KNTWbdtw_2_4` for the disk and cylinder drawing
-alternatives, `KNTWbdtw_2_5` for the society cross theorem, and
-`KNTWbdtw_7_3` for the disc order bound.
+alternatives, `KNTWbdtw_2_5` for the society cross theorem,
+`KNTWbdtw_4_1` for the twelve-ring cylinder with two returns,
+`KNTWbdtw_7_3` for the disc order bound and `KNTWbdtw_8_1` for
+the double-crossed cylinder.
 `NT2016` records the two-hub instance of (10.2).
 [Primary text for the KNTW inputs](https://arxiv.org/pdf/1203.2171v2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity

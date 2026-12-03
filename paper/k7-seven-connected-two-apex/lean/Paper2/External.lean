@@ -6,6 +6,7 @@ public import Paper2.BridgeNormalisation
 public import Paper2.CapSociety
 public import Paper2.DiscBlocks
 public import Paper2.OrdinaryPinwheel
+public import Paper2.CylinderGrids
 
 @[expose] public section
 
@@ -47,8 +48,12 @@ structure ExternalInputs : Prop where
   KNTWbdtw_2_4 : Paper2.KNTWbdtw_2_4
   /-- The exterior society's rural-or-cross alternative (Theorem 2.5). -/
   KNTWbdtw_2_5 : Paper2.KNTWbdtw_2_5
+  /-- The twelve-ring cylinder with two exterior returns (Lemma 4.1). -/
+  KNTWbdtw_4_1 : Paper2.KNTWbdtw_4_1
   /-- The disc order bound with interior deficiency at most five (Theorem 7.3). -/
   KNTWbdtw_7_3 : Paper2.KNTWbdtw_7_3
+  /-- The double-crossed cylinder (Lemma 8.1). -/
+  KNTWbdtw_8_1 : Paper2.KNTWbdtw_8_1
   /-- Norin–Thomas (10.2), two hubs. -/
   NT2016 : OrdinaryPinwheel.NT2016_10_2
   /-- Mader's extremal bound for a complete minor of order seven. -/

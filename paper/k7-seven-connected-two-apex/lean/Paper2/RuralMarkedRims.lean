@@ -84,7 +84,7 @@ theorem marked_rim_pair_of_frequent_triple
     (moving : ∀ i, ¬ D.fine.Stationary (ρ i)) (j₀ : Fin n)
     (next : ∀ r s, railLinearNext r s → D.fine.BridgeAdjacent j₀.castSucc_le_succ (ρ r) (ρ s))
     (start : ℕ) (hfit : start + cleanSectionCount w ≤ m) (side : Fin 2) (u v z : Fin q)
-    (lo hi : Fin (pathBlockCount w) → Fin (m + 1)) (active : Finset (Fin (pathBlockCount w)))
+    {blocks : ℕ} (lo hi : Fin blocks → Fin (m + 1)) (active : Finset (Fin blocks))
     (freq : pathBlockFrequency w < active.card)
     (bounds : ∀ j, start + 1 + sectionGroupSize w ≤ (lo j).val ∧
       (hi j).val + sectionGroupSize w + 1 ≤ start + cleanSectionCount w)
@@ -94,7 +94,8 @@ theorem marked_rim_pair_of_frequent_triple
       PathBlockMark.realized D.grouped h ρ ht (.inr (side, u, v, z))) :
     ∃ M : MarkedRimPair D.grouped, M.rails 0 = ρ (sideRail ht side) ∧
       M.apices 0 = D.grouped.contact 0 u ∧ M.apices 1 = D.grouped.contact 0 v ∧
-      M.apices 2 = D.grouped.contact 0 z := by
+      M.apices 2 = D.grouped.contact 0 z ∧
+      M.F.outerLeft.val = start + 1 ∧ M.F.outerRight.val = start + cleanSectionCount w - 1 := by
   classical
   let P := D.grouped
   have hg : 2 * q + 5 ≤ sectionGroupSize w := by
@@ -105,7 +106,7 @@ theorem marked_rim_pair_of_frequent_triple
   have hcard : 154 ≤ active.card := by
     have hb : 10 ^ 4 ≤ pathBlockFrequency w := Nat.le_mul_of_pos_right _ (by positivity)
     omega
-  let pick : Fin 154 ↪o Fin (pathBlockCount w) := (Fin.castLEOrderEmb hcard).trans (active.orderEmbOfFin rfl)
+  let pick : Fin 154 ↪o Fin blocks := (Fin.castLEOrderEmb hcard).trans (active.orderEmbOfFin rfl)
   have hpick (j : Fin 154) : pick j ∈ active := active.orderEmbOfFin_mem rfl (Fin.castLE hcard j)
   have hwidth (j : Fin 154) : lo (pick j) < hi (pick j) := by
     change (lo (pick j)).val < (hi (pick j)).val
@@ -154,16 +155,21 @@ theorem marked_rim_pair_of_frequent_triple
     fin_cases j
     · exact D.grouped_moving (hwidth 0) (moving _)
     · exact D.grouped_moving (hwidth 0) (moving y)
-  have middleWidth : (0 : Fin (m + 1)).val + (4 * q + 4) ≤ (Fin.last m).val := by
+  let outerLeft : Fin (m + 1) := ⟨start + 1, by
+    have h := (bounds (pick 0)).1
+    have := (lo (pick 0)).isLt
+    omega⟩
+  let outerRight : Fin (m + 1) := ⟨start + cleanSectionCount w - 1, by omega⟩
+  have middleWidth : outerLeft.val + (4 * q + 4) ≤ outerRight.val := by
     have hleft := (bounds (pick 0)).1
     have hright := (bounds (pick 0)).2
     have h := hwidth 0
     change (lo (pick 0)).val < (hi (pick 0)).val at h
-    simp only [Fin.val_zero, Fin.val_last, zero_add]
+    change start + 1 + (4 * q + 4) ≤ start + cleanSectionCount w - 1
     omega
   let F : Paper2.ReturnFrame q (m + 1) := Paper2.ReturnFrame.ofInterval middleWidth
-  have fleft : F.innerLeft.val = 2 * q + 1 := by simp [F, Paper2.ReturnFrame.ofInterval]
-  have fright : F.innerRight.val = m - (2 * q + 1) := rfl
+  have fleft : F.innerLeft.val = start + 1 + (2 * q + 1) := rfl
+  have fright : F.innerRight.val = start + cleanSectionCount w - 1 - (2 * q + 1) := rfl
   let a (j : Fin 154) : Fin (m + 1) := ⟨(hi (pick j)).val + 1, by
     have := (bounds (pick j)).2; omega⟩
   let b (j : Fin 154) : Fin (m + 1) := ⟨(hi (pick j)).val + 2, by
@@ -213,7 +219,7 @@ theorem marked_rim_pair_of_frequent_triple
     F := F, rails := rim, moving := hmove, apices := A, apices_stationary := hstat, returns := ret
     left := a, right := b, width := w, after_inner := ha, before_inner := hb, separated := ?_
     rung := rung, mark := mark, mark_on_rim := ?_, mark_sees := fun i j => mark_sees j i
-    mark_before := ?_, mark_after := ?_ }, rfl, rfl, rfl, rfl⟩
+    mark_before := ?_, mark_after := ?_ }, rfl, rfl, rfl, rfl, rfl, rfl⟩
   · intro i j h
     exact (sep h).trans ((hwidth j).trans (Nat.lt_succ_self _))
   · intro j

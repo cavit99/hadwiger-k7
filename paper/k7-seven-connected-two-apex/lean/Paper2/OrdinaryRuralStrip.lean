@@ -12,17 +12,21 @@ open Set GraphMinor SimpleGraph SectionRailBoundary
 variable {V : Type} {G : SimpleGraph V} {q n t : ℕ} {D : RailDecomp G q (n + 1)}
 variable {a b : Fin (n + 1)} {hab : a ≤ b}
 
-/-- If there is no fourth stationary attachment, the actual two-portal
-exterior glues directly to the reflected strip disc. -/
-theorem strip_glue_without_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+/-- The actual strip with no fourth stationary attachment has a
+reflected drawing with its exterior boundary order. -/
+theorem draw_reflected_strip_without_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q)
+    (ht : 2 ≤ t) (A : Set V)
     (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
     (hA : A ⊆ D.stationaryVertices)
-    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
     (extra : D.advancingSectionStationary hab ρ \ A = ∅)
-    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
     (E : (D.asSectionRailBoundary hab ρ ρ.injective advances).DiscDrawing) :
-    ∃ F : HP25.PlaneEmbedding (delete G A) univ,
-      ∀ x ∈ D.stripSupport hab ρ A, F.pt x = star (E.embedding.pt x.val) := by
+    ∃ F : HP25.PlaneEmbedding (delete G A) (D.stripSupport hab ρ A),
+      F.U ⊆ {z : ℂ | ‖z‖ ≤ 1} ∧
+      ClockwiseCircleOrder 1
+        (fun i => F.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val) ∧
+      (∀ x ∈ D.stripSupport hab ρ A, F.pt x = star (E.embedding.pt x.val)) ∧
+      ∀ x ∈ D.stripSupport hab ρ A, ∀ y ∈ D.stripSupport hab ρ A,
+        F.line x y = (starRingEnd ℂ) '' E.embedding.line x.val y.val := by
   classical
   let R := D.asSectionRailBoundary hab ρ ρ.injective advances
   let support := D.stripSupport hab ρ A
@@ -82,8 +86,24 @@ theorem strip_glue_without_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (h
     rw [eqP]
     obtain ⟨θ, inc, span, hθ⟩ := R.exteriorBoundary_clockwise (by omega) E
     exact ⟨θ ∘ Fin.cast hcast, fun _ _ h => inc h, fun a b => span _ _, fun a => hθ _⟩
-  obtain ⟨P, hP⟩ := D.strip_glue_rural ρ ht A moving advances hA closed rural F inside horder
-  exact ⟨P, fun x hx => (hP x hx).trans (Fpt x hx)⟩
+  exact ⟨F, inside, horder, Fpt, fun x hx y hy =>
+    PlaneEmbeddingTransport.line_eq F₀ f x y hx hy⟩
+
+/-- With no fourth stationary attachment, the exterior glues
+directly to the reflected strip disc. -/
+theorem strip_glue_without_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices)
+    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
+    (extra : D.advancingSectionStationary hab ρ \ A = ∅)
+    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
+    (E : (D.asSectionRailBoundary hab ρ ρ.injective advances).DiscDrawing) :
+    ∃ P : HP25.PlaneEmbedding (delete G A) univ,
+      ∀ x ∈ D.stripSupport hab ρ A, P.pt x = star (E.embedding.pt x.val) := by
+  obtain ⟨F, inside, order, point, _⟩ :=
+    D.draw_reflected_strip_without_extra_stationary ρ ht A moving advances hA extra E
+  obtain ⟨P, same⟩ := D.strip_glue_rural ρ ht A moving advances hA closed rural F inside order
+  exact ⟨P, fun x hx => (same x hx).trans (point x hx)⟩
 
 end Paper2.RailDecomp
 

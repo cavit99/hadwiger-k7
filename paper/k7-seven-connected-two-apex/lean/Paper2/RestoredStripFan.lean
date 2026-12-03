@@ -28,6 +28,8 @@ theorem draw_restored_strip_fan [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)
       (∀ x : ↥Aᶜ, x.val ∈ range (D.stripEnd a b ρ) ∨
         x.val ∈ (D.route hab (ρ (sideRail ht far.rev))).support →
         F.pt x = E.embedding.pt x.val) ∧
+      (∀ x y : ↥Aᶜ, s(x.val, y.val) ∈ (D.route hab (ρ (sideRail ht far.rev))).edgeSet →
+        F.line x y = E.embedding.line x.val y.val) ∧
       (∀ x : ↥Aᶜ, x.val = d → F.pt x = arc.point PathFan.middle) ∧
       arc.point 0 = E.embedding.pt (R.left (sideRail ht far)) ∧
       arc.point 1 = E.embedding.pt (R.right (sideRail ht far)) := by
@@ -38,7 +40,7 @@ theorem draw_restored_strip_fan [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)
     (show d ∈ D.advancingSectionStationary hab ρ \ A from extra.symm ▸ mem_singleton d).1
   have hd : d ∉ R.vertices := fun hv =>
     Set.disjoint_left.1 (D.advancingSectionVertices_avoids_stationary hab ρ moving) hv ds
-  obtain ⟨arc, F, hF, keep, _, tip, left, right⟩ := R.one_fan_disc_drawing ht E far
+  obtain ⟨arc, F, hF, keep, keepLine, tip, left, right⟩ := R.one_fan_disc_drawing ht E far
   let select (x : core) : R.vertices ⊕ Unit :=
     if hx : x.val.val ∈ R.vertices then .inl ⟨x.val.val, hx⟩ else .inr ()
   have old (x : core) {hx : x.val.val ∈ R.vertices} :
@@ -69,7 +71,7 @@ theorem draw_restored_strip_fan [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)
       exact (hxy.ne he).elim
   let P := PlaneEmbeddingTransport.onSupport F select inj (fun _ => mem_univ _) edge
   have scope := PlaneEmbeddingTransport.onSupport_U_subset F select inj (fun _ => mem_univ _) edge
-  refine ⟨arc, P, scope.trans hF, ?_, ?_, left, right⟩
+  refine ⟨arc, P, scope.trans hF, ?_, ?_, ?_, left, right⟩
   · intro x hx
     have hxR : x.val ∈ R.vertices := hx.elim
       (fun h => (D.stripEnd_range ρ ρ.injective advances) ▸ h |> R.portals_subset_vertices)
@@ -78,6 +80,22 @@ theorem draw_restored_strip_fan [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)
     change PlaneEmbeddingTransport.point F select x = _
     rw [PlaneEmbeddingTransport.point_eq F select x hp, old ⟨x, hp⟩ (hx := hxR)]
     exact keep _ (hx.imp_left (fun h => D.stripEnd_range ρ ρ.injective advances ▸ h))
+  · intro x y he
+    let i := sideRail ht far.rev
+    let p := R.walk i
+    have hx := R.within i (p.fst_mem_support_of_mem_edges he)
+    have hy := R.within i (p.snd_mem_support_of_mem_edges he)
+    change PlaneEmbeddingTransport.line F select x y = _
+    rw [PlaneEmbeddingTransport.line_eq F select x y (Or.inl hx) (Or.inl hy),
+      old _ (hx := hx), old _ (hx := hy)]
+    apply keepLine
+    intro z hz
+    obtain ⟨j, hj, e⟩ := p.mk_mem_edges_iff_exists.mp he
+    refine mem_iUnion.2 ⟨⟨j, hj⟩, ?_⟩
+    change z ∈ E.embedding.line (p.getVert j) (p.getVert (j + 1))
+    rcases Sym2.eq_iff.mp e with ⟨hx, hy⟩ | ⟨hx, hy⟩
+    · rwa [hx, hy]
+    · rwa [hx, hy, E.embedding.line_comm]
   · intro x hx
     have hd' : d ∈ D.advancingSectionStationary hab ρ \ A := extra.symm ▸ mem_singleton d
     have hp : x ∈ core := Or.inr (hx.symm ▸ hd')
@@ -86,24 +104,27 @@ theorem draw_restored_strip_fan [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t)
     rw [PlaneEmbeddingTransport.point_eq F select x hp,
       show select ⟨x, hp⟩ = .inr () from dite_eq_right hxR, tip]
 
-/-- The actual exterior glues to the reflected strip after restoring
-its one surviving stationary attachment on the far side. -/
-theorem strip_glue_with_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+/-- The reflected strip restores its one surviving attachment in
+the far-side gap of the exterior boundary order. -/
+theorem draw_reflected_strip_with_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
     (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
     (hA : A ⊆ D.stationaryVertices)
-    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
     (d : V) (extra : D.advancingSectionStationary hab ρ \ A = {d})
     (onlyFar : ∀ x ∈ D.advancingSectionVertices hab ρ, G.Adj d x →
       x ∈ (D.route hab (ρ (sideRail ht 1))).support)
-    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
     (E : (D.asSectionRailBoundary hab ρ ρ.injective advances).DiscDrawing) :
-    ∃ F : HP25.PlaneEmbedding (delete G A) univ,
-      ∀ x : ↥Aᶜ, x.val ∈ (D.route hab (ρ (sideRail ht 0))).support →
-        F.pt x = star (E.embedding.pt x.val) := by
+    ∃ F : HP25.PlaneEmbedding (delete G A) (D.stripSupport hab ρ A),
+      F.U ⊆ {z : ℂ | ‖z‖ ≤ 1} ∧
+      ClockwiseCircleOrder 1
+        (fun i => F.pt ((D.stripSociety hab ρ A moving advances hA).boundary i).val) ∧
+      (∀ x : ↥Aᶜ, x.val ∈ (D.route hab (ρ (sideRail ht 0))).support →
+        F.pt x = star (E.embedding.pt x.val)) ∧
+      ∀ x y : ↥Aᶜ, s(x.val, y.val) ∈ (D.route hab (ρ (sideRail ht 0))).edgeSet →
+        F.line x y = (starRingEnd ℂ) '' E.embedding.line x.val y.val := by
   classical
   let R := D.asSectionRailBoundary hab ρ ρ.injective advances
   let S := D.stripSociety hab ρ A moving advances hA
-  obtain ⟨arc, F, inside, keep, tip, left, right⟩ :=
+  obtain ⟨arc, F, inside, keep, keepLine, tip, left, right⟩ :=
     D.draw_restored_strip_fan ρ ht A moving advances 1 d extra onlyFar E
   let F' := AnnulusCleanup.mapEmbedding F Complex.continuous_conj.continuousOn
     (show Function.Injective (starRingEnd ℂ) from star_injective).injOn (subset_univ _)
@@ -152,10 +173,28 @@ theorem strip_glue_with_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht :
       R.far_fan_tip_clockwise ht E arc left right
     exact ⟨θ ∘ Fin.cast hcast, fun _ _ h => inc h, fun _ _ => span _ _,
       fun i => (boundary i).trans (angle _)⟩
-  obtain ⟨P, same⟩ := D.strip_glue_rural ρ ht A moving advances hA closed rural F' inside' horder
+  exact ⟨F', inside', horder, fun x hx => congrArg star (keep x (Or.inr hx)),
+    fun x y he => congrArg (Set.image (starRingEnd ℂ)) (keepLine x y he)⟩
+
+/-- Glue the exterior to the reflected strip with its one restored
+stationary attachment, keeping the drawing on the marked rail. -/
+theorem strip_glue_with_extra_stationary [Finite V] (ρ : Fin t ↪ Fin q) (ht : 2 ≤ t) (A : Set V)
+    (moving : ∀ i, ¬ D.Stationary (ρ i)) (advances : ∀ i, D.contact a (ρ i) ≠ D.contact b (ρ i))
+    (hA : A ⊆ D.stationaryVertices)
+    (closed : ∀ i r, D.BridgeAdjacent hab (ρ i) r → r ∈ range ρ ∨ D.Stationary r)
+    (d : V) (extra : D.advancingSectionStationary hab ρ \ A = {d})
+    (onlyFar : ∀ x ∈ D.advancingSectionVertices hab ρ, G.Adj d x →
+      x ∈ (D.route hab (ρ (sideRail ht 1))).support)
+    (rural : (D.stripSociety hab ρ A moving advances hA).Rural)
+    (E : (D.asSectionRailBoundary hab ρ ρ.injective advances).DiscDrawing) :
+    ∃ P : HP25.PlaneEmbedding (delete G A) univ,
+      ∀ x : ↥Aᶜ, x.val ∈ (D.route hab (ρ (sideRail ht 0))).support →
+        P.pt x = star (E.embedding.pt x.val) := by
+  let R := D.asSectionRailBoundary hab ρ ρ.injective advances
+  obtain ⟨F, inside, order, keep, _⟩ :=
+    D.draw_reflected_strip_with_extra_stationary ρ ht A moving advances hA d extra onlyFar E
+  obtain ⟨P, same⟩ := D.strip_glue_rural ρ ht A moving advances hA closed rural F inside order
   refine ⟨P, fun x hx => ?_⟩
-  have hP := same x (Or.inl (R.within _ hx))
-  change P.pt x = star (F.pt x) at hP
-  exact hP.trans (congrArg star (keep x (Or.inr hx)))
+  exact (same x (Or.inl (R.within _ hx))).trans (keep x hx)
 
 end Paper2.RailDecomp

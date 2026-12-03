@@ -87,10 +87,12 @@ end GroupedRailSections
 
 /-- Exact reduction of the bounded-treewidth theorem at the manuscript
 order threshold to its remaining extreme-triple case. -/
-theorem boundedTreewidth_of_extreme_triple (input : ExternalInputs) (cylinder : DrawnCylinderConclusion)
+theorem boundedTreewidth_of_extreme_triple_with_rails (input : ExternalInputs)
+    (cylinder : DrawnCylinderConclusion)
     (extreme : ∀ {n q w : ℕ} {G : SimpleGraph (Fin n)}
       (D : GroupedRailSections G q (sectionPayload w) (groupedSectionCount w) (sectionGroupSize w))
-      (j : Fin (sectionPayload w)), IsSevenConnected G → ¬ HasK7Minor G → q ≤ w →
+      (j : Fin (sectionPayload w)), IsSevenConnected G → ¬ HasK7Minor G → 7 ≤ q → q ≤ w →
+      11 ≤ sectionPayload w →
       D.RepeatedExtremeTriple j w → IsTwoApex G) :
     BoundedTreewidthConclusion := by
   intro w _ n G hG hfree hw hn
@@ -105,6 +107,15 @@ theorem boundedTreewidth_of_extreme_triple (input : ExternalInputs) (cylinder : 
   rcases D.two_apex_or_repeated_extreme_triple input cylinder hm hG hfree hq hqw j with h | h
   · exact h
   · obtain ⟨T⟩ := h
-    exact extreme D j hG hfree hqw T
+    exact extreme D j hG hfree hq hqw hm T
+
+theorem boundedTreewidth_of_extreme_triple (input : ExternalInputs) (cylinder : DrawnCylinderConclusion)
+    (extreme : ∀ {n q w : ℕ} {G : SimpleGraph (Fin n)}
+      (D : GroupedRailSections G q (sectionPayload w) (groupedSectionCount w) (sectionGroupSize w))
+      (j : Fin (sectionPayload w)), IsSevenConnected G → ¬ HasK7Minor G → q ≤ w →
+      D.RepeatedExtremeTriple j w → IsTwoApex G) :
+    BoundedTreewidthConclusion :=
+  boundedTreewidth_of_extreme_triple_with_rails input cylinder
+    (fun D j hG hfree _ hqw _ T => extreme D j hG hfree hqw T)
 
 end Paper2

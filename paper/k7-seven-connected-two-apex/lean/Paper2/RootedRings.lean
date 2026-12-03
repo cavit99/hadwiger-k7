@@ -1,5 +1,6 @@
 module
 
+public import Paper2.CylinderGrids
 public import Paper2.HandoffRouting
 public import Paper2.SectionLocality
 public import Paper2.BoundedWidthSetup
@@ -12,12 +13,6 @@ open Set SimpleGraph
 open SectionRailBoundary (railCyclicNext railLinearNext)
 
 variable {V : Type} {G : SimpleGraph V} {q n k : ℕ}
-
-/-- The cycle in the order of the selected rails. -/
-def railCycle (k : ℕ) : SimpleGraph (Fin k) where
-  Adj i j := i ≠ j ∧ (railCyclicNext i j ∨ railCyclicNext j i)
-  symm := ⟨fun _ _ ⟨h, he⟩ => ⟨h.symm, he.symm⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
 
 namespace RailDecomp
 

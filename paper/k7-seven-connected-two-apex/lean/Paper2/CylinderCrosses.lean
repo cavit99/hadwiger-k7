@@ -12,35 +12,6 @@ open SimpleGraph Set
 
 variable {V : Type} {G : SimpleGraph V} {S : Set V} {t r : ℕ}
 
-def firstCrossEnd (i : Fin 2) : Fin 4 := ⟨i.val, by have := i.isLt; omega⟩
-
-def secondCrossEnd (i : Fin 2) : Fin 4 := ⟨2 + i.val, by have := i.isLt; omega⟩
-
-def capRing (r : ℕ) (i : Fin 2) : Fin (r + 1) := if i = 0 then 0 else Fin.last r
-
-/-- The ring grid with a pair of alternating chords on each end, as in
-KNTWbdtw Lemma 8.1. The order of the chord ends is given separately. -/
-def doubleCrossedRingGrid (r : ℕ) {t : ℕ} (ends : Fin 2 → Fin 4 → Fin t) :
-    SimpleGraph (CylinderCoordinate (r + 1) t) where
-  Adj i j := (ringGrid (r + 1) t).Adj i j ∨ i ≠ j ∧ ∃ (s p : Fin 2),
-    (i = toLex (capRing r s, ends s (firstCrossEnd p)) ∧
-      j = toLex (capRing r s, ends s (secondCrossEnd p))) ∨
-    (j = toLex (capRing r s, ends s (firstCrossEnd p)) ∧
-      i = toLex (capRing r s, ends s (secondCrossEnd p)))
-  symm := ⟨by
-    rintro i j (he | ⟨hne, s, p, he⟩)
-    · exact Or.inl he.symm
-    · exact Or.inr ⟨hne.symm, s, p, he.symm⟩⟩
-  loopless := ⟨by
-    rintro i (he | ⟨hne, -⟩)
-    · exact he.ne rfl
-    · exact hne rfl⟩
-
-/-- KNTWbdtw Lemma 8.1 in the ordered rail coordinates. -/
-def KNTWbdtw_8_1 : Prop :=
-  ∀ {t r : ℕ}, 5 ≤ t → 16 ≤ r + 1 → ∀ ends : Fin 2 → Fin 4 → Fin t,
-    (∀ s, StrictMono (ends s)) → IsMinor (clique 6) (doubleCrossedRingGrid r ends)
-
 /-- A cross in a host graph, with actual paths in the specified cap. -/
 structure RimCrossIn (G : SimpleGraph V) (portal : Fin t ↪ V) (A : Set V) where
   ends : Fin 4 → Fin t

@@ -12,45 +12,6 @@ open SimpleGraph Set
 
 variable {V : Type} {G : SimpleGraph V} {S : Set V} {t r m : ℕ}
 
-/-- Coordinates on the cylinder, ordered first by ring and then by rail. -/
-abbrev CylinderCoordinate (r t : ℕ) := Lex (Fin r × Fin t)
-
-/-- The Cartesian product of the cyclic rail order and a path on the rings. -/
-def ringGrid (r t : ℕ) : SimpleGraph (CylinderCoordinate r t) where
-  Adj i j :=
-    ((ofLex i).1 = (ofLex j).1 ∧ (railCycle t).Adj (ofLex i).2 (ofLex j).2) ∨
-    ((ofLex i).2 = (ofLex j).2 ∧
-      ((ofLex i).1.val + 1 = (ofLex j).1.val ∨ (ofLex j).1.val + 1 = (ofLex i).1.val))
-  symm := ⟨by
-    rintro i j (⟨h, e⟩ | ⟨h, e⟩)
-    · exact Or.inl ⟨h.symm, e.symm⟩
-    · exact Or.inr ⟨h.symm, e.symm⟩⟩
-  loopless := ⟨by
-    rintro i (⟨_, e⟩ | ⟨_, e⟩)
-    · exact e.ne rfl
-    · omega⟩
-
-/-- The cylinder with two end-to-end edges, with distinct endpoints
-on each end as in KNTWbdtw Lemma 4.1. -/
-def linkedRingGrid (r : ℕ) {t : ℕ} (left right : Fin 2 ↪ Fin t) :
-    SimpleGraph (CylinderCoordinate (r + 1) t) where
-  Adj i j := (ringGrid (r + 1) t).Adj i j ∨ i ≠ j ∧ ∃ k : Fin 2,
-    (i = toLex (0, left k) ∧ j = toLex (Fin.last r, right k)) ∨
-      (j = toLex (0, left k) ∧ i = toLex (Fin.last r, right k))
-  symm := ⟨by
-    rintro i j (he | ⟨hne, k, he⟩)
-    · exact Or.inl he.symm
-    · exact Or.inr ⟨hne.symm, k, he.symm⟩⟩
-  loopless := ⟨by
-    rintro i (he | ⟨hne, -⟩)
-    · exact he.ne rfl
-    · exact hne rfl⟩
-
-/-- KNTWbdtw Lemma 4.1, stated on the exact twelve-ring graph. -/
-def KNTWbdtw_4_1 : Prop :=
-  ∀ {t : ℕ}, 3 ≤ t → ∀ (left right : Fin 2 ↪ Fin t),
-    IsMinor (clique 6) (linkedRingGrid 11 left right)
-
 namespace CylindricalPortion
 
 variable (P : CylindricalPortion G S m t)
