@@ -84,6 +84,24 @@ theorem reachable_of_max_colors (c : G.Coloring (Fin k)) (S : Set V)
     fun he => hj (he ▸ ⟨x, hx, hcx⟩)⟩
   exact (Set.ncard_lt_ncard hssub).not_ge (hmax c')
 
+/-- Take the component containing the root in an induced subgraph and
+express its vertex set and closure in the original graph. -/
+theorem closed_component_on (Q : Set V) {a : V} (ha : a ∈ Q) :
+    ∃ D : Set V, a ∈ D ∧ D ⊆ Q ∧ (G.induce D).Connected ∧
+      ∀ ⦃x y⦄, x ∈ D → y ∈ Q → G.Adj x y → y ∈ D := by
+  let a' : Q := ⟨a,ha⟩
+  let D := (G.induce Q).connectedComponentMk a'
+  let C : Set V := Subtype.val '' D.supp
+  refine ⟨C,⟨a',rfl,rfl⟩,?_,?_,?_⟩
+  · rintro _ ⟨x,_,rfl⟩
+    exact x.2
+  · let lift : D.toSimpleGraph →g G.induce C :=
+      ⟨fun x => ⟨x.1.1,⟨x.1,x.2,rfl⟩⟩, fun h => h⟩
+    exact D.connected_toSimpleGraph.map lift (by rintro ⟨_,x,hx,rfl⟩; exact ⟨⟨x,hx⟩,rfl⟩)
+  · rintro _ y ⟨x,hx,rfl⟩ hy h
+    exact ⟨⟨y,hy⟩, (D.mem_supp_congr_adj
+      (show (G.induce Q).Adj x ⟨y,hy⟩ from h)).1 hx, rfl⟩
+
 /-- If two roots must retain equal colours while a protected set is fixed,
 a two-colour component joins them whenever the two colours avoid that set. -/
 theorem kempe_component_of_forced_equality (c : G.Coloring (Fin k)) (P : Set V)
@@ -94,21 +112,12 @@ theorem kempe_component_of_forced_equality (c : G.Coloring (Fin k)) (P : Set V)
       ∀ x ∈ C, c x ∈ ({i,j} : Set (Fin k)) := by
   classical
   let T := c ⁻¹' ({i,j} : Set (Fin k))
-  let a' : T := ⟨a, Or.inl ha⟩
-  let D := (G.induce T).connectedComponentMk a'
-  let C : Set V := Subtype.val '' D.supp
-  have haC : a ∈ C := ⟨a',rfl,rfl⟩
-  have hCt : C ⊆ T := by rintro _ ⟨v, _, rfl⟩; exact v.2
-  have hconn : (G.induce C).Connected := by
-    let lift : D.toSimpleGraph →g G.induce C := ⟨fun v => ⟨v.1.1, ⟨v.1, v.2, rfl⟩⟩, fun h => h⟩
-    exact D.connected_toSimpleGraph.map lift (by rintro ⟨_,v,hv,rfl⟩; exact ⟨⟨v,hv⟩,rfl⟩)
+  obtain ⟨C,haC,hCt,hconn,hcl⟩ := closed_component_on (G := G) T (show a ∈ T from Or.inl ha)
   refine ⟨C,haC,?_,hconn,hCt⟩
   by_contra hbc
   have hC : ∀ ⦃x y⦄, x ∈ C → y ∉ C → G.Adj x y →
-      c x ∈ ({i,j} : Set (Fin k)) → c y ∉ ({i,j} : Set (Fin k)) := by
-    rintro x y ⟨x,hx,rfl⟩ hy hxy _ hyT
-    apply hy
-    exact ⟨⟨y,hyT⟩, (D.mem_supp_congr_adj (show (G.induce T).Adj x ⟨y,hyT⟩ from hxy)).1 hx, rfl⟩
+      c x ∈ ({i,j} : Set (Fin k)) → c y ∉ ({i,j} : Set (Fin k)) :=
+    fun _ _ hx hy hxy _ hyT => hy (hcl hx hyT hxy)
   let c' := swapOn c i j C hC
   have hp : Set.EqOn c' c P := fun v hv => swapOn_of_notMem c i j hC (fun h => hP v hv (hCt h))
   have he := hforce c' hp

@@ -37,3 +37,10 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.ExtMader.critical_no_minimum_boundary_with_small_complement
 #audit_ext_mader Paper2.ExtMader.cappedRings_join_sevenConnected
 #audit_ext_mader Paper2.ExtMader.cappedRings_join_order
+#audit_ext_mader Paper2.ExtMader.sixColourable_after_label_contractions
+#audit_ext_mader Paper2.ExtMader.rooted_triangle_of_three_paths
+#audit_ext_mader Paper2.ExtMader.critical_no_minimum_boundary_with_three_outside
+#audit_ext_mader Paper2.ExtMader.recolour_to_matching_partition
+#audit_ext_mader Paper2.ExtMader.three_singleton_bags
+#audit_ext_mader Paper2.ExtMader.critical_sixConnected
+#audit_ext_mader Paper2.ExtMader.suppress_two_edges

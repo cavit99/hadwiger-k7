@@ -18,7 +18,7 @@ private def Monochromatic {X : Set V} (c : (G.induce X).Coloring (Fin 6)) (U : S
 private theorem third_colour (i j : Fin 6) : ∃ k : Fin 6, k ≠ i ∧ k ≠ j :=
   (show ∀ i j : Fin 6, ∃ k : Fin 6, k ≠ i ∧ k ≠ j by decide) i j
 
-private theorem permute_two {a b i j : Fin 6} (hab : a ≠ b) (hij : i ≠ j) :
+theorem permute_two {a b i j : Fin 6} (hab : a ≠ b) (hij : i ≠ j) :
     ∃ σ : Equiv.Perm (Fin 6), σ a = i ∧ σ b = j := by
   let π := Equiv.swap a i
   have hπ : π a = i := Equiv.swap_apply_left _ _
@@ -112,7 +112,7 @@ private theorem colour_partition (c : (G.induce X).Coloring (Fin 6)) (h : Monoch
 
 end BoundaryPair
 
-private theorem recolour_components {X C : Set V} {i j k : Fin 6}
+theorem recolour_components {X C : Set V} {i j k : Fin 6}
     (c : (G.induce X).Coloring (Fin 6)) (f : V → Fin 6)
     (hij : i ≠ j) (hkj : k ≠ j)
     (hc : ∀ x : X, x.1 ∈ C → c x = i ∨ c x = k)
