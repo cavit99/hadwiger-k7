@@ -141,7 +141,7 @@ theorem degree_le_core_add_deleted_neighbors [Finite V] (x : P.core.verts)
     rfl))
 
 /-- The contact-free case of Theorem 5.3(1). -/
-theorem no_long_contact_free [Finite V] (ext : ExternalInputs)
+theorem no_long_contact_free [Finite V] (ext : BoundedTwExternalInputs)
     (hG : IsSevenConnected G) (E : DrawnCylindricalPortion P) (hm : 13 ≤ m)
     (no_contacts : ∀ x ∈ P.interior, ∀ a ∈ S, ¬ G.Adj x a) : False := by
   classical
@@ -181,7 +181,7 @@ theorem no_long_contact_free [Finite V] (ext : ExternalInputs)
 def missedApex (a : V) : Set P.core.verts :=
   {x | x.val ∉ P.boundary ∧ ¬ G.Adj x.val a}
 
-theorem missedApex_ncard [Finite V] (ext : ExternalInputs) (hG : IsSevenConnected G)
+theorem missedApex_ncard [Finite V] (ext : BoundedTwExternalInputs) (hG : IsSevenConnected G)
     (E : DrawnCylindricalPortion P) (a : V) (hS : S = {a}) :
     (P.missedApex a).ncard ≤ 12 * t - 12 := by
   classical
@@ -270,7 +270,7 @@ theorem middle_layer_interior {i : Fin m} (hl : 2 ≤ i.val) (hr : i.val + 2 < m
 /-- In Case 4 the length and Euler bounds give forty-one consecutive layers
 with every vertex adjacent to the unique deleted vertex. The block leaves
 the paper's required tail length on both ends. -/
-theorem exists_clean_apex_block [Finite V] (ext : ExternalInputs) (hG : IsSevenConnected G)
+theorem exists_clean_apex_block [Finite V] (ext : BoundedTwExternalInputs) (hG : IsSevenConnected G)
     (E : DrawnCylindricalPortion P) (a : V) (hS : S = {a})
     (hlen : 1000 * (t + 1) ^ 3 ≤ m) :
     let d := t ^ 2 + 3 * t + 4

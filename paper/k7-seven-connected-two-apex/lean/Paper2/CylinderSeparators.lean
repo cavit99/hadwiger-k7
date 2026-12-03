@@ -142,7 +142,7 @@ theorem clean_exterior_separator [Finite V] (hr : 11 ≤ r) (input : KNTWbdtw_4_
 /-- The singleton case produces an actual drawn forty-one-layer block
 and the endpoint-allowing exterior separator, leaving both long tails. -/
 theorem single_apex_separator [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (input : KNTWbdtw_4_1) (hG : IsSevenConnected G)
+    (ext : BoundedTwExternalInputs) (input : KNTWbdtw_4_1) (hG : IsSevenConnected G)
     (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P) (a : V) (hS : S = {a})
     (hlen : cylinderBlockCount t ≤ m) :
     let d := t ^ 2 + 3 * t + 4

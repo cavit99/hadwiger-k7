@@ -115,7 +115,7 @@ noncomputable def society [Finite V] :
 /-- The cap theorem applies to the actual exterior left by the marked
 triple. Every boundary vertex is an actual end contact or a remaining
 stationary attachment of the strip. -/
-theorem rural_or_cross [Finite V] (input : ExternalInputs) (hG : IsSevenConnected G) :
+theorem rural_or_cross [Finite V] (input : BoundedTwExternalInputs) (hG : IsSevenConnected G) :
     T.society.Rural ∨ T.society.HasCross :=
   D.grouped.stripSociety_rural_or_cross input.KNTWbdtw_2_5 T.rail T.width T.triple hG
     T.triple_actual.1 T.moving T.advances T.triple_actual.2.1 T.closed_grouped
@@ -127,7 +127,7 @@ namespace RepeatedExtremeTriple
 
 /-- The two flanking groups and the clean interval give the actual disc
 strip for the recurring extreme triple. -/
-theorem draw_strip [Finite V] (input : ExternalInputs) (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g)
+theorem draw_strip [Finite V] (input : BoundedTwExternalInputs) (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g)
     (hlen : 1000 * (q + 2) < groups) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) :
     Nonempty ((D.grouped.asSectionRailBoundary T.first_lt_last.le T.rail T.rail.injective T.advances).DiscDrawing) := by
   let a := T.first

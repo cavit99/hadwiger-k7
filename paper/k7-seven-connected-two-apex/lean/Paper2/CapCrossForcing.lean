@@ -249,7 +249,7 @@ variable (C : ExteriorShores P Z)
 
 /-- A non-rural cap gives a first cross avoiding the separator. The
 opposite cap's order and deficiency give the second, which may use it. -/
-theorem both_caps_rural (ext : ExternalInputs) (input : KNTWbdtw_8_1) [Finite V]
+theorem both_caps_rural (ext : BoundedTwExternalInputs) (input : KNTWbdtw_8_1) [Finite V]
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hS : S.ncard ≤ 1) (hZ : Z.ncard ≤ 1)
     (a : V) (ha : a ∈ S) (clean : ∀ x ∈ (P.steppedMiddle (by decide)).core.verts, G.Adj x a)
     (hleft : t ^ 2 + 3 * t + 2 < 2 * C.steppedLeft.verts.ncard)
@@ -316,7 +316,7 @@ namespace CylindricalPortion
 /-- In the singleton case both cap societies of the actual clean block
 are rural after deleting their shared separator. -/
 theorem single_apex_rural_caps [Finite V] {S : Set V} {m : ℕ}
-    (P : CylindricalPortion G S m t) (ext : ExternalInputs)
+    (P : CylindricalPortion G S m t) (ext : BoundedTwExternalInputs)
     (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P)
     (a : V) (hS : S = {a}) (hlen : cylinderBlockCount t ≤ m) :

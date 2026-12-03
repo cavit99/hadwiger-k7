@@ -400,7 +400,7 @@ end ExteriorShores
 thirty-nine-layer clean drawn middle. The society theorem applies directly
 to both new rims. -/
 theorem single_apex_cap_societies [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (input : KNTWbdtw_4_1) (hG : IsSevenConnected G)
+    (ext : BoundedTwExternalInputs) (input : KNTWbdtw_4_1) (hG : IsSevenConnected G)
     (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P) (a : V) (hS : S = {a})
     (hlen : cylinderBlockCount t ≤ m) :
     let d := t ^ 2 + 3 * t + 4

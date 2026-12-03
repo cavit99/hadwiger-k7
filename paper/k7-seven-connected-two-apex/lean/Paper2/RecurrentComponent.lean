@@ -55,7 +55,7 @@ theorem component_recurrent_data {t : ℕ} (j : Fin n) (i : Fin m)
 both drawing branches can consume the same connected component. -/
 theorem exists_recurrent_path_or_cycle [Finite V] {w : ℕ}
     (D : GroupedRailSections G q m (groupedSectionCount w) (sectionGroupSize w))
-    (input : ExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (input : BoundedTwExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
     (hq : 7 ≤ q) (hqw : q ≤ w) (i : Fin m) :
     ∃ (start t : ℕ) (ρ : Fin t ↪ Fin q),
       start + cleanSectionCount w ≤ groupedSectionCount w ∧ 2 ≤ t ∧

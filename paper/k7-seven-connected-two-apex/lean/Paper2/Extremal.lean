@@ -12,7 +12,7 @@ open SimpleGraph
 variable {n : ℕ} {G : SimpleGraph (Fin n)}
 
 /-- The edge count and equality case for a seven-connected two-apex graph. -/
-theorem twoApex_edge_bound (ext : ExternalInputs) (hconn : IsSevenConnected G)
+theorem twoApex_edge_bound_of_euler (euler : PlanarEulerBound) (hconn : IsSevenConnected G)
     (h : IsTwoApex G) :
     edgeCount G ≤ 5 * n - 15 ∧
     (edgeCount G = 5 * n - 15 ↔
@@ -41,7 +41,7 @@ theorem twoApex_edge_bound (ext : ExternalInputs) (hconn : IsSevenConnected G)
       | inl j => trivial
       | inr v => simpa [J, e, H, delete] using huv
   have hcount : edgeCount J = edgeCount G := edgeCount_iso (Iso.comap e G)
-  have hEuler := ext.Euler H (by omega) hp
+  have hEuler := euler H (by omega) hp
   have hupper : edgeCount (joinTwo H) ≤ 5 * n - 15 := by
     rw [edgeCount_joinTwo, horder]
     have he := hEuler.1
@@ -64,9 +64,18 @@ theorem twoApex_edge_bound (ext : ExternalInputs) (hconn : IsSevenConnected G)
   · rintro ⟨T, ht, _, htri, ⟨e'⟩⟩
     have horderT : order ↥Tᶜ = n - 2 := by rw [order_delete, ht]; simp [order]
     have hplanar : IsPlanar (delete G T) := ⟨htri.choose⟩
-    have he := (ext.Euler (delete G T) (by omega) hplanar).2.mpr htri
+    have he := (euler (delete G T) (by omega) hplanar).2.mpr htri
     rw [← edgeCount_iso e', edgeCount_joinTwo]
     omega
+
+/-- The edge count and equality case with the introduction's input bundle. -/
+theorem twoApex_edge_bound (ext : ExternalInputs) (hconn : IsSevenConnected G)
+    (h : IsTwoApex G) :
+    edgeCount G ≤ 5 * n - 15 ∧
+    (edgeCount G = 5 * n - 15 ↔
+      ∃ S : Set (Fin n), S.ncard = 2 ∧ IsKConnected 5 (delete G S) ∧
+        IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G)) :=
+  twoApex_edge_bound_of_euler ext.Euler hconn h
 
 /-- Corollary 1.4. In the equality case the two join vertices are an explicit
 two-vertex set in the host, and the induced remainder has order `n - 2`. -/

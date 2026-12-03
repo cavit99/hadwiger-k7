@@ -59,7 +59,7 @@ private theorem final_cut_lower {k : ℕ} {cut : Fin (k + 1) → ℕ} (hc : Stri
 /-- Apply KNTWbdtw Lemma 3.4 to the actual deleted neighbours in each layer.
 Every retained block has precisely the same set of contacts, including
 the possible empty set. -/
-theorem homogenise_contacts [Finite V] (ext : ExternalInputs)
+theorem homogenise_contacts [Finite V] (ext : BoundedTwExternalInputs)
     (hsize : (cylinderBlockCount t) ^ (S.ncard + 1) * S.ncard.factorial ≤ m) :
     ∃ (cut : Fin (cylinderBlockCount t + 1) → ℕ) (A : Set V),
       StrictMono cut ∧ (∀ j, cut j ≤ m) ∧ A ⊆ S ∧
@@ -113,7 +113,7 @@ theorem homogenise_contacts [Finite V] (ext : ExternalInputs)
 
 /-- Keep exactly the interval left by homogenisation. A deleted vertex
 moves to the exterior when none of this interval's layers sees it. -/
-theorem homogenised_drawn_slice [Finite V] (ext : ExternalInputs)
+theorem homogenised_drawn_slice [Finite V] (ext : BoundedTwExternalInputs)
     (hsize : (cylinderBlockCount t) ^ (S.ncard + 1) * S.ncard.factorial ≤ m)
     (E : DrawnCylindricalPortion P) :
     ∃ (cut : Fin (cylinderBlockCount t + 1) → ℕ) (A : Set V)
@@ -150,7 +150,7 @@ theorem homogenised_drawn_slice [Finite V] (ext : ExternalInputs)
 
 /-- The common contact set supplied by homogenisation is nonempty. This
 discharges Case 3 even when the original deleted set is nonempty. -/
-theorem homogenised_contact_set_nonempty [Finite V] (ext : ExternalInputs)
+theorem homogenised_contact_set_nonempty [Finite V] (ext : BoundedTwExternalInputs)
     (hG : IsSevenConnected G) {k : ℕ} {A : Set V} (Q : CylindricalPortion G A k t)
     (E : DrawnCylindricalPortion Q) (hsize : cylinderBlockCount t ≤ k) : A.Nonempty := by
   by_contra! h
@@ -161,7 +161,7 @@ theorem homogenised_contact_set_nonempty [Finite V] (ext : ExternalInputs)
 
 /-- The homogenised slice either has at least two deleted vertices, or
 has the clean block required by the singleton case. -/
-theorem homogenised_drawn_cases [Finite V] (ext : ExternalInputs) (hG : IsSevenConnected G)
+theorem homogenised_drawn_cases [Finite V] (ext : BoundedTwExternalInputs) (hG : IsSevenConnected G)
     (hsize : (cylinderBlockCount t) ^ (S.ncard + 1) * S.ncard.factorial ≤ m)
     (E : DrawnCylindricalPortion P) :
     ∃ (A : Set V) (n : ℕ) (Q : CylindricalPortion G A n t),

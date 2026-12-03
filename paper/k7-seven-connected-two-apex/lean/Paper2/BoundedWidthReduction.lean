@@ -56,7 +56,7 @@ instance either is two-apex or presents the repeated extreme-triple
 configuration on a clean path component. -/
 theorem two_apex_or_repeated_extreme_triple [Finite V]
     (D : GroupedRailSections G q m (groupedSectionCount w) (sectionGroupSize w))
-    (input : ExternalInputs) (cylinder : DrawnCylinderConclusion) (hm : 11 ≤ m)
+    (input : BoundedTwExternalInputs) (cylinder : DrawnCylinderConclusion) (hm : 11 ≤ m)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hq : 7 ≤ q) (hqw : q ≤ w) (j : Fin m) :
     IsTwoApex G ∨ Nonempty (RepeatedExtremeTriple D j w) := by
   classical
@@ -88,7 +88,7 @@ end GroupedRailSections
 
 /-- Exact reduction of the bounded-treewidth theorem at the manuscript
 order threshold to its remaining extreme-triple case. -/
-theorem boundedTreewidth_of_extreme_triple_with_rails (input : ExternalInputs)
+theorem boundedTreewidth_of_extreme_triple_with_rails (input : BoundedTwExternalInputs)
     (cylinder : DrawnCylinderConclusion)
     (extreme : ∀ {n q w : ℕ} {G : SimpleGraph (Fin n)}
       (D : GroupedRailSections G q (sectionPayload w) (groupedSectionCount w) (sectionGroupSize w))
@@ -110,7 +110,7 @@ theorem boundedTreewidth_of_extreme_triple_with_rails (input : ExternalInputs)
   · obtain ⟨T⟩ := h
     exact extreme D j hG hfree hq hqw hm T
 
-theorem boundedTreewidth_of_extreme_triple (input : ExternalInputs) (cylinder : DrawnCylinderConclusion)
+theorem boundedTreewidth_of_extreme_triple (input : BoundedTwExternalInputs) (cylinder : DrawnCylinderConclusion)
     (extreme : ∀ {n q w : ℕ} {G : SimpleGraph (Fin n)}
       (D : GroupedRailSections G q (sectionPayload w) (groupedSectionCount w) (sectionGroupSize w))
       (j : Fin (sectionPayload w)), IsSevenConnected G → ¬ HasK7Minor G → q ≤ w →

@@ -381,7 +381,7 @@ variable {V : Type} {G : SimpleGraph V} {S : Set V} {m t : ℕ}
 excludes an exterior return. The graph is planar after deleting the
 two contacts unless one middle-portal society contains a cross. -/
 theorem two_contact_planar_or_cross [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (ext : BoundedTwExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
     (hlen : cylinderBlockCount t ≤ m) (hS : S.ncard = 2)
     (contacts : ∀ i v, v ∈ S → ∃ x ∈ (P.layer i).verts, G.Adj x v) :
     IsPlanar (delete G S) ∨

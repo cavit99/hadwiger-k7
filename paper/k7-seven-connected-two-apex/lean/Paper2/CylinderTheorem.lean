@@ -136,7 +136,7 @@ end CylindricalPortion.MiddleShorePair
 
 /-- Theorem 5.3(2). Two contacts across a long cylindrical portion
 force the graph with those two vertices deleted to be planar. -/
-theorem theorem_5_3_2 [Finite V] (ext : ExternalInputs) (P : CylindricalPortion G S m t)
+theorem theorem_5_3_2 [Finite V] (ext : BoundedTwExternalInputs) (P : CylindricalPortion G S m t)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hlen : cylinderBlockCount t ≤ m)
     (hS : S.ncard = 2) (contacts : ∀ i v, v ∈ S → ∃ x ∈ (P.layer i).verts, G.Adj x v) :
     IsPlanar (delete G S) := by
@@ -146,7 +146,7 @@ theorem theorem_5_3_2 [Finite V] (ext : ExternalInputs) (P : CylindricalPortion 
       contacts hcross)).elim
 
 /-- Theorem 5.3(1). A sufficiently long drawn cylinder forces a two-apex graph. -/
-theorem theorem_5_3_1 (ext : ExternalInputs) : DrawnCylinderConclusion := by
+theorem theorem_5_3_1 (ext : BoundedTwExternalInputs) : DrawnCylinderConclusion := by
   intro V _ G S m t hG hfree hlen P E
   obtain ⟨E⟩ := E
   rcases P.reduce_drawn_cylinder_to_two ext ext.KNTWbdtw_4_1 ext.KNTWbdtw_8_1 hG hfree E hlen with

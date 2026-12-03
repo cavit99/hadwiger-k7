@@ -115,7 +115,7 @@ variable {V : Type} {G : SimpleGraph V} {q n groups g w : ℕ}
 variable {D : GroupedRailSections G q n groups g} {j : Fin n}
 variable (T : RepeatedExtremeTriple D j w)
 
-theorem planar_without_extra_stationary [Finite V] (input : ExternalInputs)
+theorem planar_without_extra_stationary [Finite V] (input : BoundedTwExternalInputs)
     (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g) (hlen : 1000 * (q + 2) < groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
     (rural : T.society.Rural)

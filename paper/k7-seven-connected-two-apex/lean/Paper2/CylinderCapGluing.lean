@@ -219,7 +219,7 @@ namespace CylindricalPortion
 the clean block, the exterior dichotomy, the cap crosses and the final
 planar gluing. -/
 theorem single_apex_two_apex [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
+    (ext : BoundedTwExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P)
     (a : V) (hS : S = {a}) (hlen : cylinderBlockCount t ≤ m) : IsTwoApex G := by
   obtain ⟨b, hb, ⟨E'⟩, Z, C, hZ, hL, hR⟩ :=
@@ -229,7 +229,7 @@ theorem single_apex_two_apex [Finite V] (P : CylindricalPortion G S m t)
 /-- Homogenisation reduces the drawn-cylinder theorem to common contact
 sets with at least two vertices. -/
 theorem homogenised_cases_ge_two [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
+    (ext : BoundedTwExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P)
     (hsize : cylinderBlockCount t ^ (S.ncard + 1) * S.ncard.factorial ≤ m) :
     IsTwoApex G ∨

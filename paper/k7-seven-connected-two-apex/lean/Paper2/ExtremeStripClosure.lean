@@ -95,7 +95,7 @@ theorem extra_attachment_only_far_from_zero [Finite V] (hn : 11 ≤ groups)
 /-- The actual exterior is rural in the normalized marked order.
 The optional stationary endpoint is covered by the same cap model
 after moving it through the far rail in an unused collar. -/
-theorem rural_from_zero [Finite V] (input : ExternalInputs) (hn : 11 ≤ groups)
+theorem rural_from_zero [Finite V] (input : BoundedTwExternalInputs) (hn : 11 ≤ groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hqw : q ≤ w) (side : T.side = 0) :
     T.society.Rural := by
   rcases T.rural_or_cross input hG with rural | cross
@@ -109,7 +109,7 @@ theorem rural_from_zero [Finite V] (input : ExternalInputs) (hn : 11 ≤ groups)
 /-- With no additional stationary attachment, the actual exterior is
 rural. Every cross would have four ordinary portal ends and give one
 of the cap models of Figure 4. -/
-theorem rural_without_extra_stationary_from_zero [Finite V] (input : ExternalInputs)
+theorem rural_without_extra_stationary_from_zero [Finite V] (input : BoundedTwExternalInputs)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hqw : q ≤ w) (side : T.side = 0)
     (extra : D.grouped.advancingSectionStationary T.first_lt_last.le T.rail \ T.triple = ∅) :
     T.society.Rural := by
@@ -125,7 +125,7 @@ theorem rural_without_extra_stationary_from_zero [Finite V] (input : ExternalInp
 
 /-- When the triple has no fourth stationary attachment, the graph
 after deleting the triple has the glued planar embedding. -/
-theorem planar_extreme_without_extra_from_zero [Finite V] (input : ExternalInputs)
+theorem planar_extreme_without_extra_from_zero [Finite V] (input : BoundedTwExternalInputs)
     (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g) (hlen : 1000 * (q + 2) < groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hqw : q ≤ w) (side : T.side = 0)
     (extra : D.grouped.advancingSectionStationary T.first_lt_last.le T.rail \ T.triple = ∅) :
@@ -166,7 +166,7 @@ theorem draw_reflected_extreme_from_zero [Finite V] (hn : 11 ≤ groups)
 
 /-- A rural exterior yields the planar graph after deleting the
 triple, with a full drawing of the marked rail preserved. -/
-theorem planar_extreme_of_rural_from_zero [Finite V] (input : ExternalInputs)
+theorem planar_extreme_of_rural_from_zero [Finite V] (input : BoundedTwExternalInputs)
     (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g) (hlen : 1000 * (q + 2) < groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (side : T.side = 0)
     (rural : T.society.Rural) :
@@ -186,7 +186,7 @@ theorem planar_extreme_of_rural_from_zero [Finite V] (input : ExternalInputs)
 
 /-- In the actual glued drawing the entire marked extreme rail
 belongs to the frontier of one face. -/
-theorem exposed_extreme_of_rural_from_zero [Finite V] (input : ExternalInputs)
+theorem exposed_extreme_of_rural_from_zero [Finite V] (input : BoundedTwExternalInputs)
     (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g) (hlen : 1000 * (q + 2) < groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (side : T.side = 0)
     (rural : T.society.Rural) :
@@ -282,7 +282,7 @@ include T in
 /-- The extreme-triple branch gives an actual four-connected planar
 deletion and its marked return frame, with the outer rim segment in
 the frontier of one face. The cap cross is excluded in either order. -/
-theorem exposed_rural_configuration [Finite V] (input : ExternalInputs)
+theorem exposed_rural_configuration [Finite V] (input : BoundedTwExternalInputs)
     (hq : 7 ≤ q) (hm : 11 ≤ n) (hg : 7 ≤ g) (hlen : 1000 * (q + 2) < groups)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hqw : q ≤ w) :
     ∃ M : RuralStrip.MarkedRimPair D.grouped,

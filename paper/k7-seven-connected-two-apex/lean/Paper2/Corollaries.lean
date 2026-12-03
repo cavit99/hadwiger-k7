@@ -10,7 +10,7 @@ namespace Paper2
 
 open SimpleGraph
 
-theorem order_bound_minDegree (ext : ExternalInputs) {n} {G : SimpleGraph (Fin n)}
+theorem order_bound_minDegree_of_euler (euler : PlanarEulerBound) {n} {G : SimpleGraph (Fin n)}
     (hconn : IsSevenConnected G) (hdeg : MinDegree G 8) : ¬ IsTwoApex G := by
   rintro ⟨S, hS, hp⟩
   have hn : 7 < n := by simpa using hconn.1
@@ -21,8 +21,12 @@ theorem order_bound_minDegree (ext : ExternalInputs) {n} {G : SimpleGraph (Fin n
     have hd := degree_delete_add (G := G) S v
     omega
   have hsum := edges_ge_of_minDegree hmin
-  have hEuler := (ext.Euler (delete G S) (by omega) hp).1
+  have hEuler := (euler (delete G S) (by omega) hp).1
   omega
+
+theorem order_bound_minDegree (ext : ExternalInputs) {n} {G : SimpleGraph (Fin n)}
+    (hconn : IsSevenConnected G) (hdeg : MinDegree G 8) : ¬ IsTwoApex G :=
+  order_bound_minDegree_of_euler ext.Euler hconn hdeg
 
 /-- Corollary 1.2, with the threshold shared by all three corollaries. -/
 theorem corollary_1_2 (ext : ExternalInputs) {N₇ : ℕ}

@@ -143,7 +143,7 @@ namespace GroupedRailSections
 hypotheses once the clean grouped interval has been selected. -/
 theorem two_apex_of_recurrent_cycle [Finite V]
     (D : GroupedRailSections G q m (groupedSectionCount w) (sectionGroupSize w))
-    (input : ExternalInputs) (close : DrawnCylinderConclusion) (hm : 11 ≤ m)
+    (input : BoundedTwExternalInputs) (close : DrawnCylinderConclusion) (hm : 11 ≤ m)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hq : 7 ≤ q) (hqw : q ≤ w)
     {t : ℕ} (ht : 3 ≤ t) (ρ : Fin t ↪ Fin q) (moving : ∀ r, ¬ D.fine.Stationary (ρ r))
     (j : Fin m) (cycle : ∀ r s, (railCycle t).Adj r s ↔

@@ -274,7 +274,7 @@ theorem pageFan_planar [Finite V] (i : Fin 3) (f : Fin m ↪ V) (hm : 0 < m)
 /-- The isolated four-rail claw contradicts the page counts once the
 host twists and tunnels are excluded. Every page is drawn from the
 actual rail decomposition using KNTW's disc lemma. -/
-theorem no_long_claw [Finite V] (ext : ExternalInputs) (bipartiteEuler : BipartiteEulerBound)
+theorem no_long_claw [Finite V] (ext : BoundedTwExternalInputs) (bipartiteEuler : BipartiteEulerBound)
     (hG : IsSevenConnected G) (hD : D.Homogeneous) (hlen : a.val + 7 ≤ b.val)
     (stable : C.hostBoundary.inducedLinkage.StableBridges)
     (adjacent : ∀ j : Fin 3, D.BridgeAdjacent hab.le (C.label 0) (C.label j.succ))

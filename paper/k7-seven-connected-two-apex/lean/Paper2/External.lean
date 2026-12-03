@@ -19,26 +19,20 @@ def BipartiteEulerBound : Prop :=
   ∀ {W : Type} [Finite W] (J : SimpleGraph W), 3 ≤ order W → IsPlanar J → J.Colorable 2 →
     edgeCount J ≤ 2 * order W - 4
 
-/-- Literature inputs used by the introduction. The manuscript's own
-structural theorems are passed separately as `PaperObligations`. -/
-structure ExternalInputs : Prop where
-  /-- Euler's planar edge bound and its triangulation equality case. -/
-  Euler :
-    ∀ {V : Type} [Finite V] (G : SimpleGraph V), 3 ≤ order V → IsPlanar G →
+/-- Euler’s planar edge bound and its triangulation equality case. -/
+def PlanarEulerBound : Prop :=
+  ∀ {V : Type} [Finite V] (G : SimpleGraph V), 3 ≤ order V → IsPlanar G →
       edgeCount G ≤ 3 * order V - 6 ∧
         (edgeCount G = 3 * order V - 6 ↔ IsTriangulation G)
+
+/-- Literature inputs used in the bounded-treewidth proof. -/
+structure BoundedTwExternalInputs : Prop where
+  Euler : PlanarEulerBound
   /-- The bipartite form of Euler's planar edge bound. -/
   EulerBipartite : BipartiteEulerBound
   /-- The planar direction of Wagner's complete-minor exclusion. -/
   Wagner1937 :
     ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → ¬ IsMinor (clique 5) G
-  /-- Robertson–Sanders–Seymour–Thomas, the Four Colour Theorem. -/
-  RSST1997 :
-    ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4
-  /-- Mader, Satz 6, specialised to seven colours and proper-minor minimality. -/
-  Mader1968b :
-    ∀ {n} (G : SimpleGraph (Fin n)), G.Colorable 7 →
-      MinorMinimalNonSixColourable G → IsEmpty (G ≃g clique 7) → IsSevenConnected G
   /-- Kawarabayashi–Norine–Thomas–Wollan, consecutive record unions. -/
   KNTWbdtw : KNTWbdtw_3_4
   /-- The disjoint-path rerouting and pocket conclusion of Lemma 2.1. -/
@@ -56,8 +50,20 @@ structure ExternalInputs : Prop where
   KNTWbdtw_8_1 : Paper2.KNTWbdtw_8_1
   /-- Norin–Thomas (10.2), two hubs. -/
   NT2016 : OrdinaryPinwheel.NT2016_10_2
-  /-- Mader's extremal bound for a complete minor of order seven. -/
+
+/-- Literature inputs used by the introduction. -/
+structure ExternalInputs : Prop extends BoundedTwExternalInputs where
+  /-- Robertson–Sanders–Seymour–Thomas, the Four Colour Theorem. -/
+  RSST1997 :
+    ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4
+  /-- Mader, Satz 6, specialised to seven colours and proper-minor minimality. -/
+  Mader1968b :
+    ∀ {n} (G : SimpleGraph (Fin n)), G.Colorable 7 →
+      MinorMinimalNonSixColourable G → IsEmpty (G ≃g clique 7) → IsSevenConnected G
+  /-- Mader’s extremal bound for a complete minor of order seven. -/
   Mader1968a :
     ∀ {n} (G : SimpleGraph (Fin n)), 5 ≤ n → ¬ HasK7Minor G → edgeCount G ≤ 5 * n - 15
+
+instance : Coe ExternalInputs BoundedTwExternalInputs := ⟨ExternalInputs.toBoundedTwExternalInputs⟩
 
 end Paper2

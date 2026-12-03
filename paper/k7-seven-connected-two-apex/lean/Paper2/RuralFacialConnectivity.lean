@@ -14,7 +14,7 @@ variable {M : MarkedRimPair D} (R : OrderedRimPair M)
 
 /-- The universal facial fan is planar in the actual embedding. Its
 nonalternation theorem gives connectivity after deleting the rim. -/
-theorem connected_off_facial_rim [Finite V] (input : ExternalInputs) (hom : D.Homogeneous)
+theorem connected_off_facial_rim [Finite V] (input : BoundedTwExternalInputs) (hom : D.Homogeneous)
     (hJ : IsKConnected 4 (delete G (range M.apices)))
     (E : HP25.PlaneEmbedding G (range M.apices)ᶜ)
     (inside : E.U ⊆ Surface.closedInner (R.facialCurve E)) :

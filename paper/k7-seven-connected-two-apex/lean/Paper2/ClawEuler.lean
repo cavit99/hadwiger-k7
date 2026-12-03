@@ -213,7 +213,7 @@ variable (C : IsolatedRailClaw D hab)
 
 /-- An exterior fan on each page suffices for both geometric edge
 inequalities, using the ordinary and bipartite forms of Euler's bound. -/
-theorem no_long_claw_of_planar_fans [Finite V] (ext : ExternalInputs)
+theorem no_long_claw_of_planar_fans [Finite V] (ext : BoundedTwExternalInputs)
     (bipartiteEuler : BipartiteEulerBound)
     (hG : IsSevenConnected G) (hD : D.Homogeneous) (hlen : a.val + 7 ≤ b.val)
     (stable : C.hostBoundary.inducedLinkage.StableBridges)

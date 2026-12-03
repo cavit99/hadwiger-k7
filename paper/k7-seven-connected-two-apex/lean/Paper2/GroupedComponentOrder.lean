@@ -12,7 +12,7 @@ open Set SimpleGraph SectionRailBoundary
 variable {V : Type} {G : SimpleGraph V} {q m n g : ℕ}
 variable (D : GroupedRailSections G q m n g)
 
-theorem advancing_degree_le_two [Finite V] (input : ExternalInputs)
+theorem advancing_degree_le_two [Finite V] (input : BoundedTwExternalInputs)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hq : 7 ≤ q)
     (hlen : 1000 * (q + 2) < n) {a b : Fin (n + 1)} (hab : a < b)
     (hspan : a.val + 7 ≤ b.val)
@@ -46,7 +46,7 @@ theorem advancing_degree_le_two [Finite V] (input : ExternalInputs)
     · exact (hne (Fin.succ_injective _ he)).elim
     · exact (Fin.succ_ne_zero i he).elim
 
-private theorem degree_of_clean_run [Finite V] (input : ExternalInputs)
+private theorem degree_of_clean_run [Finite V] (input : BoundedTwExternalInputs)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (hq : 7 ≤ q)
     (hlong : 1000 * (q + 2) < n) {a len : ℕ} (h : a + len ≤ n) (hL : 7 ≤ len)
     (clean : ∀ i : Fin n, a ≤ i.val → i.val < a + len → ∀ e,
@@ -68,7 +68,7 @@ consecutive interval of length L and a path or cycle order on each
 advancing component, with at least two rails in every component. -/
 theorem lemma_5_6 [Finite V] {w : ℕ}
     (D : GroupedRailSections G q m (groupedSectionCount w) (sectionGroupSize w))
-    (input : ExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (input : BoundedTwExternalInputs) (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
     (hq : 7 ≤ q) (hqw : q ≤ w) :
     ∃ a, a + cleanSectionCount w ≤ groupedSectionCount w ∧
       (∀ i : Fin (groupedSectionCount w), a ≤ i.val → i.val < a + cleanSectionCount w →

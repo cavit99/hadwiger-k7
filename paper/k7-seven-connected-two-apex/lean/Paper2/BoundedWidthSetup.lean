@@ -48,7 +48,7 @@ private theorem section_stationary_eq {V : Type} {G : SimpleGraph V} {q n : ℕ}
 /-- At the exact paper threshold, Lemma 5.4 supplies one common system of
 rerouted rails. Every slab of this system has stable moving bridges,
 including the ones formed in the second homogenisation and grouping. -/
-theorem normalised_rails_of_large_order (input : ExternalInputs)
+theorem normalised_rails_of_large_order (input : BoundedTwExternalInputs)
     {n w : ℕ} (G : SimpleGraph (Fin n)) (hconn : IsSevenConnected G)
     (hfree : ¬ HasK7Minor G) (hw : Treewidth G ≤ w) (horder : N₀ w ≤ n) :
     ∃ q, 7 ≤ q ∧ q ≤ w ∧
@@ -143,7 +143,7 @@ end GroupedRailSections
 
 /-- Lemma 5.4 and the prescribed grouping at `N₀(w)`, including the two
 applications of the record-union theorem. -/
-theorem grouped_rail_sections_of_large_order (input : ExternalInputs)
+theorem grouped_rail_sections_of_large_order (input : BoundedTwExternalInputs)
     {n w : ℕ} (G : SimpleGraph (Fin n)) (hconn : IsSevenConnected G)
     (hfree : ¬ HasK7Minor G) (hw : Treewidth G ≤ w) (horder : N₀ w ≤ n) :
     ∃ q, 7 ≤ q ∧ q ≤ w ∧ Nonempty (GroupedRailSections G q (sectionPayload w) (groupedSectionCount w) (sectionGroupSize w)) := by

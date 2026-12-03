@@ -301,7 +301,7 @@ theorem hasK7Minor_of_three_contacts [Finite V] (P : CylindricalPortion G S m t)
 case. The cases with zero, one, or three or more common contacts
 are closed from the actual homogenised portion. -/
 theorem reduce_drawn_cylinder_to_two [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
+    (ext : BoundedTwExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P)
     (hsize : cylinderBlockCount t ^ (S.ncard + 1) * S.ncard.factorial ≤ m) :
     IsTwoApex G ∨

@@ -18,7 +18,7 @@ namespace CylindricalPortion
 /-- Cases with at least two common contacts have a real amalgamated
 cylindrical portion whose every layer sees every retained apex. -/
 theorem homogenised_grouped_or_two_apex [Finite V] (P : CylindricalPortion G S m t)
-    (ext : ExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
+    (ext : BoundedTwExternalInputs) (inputReturns : KNTWbdtw_4_1) (inputCrosses : KNTWbdtw_8_1)
     (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (E : DrawnCylindricalPortion P)
     (hsize : cylinderBlockCount t ^ (S.ncard + 1) * S.ncard.factorial ≤ m) :
     IsTwoApex G ∨

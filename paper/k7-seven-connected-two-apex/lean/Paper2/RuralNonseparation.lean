@@ -328,7 +328,7 @@ theorem cyclic_alternating_k5 {c : J.Walk v v} (hc : c.IsCycle)
 
 /-- With no vertices behind the facial cycle, the universal fan and
 the minimum degree four contradict Euler's edge bound. -/
-theorem off_rim_nonempty [Finite V] (input : ExternalInputs) (hJ : IsKConnected 4 J)
+theorem off_rim_nonempty [Finite V] (input : BoundedTwExternalInputs) (hJ : IsKConnected 4 J)
     (rim : Set V) (planar : IsPlanar (ClawAugmentation.exteriorFan J rim)) :
     (rimᶜ : Set V).Nonempty := by
   by_contra hn
@@ -345,7 +345,7 @@ theorem off_rim_nonempty [Finite V] (input : ExternalInputs) (hJ : IsKConnected 
 
 /-- The complement of a literal facial cycle is connected. The
 planarity input is the drawing of its universal facial fan. -/
-theorem connected_off_facial_cycle [Finite V] (input : ExternalInputs) (hJ : IsKConnected 4 J)
+theorem connected_off_facial_cycle [Finite V] (input : BoundedTwExternalInputs) (hJ : IsKConnected 4 J)
     {c : J.Walk v v} (hc : c.IsCycle)
     (planar : IsPlanar (ClawAugmentation.exteriorFan J (walkVertices c))) :
     (J.induce (walkVertices c)ᶜ).Connected := by
