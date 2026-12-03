@@ -66,6 +66,9 @@ public import Paper2.ExtHT2018.FixedMeshTwins
 public import Paper2.ExtHT2018.ProjectedCycle
 public import Paper2.ExtHT2018.CrossArms
 public import Paper2.ExtHT2018.CrossCorners
+public import Paper2.ExtHT2018.PatchCrossPaths
+public import Paper2.ExtHT2018.NoExpansionJumps
+public import Paper2.ExtHT2018.TriangleAttachment
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
