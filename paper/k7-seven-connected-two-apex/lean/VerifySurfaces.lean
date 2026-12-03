@@ -39,6 +39,11 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.LiteralDrawing.designated_face_preservation
 
 #check_surface_axioms Paper2.Surfaces.klein_obstruction_of_minDegree
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.CyclicFour.four_le_ncard
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.Enlargement.triangular_cases
+#check_surface_axioms Paper2.Surfaces.HegdeThomas.HasLocallyPlanarExtension
+#check_surface_axioms Paper2.Surfaces.SurfaceExternalInputs.HT2018_2_1
+#check_surface_axioms Paper2.Surfaces.klein_exclusion_of_disk_system
 #check_surface_axioms Paper2.Surfaces.cor_3_3_of_triangulation
 #check_surface_axioms Paper2.Surfaces.projective_faceWidth_exclusion
 #check_surface_axioms Paper2.Surfaces.ArrangementSkeleton.isMinor
