@@ -69,3 +69,7 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.kntwbdtw_2_3_of_spanning_rails
 #print axioms Paper2.ExtBridges.kntwbdtw_2_4_cyclic_of_spanning_rails
 #print axioms Paper2.ExtBridges.PanelTripod.twist_of_offrail_exit
+#print axioms Paper2.ExtBridges.PanelTripod.same_rail_offrail_escape
+#print axioms Paper2.ExtBridges.railPanel_no_cross_of_no_obstructions
+#print axioms Paper2.ExtBridges.kntwbdtw_2_3
+#print axioms Paper2.ExtBridges.kntwbdtw_2_4_cyclic

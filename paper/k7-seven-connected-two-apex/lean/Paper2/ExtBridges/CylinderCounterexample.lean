@@ -10,7 +10,7 @@ namespace Paper2
 open SectionRailBoundary (railCyclicNext)
 
 /-- The cylinder alternative with consecutive rails interpreted cyclically. -/
-def KNTWbdtw_2_4_cyclic : Prop :=
+@[expose] def KNTWbdtw_2_4_cyclic : Prop :=
   ∀ {V : Type} [Finite V] {G : SimpleGraph V} {k : ℕ} (R : SectionRailBoundary G k),
     3 ≤ k → R.inducedLinkage.StableBridges → R.PortalFourConnected →
     (k = 3 → R.NoTripleBridge) →

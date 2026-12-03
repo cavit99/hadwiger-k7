@@ -252,4 +252,39 @@ theorem kntwbdtw_2_3_of_spanning_rails [Finite V] (R : SectionRailBoundary G k)
   refine Or.inl (discDrawing_of_crossFree_panels R (by omega) stable hconn hj fun p => ?_)
   exact railPanel_no_cross_of_spanning_rails R stable spanning _ p.property ht
 
+theorem attachments_of_panel_assignment (R : SectionRailBoundary G k)
+    (C : (G.induce (R.vertices \ R.rails)).ConnectedComponent)
+    (h : ∃ i j : Fin k, ∀ l, R.OffRailAttaches C l → l = i ∨ l = j)
+    {a b : Fin k} (hne : a ≠ b) (ha : R.OffRailAttaches C a) (hb : R.OffRailAttaches C b)
+    {l : Fin k} (hl : R.OffRailAttaches C l) : l = a ∨ l = b := by
+  obtain ⟨i, j, hs⟩ := h
+  rcases hs a ha with h | h <;> rcases hs b hb with h' | h' <;> subst a b
+  · exact (hne rfl).elim
+  · exact hs l hl
+  · exact (hs l hl).symm
+  · exact (hne rfl).elim
+
+/-- The disc drawing and obstruction alternatives of KNTW Lemma 2.3. -/
+theorem kntwbdtw_2_3 : KNTWbdtw_2_3 := by
+  intro V _ G k R hk stable hconn
+  by_cases h : k = 1
+  · subst k
+    exact Or.inl (discDrawing_width_one R stable hconn)
+  by_cases hj : R.HasJump railLinearNext
+  · exact Or.inr (Or.inl hj)
+  by_cases ht : R.HasTwist railLinearNext
+  · exact Or.inr (Or.inr (Or.inl ht))
+  by_cases hn : R.HasTunnel railLinearNext
+  · exact Or.inr (Or.inr (Or.inr hn))
+  refine Or.inl (discDrawing_of_crossFree_panels R (by omega) stable hconn hj fun p => ?_)
+  refine railPanel_no_cross_of_no_obstructions R _ p.property ?_ ?_ stable hconn ht hj hn
+  · intro a b l hab hbl h₁ h₂
+    have he : b.val ≠ l.val := fun h => hbl (Fin.ext h)
+    unfold railLinearNext at *
+    omega
+  · intro C a b hab ha hb l hl
+    apply attachments_of_panel_assignment R C _ hab ha hb hl
+    obtain ⟨i, j, _, _, _, h⟩ := offRail_linear_pair R hconn stable hj C
+    exact ⟨i, j, h⟩
+
 end Paper2.ExtBridges

@@ -271,4 +271,28 @@ theorem kntwbdtw_2_4_cyclic_of_spanning_rails [Finite V] (R : SectionRailBoundar
   refine Or.inl (cylinderDrawing_of_crossFree_panels R hk stable hconn noTriple hj fun p => ?_)
   exact railPanel_no_cross_of_spanning_rails R stable spanning _ p.property ht
 
+/-- The cylinder drawing and obstruction alternatives with cyclic
+consecutiveness, including the pair across the closing seam. -/
+theorem kntwbdtw_2_4_cyclic : KNTWbdtw_2_4_cyclic := by
+  intro V _ G k R hk stable hconn noTriple
+  by_cases hj : R.HasJump railCyclicNext
+  · exact Or.inr (Or.inl hj)
+  by_cases ht : R.HasTwist railCyclicNext
+  · exact Or.inr (Or.inr (Or.inl ht))
+  by_cases hn : R.HasTunnel railCyclicNext
+  · exact Or.inr (Or.inr (Or.inr hn))
+  refine Or.inl (cylinderDrawing_of_crossFree_panels R hk stable hconn noTriple hj fun p => ?_)
+  refine railPanel_no_cross_of_no_obstructions R _ p.property ?_ ?_ stable hconn ht hj hn
+  · intro a b l hab hbl h₁ h₂
+    have he : b.val ≠ l.val := fun h => hbl (Fin.ext h)
+    have h₀ := a.isLt
+    have h₁' := b.isLt
+    have h₂' := l.isLt
+    unfold railCyclicNext railLinearNext at *
+    omega
+  · intro C a b hab ha hb l hl
+    apply attachments_of_panel_assignment R C _ hab ha hb hl
+    obtain ⟨i, j, _, _, _, h⟩ := offRail_cyclic_pair R hk hconn stable hj noTriple C
+    exact ⟨i, j, h⟩
+
 end Paper2.ExtBridges
