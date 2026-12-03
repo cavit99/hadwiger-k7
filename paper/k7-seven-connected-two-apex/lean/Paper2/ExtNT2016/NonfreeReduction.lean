@@ -57,7 +57,11 @@ theorem exists_tripod_or_adjacent_escape_of_counterexample [Finite V] (M : Feasi
       ∃ hS : S'.carrier.verts ⊆ (range hubs)ᶜ,
         let T := restrictLadder S' hS
         ∃ (A : FaceAllocation T) (F : LadderFace) (e : LadderEdge), F.uses e ∧
-          ((∃ (rev : Bool) (d : ↥(range hubs)ᶜ) (W : SameSegmentTripod T e rev d),
+          ((∃ (rev : Bool) (o : Fin (F.boundaryList T).length) (d : ↥(range hubs)ᶜ)
+            (W : SameSegmentTripod T e rev d),
+            let p := directedPath T (e, rev)
+            (∀ j ≤ p.length, (F.boundaryList T).get (cycleAdvance o j) = p.getVert j) ∧
+            (∀ j, (F.boundaryList T).get j ∈ segmentVerts T e ↔ cycleOffset o j ≤ p.length) ∧
             d ∈ F.boundary T ∧ {x | x ∈ W.first.walk.support} ⊆ A.patchVerts F ∧
               {x | x ∈ W.second.walk.support} ⊆ A.patchVerts F) ∨
           (∃ (rev : Bool) (o : Fin (F.boundaryList T).length) (Y : SameSegmentCyclicCross T F o),
@@ -87,7 +91,7 @@ theorem exists_tripod_or_adjacent_escape_of_counterexample [Finite V] (M : Feasi
     rcases hObs with ⟨⟨R⟩⟩ | hE
     · obtain ⟨W, _, _, _, h₁, h₂⟩ :=
         exists_sameSegment_tripod_from_cyclic_cross Y A hY e rev hGet hI h₀ h₁ h₂ h₃ R
-      exact Or.inl ⟨rev, _, W, hFoot 3, h₁, h₂⟩
+      exact Or.inl ⟨rev, o, _, W, hGet, hI, hFoot 3, h₁, h₂⟩
     · exact Or.inr ⟨rev, o, Y, hGet, hI, hY, h₀, h₁, h₂, h₃, hE⟩
 
 end Paper2.ExtNT2016
