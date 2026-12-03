@@ -5,3 +5,4 @@ public import Paper2.ExtKNTW18.Configurations
 public import Paper2.ExtKNTW18.RuralLift
 public import Paper2.ExtKNTW18.Depth
 public import Paper2.ExtKNTW18.ConsecutiveCrosses
+public import Paper2.ExtKNTW18.Triangle
