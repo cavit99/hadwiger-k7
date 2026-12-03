@@ -520,6 +520,7 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_polygonal_registration_of_topological_drawing
 #print axioms Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc
 #print axioms Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover
+#print axioms Paper2.HighTangle.k7_minor_of_nested_receiver
 
 open Lean Elab Command in
 run_cmd do
@@ -1041,7 +1042,8 @@ run_cmd do
       ``Paper2.HighTangle.polygonalize_receiver_fixed_vertices,
       ``Paper2.HighTangle.receiver_polygonal_registration_of_topological_drawing,
       ``Paper2.HighTangle.receiver_polygonal_registration_of_ordered_disc,
-      ``Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover] do
+      ``Paper2.HighTangle.exists_plane_torso_with_mixed_facial_cover,
+      ``Paper2.HighTangle.k7_minor_of_nested_receiver] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

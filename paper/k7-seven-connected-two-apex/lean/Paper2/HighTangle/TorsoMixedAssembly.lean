@@ -5,12 +5,14 @@ public import Paper2.HighTangle.MixedSupportReservations
 public import Paper2.HighTangle.TorsoExceptionalAnchors
 public import Paper2.HighTangle.TorsoMarkExpansion
 public import Paper2.HighTangle.TorsoTreewidthMarks
+import GraphMinor.Surface.InvarianceOfDomain
+import GraphMinor.Surface.SurfaceGraph
 
 @[expose] public section
 
 namespace Paper2.HighTangle
 
-open GraphMinor.HP25 Set SimpleGraph
+open GraphMinor.HP25 GraphMinor.Surface Set SimpleGraph Topology
 
 variable {V X W : Type} {G : SimpleGraph V}
 
@@ -51,6 +53,46 @@ private theorem incident_line_of_retained_vertex {F : SimpleGraph X} {marks : Se
   subst w'
   exact hw' ▸ he
 
+private theorem open_embedding_off_contracted_bag_edges [Finite X] {F : SimpleGraph X}
+    {H : SimpleGraph W} {M : MinorModel H F} {d : PlaneEmbedding F univ} (P : PlaneMinor d M) :
+    IsOpenEmbedding (fun z : ↥(drawnBagEdges d M)ᶜ => P.pointMap z.val) := by
+  let I := {uv : X × X // F.Adj uv.1 uv.2 ∧ ∃ w, uv.1 ∈ M.bag w ∧ uv.2 ∈ M.bag w}
+  have hEq : drawnBagEdges d M = ⋃ uv : I, d.line uv.val.1 uv.val.2 := by
+    ext z
+    constructor
+    · rintro ⟨w, u, hu, v, hv, huv, hz⟩
+      exact mem_iUnion.2 ⟨⟨(u, v), huv, w, hu, hv⟩, hz⟩
+    · intro hz
+      obtain ⟨⟨⟨u, v⟩, e, w, hu, hv⟩, h⟩ := mem_iUnion.1 hz
+      exact ⟨w, u, hu, v, hv, e, h⟩
+  have hO : IsOpen (drawnBagEdges d M)ᶜ := by
+    rw [hEq]
+    exact (isCompact_iUnion (fun uv : I => (d.isLine uv.val.1 (mem_univ _) uv.val.2 (mem_univ _)
+      uv.2.1).isCompact)).isClosed.isOpen_compl
+  refine .of_continuous_injective_isOpenMap (P.continuous.comp continuous_subtype_val)
+    (fun x y h => Subtype.ext (P.single x.val x.2 y.val h)) ?_
+  intro S hS
+  have hImage : IsOpen (Subtype.val '' S) := hO.isOpenEmbedding_subtypeVal.isOpenMap _ hS
+  rw [show (fun z : ↥(drawnBagEdges d M)ᶜ => P.pointMap z.val) '' S =
+    P.pointMap '' (Subtype.val '' S) by rw [image_image]]
+  exact isOpen_image_of_injOn hImage P.continuous.continuousOn (fun x hx y hy he =>
+    P.single x (by obtain ⟨u, _, rfl⟩ := hx; exact u.2) y he)
+
+private theorem retained_anchor_off_contracted_bag_edges {F : SimpleGraph X} {marks : Set X}
+    (B : AnchoredTorso F marks) (d : PlaneEmbedding F univ) (v : B.Vertex)
+    (hv : F.neighborSet (B.anchor v) ⊆ range B.anchor) :
+    d.pt (B.anchor v) ∉ drawnBagEdges d B.model := by
+  rintro ⟨w, x, hx, y, hy, e, hz⟩
+  have singleton : B.model.bag v = {B.anchor v} := B.singleton_of_retained_neighbours v hv
+  have owner {z : X} (h : z = B.anchor v) (hz' : z ∈ B.model.bag w) : w = v := by
+    by_contra hn
+    exact Set.disjoint_left.1 (B.model.disjoint hn) hz' (h.symm ▸ B.anchored v)
+  have he := d.avoid x (mem_univ _) y (mem_univ _) e (B.anchor v) (mem_univ _) hz
+  have hw : w = v := he.elim (fun h => owner h.symm hx) (fun h => owner h.symm hy)
+  subst w
+  exact e.ne ((show x ∈ ({B.anchor v} : Set X) from singleton ▸ hx).trans
+    (show y ∈ ({B.anchor v} : Set X) from singleton ▸ hy).symm)
+
 /-- The anchored plane torso with the mixed facial cover of Lemma 4.5. -/
 theorem exists_plane_torso_with_mixed_facial_cover [Finite V] (st : ST1993_1_4) (fmw : FMW2013_9)
     (hc : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
@@ -73,8 +115,12 @@ theorem exists_plane_torso_with_mixed_facial_cover [Finite V] (st : ST1993_1_4) 
       R.card ≤ r ∧ n + 1 ≤ (range B.anchor ∩ Subtype.val ⁻¹' K).ncard ∧
       E.card ≤ 4 * e + 60 * T.card + 4 * 61 * q ∧
       (faces : Set (Set ℂ)) ⊆ P.drawing.faces ∧ faces.card ≤ 6 * 60 * s ∧
+      IsOpenEmbedding (fun z : ↥(drawnBagEdges (induced_plane_drawing d ((R : Set X)ᶜ)) B.model)ᶜ =>
+        P.pointMap z.val) ∧
       (∀ v ∉ E, a '' B.graph.neighborSet v = (G.induce X).neighborSet (a v) ∧
         (labels v).ncard ≤ 3 ∧
+        d.pt (a v) ∉ drawnBagEdges (induced_plane_drawing d ((R : Set X)ᶜ)) B.model ∧
+        P.drawing.pt v = P.pointMap (d.pt (a v)) ∧
         (∀ w, B.graph.Adj v w →
           P.drawing.line v w = P.pointMap '' d.line (a v) (a w)) ∧
         (∀ u w, B.graph.Adj v u → B.graph.Adj u w → B.graph.Adj v w →
@@ -285,12 +331,14 @@ theorem exists_plane_torso_with_mixed_facial_cover [Finite V] (st : ST1993_1_4) 
     intro x hx
     obtain ⟨v, hv, he⟩ := mem_iUnion₂.1 (hsub ((Set.toFinite L').mem_toFinset.1 hx))
     exact ⟨v, hv, he.2⟩
-  refine ⟨R, L, B, P, E, faces, hR, hbig, ?_, hf, ?_, ?_, ?_, ?_⟩
+  refine ⟨R, L, B, P, E, faces, hR, hbig, ?_, hf, ?_, open_embedding_off_contracted_bag_edges P, ?_, ?_, ?_⟩
   · change E.card ≤ 4 * e + 60 * T.card + 4 * 61 * q
     omega
   · simpa [triples, Finset.card_powersetCard] using hfCard
   · intro v hv
     exact ⟨extNbr hv, (good₀ hv).2.2.2.2,
+      retained_anchor_off_contracted_bag_edges B _ v (good₀ hv).1,
+      P.points v (B.anchor v) (B.anchored v),
       fun w e => incident_line_of_retained_vertex B P v w (good₀ hv).1 e,
       fun u w evu euw evw => triangle_facial_of_no_degree_three_neighbour P.drawing
         B.threeConnected B.internallyConnected evu euw evw (hreg v hv)⟩

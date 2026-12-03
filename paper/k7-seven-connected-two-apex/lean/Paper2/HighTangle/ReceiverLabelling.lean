@@ -1,13 +1,14 @@
 module
 
 public import Paper2.HighTangle.ReceiverPortMove
+public import Paper2.HighTangle.Society
 public import Paper2.HandoffLifting
 
 @[expose] public section
 
 namespace Paper2.HighTangle
 
-open Set SimpleGraph
+open Set SimpleGraph GraphMinor.GM09
 
 variable {V : Type} {G : SimpleGraph V}
 
@@ -286,5 +287,26 @@ theorem k7_minor_of_assembled_receiver {U : Type} [Finite U] {K : SimpleGraph U}
   obtain ⟨x, hx, hxS⟩ := hN j
   obtain ⟨v, hv, e⟩ := labels x hxS
   exact ⟨v, ⟨x, hx, hv⟩, e⟩
+
+/-- The nested obstruction supplies the six branch sets in the
+reconstructed society. The port count and the two marked vertices
+on each port arm allow all six sets to be joined to the apex. -/
+theorem k7_minor_of_nested_receiver (kntw : KNTWlarge_11_1_11_2) :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {U E : Type} (S : Society U E), IsNestedSociety S L →
+      HasSocietyObstruction S → ∀ (a : V) (R : MinorModel S.G.toSimpleGraph (delete G {a}))
+        (marks : Set S.G.vertexSet),
+        (∀ D : (delete S.G.toSimpleGraph marks).ConnectedComponent, let W := componentVertices D
+          (S.G.toSimpleGraph.induce (W ∪ boundary S.G.toSimpleGraph W)).IsAcyclic ∧
+          (boundary S.G.toSimpleGraph W).ncard ≤ 5 ∧
+          ∀ p ∈ boundary S.G.toSimpleGraph W, ∃ x ∈ W, ∃ y ∈ marks,
+            S.G.toSimpleGraph.Adj p x ∧ S.G.toSimpleGraph.Adj p y ∧
+            ∀ w, S.G.toSimpleGraph.Adj p w → w = x ∨ w = y) →
+        (∀ x ∈ marks, ∃ v ∈ R.bag x, G.Adj a v.val) → HasK7Minor G := by
+  obtain ⟨L, hL, model⟩ := kntw
+  refine ⟨L, hL, ?_⟩
+  intro U E S nested obstruction a R marks forest labels
+  let _ : Finite S.G.vertexSet := S.finite_V.to_subtype
+  obtain ⟨M⟩ := model S nested obstruction
+  exact k7_minor_of_assembled_receiver M a R marks forest labels
 
 end Paper2.HighTangle
