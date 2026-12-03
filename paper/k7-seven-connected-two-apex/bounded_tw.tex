@@ -1,0 +1,817 @@
+\section{Bounded treewidth forces two-apex planarity}\label{sec:bounded-tw}
+
+In this section we prove an explicit upper bound $N_0(w)$, avoiding
+well-quasi-ordering, on the order of any seven-connected $K_7$-minor-free graph
+of treewidth at most~$w$ that is not two-apex (Theorem~\ref{thm:bounded-tw}),
+and combine it with Theorem~\ref{thm:high-tangle} to complete the proof of
+Theorem~\ref{thm:main}. After extracting a long linked chain from a lean
+tree-decomposition and proving a cylindrical closure theorem in
+Subsection~\ref{subsec:lean}, Subsection~\ref{subsec:norm} addresses a subtle
+defect in printed condition~\textnormal{(L6)} of~\cite[Theorem~3.8]{KNTWbdtw}
+(Remark~\ref{rem:L6}) by normalising bridges directly after stationary deletion
+and proving a self-contained Return Lemma in $(2q+1)$-section collars, reducing
+every advancing component to a cycle or a path. Subsection~\ref{subsec:path}
+then closes cyclic and path components alike.
+
+\subsection{Lean tree-decompositions and cylindrical portions}\label{subsec:lean}
+
+\begin{lemma}\label{lem:lean-chain}
+Let $w\geq7$ and $M\geq2$, and put $D=5\binom{w+1}{6}$. Every seven-connected
+$K_7$-minor-free graph $G$ with $\tw(G)\leq w$ and
+\[
+|V(G)|>(w+1)\sum_{i=0}^{M^{w-6}-1}D^i
+\]
+admits a sequence of $M$ adhesions of the same size $k$ ($7\leq k\leq w$) along a
+path in a reduced lean tree-decomposition of width at most~$w$, saturated in
+order by $k$ pairwise vertex-disjoint paths (allowing a path to meet consecutive
+adhesions at the same vertex).
+\end{lemma}
+
+\begin{proof}
+By Bellenbaum and Diestel~\cite[Theorem~3]{BD2002}, $G$ admits a lean
+tree-decomposition $(T,(W_t)_{t\in V(T)})$ of width at most~$w$, satisfying their
+linkage condition~(T4$'$). Repeatedly contract any edge $tu\in E(T)$ with
+$W_t\subseteq W_u$, keeping the larger bag~$W_u$. Running intersection preserves
+all other adhesions, and leanness survives: any path between surviving bags that
+used the contracted edge also crossed another edge incident with the smaller bag,
+whose adhesion has size at most $|W_t|$. Every remaining edge of $T$ separates
+two nonempty strict shores, so seven-connectivity forces every adhesion to have
+size between $7$ and~$w$.
+
+If a bag $W_t$ has $r\geq2$ incident branches in $T$, pick one component of
+$G-W_t$ inside each branch. These $r$ components are pairwise disjoint, and each
+has at least $7$ neighbours in $W_t$; mark $6$ such neighbours per component. No
+$6$-subset of $W_t$ can be marked by $6$ components, as contracting those $6$
+components would yield $K_{6,6}\succeq K_7$ (contract five matching edges and
+keep the two remaining vertices separate). Hence $\Delta(T)\leq 5\binom{w+1}{6}=D$.
+
+Root $T$ arbitrarily. Since $|W_t|\leq w+1$ for every $t\in V(T)$, the order
+hypothesis forces $T$ to contain a path of at least $M^{w-6}$ edges. Consider the
+word of adhesion sizes along this path, taking values in $\{7,\dots,w\}$. We
+claim that any word over $\{k,\dots,w\}$ avoiding $M$ occurrences of the same
+letter with no strictly smaller letter between them has length at most
+$M^{w-k+1}-1$: by downward induction on $k$, the letter $k$ occurs at most $M-1$
+times, splitting the word into at most $M$ subwords over $\{k+1,\dots,w\}$ each
+of length at most $M^{w-k}-1$. Thus our path of length $M^{w-6}$ contains $M$
+edges of equal adhesion size $k\in\{7,\dots,w\}$ with no smaller adhesion between
+them. Applying~(T4$'$) to the first and last of these $M$ adhesions (viewed in
+the two bags facing inward) yields $k$ pairwise disjoint paths; each intervening
+adhesion separates the two ends and is met exactly once by each path, in order
+along the nested shores.
+\end{proof}
+
+Notice that when $\tw(G)<7$, a leaf of a reduced tree-decomposition (or a sole
+bag) always contains a vertex of degree at most $\tw(G)<7$, so no seven-connected
+graph has treewidth less than~$7$.
+
+\begin{remark}\label{rem:L6}
+In~\cite[Theorem~3.8]{KNTWbdtw}, Kawarabayashi, Norin, Thomas and Wollan
+introduce a stabilised linear decomposition satisfying properties~(L1)--(L8).
+However, condition~(L6) as printed is triggered by a \emph{single edge} between
+an advancing path and a stationary vertex, whereas the proof of their
+Lemma~3.2 checks bridges only after deleting stationary vertices. At $p=7$ this
+distinction is genuine: take a triangulated cylinder of circumference~$6$ with
+$r\geq3$ rings (adding the same diagonal in every quadrilateral), cap both end
+rings by vertices joined to their entire rings, and take the join of this
+five-connected planar triangulation with~$K_2$. The resulting graph $G$ is
+seven-connected, has bounded treewidth (bags consisting of consecutive pairs of
+rings plus the two universal vertices and the relevant cap), excludes $K_7$
+(deleting $K_2$ leaves a planar graph), and has both universal vertices in every
+strict adhesion. In any long stabilised linear decomposition, some rail advances
+and has a single edge to a universal stationary vertex; printed~(L6) together
+with~(L8) would then force that rail to have five stationary neighbours, which we
+show below forces~$K_7$. We therefore bypass~(L6) altogether, normalising bridges
+directly after stationary deletion (Lemma~\ref{lem:normalise}) and proving the
+Return Lemma directly (Lemma~\ref{lem:returns}).
+\end{remark}
+
+We next treat cylindrical portions. Let $S\subseteq V(G)$. A \emph{cylindrical
+portion} of length $m$ and circumference $t\geq3$ in $G-S$ consists of a union
+$H=H_1\cup\cdots\cup H_m$ of connected subgraphs of $G-S$ together with pairwise
+disjoint ordered $t$-element portal sets $D_0,\dots,D_m$, such that consecutive
+layers $H_i,H_{i+1}$ meet precisely in $D_i$, non-consecutive layers are
+disjoint, $G-S=H\cup H_{\mathrm{ext}}$ with
+$V(H)\cap V(H_{\mathrm{ext}})=D_0\cup D_m$, and each layer $H_i$ contains a
+$C_t$-minor model whose $t$ branch sets appear in cyclic order with the $j$-th
+bag containing the $j$-th vertices of both $D_{i-1}$ and~$D_i$. The portion is
+\emph{drawn} if $H$ is embedded in $m$ consecutive closed plane annuli with each
+$D_i$ placed in its given cyclic order on the $i$-th boundary circle and no
+further intersections with those circles.
+
+\begin{theorem}\label{thm:cylinders}
+Let $G$ be a seven-connected $K_7$-minor-free graph, let $S\subseteq V(G)$ have
+size~$s$, let $t\geq3$, and set $h=1000(t+1)^3$.
+\begin{enumerate}
+\item If $G-S$ has a drawn cylindrical portion of length at least $h^{s+1}s!$,
+then $G$ is two-apex.
+\item If $S=\{a,b\}$ and $G-S$ has a (not necessarily drawn) cylindrical portion
+of length at least~$h$ in which every layer contains both a neighbour of $a$ and
+a neighbour of $b$, then $G-\{a,b\}$ is planar.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first collect three elementary minor operations inside any cylindrical
+portion. Since each layer $H_i$ is connected, we may enlarge its $t$ cyclic bags
+one edge at a time until they partition $V(H_i)$; any vertex of $H_i$ adjacent to
+$S$ then belongs to a designated bag. Amalgamating consecutive layers merges
+corresponding bags at shared portals and yields a coarser cylindrical portion.
+In an odd number $2n-1$ of consecutive layers, using the odd layers as rings and
+splitting the $t$ disjoint paths across each even layer at an edge produces a
+$C_t\square P_n$-minor model whose end rings contain the bounding portals in
+their nominated bags and whose ring layers preserve all $S$-contacts inside
+nominated bags.
+
+Inside $C_t\square P_n$, up to $t-1$ labelled vertex-disjoint longitudinal paths
+can rotate around the rings while advancing along the length: in one step,
+advance all paths to a fresh ring and shift one path adjacent to a vacancy one
+step around the ring. Rotating $p\leq t-1$ occupied positions clockwise by one
+step takes $p$ fresh rings (advancing the path next to a vacancy first in each
+contiguous run); hence for $p\leq4$ active paths, in at most $4(t-1)$ fresh
+rings any chosen path can visit any prescribed rail position, and in at most
+$4(t-1)$ further rings all paths return to their original rails. In particular,
+each of up to four active paths can collect contacts from prescribed vertices of
+$S$ in dedicated rings.
+
+We also use a $4$-bag $K_4$ handoff inside $C_t\square P_n$ ($t\geq3$). Pick two
+adjacent rails $X,Y$ and three consecutive rings $0,1,2$. Run two left bags along
+$X,Y$ stopping at $X_0$ and $Y_1$, and start two right bags at $X_1$ and $Y_2$.
+The edges $X_0X_1$, $Y_1Y_2$, and $Y_1X_1$ give three of the four left-to-right
+adjacencies; for the fourth ($X_0$ to $Y_2$), follow the complementary arc of
+ring~$0$ from $X_0$ to the neighbour of $Y_0$ away from $X_0$, follow that rail
+to ring~$2$, and take its edge to $Y_2$, absorbing the interior into the $X_0$
+bag. Each pair on its own side has an $XY$ edge on a separate ring, giving a
+$K_4$ model whose four bags can each make excursions on their respective sides of
+the three rings to collect contacts from up to three vertices of~$S$.
+
+Now prove~(1) and~(2). For~(1), record for each layer the subset of $S$ having a
+neighbour in that layer; by the interval lemma of Kawarabayashi, Norin, Thomas
+and Wollan~\cite[Lemma~3.4]{KNTWbdtw}, there exist $h$ consecutive nonempty
+blocks of layers all sharing the same union $A\subseteq S$ of records.
+Amalgamating each block into a single layer and moving $S\setminus A$ together
+with the unused ends of the portion into the exterior yields a drawn cylindrical
+portion of length $h$ in $G-A$ in which every vertex of $A$ sees every layer.
+For~(2), take $A=\{a,b\}$ directly without homogenising. Note that half of the $h$
+layers supplies more than $12(8t+3)+20$ odd ring layers, ample for all excursions
+and transitions below (preserving endpoints by dropping or amalgamating one end
+layer if needed).
+
+\emph{Case 1: $|A|\geq3$.} Choose three vertices of $A$. Perform the $4$-bag $K_4$
+handoff in the interior, letting each of the four bags collect a contact from all
+three vertices of $A$ in $12$ dedicated rings. On three earlier disjoint rings,
+add a connected ring segment between the contacts of each non-adjacent pair in
+$A$ to one of its two apex bags, completing $A$ to a clique and yielding~$K_7$.
+
+\emph{Case 2: $|A|=2$, say $A=\{a,b\}$.} Put $J=G-A$. Suppose first that some
+path in $H_{\mathrm{ext}}$ joins $D_0$ to $D_h$; trim it to avoid $D_0\cup D_h$
+internally. Build the $4$-bag $K_4$ handoff in the interior so that each of the
+four bags collects contacts from both $a$ and $b$, and place a whole ring on each
+side of the handoff connected to the exterior path to form a fifth bag adjacent
+to all four handoff bags and seeing both $a$ and $b$. To realise the edge $ab$
+disjointly if $ab\notin E(G)$, use the rightmost ring for the right end of the
+fifth bag, place its left whole ring several rings inward from $D_0$, and on an
+intervening reserved ring pick a rail $r$ distinct from an $a$-contact and a
+$b$-contact (possible since $t\geq3$). Route the exterior path around the first
+ring to $r$ and straight along $r$ through the reserved ring to the left whole
+ring; the remaining connected arc of the reserved ring connects $a$ to $b$
+disjointly from the fifth bag, yielding $K_7$.
+
+Thus no exterior path joins $D_0$ to $D_h$, so every component of
+$H_{\mathrm{ext}}$ attaches to only one end. Split $H$ at a middle portal $D_i$
+into two shores $L$ and $R$ meeting precisely at $D_i$. Since $J$ is
+five-connected and both strict shores are nonempty, $t\geq5$. Viewing $L$ and $R$
+as societies with the cyclic order on $D_i$, if both are rural then gluing their
+disc drawings embeds $J$ in the sphere. Otherwise, say $L$ is non-rural; $L$ is
+four-connected relative to $D_i$ (any cut of order at most~$3$ separating a
+pocket from $D_i$ would separate it in $J$), so~\cite[Theorem~2.5]{KNTWbdtw}
+gives a cross in $L$ on $D_i$. Build a cylinder into $R$ from $D_i$, partition
+its first ring into four consecutive arcs containing the four cross ends, absorb
+the two cross interiors into one endpoint bag apiece to form $K_4$, extend the
+four bags from their four rails (using the fifth vacant rail for excursions) to
+collect contacts from both $a$ and $b$, terminate them against a whole ring as a
+fifth bag, and use a later disjoint ring to realise $ab$ if missing. This gives
+$K_7$, proving~(2) and settling Case~2.
+
+\emph{Case 3: $|A|=0$.} Here we use the annular drawing of $H$. Every vertex of
+$H$ outside $B=D_0\cup D_h$ ($|B|=2t$) retains its full $G$-degree in $H$, at
+least~$7$. Since $H$ is planar, $7(|V(H)|-2t)\leq 2|E(H)|\leq 6|V(H)|-12$,
+contradicting $|V(H)|\geq(h+1)t$.
+
+\emph{Case 4: $|A|=1$, say $A=\{a\}$.} Put $J=G-a$. Every vertex of $H-B$ has
+degree at least~$6$ in $H$, and at least~$7$ if it is not adjacent to $a$; by
+Euler's bound $2|E(H)|\leq 6|V(H)|-12$, at most $12t-12$ vertices of $H-B$ miss
+$a$. Each such vertex belongs to at most two layers, so at most $24t$ layers
+contain a vertex missing~$a$. Set $d=t^2+3t+4$ and ignore the first $d$ and last
+$d$ layers. Since $h-2d>41(24t+1)+24t$, the remaining middle layers contain $41$
+consecutive clean layers every vertex of which is adjacent to $a$; let $U,W$ be
+the two end portal sets of this clean block.
+
+If the exterior of this clean block in $J$ contains two vertex-disjoint $U$--$W$
+paths, trim them to avoid $U\cup W$ internally; together with the $21$-ring
+minor on the clean block (contracting longitudinal edges down to $12$ rings) and
+absorbing each path's interior at one end, \cite[Lemma~4.1]{KNTWbdtw} produces a
+$K_6$ minor in which every branch set contains a clean cylinder vertex and hence
+sees $a$, giving $K_7$.
+
+Otherwise, a set $Z\subseteq V(J)$ of size at most~$1$ separates $U$ from $W$ in
+the exterior of the clean block (allowing $Z$ to meet $U\cup W$). Split the
+exterior into shores containing $U$ and $W$ meeting only in $Z$, and step both
+interfaces one layer inward into the clean block, assigning the two stepped-over
+layers to their respective caps $L_1,L_2$; their new rims $U',W'$ avoid $Z$, the
+caps meet only at $Z$, and $39$ clean layers (giving $20$ clean rings) remain
+between $U'$ and $W'$. Since $J$ is six-connected and $U'\cup Z$ separates the
+strict left tail from the clean interior, $t\geq5$. Moreover, at least $t-1$
+longitudinal paths through the left tail avoid $Z$ and cross $d$ disjoint
+portals, so $|V(L_i)|>t^2/2+3t/2+1$ for $i=1,2$. Each society $(L_i-Z,\Omega_i)$
+is four-connected relative to its rim (as $|Z|\leq1$ and $J$ is six-connected).
+If both $L_1-Z$ and $L_2-Z$ are rural, gluing their disc drawings to the clean
+annular drawing embeds $J-Z=G-(\{a\}\cup Z)$ in the sphere, showing that $G$ is
+two-apex (note that the second deleted vertex in $Z$ may lie outside the original
+set~$S$).
+
+Otherwise, one cap, say $L_1-Z$, is non-rural and therefore has a cross avoiding
+$Z$ by~\cite[Theorem~2.5]{KNTWbdtw}. We claim the other cap $L=L_2$ also has a
+cross (possibly using $Z$). If $Z=\varnothing$, take $L'=L$; if $Z=\{z\}$ and
+$\deg_L(z)\leq3$, take $L'=L-z$ (four-connected relative to its rim, with total
+interior degree deficiency $\sum_{v\notin V(\Omega_2)}(6-\deg_{L'}(v))^+\leq3$);
+if $Z=\{z\}$ and $\deg_L(z)\geq4$, take $L'=L$ itself (any pocket off the rim
+behind a cut of size at most~$3$ could contain only $z$, ruled out by
+$\deg_L(z)\geq4$, and the total interior degree deficiency is at most~$2$). In
+all three cases, the disc order bound~\cite[Theorem~7.3]{KNTWbdtw} rules out a
+rural drawing of $L'$ (since $|V(L')|>t^2/2+3t/2$), so~\cite[Theorem~2.5]{KNTWbdtw}
+supplies a second cross in $L'$, necessarily vertex-disjoint from the first cross
+in $L_1-Z$. Absorbing the four cross path interiors into their endpoints on the
+$20$-ring clean cylinder gives a double-crossed $t$-cylinder with at least $16$
+rings, which contains $K_6$ by~\cite[Lemma~8.1]{KNTWbdtw} with every branch set
+seeing~$a$, yielding $K_7$.
+\end{proof}
+
+\subsection{Bridge normalisation, the Return Lemma and advancing components}\label{subsec:norm}
+
+We now fix the explicit parameters for $w\geq7$:
+\begin{gather*}
+u=w+\binom{w}{2},\qquad F(n)=(n+2)^{u+1}(u+1)!,\qquad
+H_*=\bigl(1000(w+1)^3\bigr)^{w+1}w!,\\
+g=100(w+2)^2,\qquad B_*=10^5(w+2)^6,\qquad
+L=10^9(w+2)^8(H_*+1),\\
+M=F\bigl(F(g(B_*+1)(L+5)+10)\bigr).
+\end{gather*}
+Apply Lemma~\ref{lem:lean-chain} with this~$M$. Taking the unions of bags between
+consecutive selected edges (together with their off-path branches) produces a
+linear decomposition whose internal \emph{sections} meet consecutive sections in
+portals of size $q=k\in\{7,\dots,w\}$, with the end sections containing the rest
+of $G$. The $q$ saturating paths (called \emph{rails}) cover every portal, so no
+off-rail component crosses a portal. Every section strictly contains each of its
+incident portals (by the bag suppression in Lemma~\ref{lem:lean-chain} when two
+adjacent portals coincide).
+
+A \emph{bridge} of the rails in a section is either a component off the rails
+together with its incident edges to the rails, or a single off-rail edge joining
+two rail vertices; two rails are \emph{adjacent} in a section if some bridge
+there attaches to both. Recording in each section which rails advance (use at
+least one edge) and which pairs of rails are adjacent, one application of
+\cite[Lemma~3.4]{KNTWbdtw} (at cost bounded by $F$) homogenises these records
+over a consecutive block (merging unused ends into the two end sections). Every
+rail is now either \emph{stationary} (a single vertex common to all remaining
+portals) or \emph{advancing} (uses an edge in every internal section, so its
+segments in non-consecutive sections are vertex-disjoint). Let $\Gamma$ be the
+graph of recurrent bridge adjacencies on the $q$ rails.
+
+Observe first that at least two rails advance and no advancing rail has five
+stationary neighbours. If no rail advances, all portals coincide and each
+internal section contains a distinct component off the portal with at least $7$
+neighbours in the portal, so at most $5\binom{q}{6}$ sections can exist (by the
+$K_{6,6}$ argument of Lemma~\ref{lem:lean-chain}). If an advancing rail $P$ has
+$5$ stationary neighbours, $10$ separated segments of $P$ can each reach a
+prescribed pair of those $5$ stationaries to complete them to a $K_5$ (merging
+each segment into one endpoint bag), while $2$ further segments of $P$ joined
+along $P$ each reach all $5$ stationaries, giving $K_7$. Consequently no
+advancing component of $\Gamma$ can be a single rail $P$: otherwise its interior
+segment and attached bridges would be separated from the rest of $G$ by its two
+endpoints and at most $4$ stationary neighbours, violating seven-connectivity.
+
+\begin{lemma}[Bridge normalisation]\label{lem:normalise}
+After rerouting the advancing rails inside each internal section (keeping all
+portal endpoints fixed) and applying a second homogenisation~$F$, every internal
+section has the property that after deleting the stationary vertices, no bridge
+attaches exclusively to a single advancing rail.
+\end{lemma}
+
+\begin{proof}
+In each internal section, keep the advancing portal endpoints fixed, temporarily
+delete the stationary vertices (along with components meeting no advancing rail,
+which remain in $G$), and temporarily add an artificial edge between every pair
+of portal endpoints belonging to \emph{different} advancing rails. Perform the
+proper linkage reroutings in the proof of~\cite[Lemma~2.1]{KNTWbdtw}. Each
+artificial edge is a stable bridge (it joins distinct rails), so it is never used
+for a proper rerouting and keeps every portal endpoint incident with a stable
+bridge. If an unstable bridge remains on a single advancing rail $P$ after
+normalisation, the consecutive stable attachments on $P$ bracketing its
+attachments cut off a nonempty pocket (avoiding all portal endpoints and all
+other moving rails, hence incident with no artificial edge). In $G$, every exit
+from this pocket outside those two vertices on $P$ goes to a stationary vertex;
+seven-connectivity forces at least $5$ stationary neighbours of the pocket, all
+adjacent to $P$ in $\Gamma$, contradicting the five-stationary exclusion above.
+Concatenating the rerouted segments at the unchanged portals, homogenising pair
+records once more via~$F$ (a single-rail bridge in an amalgamated section comes
+from one unamalgamated section, so its exclusion persists), and re-checking the
+one-rail and five-neighbour exclusions completes the proof.
+\end{proof}
+
+Group $g=100(w+2)^2$ consecutive normalised sections at a time; we henceforth
+call these groups \emph{sections} while retaining their $g$ fine sections inside
+each group (so distinct recurrent adjacencies needed in the same section can be
+realised in disjoint fine sections).
+
+\begin{lemma}[Return Lemma]\label{lem:returns}
+In the stabilised linear decomposition above, delete $d$ stationary vertices and
+protect $f$ advancing rails, including two nominated rails, where $f+2\leq 7-d$.
+Inside any interval of at least $4q+4$ consecutive sections, reserve a collar of
+$2q+1$ consecutive sections at each end, leaving an interface $I$ strictly
+between the two inner collar portals. Then there exist two vertex-disjoint paths in $G$ (avoiding the $d$
+deleted stationaries) joining the two nominated vertices on the near inner collar
+portal to the two nominated vertices on the far inner collar portal (in some
+pairing), contained in the union of the two enlarged end graphs (each original
+end graph together with its collar) and the unprotected advancing rails, and
+meeting the protected rail segments between the inner portals only at the four
+nominated vertices.
+\end{lemma}
+
+\begin{proof}
+Absorb the intervals outside the chosen interval into the two original end
+graphs. Deleting the $d$ stationary vertices preserves all advancing segments and
+all surviving recurrent bridge adjacencies. Call each component of $\Gamma$
+induced by the advancing rails a \emph{moving component}.
+
+Temporarily delete the $f$ protected moving vertices of $I$. Since $d+f\leq5$,
+the remaining graph is $2$-connected and contains all four distinct nominated
+vertices. By Menger's theorem, there exist two vertex-disjoint paths from the
+near pair to the far pair. Orient both paths from near to far, and split them
+into elementary pieces at every vertex they visit on the two outer collar
+portals, on $I$, among the surviving stationary vertices, and at the four
+nominated terminals. Retain all pieces lying inside an original end graph. Every
+other piece lies strictly on one side of $I$ between $I$ and the corresponding
+outer collar portal (allocating any edge inside a portal arbitrarily).
+
+If a collar-side piece visits any advancing rail, all advancing rails it visits
+belong to a single moving component (between rail visits it traverses one bridge,
+as its interior avoids stationaries); assign the piece to that moving component,
+noting that any stationary endpoint of the piece is adjacent in $\Gamma$ to that
+component. If a piece avoids all advancing rails, it joins two stationary
+vertices through a single bridge; assign it to any moving component adjacent to
+both ends if one exists, and otherwise keep it as a \emph{pure stationary pair}.
+Because the original two paths are vertex-disjoint, every splitting vertex has
+at most one incoming and one outgoing piece incidence.
+
+On each side of $I$, transfer every piece incidence at a moving vertex of $I$ to
+that same rail's vertex on the inner collar portal (these images are distinct,
+unprotected, and disjoint from the four terminals, outer portals, and
+stationaries). For each moving component on this side, collect the transferred
+start and end incidences of its assigned pieces; their counts are equal, and if
+some vertex occurs as both a start and an end for the same component, cancel that
+pair (both belonged to the same component, so no external linkage is lost). The
+remaining starts $S^+$ and ends $S^-$ are disjoint sets of equal size $s$
+contained in the union of the two collar portals, so $2s\leq2q$ and hence
+$s\leq q$.
+
+We reroute these $s$ pairs inside the collar using only this moving component's
+rails and bridges, keeping only the stationaries in $S^+\cup S^-$ and omitting
+unused moving portal vertices. Suppose $s>0$ and a set $Z$ of fewer than $s$
+vertices separates $S^+$ from $S^-$ in this collar subgraph (terminals allowed).
+Number the $2q+1$ collar sections from the outer portal inward. The $q$ even
+sections $2,4,\dots,2q$ avoid both bounding portals off the stationaries and are
+pairwise disjoint off the stationaries; since $|Z|<s\leq q$, some even section
+misses every non-stationary vertex of $Z$. From each moving vertex in
+$S^+\cup S^-$, follow its rail to the nearer portal of this clean even section,
+and take a singleton arm at each stationary vertex in $S^+\cup S^-$. These $2s$
+arms are pairwise disjoint (even for opposite arms on the same rail, which
+advances across the clean section), so at least one arm from $S^+$ and one arm
+from $S^-$ avoid $Z$. Inside the clean even section, recurrent bridges connect
+all moving segments of the component and attach every surviving stationary tip to
+them, joining the two surviving arms off $Z$. By Menger's theorem, there exist
+$s$ vertex-disjoint oriented paths from $S^+$ to $S^-$ saturating both sets and
+avoiding all other portal vertices. Distinct moving components use disjoint
+moving rails and bridge interiors, meeting only at prescribed stationary ends.
+
+Each pure stationary pair on this side witnesses a bridge between those two
+stationaries with no moving attachment (otherwise a common neighbouring moving
+component would exist). There are at most $q$ such pairs on each side (their
+starts are distinct), so assign each a private even collar section from
+$2,4,\dots,2q$ and route it inside a witnessing bridge with interior off all
+rails; these bridge interiors are disjoint from one another and from all bridges
+used by moving components.
+
+Finally, for every uncancelled transferred incidence on an inner collar portal,
+restore the unprotected rail segment back to its original vertex on $I$ (two
+incidences on the same side at a vertex of $I$ belonged to its own component and
+cancelled, while opposite-side incidences meet only at $I$). In the resulting
+directed union of end pieces, collar routes, and restored segments, every vertex
+has indegree and outdegree at most~$1$, equal everywhere except at the two
+nominated sources and two nominated sinks. Following the directed paths from the
+two sources (discarding any directed cycles) yields the two required
+vertex-disjoint paths.
+\end{proof}
+
+\begin{lemma}\label{lem:aux-graph}
+Restricting to a suitable subinterval of $L$ consecutive sections, the following
+hold:
+\begin{enumerate}
+\item no bridge in any internal section attaches to three advancing rails;
+\item after deleting the stationary vertices, neither a twist nor a tunnel (in
+the sense of~\cite[Lemmas~2.3 and~2.4]{KNTWbdtw}) occurs on the advancing rails;
+\item every advancing component of $\Gamma$ is a path or a cycle on at least two
+rails.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first describe a uniform three-handoff $K_7$ construction on two advancing
+rails $X,Y$ aided by a seventh disjoint connected bag~$R$. Recall that a
+\emph{twist} on $X,Y$ provides two disjoint paths $x_1y_1,x_2y_2$ (internally off
+all rails) with $x_1,x_2$ increasing along $X$ and $y_1,y_2$ decreasing along $Y$.
+A single twist can serve either as a \emph{handoff} (terminating two incoming
+bags at $x_1,y_2$ and starting two outgoing bags at $x_2,y_1$, with straight and
+crossed connections giving all four adjacencies across the cut) or as a
+\emph{swap} (carrying two incoming bags disjointly onto the opposite rails).
+Chain three handoffs carrying pairs of bags $(A,B,C,A)$ in order, linking the
+first and last portions of $A$ by two exterior returns from
+Lemma~\ref{lem:returns}; inside each of the first three portions, add one $XY$
+connection (making that pair adjacent) and one swap so that a seventh bag $R$
+touching $X$ both before and after the swap sees both bags of that pair, plus one
+final swap if needed to match the return pairing. Every pair of distinct bags
+among $A,B,C,R$ is adjacent, giving~$K_7$.
+
+Notice that any set $U$ of at most $3$ advancing rails has an adjacent rail $R$
+outside $U$ in $\Gamma$ (otherwise the strict interior of $U$ and its attached
+bridges would be separated from the rest of $G$ by at most $6$ portal endpoints).
+Whenever one of the following configurations recurs across more than $1000(q+2)$
+sections, we select an outside neighbour $R$ (say adjacent to $X$), discard the
+two return collars of width $2q+1$, take every tenth surviving occurrence (using
+intervening unmodified sections for $R$-contacts), and construct the returns via
+Lemma~\ref{lem:returns} (protecting the active moving rails, plus $R$ if $R$
+advances, or deleting $R$ if $R$ is stationary; in all cases below the budget
+satisfies $f+2\leq 7-d$):
+\begin{itemize}
+\item \emph{Recurring twist on $X,Y$:} uses twists directly (protecting $X,Y$,
+and $R$ if advancing; budget $\leq5$).
+\item \emph{Recurring $3$-rail bridge on $X,Y,Z$, or a triangle $X,Y,Z$ of
+advancing rails:} three spaced occurrences form a twist on $X,Y$ by routing
+$X\to Z$ in the first, along $Z$, and $Z\to Y$ in the third, while routing
+$X\to Y$ through the middle occurrence (protecting $X,Y,Z$, plus $R$ if
+advancing; budget $\leq6$).
+\item \emph{Recurring tunnel on $X,Y,Z$:} one moving rail has an arch bypassing a
+segment whose interior sends disjoint spokes to the other two rails; rerouting
+that rail along its arches at the selected sections turns the detached interiors
+and their spokes into $3$-rail bridges, reducing to the previous case while
+leaving untouched sections for $R$-contacts and the returns intact.
+\end{itemize}
+Since there are at most $4(q+1)^3$ choices of type and ordered rails, fewer than
+$B_*=10^5(w+2)^6$ bad section indices occur across the entire interval, leaving
+a clean subinterval of $L$ consecutive sections satisfying~(1), (2), and
+triangle-freeness of $\Gamma$ on the advancing rails.
+
+It remains to show that no advancing rail $O$ has three advancing neighbours
+$X,Y,Z$ in $\Gamma$. Suppose it does. Using separate fine sections for each
+spoke and contracting short rail subintervals gives arbitrarily many disjoint
+levels of the claw $\{O;X,Y,Z\}$ connected longitudinally. If this four-rail set
+has any outside neighbour $R$ in $\Gamma$ (relabelling the leaves $X,Y,Z$ if
+necessary so that $R$ touches $X$, or touches $O$ and hence reaches $X$ via $O$
+in a fresh level), then four consecutive claw levels build a twist on $X,Y$ via
+the two disjoint paths
+\[
+X_1 O_1 Z_1 Z_2 Z_3 Z_4 O_4 Y_4 \qquad\text{and}\qquad X_2 O_2 O_3 Y_3,
+\]
+allowing the three-handoff $K_7$ construction (protecting $O,X,Y,Z$ plus $R$ if
+advancing gives $f+2=7$, or deleting $R$ if stationary gives $f+2=6=7-1$).
+
+Thus the only remaining possibility is an isolated four-rail claw $\{O;X,Y,Z\}$
+with no stationary neighbours and no leaf-to-leaf edges (by triangle-freeness).
+We rule this out by counting edges across three planar \emph{pages}. The spine
+$O$ is induced (any chord is a one-rail bridge, excluded by
+Lemma~\ref{lem:normalise}), and by~(1) every bridge attaches to $O$ and exactly
+one leaf. For each leaf $X$, let the \emph{page} $P_X$ consist of $O$, $X$, and
+all bridges between them. Mark in order along $O$ all vertices $x_1,\dots,x_m$
+that have a bridge attachment to another leaf ($Y$ or $Z$); there are at least
+two marks per grouped section. Adjoin a dummy path $z_0z_1\cdots z_m$ and edges
+$x_i z_{i-1},x_i z_i$ ($1\leq i\leq m$). In these three ordered paths (dummy,
+$O$, $X$), all bridges are stable. No vertex cut of size at most~$3$ avoiding
+the six endpoints separates an internal pocket: a pocket cannot meet both $O$
+and the dummy path (each requires two separator vertices); meeting a mark off
+the dummy path needs both dummy neighbours plus two separator vertices on $O$;
+meeting the dummy path off $O$ exposes an internal $z_i$ with two distinct marks
+plus two dummy separator vertices; and avoiding both the dummy path and all
+marks isolates the pocket in $G$, contradicting seven-connectivity.
+
+Apply~\cite[Lemma~2.3]{KNTWbdtw} to these three paths. There is no jump from the
+dummy path to $X$; the dummy-side ordering forbids a dummy-side twist; a real
+twist is already excluded; and any tunnel must have its real arch on $O$ and one
+spoke edge to the dummy path, which replaces directly by an actual bridge
+connection at its marked toe to $Y$ or $Z$, giving an excluded real tunnel. Hence
+each page $P_X$ embeds in a disc with $O$ and $X$ on its outer boundary (gluing
+across sections).
+
+Let $s_0=|V(O)|$, let $t_i$ be the order of the $i$-th leaf rail ($i=1,2,3$),
+and let $n_i=|V(P_i)\setminus V(O)|$. Each page $P_i$ is planar with outer face
+walk of length at least $s_0+t_i$, so $|E(P_i)|\leq 2s_0+3n_i-t_i-3$. Since the
+three pages share only $O$ and its $s_0-1$ edges, their union $U$ has
+$|V(U)|=s_0+N$ vertices and $|E(U)|\leq 4s_0+3N-T-7$ edges, where $N=\sum n_i$
+and $T=\sum t_i$. Every vertex of $U$ other than the $8$ rail endpoints has its
+full $G$-degree in $U$, at least~$7$, so $7(s_0+N)-56\leq 2|E(U)|\leq 8s_0+6N-2T-14$,
+yielding
+\[
+N \leq s_0 - 2T + 42.
+\]
+On the other hand, in each page $P_i$, adding a new exterior vertex joined to all
+of $O$ and retaining only the bipartite edges between $O$ and $V(P_i)\setminus V(O)$
+plus the new vertex yields a simple planar bipartite graph on $s_0+n_i+1$
+vertices, so at most $2(s_0+n_i+1)-4-s_0=s_0+2n_i-2$ original edges leave $O$
+into $V(P_i)\setminus V(O)$. Summing degrees along $O$ (where only the $2$
+endpoints of $O$ may have degree less than~$7$) gives
+\[
+7s_0-14 \leq 2(s_0-1) + \sum_{i=1}^3(s_0+2n_i-2) = 5s_0+2N-8,
+\]
+whence $N\geq s_0-3$. Combining the two inequalities forces $T\leq 22$,
+impossible over $L$ sections.
+\end{proof}
+
+\subsection{Drawn components, path closure and completion of the proof}\label{subsec:path}
+
+\begin{theorem}\label{thm:bounded-tw}
+For every integer $w\geq1$, let $N_0(w)=1$ for $w<7$, and for $w\geq7$ set
+\[
+N_0(w)=1+(w+1)\sum_{i=0}^{M^{w-6}-1}\Bigl(5\binom{w+1}{6}\Bigr)^i,
+\]
+with $M$ as defined in Subsection~\ref{subsec:norm}. Then every seven-connected
+$K_7$-minor-free graph $G$ with $\tw(G)\leq w$ and $|V(G)|\geq N_0(w)$ is
+two-apex.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.58, every node/.style={font=\footnotesize}]
+% Helper macro to draw one cell (x,y) with label #3 and fill #4
+\newcommand{\cell}[4]{
+  \fill[#4] (#1,#2) rectangle ++(1,1);
+  \draw[black!60] (#1,#2) rectangle ++(1,1);
+  \node at (#1+0.5,#2+0.5) {#3};
+}
+\newcommand{\rcell}[2]{
+  \fill[white] (#1,#2) rectangle ++(1,1);
+  \draw[very thick] (#1,#2) rectangle ++(1,1);
+  \node at (#1+0.5,#2+0.5) {$R$};
+}
+% Panel 1: Four right ends (4 rows x 6 cols)
+\begin{scope}[xshift=0cm]
+  % Row 4 (top, y=3): . 3 3 3 3 3
+  \cell{0}{3}{$\cdot$}{white} \cell{1}{3}{3}{black!25} \cell{2}{3}{3}{black!25}
+  \cell{3}{3}{3}{black!25} \cell{4}{3}{3}{black!25} \cell{5}{3}{3}{black!25}
+  % Row 3 (y=2): . 3 . 4 4 4
+  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{3}{black!25} \cell{2}{2}{$\cdot$}{white}
+  \cell{3}{2}{4}{black!36} \cell{4}{2}{4}{black!36} \cell{5}{2}{4}{black!36}
+  % Row 2 (y=1): . 3 4 4 3 3
+  \cell{0}{1}{$\cdot$}{white} \cell{1}{1}{3}{black!25} \cell{2}{1}{4}{black!36}
+  \cell{3}{1}{4}{black!36} \cell{4}{1}{3}{black!25} \cell{5}{1}{3}{black!25}
+  % Row 1 (bottom, y=0): R 3 1 2 3 4
+  \rcell{0}{0} \cell{1}{0}{3}{black!25} \cell{2}{0}{1}{black!6}
+  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{4}{black!36}
+  % Cross arcs on right: row1(top)-row3 and row2-row4(bot)
+  \draw[very thick, dashed] (6,3.5) .. controls (7.1,3.5) and (7.1,1.5) .. (6,1.5);
+  \draw[very thick] (6,2.5) .. controls (7.6,2.5) and (7.6,0.5) .. (6,0.5);
+  \node at (3,-0.8) {(a) Four right ends};
+\end{scope}
+
+% Panel 2: Three right ends (3 rows x 6 cols)
+\begin{scope}[xshift=8.6cm, yshift=0.5cm]
+  % Top row (y=2): . . 1 1 1 1
+  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{$\cdot$}{white} \cell{2}{2}{1}{black!6}
+  \cell{3}{2}{1}{black!6} \cell{4}{2}{1}{black!6} \cell{5}{2}{1}{black!6}
+  % Mid row (y=1): 4 . 1 2 2 4
+  \cell{0}{1}{4}{black!36} \cell{1}{1}{$\cdot$}{white} \cell{2}{1}{1}{black!6}
+  \cell{3}{1}{2}{black!15} \cell{4}{1}{2}{black!15} \cell{5}{1}{4}{black!36}
+  % Bot row (y=0): 4 R 1 2 3 3
+  \cell{0}{0}{4}{black!36} \rcell{1}{0} \cell{2}{0}{1}{black!6}
+  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{3}{black!25}
+  % Cross arcs: left-mid to right-mid (over top) and right-top to right-bot
+  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,3.7) .. (3,3.7)
+    .. controls (6.9,3.7) and (6.9,1.5) .. (6,1.5);
+  \draw[very thick, dashed] (6,2.5) .. controls (7.4,2.5) and (7.4,0.5) .. (6,0.5);
+  \node at (3,-1.3) {(b) Three right ends};
+\end{scope}
+
+% Panel 3: Two right ends (2 rows x 6 cols)
+\begin{scope}[xshift=17.2cm, yshift=1.0cm]
+  % Top row (y=1): 4 1 1 1 2 2
+  \cell{0}{1}{4}{black!36} \cell{1}{1}{1}{black!6} \cell{2}{1}{1}{black!6}
+  \cell{3}{1}{1}{black!6} \cell{4}{1}{2}{black!15} \cell{5}{1}{2}{black!15}
+  % Bot row (y=0): 3 3 R 1 2 4
+  \cell{0}{0}{3}{black!25} \cell{1}{0}{3}{black!25} \rcell{2}{0}
+  \cell{3}{0}{1}{black!6} \cell{4}{0}{2}{black!15} \cell{5}{0}{4}{black!36}
+  % Cross arcs: top-left(4) to bot-right(4), bot-left(3) to top-right(2)
+  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,2.9) .. (3,2.9)
+    .. controls (7.1,2.9) and (7.1,0.5) .. (6,0.5);
+  \draw[very thick, dashed] (0,0.5) .. controls (-0.9,0.5) and (-0.9,-0.8) .. (3,-0.8)
+    .. controls (7.0,-0.8) and (7.0,1.5) .. (6,1.5);
+  \node at (3,-1.8) {(c) Two right ends};
+\end{scope}
+\end{tikzpicture}
+\caption{The three cap-cross minor models on the marked strip in the proof of
+Theorem~\ref{thm:bounded-tw}: cells labelled $1,2,3,4$ form four pairwise
+adjacent connected branch sets (using the exterior cross arcs shown), each
+meeting the bottom marked rail $X=P_1$, while the reserved cell~$R$ holds two
+distinct common neighbours of $A=\{a,b,c\}$ completing $A$ to a clique.}\label{fig:caps}
+\end{figure}
+
+\begin{proof}
+For $w<7$ there is nothing to prove, so assume $w\geq7$ and work on the clean
+subinterval of $L$ consecutive sections supplied by Lemmas~\ref{lem:lean-chain},
+\ref{lem:normalise}, and~\ref{lem:aux-graph}. Fix one advancing component of
+$\Gamma$. Notice that inside any block of at most $2q$ fine sections, any
+connected subset $U$ of rails in this component can be merged into a single
+connected vertex set seeing every stationary neighbour of $U$ (using separate
+fine sections for a spanning tree of $U$ and for paths into each prescribed
+stationary neighbour, stopping just before the stationary vertex). Consequently:
+\begin{itemize}
+\item the entire component has at most $4$ stationary neighbours: if it had $5$,
+five disjoint blocks paired with one stationary vertex each plus two later blocks
+joined along a rail (each seeing all $5$ stationaries) would give $K_7$;
+\item every proper connected subset $U$ of the component has at most $3$
+stationary neighbours: if $U$ had $4$, pairing three of the $4$ stationaries with
+one block each seeing all $4$, and taking three consecutive blocks on $U$ whose
+first and third are joined past the middle one via an adjacent rail outside $U$,
+would form $K_7$. In particular, every individual rail has at most $3$ stationary
+neighbours.
+\end{itemize}
+
+Now delete all stationary vertices, and inside each section take the segments of
+our advancing component together with the interiors of all bridges attaching to
+them. By Lemmas~\ref{lem:normalise} and~\ref{lem:aux-graph}, every bridge in this
+\emph{section graph} is stable and attaches to exactly two adjacent rails of the
+component. Moreover, no vertex cut $Z$ of size at most~$3$ avoiding all portal
+endpoints separates a nonempty pocket in the section graph: any pocket meeting
+two rails requires at least two separator vertices on each rail, so the pocket
+meets at most one rail $P$ (or lies inside a single bridge touching some rail
+$P$), whence all its stationary neighbours lie among the at most $3$ stationary
+neighbours of $P$, and together with $Z$ they form a cut of size at most~$6$ in
+$G$, contradicting seven-connectivity. The jump alternative of
+\cite[Lemmas~2.3 and~2.4]{KNTWbdtw} is ruled out by the path or cycle structure
+of the component, and their twist, tunnel, and $3$-rail bridge alternatives are
+ruled out by Lemma~\ref{lem:aux-graph}. Gluing the resulting section drawings
+along ordered portals therefore embeds the entire component across the $L$
+sections either in an annulus (when the component is a cycle) or in a closed
+plane disc with its extreme rails $P_1,P_t$ on opposite long sides (when the
+component is a path $P_1,\dots,P_t$ with $t\geq2$).
+
+\emph{Cyclic component.} Each grouped section contains a rooted $C_t$-minor model
+containing both portals on each rail (realising successive cyclic adjacencies in
+disjoint fine sections), and after deleting the stationary vertices no other
+advancing component attaches to this component in the interior of the interval.
+Thus we have a drawn cylindrical portion of length $L>H_*$ in $G-S$ ($|S|\leq w$,
+$t\leq w$), so Theorem~\ref{thm:cylinders}(1) implies that $G$ is two-apex.
+
+\emph{Path component.} Let the rails in path order be $P_1,\dots,P_t$ ($t\geq2$).
+We first observe a general pinwheel consequence: if two stationary vertices
+$a,b$ share a common neighbour either on a fixed internal rail $P_i$
+($1<i<t$) or inside a bridge attaching to a fixed adjacent pair $(P_i,P_{i+1})$
+in $104$ suitably separated blocks (clear of the two end collars), then
+$G-\{a,b\}$ is planar. Indeed, set $X=P_{i-1},Y=P_{i+1}$ in the first case
+(passing a rung from $X$ to $P_i$ before the mark, through the mark, and to $Y$
+in a fresh section) and $X=P_i,Y=P_{i+1}$ in the second case (passing a rung
+through the bridge component and taking link paths from $a,b$ inside that
+component to the rung's interior). Inserting ordinary rungs in intervening
+sections produces a $104$-rung ladder between $X$ and $Y$ whose alternate even
+rungs carry interior attachments to $\{a,b\}$ (the two links for the same rung
+may share vertices inside the bridge, while distinct rungs have pairwise disjoint
+link interiors, matching~\cite[\S9]{NT2016}). Apply Lemma~\ref{lem:returns} after
+deleting $\{a,b\}$, protecting $X,Y$ (and $P_i$ in the first case), with budget
+$f+2\leq 5=7-2$. If the two returns pair the ends of $X$ and $Y$ without
+twisting, we obtain a literal subdivision of the $104$-rung circular ladder with
+a feasible two-pinwheel mould on $\{a,b\}$; since $G$ is seven-connected and
+$K_7$-minor-free, Theorem~(10.2) of Norin and Thomas~\cite{NT2016} forces
+$G-\{a,b\}$ to be planar. If the returns twist $X$ and $Y$, keep $12$
+consecutive rungs ($6$ of them marked even rungs), deleting the remaining rungs
+and contracting the unused rail tails, contract each marked rung interior
+together with its link interiors onto a subdivided vane (keeping $a,b$ separate),
+and contract intervening rail intervals to obtain the $12$-rung M\"obius
+two-pinwheel of~\cite[Theorem~(10.1) and Fig.~8]{NT2016}, which contains $K_7$,
+a contradiction.
+
+Next partition the interior of our $L$-section interval (discarding $100(w+2)^2$
+sections at each end) into disjoint blocks of $e=(2t+2)^2+3(2t+2)+5$ consecutive
+sections alternating with unused blocks of the same length. In each block, add
+one exterior fan vertex beside $P_1$ adjacent to all of $P_1$ and one beside
+$P_t$ adjacent to all of $P_t$; every vertex of the block other than the $2t$ end
+portals and the two fan vertices lies strictly inside a plane disc. Because the
+block has more than $(2t+2)^2/2+3(2t+2)/2+1$ vertices, \cite[Theorem~7.3]{KNTWbdtw}
+forces some strict interior vertex $v$ to have degree at most~$5$ in this disc
+drawing. Since all non-stationary edges incident with $v$ are drawn in the disc,
+either $v$ lies off $P_1\cup P_t$ and has at least $2$ stationary neighbours (an
+internal-rail or $2$-rail-bridge common neighbour of a stationary pair), or $v$
+lies on $P_1$ or $P_t$ and has at least $3$ stationary neighbours (counting the
+added fan edge). Since there are at most $2(w+1)^4+2(w+1)^3$ choices of type,
+location, and stationary pair or triple, our choice of $L$ guarantees more than
+$10^4(w+2)^2$ separated blocks of a single fixed type. If this fixed type is an
+off-side stationary pair $\{a,b\}$, the pinwheel argument above planarises
+$G-\{a,b\}$.
+
+In the remaining case, a single stationary triple $A=\{a,b,c\}$ has literal
+common neighbours in more than $10^4(w+2)^2$ separated blocks along one extreme
+rail, say $X=P_1$. Set $J=G-A$, which is four-connected. Because the proper
+connected subpath $P_1,\dots,P_{t-1}$ has at most $3$ stationary neighbours, any
+fourth stationary neighbour $d$ of the component attaches only to the far rail
+$P_t$ (and directly to $P_t$, since a nontrivial bridge would also touch
+$P_{t-1}$). Restore $d$ (if present) as a fan vertex on the far side of $P_t$,
+yielding a disc strip in $J$ whose exterior society $J_{\mathrm{ext}}$ meets the
+strip solely at the two end portal sets and (possibly) $d$, in the boundary order
+running down the left portal set, up the right portal set, and through $d$.
+
+Because $J$ is four-connected, $J_{\mathrm{ext}}$ is four-connected relative to
+this boundary. Suppose first that $J_{\mathrm{ext}}$ is non-rural; then
+\cite[Theorem~2.5]{KNTWbdtw} yields a cross in $J_{\mathrm{ext}}$ on the boundary
+order. If $d$ is one of the four cross ends, assign $d$ to the side (left or
+right) carrying at most one other cross end, shift that side's other cross arm
+(if any) down to the bottom rail $P_1$ inside a collar, and prolong $d$ to the
+top rail $P_t$ through a fresh contact on $P_t$ strictly inward of that shift
+collar, preserving disjointness and cyclic order; if $d$ is not a cross end, the
+cross avoids $d$. Reflect horizontally if necessary so that the right end carries
+$r\in\{2,3,4\}$ of the four cross ends and the left carries $4-r$ (note that
+$r\leq t$, because each end portal has size $t$ and when $d$ is a cross end we
+assigned it to a side with at most one other cross end). Using at most $2t^2$
+transverse shifts onto adjacent vacant rails within end collars (packing down to
+the bottom rails and reversing from the desired subset), route the right ends to
+the lowest $r$ rails (and for $r=3$ route the lone left end to the middle rail;
+for $r=2$ route both left ends to the lowest two rails). Between these collars, build six grid columns across the
+lowest $r$ rails (using separated sections for vertical links) so that each
+column carries two distinct $A$-common neighbours on its bottom rail $X=P_1$.
+Grouping grid cells into four branch sets $\{1,2,3,4\}$ and a reserve cell $R$
+according to Figure~\ref{fig:caps} (absorbing each cross path into a common owner
+or splitting it at an edge between distinct endpoint owners) produces four
+pairwise adjacent connected bags in $J$, each containing a bottom cell on $X$ and
+thus adjacent to all of $A$. Assigning two distinct common neighbours of $A$ in
+the reserve cell $R$ to the bags of $a$ and $b$ (with $\{c\}$ as a singleton)
+completes $A$ to a $K_3$ even when $A$ is independent, yielding $K_7$, a
+contradiction.
+
+Therefore $J_{\mathrm{ext}}$ is rural. Glue its disc drawing to the strip (with
+the possible far-side fan~$d$) to obtain a sphere embedding of $J$ in which the
+open side of $X=P_1$ lies in a single face bounded by a facial cycle $C$
+containing $X$ (the boundary is a cycle since $J$ is four-connected). If some
+vertex $z\in A$ has all its $J$-neighbours on $C$, draw $z$ as a star inside this
+face to planarise $G-(A\setminus\{z\})$, proving $G$ is two-apex.
+
+Suppose finally that every $z\in A$ has a neighbour $w_z\in V(J)\setminus V(C)$.
+Restrict to a slightly shorter central interval on $X=P_1$ and $Y=P_2$, and apply
+Lemma~\ref{lem:returns} after deleting $A$ with only $X,Y$ protected (budget
+$2+2=4=7-3$). The returns must pair the ends of $X$ with $X$ and $Y$ with $Y$
+(a swapped pairing together with three disjoint rungs between $X$ and $Y$ would
+form a subdivision of the $3$-rung M\"obius ladder $K_{3,3}$ inside the planar
+graph $J$). Let $C_0$ and $D$ be the two disjoint cycles formed on $X$ and $Y$
+respectively. Every internal rung between $X$ and $Y$ avoids $C_0$ and $D$
+internally; at any internal rung foot on $X$, the open face bounded by $C$ lies
+on the side of $C_0$ opposite the rung, so cutting the sphere along $C_0$
+separates that open face from $D$ and all rung interiors. Hence $C$ and $D$ are
+disjoint and the rungs meet $C$ only at their $X$-endpoints.
+
+Next observe that $J-V(C)$ is connected: because $C$ bounds an empty face of
+$J$, all of $J-V(C)$ lies in the complementary closed disc, so if there were two
+components, picking a spanning tree in one component with leaf edges to its at
+least three attachments on $C$ would trap any second component inside a disc
+region between two consecutive leaves, separating it by a $2$-cut and
+contradicting $3$-connectivity of $J$. Thus every $w_z$ ($z\in A$) has a path in
+$J-V(C)$ to $D$. In the closed annulus between $C$ and $D$, choose $7$ pairwise
+disjoint closed \emph{sectors} separated by unused rungs, each bounded by two
+side rungs and subarcs of $X$ and $Y$ and containing at least $20$ separated
+marked blocks on $X$ with spare rungs between them. For each $z\in A$, forbid
+the sector containing $w_z$ (if $w_z$ lies in the annulus or on $D$) or the
+sector containing the first $D$-contact of a path from $w_z$ to $D$ (if $w_z$
+lies beyond $D$). Since $|A|=3$, at least one sector $\Sigma_0$ is unforbidden.
+Stopping each $w_z$--$D$ path in $J-V(C)$ at its first contact with $D$ (and
+turning along a side rung to $D$ if it hits a side rung of $\Sigma_0$ first)
+produces three (possibly overlapping) paths from $w_a,w_b,w_c$ to $D$ that
+completely avoid the open interior of $\Sigma_0$ and the open $D$-arc of
+$\Sigma_0$.
+
+Strictly inside $\Sigma_0$, replace a short subarc of $X$ along $C$ containing
+three marked blocks by two fresh rungs and their intervening $Y$-arc on $D$,
+forming a new cycle $C^*$. On the unreplaced part of $X$ strictly inside
+$\Sigma_0$, pick three further consecutive marked blocks, each with its own rung
+to $Y$, and partition $C^*$ into three consecutive arcs containing one of these
+three blocks apiece; these three arcs form a triangle of branch sets each seeing
+all of $A$. Form a fourth branch set from the connected complement in $D$ of the
+removed closed $Y$-arc, together with the three paths from $w_a,w_b,w_c$ to $D$
+and the interiors of the three rungs from the three $C^*$-arcs; this fourth bag
+is disjoint from $C^*$, touches all three $C^*$-bags, and sees $a,b,c$ at
+$w_a,w_b,w_c$. Finally, use the three freed common neighbours of $A$ on the
+replaced open $X$-arc (one for each pair in $A$) to complete the three stationary
+bags $\{a\},\{b\},\{c\}$ to a clique. These seven pairwise disjoint connected
+branch sets yield a $K_7$ minor in $G$, a contradiction. This completes the proof
+of Theorem~\ref{thm:bounded-tw}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\Theta\geq1$ be the absolute tangle-order threshold of
+Theorem~\ref{thm:high-tangle}, put $w_*=\max\{1,3\Theta-1\}$, and set
+$N_7=N_0(w_*)$ using Theorem~\ref{thm:bounded-tw}. Let $G$ be any seven-connected
+$K_7$-minor-free graph on at least $N_7$ vertices. If $\tw(G)\geq 3\Theta$, then
+$G$ is two-apex by Theorem~\ref{thm:high-tangle}. Otherwise $\tw(G)\leq w_*$, and
+$G$ is two-apex by Theorem~\ref{thm:bounded-tw}.
+\end{proof}

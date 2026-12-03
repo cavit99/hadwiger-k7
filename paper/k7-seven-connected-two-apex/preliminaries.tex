@@ -1,0 +1,341 @@
+\section{Preliminaries and two routing lemmas}\label{sec:prelim}
+
+In this section we establish our notation for minors, tangles, surface
+embeddings and societies, collect the external theorems we invoke, and prove
+two self-contained tools (a bound on four-vertex common neighbourhoods and
+low-contact components, and a nested-annulus orthogonalisation lemma) that are
+used in both the surface elimination and the spherical tangle arguments.
+
+\subsection{Minors, separations, tangles and treewidth}
+For a graph $G$, an \emph{$H$-minor model} in $G$ is a collection
+$(B_h)_{h\in V(H)}$ of pairwise disjoint, nonempty connected subsets of $V(G)$
+(called \emph{branch sets} or \emph{bags}) such that whenever $hh'\in E(H)$,
+there is an edge of $G$ between $B_h$ and $B_{h'}$. We write $H\preceq G$ if
+$G$ contains an $H$-minor model. If $X\subseteq V(G)$ and $f\colon U\to X$ is
+an injection from a subset $U\subseteq V(H)$, the model is \emph{rooted} at
+$(U,f)$ when $f(u)\in B_u$ for every $u\in U$. A subgraph $S\subseteq G$ is a
+\emph{subdivision} of $H$ (equivalently, a homeomorphic embedding of $H$) if it
+is obtained from $H$ by replacing edges with internally disjoint paths; if $H$
+has maximum degree at most three and all prescribed roots have degree one in
+$H$, then any rooted $H$-minor model lifts directly to a subdivision preserving
+those leaves by taking, inside a spanning tree of each degree-three branch set,
+three paths from the unique vertex separating its three contact vertices to
+those contacts.
+
+A \emph{separation} of $G$ is a pair $(A,B)$ of subgraphs of $G$
+with $A\cup B=G$ and $E(A)\cap E(B)=\varnothing$; its \emph{order} is
+$|V(A)\cap V(B)|$, and we call $V(A)\setminus V(B)$ and $V(B)\setminus V(A)$
+its \emph{strict shores}. Occasionally it is convenient to specify a separation
+by vertex sets $(V_1,V_2)$ with $V_1\cup V_2=V(G)$ and no edge between
+$V_1\setminus V_2$ and $V_2\setminus V_1$, allocating edges inside
+$V_1\cap V_2$ to one side. A \emph{tangle} $\mathcal T$ of \emph{order}
+$\theta\geq1$ in $G$ is a family of ordered separations $(A,B)$ of order less
+than~$\theta$ such that:
+\begin{enumerate}
+\item[(T1)] for every separation $(A,B)$ of $G$ of order less than~$\theta$,
+either $(A,B)\in\mathcal T$ or $(B,A)\in\mathcal T$;
+\item[(T2)] if $(A_1,B_1),(A_2,B_2),(A_3,B_3)\in\mathcal T$, then
+$A_1\cup A_2\cup A_3\neq G$;
+\item[(T3)] if $(A,B)\in\mathcal T$, then $V(A)\neq V(G)$.
+\end{enumerate}
+When $(A,B)\in\mathcal T$, we call $A$ the \emph{small side} and $B$ the
+\emph{large side}. Notice that reassigning edges with both endpoints in
+$S=V(A)\cap V(B)$ cannot reverse the orientation of a separation in~$\mathcal T$:
+if $(A,B)\in\mathcal T$ and $(B',A')\in\mathcal T$ share the same vertex
+separation, then $A$, $B'$, and the small side $(G[S],G-E(G[S]))$ (which belongs
+to $\mathcal T$ by~(T1) and~(T3)) would cover $G$, contradicting~(T2). If
+$Z\subseteq V(G)$ has size less than~$\theta$, the deleted tangle $\mathcal T-Z$
+in $G-Z$ has order $\theta-|Z|$ and consists of all separations $(A,B)$ of $G-Z$
+of order less than $\theta-|Z|$ for which there exists $(A',B')\in\mathcal T$
+with $A=A'-Z$ and $B=B'-Z$.
+
+A \emph{tree-decomposition} of $G$ is a pair $(T,(W_t)_{t\in V(T)})$ where $T$
+is a tree and each $W_t\subseteq V(G)$ satisfies $\bigcup_t W_t=V(G)$, every
+edge of $G$ lies inside some bag $W_t$, and for every $v\in V(G)$ the set
+$\{t\in V(T):v\in W_t\}$ induces a subtree of $T$. Its \emph{width} is
+$\max_t |W_t|-1$, and the \emph{treewidth} $\tw(G)$ is the minimum width over
+all tree-decompositions of $G$. For an edge $e=tu\in E(T)$, the intersection
+$W_t\cap W_u$ is the \emph{adhesion} of $e$. By the min-max theorem of Seymour
+and Thomas~\cite[(1.4)]{ST1993}, $\tw(G)\geq k-1$ if and only if $G$ admits a
+\emph{bramble} (called a screen in~\cite{ST1993}) of order at least~$k$, that
+is, a family $\mathcal B$ of pairwise touching connected subgraphs of $G$ such
+that no set of fewer than~$k$ vertices meets every member of~$\mathcal B$.
+Consequently, whenever $\tw(G)\geq 3\Theta$, choosing a bramble $\mathcal B$ of
+order at least $3\Theta+1$ and orienting each separation $(A,B)$ of order less
+than~$\Theta$ so that $B$ contains every member of~$\mathcal B$ avoiding
+$V(A)\cap V(B)$ (which all lie in the same strict shore because bramble members
+pairwise touch) defines a tangle of order~$\Theta$: any three separators of
+order less than~$\Theta$ together hit at most $3(\Theta-1)$ vertices, leaving a
+bramble member wholly outside all three small sides.
+
+\subsection{Surfaces, respectful tangles and societies}
+We write $S_0$ for the sphere, $N_1$ for the projective plane, and $N_2$ for
+the Klein bottle. Every closed surface $\Sigma$ is determined by orientability
+and its \emph{Euler genus} $\eg(\Sigma)=2-\chi(\Sigma)$, so $\eg(S_0)=0$,
+$\eg(N_1)=1$, and $\eg(N_2)=2$. Since $K_7$ embeds in the torus $S_1$ and in
+the non-orientable surface $N_3$ of Euler genus three (while Euler's bound
+$e\leq 3n-3\chi(\Sigma)$ forbids $K_7$ on $S_0$ and $N_1$, and
+Franklin's theorem forbids $K_7$ on $N_2$), the closed surfaces in which $K_7$
+does not embed are precisely $S_0$, $N_1$, and $N_2$.
+
+An embedding (or drawing) of a multigraph $H$ in a closed surface $\Sigma$ is
+\emph{$2$-cell} (or \emph{cellular}) if every face is homeomorphic to an open
+disc. A closed curve in $\Sigma$ is \emph{$H$-normal} if it meets $H$ only at
+vertices; the \emph{representativity} (or face-width) of an embedding on a
+non-spherical surface $\Sigma$ is the minimum number of vertices of $H$ met by
+a noncontractible $H$-normal simple closed curve. A tangle $\mathcal T$ of
+order $\theta$ in a $2$-cell embedded graph $H$ on $\Sigma$ is
+\emph{respectful} if every $H$-normal simple closed curve meeting $H$ in fewer
+than $\theta$ vertices is null-homotopic and bounds a closed disc $\Delta$ whose
+enclosed subgraph lies on the small side of the separation induced by
+$\partial\Delta$. By Dvo\v r\'ak and Thomas~\cite[Theorem~24]{DT2014}, every
+$2$-cell embedding on a non-spherical surface of representativity~$r$ carries a
+natural respectful tangle of order~$r$.
+
+Following~\cite{DT2014}, an \emph{atom} of a $2$-cell embedded graph $H$ is a
+vertex, edge, or face of $H$; the tangle metric $d_{\mathcal T}(x,y)$ between
+distinct atoms $x,y$ is the least integer $k\leq\theta$ such that some
+$H$-normal simple closed curve meeting $H$ in fewer than $k$ vertices encloses
+both $x$ and $y$ inside its tangle-selected closed disc (with
+$d_{\mathcal T}(x,x)=0$). Adjacent vertices or incident atoms lie at distance at
+most four (traced around the radial quadrangle of an edge). For a vertex or face atom $x$
+and $2\leq t\leq\theta-3$, a \emph{$t$-zone} about $x$ is a closed disc
+$\Delta\subset\Sigma$ bounded by an $H$-normal cycle (or cycle of $H$ after
+clearing) containing $x$ such that every atom inside $\Delta$ lies at distance
+at most $t$ from $x$. We use the following basic properties from Dvo\v r\'ak
+and Thomas~\cite{DT2014}:
+\begin{itemize}
+\item \emph{Far edges}~\cite[Lemma~26]{DT2014}: from any atom $x$, there is an
+edge at tangle distance $\theta$.
+\item \emph{Rooted minors on surfaces}~\cite[Theorem~27]{DT2014}: for any fixed
+graph $L$ embeddable in $\Sigma$, there exists $\eta=\eta(L,\Sigma)$ such that
+in any $2$-cell embedded graph $H$ on $\Sigma$ with a respectful tangle of
+order at least~$\eta$, any partial injection from $V(L)$ to vertices of $H$ at
+pairwise tangle distance at least~$\eta$ extends to a rooted $L$-minor model.
+\item \emph{Representativity thresholds}~\cite[Theorems~23 and~25]{DT2014}: for
+any fixed graph $L$ embedded in a non-spherical surface $\Sigma$, there exists
+$R=R(L,\Sigma)$ such that every graph embedded in $\Sigma$ with
+representativity at least $R$ (and every $2$-cell embedded graph with a
+respectful tangle of order at least $R$) contains $L$ as a minor.
+\item \emph{Zone construction and clearing}~\cite[Lemmas~33 and~34]{DT2014}: for
+$2\leq t\leq\theta-3$, there is a cycle-bounded $(t+2)$-zone $\Delta$ about any
+atom $x$ containing every atom at distance strictly less than $t$ from $x$ in
+its open interior. Deleting the strict interior of a $t$-zone (clearing the
+zone) from $H$ when $\theta\geq 4t+3$ yields a $2$-cell embedding with a
+conformal respectful tangle of order at least $\theta-(4t+2)$ in which
+distances between surviving atoms do not increase and decrease by at most
+$4t+2$.
+\item \emph{Tangle arrangements}~\cite[Theorem~28]{DT2014}: for each fixed
+graph $M$ there exist $k,p\geq0$, and for every nondecreasing positive function
+$\varphi$ there exist $\Theta>\alpha\geq0$, such that whenever $M\not\preceq G$
+and $\mathcal T$ is a tangle of order at least $\Theta$ in $G$, there is a set
+$A_0\subseteq V(G)$ of size at most $\alpha$ and a $(\mathcal T-A_0)$-central
+segregation of $G-A_0$ arranged on a surface $\Sigma$ in which $M$ does not
+embed, with at most $k$ distinguished $p$-vortices and all remaining cells
+linked, whose linked cell skeleton $C$ is a loopless $2$-cell embedded
+multigraph carrying a respectful tangle of order at least $\varphi(|A_0|)$
+conformal with $\mathcal T-A_0$ (in the natural linked-cell minor model) and
+with distinct vortex-containing faces at pairwise tangle distance at least
+$\varphi(|A_0|)$.
+\end{itemize}
+Here a tangle $\mathcal T'$ in a minor $H$ of $G$ is \emph{conformal} with a
+tangle $\mathcal T$ in $G$ (relative to a fixed minor model) if every
+separation $(A',B')\in\mathcal T'$ lifts under the minor model to a separation
+in $\mathcal T$ (see~\cite[\S2.3]{DT2014}).
+
+Finally, a \emph{society} is a pair $(H,\Omega)$ consisting of a graph $H$ and
+a cyclic permutation $\Omega$ of a subset $V(\Omega)\subseteq V(H)$. It is
+\emph{rural} if $H$ embeds in a closed disc with $V(\Omega)$ on the boundary
+circle in the cyclic order~$\Omega$, and it is \emph{$k$-connected} (relative
+to $\Omega$) if there is no separation $(A,B)$ of $H$ of order less than $k$
+with $V(\Omega)\subseteq V(A)$ and $V(B)\setminus V(A)\neq\varnothing$. A
+\emph{cross} in $(H,\Omega)$ consists of two vertex-disjoint paths in $H$ with
+four distinct endpoints appearing in alternating cyclic order along~$\Omega$
+and with no other vertices in $V(\Omega)$. By the two-disjoint-paths theorem
+(in the society formulation of~\cite[Theorem~2.5]{KNTWbdtw} and
+\cite[Theorem~3.1]{KNTWlarge}; see also~\cite[Theorem~(2.2)]{Yu2003}), a
+society $(H,\Omega)$ that is four-connected relative to $\Omega$ is rural if and
+only if it has no cross.
+
+\subsection{Four-vertex common neighbourhoods and low-contact components}
+Our first self-contained tool controls both the common neighbourhood of any
+four vertices and the total number of low-contact components outside an
+embedded core in any seven-connected $K_7$-minor-free graph.
+
+\begin{lemma}\label{lem:low-contact}
+Let $G$ be a seven-connected graph with no $K_7$ minor.
+\begin{enumerate}
+\item Every four vertices of $G$ have at most $97$ common neighbours.
+\item Let $A,W\subseteq V(G)$ be disjoint with $|W|\geq4$. If every component
+$D$ of $G-(A\cup W)$ has at most three neighbours in $W$, then $G-(A\cup W)$
+has at most $97\cdot 2^{|A|}$ components, and their neighbourhoods in $W$ have
+union of size at most $291\cdot 2^{|A|}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We establish a single marked-cycle reduction that proves both assertions. Let
+$U\subseteq V(G)$ have $|U|=4$, and set $J=G-U$. Consider a simple graph $J'$
+with a set of designated vertices called \emph{marks}, formed in one of two ways:
+either~(1) $J'=J$ and the marks are the common neighbours of $U$ in $J$; or~(2)
+$J'$ is obtained from $J$ by contracting a family of pairwise disjoint, pairwise
+non-adjacent connected subgraphs of $J$ (each adjacent in $G$ to every vertex of
+$U$ and having at most three neighbours in $J$ outside itself) to distinct marks (specifically, the components of $G-(A\cup W)$ sharing the
+exact four-element attachment set $U\subseteq A$). We claim that $J'$ has at
+most $97$ marks.
+
+Suppose for a contradiction that $J'$ has at least $98$ marks. First observe
+that no set $Z\subseteq V(J')$ of size at most two separates two surviving marks
+in $J'$. In case~(1) this is immediate because $J=G-U$ is three-connected. In
+case~(2), suppose $J'-Z$ separates two surviving marks into disjoint unions of
+components $C_1,C_2$. For each mark $m\in Z$, place its original connected
+component $D_m$ into whichever of $C_1,C_2$ contains at least half of its at
+most three neighbours in $J-Z$, and delete its at most one remaining neighbour
+on the other side instead. Since original marked components are non-adjacent,
+the resulting vertex cut in $J$ has size at most $|Z|\leq2$ and still separates
+the two surviving marked components, contradicting three-connectivity of~$J$.
+
+By the same connectivity property, any three marks $x,y,z$ lie on a cycle of
+$J'$: Menger's theorem gives three internally disjoint $x$--$y$ paths forming a
+theta graph, and if $z$ lies off it then Menger's theorem gives two internally
+disjoint paths from $z$ to distinct vertices of the theta graph, which always
+bound a simple path in the theta graph passing through both $x$ and~$y$. Choose
+a cycle $C$ in $J'$ containing at least three marks. We claim that $J'$ has a
+cycle containing at least three marks and omitting at least three marks.
+
+If $C$ already omits three marks we are done; otherwise $C$ contains at least
+$96$ marks. A \emph{$C$-path} is a path with distinct endpoints on $C$ and
+internal vertices off $C$ (possibly a chord of $C$). If some $C$-path has at
+least three marks strictly inside both open arcs of $C$ between its endpoints,
+replacing one arc yields the desired cycle. Otherwise every $C$-path has a
+\emph{short arc} containing at most two marks in its interior. Then for any
+component $K$ of $J'-V(C)$, all neighbours of $K$ on $C$ lie within a single
+closed arc containing at most seven marks: fixing one neighbour $w\in N(K)\cap
+V(C)$ and joining $w$ through $K$ to any other neighbour shows that every
+neighbour lies within three marks of $w$ in one of the two cyclic directions.
+
+Index the marks around $C$ cyclically as $m_0,m_1,\dots,m_{r-1}$ ($r\geq96$),
+and consider the three pairs $\{m_0,m_{16}\}$, $\{m_{32},m_{48}\}$, and
+$\{m_{64},m_{80}\}$. For each pair $\{x,y\}$, both open $x$--$y$ arcs of $C$
+contain marks, so in $J'-\{x,y\}$ some path joins the two open arcs; trimming
+gives a $C$-path $P_i$ ($i\in\{1,2,3\}$) whose short arc contains exactly one
+member of its pair and extends at most two further marks to either side. By the
+spacing of sixteen, the three short arcs are pairwise disjoint (even counting
+their endpoints), and the three paths $P_1,P_2,P_3$ are pairwise internally
+disjoint because any component of $J'-V(C)$ meeting two of them would have
+contacts separated by more than seven marks in both directions along $C$.
+Simultaneously replacing the three short arcs by $P_1,P_2,P_3$ produces a cycle
+$C'$ omitting the three bypassed marks and retaining at least $90$ marks of $C$.
+
+Partition $C'$ into three nonempty consecutive arcs, each containing a mark.
+Pair three omitted marks separately with three vertices of $U$, and leave the
+fourth vertex of $U$ as a singleton. Expanding each contracted mark back to its
+connected preimage yields seven pairwise disjoint connected branch sets in $G$
+with all pairwise adjacencies, contradicting $K_7\not\preceq G$. Thus at most
+$97$ marks exist, which proves~(1).
+
+For~(2), let $D$ be any component of $G-(A\cup W)$. Since $|W|\geq4$ and
+$|N_G(D)\cap W|\leq3$, the set $N_G(D)$ separates $D$ from a vertex of $W$, so
+$|N_G(D)|\geq7$ and hence $U=N_G(D)\cap A$ has size at least four. Partition
+the components by their exact attachment set $U\subseteq A$. If $|U|=4$, the
+argument above bounds the class by $97$. If $|U|=5$ and six components share
+$U$, contract them to marks in the connected graph $G-U$; a shortest path
+between any two distinct marks in the quotient avoids all other marks and splits
+at an edge into two adjacent bags, which together with four mark-vertex pairs
+and the fifth singleton of $U$ give a $K_7$ model. If $|U|\geq6$ and six components
+share $U$, contracting them yields a $K_{6,6}$ subgraph with six vertices of
+$U$, which contains $K_7$ on contracting five matching edges. Thus every subset
+$U\subseteq A$ accounts for at most $97$ components, giving at most
+$97\cdot 2^{|A|}$ components in total and at most $291\cdot 2^{|A|}$ contacts
+in $W$.
+\end{proof}
+
+\subsection{Paths through a nested annulus}
+Our second reusable lemma straightens an unlabelled linkage through a family of
+concentric cycles in a plane annulus so that every path meets every surviving
+cycle in a single connected arc.
+
+\begin{lemma}\label{lem:annulus}
+Let $t\geq3$ and $s\geq1$. Let $\Delta$ be a closed plane disc and let
+$\Delta_0\subset\operatorname{int}(\Delta)$ be a smaller closed disc. Suppose a
+plane graph in $\Delta$ is the union of $t$ pairwise disjoint paths between a
+set $X\subset\operatorname{int}(\Delta_0)$ and a set $Y\subset\partial\Delta$
+(meeting $\partial\Delta$ only at $Y$), together with $t+s+3$ pairwise disjoint
+cycles in the open annulus $\operatorname{int}(\Delta)\setminus\Delta_0$, each
+separating $\Delta_0$ from $\partial\Delta$. Then this union contains $t$
+pairwise disjoint $X$--$Y$ paths and $s$ pairwise disjoint concentric cycles in
+the open annulus separating $\Delta_0$ from $\partial\Delta$ such that each
+path meets each of these $s$ cycles in a nonempty path.
+\end{lemma}
+
+\begin{proof}
+Allowing plane multigraphs, choose a counterexample $H$ with as few edges as
+possible, keeping only the union of the $t$ paths $\mathcal P$ and the
+$m=t+s+3$ concentric cycles $C_1,\dots,C_m$ ordered from inside to outside. We
+first show that every edge of $H$ lies either exclusively on a cycle or
+exclusively on a path, and that every vertex of $H$ lies on $\mathcal P$.
+Indeed, suppose an edge $e$ belongs both to some $C_i$ and to some path in
+$\mathcal P$, or belongs to some $C_i$ and has an endpoint outside
+$V(\mathcal P)$. Then $e$ lies in the open annulus, and contracting $e$
+(keeping parallel-edge identities distinct and discarding any loops created)
+preserves the hypotheses. By minimality, the contracted multigraph admits a
+solution $\mathcal P'$ and $C'_1,\dots,C'_s$. Because at most one path of
+$\mathcal P'$ and at most one cycle among $C'_1,\dots,C'_s$ can visit the
+contracted vertex $w_e$, each object lifts unambiguously across $e$ (traversing
+$e$ precisely when its two incident edges at $w_e$ meet opposite ends of $e$).
+If a path and a cycle share an incident edge at $w_e$ they lift to share its
+end (or all of $e$ if both traverse $e$); if they meet only at $w_e$, they
+cannot lift to opposite ends without intersecting because the lifted cycle still
+separates $X$ from $Y$. Hence every lifted path--cycle intersection remains a
+nonempty path, contradicting that $H$ is a counterexample.
+
+Next, no subpath $Q$ of $\mathcal P$ lying outside $\Delta_0$ with distinct
+endpoints on the same $C_i$ and interior disjoint from all cycles can exist.
+Otherwise $Q$ lies in a single band adjacent to $C_i$; combining $Q$ with the
+appropriate arc of $C_i$ (determined by parity of intersection with a radial
+arc from $\Delta_0$ to $\partial\Delta$) produces a replacement cycle
+separating $\Delta_0$ from $\partial\Delta$ and disjoint from all other
+cycles, strictly decreasing the number of cycle edges outside $\mathcal P$, a
+contradiction.
+
+Record the sequence of cycle indices met along any path $P\in\mathcal P$; two
+consecutive distinct indices differ by one. We claim no path contains three
+consecutive cycle contacts with indices $i+1,i,i+1$. Suppose otherwise and
+choose such a subpath $Q$ with $i$ maximal. Together with one arc $A$ of
+$C_{i+1}$, the subpath $Q$ bounds a disc (pocket) inside $C_{i+1}$ avoiding the
+rest of $C_i$ and containing no terminal of $X\cup Y$. If any path of
+$\mathcal P$ met an internal vertex $v$ of $A$, neither of its edges at $v$
+could lie in $C_{i+1}$. An edge entering the pocket would force that path to
+return to $C_{i+1}$ without hitting any other cycle (since this path avoids $Q$
+and hence $C_i$, which is already excluded); if both
+edges leave the pocket towards the exterior of $C_{i+1}$, both directions must
+reach $C_{i+2}$ before returning to $C_{i+1}$, contradicting maximality of $i$
+(or, if $i+1=m$, at most one direction can terminate at $Y$, forcing the other
+to return to $C_m$). Hence $A$ contains no internal vertex of $\mathcal P$, and
+rerouting $Q$ along $A$ discards path edges outside the cycles, contradicting
+minimality.
+
+Consequently, after its last contact with $C_1$, every path of $\mathcal P$
+ascends strictly through $C_1,C_2,\dots,C_m$. If any path visited $C_j$ for
+some $j\geq t+4$ before its last contact with $C_1$, its excursion between
+consecutive $C_1$-contacts would ascend to $C_j$ and descend back to $C_1$,
+contributing two extra disjoint traversals of $C_2,\dots,C_{j-1}$ disjoint from
+all $t$ final suffixes. Taking $t+2$ of those cycles and all $t+2$ traversals,
+the $(t+2)^2$ unions of one cycle and one traversal form a pairwise
+intersecting family of connected subgraphs of $H$, any hitting set of which has
+size at least $t+2$ (a smaller set misses both a cycle and a traversal).
+
+On the other hand, minimality implies that $\mathcal P$ is the unique
+(singular) spanning $X$--$Y$ linkage in $H$, for any other $X$--$Y$ linkage
+$\mathcal P^*$ satisfies $|E(\mathcal P^*)|\leq |V(H)|-t=|E(\mathcal P)|$ and
+therefore omits an edge of $\mathcal P$ lying on no cycle. Passing to the underlying
+simple graph preserves both singularity of $\mathcal P$ and pathwidth. By
+Diestel, Kawarabayashi and Wollan~\cite[Lemma~5.1]{DKW2012}, a simple graph
+admitting a singular spanning linkage of $t$ paths has pathwidth at most $t$,
+meaning a path-decomposition whose bags all have size at most $t+1$. By the
+Helly property for intervals, the $(t+2)^2$ pairwise intersecting connected
+subgraphs must all meet a single bag, contradicting bag size at most $t+1$.
+Therefore no path visits $C_{t+4},\dots,C_m$ before its last contact with
+$C_1$, and the outermost $s$ cycles $C_{t+4},\dots,C_{t+s+3}$ meet every path
+of $\mathcal P$ in a single nonempty path.
+\end{proof}
