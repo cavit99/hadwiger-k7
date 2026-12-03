@@ -16,7 +16,7 @@ open scoped Classical
 variable {s : SurfaceKind} {V : Type} {G : SimpleGraph V}
   (D : SimpleDrawing s G)
 
-private theorem SimpleDrawing.drawn_link {x y : V} (h : G.Adj x y) :
+theorem SimpleDrawing.drawn_link {x y : V} (h : G.Adj x y) :
     D.drawing.toGraph.IsLink (D.edge ⟨s(x,y),h⟩).val (D.vertex x).val (D.vertex y).val := by
   let e : G.edgeSet := ⟨s(x,y),h⟩
   refine ⟨(D.edge e).property,(D.vertex x).property,(D.vertex y).property,?_⟩
@@ -33,12 +33,12 @@ private theorem SimpleDrawing.drawn_link {x y : V} (h : G.Adj x y) :
     · exact ⟨(D.incident x e).mpr (Sym2.mem_mk_left ..),(D.vertex x).property⟩
     · exact ⟨(D.incident y e).mpr (Sym2.mem_mk_right ..),(D.vertex y).property⟩
 
-private def SimpleDrawing.drawn_walk (P : SimpleDrawing s G) : ∀ {x y : V}, G.Walk x y →
+def SimpleDrawing.drawn_walk (P : SimpleDrawing s G) : ∀ {x y : V}, G.Walk x y →
     GraphWalk P.drawing.toGraph (P.vertex x).val (P.vertex y).val
   | _, _, .nil => .nil (P.vertex _).property
   | _, _, .cons h p => .cons (P.drawn_link h) (drawn_walk P p)
 
-private theorem SimpleDrawing.drawn_walk_support {x y : V} (p : G.Walk x y) :
+theorem SimpleDrawing.drawn_walk_support {x y : V} (p : G.Walk x y) :
     (D.drawn_walk p).support = p.support.map (fun z => (D.vertex z).val) := by
   induction p with
   | nil => rfl

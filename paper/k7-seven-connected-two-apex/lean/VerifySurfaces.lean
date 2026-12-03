@@ -541,3 +541,13 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.exists_root_linkage_zones
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.no_edge_leaving_open_zone
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.vertex_metric_properties
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.drawn_link
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.drawn_walk
+#check_surface_axioms Paper2.Surfaces.SimpleDrawing.drawn_walk_support
+#check_surface_axioms Paper2.Surfaces.first_rim_contact
+#check_surface_axioms Paper2.Surfaces.prefix_inside_rim
+#check_surface_axioms Paper2.Surfaces.suffix_outside_uncrossed_rim
+#check_surface_axioms Paper2.Surfaces.AnnulusRerouting
+#check_surface_axioms Paper2.Surfaces.closed_sdiff_subBd_eq_interior
+#check_surface_axioms Paper2.Surfaces.reroute_annular_paths
+#check_surface_axioms Paper2.Surfaces.rooted_five_in_linkage_zones

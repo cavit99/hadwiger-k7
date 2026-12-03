@@ -80,3 +80,6 @@ public import Paper2.Surfaces.VortexCollarCells
 
 public import Paper2.Surfaces.KleinSplitIntegration
 public import Paper2.Surfaces.RootedNestedLinkage
+public import Paper2.Surfaces.AnnularPath
+public import Paper2.Surfaces.ProjectiveAnnulus
+public import Paper2.Surfaces.ProjectiveRootedAnnulus
