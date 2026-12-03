@@ -511,3 +511,109 @@ import Paper2
 #print axioms Paper2.GroupedRailSections.boundary_eq_fine
 #print axioms Paper2.GroupedRailSections.flanking_intervals
 #print axioms Paper2.GroupedRailSections.draw_grouped_interval
+
+-- RootedRings
+#print axioms Paper2.GroupedRailSections.rooted_ring
+#print axioms Paper2.drawnCylinder_length_le_clean
+
+-- AnnulusCleanup
+#print axioms Paper2.AnnulusCleanup.direction_norm
+#print axioms Paper2.AnnulusCleanup.norm_mul_direction
+#print axioms Paper2.AnnulusCleanup.direction_scalar
+#print axioms Paper2.AnnulusCleanup.band_nonzero
+#print axioms Paper2.AnnulusCleanup.direction_continuousOn
+#print axioms Paper2.AnnulusCleanup.displacement_bounds
+#print axioms Paper2.AnnulusCleanup.displacement_zero_iff
+#print axioms Paper2.AnnulusCleanup.displacement_continuous
+#print axioms Paper2.AnnulusCleanup.radialPosition_bounds
+#print axioms Paper2.AnnulusCleanup.cleanMap_norm
+#print axioms Paper2.AnnulusCleanup.cleanMap_continuousOn
+#print axioms Paper2.AnnulusCleanup.cleanMap_injOn
+#print axioms Paper2.AnnulusCleanup.cleanMap_left_iff
+#print axioms Paper2.AnnulusCleanup.cleanMap_right_iff
+#print axioms Paper2.AnnulusCleanup.cleanMap_fixed
+#print axioms Paper2.AnnulusCleanup.mapEmbedding_U
+#print axioms Paper2.SectionRailBoundary.norm_of_clockwise
+
+-- CylindricalPortion
+#print axioms Paper2.CylindricalPortion.vertex_in_layer
+#print axioms Paper2.CylindricalPortion.edge_in_layer
+#print axioms Paper2.CylindricalPortion.vertex_of_layer
+#print axioms Paper2.CylindricalPortion.edge_of_layer
+#print axioms Paper2.RegisteredAnnularLayers.shared_vertex_point
+#print axioms Paper2.RegisteredAnnularLayers.common_vertex_of_shared_point
+#print axioms Paper2.RegisteredAnnularLayers.gluedPoint_eq
+#print axioms Paper2.RegisteredAnnularLayers.gluedLine_eq
+#print axioms Paper2.RegisteredAnnularLayers.layerImage_glued
+#print axioms Paper2.RegisteredAnnularLayers.glued_portal
+#print axioms Paper2.two_apex_of_registered_cylinder
+
+-- MarkedRungs
+#print axioms Paper2.RailDecomp.SlabBridge.marked_rung
+
+-- LadderRails
+#print axioms Paper2.OffsidePinwheel.OrderedRims.pos_le_length
+#print axioms Paper2.OffsidePinwheel.OrderedRims.vertex_mem_rail
+#print axioms Paper2.OffsidePinwheel.OrderedRims.vertex_near
+#print axioms Paper2.OffsidePinwheel.OrderedRims.vertex_far
+#print axioms Paper2.OffsidePinwheel.OrderedRims.rimFirst
+#print axioms Paper2.OffsidePinwheel.OrderedRims.rimLast
+#print axioms Paper2.OffsidePinwheel.OrderedRims.rim_labels_injective
+#print axioms Paper2.OffsidePinwheel.OrderedRims.step_path
+#print axioms Paper2.OffsidePinwheel.OrderedRims.step_position
+#print axioms Paper2.OffsidePinwheel.OrderedRims.step_contact
+#print axioms Paper2.ReturnFrame.off_rails_avoids_retained
+#print axioms Paper2.ReturnFrame.interior_rung_avoids_retained
+#print axioms Paper2.OffsidePinwheel.OrderedRims.ladderReturns_of_ordered_rungs
+
+-- OffsidePinwheel
+#print axioms Paper2.OffsidePinwheel.OpenEdge.ends_ne
+#print axioms Paper2.OffsidePinwheel.OpenLadder.disjoint_caps
+#print axioms Paper2.OffsidePinwheel.pairing_straight_or_swapped
+#print axioms Paper2.OffsidePinwheel.OpenEdge.foot_ends
+#print axioms Paper2.OffsidePinwheel.OpenEdge.cap_owner
+#print axioms Paper2.OffsidePinwheel.closedFinish_straight
+#print axioms Paper2.OffsidePinwheel.LadderReturns.seamPath_isPath
+#print axioms Paper2.OffsidePinwheel.LadderReturns.seamPath_covered
+#print axioms Paper2.OffsidePinwheel.LadderReturns.closedPath_seam
+#print axioms Paper2.OffsidePinwheel.LadderReturns.closedPath_rail_support
+#print axioms Paper2.OffsidePinwheel.LadderReturns.closedPath_isPath
+#print axioms Paper2.OffsidePinwheel.LadderReturns.closedPath_covered
+#print axioms Paper2.OffsidePinwheel.LadderReturns.foot_contact
+#print axioms Paper2.OffsidePinwheel.LadderReturns.cap_contact
+#print axioms Paper2.OffsidePinwheel.LadderReturns.shared_cover
+#print axioms Paper2.OffsidePinwheel.ladderReturns_of_frame
+#print axioms Paper2.OffsidePinwheel.Marks.hubs_off_closed
+#print axioms Paper2.OffsidePinwheel.Marks.off_closed
+#print axioms Paper2.OffsidePinwheel.LadderReturns.ordinary_carrier_covered
+#print axioms Paper2.OffsidePinwheel.MarkedContact.prefix_owned
+#print axioms Paper2.OffsidePinwheel.MarkedContact.rayInterior
+#print axioms Paper2.OffsidePinwheel.Marks.ordinaryContact_core_subset
+#print axioms Paper2.OffsidePinwheel.Marks.planar_of_straight
+
+-- TwistedPinwheel
+#print axioms Paper2.OffsidePinwheel.LadderReturns.closed_ends_ne
+#print axioms Paper2.OffsidePinwheel.LadderReturns.prefix_owner
+#print axioms Paper2.OffsidePinwheel.LadderReturns.rim_foot
+#print axioms Paper2.OffsidePinwheel.LadderReturns.rail_foot
+#print axioms Paper2.OffsidePinwheel.LadderReturns.railBag_connected
+#print axioms Paper2.OffsidePinwheel.LadderReturns.railBag_owner
+#print axioms Paper2.OffsidePinwheel.LadderReturns.railBag_disjoint
+#print axioms Paper2.OffsidePinwheel.Marks.mark_owns_rungInterior
+#print axioms Paper2.OffsidePinwheel.Marks.vane_connected
+#print axioms Paper2.OffsidePinwheel.Marks.rungInterior_off_feet
+#print axioms Paper2.OffsidePinwheel.Marks.vane_off_feet
+#print axioms Paper2.OffsidePinwheel.Marks.vane_cover_label
+#print axioms Paper2.OffsidePinwheel.Marks.vane_rail_disjoint
+#print axioms Paper2.OffsidePinwheel.Marks.vane_disjoint
+#print axioms Paper2.OffsidePinwheel.Marks.twistedBag_disjoint
+#print axioms Paper2.OffsidePinwheel.Marks.twisted_relation_contact
+#print axioms Paper2.OffsidePinwheel.Marks.hasK7Minor_of_twisted
+#print axioms Paper2.OffsidePinwheel.Marks.planar_of_returned
+
+#print axioms Paper2.RegisteredAnnularLayers.glue
+#print axioms Paper2.SectionRailBoundary.CylinderDrawing.clean
+#print axioms Paper2.OffsidePinwheel.Marks.twistedModel
+#print axioms Paper2.OffsidePinwheel.OrderedRims.openLadder
+#print axioms Paper2.OffsidePinwheel.ladderReturns_of_frame_scoped
+#print axioms Paper2.OffsidePinwheel.planar_of_marked_frame

@@ -23,3 +23,8 @@ public import Paper2.HandoffRails
 public import Paper2.RootedRings
 public import Paper2.RuralRegion
 public import Paper2.GroupedIntervalDrawing
+public import Paper2.AnnulusCleanup
+public import Paper2.CylindricalPortion
+public import Paper2.MarkedRungs
+public import Paper2.LadderRails
+public import Paper2.TwistedPinwheel

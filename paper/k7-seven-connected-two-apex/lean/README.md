@@ -85,7 +85,13 @@ strict order bounds.
   combine the verified separator with the published drawing alternatives.
   Localisation applies the alternatives to the entire clean interval.
   The global annulus has two cuffs. [Rooted rings](Paper2/RootedRings.lean)
-  build the individual cycle minor models with both portal contacts.
+  build the individual cycle minor models on the induced advancing
+  component with both portal contacts. [Annulus cleanup](Paper2/AnnulusCleanup.lean)
+  removes unwanted cuff intersections while fixing the portal points.
+  [Cylindrical portions](Paper2/CylindricalPortion.lean) carry the
+  complementary subgraph, layer minors, and exact seam images. Registered
+  local annuli glue to a single drawing and meet the manuscript's
+  drawn-cylinder implication when the length bound holds.
 - The [disc block argument](Paper2/DiscBlocks.lean) derives an interior
   vertex of degree at most five and counts its actual stationary
   neighbours. The [cap society](Paper2/CapSociety.lean) inherits relative
@@ -95,14 +101,21 @@ strict order bounds.
   rewired cycles. [Frontier ownership](Paper2/RuralRegion.lean)
   proves that a drawn edge entering a sector crosses its boundary only
   at an allowed endpoint.
+- [Marked rungs](Paper2/MarkedRungs.lean) give the interior contact and
+  its connector inside an actual bridge component. [Ordered ladder
+  rails](Paper2/LadderRails.lean) assemble the open ladder and obtain
+  exact returns from the common decomposition. [Pinwheel closure](Paper2/TwistedPinwheel.lean)
+  uses the two-hub mould for the straight pairing and derives a
+  `K₇` minor for the swapped pairing.
 
 The full bounded-treewidth theorem remains an explicit paper obligation.
 The repeated handoff exclusions and the passage from the augmented claw
 pages to the page inequalities still need to be composed. The cylindrical
-branch needs registration at all intermediate portal circles and the
-drawn-cylinder closure. The path branch needs the extraction of the
-repeated marked blocks, their cap or pinwheel routing, and the
-realisation of the rural sectors and off-face connectivity in the
+branch needs angular registration of the cleaned local annuli, the
+complementary host subgraph and the drawn-cylinder implication as a
+paper obligation. The path branch needs the extraction of the repeated
+marked blocks, the cap shifts and the marked ladder schedule, and
+the realisation of the rural sectors and off-face connectivity in the
 drawn strip. Sections 2–4 remain open in Lean.
 
 ## Literature inputs
@@ -118,7 +131,8 @@ record unions](Paper2/Homogenisation.lean) of Lemma 3.4,
 `KNTWbdtw_2_3` and `KNTWbdtw_2_4` for the disk and cylinder drawing
 alternatives, `KNTWbdtw_2_5` for the society cross theorem, and
 `KNTWbdtw_7_3` for the disc order bound.
-`NT2016` records the two-hub instance of (10.2). The proofs of the corollaries use
+`NT2016` records the two-hub instance of (10.2).
+[Primary text for the KNTW inputs](https://arxiv.org/pdf/1203.2171v2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity
 together with the large-order theorem.
 

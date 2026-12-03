@@ -1,7 +1,8 @@
 module
 
 public import Paper2.HandoffRouting
-public import Paper2.KNTWSections
+public import Paper2.SectionLocality
+public import Paper2.BoundedWidthSetup
 
 @[expose] public section
 
@@ -67,7 +68,7 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
     (recurrent : ∀ ⦃i l⦄, (railCycle k).Adj i l → D.BridgeAdjacent j.castSucc_le_succ (ρ i) (ρ l)) :
     ∃ M : MinorModel (railCycle k) G,
       (∀ i, walkVertices (D.route hab (ρ i)) ⊆ M.bag i) ∧
-      ∀ i, M.bag i ⊆ D.cuts.slab a b \ D.stationaryVertices := by
+      ∀ i, M.bag i ⊆ D.advancingSectionVertices hab ρ := by
   classical
   let slot (i l : Fin k) : Fin n := ⟨a.val + 2 * ringEdgeIndex i l, by
     have := ringEdgeIndex_lt i l
@@ -84,7 +85,8 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
   have slot_path (i l : Fin k) (h : (railCycle k).Adj i l) :
       ∃ p : ConnectingPath G (region i) (region l),
         walkVertices p.walk ⊆ D.cuts.slab (slot i l).castSucc (slot i l).succ \ D.stationaryVertices ∧
-        ∀ t, Disjoint p.interior (region t) := by
+        (∀ t, Disjoint p.interior (region t)) ∧
+        walkVertices p.walk ⊆ D.advancingSectionVertices hab ρ := by
     let e := slot i l
     obtain ⟨hne, x, y, p, hp, hx, hy, harea, hoff⟩ :=
       (hD.bridgeAdjacent j e (ρ i) (ρ l)).1 (recurrent h)
@@ -101,21 +103,27 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
     let con : ConnectingPath G (region i) (region l) :=
       ⟨x, y, D.route_support_mono hab e.castSucc_le_succ (left i l) (right i l) _ hx,
         D.route_support_mono hab e.castSucc_le_succ (left i l) (right i l) _ hy, p, hp⟩
-    refine ⟨con, fun z hz => ⟨harea z hz, safe z hz⟩, ?_⟩
-    intro t
-    apply Set.disjoint_left.2
-    rintro z ⟨hz, hzx, hzy⟩ hzr
-    apply hoff z hz hzx hzy (ρ t)
-    change z ∈ ({w | w ∈ (D.route e.castSucc_le_succ (ρ t)).support} : Set V)
-    rw [← D.route_support_restrict hab e.castSucc_le_succ (left i l) (right i l)]
-    exact ⟨hzr, harea z hz⟩
+    have no_rail {z : V} (hz : z ∈ p.support) (hzx : z ≠ x) (hzy : z ≠ y) {t : Fin q} :
+        z ∉ (D.route hab t).support := by
+      intro hrt
+      apply hoff z hz hzx hzy t
+      change z ∈ ({w | w ∈ (D.route e.castSucc_le_succ t).support} : Set V)
+      rw [← D.route_support_restrict hab e.castSucc_le_succ (left i l) (right i l)]
+      exact ⟨hrt, harea z hz⟩
+    refine ⟨con, fun z hz => ⟨harea z hz, safe z hz⟩,
+      fun t => Set.disjoint_left.2 (fun _ ⟨hz, hzx, hzy⟩ hr => no_rail hz hzx hzy hr), ?_⟩
+    apply D.support_in_advancing_section ρ hab p hp con.start_mem con.finish_mem
+      (fun _ hz => D.cuts.slab_mono (left i l) (right i l) (harea _ hz))
+    intro z hz hzx hzy hzrail
+    obtain ⟨t, hzt⟩ := Set.mem_iUnion.1 hzrail
+    exact no_rail hz hzx hzy hzt
   let routes (i l : Fin k) (h : (railCycle k).Adj i l) := (slot_path i l h).choose
   let A : RoutedModel (railCycle k) G := {
     region := region
     connected := fun i => (D.route hab (ρ i)).connected_induce_support
     disjoint := fun _ _ h => D.route_disjoint hab hab (ρ.injective.ne h)
     path := fun {_ _} _ h => routes _ _ h
-    clean := fun {i l} _ h => (slot_path i l h).choose_spec.2
+    clean := fun {i l} _ h => (slot_path i l h).choose_spec.2.1
     independent := by
       intro i l u v hil huv h₁ h₂ hne
       have hs : ringEdgeIndex i l ≠ ringEdgeIndex u v :=
@@ -134,10 +142,64 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
         (fun h => (disjoint u v i l h h₂ h₁).symm) }
   refine ⟨A.toMinorModel, fun i _ hx => Or.inl hx, ?_⟩
   rintro i x (hx | ⟨l, hil, h, hx⟩)
-  · exact ⟨D.route_in_slab hab (ρ i) hx, fun h =>
-      Set.disjoint_left.1 (D.route_avoids_stationary hab (moving i)) hx h⟩
-  · obtain ⟨ha, hs⟩ := (slot_path i l h).choose_spec.1 hx.1
-    exact ⟨D.cuts.slab_mono (left i l) (right i l) ha, hs⟩
+  · exact D.rail_in_advancingSection hab ρ i hx
+  · exact (slot_path i l h).choose_spec.2.2 hx.1
 
 end RailDecomp
+/-- Restrict a branch-set model to an induced host containing all its
+branch vertices. -/
+def MinorModel.induceHost {W : Type} {H : SimpleGraph W} (M : MinorModel H G)
+    (A : Set V) (hA : ∀ i, M.bag i ⊆ A) : MinorModel H (G.induce A) where
+  bag i := Subtype.val ⁻¹' M.bag i
+  connected i := by
+    let f : G.induce (M.bag i) →g (G.induce A).induce (Subtype.val ⁻¹' M.bag i) :=
+      ⟨fun x => ⟨⟨x.val, hA i x.property⟩, x.property⟩, fun h => h⟩
+    apply (M.connected i).map f
+    rintro ⟨⟨x, hx⟩, hxi⟩
+    exact ⟨⟨x, hxi⟩, rfl⟩
+  disjoint i j h := Set.disjoint_left.2 (fun _ hx hy => Set.disjoint_left.1 (M.disjoint h) hx hy)
+  contact := by
+    intro i j h
+    obtain ⟨x, hx, y, hy, adj⟩ := M.contact h
+    exact ⟨⟨x, hA i hx⟩, hx, ⟨y, hA j hy⟩, hy, adj⟩
+
+/-- In a grouped section, the rooted cycle lives in the induced graph of
+the selected component, with both sets of portal roots in their bags. -/
+theorem GroupedRailSections.rooted_ring {m g : ℕ} (D : GroupedRailSections G q m n g)
+    (hg : 2 * k ≤ g) (i : Fin n) (ρ : Fin k ↪ Fin q)
+    (moving : ∀ i, ¬ D.fine.Stationary (ρ i)) (j : Fin m)
+    (recurrent : ∀ ⦃r s⦄, (railCycle k).Adj r s →
+      D.fine.BridgeAdjacent j.castSucc_le_succ (ρ r) (ρ s)) :
+    let hab := (D.increasing i.castSucc_lt_succ).le
+    let A := D.fine.advancingSectionVertices hab ρ
+    ∃ M : MinorModel (railCycle k) (G.induce A),
+      ∀ (r : Fin k) (x : A), x.val ∈ (D.fine.route hab (ρ r)).support → x ∈ M.bag r := by
+  dsimp only
+  have hsize : (D.cuts i.castSucc).val + 2 * k ≤ (D.cuts i.succ).val := by
+    rw [D.cut_pos, D.cut_pos]
+    change g * i.val + 2 * k ≤ g * (i.val + 1)
+    rw [Nat.mul_succ]
+    exact Nat.add_le_add_left hg _
+  obtain ⟨M, hr, hA⟩ := D.homogeneous.rooted_ring
+    (D.increasing i.castSucc_lt_succ).le hsize ρ moving j recurrent
+  exact ⟨M.induceHost _ hA, fun r x hx => hr r hx⟩
+
+/-- After dropping the two end sections, the clean interval meets the
+drawn-cylinder threshold for every stationary count and width up to `w`. -/
+theorem drawnCylinder_length_le_clean {s t w : ℕ} (hs : s ≤ w) (ht : t ≤ w) :
+    (1000 * (t + 1) ^ 3) ^ (s + 1) * s.factorial ≤ cleanSectionCount w - 2 := by
+  have hb : 1000 * (t + 1) ^ 3 ≤ 1000 * (w + 1) ^ 3 :=
+    Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+  have hbase : 0 < 1000 * (w + 1) ^ 3 := by positivity
+  have hpow : (1000 * (t + 1) ^ 3) ^ (s + 1) ≤ (1000 * (w + 1) ^ 3) ^ (w + 1) :=
+    (Nat.pow_le_pow_left hb _).trans (Nat.pow_le_pow_right hbase (by omega))
+  have h := Nat.mul_le_mul hpow (Nat.factorial_le hs)
+  have hfactor : 2 ≤ 10 ^ 9 * (w + 2) ^ 8 := by
+    have he : 0 < (w + 2) ^ 8 := by positivity
+    exact (by decide : 2 ≤ 10 ^ 9).trans (Nat.le_mul_of_pos_right _ he)
+  have hscale := Nat.mul_le_mul_right (cylinderSectionBound w + 1) hfactor
+  unfold cleanSectionCount
+  change _ ≤ cylinderSectionBound w at h
+  omega
+
 end Paper2
