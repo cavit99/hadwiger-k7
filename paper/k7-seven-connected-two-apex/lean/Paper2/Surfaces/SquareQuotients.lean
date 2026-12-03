@@ -228,6 +228,38 @@ noncomputable def kleinPoint_interiorChart {A : Set Square}
   exact hf.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr (by
     simp [f, Set.range_comp]))
 
+theorem projectivePoint_eq_of_interior {p q : Square}
+    (hp : ¬ SquareBoundary p) (he : projectivePoint p = projectivePoint q) : p = q :=
+  ((projectivePoint_eq_iff p q).mp he).resolve_right (fun h => hp h.1)
+
+theorem projectivePoint_image_preimage_interior {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ SquareBoundary p) :
+    projectivePoint ⁻¹' (projectivePoint '' A) = A := by
+  refine subset_antisymm ?_ (subset_preimage_image _ _)
+  rintro _ ⟨p,hp,he⟩
+  exact projectivePoint_eq_of_interior (hA p hp) he ▸ hp
+
+theorem isOpen_projectivePoint_image_interior {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ SquareBoundary p) (ho : IsOpen A) : IsOpen (projectivePoint '' A) := by
+  apply isQuotientMap_quotient_mk'.isOpen_preimage.mp
+  change IsOpen (projectivePoint ⁻¹' (projectivePoint '' A))
+  rwa [projectivePoint_image_preimage_interior hA]
+
+/-- Open regions of the polygon away from the seam retain their topology
+in the projective quotient. -/
+noncomputable def projectivePoint_interiorChart {A : Set Square}
+    (hA : ∀ p ∈ A, ¬ SquareBoundary p) (ho : IsOpen A) : A ≃ₜ projectivePoint '' A := by
+  let f : A → SurfaceKind.projective.Space := projectivePoint ∘ Subtype.val
+  have hf : Topology.IsOpenEmbedding f := .of_continuous_injective_isOpenMap
+    (continuous_projectivePoint.comp continuous_subtype_val)
+    (fun p q he => Subtype.ext (projectivePoint_eq_of_interior (hA p p.property) he))
+    (fun T hT => by
+      rw [show f '' T = projectivePoint '' (Subtype.val '' T) from
+        (Set.image_image projectivePoint (Subtype.val : A → Square) T).symm]
+      exact isOpen_projectivePoint_image_interior
+        (fun p ⟨q,_,he⟩ => he ▸ hA q q.property) (ho.isOpenMap_subtype_val _ hT))
+  exact hf.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr (by simp [f,Set.range_comp]))
+
 private theorem isClosed_side : IsClosed {x : Interval | OnSide x} := by
   exact isClosed_singleton.union isClosed_singleton
 

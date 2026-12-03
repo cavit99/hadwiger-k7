@@ -215,6 +215,400 @@ theorem step_lifts {j : ℕ} (hj : 2 ≤ j) {a b c d : Grid j} (h : Step a b) (h
     · exact (no_single_reflected_end hj hA (Or.inl h) (Or.inr h')).elim
     · exact Or.inr ⟨rfl,rfl,step_both_boundary_same_side (by omega) h hA hB⟩
 
+section Drawing
+
+open KleinSquareMesh (affine affine_const affine_succ affine_succ_rev affine_mem scaled)
+
+def rawArc {j : ℕ} (a b : Grid j) (t : unitInterval) : Square :=
+  (scaled (j+1) (by omega) (affine a.1.val b.1.val t) (affine_mem (by omega) (by omega) t),
+    scaled (j+1) (by omega) (affine a.2.val b.2.val t) (affine_mem (by omega) (by omega) t))
+
+def arc {j : ℕ} (a b : Grid j) (t : unitInterval) : SurfaceKind.projective.Space :=
+  projectivePoint (rawArc a b t)
+
+theorem arc_continuous {j : ℕ} (a b : Grid j) : Continuous (arc a b) := by
+  apply continuous_projectivePoint.comp
+  apply Continuous.prodMk <;> apply Continuous.subtype_mk <;> unfold affine <;> fun_prop
+
+@[simp] theorem arc_at_first {j : ℕ} (a b : Grid j) : arc a b 0 = point a := by
+  apply congrArg projectivePoint
+  apply Prod.ext <;> apply Subtype.ext <;> simp [rawArc,square,coord,scaled,affine]
+
+@[simp] theorem arc_at_last {j : ℕ} (a b : Grid j) : arc a b 1 = point b := by
+  apply congrArg projectivePoint
+  apply Prod.ext <;> apply Subtype.ext <;> simp [rawArc,square,coord,scaled,affine]
+
+private def scaledValue (j : ℕ) (s : unitInterval) : ℝ := s.val * (j+1 : ℕ)
+
+private theorem arc_scaled_x {j : ℕ} (a b : Grid j) (t : unitInterval) :
+    scaledValue j (rawArc a b t).1 = affine a.1.val b.1.val t :=
+  div_mul_cancel₀ _ (by positivity)
+
+private theorem arc_scaled_y {j : ℕ} (a b : Grid j) (t : unitInterval) :
+    scaledValue j (rawArc a b t).2 = affine a.2.val b.2.val t :=
+  div_mul_cancel₀ _ (by positivity)
+
+private def intervalCode (x : ℝ) : ℕ × Prop := (⌊x⌋₊, x = (⌊x⌋₊ : ℕ))
+
+private theorem code_int (a : ℕ) : intervalCode a = (a,True) := by simp [intervalCode]
+
+private theorem code_interior (a : ℕ) {x : ℝ} (h₀ : a < x) (h₁ : x < (a : ℝ)+1) :
+    intervalCode x = (a,False) := by
+  have hf := (Nat.floor_eq_iff ((Nat.cast_nonneg a).trans h₀.le)).mpr ⟨h₀.le,h₁⟩
+  simp [intervalCode,hf,h₀.ne.symm]
+
+private def Horizontal {j : ℕ} (a b : Grid j) : Prop := b.1.val = a.1.val+1 ∧ b.2 = a.2
+private def Vertical {j : ℕ} (a b : Grid j) : Prop := b.1 = a.1 ∧ b.2.val = a.2.val+1
+
+private theorem arc_codes {j : ℕ} {a b : Grid j} (h : Step a b) {t : unitInterval}
+    (ht : t ∈ arcInterior) :
+    let X := intervalCode (scaledValue j (rawArc a b t).1)
+    let Y := intervalCode (scaledValue j (rawArc a b t).2)
+    (Horizontal a b ∧ X = (a.1.val,False) ∧ Y = (a.2.val,True)) ∨
+    (Vertical a b ∧ X = (a.1.val,True) ∧ Y = (a.2.val,False)) ∨
+    (b.1.val = a.1.val+1 ∧ b.2.val = a.2.val+1 ∧ ¬ reverseDiagonal j a.1.val a.2.val ∧
+      X = (a.1.val,False) ∧ Y = (a.2.val,False)) ∨
+    (b.1.val+1 = a.1.val ∧ b.2.val = a.2.val+1 ∧ reverseDiagonal j b.1.val a.2.val ∧
+      X = (b.1.val,False) ∧ Y = (a.2.val,False)) := by
+  have ht₀ : 0 < t.val := ht.1
+  have ht₁ : t.val < 1 := ht.2
+  have hup (i : ℕ) : intervalCode (affine i (i+1) t) = (i,False) := by
+    rw [affine_succ]
+    exact code_interior _ (by linarith) (by linarith)
+  have hdown (i : ℕ) : intervalCode (affine (i+1) i t) = (i,False) := by
+    rw [affine_succ_rev]
+    exact code_interior _ (by linarith) (by linarith)
+  have hconstant (i : ℕ) : intervalCode (affine i i t) = (i,True) := by
+    rw [affine_const,code_int]
+  dsimp
+  rw [arc_scaled_x,arc_scaled_y]
+  rcases h with ⟨hx,hy⟩ | ⟨hx,hy⟩ | ⟨hx,hy,hd⟩ | ⟨hx,hy,hd⟩
+  · exact Or.inl ⟨⟨hx,hy⟩,hx.symm ▸ hup _,hy.symm ▸ hconstant _⟩
+  · exact Or.inr (Or.inl ⟨⟨hx,hy⟩,hx.symm ▸ hconstant _,hy.symm ▸ hup _⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨hx,hy,hd,hx.symm ▸ hup _,hy.symm ▸ hup _⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨hx,hy,hd,hx ▸ hdown _,hy.symm ▸ hup _⟩))
+
+private theorem rawArc_avoids_grid {j : ℕ} {a b : Grid j} (h : Step a b)
+    {t : unitInterval} (ht : t ∈ arcInterior) (v : Grid j) :
+    rawArc a b t ≠ square v := by
+  intro he
+  have hX : intervalCode (scaledValue j (rawArc a b t).1) = (v.1.val,True) := by
+    rw [he]
+    change intervalCode ((coord v.1).val * (j+1 : ℕ)) = _
+    rw [coord_mul,code_int]
+  have hY : intervalCode (scaledValue j (rawArc a b t).2) = (v.2.val,True) := by
+    rw [he]
+    change intervalCode ((coord v.2).val * (j+1 : ℕ)) = _
+    rw [coord_mul,code_int]
+  rcases arc_codes h ht with ⟨_,hx,_⟩ | ⟨_,_,hy⟩ | ⟨_,_,_,hx,_⟩ | ⟨_,_,_,hx,_⟩
+  · exact false_of_true_eq_false (congrArg Prod.snd (hX.symm.trans hx))
+  · exact false_of_true_eq_false (congrArg Prod.snd (hY.symm.trans hy))
+  · exact false_of_true_eq_false (congrArg Prod.snd (hX.symm.trans hx))
+  · exact false_of_true_eq_false (congrArg Prod.snd (hX.symm.trans hx))
+
+theorem arc_avoids_vertices {j : ℕ} {a b : Grid j} (h : Step a b) :
+    Disjoint (arc a b '' arcInterior) (Set.range fun v : Vertex j => v.val) := by
+  refine Set.disjoint_left.mpr ?_
+  rintro _ ⟨t,ht,rfl⟩ ⟨⟨_,v,rfl⟩,he⟩
+  rcases (projectivePoint_eq_iff (square v) (rawArc a b t)).mp he with h | ⟨_,h⟩
+  · exact rawArc_avoids_grid ‹Step a b› ht v h.symm
+  · exact rawArc_avoids_grid ‹Step a b› ht (opposite v) (h.trans (square_opposite v).symm)
+
+private theorem rawArc_inj {j : ℕ} {a b : Grid j} (h : Step a b) :
+    Function.Injective (rawArc a b) := by
+  intro t u he
+  have hx := congrArg (fun p : Square => scaledValue j p.1) he
+  have hy := congrArg (fun p : Square => scaledValue j p.2) he
+  simp only [arc_scaled_x] at hx
+  simp only [arc_scaled_y] at hy
+  apply Subtype.ext
+  rcases h with ⟨h,_⟩ | ⟨_,h⟩ | ⟨_,h,_⟩ | ⟨_,h,_⟩
+  · rw [h,affine_succ,affine_succ] at hx
+    exact add_left_cancel hx
+  all_goals rw [h,affine_succ,affine_succ] at hy; exact add_left_cancel hy
+
+private theorem code_side {j : ℕ} {t : unitInterval} (h : OnSide t) :
+    ∃ n : ℕ, intervalCode (scaledValue j t) = (n,True) := by
+  rcases h with rfl | rfl
+  · exact ⟨0,by simpa [scaledValue] using code_int 0⟩
+  · exact ⟨j+1,by simpa [scaledValue] using code_int (j+1)⟩
+
+private theorem arc_boundary_axis {j : ℕ} {a b : Grid j} (h : Step a b)
+    {t : unitInterval} (ht : t ∈ arcInterior) (hside : SquareBoundary (rawArc a b t)) :
+    Horizontal a b ∨ Vertical a b := by
+  rcases arc_codes h ht with ⟨hh,_,_⟩ | ⟨hv,_,_⟩ | ⟨_,_,_,hx,hy⟩ | ⟨_,_,_,hx,hy⟩
+  · exact Or.inl hh
+  · exact Or.inr hv
+  all_goals
+    rcases hside with he | he
+    · obtain ⟨n,hn⟩ := code_side he
+      exact (false_of_true_eq_false (congrArg Prod.snd (hn.symm.trans hx))).elim
+    · obtain ⟨n,hn⟩ := code_side he
+      exact (false_of_true_eq_false (congrArg Prod.snd (hn.symm.trans hy))).elim
+
+private theorem scaledValue_symm (j : ℕ) (p : unitInterval) :
+    scaledValue j (unitInterval.symm p) = (j+1 : ℕ) - scaledValue j p := by
+  change (1 - p.val) * (j+1 : ℕ) = (j+1 : ℕ) - p.val * (j+1 : ℕ)
+  ring
+
+private theorem scaledValue_injective (j : ℕ) : Function.Injective (scaledValue j) := by
+  intro t u h
+  exact Subtype.ext (mul_right_cancel₀ (by positivity : (↑(j+1 : ℕ) : ℝ) ≠ 0) h)
+
+private theorem rawArc_opposite {j : ℕ} (a b : Grid j) (t : unitInterval) :
+    rawArc (opposite b) (opposite a) (unitInterval.symm t) = squareAntipode (rawArc a b t) := by
+  apply Prod.ext <;> apply scaledValue_injective j
+  · change scaledValue j (rawArc (opposite b) (opposite a) (unitInterval.symm t)).1 =
+      scaledValue j (unitInterval.symm (rawArc a b t).1)
+    rw [scaledValue_symm,arc_scaled_x,arc_scaled_x]
+    dsimp [opposite,affine]
+    rw [Nat.cast_sub (by omega : a.1.val ≤ j+1),Nat.cast_sub (by omega : b.1.val ≤ j+1)]
+    ring
+  · change scaledValue j (rawArc (opposite b) (opposite a) (unitInterval.symm t)).2 =
+      scaledValue j (unitInterval.symm (rawArc a b t).2)
+    rw [scaledValue_symm,arc_scaled_y,arc_scaled_y]
+    dsimp [opposite,affine]
+    rw [Nat.cast_sub (by omega : a.2.val ≤ j+1),Nat.cast_sub (by omega : b.2.val ≤ j+1)]
+    ring
+
+private theorem axis_step_opposite {j : ℕ} {a b : Grid j} (h : Horizontal a b ∨ Vertical a b) :
+    Step (opposite b) (opposite a) := by
+  rcases h with ⟨hx,hy⟩ | ⟨hx,hy⟩
+  · exact Or.inl ⟨by dsimp [opposite]; omega, Fin.ext (by simp [opposite,hy])⟩
+  · exact Or.inr (Or.inl ⟨Fin.ext (by simp [opposite,hx]), by dsimp [opposite]; omega⟩)
+
+private theorem rawArcs_meet {j : ℕ} {a b c d : Grid j} (h : Step a b) (h' : Step c d)
+    {t u : unitInterval} (ht : t ∈ arcInterior) (hu : u ∈ arcInterior)
+    (he : rawArc a b t = rawArc c d u) : a = c ∧ b = d := by
+  have heX := congrArg (fun p : Square => intervalCode (scaledValue j p.1)) he
+  have heY := congrArg (fun p : Square => intervalCode (scaledValue j p.2)) he
+  rcases arc_codes h ht with ⟨⟨ha,hb⟩,hX,hY⟩ | ⟨⟨ha,hb⟩,hX,hY⟩ |
+    ⟨ha,hb,hdiag,hX,hY⟩ | ⟨ha,hb,hdiag,hX,hY⟩ <;>
+    rcases arc_codes h' hu with ⟨⟨hc,hd⟩,hX',hY'⟩ | ⟨⟨hc,hd⟩,hX',hY'⟩ |
+      ⟨hc,hd,hdiag',hX',hY'⟩ | ⟨hc,hd,hdiag',hX',hY'⟩
+  all_goals
+    have hx := hX.symm.trans (heX.trans hX')
+    have hy := hY.symm.trans (heY.trans hY')
+    simp at hx hy
+  · exact ⟨Prod.ext (Fin.ext hx) (Fin.ext hy),
+      Prod.ext (Fin.ext (by omega)) (hb.trans ((Fin.ext hy).trans hd.symm))⟩
+  · exact ⟨Prod.ext (Fin.ext hx) (Fin.ext hy),
+      Prod.ext (ha.trans ((Fin.ext hx).trans hc.symm)) (Fin.ext (by omega))⟩
+  · exact ⟨Prod.ext (Fin.ext hx) (Fin.ext hy),Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))⟩
+  · exact (hdiag (hx.symm ▸ hy.symm ▸ hdiag')).elim
+  · exact (hdiag' (hx ▸ hy ▸ hdiag)).elim
+  · exact ⟨Prod.ext (Fin.ext (by omega)) (Fin.ext hy),Prod.ext (Fin.ext hx) (Fin.ext (by omega))⟩
+
+private theorem arc_boundary_endpoints {j : ℕ} {a b : Grid j} (h : Step a b)
+    {t : unitInterval} (ht : t ∈ arcInterior) (hSide : SquareBoundary (rawArc a b t)) :
+    SquareBoundary (square a) ∧ SquareBoundary (square b) := by
+  have ht₀ := ht.1
+  have ht₁ := ht.2
+  rcases arc_boundary_axis h ht hSide with ⟨hx,hy⟩ | ⟨hx,hy⟩
+  · have hY : (rawArc a b t).2 = coord a.2 := by
+      apply scaledValue_injective j
+      rw [arc_scaled_y,hy,affine_const]
+      exact (coord_mul a.2).symm
+    rcases hSide with hSide | hSide
+    · obtain ⟨n,hn⟩ := code_side hSide
+      have hX : intervalCode (scaledValue j (rawArc a b t).1) = (a.1.val,False) := by
+        rw [arc_scaled_x,hx,affine_succ]
+        exact code_interior _ (by linarith) (by linarith)
+      exact (false_of_true_eq_false (congrArg Prod.snd (hn.symm.trans hX))).elim
+    · have hs : OnSide (coord a.2) := hY ▸ hSide
+      exact ⟨Or.inr hs,Or.inr (show OnSide (coord b.2) from hy.symm ▸ hs)⟩
+  · have hX : (rawArc a b t).1 = coord a.1 := by
+      apply scaledValue_injective j
+      rw [arc_scaled_x,hx,affine_const]
+      exact (coord_mul a.1).symm
+    rcases hSide with hSide | hSide
+    · have hs : OnSide (coord a.1) := hX ▸ hSide
+      exact ⟨Or.inl hs,Or.inl (show OnSide (coord b.1) from hx.symm ▸ hs)⟩
+    · obtain ⟨n,hn⟩ := code_side hSide
+      have hY : intervalCode (scaledValue j (rawArc a b t).2) = (a.2.val,False) := by
+        rw [arc_scaled_y,hy,affine_succ]
+        exact code_interior _ (by linarith) (by linarith)
+      exact (false_of_true_eq_false (congrArg Prod.snd (hn.symm.trans hY))).elim
+
+private theorem symm_interior {t : unitInterval} (ht : t ∈ arcInterior) :
+    unitInterval.symm t ∈ arcInterior := by
+  change 0 < 1-t.val ∧ 1-t.val < 1
+  exact ⟨sub_pos.mpr ht.2,sub_lt_self _ ht.1⟩
+
+theorem arc_interiors_meet {j : ℕ} {a b c d : Grid j} (h : Step a b) (h' : Step c d)
+    {t u : unitInterval} (ht : t ∈ arcInterior) (hu : u ∈ arcInterior)
+    (he : arc a b t = arc c d u) : s(vertex a,vertex b) = s(vertex c,vertex d) := by
+  rcases (projectivePoint_eq_iff (rawArc a b t) (rawArc c d u)).mp he with hEq | ⟨hSide,hEq⟩
+  · obtain ⟨rfl,rfl⟩ := rawArcs_meet h h' ht hu hEq
+    rfl
+  · have hR := axis_step_opposite (arc_boundary_axis h ht hSide)
+    obtain ⟨rfl,rfl⟩ := rawArcs_meet h' hR hu (symm_interior ht)
+      (hEq.trans (rawArc_opposite a b t).symm)
+    obtain ⟨ha,hb⟩ := arc_boundary_endpoints h ht hSide
+    exact Sym2.eq_iff.mpr (Or.inr
+      ⟨(vertex_eq_iff _ _).mpr (Or.inr ⟨ha,rfl⟩),(vertex_eq_iff _ _).mpr (Or.inr ⟨hb,rfl⟩)⟩)
+
+theorem arc_injective {j : ℕ} (hj : 1 ≤ j) {a b : Grid j} (h : Step a b) :
+    Function.Injective (arc a b) := by
+  have h₀ : arc a b 0 ∈ Set.range (fun v : Vertex j => v.val) := ⟨vertex a,(arc_at_first a b).symm⟩
+  have h₁ : arc a b 1 ∈ Set.range (fun v : Vertex j => v.val) := ⟨vertex b,(arc_at_last a b).symm⟩
+  have h₀₁ : arc a b 0 ≠ arc a b 1 := by
+    rw [arc_at_first,arc_at_last]
+    exact fun he => step_endpoints_distinct hj h (Subtype.ext he)
+  have noContact {z : SurfaceKind.projective.Space} (hz : z ∈ Set.range (fun v : Vertex j => v.val))
+      {t : unitInterval} (ht : t ∈ arcInterior) : arc a b t ≠ z :=
+    fun he => Set.disjoint_left.mp (arc_avoids_vertices h) ⟨t,ht,he⟩ hz
+  intro t u he
+  rcases ArcLayout.endpoint_or_interior t with rfl | rfl | ht <;>
+    rcases ArcLayout.endpoint_or_interior u with rfl | rfl | hu
+  · rfl
+  · exact (h₀₁ he).elim
+  · exact (noContact h₀ hu he.symm).elim
+  · exact (h₀₁ he.symm).elim
+  · rfl
+  · exact (noContact h₁ hu he.symm).elim
+  · exact (noContact h₀ ht he).elim
+  · exact (noContact h₁ ht he).elim
+  · rcases (projectivePoint_eq_iff _ _).mp he with hEq | ⟨hSide,hEq⟩
+    · exact rawArc_inj h hEq
+    · have hR := axis_step_opposite (arc_boundary_axis h ht hSide)
+      obtain ⟨hA,_⟩ := rawArcs_meet h hR hu (symm_interior ht)
+        (hEq.trans (rawArc_opposite a b t).symm)
+      have hb := (arc_boundary_endpoints h ht hSide).2
+      have heq : vertex b = vertex a := (vertex_eq_iff _ _).mpr (Or.inr ⟨hb,hA⟩)
+      exact (step_endpoints_distinct hj h heq.symm).elim
+
+theorem edge_representative {j : ℕ} (e : (graph j).edgeSet) :
+    ∃ a b : Grid j, Step a b ∧ s(vertex a,vertex b) = e.val := by
+  obtain ⟨⟨u,v⟩,he⟩ := e
+  rcases (show (graph j).Adj u v from he).2 with ⟨a,b,rfl,rfl,h⟩ | ⟨a,b,rfl,rfl,h⟩
+  · exact ⟨a,b,h,rfl⟩
+  · exact ⟨a,b,h,Sym2.eq_swap ..⟩
+
+def edgeLift {j : ℕ} (e : (graph j).edgeSet) :
+    {ab : Grid j × Grid j // Step ab.1 ab.2 ∧ s(vertex ab.1,vertex ab.2) = e.val} :=
+  Classical.choice (by
+    obtain ⟨a,b,h,he⟩ := edge_representative e
+    exact ⟨⟨(a,b),h,he⟩⟩)
+
+def layout {j : ℕ} (hj : 1 ≤ j) :
+    ArcLayout .projective (fun (v : Vertex j) (e : (graph j).edgeSet) => v ∈ e.val) := by
+  let first (e : (graph j).edgeSet) := (edgeLift e).val.1
+  let last (e : (graph j).edgeSet) := (edgeLift e).val.2
+  have hStep (e : (graph j).edgeSet) : Step (first e) (last e) := (edgeLift e).property.1
+  have hEdge (e : (graph j).edgeSet) : s(vertex (first e),vertex (last e)) = e.val :=
+    (edgeLift e).property.2
+  exact {
+    point := ⟨Subtype.val,Subtype.val_injective⟩
+    first := fun e => vertex (first e)
+    last := fun e => vertex (last e)
+    incident := fun v e => by rw [← hEdge e]; exact Sym2.mem_iff
+    arc := fun e => arc (first e) (last e)
+    continuous := fun e => arc_continuous (first e) (last e)
+    injective := fun e => arc_injective hj (hStep e)
+    at_first := fun e => arc_at_first (first e) (last e)
+    at_last := fun e => arc_at_last (first e) (last e)
+    avoids_vertices := fun e => arc_avoids_vertices (hStep e)
+    disjoint := by
+      intro a b hne
+      refine Set.disjoint_left.mpr ?_
+      rintro _ ⟨t,ht,rfl⟩ ⟨u,hu,he⟩
+      exact hne (Subtype.ext ((hEdge a).symm.trans
+        ((arc_interiors_meet (hStep a) (hStep b) ht hu he.symm).trans (hEdge b)))) }
+
+/-- Straight grid edges give a simple drawing on the projective quotient.
+Antipodal copies of a rim edge have the same geometric arc. -/
+def drawing {j : ℕ} (hj : 1 ≤ j) : SimpleDrawing .projective (graph j) :=
+  (layout hj).toLabelledDrawing
+
+private theorem arc_on_seam {j : ℕ} (a b : Grid j)
+    (h : (a.1 = b.1 ∧ OnSide (coord a.1)) ∨ (a.2 = b.2 ∧ OnSide (coord a.2)))
+    (t : unitInterval) : SquareBoundary (rawArc a b t) := by
+  rcases h with ⟨hx,hside⟩ | ⟨hy,hside⟩
+  · left
+    have he : (rawArc a b t).1 = coord a.1 := by
+      apply scaledValue_injective j
+      rw [arc_scaled_x,← hx,affine_const]
+      exact (coord_mul a.1).symm
+    exact he.symm ▸ hside
+  · right
+    have he : (rawArc a b t).2 = coord a.2 := by
+      apply scaledValue_injective j
+      rw [arc_scaled_y,← hy,affine_const]
+      exact (coord_mul a.2).symm
+    exact he.symm ▸ hside
+
+private theorem seam_arcs_equal {j : ℕ} (a b : Grid j)
+    (h : (a.1 = b.1 ∧ OnSide (coord a.1)) ∨ (a.2 = b.2 ∧ OnSide (coord a.2))) :
+    arc a b '' arcInterior = arc (opposite b) (opposite a) '' arcInterior := by
+  have he (t : unitInterval) : arc a b t = arc (opposite b) (opposite a) (unitInterval.symm t) :=
+    (projectivePoint_eq_iff _ _).mpr (Or.inr ⟨arc_on_seam a b h t,rawArc_opposite a b t⟩)
+  ext z
+  constructor
+  · rintro ⟨t,ht,rfl⟩
+    exact ⟨unitInterval.symm t,symm_interior ht,(he t).symm⟩
+  · rintro ⟨t,ht,rfl⟩
+    exact ⟨unitInterval.symm t,symm_interior ht,by simpa only [unitInterval.symm_symm] using he (unitInterval.symm t)⟩
+
+/-- Each raw lattice step draws exactly the open arc of its projected
+edge, regardless of which representative the drawing chose. -/
+theorem drawing_edge_of_step {j : ℕ} (hj : 2 ≤ j) {a b : Grid j} (h : Step a b) :
+    let e : (graph j).edgeSet := ⟨s(vertex a,vertex b),graph_step (by omega) h⟩
+    ((drawing (by omega : 1 ≤ j)).edge e).val = arc a b '' arcInterior := by
+  let e : (graph j).edgeSet := ⟨s(vertex a,vertex b),graph_step (by omega) h⟩
+  let x := (edgeLift e).val.1
+  let y := (edgeLift e).val.2
+  change arc x y '' arcInterior = arc a b '' arcInterior
+  have hS : Step x y := (edgeLift e).property.1
+  have hE : s(vertex x,vertex y) = s(vertex a,vertex b) := (edgeLift e).property.2
+  rcases step_lifts hj h hS hE.symm with ⟨ha,hb⟩ | ⟨hx,hy,hside⟩
+  · rw [ha,hb]
+  · rw [hx,hy]
+    exact (seam_arcs_equal a b hside).symm
+
+theorem drawing_closed_edge_of_step {j : ℕ} (hj : 2 ≤ j) {a b : Grid j} (h : Step a b) :
+    let e : (graph j).edgeSet := ⟨s(vertex a,vertex b),graph_step (by omega) h⟩
+    closure ((drawing (by omega : 1 ≤ j)).edge e).val = range (arc a b) := by
+  dsimp only
+  exact (congrArg closure (drawing_edge_of_step hj h)).trans
+    (closure_arcInterior_image (arc_continuous a b))
+
+/-- The support can be read in the full fundamental square. The seam
+arcs and corner vertices occur with their quotient identifications. -/
+theorem drawing_support {j : ℕ} (hj : 2 ≤ j) :
+    (drawing (by omega : 1 ≤ j)).drawing.U = range (point (j := j)) ∪
+      ⋃ a : Grid j, ⋃ b : Grid j, ⋃ (_ : Step a b), range (arc a b) := by
+  let A := layout (by omega : 1 ≤ j)
+  change A.support = _
+  have hp : range A.point = range (point (j := j)) := by
+    ext x
+    constructor
+    · rintro ⟨⟨_,a,rfl⟩,rfl⟩
+      exact ⟨a,rfl⟩
+    · rintro ⟨a,rfl⟩
+      exact ⟨vertex a,rfl⟩
+  unfold ArcLayout.support
+  rw [hp]
+  apply congrArg (fun S => range (point (j := j)) ∪ S)
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨e,hx⟩ := mem_iUnion.mp hx
+    exact mem_iUnion.mpr ⟨(edgeLift e).val.1, mem_iUnion.mpr ⟨(edgeLift e).val.2,
+      mem_iUnion.mpr ⟨(edgeLift e).property.1,hx⟩⟩⟩
+  · intro hx
+    obtain ⟨a,hx⟩ := mem_iUnion.mp hx
+    obtain ⟨b,hx⟩ := mem_iUnion.mp hx
+    obtain ⟨h,hx⟩ := mem_iUnion.mp hx
+    let e : (graph j).edgeSet := ⟨s(vertex a,vertex b),graph_step (by omega) h⟩
+    refine mem_iUnion.mpr ⟨e,?_⟩
+    have he : closure (A.openEdge e) = range (arc a b) := drawing_closed_edge_of_step hj h
+    change closure (A.arc e '' arcInterior) = range (arc a b) at he
+    rw [closure_arcInterior_image (A.continuous e)] at he
+    exact he.symm ▸ hx
+
+end Drawing
+
 def rect {j : ℕ} (c : Cell j) : Set Square :=
   {p | c.1.val ≤ p.1.val * (j+1 : ℕ) ∧ p.1.val * (j+1 : ℕ) ≤ (c.1.val : ℝ)+1 ∧
        c.2.val ≤ p.2.val * (j+1 : ℕ) ∧ p.2.val * (j+1 : ℕ) ≤ (c.2.val : ℝ)+1}
