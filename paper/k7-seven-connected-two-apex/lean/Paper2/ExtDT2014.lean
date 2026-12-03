@@ -1,0 +1,4 @@
+module
+
+public import Paper2.ExtDT2014.ControlledMinor
+public import Paper2.ExtDT2014.DrawingMinor
