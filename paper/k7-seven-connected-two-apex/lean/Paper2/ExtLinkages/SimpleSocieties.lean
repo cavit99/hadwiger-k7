@@ -180,6 +180,14 @@ theorem gridlet_simpleSociety {V E : Type} {S : Society V E}
   obtain ⟨u, v, P, hcw, hP, hd⟩ := h
   exact ⟨u, v, simpleSocietyGraph ∘ P, hcw, fun i => shadow_bump (hP i), hd⟩
 
+/-- Simplification preserves the connector and its contacts with the bumps. -/
+theorem separated_doublecross_simpleSociety {V E : Type} {S : Society V E} {whole : Bool}
+    (h : HasSeparatedDoublecrossOrientedWith S whole) :
+    HasSeparatedDoublecrossOrientedWith (simpleSociety S) whole := by
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hQi⟩ := h
+  exact ⟨Ω, u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph Q, a, b, hΩ, hcw,
+    fun i => shadow_bump (hP i), hd, simpleSocietyGraph_path hQ, ha, hb, hQi⟩
+
 /-- Simplification preserves the four obstruction predicates with the
 same boundary vertices, connector ends and intersections. -/
 theorem society_obstruction_oriented_simpleSociety {V E : Type} {S : Society V E}
@@ -193,9 +201,7 @@ theorem society_obstruction_oriented_simpleSociety {V E : Type} {S : Society V E
         ⟨(hQ i).1, simpleSocietyGraph_path (hQ i).2.1, (hQ i).2.2⟩⟩
   · exact Or.inr (Or.inl (three_crossed_paths_simpleSociety h))
   · exact Or.inr (Or.inr (Or.inl (gridlet_simpleSociety h)))
-  · obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hQi⟩ := h
-    exact Or.inr (Or.inr (Or.inr ⟨Ω, u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph Q,
-      a, b, hΩ, hcw, fun i => shadow_bump (hP i), hd, simpleSocietyGraph_path hQ, ha, hb, hQi⟩))
+  · exact Or.inr (Or.inr (Or.inr (separated_doublecross_simpleSociety h)))
 
 
 private theorem shadowWalk_length {V E : Type} {H : Graph V E} {a b : V} (W : GraphWalk H a b)

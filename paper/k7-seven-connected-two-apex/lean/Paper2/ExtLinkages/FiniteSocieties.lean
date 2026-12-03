@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtLinkages.LargeSocietyMinors
+public import Paper2.ExtLinkages.SeparatedDoublecross
 import GraphMinor.Compute.Algorithm99TransportRural
 import GraphMinor.GM09.Section11b
 import GraphMinor.GM09.Basic
@@ -375,8 +376,8 @@ private theorem supported_triple {V : Type} {A : Set V} {x a b c : A} :
   simp only [mem_insert_iff, mem_singleton_iff, Subtype.val_inj]
 
 private theorem supportedOrientedDoublecross {V E : Type} {A : Set V} {S : Society V E}
-    (hS : V(S.G) ⊆ A) (h : HasSeparatedDoublecrossOriented S) :
-    HasSeparatedDoublecrossOriented (supportedSociety S hS) := by
+    (hS : V(S.G) ⊆ A) {whole : Bool} (h : HasSeparatedDoublecrossOrientedWith S whole) :
+    HasSeparatedDoublecrossOrientedWith (supportedSociety S hS) whole := by
   obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hi⟩ := h
   have hΩA : Ω.bar ⊆ A := by
     rcases hΩ with rfl | rfl <;> exact S.bar_subset.trans hS
@@ -396,11 +397,12 @@ private theorem supportedOrientedDoublecross {V E : Type} {A : Set V} {S : Socie
   · rw [supportedOrder_closedInterval]
     exact ⟨hb.1, fun he => hb.2 (supported_triple.mp he)⟩
   · refine Set.disjoint_left.mpr ?_
-    rintro x ⟨hx, hx'⟩ hm
+    intro x hx hm
     obtain ⟨j, hj⟩ := mem_iUnion.mp hm
-    exact Set.disjoint_left.mp hi
-      ⟨hx, fun he => hx' (supported_pair.mpr he)⟩
-      (mem_iUnion.mpr ⟨j, hj⟩)
+    refine Set.disjoint_left.mp hi ?_ (mem_iUnion.mpr ⟨j, hj⟩)
+    cases whole
+    · exact ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩
+    · exact hx
 
 private theorem supportedTurtleNeck {V E : Type} {A : Set V} {S : Society V E}
     (hS : V(S.G) ⊆ A) {L : Graph V E} {u v : A} {Z : Set V}
@@ -502,5 +504,29 @@ theorem oriented_obstruction_minor_transfer {s : ℕ}
     (society_obstruction_oriented_simpleSociety h')
   change IsMinor (clique 6) (simpleSocietyGraph S'.G).toSimpleGraph at hminor
   rwa [simpleSocietyGraph_toSimpleGraph] at hminor
+
+/-- The separated doublecross with a disjoint connector forces a
+`K₆` minor in an arbitrary sufficiently nested society. -/
+theorem separated_doublecross_disjoint_connector_minor_of_nested_society :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V E : Type} (S : Society V E),
+      IsNestedSociety S L → HasSeparatedDoublecrossOrientedDisjoint S →
+        IsMinor (clique 6) S.G.toSimpleGraph := by
+  obtain ⟨s, _, hm⟩ := separated_doublecross_disjoint_connector_minor_of_deep_nest
+  refine ⟨s + 2, by omega, ?_⟩
+  intro V E S hn h
+  let _ : Finite V(S.G) := S.finite_V
+  let S' := supportedSociety S (Subset.rfl : V(S.G) ⊆ V(S.G))
+  have hn' : IsNestedSociety S' (s + 2) := supportedSociety_nested Subset.rfl hn
+  have h' : HasSeparatedDoublecrossOrientedDisjoint S' := supportedOrientedDoublecross Subset.rfl h
+  have hs := simpleSociety_nested_of_oriented_obstruction hn' (Or.inr (Or.inr (Or.inr
+    (hasSeparatedDoublecrossOriented_of_disjoint h'))))
+  obtain ⟨U, N, hUN, D, C, _, hnest⟩ := hs
+  obtain ⟨T, hcomp, _⟩ := hUN.exists_composition
+  have hminor := hm le_rfl (simpleSocietyGraph_le S'.G) hcomp ⟨D, C, hnest⟩
+    (separated_doublecross_simpleSociety h')
+  apply supportedSociety_minor S
+  exact minor_toSimpleGraph_of_adj hminor (by
+    intro i
+    exact ⟨i + 1, (by decide : ∀ i : Fin 6, i ≠ i + 1) i⟩) (fun {_ _} h => h.2)
 
 end Paper2.ExtLinkages

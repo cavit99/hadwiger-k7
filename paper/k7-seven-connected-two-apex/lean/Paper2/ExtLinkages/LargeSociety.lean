@@ -59,8 +59,9 @@ def HasSeparatedDoublecross (S : Society V E) : Prop :=
     Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i))
 
 /-- The order on the eight bump ends also determines the direction of
-both intervals used for the connector. -/
-def HasSeparatedDoublecrossOriented (S : Society V E) : Prop :=
+both intervals used for the connector. The flag requires disjointness
+of the whole connector from the four bumps when set. -/
+def HasSeparatedDoublecrossOrientedWith (S : Society V E) (wholeConnector : Bool) : Prop :=
   ∃ (Ω : CyclicPerm V) (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V),
     (Ω = S.Ω ∨ Ω = S.Ω.reverse) ∧
     Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
@@ -69,7 +70,21 @@ def HasSeparatedDoublecrossOriented (S : Society V E) : Prop :=
     IsGraphPathWithEnds S.G Q a b ∧
     a ∈ (V(P 0) ∪ closedSocietyInterval Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
     b ∈ (V(P 2) ∪ closedSocietyInterval Ω (v 1) (u 3)) \ {v 1, v 2, u 3} ∧
-    Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i))
+    Disjoint (if wholeConnector then V(Q) else V(Q) \ {a, b}) (⋃ i, V(P i))
+
+/-- The orientation-consistent separated doublecross. -/
+def HasSeparatedDoublecrossOriented (S : Society V E) : Prop :=
+  HasSeparatedDoublecrossOrientedWith S false
+
+/-- The orientation-consistent separated doublecross with a connector
+disjoint from the four bumps. -/
+def HasSeparatedDoublecrossOrientedDisjoint (S : Society V E) : Prop :=
+  HasSeparatedDoublecrossOrientedWith S true
+
+theorem hasSeparatedDoublecrossOriented_of_disjoint {S : Society V E}
+    (h : HasSeparatedDoublecrossOrientedDisjoint S) : HasSeparatedDoublecrossOriented S := by
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hQi⟩ := h
+  exact ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hQi.mono_left sdiff_subset⟩
 
 open Classical in
 def IsTurtleNeck (S : Society V E) (u v : V) (L : Graph V E) (Z : Set V) : Prop :=

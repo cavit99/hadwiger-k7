@@ -71,16 +71,7 @@ theorem separated_doublecross_disjoint_connector_minor_of_deep_nest :
     ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
       {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ},
       L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
-      (∃ (Ω : CyclicPerm V) (u v : Fin 4 → V) (P : Fin 4 → Graph V (Sym2 V))
-        (Q : Graph V (Sym2 V)) (a b : V),
-        (Ω = S.Ω ∨ Ω = S.Ω.reverse) ∧
-        Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
-        (∀ i, IsBump S (P i) (u i) (v i)) ∧
-        (Pairwise fun i j => Disjoint V(P i) V(P j)) ∧
-        IsGraphPathWithEnds S.G Q a b ∧
-        a ∈ (V(P 0) ∪ closedSocietyInterval Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
-        b ∈ (V(P 2) ∪ closedSocietyInterval Ω (v 1) (u 3)) \ {v 1, v 2, u 3} ∧
-        Disjoint V(Q) (⋃ i, V(P i))) → IsMinor (clique 6) G := by
+      HasSeparatedDoublecrossOrientedDisjoint S → IsMinor (clique 6) G := by
   obtain ⟨L, hL, hm⟩ := gap_doublecross_minor_of_deep_nest
   refine ⟨L, hL, ?_⟩
   intro V _ G S S₀ N s hs hSG hcomp hn ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hQP⟩
