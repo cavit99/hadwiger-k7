@@ -13,7 +13,7 @@ open SimpleGraph
 variable {U V : Type} [Finite U] [Finite V] {F : SimpleGraph U} {G : SimpleGraph V}
 
 omit [Finite U] in
-private theorem minor_card_le (M : MinorModel F G) : Nat.card U ≤ Nat.card V := by
+theorem minor_card_le (M : MinorModel F G) : Nat.card U ≤ Nat.card V := by
   classical
   let f (u : U) : M.bag u := (M.connected u).nonempty.some
   apply Nat.card_le_card_of_injective (fun u => (f u).val)

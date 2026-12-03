@@ -9,6 +9,9 @@ public import Paper2.ExtHT2018.Expansion
 public import Paper2.ExtHT2018.SplitDescent
 public import Paper2.ExtHT2018.NestedSplit
 public import Paper2.ExtHT2018.SplitFlip
+public import Paper2.ExtHT2018.SplitMate
+public import Paper2.ExtHT2018.DiskLinks
+public import Paper2.ExtHT2018.NonconformingExpansion
 public import Paper2.ExtHT2018.FaceEscape
 public import Paper2.ExtHT2018.CrossEscape
 public import Paper2.ExtHT2018.Reroute
@@ -23,10 +26,9 @@ public import Paper2.ExtHT2018.FreeCrossPatch
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
-Finite minor models lead to subdivision or split obstructions. Nonconforming
-splits descend through splits at other vertices. At the retained vertex of a
-conforming split of the fixed Klein mesh, a nonconforming second split gives a
-complete minor of order seven.
+Nonconforming splits descend through arbitrary conforming expansions.
+A fixed Klein mesh minor in a host with no complete minor of order seven
+therefore has a conforming expansion with a subdivision and no split minor.
 
 For subdivisions of the fixed Klein mesh, jumps, crosses on four-vertex facial
 rims and free crosses on facial rims of arbitrary length give complete minors

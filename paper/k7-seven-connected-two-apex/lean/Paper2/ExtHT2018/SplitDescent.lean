@@ -16,7 +16,7 @@ private theorem recover_endpoint (x y : U) : (S.endpoint x y).getD v = x := by
   classical
   by_cases h : x = v ∧ y ∉ S.first <;> simp [Split.endpoint, h]
 
-private theorem adj_at_unchanged (h : w ≠ v) (z : Option U) :
+theorem adj_at_unchanged (h : w ≠ v) (z : Option U) :
     S.graph.Adj (some w) z ↔ ∃ x, F.Adj w x ∧ z = S.endpoint x w := by
   constructor
   · rintro (he | ⟨_, ⟨a,b,hab,ha,hb⟩ | ⟨a,b,hab,ha,hb⟩⟩)

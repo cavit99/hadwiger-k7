@@ -1,6 +1,6 @@
 module
 
-public import Paper2.ExtHT2018.NestedSplit
+public import Paper2.ExtHT2018.SplitDescent
 
 /-! Interchanging the first and second sides of a split. -/
 
@@ -61,7 +61,7 @@ theorem flip_endpoint [DecidableEq U] {a b : U} (h : F.Adj a b) :
     · exact fun h => ha (Option.some.inj h)
 
 /-- Interchanging the two split vertices keeps all adjacencies. -/
-noncomputable def flipHom : S.flip.graph →g S.graph := by
+noncomputable def flipHom [DecidableEq U] : S.flip.graph →g S.graph := by
   classical
   refine ⟨Equiv.swap none (some v), fun {_ _} h => ?_⟩
   have hlink : S.graph.Adj (some v) none :=
@@ -80,23 +80,3 @@ theorem flip_isMinor : IsMinor S.flip.graph S.graph := by
   exact ⟨MinorModel.ofHom S.flipHom (Equiv.swap none (some v)).injective⟩
 
 end Paper2.Surfaces.HegdeThomas.Split
-
-namespace Paper2.Surfaces.KleinSquareMesh
-
-open SimpleGraph Set HegdeThomas
-
-/-- At the retained vertex of an earlier conforming split, a nonconforming
-second split gives a complete minor of order seven whichever side holds
-the other copy of the split vertex. -/
-theorem hasK7Minor_of_nonconforming_split_at_retained
-    {v : Vertex 4} (S : Split (kleinMesh 4) v) (T : Split S.graph (some v))
-    (hS : S.Conforming (TriangularDisks (kleinMesh 4)))
-    (hT : ¬ T.Conforming (S.disks (TriangularDisks (kleinMesh 4)))) : HasK7Minor T.graph := by
-  by_cases hm : none ∈ T.first
-  · have hm' : none ∉ T.flip.first := fun h => h.2 hm
-    have hT' : ¬ T.flip.Conforming (S.disks (TriangularDisks (kleinMesh 4))) :=
-      fun h => hT ((T.flip_conforming_iff _).mp h)
-    exact (hasK7Minor_of_nonconforming_nested_split S T.flip hm' hS hT').trans T.flip_isMinor
-  · exact hasK7Minor_of_nonconforming_nested_split S T hm hS hT
-
-end Paper2.Surfaces.KleinSquareMesh
