@@ -13,3 +13,12 @@ import Paper2.ExtGST
 #print axioms Paper2.ExtGST.trim_rung
 #print axioms Paper2.ExtGST.exists_proper_rungs
 #print axioms Paper2.ExtGST.exists_middleFive_separator
+#print axioms Paper2.ExtGST.exists_deleteInsulatedVertex
+#print axioms Paper2.ExtGST.exists_annular_sector_partition
+#print axioms Paper2.ExtGST.proper_rung_covers_open_annulus
+#print axioms Paper2.ExtGST.exists_deleteInsulatedSet
+#print axioms Paper2.ExtGST.nests_in_rungBands
+#print axioms Paper2.ExtGST.paddedBelt_isInsulated
+#print axioms Paper2.ExtGST.line_subset_paddedBelt
+#check (Paper2.ExtGST.gst2022_middleFive : Paper2.HighTangle.GST2022_middleFive)
+#print axioms Paper2.ExtGST.gst2022_middleFive

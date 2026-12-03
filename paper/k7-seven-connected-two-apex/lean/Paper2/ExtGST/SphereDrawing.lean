@@ -13,19 +13,21 @@ open Set Graph SimpleGraph GraphMinor Surface HighTangle
 
 variable {V : Type} [Finite V] {G : SimpleGraph V} {p q : ℕ}
 
-/-- The drawn part of an arbitrary subgraph gives a labelled spherical
-drawing with precisely the original pictured support. -/
-theorem exists_sphericalCompass (A : RailedAnnulus G p q) (B : G.Subgraph) :
+/-- The drawn part of a subgraph gives a spherical drawing with the
+original vertices, edge closures and pictured support. -/
+theorem exists_sphericalCompass_with_edges (A : RailedAnnulus G p q) (B : G.Subgraph) :
     ∃ Γ : GraphDrawing (subgraphGraph (B ⊓ A.compass)) (OnePoint EuclideanPlane),
       Γ.drawing.U = sph '' A.image B ∧
-      ∀ x : V(subgraphGraph (B ⊓ A.compass)),
-        (Γ.iso.vertexEquiv x).val = sph (A.drawing.pt x.val) := by
+      (∀ x : V(subgraphGraph (B ⊓ A.compass)),
+        (Γ.iso.vertexEquiv x).val = sph (A.drawing.pt x.val)) ∧
+      ∀ (u v : V) (h : (subgraphGraph (B ⊓ A.compass)).IsLink s(u, v) u v),
+        closure (Γ.iso.edgeEquiv ⟨s(u, v), h.edge_mem⟩).val = sph '' A.drawing.line u v := by
   let H := B ⊓ A.compass
   let eArc : Sym2 V → Set ℂ := Sym2.lift ⟨A.drawing.line, A.drawing.line_comm⟩
   have earc (u v : V) : eArc s(u, v) = A.drawing.line u v := rfl
   change ∃ Γ : GraphDrawing (subgraphGraph H) (OnePoint EuclideanPlane),
     Γ.drawing.U = sph '' A.image B ∧
-    ∀ x : V(subgraphGraph H), (Γ.iso.vertexEquiv x).val = sph (A.drawing.pt x.val)
+    (∀ x : V(subgraphGraph H), (Γ.iso.vertexEquiv x).val = sph (A.drawing.pt x.val)) ∧ _
   have hvertex : V(subgraphGraph H) = B.verts ∩ A.compass.verts := rfl
   have hinj : InjOn A.drawing.pt V(subgraphGraph H) :=
     A.drawing.injOn.mono (hvertex ▸ inter_subset_right)
@@ -69,7 +71,7 @@ theorem exists_sphericalCompass (A : RailedAnnulus G p q) (B : G.Subgraph) :
   obtain ⟨Γ, hV, hv, he⟩ := GM16.exists_graphDrawing_of_embedded_lines (subgraphGraph H)
     (toFinite _) (toFinite _) A.drawing.pt hinj eArc hNoLoop hline hpoint hmeet
     sph isOpenEmbedding_sph.isEmbedding
-  refine ⟨Γ, ?_, hv⟩
+  refine ⟨Γ, ?_, hv, fun u v h => he ⟨s(u, v), h.edge_mem⟩⟩
   rw [Γ.drawing.U_eq, hV, hvertex, image_eq_gr, gr, image_union, image_image]
   congr 1
   ext z
@@ -89,5 +91,15 @@ theorem exists_sphericalCompass (A : RailedAnnulus G p q) (B : G.Subgraph) :
     refine mem_iUnion₂.2 ⟨(Γ.iso.edgeEquiv d).val, (Γ.iso.edgeEquiv d).property, ?_⟩
     rw [he d]
     exact mem_image_of_mem _ ((earc u v).symm ▸ hy)
+
+/-- The drawn part of an arbitrary subgraph gives a labelled spherical
+drawing with precisely the original pictured support. -/
+theorem exists_sphericalCompass (A : RailedAnnulus G p q) (B : G.Subgraph) :
+    ∃ Γ : GraphDrawing (subgraphGraph (B ⊓ A.compass)) (OnePoint EuclideanPlane),
+      Γ.drawing.U = sph '' A.image B ∧
+      ∀ x : V(subgraphGraph (B ⊓ A.compass)),
+        (Γ.iso.vertexEquiv x).val = sph (A.drawing.pt x.val) := by
+  obtain ⟨Γ, hU, hV, _⟩ := exists_sphericalCompass_with_edges A B
+  exact ⟨Γ, hU, hV⟩
 
 end Paper2.ExtGST

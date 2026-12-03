@@ -238,25 +238,48 @@ private theorem rail_not_nil {p q : ℕ} (A : RailedAnnulus G p q) (j : Fin q) :
   have hne : i₀ ≠ i₁ := fun h => Nat.zero_ne_one (congrArg Fin.val h)
   exact disjoint_left.1 (A.ring_disjoint hne) (hmem i₀) (hmem i₁)
 
+/-- A nontrivial embedded path is drawn as an arc. -/
+theorem image_path_line {p q : ℕ} (A : RailedAnnulus G p q) {a b : V} (W : G.Walk a b)
+    (hW : W.toSubgraph ≤ A.compass) (hPath : W.IsPath) (hn : ¬ W.Nil) :
+    IsLineWithEnds (A.image W.toSubgraph) (A.drawing.pt a) (A.drawing.pt b) := by
+  have hp : IsPathList A.compass.spanningCoe A.compass.verts W.support := by
+    refine ⟨hPath.support_nodup, isChain_iff_zip.2 ?_, ?_⟩
+    · rintro ⟨u, v⟩ h
+      exact hW.2 (walk_pair_adj W h)
+    · intro u hu
+      exact hW.1 (W.mem_verts_toSubgraph.2 hu)
+  have htail : W.support.tail ≠ [] := List.ne_nil_of_mem (W.end_mem_tail_support hn)
+  have hc := W.cons_tail_support
+  have hlast : W.support.tail.getLast htail = b := by
+    rw [List.getLast_tail, Walk.getLast_support]
+  have hp' : IsPathList A.compass.spanningCoe A.compass.verts (a :: W.support.tail) := hc.symm ▸ hp
+  rw [image_walk_eq_pathImage A W hW (Walk.not_nil_iff_lt_length.1 hn), ← hc]
+  simpa only [hlast] using A.drawing.isLine_pathImage htail hp'
+
 /-- A rail is a drawn arc between its two endpoint images. -/
 theorem rail_image_line {p q : ℕ} (A : RailedAnnulus G p q) (j : Fin q) :
     IsLineWithEnds (A.image (A.rail j).toSubgraph)
-      (A.drawing.pt (A.start j)) (A.drawing.pt (A.finish j)) := by
-  let W := A.rail j
-  have hn : ¬ W.Nil := rail_not_nil A j
-  have hp : IsPathList A.compass.spanningCoe A.compass.verts W.support := by
-    refine ⟨(A.rail_path j).support_nodup, isChain_iff_zip.2 ?_, ?_⟩
-    · rintro ⟨u, v⟩ h
-      exact (A.rail_embedded j).2 (walk_pair_adj W h)
-    · intro u hu
-      exact (A.rail_embedded j).1 (W.mem_verts_toSubgraph.2 hu)
-  have htail : W.support.tail ≠ [] := List.ne_nil_of_mem (W.end_mem_tail_support hn)
-  have hc := W.cons_tail_support
-  have hlast : W.support.tail.getLast htail = A.finish j := by
-    rw [List.getLast_tail, Walk.getLast_support]
-  have hp' : IsPathList A.compass.spanningCoe A.compass.verts
-      (A.start j :: W.support.tail) := hc.symm ▸ hp
-  rw [image_walk_eq_pathImage A W (A.rail_embedded j) (Walk.not_nil_iff_lt_length.1 hn), ← hc]
-  simpa only [hlast] using A.drawing.isLine_pathImage htail hp'
+      (A.drawing.pt (A.start j)) (A.drawing.pt (A.finish j)) :=
+  image_path_line A (A.rail j) (A.rail_embedded j) (A.rail_path j) (rail_not_nil A j)
+
+/-- The contact of one rail with one ring is connected, including when
+their common path is a single vertex. -/
+theorem rail_ring_contact_preconnected {p q : ℕ} (A : RailedAnnulus G p q) (i : Fin p) (j : Fin q) :
+    IsPreconnected
+      (A.image (A.rail j).toSubgraph ∩ A.drawing.cycleImage (A.ring i).support.dropLast) := by
+  obtain ⟨a, b, W, hPath, hW⟩ := A.segment i j
+  have hSub : W.toSubgraph ≤ A.compass := hW.symm ▸ inf_le_left.trans (A.ring_embedded i)
+  rw [← ring_image_eq_cycleImage, inter_comm, ← image_inf, ← hW]
+  cases W with
+  | nil =>
+    have ha := hSub.1 ((Walk.nil : G.Walk a a).start_mem_verts_toSubgraph)
+    have he : A.image (Walk.nil : G.Walk a a).toSubgraph = {A.drawing.pt a} := by
+      ext z
+      simp [RailedAnnulus.image, Walk.toSubgraph, ha]
+    rw [he]
+    exact isPreconnected_singleton
+  | cons h w =>
+    obtain ⟨f, hf, heq, _, _⟩ := (image_path_line A _ hSub hPath (by simp)).exists_arc
+    exact heq ▸ isPreconnected_range hf.1
 
 end Paper2.ExtGST

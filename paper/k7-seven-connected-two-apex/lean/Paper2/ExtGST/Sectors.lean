@@ -92,18 +92,72 @@ private theorem theta_of_lines {A B C : Set ℂ} {s t : ℂ}
   · rw [← rb, ← rc]
     exact cut.symm.oArc_side
 
+/-- The boundary of an annular sector formed by two rim arcs and two rungs. -/
+def sectorBoundary (O U P Q : Set ℂ) : Set ℂ := O ∪ (P ∪ U ∪ Q)
+
+/-- The two sectors determined by a pair of disjoint proper rungs, with
+their corresponding rim arcs. -/
+structure AnnularSectorPartition (F I P Q : Set ℂ) (a b s t : ℂ) where
+  outerArc : Bool → Set ℂ
+  innerArc : Bool → Set ℂ
+  outer_line : ∀ k, IsLineWithEnds (outerArc k) a b
+  inner_line : ∀ k, IsLineWithEnds (innerArc k) s t
+  outer_cover : outerArc false ∪ outerArc true = F
+  inner_cover : innerArc false ∪ innerArc true = I
+  outer_meet : outerArc false ∩ outerArc true ⊆ {a, b}
+  inner_meet : innerArc false ∩ innerArc true ⊆ {s, t}
+  boundary_jordan : ∀ k, IsOArc (sectorBoundary (outerArc k) (innerArc k) P Q)
+  inside_disjoint : Disjoint
+    (inner (sectorBoundary (outerArc false) (innerArc false) P Q))
+    (inner (sectorBoundary (outerArc true) (innerArc true) P Q))
+  inside_cover : inner F \ (closedInner I ∪ P ∪ Q) =
+    inner (sectorBoundary (outerArc false) (innerArc false) P Q) ∪
+    inner (sectorBoundary (outerArc true) (innerArc true) P Q)
+
+namespace AnnularSectorPartition
+
+variable {F I P Q : Set ℂ} {a b s t : ℂ}
+
+/-- The chosen sector boundary. -/
+def boundary (K : AnnularSectorPartition F I P Q a b s t) (k : Bool) : Set ℂ :=
+  sectorBoundary (K.outerArc k) (K.innerArc k) P Q
+
+theorem outerArc_subset (K : AnnularSectorPartition F I P Q a b s t) (k : Bool) :
+    K.outerArc k ⊆ F := by
+  cases k
+  · exact (subset_union_left : K.outerArc false ⊆ _).trans K.outer_cover.subset
+  · exact (subset_union_right : K.outerArc true ⊆ _).trans K.outer_cover.subset
+
+theorem innerArc_subset (K : AnnularSectorPartition F I P Q a b s t) (k : Bool) :
+    K.innerArc k ⊆ I := by
+  cases k
+  · exact (subset_union_left : K.innerArc false ⊆ _).trans K.inner_cover.subset
+  · exact (subset_union_right : K.innerArc true ⊆ _).trans K.inner_cover.subset
+
+theorem boundary_subset (K : AnnularSectorPartition F I P Q a b s t) (k : Bool) :
+    K.boundary k ⊆ F ∪ I ∪ P ∪ Q := by
+  rw [boundary, sectorBoundary, show F ∪ I ∪ P ∪ Q = F ∪ (P ∪ I ∪ Q) from by ac_rfl]
+  exact union_subset_union (K.outerArc_subset k)
+    (union_subset_union (union_subset_union subset_rfl (K.innerArc_subset k)) subset_rfl)
+
+theorem inside_subset (K : AnnularSectorPartition F I P Q a b s t) (k : Bool) :
+    inner (K.boundary k) ⊆ inner F \ (closedInner I ∪ P ∪ Q) := by
+  rw [K.inside_cover]
+  cases k
+  · exact subset_union_left
+  · exact subset_union_right
+
+end AnnularSectorPartition
+
 /-- Removing two disjoint proper rungs from the open annulus leaves
 the two Jordan domains bounded by arcs of the rims and the rungs. -/
-theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
+theorem exists_annular_sector_partition {F I P Q : Set ℂ} {a b s t : ℂ}
     (hF : IsOArc F) (hI : IsOArc I) (ha : a ∈ F) (hb : b ∈ F)
     (hP : IsLineWithEnds P a s) (hQ : IsLineWithEnds Q b t)
     (hs : s ∈ I) (ht : t ∈ I) (hIin : closedInner I ⊆ inner F)
     (hPI : P ∩ I = {s}) (hQI : Q ∩ I = {t}) (hPQ : Disjoint P Q)
     (hPF : P \ {a} ⊆ inner F) (hQF : Q \ {b} ⊆ inner F) :
-    ∃ J₁ J₂ : Set ℂ, IsOArc J₁ ∧ IsOArc J₂ ∧
-      J₁ ⊆ F ∪ I ∪ P ∪ Q ∧ J₂ ⊆ F ∪ I ∪ P ∪ Q ∧
-      Disjoint (inner J₁) (inner J₂) ∧
-      inner F \ (closedInner I ∪ P ∪ Q) = inner J₁ ∪ inner J₂ := by
+    Nonempty (AnnularSectorPartition F I P Q a b s t) := by
   obtain ⟨φ⟩ := hF
   obtain ⟨ψ⟩ := hI
   have hab : a ≠ b := fun eq => disjoint_left.1 hPQ hP.left_mem (eq.symm ▸ hQ.left_mem)
@@ -158,13 +212,10 @@ theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
   have hside := hV.isPreconnected_diff.subset_or_subset theta.parts₁.isOpen_inner
     theta.parts₂.isOpen_inner theta.disjoint_inner hVin
   have finish {O₁ O₂ : Set ℂ} (theta : IsTheta F (O₁ ∪ C) (O₂ ∪ C) O₁ O₂ C a b)
-      (hO₁ : IsOArc (O₁ ∪ C)) (hO₂arc : IsOArc (O₂ ∪ C))
-      (hO₂ : IsLineWithEnds O₂ a b)
+      (hO₁arc : IsOArc (O₁ ∪ C)) (hO₂arc : IsOArc (O₂ ∪ C))
+      (hO₁ : IsLineWithEnds O₁ a b) (hO₂ : IsLineWithEnds O₂ a b)
       (hVin : V \ {s, t} ⊆ inner (O₂ ∪ C)) :
-      ∃ J₁ J₂ : Set ℂ, IsOArc J₁ ∧ IsOArc J₂ ∧
-        J₁ ⊆ F ∪ I ∪ P ∪ Q ∧ J₂ ⊆ F ∪ I ∪ P ∪ Q ∧
-        Disjoint (inner J₁) (inner J₂) ∧
-        inner F \ (closedInner I ∪ P ∪ Q) = inner J₁ ∪ inner J₂ := by
+      Nonempty (AnnularSectorPartition F I P Q a b s t) := by
     let M := P ∪ O₂ ∪ Q
     have hO₂F : O₂ ⊆ F := theta.eq.symm ▸ subset_union_right
     have hPO : P ∩ O₂ = {a} := by
@@ -196,20 +247,35 @@ theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
     obtain ⟨T', _, hJ⟩ := theta_of_lines (hEq.symm ▸ hO₂arc)
       hU hM hV hst hUM (hEq.symm ▸ hVin)
     have theta' : IsTheta (O₂ ∪ C) I (M ∪ V) U M V s t := hEq ▸ huv ▸ T'
-    refine ⟨O₁ ∪ C, M ∪ V, hO₁, hJ, ?_, ?_, ?_, ?_⟩
-    · have hO₁F : O₁ ⊆ F := theta.eq.symm ▸ subset_union_left
-      rintro x (hx | (hx | hx) | hx)
-      · exact Or.inl (Or.inl (Or.inl (hO₁F hx)))
-      · exact Or.inl (Or.inr hx)
-      · exact Or.inl (Or.inl (Or.inr (hUI hx)))
-      · exact Or.inr hx
-    · rintro x (((hx | hx) | hx) | hx)
-      · exact Or.inl (Or.inr hx)
-      · exact Or.inl (Or.inl (Or.inl (hO₂F hx)))
-      · exact Or.inr hx
-      · exact Or.inl (Or.inl (Or.inr (hVI hx)))
-    · exact theta.disjoint_inner.mono_right theta'.symm.inner_subset₁
-    · have hVoff : Disjoint (inner (O₁ ∪ C)) V := by
+    have hbd₀ : sectorBoundary O₁ U P Q = O₁ ∪ C := rfl
+    have hbd₁ : sectorBoundary O₂ V P Q = M ∪ V := by
+      dsimp only [sectorBoundary, M]
+      ac_rfl
+    refine ⟨{
+      outerArc := fun k => if k then O₂ else O₁
+      innerArc := fun k => if k then V else U
+      outer_line := fun k => by cases k; exact hO₁; exact hO₂
+      inner_line := fun k => by cases k; exact hU; exact hV
+      outer_cover := theta.eq.symm
+      inner_cover := huv
+      outer_meet := theta.meet
+      inner_meet := hUV
+      boundary_jordan := ?_
+      inside_disjoint := ?_
+      inside_cover := ?_ }⟩
+    · intro k
+      cases k
+      · change IsOArc (sectorBoundary O₁ U P Q)
+        exact hbd₀.symm ▸ hO₁arc
+      · change IsOArc (sectorBoundary O₂ V P Q)
+        exact hbd₁.symm ▸ hJ
+    · change Disjoint (inner (sectorBoundary O₁ U P Q)) (inner (sectorBoundary O₂ V P Q))
+      rw [hbd₀, hbd₁]
+      exact theta.disjoint_inner.mono_right theta'.symm.inner_subset₁
+    · change inner F \ (closedInner I ∪ P ∪ Q) =
+        inner (sectorBoundary O₁ U P Q) ∪ inner (sectorBoundary O₂ V P Q)
+      rw [hbd₀, hbd₁]
+      have hVoff : Disjoint (inner (O₁ ∪ C)) V := by
         refine disjoint_left.2 fun x hx hxV => ?_
         by_cases he : x ∈ ({s, t} : Set ℂ)
         · have hc : x ∈ C := by
@@ -254,8 +320,25 @@ theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
         · exact hc.2 (Or.inl (Or.inl hp))
         · exact hc.2 (Or.inr hq)
 
+  have hLineF : IsLineWithEnds (range f) a b := by simpa only [hf₀, hf₁] using hf.isLineWithEnds
+  have hLineG : IsLineWithEnds (range g) a b := by simpa only [hg₀, hg₁] using hg.isLineWithEnds
   rcases hside with h | h
-  · exact finish theta.symm hJ₂ hJ₁ (by simpa only [hf₀, hf₁] using hf.isLineWithEnds) h
-  · exact finish theta hJ₁ hJ₂ (by simpa only [hg₀, hg₁] using hg.isLineWithEnds) h
+  · exact finish theta.symm hJ₂ hJ₁ hLineG hLineF h
+  · exact finish theta hJ₁ hJ₂ hLineF hLineG h
+
+/-- The two complementary Jordan domains of a pair of proper rungs. -/
+theorem annular_sectors {F I P Q : Set ℂ} {a b s t : ℂ}
+    (hF : IsOArc F) (hI : IsOArc I) (ha : a ∈ F) (hb : b ∈ F)
+    (hP : IsLineWithEnds P a s) (hQ : IsLineWithEnds Q b t)
+    (hs : s ∈ I) (ht : t ∈ I) (hIin : closedInner I ⊆ inner F)
+    (hPI : P ∩ I = {s}) (hQI : Q ∩ I = {t}) (hPQ : Disjoint P Q)
+    (hPF : P \ {a} ⊆ inner F) (hQF : Q \ {b} ⊆ inner F) :
+    ∃ J₁ J₂ : Set ℂ, IsOArc J₁ ∧ IsOArc J₂ ∧
+      J₁ ⊆ F ∪ I ∪ P ∪ Q ∧ J₂ ⊆ F ∪ I ∪ P ∪ Q ∧
+      Disjoint (inner J₁) (inner J₂) ∧
+      inner F \ (closedInner I ∪ P ∪ Q) = inner J₁ ∪ inner J₂ := by
+  obtain ⟨K⟩ := exists_annular_sector_partition hF hI ha hb hP hQ hs ht hIin hPI hQI hPQ hPF hQF
+  exact ⟨K.boundary false, K.boundary true, K.boundary_jordan false, K.boundary_jordan true,
+    K.boundary_subset false, K.boundary_subset true, K.inside_disjoint, K.inside_cover⟩
 
 end Paper2.ExtGST

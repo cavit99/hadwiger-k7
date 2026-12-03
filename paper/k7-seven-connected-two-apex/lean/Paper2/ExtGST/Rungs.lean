@@ -127,7 +127,7 @@ theorem trim_rung {F I L : Set ℂ} {a b x y : ℂ} (hF : IsOArc F) (hI : IsOArc
     exact ⟨hFside (mem_image_of_mem c ⟨hs.1.1.trans hz.1, hzr⟩),
       fun h => h.elim (fun hi => Set.disjoint_left.1 JI.disjoint hi hout) hout.1⟩
 
-private theorem rail_images_disjoint {V : Type} {G : SimpleGraph V} {p q : ℕ}
+theorem rail_images_disjoint {V : Type} {G : SimpleGraph V} {p q : ℕ}
     (A : RailedAnnulus G p q) :
     Pairwise fun i j => Disjoint (A.image (A.rail i).toSubgraph) (A.image (A.rail j).toSubgraph) := by
   intro i j hij
