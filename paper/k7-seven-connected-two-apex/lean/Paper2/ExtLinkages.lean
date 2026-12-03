@@ -14,3 +14,5 @@ public import Paper2.ExtLinkages.PairedLinkage
 public import Paper2.ExtLinkages.SocietyTruncation
 public import Paper2.ExtLinkages.IrrelevantVertex
 public import Paper2.ExtLinkages.SubdivisionMinor
+public import Paper2.ExtLinkages.ScreenWidth
+public import Paper2.ExtLinkages.DegreeTwoWidth
