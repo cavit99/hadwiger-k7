@@ -9,3 +9,6 @@ public import Paper2.ExtNT2016.DeletedLadder
 public import Paper2.ExtNT2016.TriadEscape
 public import Paper2.ExtNT2016.CellAssignment
 public import Paper2.ExtNT2016.CutPinwheel
+public import Paper2.ExtNT2016.RigidBridges
+public import Paper2.ExtNT2016.TriadLocalisation
+public import Paper2.ExtNT2016.PatchCross

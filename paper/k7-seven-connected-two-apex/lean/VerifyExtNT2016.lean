@@ -30,3 +30,10 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.crossedCell_of_markedFace
 #print axioms Paper2.ExtNT2016.mobius_of_crossedCell
 #print axioms Paper2.ExtNT2016.hasK7Minor_of_cell_diagonal_paths
+#print axioms Paper2.ExtNT2016.exists_ordered_cell_assignment
+#print axioms Paper2.ExtNT2016.exists_segmentCuts_with_feet
+#print axioms Paper2.ExtNT2016.modelOfSegmentCuts
+#print axioms Paper2.ExtNT2016.exists_feasible_rigid_ladder
+#print axioms Paper2.ExtNT2016.exists_fullCast_rigid_ladder
+#print axioms Paper2.ExtNT2016.local_triad_contains_all_feet
+#print axioms Paper2.ExtNT2016.FaceAllocation.exists_ordered_offLadder_cross
