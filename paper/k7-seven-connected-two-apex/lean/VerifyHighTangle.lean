@@ -23,6 +23,11 @@ import Lean
 #print axioms Paper2.HighTangle.planar_of_ladder_centres
 #print axioms Paper2.HighTangle.MarkedLadderModel.lift
 #print axioms Paper2.HighTangle.planar_of_marked_ladder_model
+#print axioms Paper2.HighTangle.append_isPath
+#print axioms Paper2.HighTangle.cons_isPath
+#print axioms Paper2.HighTangle.paths_from_three_attachments
+#print axioms Paper2.HighTangle.subcubic_subdivision_with_leaf_roots
+#print axioms Paper2.HighTangle.plant_subcubic_from_dispersed_supplies
 #print axioms Paper2.HighTangle.clique_minor_of_common_contacts
 #print axioms Paper2.HighTangle.k7_minor_of_five_common_contacts
 #print axioms Paper2.HighTangle.boundary_exceptional_card
@@ -85,6 +90,11 @@ run_cmd do
       ``Paper2.HighTangle.planar_of_ladder_centres,
       ``Paper2.HighTangle.MarkedLadderModel.lift,
       ``Paper2.HighTangle.planar_of_marked_ladder_model,
+      ``Paper2.HighTangle.append_isPath,
+      ``Paper2.HighTangle.cons_isPath,
+      ``Paper2.HighTangle.paths_from_three_attachments,
+      ``Paper2.HighTangle.subcubic_subdivision_with_leaf_roots,
+      ``Paper2.HighTangle.plant_subcubic_from_dispersed_supplies,
       ``Paper2.HighTangle.clique_minor_of_common_contacts,
       ``Paper2.HighTangle.k7_minor_of_five_common_contacts,
       ``Paper2.HighTangle.boundary_exceptional_card,

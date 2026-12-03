@@ -8,7 +8,8 @@ namespace Paper2.HighTangle
 
 open SimpleGraph Set
 
-private theorem append_isPath {V : Type} {G : SimpleGraph V} {x y z : V}
+/-- Two paths meeting only at their common endpoint concatenate to a path. -/
+theorem append_isPath {V : Type} {G : SimpleGraph V} {x y z : V}
     {P : G.Walk x y} {Q : G.Walk y z} (hP : P.IsPath) (hQ : Q.IsPath)
     (h : ∀ v ∈ P.support, v ∈ Q.support → v = y) :
     (P.append Q).IsPath := by
@@ -22,12 +23,15 @@ private theorem append_isPath {V : Type} {G : SimpleGraph V} {x y z : V}
   rw [← Walk.cons_tail_support Q, List.nodup_cons] at hn
   exact hn.1 hvt
 
-private theorem cons_isPath {V : Type} {G : SimpleGraph V} {x y z : V}
+/-- Prepending an edge from a fresh vertex preserves a path. -/
+theorem cons_isPath {V : Type} {G : SimpleGraph V} {x y z : V}
     {h : G.Adj x y} {Q : G.Walk y z} (hQ : Q.IsPath) (hx : x ∉ Q.support) :
     (Walk.cons h Q).IsPath :=
   (Walk.isPath_def _).2 (List.nodup_cons.2 ⟨hx, hQ.support_nodup⟩)
 
-private theorem paths_from_three_attachments {V : Type} {G : SimpleGraph V}
+/-- In a connected graph, three possibly repeated attachments can be joined
+to one vertex by paths with pairwise intersection exactly that vertex. -/
+theorem paths_from_three_attachments {V : Type} {G : SimpleGraph V}
     (hG : G.Preconnected) (a : Fin 3 → V) :
     ∃ (x : V) (P : ∀ i, G.Walk x (a i)), (∀ i, (P i).IsPath) ∧
       ∀ i j, i ≠ j → ∀ v ∈ (P i).support, v ∈ (P j).support → v = x := by

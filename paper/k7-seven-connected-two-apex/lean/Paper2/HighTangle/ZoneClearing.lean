@@ -158,33 +158,47 @@ theorem clear_nondispersed_vertices (zone : DT2014_zone) (clear : DT2014_clear)
   exact Set.disjoint_left.1 (hfree (ball x) hg) hv ⟨v, ⟨hvX, hdist⟩, rfl⟩
 
 /-- Mark the surviving designated faces and the new regions created by
-clearing. Every original designated face is contained in a marked region
-of the cleared drawing. -/
+clearing. The marked regions contain the original designated faces and
+the vertices removed from the drawing. -/
 theorem carry_designated_faces {S : Type} [TopologicalSpace S] [T2Space S]
     {H H' : Drawing S} (hsub : H'.IsSubdrawing H) (original newFaces : Finset (Set S))
     (horiginal : (original : Set (Set S)) ⊆ H.R)
     (hnew : H'.R ⊆ H.R ∪ (newFaces : Set (Set S))) :
     ∃ F : Finset (Set S), F.card ≤ original.card + newFaces.card ∧
-      (F : Set (Set S)) ⊆ H'.R ∧ ∀ f ∈ original, ∃ g ∈ F, f ⊆ g := by
+      (F : Set (Set S)) ⊆ H'.R ∧
+      (∀ f ∈ original, ∃ g ∈ F, f ⊆ g) ∧ H.V \ H'.V ⊆ ⋃ f ∈ F, f := by
   classical
   let F := (original ∪ newFaces).filter (fun f => f ∈ H'.R)
   refine ⟨F, (Finset.card_filter_le _ _).trans (Finset.card_union_le _ _),
-    fun _ hf => (Finset.mem_filter.1 hf).2, ?_⟩
-  intro f hf
-  obtain ⟨x, hx, rfl⟩ := horiginal hf
-  have hU : H'.U ⊆ H.U := Drawing.IsSubdrawing.U_subset hsub
-  have hx' : x ∉ H'.U := fun h => hx.2 (hU h)
-  let g := connectedComponentIn (univ \ H'.U) x
-  have hg : g ∈ H'.R := ⟨x, ⟨mem_univ _, hx'⟩, rfl⟩
-  refine ⟨g, Finset.mem_filter.2 ⟨?_, hg⟩, connectedComponentIn_mono x (sdiff_subset_sdiff_right hU)⟩
-  rcases hnew hg with h | h
-  · obtain ⟨y, _, he⟩ := h
-    have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hx'⟩
-    have hxold : x ∈ connectedComponentIn (univ \ H.U) y := he.symm ▸ hxg
-    have hEq : g = connectedComponentIn (univ \ H.U) x :=
-      he.symm.trans (connectedComponentIn_eq hxold)
-    exact Finset.mem_union_left _ (hEq.symm ▸ hf)
-  · exact Finset.mem_union_right _ h
+    fun _ hf => (Finset.mem_filter.1 hf).2, ?_, ?_⟩
+  · intro f hf
+    obtain ⟨x, hx, rfl⟩ := horiginal hf
+    have hU : H'.U ⊆ H.U := Drawing.IsSubdrawing.U_subset hsub
+    have hx' : x ∉ H'.U := fun h => hx.2 (hU h)
+    let g := connectedComponentIn (univ \ H'.U) x
+    have hg : g ∈ H'.R := ⟨x, ⟨mem_univ _, hx'⟩, rfl⟩
+    refine ⟨g, Finset.mem_filter.2 ⟨?_, hg⟩, connectedComponentIn_mono x (sdiff_subset_sdiff_right hU)⟩
+    rcases hnew hg with h | h
+    · obtain ⟨y, _, he⟩ := h
+      have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hx'⟩
+      have hxold : x ∈ connectedComponentIn (univ \ H.U) y := he.symm ▸ hxg
+      have hEq : g = connectedComponentIn (univ \ H.U) x :=
+        he.symm.trans (connectedComponentIn_eq hxold)
+      exact Finset.mem_union_left _ (hEq.symm ▸ hf)
+    · exact Finset.mem_union_right _ h
+  · rintro x ⟨hxH, hxH'⟩
+    have hxU : x ∉ H'.U := by
+      intro hxU
+      obtain ⟨e, he, hxE⟩ := H'.exists_edge_of_mem hxU hxH'
+      exact ((hsub.2 he).2.1 hxE).2 hxH
+    let g := connectedComponentIn (univ \ H'.U) x
+    have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hxU⟩
+    have hg : g ∈ H'.R := ⟨x, ⟨mem_univ _, hxU⟩, rfl⟩
+    have hgn : g ∉ H.R := by
+      rintro ⟨v, _, he⟩
+      exact (connectedComponentIn_subset _ v (he.symm ▸ hxg)).2 (H.V_subset_U hxH)
+    exact mem_iUnion₂.2 ⟨g, Finset.mem_filter.2
+      ⟨Finset.mem_union_right _ ((hnew hg).resolve_left hgn), hg⟩, hxg⟩
 
 /-- The clean-copy count in Theorem 4.2 and Lemma 4.4. A face of the
 drawing that meets a closed disc bounded by the drawing lies on that
