@@ -28,3 +28,5 @@ public import Paper2.CylindricalPortion
 public import Paper2.MarkedRungs
 public import Paper2.LadderRails
 public import Paper2.TwistedPinwheel
+public import Paper2.HandoffOccurrences
+public import Paper2.GroupedCyclicClosure

@@ -70,6 +70,12 @@ strict order bounds.
   the occurrence bound for each obstruction type is established.
   [Handoff rails](Paper2/HandoffRails.lean) supply the straight
   handoff edges from the ordered port intervals. The
+  [window assembly](Paper2/HandoffWindows.lean) turns seven local crossings
+  and their contacts into the actual minor on the protected middle
+  rails and the global collar returns. [Occurrence selection](Paper2/HandoffOccurrences.lean)
+  proves the paper's bound for each ordered pair of advancing rails,
+  excludes advancing triangles, and consequently excludes any
+  bridge attaching to three advancing rails. The
   [claw page separator](Paper2/ClawPage.lean) verifies both dummy-path
   exclusions and the host cut contradiction for an augmented page.
 - The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
@@ -89,9 +95,12 @@ strict order bounds.
   component with both portal contacts. [Annulus cleanup](Paper2/AnnulusCleanup.lean)
   removes unwanted cuff intersections while fixing the portal points.
   [Cylindrical portions](Paper2/CylindricalPortion.lean) carry the
-  complementary subgraph, layer minors, and exact seam images. Registered
-  local annuli glue to a single drawing and meet the manuscript's
-  drawn-cylinder implication when the length bound holds.
+  complementary subgraph, layer minors, and exact seam images. The
+  [cyclic closure](Paper2/GroupedCyclicClosure.lean) constructs this
+  portion from an actual clean grouped interval. It assigns every seam
+  edge to one layer, obtains rooted cycles in those layer graphs,
+  registers the annulus drawings at both cuffs and applies the
+  Theorem 5.3(1) implication at the manuscript length.
 - The [disc block argument](Paper2/DiscBlocks.lean) derives an interior
   vertex of degree at most five and counts its actual stationary
   neighbours. The [cap society](Paper2/CapSociety.lean) inherits relative

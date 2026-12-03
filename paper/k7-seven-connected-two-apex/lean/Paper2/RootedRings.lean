@@ -58,29 +58,31 @@ private theorem ringEdgeIndex_injective {i j l s : Fin k}
     obtain ⟨e₃, e₄⟩ := (huv l s hls h₂).resolve_left h₂'
     exact ⟨Fin.ext (e₁.trans e₃.symm), Fin.ext (by omega)⟩
 
-/-- A grouped slab with recurrent cyclic adjacencies contains a genuine
-cycle minor rooted at both portals. Use one fine section per cycle edge,
-with a spare fine section between successive choices. -/
-theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous)
-    {a b : Fin (n + 1)} (hab : a ≤ b) (hsize : a.val + 2 * k ≤ b.val)
+/-- Use one fine section per cycle edge, separated by a spare section.
+A positive initial guard makes every contact avoid the left portal. -/
+theorem Homogeneous.rooted_ring_with_guard {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous)
+    {a b : Fin (n + 1)} (hab : a ≤ b) (guard : ℕ) (hsize : a.val + guard + 2 * k ≤ b.val)
     (ρ : Fin k ↪ Fin q) (moving : ∀ i, ¬ D.Stationary (ρ i))
     (j : Fin n)
     (recurrent : ∀ ⦃i l⦄, (railCycle k).Adj i l → D.BridgeAdjacent j.castSucc_le_succ (ρ i) (ρ l)) :
     ∃ M : MinorModel (railCycle k) G,
       (∀ i, walkVertices (D.route hab (ρ i)) ⊆ M.bag i) ∧
-      ∀ i, M.bag i ⊆ D.advancingSectionVertices hab ρ := by
+      (∀ i, M.bag i ⊆ D.advancingSectionVertices hab ρ) ∧
+      (0 < guard → ∀ ⦃i l⦄, (railCycle k).Adj i l →
+        ∃ x ∈ M.bag i, ∃ y ∈ M.bag l, G.Adj x y ∧
+          (x ∉ D.cuts.decomposition.portal a ∨ y ∉ D.cuts.decomposition.portal a)) := by
   classical
-  let slot (i l : Fin k) : Fin n := ⟨a.val + 2 * ringEdgeIndex i l, by
+  let slot (i l : Fin k) : Fin n := ⟨a.val + guard + 2 * ringEdgeIndex i l, by
     have := ringEdgeIndex_lt i l
     have := b.isLt
     omega⟩
   let region (i : Fin k) := walkVertices (D.route hab (ρ i))
   have left (i l : Fin k) : a ≤ (slot i l).castSucc := by
-    change a.val ≤ a.val + 2 * ringEdgeIndex i l
+    change a.val ≤ a.val + guard + 2 * ringEdgeIndex i l
     omega
   have right (i l : Fin k) : (slot i l).succ ≤ b := by
     have := ringEdgeIndex_lt i l
-    change a.val + 2 * ringEdgeIndex i l + 1 ≤ b.val
+    change a.val + guard + 2 * ringEdgeIndex i l + 1 ≤ b.val
     omega
   have slot_path (i l : Fin k) (h : (railCycle k).Adj i l) :
       ∃ p : ConnectingPath G (region i) (region l),
@@ -132,7 +134,7 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
           (hi : (railCycle k).Adj i l) (hu : (railCycle k).Adj u v) :
           Disjoint (routes i l hi).interior (routes u v hu).interior := by
         have hgap : (slot i l).succ < (slot u v).castSucc := by
-          change a.val + 2 * ringEdgeIndex i l + 1 < a.val + 2 * ringEdgeIndex u v
+          change a.val + guard + 2 * ringEdgeIndex i l + 1 < a.val + guard + 2 * ringEdgeIndex u v
           omega
         exact (slabs_inter_disjoint_off_stationary hD
           (a := (slot i l).castSucc) (d := (slot u v).succ) hgap).mono
@@ -140,10 +142,51 @@ theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous
           (fun _ hx => (slot_path u v hu).choose_spec.1 hx.1)
       exact (lt_or_gt_of_ne hs).elim (fun h => disjoint i l u v h h₁ h₂)
         (fun h => (disjoint u v i l h h₂ h₁).symm) }
-  refine ⟨A.toMinorModel, fun i _ hx => Or.inl hx, ?_⟩
-  rintro i x (hx | ⟨l, hil, h, hx⟩)
-  · exact D.rail_in_advancingSection hab ρ i hx
-  · exact (slot_path i l h).choose_spec.2.2 hx.1
+  refine ⟨A.toMinorModel, fun i _ hx => Or.inl hx, ?_, ?_⟩
+  · rintro i x (hx | ⟨l, hil, h, hx⟩)
+    · exact D.rail_in_advancingSection hab ρ i hx
+    · exact (slot_path i l h).choose_spec.2.2 hx.1
+  · intro hguard i l hed
+    have forward {i l : Fin k} (hil : i < l) (hed : (railCycle k).Adj i l) :
+        ∃ x ∈ A.bag i, ∃ y ∈ A.bag l, G.Adj x y ∧ y ∉ D.cuts.decomposition.portal a := by
+      let p := routes i l hed
+      have hnil : ¬ p.walk.Nil := by
+        intro hn
+        exact Set.disjoint_left.mp (A.disjoint hil.ne) p.start_mem (hn.eq.symm ▸ p.finish_mem)
+      have he := p.walk.adj_penultimate hnil
+      refine ⟨p.walk.penultimate, ?_, p.finish, Or.inl p.finish_mem, he, ?_⟩
+      · by_cases hs : p.walk.penultimate = p.start
+        · exact Or.inl (hs.symm ▸ p.start_mem)
+        · apply Or.inr
+          refine ⟨l, hil, hed, ?_, hs, he.ne⟩
+          rw [← p.walk.support_dropLast_concat hnil]
+          exact List.mem_append_left _ p.walk.dropLast.end_mem_support
+      · intro hp
+        have hs := (slot_path i l hed).choose_spec.1 p.walk.end_mem_support
+        have hgap : a < (slot i l).castSucc := by
+          change a.val < a.val + guard + 2 * ringEdgeIndex i l
+          omega
+        have hd := slabs_inter_disjoint_off_stationary hD (a := a) (d := (slot i l).succ) hgap
+        exact Set.disjoint_left.mp hd ⟨D.cuts.portal_subset_slab le_rfl le_rfl hp, hs.2⟩ hs
+    rcases lt_or_gt_of_ne hed.ne with h | h
+    · obtain ⟨x, hx, y, hy, he, hq⟩ := forward h hed
+      exact ⟨x, hx, y, hy, he, Or.inr hq⟩
+    · obtain ⟨y, hy, x, hx, he, hq⟩ := forward h hed.symm
+      exact ⟨x, hx, y, hy, he.symm, Or.inl hq⟩
+
+/-- A grouped slab with recurrent cyclic adjacencies contains a cycle
+minor rooted at both portals. -/
+theorem Homogeneous.rooted_ring {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous)
+    {a b : Fin (n + 1)} (hab : a ≤ b) (hsize : a.val + 2 * k ≤ b.val)
+    (ρ : Fin k ↪ Fin q) (moving : ∀ i, ¬ D.Stationary (ρ i))
+    (j : Fin n)
+    (recurrent : ∀ ⦃i l⦄, (railCycle k).Adj i l → D.BridgeAdjacent j.castSucc_le_succ (ρ i) (ρ l)) :
+    ∃ M : MinorModel (railCycle k) G,
+      (∀ i, walkVertices (D.route hab (ρ i)) ⊆ M.bag i) ∧
+      ∀ i, M.bag i ⊆ D.advancingSectionVertices hab ρ := by
+  obtain ⟨M, hrail, hcarrier, _⟩ := hD.rooted_ring_with_guard hab 0
+    (by simpa only [Nat.add_zero] using hsize) ρ moving j recurrent
+  exact ⟨M, hrail, hcarrier⟩
 
 end RailDecomp
 /-- Restrict a branch-set model to an induced host containing all its

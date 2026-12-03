@@ -1,5 +1,6 @@
 module
 
+public import Paper2.SectionLocality
 public import Paper2.HandoffTwists
 public import Paper2.RailStationary
 public import Paper2.SectionComponents
@@ -23,6 +24,8 @@ structure OrderedTwist (D : RailDecomp G q (n + 1)) {a b : Fin (n + 1)}
   earlyY : V
   lateY : V
   paths : Handoff.CrossedPaths G reserved earlyX lateX earlyY lateY
+  forward_in_slab : walkVertices paths.forward ⊆ D.cuts.slab a b
+  backward_in_slab : walkVertices paths.backward ⊆ D.cuts.slab a b
   x_order : ∃ i j, i < j ∧ j ≤ (D.route hab r).length ∧
     (D.route hab r).getVert i = earlyX ∧ (D.route hab r).getVert j = lateX
   y_order : ∃ i j, i < j ∧ j ≤ (D.route hab s).length ∧
@@ -142,7 +145,8 @@ theorem orderedTwist_of_triangle {D : RailDecomp G q (n + 1)} (hD : D.Homogeneou
     change z ∈ ({w | w ∈ (D.route hij k.val).support} : Set V)
     rw [← D.route_support_restrict af hij ha hb]
     exact ⟨hk, hU z hwz⟩
-  refine ⟨⟨x, x', y', y, ⟨outer.bypass, u, outer.bypass_isPath, hu, ?_, ?_, ?_⟩, ?_, ?_⟩⟩
+  refine ⟨⟨x, x', y', y, ⟨outer.bypass, u, outer.bypass_isPath, hu, ?_, ?_, ?_⟩,
+    ?_, ?_, ?_, ?_⟩⟩
   · apply Set.disjoint_left.2
     intro z hz hzu
     rcases outIn z (outer.support_bypass_subset_support hz) with hpz | htz | hvz
@@ -157,6 +161,12 @@ theorem orderedTwist_of_triangle {D : RailDecomp G q (n + 1)} (hD : D.Homogeneou
     · exact Or.inr ((clean_bridge hef (ad.trans hde.le) le_rfl hvSlab hvOff hvw hR).resolve_left
         (fun he => Set.disjoint_left.1 avoidT (he.symm ▸ hzt') hR))
   · exact fun z hz hR => clean_bridge hcd (hab.trans hbc.le) df huSlab huOff hz hR
+  · intro z hz
+    rcases outIn z (outer.support_bypass_subset_support hz) with hpz | htz | hvz
+    · exact D.cuts.slab_mono le_rfl (hbc.le.trans (hcd.trans df)) (hpSlab z hpz)
+    · exact D.route_in_slab af t htz
+    · exact D.cuts.slab_mono (ad.trans hde.le) le_rfl (hvSlab z hvz)
+  · exact fun z hz => D.cuts.slab_mono (hab.trans hbc.le) df (huSlab z hz)
   · exact route_order_in_separated_slabs hD af hab hcd le_rfl hbc df hr hx hx'
   · exact route_order_in_separated_slabs hD af hcd hef (hab.trans hbc.le) hde le_rfl hs hy' hy
 
@@ -235,6 +245,141 @@ theorem Homogeneous.outside_neighbour [Finite V] {D : RailDecomp G q (n + 1)}
   have hcard := h.trans (Set.ncard_le_ncard hsep)
   rw [R.ncard_portals] at hcard
   omega
+
+end RailDecomp
+
+namespace RailDecomp
+
+/-- Enlarging a window keeps the two crossings and the order of their
+ends, while restricting the new protected set back to the old slab. -/
+def OrderedTwist.extend {V : Type} {G : SimpleGraph V} {q n : ℕ}
+    {D : RailDecomp G q (n + 1)}
+    {a b c d : Fin (n + 1)} {hab : a ≤ b} {hcd : c ≤ d}
+    (ha : c ≤ a) (hb : b ≤ d) {r s : Fin q} {R T : Set V}
+    (W : D.OrderedTwist hab r s R)
+    (hT : T ∩ D.cuts.slab a b ⊆ R) : D.OrderedTwist hcd r s T where
+  earlyX := W.earlyX
+  lateX := W.lateX
+  earlyY := W.earlyY
+  lateY := W.lateY
+  paths := {
+    forward := W.paths.forward
+    backward := W.paths.backward
+    forward_isPath := W.paths.forward_isPath
+    backward_isPath := W.paths.backward_isPath
+    disjoint := W.paths.disjoint
+    forward_clean := fun x hx hr => W.paths.forward_clean x hx (hT ⟨hr, W.forward_in_slab hx⟩)
+    backward_clean := fun x hx hr => W.paths.backward_clean x hx (hT ⟨hr, W.backward_in_slab hx⟩) }
+  forward_in_slab := W.forward_in_slab.trans (D.cuts.slab_mono ha hb)
+  backward_in_slab := W.backward_in_slab.trans (D.cuts.slab_mono ha hb)
+  x_order := by
+    classical
+    obtain ⟨i, j, hij, hj, hi, hjv⟩ := W.x_order
+    have lift (k : ℕ) (hk : k ≤ (D.route hab r).length) :
+        (D.route hcd r).getVert (D.position r a - D.position r c + k) =
+          (D.route hab r).getVert k := by
+      have hca : D.position r c ≤ D.position r a := D.ordered r ha
+      have hab' : D.position r a ≤ D.position r b := D.ordered r hab
+      have hbd : D.position r b ≤ D.position r d := D.ordered r hb
+      rw [D.route_length] at hk
+      rw [D.route_getVert hcd r (by omega), D.route_getVert hab r hk]
+      congr 1
+      omega
+    refine ⟨_, _, Nat.add_lt_add_left hij _, ?_, (lift i (hij.le.trans hj)).trans hi,
+      (lift j hj).trans hjv⟩
+    have hca : D.position r c ≤ D.position r a := D.ordered r ha
+    have hab' : D.position r a ≤ D.position r b := D.ordered r hab
+    have hbd : D.position r b ≤ D.position r d := D.ordered r hb
+    rw [D.route_length] at hj ⊢
+    omega
+  y_order := by
+    classical
+    obtain ⟨i, j, hij, hj, hi, hjv⟩ := W.y_order
+    have lift (k : ℕ) (hk : k ≤ (D.route hab s).length) :
+        (D.route hcd s).getVert (D.position s a - D.position s c + k) =
+          (D.route hab s).getVert k := by
+      have hca : D.position s c ≤ D.position s a := D.ordered s ha
+      have hab' : D.position s a ≤ D.position s b := D.ordered s hab
+      have hbd : D.position s b ≤ D.position s d := D.ordered s hb
+      rw [D.route_length] at hk
+      rw [D.route_getVert hcd s (by omega), D.route_getVert hab s hk]
+      congr 1
+      omega
+    refine ⟨_, _, Nat.add_lt_add_left hij _, ?_, (lift i (hij.le.trans hj)).trans hi,
+      (lift j hj).trans hjv⟩
+    have hca : D.position s c ≤ D.position s a := D.ordered s ha
+    have hab' : D.position s a ≤ D.position s b := D.ordered s hab
+    have hbd : D.position s b ≤ D.position s d := D.ordered s hb
+    rw [D.route_length] at hj ⊢
+    omega
+
+end RailDecomp
+
+namespace RailDecomp
+
+/-- The two paths in the twist alternative of the drawing lemma miss
+even the rails outside its selected advancing carrier. -/
+noncomputable def orderedTwist_of_boundary_paths {V : Type} {G : SimpleGraph V} {q n : ℕ}
+    {D : RailDecomp G q (n + 1)} (hom : D.Homogeneous)
+    {a b : Fin (n + 1)} (hab : a < b) {k : ℕ} (ρ : Fin k → Fin q)
+    (inj : Function.Injective ρ) (moving : ∀ i, ¬ D.Stationary (ρ i))
+    {r s : Fin k}
+    (P Q : (hom.boundary ρ inj moving hab).RailPath r s)
+    (disj : Disjoint (walkVertices P.walk) (walkVertices Q.walk))
+    (hx : (hom.boundary ρ inj moving hab).Before r P.start Q.start)
+    (hy : (hom.boundary ρ inj moving hab).Before s Q.finish P.finish) :
+    D.OrderedTwist hab.le (ρ r) (ρ s) (D.slabRails hab.le) := by
+  let R := hom.boundary ρ inj moving hab
+  have clean (T : R.RailPath r s) (z : V) (hz : z ∈ T.walk.support)
+      (hr : z ∈ D.slabRails hab.le) : z = T.start ∨ z = T.finish := by
+    by_contra! hn
+    obtain ⟨i, hi⟩ := D.rail_mem_of_advancingSection hab.le ρ (T.in_section hz) hr
+    exact T.off_rails hz hn.1 hn.2 (mem_iUnion.2 ⟨i, hi⟩)
+  exact {
+    earlyX := P.start
+    lateX := Q.start
+    earlyY := Q.finish
+    lateY := P.finish
+    paths := ⟨P.walk, Q.walk, P.path, Q.path, disj, clean P, clean Q⟩
+    forward_in_slab := P.in_section.trans (D.advancingSectionVertices_within hab.le ρ)
+    backward_in_slab := Q.in_section.trans (D.advancingSectionVertices_within hab.le ρ)
+    x_order := hx
+    y_order := hy }
+
+end RailDecomp
+
+namespace RailDecomp
+
+variable {V : Type} {G : SimpleGraph V} {q n : ℕ} {D : RailDecomp G q (n + 1)}
+variable {a b : Fin (n + 1)} {hab : a ≤ b} {r s : Fin q} {R : Set V}
+
+/-- A twist can be viewed with the two rails interchanged. -/
+def OrderedTwist.swap (W : D.OrderedTwist hab r s R) : D.OrderedTwist hab s r R where
+  earlyX := W.earlyY
+  lateX := W.lateY
+  earlyY := W.earlyX
+  lateY := W.lateX
+  paths := {
+    forward := W.paths.backward.reverse
+    backward := W.paths.forward.reverse
+    forward_isPath := W.paths.backward_isPath.reverse
+    backward_isPath := W.paths.forward_isPath.reverse
+    disjoint := by simpa [Walk.support_reverse] using W.paths.disjoint.symm
+    forward_clean := fun x hx hr => (W.paths.backward_clean x (by simpa [Walk.support_reverse] using hx) hr).symm
+    backward_clean := fun x hx hr => (W.paths.forward_clean x (by simpa [Walk.support_reverse] using hx) hr).symm }
+  forward_in_slab := fun _ hx => W.backward_in_slab (by simpa [walkVertices, Walk.support_reverse] using hx)
+  backward_in_slab := fun _ hx => W.forward_in_slab (by simpa [walkVertices, Walk.support_reverse] using hx)
+  x_order := W.y_order
+  y_order := W.x_order
+
+theorem OrderedTwist.bridgeAdjacent (W : D.OrderedTwist hab r s (D.slabRails hab))
+    (hrs : r ≠ s) : D.BridgeAdjacent hab r s := by
+  obtain ⟨i, _, _, _, hi, _⟩ := W.x_order
+  obtain ⟨_, j, _, _, _, hj⟩ := W.y_order
+  refine ⟨hrs, W.earlyX, W.lateY, W.paths.forward, W.paths.forward_isPath,
+    hi ▸ (D.route hab r).getVert_mem_support i, hj ▸ (D.route hab s).getVert_mem_support j,
+    fun _ hz => W.forward_in_slab hz, fun z hz h₀ h₁ t hm => ?_⟩
+  exact (W.paths.forward_clean z hz (mem_iUnion.2 ⟨t, hm⟩)).elim h₀ h₁
 
 end RailDecomp
 
