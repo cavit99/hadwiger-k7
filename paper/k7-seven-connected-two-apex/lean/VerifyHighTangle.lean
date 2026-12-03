@@ -38,6 +38,10 @@ import Lean
 #print axioms Paper2.HighTangle.highTangle_of_spherical_arrangements
 #print axioms Paper2.HighTangle.spherical_cut_of_high_tangle
 #print axioms Paper2.HighTangle.k7_minor_of_marked_cycle
+#print axioms Paper2.HighTangle.cycle_vertex_inj
+#print axioms Paper2.HighTangle.cycles_from_detour
+#print axioms Paper2.HighTangle.detour_across_marked_cut
+#print axioms Paper2.HighTangle.exists_marked_cycle_omitting_three
 #print axioms Paper2.HighTangle.large_attachment_class_le
 #print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
 #print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
@@ -105,6 +109,10 @@ run_cmd do
       ``Paper2.HighTangle.highTangle_of_spherical_arrangements,
       ``Paper2.HighTangle.spherical_cut_of_high_tangle,
       ``Paper2.HighTangle.k7_minor_of_marked_cycle,
+      ``Paper2.HighTangle.cycle_vertex_inj,
+      ``Paper2.HighTangle.cycles_from_detour,
+      ``Paper2.HighTangle.detour_across_marked_cut,
+      ``Paper2.HighTangle.exists_marked_cycle_omitting_three,
       ``Paper2.HighTangle.large_attachment_class_le,
       ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
       ``Paper2.HighTangle.four_fan_of_internal_connectivity,

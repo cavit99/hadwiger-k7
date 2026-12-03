@@ -10,6 +10,7 @@ public import Paper2.HighTangle.DispersedApex
 public import Paper2.HighTangle.External
 public import Paper2.HighTangle.Ladder
 public import Paper2.HighTangle.LadderLift
+public import Paper2.HighTangle.MarkedCycle
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
 public import Paper2.HighTangle.ShortStar
