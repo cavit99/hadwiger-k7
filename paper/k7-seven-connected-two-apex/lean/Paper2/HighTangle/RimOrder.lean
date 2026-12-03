@@ -59,7 +59,8 @@ private theorem cycle_tail_rotate {v : V} (C : G.Walk v v) (hc : C.IsCycle) :
     _ = (v :: L).rotate 1 := by simp
     _ = C.support.dropLast.rotate 1 := congrArg (fun l => l.rotate 1) hu.symm
 
-private theorem cycle_image_rotate_walk [DecidableEq V] (φ : PlaneEmbedding G univ) {v : V}
+/-- Rebasing a literal cycle does not move its drawn circle. -/
+theorem cycle_image_rotate_walk [DecidableEq V] (φ : PlaneEmbedding G univ) {v : V}
     (C : G.Walk v v) (hc : C.IsCycle) {u : V} (hu : u ∈ C.support) :
     φ.cycleImage (C.rotate u hu).support.dropLast = φ.cycleImage C.support.dropLast := by
   have h' (v : V) (D : G.Walk v v) (hd : D.IsCycle) :

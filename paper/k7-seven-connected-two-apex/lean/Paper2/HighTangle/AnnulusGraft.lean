@@ -4,6 +4,7 @@ public import Paper2.HighTangle.TerminalAnnulus
 import GraphMinor.GM11.ArcDrawings
 import GraphMinor.GM11.OArcCircuit
 import GraphMinor.GM11.RadialBasics
+import GraphMinor.GM11.Walks
 
 @[expose] public section
 
@@ -31,6 +32,38 @@ private theorem span_families {H : Drawing S} {ι : Type*} (D : ι → Drawing S
     exact mem_iUnion.2 ⟨i, ((hD i).closure_inter_V hi).symm.subset ⟨hxe, hxH⟩ |>.2⟩
   · rw [Drawing.span_E, inter_eq_left.2 hE]
 
+/-- The union of the original rings and paths is a subdrawing. Keeping
+this exact drawn set prevents a rerouting from acquiring omitted vertices. -/
+theorem exists_union_subdrawing {H : Drawing S} {ι : Type*} (D : ι → Drawing S)
+    (hD : ∀ i, (D i).IsSubdrawing H) :
+    ∃ J : Drawing S, J.IsSubdrawing H ∧ (∀ i, (D i).IsSubdrawing J) ∧ J.U = ⋃ i, (D i).U := by
+  let J := H.span (⋃ i, (D i).V) (⋃ i, (D i).E)
+  obtain ⟨hv, he⟩ := span_families D hD
+  have hDJ (i : ι) : (D i).IsSubdrawing J := by
+    change (D i).V ⊆ J.V ∧ (D i).E ⊆ J.E
+    rw [show J.V = ⋃ i, (D i).V from hv, show J.E = ⋃ i, (D i).E from he]
+    exact ⟨subset_iUnion (fun i => (D i).V) i, subset_iUnion (fun i => (D i).E) i⟩
+  refine ⟨J, Drawing.span_isSubdrawing .., hDJ, ?_⟩
+  refine subset_antisymm ?_ (iUnion_subset fun i => (hDJ i).U_subset)
+  intro z hz
+  have hv' : J.V = ⋃ i, (D i).V := hv
+  have he' : J.E = ⋃ i, (D i).E := he
+  have hz' := hz
+  rw [J.U_eq, hv', he'] at hz'
+  rcases hz' with hz | hz
+  · obtain ⟨i, hi⟩ := mem_iUnion.1 hz
+    exact mem_iUnion.2 ⟨i, (D i).V_subset_U hi⟩
+  · obtain ⟨e, he, hze⟩ := mem_iUnion₂.1 hz
+    obtain ⟨i, hi⟩ := mem_iUnion.1 he
+    exact mem_iUnion.2 ⟨i, (D i).closure_subset_U hi hze⟩
+
+private theorem inf_independent_of_host {H J A B : Drawing S}
+    (hAH : A.IsSubdrawing H) (hBH : B.IsSubdrawing H)
+    (hAJ : A.IsSubdrawing J) (hBJ : B.IsSubdrawing J) :
+    Drawing.inf H A B = Drawing.inf J A B :=
+  GraphMinor.GM14.Drawing.ext_UV ((Drawing.inf_U hAH hBH).trans (Drawing.inf_U hAJ hBJ).symm)
+    ((Drawing.inf_V hAH hBH).trans (Drawing.inf_V hAJ hBJ).symm)
+
 private theorem boundary_circuit [ConnectedSpace S] {Δ : Set S} (hΔ : IsClosedDisc Δ)
     {Y : Set S} (hY : Y.Finite) (hne : Y.Nonempty) (hsub : Y ⊆ discBd Δ) :
     ∃ B : Drawing S, B.IsCircuit ∧ B.U = discBd Δ ∧ B.V = Y := by
@@ -53,13 +86,6 @@ private theorem forget_boundary {H B K : Drawing S}
   have he' := hK.2 he
   rw [Drawing.glue_E] at he'
   exact he'.resolve_right (Set.disjoint_left.1 hdis he)
-
-private theorem inf_independent_of_host {H J A B : Drawing S}
-    (hAH : A.IsSubdrawing H) (hBH : B.IsSubdrawing H)
-    (hAJ : A.IsSubdrawing J) (hBJ : B.IsSubdrawing J) :
-    Drawing.inf H A B = Drawing.inf J A B :=
-  GraphMinor.GM14.Drawing.ext_UV ((Drawing.inf_U hAH hBH).trans (Drawing.inf_U hAJ hBJ).symm)
-    ((Drawing.inf_V hAH hBH).trans (Drawing.inf_V hAJ hBJ).symm)
 
 /-- Terminal-preserving annulus rerouting after the original paths have
 been split at their last contacts with the first circuit. The released

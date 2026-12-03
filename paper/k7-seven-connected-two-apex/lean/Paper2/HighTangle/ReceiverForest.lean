@@ -112,8 +112,10 @@ private theorem initial_walk_to_boundary (U : Set V) {x y : V} (p : G.Walk x y)
           List.not_mem_nil, or_false] at hw
         exact hw.elim (fun h => Or.inl (h.symm ▸ hx)) (fun h => Or.inr h)
 
-private theorem contact_reaches_forest_port (U B : Set V) (hB : (G.induce B).Connected)
-    (hOut : ¬ B ⊆ U) {x y : V} (hx : x ∈ U) (hy : y ∈ B) (e : G.Adj x y) :
+/-- Within a connected bag, an initial walk from a forest component to
+its boundary stays in the component until it reaches its first port. -/
+theorem receiver_bag_reaches_port (U B : Set V) (hB : (G.induce B).Connected)
+    (hOut : ¬ B ⊆ U) {y : V} (hy : y ∈ B) (hy' : y ∈ U ∪ boundary G U) :
     ∃ p ∈ boundary G U, ∃ S ⊆ B ∩ (U ∪ boundary G U),
       (G.induce S).Connected ∧ y ∈ S ∧ p ∈ S := by
   by_cases hyU : y ∈ U
@@ -131,9 +133,64 @@ private theorem contact_reaches_forest_port (U B : Set V) (hB : (G.induce B).Con
     have hside' : (b.val ∈ U) ∨ b.val = z := hside hv
     change b.val ∈ B ∩ (U ∪ boundary G U)
     exact ⟨b.2, hside'.imp_right (fun (h : b.val = z) => h.symm ▸ hz)⟩
-  · have hp : y ∈ boundary G U := ⟨hyU, x, hx, e.symm⟩
+  · have hp : y ∈ boundary G U := hy'.resolve_left hyU
     refine ⟨y, hp, {y}, ?_, forest_singleton_connected G y, rfl, rfl⟩
     exact singleton_subset_iff.2 ⟨hy, Or.inr hp⟩
+
+/-- In a forest, three disjoint connected sets cannot be adjacent in
+pairs. -/
+theorem receiver_forest_excludes_three_bags (U A B C : Set V) (hU : (G.induce U).IsAcyclic)
+    (hA : A ⊆ U) (hB : B ⊆ U) (hC : C ⊆ U)
+    (cA : (G.induce A).Connected) (cB : (G.induce B).Connected) (cC : (G.induce C).Connected)
+    (hd₀ : Disjoint A B) (hd₁ : Disjoint A C) (hd₂ : Disjoint B C)
+    (ab : ∃ v ∈ A, ∃ w ∈ B, G.Adj v w) (ac : ∃ v ∈ A, ∃ w ∈ C, G.Adj v w)
+    (bc : ∃ v ∈ B, ∃ w ∈ C, G.Adj v w) : False := by
+  classical
+  let bags : Fin 3 → Set V := ![A, B, C]
+  obtain ⟨v, hv, w, hw, e⟩ := ab
+  obtain ⟨a, ha, b, hb, e₀⟩ := ac
+  obtain ⟨c, hc, d, hd, e₁⟩ := bc
+  let N : MinorModel (clique 3) G := {
+    bag := bags
+    connected := by
+      intro i
+      fin_cases i
+      · exact cA
+      · exact cB
+      · exact cC
+    disjoint := by
+      intro i k h
+      fin_cases i <;> fin_cases k
+      all_goals
+        first
+        | contradiction
+        | exact hd₀
+        | exact hd₀.symm
+        | exact hd₁
+        | exact hd₁.symm
+        | exact hd₂
+        | exact hd₂.symm
+    contact := by
+      intro i k h
+      fin_cases i <;> fin_cases k
+      all_goals
+        first
+        | contradiction
+        | exact ⟨v, hv, w, hw, e⟩
+        | exact ⟨w, hw, v, hv, e.symm⟩
+        | exact ⟨a, ha, b, hb, e₀⟩
+        | exact ⟨b, hb, a, ha, e₀.symm⟩
+        | exact ⟨c, hc, d, hd, e₁⟩
+        | exact ⟨d, hd, c, hc, e₁.symm⟩ }
+  have hAll : {i | N.bag i ⊆ U} = univ := eq_univ_of_forall (by
+    intro i
+    fin_cases i
+    · exact hA
+    · exact hB
+    · exact hC)
+  have htwo := at_most_two_forest_bags N _ hU
+  rw [hAll, ncard_univ] at htwo
+  simp at htwo
 
 /-- Two branch sets confined to the same receiver tree need at least eight
 distinct ports to the four remaining bags. The forest hypothesis includes
@@ -170,7 +227,8 @@ theorem receiver_at_least_eight_ports [Finite V] (M : MinorModel (clique 6) G)
     obtain ⟨v, hv, w, hw, e⟩ := M.contact (i := pair i) (j := other j)
       (by simpa only [top_adj] using hne i j)
     obtain ⟨p, hp, S, hS, hconn, hwS, hpS⟩ :=
-      contact_reaches_forest_port U (M.bag (other j)) (M.connected (other j)) (hout j) (hin i hv) hw e
+      receiver_bag_reaches_port U (M.bag (other j)) (M.connected (other j)) (hout j) hw
+        (Or.imp_right (fun hn => ⟨hn, v, hin i hv, e.symm⟩) (em (w ∈ U)))
     exact ⟨p, hp, S, hS, hconn, hpS, v, hv, w, hwS, e⟩
   choose port hport S hS hconn hmem contact using routes
   have hports (j : Fin 4) : port 0 j ≠ port 1 j := by
@@ -179,55 +237,16 @@ theorem receiver_at_least_eight_ports [Finite V] (M : MinorModel (clique 6) G)
     have hW : (G.induce W).Connected := induce_union_connected (hconn 0 j).preconnected
       (hconn 1 j).preconnected ⟨port 0 j, hmem 0 j, heq.symm ▸ hmem 1 j⟩
     have hWsub : W ⊆ M.bag (other j) ∩ (U ∪ boundary G U) := union_subset (hS 0 j) (hS 1 j)
-    let bags : Fin 3 → Set V := ![M.bag (pair 0), M.bag (pair 1), W]
-    have hd₀ : Disjoint (bags 0) (bags 1) := M.disjoint (pair.injective.ne (by decide))
-    have hd₁ : Disjoint (bags 0) (bags 2) := (M.disjoint (hne 0 j)).mono_right (hWsub.trans inter_subset_left)
-    have hd₂ : Disjoint (bags 1) (bags 2) := (M.disjoint (hne 1 j)).mono_right (hWsub.trans inter_subset_left)
-    obtain ⟨v, hv, w, hw, e⟩ := M.contact (i := pair 0) (j := pair 1)
+    have ab := M.contact (i := pair 0) (j := pair 1)
       (by simpa only [top_adj] using pair.injective.ne (show (0 : Fin 2) ≠ 1 by decide))
     obtain ⟨a, ha, b, hb, e₀⟩ := contact 0 j
     obtain ⟨c, hc, d, hd, e₁⟩ := contact 1 j
-    let N : MinorModel (clique 3) G := {
-      bag := bags
-      connected := by
-        intro i
-        fin_cases i
-        · exact M.connected (pair 0)
-        · exact M.connected (pair 1)
-        · exact hW
-      disjoint := by
-        intro i k h
-        fin_cases i <;> fin_cases k
-        all_goals
-          first
-          | contradiction
-          | exact hd₀
-          | exact hd₀.symm
-          | exact hd₁
-          | exact hd₁.symm
-          | exact hd₂
-          | exact hd₂.symm
-      contact := by
-        intro i k h
-        fin_cases i <;> fin_cases k
-        all_goals
-          first
-          | contradiction
-          | exact ⟨v, hv, w, hw, e⟩
-          | exact ⟨w, hw, v, hv, e.symm⟩
-          | exact ⟨a, ha, b, Or.inl hb, e₀⟩
-          | exact ⟨b, Or.inl hb, a, ha, e₀.symm⟩
-          | exact ⟨c, hc, d, Or.inr hd, e₁⟩
-          | exact ⟨d, Or.inr hd, c, hc, e₁.symm⟩ }
-    have hAll : {i | N.bag i ⊆ U ∪ boundary G U} = univ := eq_univ_of_forall (by
-      intro i
-      fin_cases i
-      · exact (hin 0).trans subset_union_left
-      · exact (hin 1).trans subset_union_left
-      · exact hWsub.trans inter_subset_right)
-    have htwo := at_most_two_forest_bags N _ hU
-    rw [hAll, ncard_univ] at htwo
-    simp at htwo
+    exact receiver_forest_excludes_three_bags _ _ _ _ hU ((hin 0).trans subset_union_left)
+      ((hin 1).trans subset_union_left) (hWsub.trans inter_subset_right) (M.connected (pair 0))
+      (M.connected (pair 1)) hW (M.disjoint (pair.injective.ne (by decide)))
+      ((M.disjoint (hne 0 j)).mono_right (hWsub.trans inter_subset_left))
+      ((M.disjoint (hne 1 j)).mono_right (hWsub.trans inter_subset_left))
+      ab ⟨a, ha, b, Or.inl hb, e₀⟩ ⟨c, hc, d, Or.inr hd, e₁⟩
   let f (ij : Fin 2 × Fin 4) : boundary G U := ⟨port ij.1 ij.2, hport ij.1 ij.2⟩
   have hf : Function.Injective f := by
     rintro ⟨i, j⟩ ⟨k, l⟩ eq

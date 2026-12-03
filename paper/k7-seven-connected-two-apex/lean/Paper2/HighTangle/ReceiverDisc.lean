@@ -212,19 +212,20 @@ theorem exists_small_minimal_annular_cut {V : Type} [Finite V] (K : SimpleGraph 
 /-- A protected region is large enough to rule out a separator of size less
 than `q` when its strict interior keeps degree six, and the separator is
 accessible from the outside of the annulus. -/
-theorem disjoint_paths_of_protected_receiver {V : Type} [Finite V] {G K : SimpleGraph V}
+theorem disjoint_paths_of_protected_receiver_minimal {V : Type} [Finite V] {G K : SimpleGraph V}
     (ds : DS2003_disc) (hplan : IsPlanar G) (hle : K ≤ G) (A B : Set V) (s : V)
     (outer : ∀ v ∈ B, G.Adj v s) (q P : ℕ)
     (hlarge : (q - 1) ^ 2 + 6 * (q - 1) + 12 < 12 * P)
     (region : ∀ Z : Set V, Z.ncard < q →
       (∀ L : PathFromTo K A B, ∃ z ∈ L.walk.support, z ∈ Z) →
+      (∀ z ∈ Z, ∃ L : PathFromTo K A B, Disjoint (walkVertices L.walk) (Z \ {z})) →
       ∃ hs : s ∉ Z, ∃ U : Set V,
         P ≤ U.ncard ∧ boundary G U ⊆ Z ∧
         Disjoint (componentVertices ((delete G Z).connectedComponentMk ⟨s, hs⟩)) U ∧
         ∀ v ∈ U, 6 ≤ degree G v) : HasDisjointPaths K A B q := by
   by_contra ht
   obtain ⟨Z, hsmall, hcuts, hminimal⟩ := exists_small_minimal_annular_cut K A B q ht
-  obtain ⟨hs, U, hP, hbound, hdis, hdegree⟩ := region Z hsmall hcuts
+  obtain ⟨hs, U, hP, hbound, hdis, hdegree⟩ := region Z hsmall hcuts hminimal
   let W := componentVertices ((delete G Z).connectedComponentMk ⟨s, hs⟩)
   have hWZ : Disjoint W (boundary G U) := by
     refine Set.disjoint_left.2 ?_
@@ -237,5 +238,20 @@ theorem disjoint_paths_of_protected_receiver {V : Type} [Finite V] {G K : Simple
   have hPow := Nat.pow_le_pow_left hcard 2
   have hU := hP.trans (ncard_le_ncard (subset_union_left : U ⊆ U ∪ boundary G U))
   omega
+
+/-- The protected-region bound also applies to a region provided for
+every small cut, with no minimality needed for its construction. -/
+theorem disjoint_paths_of_protected_receiver {V : Type} [Finite V] {G K : SimpleGraph V}
+    (ds : DS2003_disc) (hplan : IsPlanar G) (hle : K ≤ G) (A B : Set V) (s : V)
+    (outer : ∀ v ∈ B, G.Adj v s) (q P : ℕ)
+    (hlarge : (q - 1) ^ 2 + 6 * (q - 1) + 12 < 12 * P)
+    (region : ∀ Z : Set V, Z.ncard < q →
+      (∀ L : PathFromTo K A B, ∃ z ∈ L.walk.support, z ∈ Z) →
+      ∃ hs : s ∉ Z, ∃ U : Set V,
+        P ≤ U.ncard ∧ boundary G U ⊆ Z ∧
+        Disjoint (componentVertices ((delete G Z).connectedComponentMk ⟨s, hs⟩)) U ∧
+        ∀ v ∈ U, 6 ≤ degree G v) : HasDisjointPaths K A B q :=
+  disjoint_paths_of_protected_receiver_minimal ds hplan hle A B s outer q P hlarge
+    fun Z hZ hcuts _ => region Z hZ hcuts
 
 end Paper2.HighTangle

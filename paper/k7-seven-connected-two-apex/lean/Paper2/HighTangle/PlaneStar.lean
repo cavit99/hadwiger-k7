@@ -136,9 +136,9 @@ theorem star_closure_of_deleted_face (d : PlaneEmbedding G univ) (x : V)
   refine ⟨p, hp, hxp, hiff, (iUnion_subset fun q : I => ?_).antisymm (closure_minimal hpZ hZc)⟩
   exact closure_mono ((hiff q.val q.2.1).2 q.2.2)
 
-/-- If the incident faces are bounded, a facial cycle of the deleted graph
-in the cavity is the rim of the original vertex's closed star. -/
-theorem star_disc_of_deleted_facial_cycle (d : PlaneEmbedding G univ) (x : V)
+/-- A bounded cavity with a facial cycle is the strict interior of the
+original vertex's closed star. -/
+theorem star_disc_with_cavity_of_deleted_facial_cycle (d : PlaneEmbedding G univ) (x : V)
     (hF : d.faces.Finite) (hx : (G.neighborSet x).Nonempty)
     (hbounded : ∀ q ∈ d.faces, d.pt x ∈ frontier q → Bornology.IsBounded q)
     (hrim : ∀ p ∈ (induced_plane_drawing d ({x}ᶜ : Set V)).faces, d.pt x ∈ p →
@@ -146,7 +146,9 @@ theorem star_disc_of_deleted_facial_cycle (d : PlaneEmbedding G univ) (x : V)
     ∃ C : List V, IsCycleList G C ∧
       IsClosedDisc (⋃ q : {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}, closure q.val) ∧
       discBd (⋃ q : {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}, closure q.val) =
-        d.cycleImage C := by
+        d.cycleImage C ∧
+      inner (d.cycleImage C) ∈ (induced_plane_drawing d ({x}ᶜ : Set V)).faces ∧
+      d.pt x ∈ inner (d.cycleImage C) := by
   obtain ⟨p, hp, hxp, _, hstar⟩ := star_closure_of_deleted_face d x hF hx
   obtain ⟨C, hC, hfrontier⟩ := hrim p hp hxp
   let I := {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}
@@ -164,6 +166,20 @@ theorem star_disc_of_deleted_facial_cycle (d : PlaneEmbedding G univ) (x : V)
     rw [heq, hJ.closure_inner]
     rfl
   rw [hstar, heq']
-  exact ⟨C, hC, hD, hDbd⟩
+  exact ⟨C, hC, hD, hDbd, heq ▸ hp, heq ▸ hxp⟩
+
+/-- If the incident faces are bounded, a facial cycle of the deleted graph
+in the cavity is the rim of the original vertex's closed star. -/
+theorem star_disc_of_deleted_facial_cycle (d : PlaneEmbedding G univ) (x : V)
+    (hF : d.faces.Finite) (hx : (G.neighborSet x).Nonempty)
+    (hbounded : ∀ q ∈ d.faces, d.pt x ∈ frontier q → Bornology.IsBounded q)
+    (hrim : ∀ p ∈ (induced_plane_drawing d ({x}ᶜ : Set V)).faces, d.pt x ∈ p →
+      ∃ C : List V, IsCycleList G C ∧ frontier p = d.cycleImage C) :
+    ∃ C : List V, IsCycleList G C ∧
+      IsClosedDisc (⋃ q : {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}, closure q.val) ∧
+      discBd (⋃ q : {q : Set ℂ // q ∈ d.faces ∧ d.pt x ∈ frontier q}, closure q.val) =
+        d.cycleImage C := by
+  obtain ⟨C, hC, hD, hbd, _, _⟩ := star_disc_with_cavity_of_deleted_facial_cycle d x hF hx hbounded hrim
+  exact ⟨C, hC, hD, hbd⟩
 
 end Paper2.HighTangle

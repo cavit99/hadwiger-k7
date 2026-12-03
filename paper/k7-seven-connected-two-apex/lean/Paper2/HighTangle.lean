@@ -36,7 +36,9 @@ public import Paper2.HighTangle.DrawnPaths
 public import Paper2.HighTangle.External
 public import Paper2.HighTangle.FaceCounts
 public import Paper2.HighTangle.FacialCycleLift
+public import Paper2.HighTangle.FanAnnulus
 public import Paper2.HighTangle.FanIntervals
+public import Paper2.HighTangle.FanRimQuotient
 public import Paper2.HighTangle.Ladder
 public import Paper2.HighTangle.LadderAssembly
 public import Paper2.HighTangle.LadderLift
@@ -52,11 +54,15 @@ public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
+public import Paper2.HighTangle.ReceiverGateways
+public import Paper2.HighTangle.ReceiverLabelling
 public import Paper2.HighTangle.ReceiverPortMove
+public import Paper2.HighTangle.ReceiverSociety
 public import Paper2.HighTangle.RimOrder
 public import Paper2.HighTangle.ShortStar
 public import Paper2.HighTangle.SplicedRim
 public import Paper2.HighTangle.StarBypass
+public import Paper2.HighTangle.StarFanBypass
 public import Paper2.HighTangle.SubcubicLift
 public import Paper2.HighTangle.TaperedHub
 public import Paper2.HighTangle.TerminalAnnulus

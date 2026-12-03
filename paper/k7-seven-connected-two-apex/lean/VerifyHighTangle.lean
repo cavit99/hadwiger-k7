@@ -320,6 +320,31 @@ import Lean
 #print axioms Paper2.HighTangle.SphericalCut.core_isSubdrawing
 #print axioms Paper2.HighTangle.SurfaceGraphDrawing.no_adj_across_frontier
 #print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_avoiding
+#print axioms Paper2.HighTangle.exists_union_subdrawing
+#print axioms Paper2.HighTangle.Fan.trim_at_boundary
+#print axioms Paper2.HighTangle.annulus_on_paths_and_rings
+#print axioms Paper2.HighTangle.exists_quotient_by_disjoint_blocks
+#print axioms Paper2.HighTangle.project_quotient_cycle
+#print axioms Paper2.HighTangle.project_path_with_singleton_interiors
+#print axioms Paper2.HighTangle.fan_feet_are_nonalternating
+#print axioms Paper2.HighTangle.ladder_of_nonalternating_fan_intervals
+#print axioms Paper2.HighTangle.ladder_of_fan_routings
+#print axioms Paper2.HighTangle.planar_of_fan_routings_in_quotient
+#print axioms Paper2.HighTangle.cycle_image_rotate_walk
+#print axioms Paper2.HighTangle.cycle_walk_of_list
+#print axioms Paper2.HighTangle.path_exterior_of_star_cavity
+#print axioms Paper2.HighTangle.neighbor_on_star_cavity_rim
+#print axioms Paper2.HighTangle.Fan.bypass_of_star_cavity
+#print axioms Paper2.HighTangle.star_disc_with_cavity_of_deleted_facial_cycle
+#print axioms Paper2.HighTangle.star_disc_with_cavity_of_three_connected
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.path_of_subdrawing_with_edges
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.edgePoint_injOn
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.common_path_of_drawn_intersection
+#print axioms Paper2.HighTangle.receiver_hits_every_bag
+#print axioms Paper2.HighTangle.k7_minor_of_assembled_receiver
+#print axioms Paper2.HighTangle.protected_disc_has_annular_paths
+#print axioms Paper2.HighTangle.link_through_receiver_guards
+#print axioms Paper2.HighTangle.receiverExteriorSociety_isKConnected
 
 open Lean Elab Command in
 run_cmd do
@@ -641,7 +666,32 @@ run_cmd do
       ``Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_grid_minor,
       ``Paper2.HighTangle.SphericalCut.core_isSubdrawing,
       ``Paper2.HighTangle.SurfaceGraphDrawing.no_adj_across_frontier,
-      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_avoiding] do
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.guard_avoiding,
+      ``Paper2.HighTangle.exists_union_subdrawing,
+      ``Paper2.HighTangle.Fan.trim_at_boundary,
+      ``Paper2.HighTangle.annulus_on_paths_and_rings,
+      ``Paper2.HighTangle.exists_quotient_by_disjoint_blocks,
+      ``Paper2.HighTangle.project_quotient_cycle,
+      ``Paper2.HighTangle.project_path_with_singleton_interiors,
+      ``Paper2.HighTangle.fan_feet_are_nonalternating,
+      ``Paper2.HighTangle.ladder_of_nonalternating_fan_intervals,
+      ``Paper2.HighTangle.ladder_of_fan_routings,
+      ``Paper2.HighTangle.planar_of_fan_routings_in_quotient,
+      ``Paper2.HighTangle.cycle_image_rotate_walk,
+      ``Paper2.HighTangle.cycle_walk_of_list,
+      ``Paper2.HighTangle.path_exterior_of_star_cavity,
+      ``Paper2.HighTangle.neighbor_on_star_cavity_rim,
+      ``Paper2.HighTangle.Fan.bypass_of_star_cavity,
+      ``Paper2.HighTangle.star_disc_with_cavity_of_deleted_facial_cycle,
+      ``Paper2.HighTangle.star_disc_with_cavity_of_three_connected,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.path_of_subdrawing_with_edges,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.edgePoint_injOn,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.common_path_of_drawn_intersection,
+      ``Paper2.HighTangle.receiver_hits_every_bag,
+      ``Paper2.HighTangle.k7_minor_of_assembled_receiver,
+      ``Paper2.HighTangle.protected_disc_has_annular_paths,
+      ``Paper2.HighTangle.link_through_receiver_guards,
+      ``Paper2.HighTangle.receiverExteriorSociety_isKConnected] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

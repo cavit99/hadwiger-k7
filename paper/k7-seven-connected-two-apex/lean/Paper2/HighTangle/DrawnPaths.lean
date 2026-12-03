@@ -65,24 +65,76 @@ theorem SurfaceGraphDrawing.labelled_walk (D : SurfaceGraphDrawing S G) {x y : S
     · change line :: W.edges = D.edgePoint s(a, c) :: List.map D.edgePoint P.edges
       rw [he, ← hPe]
 
-/-- A rerouted drawn path has a literal path on the original graph labels. -/
-theorem SurfaceGraphDrawing.path_of_subdrawing [T2Space S] (D : SurfaceGraphDrawing S G)
+/-- A drawn path lifts to literal vertex and edge labels in their original
+order. Both the vertex set and the edge set are preserved. -/
+theorem SurfaceGraphDrawing.path_of_subdrawing_with_edges [T2Space S] (D : SurfaceGraphDrawing S G)
     {A : Drawing S} (hA : A.IsSubdrawing D.drawing) {a b : V}
     (hpath : A.IsPathBetween (D.vertexPoint a) (D.vertexPoint b)) :
-    ∃ P : G.Walk a b, P.IsPath ∧ A.V = D.vertexPoint '' walkVertices P := by
-  obtain ⟨p, hp, hV, _⟩ := hpath
-  obtain ⟨W, hW, _⟩ := hA.exists_walk_up p
-  obtain ⟨Q, hQ, _⟩ := D.labelled_walk W
+    ∃ P : G.Walk a b, P.IsPath ∧ A.V = D.vertexPoint '' walkVertices P ∧
+      A.E = D.edgePoint '' {e | e ∈ P.edges} := by
+  obtain ⟨p, hp, hV, hE⟩ := hpath
+  obtain ⟨W, hW, hWe⟩ := hA.exists_walk_up p
+  obtain ⟨Q, hQ, hQe⟩ := D.labelled_walk W
   let P : G.Walk a b := Q.copy (D.vertex.symm_apply_apply a) (D.vertex.symm_apply_apply b)
   have hPC : P.support = Q.support := Walk.support_copy _ _ _
+  have hPE : P.edges = Q.edges := Walk.edges_copy _ _ _
   have hPS : W.support = P.support.map D.vertexPoint := by rw [hPC]; exact hQ
-  refine ⟨P, ?_, ?_⟩
+  refine ⟨P, ?_, ?_, ?_⟩
   · rw [Walk.isPath_def]
     rw [GraphWalk.IsSimple, ← hW, hPS] at hp
     exact hp.of_map _
   · rw [hV, ← hW, hPS]
     ext z
     exact List.mem_map
+  · rw [hE, ← hWe, hQe, hPE]
+    ext e
+    exact List.mem_map
+
+/-- A rerouted drawn path has a literal path on the original graph labels. -/
+theorem SurfaceGraphDrawing.path_of_subdrawing [T2Space S] (D : SurfaceGraphDrawing S G)
+    {A : Drawing S} (hA : A.IsSubdrawing D.drawing) {a b : V}
+    (hpath : A.IsPathBetween (D.vertexPoint a) (D.vertexPoint b)) :
+    ∃ P : G.Walk a b, P.IsPath ∧ A.V = D.vertexPoint '' walkVertices P := by
+  obtain ⟨P, hp, hv, _⟩ := D.path_of_subdrawing_with_edges hA hpath
+  exact ⟨P, hp, hv⟩
+
+/-- The drawing distinguishes any two actual edges of its labelled graph. -/
+theorem SurfaceGraphDrawing.edgePoint_injOn (D : SurfaceGraphDrawing S G) : InjOn D.edgePoint G.edgeSet := by
+  classical
+  intro e he f hf h
+  simp only [SurfaceGraphDrawing.edgePoint, dite_eq_left he, dite_eq_left hf] at h
+  exact congrArg Subtype.val (D.edge.injective (Subtype.ext h))
+
+/-- Lift a path-shaped intersection to a common literal path, with the
+same vertices and edges in both of the labelled walks. -/
+theorem SurfaceGraphDrawing.common_path_of_drawn_intersection [T2Space S] (D : SurfaceGraphDrawing S G)
+    {A B : Drawing S} (hA : A.IsSubdrawing D.drawing) (hB : B.IsSubdrawing D.drawing)
+    {a b c d : V} (P : G.Walk a b) (Q : G.Walk c d)
+    (hAV : A.V = D.vertexPoint '' walkVertices P) (hAE : A.E = D.edgePoint '' {e | e ∈ P.edges})
+    (hBV : B.V = D.vertexPoint '' walkVertices Q) (hBE : B.E = D.edgePoint '' {e | e ∈ Q.edges})
+    (hpath : IsDrawingPath (Drawing.inf D.drawing A B)) :
+    ∃ u v : V, ∃ K : G.Walk u v, K.IsPath ∧ walkVertices K = walkVertices P ∩ walkVertices Q ∧
+      ∀ e ∈ K.edges, e ∈ P.edges ∧ e ∈ Q.edges := by
+  let H := Drawing.inf D.drawing A B
+  have hH : H.IsSubdrawing D.drawing := Drawing.inf_isSubdrawing ..
+  obtain ⟨x, y, h⟩ := hpath
+  have hx := hH.1 (path_start_mem h)
+  have hy := hH.1 (path_start_mem (Drawing.IsPathBetween.symm h))
+  let u := D.vertex.symm ⟨x, hx⟩
+  let v := D.vertex.symm ⟨y, hy⟩
+  have hu : D.vertexPoint u = x := congrArg Subtype.val (D.vertex.apply_symm_apply ⟨x, hx⟩)
+  have hv : D.vertexPoint v = y := congrArg Subtype.val (D.vertex.apply_symm_apply ⟨y, hy⟩)
+  obtain ⟨K, hK, hKV, hKE⟩ := D.path_of_subdrawing_with_edges hH (a := u) (b := v) (by rwa [hu, hv])
+  refine ⟨u, v, K, hK, ?_, ?_⟩
+  · apply Set.image_injective.mpr D.vertexPoint_injective
+    rw [← hKV, show H.V = A.V ∩ B.V from Drawing.inf_V hA hB, hAV, hBV,
+      Set.image_inter D.vertexPoint_injective]
+  · intro e he
+    have heH : D.edgePoint e ∈ H.E := hKE.symm ▸ mem_image_of_mem _ he
+    rw [show H.E = A.E ∩ B.E from Drawing.inf_E hA, hAE, hBE] at heH
+    obtain ⟨⟨f, hf, hf'⟩, g, hg, hg'⟩ := heH
+    exact ⟨(D.edgePoint_injOn (P.edges_subset_edgeSet hf) (K.edges_subset_edgeSet he) hf') ▸ hf,
+      (D.edgePoint_injOn (Q.edges_subset_edgeSet hg) (K.edges_subset_edgeSet he) hg') ▸ hg⟩
 
 /-- A rerouted circuit in a simple-graph drawing lifts to a literal cycle.
 The exact edge and vertex sets survive the change of labels. -/
