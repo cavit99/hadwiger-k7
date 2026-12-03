@@ -347,5 +347,6 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.klein_isClosedSurface
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixedMeshAutomorphism
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_jump_hasK7Minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_split_hasK7Minor
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.faceWidth_retained
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.exists_retained_component

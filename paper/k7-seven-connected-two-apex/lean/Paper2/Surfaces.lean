@@ -26,3 +26,4 @@ public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
 public import Paper2.Surfaces.KleinFixedJumps
+public import Paper2.Surfaces.KleinFixedSplits
