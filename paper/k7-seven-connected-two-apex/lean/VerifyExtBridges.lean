@@ -51,3 +51,8 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.ds2003_disc
 #print axioms Paper2.ExtBridges.ds2003_unitDisc
 #print axioms Paper2.ExtBridges.kntwbdtw_7_3
+#print axioms Paper2.ExtBridges.planar_of_minor
+#print axioms Paper2.ExtBridges.sphereDrawing_of_plane_on
+#print axioms Paper2.ExtBridges.no_tripod_of_planar_three_connected
+#print axioms Paper2.ExtBridges.rural_of_no_opposite_pair
+#print axioms Paper2.ExtBridges.common_face_of_no_opposite_pair

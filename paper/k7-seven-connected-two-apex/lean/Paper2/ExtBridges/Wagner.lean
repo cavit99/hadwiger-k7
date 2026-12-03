@@ -1,11 +1,13 @@
 module
 
 public import Paper2.Basic
+public import Mathlib.Topology.Compactification.OnePoint.Basic
 import GraphMinor.GM01.Basic
+import GraphMinor.HP25.Embedding
 import GraphMinor.GM05.GraphDrawingMinor
 import GraphMinor.GM11.PerimeterPull
 import GraphMinor.GM11.Section4c
-import GraphMinor.GM16.EmbeddedLineGraphDrawing
+public import GraphMinor.GM16.EmbeddedLineGraphDrawing
 import GraphMinor.LRPlanarity.ExteriorK5
 import GraphMinor.Surface.Jordan
 import GraphMinor.Surface.SurfacePull
@@ -52,24 +54,47 @@ theorem minor_of_model {V W : Type} [Finite V] [Finite W]
     obtain ⟨x, hx, y, hy, hxy⟩ := M.contact (show H.Adj i j from hij)
     exact ⟨x, hx, y, hy, by simpa using hxy⟩
 
-private abbrev Sphere := OnePoint EuclideanPlane
+abbrev PlaneSphere := OnePoint EuclideanPlane
+
+/-- The standard open chart of the one-point compactification of the plane. -/
+noncomputable def planeToSphere (z : ℂ) : PlaneSphere := (complexPlane z : PlaneSphere)
+
+theorem planeToSphere_isOpenEmbedding : IsOpenEmbedding planeToSphere :=
+  OnePoint.isOpenEmbedding_coe.comp complexPlane.toHomeomorph.isOpenEmbedding
+
+theorem range_planeToSphere : range planeToSphere = ({OnePoint.infty} : Set PlaneSphere)ᶜ := by
+  refine Subset.antisymm ?_ ?_
+  · rintro _ ⟨z, rfl⟩
+    simp [planeToSphere]
+  · intro z hz
+    rcases z with _ | p
+    · exact (hz rfl).elim
+    · refine ⟨complexPlane.symm p, ?_⟩
+      change (complexPlane (complexPlane.symm p) : OnePoint EuclideanPlane) = (p : OnePoint EuclideanPlane)
+      rw [complexPlane.apply_symm_apply]
+
+private abbrev Sphere := PlaneSphere
 
 private theorem sphere_surface : IsClosedSurface Sphere ∧ ConnectedSpace Sphere :=
   GM11.IsSphere.isClosedSurface ⟨Homeomorph.refl _⟩
 
-private theorem sphereDrawing_of_plane {V : Type} [Finite V]
+/-- Place a plane embedding on the sphere, retaining its drawn set and
+the positions of its named vertices. -/
+theorem sphereDrawing_of_plane_on {V : Type} [Finite V]
     {G : SimpleGraph V} (φ : PlaneEmbedding G univ) :
-    Nonempty (GraphDrawing (Graph.ofSimpleGraph G) Sphere) := by
+    ∃ Γ : GraphDrawing (Graph.ofSimpleGraph G) PlaneSphere,
+      Γ.drawing.U = planeToSphere '' φ.U ∧
+      ∀ v : (Graph.ofSimpleGraph G).vertexSet,
+        (Γ.iso.vertexEquiv v).val = planeToSphere (φ.pt v.val) := by
   classical
   let L : Sym2 V → Set ℂ := Sym2.lift ⟨φ.line, φ.line_comm⟩
-  let j : ℂ → Sphere := fun z => (complexPlane z : Sphere)
-  have hj : IsEmbedding j := OnePoint.isOpenEmbedding_coe.isEmbedding.comp
-    complexPlane.toHomeomorph.isEmbedding
+  let j := planeToSphere
+  have hj : IsEmbedding j := planeToSphere_isOpenEmbedding.isEmbedding
   have hNoLoop : ∀ e u, ¬ (Graph.ofSimpleGraph G).IsLoopAt e u := by
     rintro e u ⟨he, h⟩
     rw [he] at h
     exact G.loopless.irrefl u h
-  obtain ⟨Γ, -, -, -⟩ := GM16.exists_graphDrawing_of_embedded_lines (Graph.ofSimpleGraph G)
+  obtain ⟨Γ, hV, hpt, hE⟩ := GM16.exists_graphDrawing_of_embedded_lines (Graph.ofSimpleGraph G)
     (toFinite _) (toFinite _) φ.pt φ.injOn L hNoLoop
     (by
       rintro e _ u v ⟨he, huv⟩
@@ -94,7 +119,38 @@ private theorem sphereDrawing_of_plane {V : Type} [Finite V]
           obtain ⟨x, _, hzx⟩ := φ.inter u (mem_univ _) v (mem_univ _) a (mem_univ _) b
             (mem_univ _) (show G.Adj u v from he) (show G.Adj a b from hd) hne hz
           exact ⟨x, mem_univ _, hzx⟩) j hj
-  exact ⟨Γ⟩
+  refine ⟨Γ, ?_, hpt⟩
+  apply Subset.antisymm
+  · rw [Γ.drawing.U_eq]
+    rintro z (hv | hz)
+    · rw [hV] at hv
+      obtain ⟨u, hu, rfl⟩ := hv
+      exact mem_image_of_mem _ (φ.pt_mem_U hu)
+    · simp only [mem_iUnion] at hz
+      obtain ⟨e, he, hz⟩ := hz
+      let e' := Γ.iso.edgeEquiv.symm ⟨e, he⟩
+      have hcl : closure e = j '' L e'.val := by
+        simpa [e'] using hE e'
+      obtain ⟨u, v, hl⟩ := (Graph.ofSimpleGraph G).exists_isLink_of_mem_edgeSet e'.property
+      have hline : L e'.val = φ.line u v := by rw [hl.1]; rfl
+      rw [hcl, hline] at hz
+      have hadj : G.Adj u v := (Graph.ofSimpleGraph_adj_iff _ _).mp hl.adj
+      exact image_mono (φ.line_subset_U (mem_univ _) (mem_univ _) hadj) hz
+  · rintro _ ⟨z, hz, rfl⟩
+    rcases hz with ⟨u, hu, rfl⟩ | hz
+    · apply Γ.drawing.V_subset_U
+      rw [hV]
+      exact ⟨u, hu, rfl⟩
+    · simp only [mem_iUnion] at hz
+      obtain ⟨u, _, v, _, e, hz⟩ := hz
+      let e' : (Graph.ofSimpleGraph G).edgeSet := ⟨s(u, v), e⟩
+      have hmem : j z ∈ closure (Γ.iso.edgeEquiv e').val := hE e' ▸ ⟨z, hz, rfl⟩
+      exact Γ.drawing.closure_subset_U (Γ.iso.edgeEquiv e').property hmem
+
+private theorem sphereDrawing_of_plane {V : Type} [Finite V]
+    {G : SimpleGraph V} (φ : PlaneEmbedding G univ) :
+    Nonempty (GraphDrawing (Graph.ofSimpleGraph G) Sphere) :=
+  ⟨(sphereDrawing_of_plane_on φ).choose⟩
 
 private theorem plane_of_sphereDrawing {V : Type} [Finite V] {G : SimpleGraph V}
     (Γ : GraphDrawing (Graph.ofSimpleGraph G) Sphere) : Nonempty (PlaneEmbedding G univ) := by
@@ -184,13 +240,20 @@ private theorem plane_of_sphereDrawing {V : Type} [Finite V] {G : SimpleGraph V}
     exact hx'.elim (fun he => Or.inl (hinj (hj.injective he)))
       (fun he => Or.inr (hinj (hj.injective he)))
 
+/-- Passing to a minor preserves planarity for finite simple graphs. -/
+theorem planar_of_minor {V W : Type} [Finite V] [Finite W]
+    {G : SimpleGraph V} {H : SimpleGraph W} (hG : IsPlanar G) (hM : IsMinor H G) :
+    IsPlanar H := by
+  obtain ⟨φ⟩ := hG
+  obtain ⟨M⟩ := hM
+  obtain ⟨Γ⟩ := sphereDrawing_of_plane φ
+  obtain ⟨Δ⟩ := GM05.graphDrawing_isIsoMinor sphere_surface.1 Γ (minor_of_model M)
+  exact plane_of_sphereDrawing Δ
+
 /-- The planar exclusion of a complete minor of order five. -/
 theorem wagner1937 {V : Type} [Finite V] (G : SimpleGraph V) (hG : IsPlanar G) :
     ¬ IsMinor (clique 5) G := by
-  obtain ⟨φ⟩ := hG
-  rintro ⟨M⟩
-  obtain ⟨Γ⟩ := sphereDrawing_of_plane φ
-  obtain ⟨Δ⟩ := GM05.graphDrawing_isIsoMinor sphere_surface.1 Γ (minor_of_model M)
-  exact LRPlanarity.not_planeEmbedding_K5 (plane_of_sphereDrawing Δ)
+  intro hM
+  exact LRPlanarity.not_planeEmbedding_K5 (planar_of_minor hG hM)
 
 end Paper2.ExtBridges

@@ -23,3 +23,5 @@ public import Paper2.ExtBridges.DiscGraphPeeling
 public import Paper2.ExtBridges.DiscOrder
 public import Paper2.ExtBridges.BoundaryCycle
 public import Paper2.ExtBridges.KNTWDiscBound
+public import Paper2.ExtBridges.FMWCofacial
+public import Paper2.ExtBridges.FMWFaceTransfer

@@ -72,7 +72,7 @@ private theorem society_four_connected [Finite V] {S : DiscSociety G k}
     | cons h _ ih => exact fun hu => ih (closed h hu)
   exact walkClosed P hv (hbar (List.mem_ofFn.mpr ⟨j, hj⟩))
 
-private theorem embedding_of_complex_drawing [Finite V] (S : DiscSociety G k)
+theorem embedding_of_complex_drawing [Finite V] (S : DiscSociety G k)
     {ν : V → ℂ} {Γ : GraphDrawing (Graph.ofSimpleGraph G) ℂ}
     (hU : Γ.drawing.U ⊆ Metric.closedBall (0 : ℂ) 1)
     (hν : ∀ v : (Graph.ofSimpleGraph G).vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val)
