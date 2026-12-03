@@ -25,3 +25,5 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.mader1968a_minimal_counterexample
 #print axioms Paper2.ExtBridges.false_of_small_neighbourhood_components
 #print axioms Paper2.ExtBridges.mader1968a_of_neighbourhoodTests
+#print axioms Paper2.ExtBridges.mader_neighbourhoodTests
+#print axioms Paper2.ExtBridges.mader1968a

@@ -470,7 +470,7 @@ private theorem smaller_component_has_low_degree {V : Type} [Fintype V] (G : Sim
 
 /-- Add two nonadjacent vertices. The first sees the whole original graph
 and the second sees precisely the specified attachment set. -/
-def addNeighbourhoodAttachments {W : Type} (J : SimpleGraph W) (S : Set W) :
+@[expose] def addNeighbourhoodAttachments {W : Type} (J : SimpleGraph W) (S : Set W) :
     SimpleGraph (W ⊕ Bool) where
   Adj
     | .inl x, .inl y => J.Adj x y
@@ -569,7 +569,7 @@ private theorem codegree_in_neighbourhood {V : Type} [Finite V] (G : SimpleGraph
 
 /-- The two local assertions about graphs of order seven through nine used
 in the minimum-counterexample proof of the extremal bound. -/
-def MaderNeighbourhoodTests : Prop :=
+@[expose] def MaderNeighbourhoodTests : Prop :=
   ∀ {W : Type} [Fintype W] (J : SimpleGraph W), 7 ≤ Fintype.card W → Fintype.card W ≤ 9 →
     MinDegree J 5 → (¬ IsMinor (clique 6) J) →
     (∀ x y, (∀ z, J.Adj x z → 4 ≤ (J.commonNeighbors x z).ncard) →

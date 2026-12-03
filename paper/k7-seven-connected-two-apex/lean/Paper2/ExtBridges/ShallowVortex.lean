@@ -48,12 +48,13 @@ private def vertices (i : Fin 7) : List Vertex :=
   else (if i.val % 2 = 0 then evenBag else oddBag).map
     (fun v => (v.1, ⟨(v.2.val + 24 * (i.val / 2)) % 72, Nat.mod_lt _ (by decide)⟩))
 
-private def linkedOrder {V : Type} (G : SimpleGraph V) [DecidableRel G.Adj] : List V → Bool
+/-- A nonempty list in which every vertex except the last has a later neighbour. -/
+@[expose] def linkedOrder {V : Type} (G : SimpleGraph V) [DecidableRel G.Adj] : List V → Bool
   | [] => false
   | [_] => true
   | v :: w :: t => (w :: t).any (fun u => decide (G.Adj v u)) && linkedOrder G (w :: t)
 
-private theorem connected_of_linkedOrder {V : Type} (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem connected_of_linkedOrder {V : Type} (G : SimpleGraph V) [DecidableRel G.Adj]
     {L : List V} (h : linkedOrder G L = true) :
     (G.induce {v | v ∈ L}).Connected := by
   induction L with
