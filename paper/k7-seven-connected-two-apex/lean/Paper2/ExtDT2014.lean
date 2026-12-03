@@ -14,3 +14,5 @@ public import Paper2.ExtDT2014.CuffAdhesion
 public import Paper2.ExtDT2014.SphereSkeleton
 public import Paper2.ExtDT2014.Portrayal
 public import Paper2.ExtDT2014.PortrayalArrangement
+public import Paper2.ExtDT2014.RootedTriangle
+public import Paper2.ExtDT2014.InternalCellLinks

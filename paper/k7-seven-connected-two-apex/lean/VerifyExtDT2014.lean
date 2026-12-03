@@ -37,3 +37,7 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.exists_sphericalSpan_minor
 #print axioms Paper2.ExtDT2014.exists_surfaceEliminationSkeleton
 #print axioms Paper2.ExtDT2014.exists_redundant_portrayal
+#print axioms Paper2.ExtDT2014.rootedTriangle_or_tripartition
+#print axioms Paper2.ExtDT2014.rootedEdge_of_reachable
+#print axioms Paper2.ExtDT2014.linkedModels_of_redundant_portrayal
+#print axioms Paper2.ExtDT2014.exists_drawnMinor_of_redundant_portrayal
