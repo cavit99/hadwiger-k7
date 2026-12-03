@@ -60,3 +60,5 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.exists_crossed_cycle_support
 #check_tw_axioms Paper2.ExtTW2022.isMinor_clique_four_of_crossed_cycle
 #check_tw_axioms Paper2.ExtTW2022.twLemma31_orderOne
+#check_tw_axioms Paper2.ExtTW2022.exists_spliced_boundary_linkage
+#check_tw_axioms Paper2.ExtTW2022.exists_rim_linkage_of_inner_linkage
