@@ -186,13 +186,15 @@ private theorem cross_stays_on_one_side (h : S.IsLinearDecomposition t X) (C : O
   · exact (hmixed' hP hQ).elim
   · exact Or.inr (union_subset hP hQ)
 
-private theorem some_bag_contains (h : S.IsLinearDecomposition t X) {v : V} (hv : v ∈ V(S.G)) :
+/-- Every vertex occurs in a bag of a linear decomposition. -/
+theorem some_bag_contains (h : S.IsLinearDecomposition t X) {v : V} (hv : v ∈ V(S.G)) :
     ∃ i, v ∈ V(X i) := by
   rw [← h.union_eq, vertexSet_subgraphSUnion] at hv
   obtain ⟨_, ⟨i, rfl⟩, hi⟩ := mem_iUnion₂.mp hv
   exact ⟨i, hi⟩
 
-private theorem exists_support_span (h : S.IsLinearDecomposition t X)
+/-- A nonempty vertex set has a first and a last bag that meet it. -/
+theorem exists_support_span (h : S.IsLinearDecomposition t X)
     {A : Set V} (hA : A ⊆ V(S.G)) (hne : A.Nonempty) :
     ∃ a b : Fin n, a ≤ b ∧ (A ∩ V(X a)).Nonempty ∧ (A ∩ V(X b)).Nonempty ∧
       ∀ i, (A ∩ V(X i)).Nonempty → a ≤ i ∧ i ≤ b := by
@@ -377,7 +379,8 @@ def HasGooseBump (S : Society V E) (m : ℕ) : Prop :=
     (∀ i : Fin m, IsBump S (P i) (f ⟨2 * i.val, by omega⟩) (f ⟨2 * i.val + 1, by omega⟩)) ∧
     Pairwise fun i j => Disjoint V(P i) V(P j)
 
-private structure OrderedBump (S : Society V E) (t : Fin n → V) where
+/-- A bump whose feet are indexed in a fixed linear enumeration of the boundary. -/
+structure OrderedBump (S : Society V E) (t : Fin n → V) where
   path : Graph V E
   left : Fin n
   right : Fin n
@@ -395,12 +398,16 @@ private theorem exists_ordered_bump (h : S.IsLinearDecomposition t X)
   · exact ⟨⟨P, j, i, hlt, Society.IsOmegaPathWithEnds.symm S hp.1,
       (pair_comm _ _) ▸ hp.2⟩, rfl⟩
 
-/-- The goose-bump alternative of KNTW Lemma 6.1 with the two cuts
-adjacent to each selected bag charged to the transversal. -/
-theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositionOfDepthLE d) :
-    HasGooseBump S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
+/-- The interval packing of bumps retains all bags that a selected
+bump meets. In the transversal outcome each selected index costs two
+adjacent cuts. -/
+theorem ordered_bumps_or_small_transversal {m d : ℕ} (h : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d) :
+    (∃ C : Fin m → OrderedBump S t, (∀ i j : Fin m, i < j → ∀ a b : Fin n,
+      (V((C i).path) ∩ V(X a)).Nonempty → (V((C j).path) ∩ V(X b)).Nonempty → a < b) ∧
+      Pairwise fun i j => Disjoint V((C i).path) V((C j).path)) ∨
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
       ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
-  obtain ⟨n, t, X, h, hd⟩ := h
   have markLeft (C : OrderedBump S t) : (V(C.path) ∩ V(X C.left)).Nonempty :=
     ⟨_, C.bump.1.1.left_mem, h.mem_vertexSet _⟩
   have markRight (C : OrderedBump S t) : (V(C.path) ∩ V(X C.right)).Nonempty :=
@@ -409,7 +416,22 @@ theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositio
     (fun C => C.bump.1.1.le.vertexSet_mono)
     (fun C => ⟨C.left, C.right, C.order, markLeft C, markRight C⟩)
     (fun C {_L _R} hs {_q} _ _ => path_stays_on_one_side hs C.bump.1.1) with
-    ⟨C, horder, hdis⟩ | ⟨Z, hZ, hsize, hhit⟩
+    hpack | ⟨Z, hZ, hsize, hhit⟩
+  · exact Or.inl hpack
+  · refine Or.inr ⟨Z, hZ, hsize, fun P a b hp => ?_⟩
+    obtain ⟨C, rfl⟩ := exists_ordered_bump h hp
+    exact hhit C
+
+/-- The goose-bump alternative of KNTW Lemma 6.1. -/
+theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositionOfDepthLE d) :
+    HasGooseBump S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
+      ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
+  obtain ⟨n, t, X, h, hd⟩ := h
+  have markLeft (C : OrderedBump S t) : (V(C.path) ∩ V(X C.left)).Nonempty :=
+    ⟨_, C.bump.1.1.left_mem, h.mem_vertexSet _⟩
+  have markRight (C : OrderedBump S t) : (V(C.path) ∩ V(X C.right)).Nonempty :=
+    ⟨_, C.bump.1.1.right_mem, h.mem_vertexSet _⟩
+  rcases ordered_bumps_or_small_transversal (m := m) h hd with ⟨C, horder, hdis⟩ | hhit
   · let block (i : Fin (2 * m)) : Fin m := ⟨i.val / 2, by omega⟩
     let u (i : Fin (2 * m)) : Fin n :=
       if i.val % 2 = 0 then (C (block i)).left else (C (block i)).right
@@ -448,8 +470,6 @@ theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositio
       have hm₀ : (2 * i.val) % 2 = 0 := by omega
       have hm₁ : (2 * i.val + 1) % 2 ≠ 0 := by omega
       simpa only [Function.comp_apply, u, ite_eq_left hm₀, ite_eq_right hm₁, h₀, h₁] using (C i).bump
-  · refine Or.inr ⟨Z, hZ, hsize, fun P a b hp => ?_⟩
-    obtain ⟨C, rfl⟩ := exists_ordered_bump h hp
-    exact hhit C
+  · exact Or.inr hhit
 
 end Paper2.ExtKNTW18

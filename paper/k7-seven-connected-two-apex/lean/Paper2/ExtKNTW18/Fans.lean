@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtKNTW18.CrossCover
+public import Paper2.ExtKNTW18.BumpRegions
 import Paper2.ExtKNTW18.ConsecutiveCrosses
 import Paper2.ExtKNTW18.Cosmopolitan
 import GraphMinor.GM01.GraphSeparators
@@ -299,18 +300,17 @@ theorem fan_or_goose_bump {b m d : ℕ} (hm : 1 ≤ m) (hc : S.IsKConnected 3)
       (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hcard hcard))
     exact Or.inl (fan_of_bump_transversal hm h hZ hc hhit (hle.trans_lt hmany))
 
-/-- The bounded-depth packing reduces configuration production to the
-cross-free society left by a small vertex deletion. If that society
-has too few consecutive bumps, the original society already has a fan. -/
-theorem turtle_or_fan_or_cross_free_goose_bump {b m d : ℕ} (hm : 1 ≤ m)
+private theorem turtle_or_fan_or_cross_free_from_bumps {m d c : ℕ} {J : Society V E → Prop}
+    (hm : 1 ≤ m)
     (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
-    (hmany : let q := 4 * d + (b - 1) * (4 * d)
-      q + (m - 1) * (q * q) < (boundaryWithTwoNeighbours S).ncard) :
+    (hmany : let q := 4 * d + c; q + (m - 1) * (q * q) < (boundaryWithTwoNeighbours S).ncard)
+    (hpack : ∀ U : Society V E, U.HasLinearDecompositionOfDepthLE (2 * d) →
+      J U ∨ ∃ Z ⊆ V(U.G), Z.ncard ≤ c ∧ ∀ P a b, IsBump U P a b → (V(P) ∩ Z).Nonempty) :
     HasTurtle S ∨ HasFan S m ∨
       ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
         U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
         U.HasLinearDecompositionOfDepthLE (2 * d) ∧
-        (¬ ∃ P Q, U.IsCross P Q) ∧ HasGooseBump U b := by
+        (¬ ∃ P Q, U.IsCross P Q) ∧ J U := by
   rcases turtle_or_cross_transversal hd with ht | ⟨Z, hZG, hZcard, hZ⟩
   · exact Or.inl ht
   let U : Society V E := ⟨deleteVertices S.G Z, S.Ω.restrict (S.Ω.bar \ Z) sdiff_subset,
@@ -346,7 +346,7 @@ theorem turtle_or_fan_or_cross_free_goose_bump {b m d : ℕ} (hm : 1 ≤ m)
       ⟨hdis, a, b, c, d, lift hP, lift hQ, (hΩ.crosses_iff.mp hC).2.2.2.2⟩
     exact hv.elim (fun hp => (hP.1.le.vertexSet_mono hp).2 hvZ)
       (fun hq => (hQ.1.le.vertexSet_mono hq).2 hvZ)
-  rcases goose_bump_or_small_transversal (m := b) hdepth with hg | ⟨W, hWU, hWcard, hW⟩
+  rcases hpack U hdepth with hg | ⟨W, hWU, hWcard, hW⟩
   · exact Or.inr (Or.inr ⟨Z, hZG, hZcard, U, rfl, hΩ, hdepth, hcross, hg⟩)
   have hhit (P : Graph V E) (a b : V) (hP : IsBump S P a b) :
       (V(P) ∩ (Z ∪ W)).Nonempty := by
@@ -364,12 +364,46 @@ theorem turtle_or_fan_or_cross_free_goose_bump {b m d : ℕ} (hm : 1 ≤ m)
     obtain ⟨v, hv, hvW⟩ := hW P a b hpU
     exact avoid hv (Or.inr hvW)
   have hZG' : Z ∪ W ⊆ V(S.G) := union_subset hZG (hWU.trans sdiff_subset)
-  have hZW : (Z ∪ W).ncard ≤ 4 * d + (b - 1) * (4 * d) :=
-    (ncard_union_le _ _).trans (Nat.add_le_add hZcard (by
-      rwa [show 4 * d = 2 * (2 * d) by omega]))
+  have hZW : (Z ∪ W).ncard ≤ 4 * d + c :=
+    (ncard_union_le _ _).trans (Nat.add_le_add hZcard hWcard)
   obtain ⟨n, t, X, hlin, _⟩ := hd
   exact Or.inr (Or.inl (fan_of_bump_transversal hm hlin hZG' hc hhit
     ((Nat.add_le_add hZW (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hZW hZW))).trans_lt hmany)))
+
+/-- The bounded-depth packing reduces configuration production to the
+cross-free society left by a small vertex deletion. If that society
+has too few consecutive bumps, the original society already has a fan. -/
+theorem turtle_or_fan_or_cross_free_goose_bump {b m d : ℕ} (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hmany : let q := 4 * d + (b - 1) * (4 * d)
+      q + (m - 1) * (q * q) < (boundaryWithTwoNeighbours S).ncard) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasGooseBump U b := by
+  apply turtle_or_fan_or_cross_free_from_bumps hm hc hd hmany
+  intro U hU
+  simpa only [show 2 * (2 * d) = 4 * d by omega] using goose_bump_or_small_transversal (m := b) hU
+
+/-- A sufficiently large degree count gives a turtle, a fan, or a
+cross-free vertex deletion with ordered disjoint bump regions. -/
+theorem turtle_or_fan_or_cross_free_bump_regions {m d r N q : ℕ} (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hq : 8 * d < q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
+    (hmany : let s := 4 * d + (N * q - 1) * (4 * d)
+      s + (m - 1) * (s * s) < (boundaryWithTwoNeighbours S).ncard) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasDisjointBumpRegions U (4 * d) r := by
+  apply turtle_or_fan_or_cross_free_from_bumps hm hc hd hmany
+  intro U hU
+  have hN' : intersectionSelectionBound (2 * (2 * d)) (2 * r) ≤ N := by
+    rwa [show 2 * (2 * d) = 4 * d by omega]
+  simpa only [show 2 * (2 * d) = 4 * d by omega] using
+    disjoint_ordered_bump_regions_or_small_transversal hU (by omega : 4 * (2 * d) < q) hN'
 
 /-- For a society with no boundary loops, cosmopolitanity supplies the
 degree bound in the initial reduction to a fan or a cross-free goose bump. -/
