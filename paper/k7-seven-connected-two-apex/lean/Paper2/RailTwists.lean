@@ -31,7 +31,7 @@ structure OrderedTwist (D : RailDecomp G q (n + 1)) {a b : Fin (n + 1)}
   y_order : ∃ i j, i < j ∧ j ≤ (D.route hab s).length ∧
     (D.route hab s).getVert i = earlyY ∧ (D.route hab s).getVert j = lateY
 
-private theorem route_order_in_separated_slabs {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous)
+theorem route_order_in_separated_slabs {D : RailDecomp G q (n + 1)} (hD : D.Homogeneous)
     {a b a₁ b₁ a₂ b₂ : Fin (n + 1)} (hab : a ≤ b) (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂)
     (hleft : a ≤ a₁) (hgap : b₁ < a₂) (hright : b₂ ≤ b) {r : Fin q} (hr : ¬ D.Stationary r)
     {x y : V} (hx : x ∈ (D.route h₁ r).support) (hy : y ∈ (D.route h₂ r).support) :

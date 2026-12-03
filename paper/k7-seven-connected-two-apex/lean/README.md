@@ -73,11 +73,20 @@ strict order bounds.
   [window assembly](Paper2/HandoffWindows.lean) turns seven local crossings
   and their contacts into the actual minor on the protected middle
   rails and the global collar returns. [Occurrence selection](Paper2/HandoffOccurrences.lean)
-  proves the paper's bound for each ordered pair of advancing rails,
-  excludes advancing triangles, and consequently excludes any
-  bridge attaching to three advancing rails. The
+  bounds twists for each ordered pair of advancing rails, excludes
+  advancing triangles, and excludes bridges attaching to three
+  advancing rails. [Tunnel crossings](Paper2/TunnelCrossing.lean)
+  give the occurrence bound for each ordered tunnel, and
+  [clean interval selection](Paper2/CleanAdvancingInterval.lean)
+  applies those bounds at the manuscript length. An
+  [outside claw contact](Paper2/ClawCrossing.lean) gives the same
+  three-handoff minor, including when the contact is at the spine. The
   [claw page separator](Paper2/ClawPage.lean) verifies both dummy-path
   exclusions and the host cut contradiction for an augmented page.
+  [Page stability](Paper2/ClawStability.lean) applies KNTW Lemma 2.3
+  to the actual augmented graphs, and [page counting](Paper2/ClawEuler.lean)
+  gives the contradiction from the planar exterior fans and the
+  ordinary and bipartite Euler bounds.
 - The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
   proves the exact neighbour-set saturation, both cases of the escape
   argument, and the resulting `K₇` model. It applies to an advancing
@@ -98,12 +107,19 @@ strict order bounds.
   complementary subgraph, layer minors, and exact seam images. The
   [cyclic closure](Paper2/GroupedCyclicClosure.lean) constructs this
   portion from an actual clean grouped interval. It assigns every seam
-  edge to one layer, obtains rooted cycles in those layer graphs,
-  registers the annulus drawings at both cuffs and applies the
-  Theorem 5.3(1) implication at the manuscript length.
+  edge to one layer, obtains rooted cycles in those layer graphs and
+  registers the annulus drawings at both cuffs. The
+  [clean-window cyclic branch](Paper2/GroupedCleanWindow.lean) derives
+  the local drawing hypotheses and applies the Theorem 5.3(1) implication
+  at length `L - 2`.
 - The [disc block argument](Paper2/DiscBlocks.lean) derives an interior
   vertex of degree at most five and counts its actual stationary
-  neighbours. The [cap society](Paper2/CapSociety.lean) inherits relative
+  neighbours. [Path marks](Paper2/GroupedPathMarks.lean) construct
+  the fans in the block drawings and give a fixed literal pair or
+  triple mark in more than `10^4 * (w + 2)^2` separated blocks.
+  For an [extreme-rail triple](Paper2/ExtremeTriple.lean), any additional
+  stationary vertex has neighbours in the strip only on the far extreme
+  rail. The [cap society](Paper2/CapSociety.lean) inherits relative
   four-connectivity and yields a cross in the non-rural case.
   The [rural minor](Paper2/RuralStrip.lean) reroutes anchors through an
   available sector and builds seven disjoint branch sets on the

@@ -12,6 +12,20 @@ open Set SimpleGraph
 variable {V : Type} {G : SimpleGraph V} {q n : ℕ}
 variable {D : RailDecomp G q (n + 1)} {F : ReturnFrame q (n + 1)}
 
+/-- The rail vertices a routed path must avoid internally in its slab. -/
+def slabReserved (D : RailDecomp G q (n + 1)) {a b : Fin (n + 1)} (hab : a ≤ b)
+    (detours : Set (Fin q)) : Set V :=
+  ⋃ r : {r : Fin q // r ∉ detours}, walkVertices (D.route hab r.val)
+
+/-- A connection may route along designated detour rails. All other
+rail vertices are permitted only at its two ends. -/
+def SlabLink (D : RailDecomp G q (n + 1)) {a b : Fin (n + 1)} (hab : a ≤ b)
+    (detours : Set (Fin q)) (r s : Fin q) : Prop :=
+  ∃ (x y : V) (p : G.Walk x y), p.IsPath ∧
+    x ∈ (D.route hab r).support ∧ y ∈ (D.route hab s).support ∧
+    walkVertices p ⊆ D.cuts.slab a b ∧
+    ∀ z ∈ p.support, z ≠ x → z ≠ y → z ∉ slabReserved D hab detours
+
 namespace SectionSchedule
 
 variable (S : SectionSchedule F) (D)
@@ -43,16 +57,10 @@ variable {D} (ρ : Fin 2 ↪ Fin q)
 variable (detours : Set (Fin q))
 
 def reserved (i : Fin 15) : Set V :=
-  ⋃ r : {r : Fin q // r ∉ detours}, walkVertices (D.route (S.width i).le r.val)
+  slabReserved D (S.width i).le detours
 
-/-- A connection in a window may route along designated detour rails.
-All other rail vertices are permitted only at its two ends. -/
-def HasLink (i : Fin 15) (r s : Fin q) : Prop :=
-  ∃ (x y : V) (p : G.Walk x y), p.IsPath ∧
-    x ∈ (D.route (S.width i).le r).support ∧
-    y ∈ (D.route (S.width i).le s).support ∧
-    walkVertices p ⊆ D.cuts.slab (S.left i) (S.right i) ∧
-    ∀ z ∈ p.support, z ≠ x → z ≠ y → z ∉ S.reserved (D := D) detours i
+abbrev HasLink (i : Fin 15) (r s : Fin q) : Prop :=
+  SlabLink D (S.width i).le detours r s
 
 theorem hasLink_of_bridge {i : Fin 15} {r s : Fin q}
     (h : D.BridgeAdjacent (S.width i).le r s) : S.HasLink (D := D) detours i r s := by
@@ -63,11 +71,11 @@ theorem hasLink_of_bridge {i : Fin 15} {r s : Fin q}
 
 /-- Two bridge paths meeting a designated detour rail can be joined
 along that rail in the same window. -/
-theorem hasLink_via_rail {i : Fin 15} {r t s : Fin q} (ht : t ∈ detours)
-    (first : D.BridgeAdjacent (S.width i).le r t)
-    (second : D.BridgeAdjacent (S.width i).le t s) : S.HasLink (D := D) detours i r s := by
+theorem _root_.Paper2.Handoff.SlabLink.via_rail {a b : Fin (n + 1)} {h : a ≤ b}
+    {r t s : Fin q} (ht : t ∈ detours)
+    (first : D.BridgeAdjacent h r t) (second : D.BridgeAdjacent h t s) :
+    SlabLink D h detours r s := by
   classical
-  let h := (S.width i).le
   obtain ⟨_, x, y, p, _, hx, hy, hpIn, hpOff⟩ := first
   obtain ⟨_, u, v, p', _, hu, hv, hp'In, hp'Off⟩ := second
   let R := walkVertices (D.route h t)
@@ -98,6 +106,11 @@ theorem hasLink_via_rail {i : Fin 15} {r t s : Fin q} (ht : t ∈ detours)
     · exact hpOff z hp hx' (fun he => Set.disjoint_left.1 dis (he.symm ▸ hy) hj) j.val hj
     · exact Set.disjoint_left.1 dis hp hj
     · exact hp'Off z hp (fun he => Set.disjoint_left.1 dis (he.symm ▸ hu) hj) hv' j.val hj
+
+theorem hasLink_via_rail {i : Fin 15} {r t s : Fin q} (ht : t ∈ detours)
+    (first : D.BridgeAdjacent (S.width i).le r t)
+    (second : D.BridgeAdjacent (S.width i).le t s) : S.HasLink (D := D) detours i r s :=
+  SlabLink.via_rail detours ht first second
 
 /-- The actual order and support data of twists in the odd windows. -/
 abbrev LocalGates :=

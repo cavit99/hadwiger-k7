@@ -30,3 +30,10 @@ public import Paper2.LadderRails
 public import Paper2.TwistedPinwheel
 public import Paper2.HandoffOccurrences
 public import Paper2.GroupedCyclicClosure
+public import Paper2.GroupedCleanWindow
+public import Paper2.ClawEuler
+public import Paper2.GroupedPathMarks
+public import Paper2.CapDiscCleanup
+public import Paper2.CylinderCrosses
+public import Paper2.CylinderTail
+public import Paper2.ExtremeTriple
