@@ -23,6 +23,7 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.icosahedron_edgeCount
 #audit_ext_mader Paper2.planar_excludes_clique_five
 #audit_ext_mader Paper2.sanity_join_icosahedron
+#audit_ext_mader Paper2.sanity_infinite_family
 #audit_ext_mader Paper2.ExtMader.critical_order_gt_seven
 #audit_ext_mader Paper2.ExtMader.sixColourable_after_contraction
 #audit_ext_mader Paper2.ExtMader.colour_of_matching_partitions

@@ -8,3 +8,5 @@ public import Paper2.ExtMader.CriticalStructure
 public import Paper2.ExtMader.Triangulation
 public import Paper2.ExtMader.Separator
 public import Paper2.ExtMader.CappedRings
+public import Paper2.ExtMader.RingLayout
+public import Paper2.ExtMader.RingArcs

@@ -2,6 +2,7 @@ module
 
 public import Paper2.Join
 public import Paper2.ExtMader.Icosahedron
+public import Paper2.ExtMader.RingArcs
 import Paper2.ExtMader.PlanarMinor
 
 @[expose] public section
@@ -48,5 +49,21 @@ theorem sanity_join_icosahedron :
     planar_joinTwo_excludes_clique_seven icosahedron_planar,
     joinTwo_isTwoApex icosahedron_planar, ?_⟩
   norm_num [edgeCount_joinTwo, icosahedron_edgeCount]
+
+/-- The join of an edge with a capped cylinder having `k + 2` pentagonal rings.
+These witnesses have order `5k + 14` for every natural number `k`. -/
+theorem sanity_infinite_family (k : ℕ) :
+    let V := Fin 2 ⊕ (ExtMader.cappedRings k).Vertex
+    let G := joinTwo (ExtMader.cappedRings k).graph
+    IsSevenConnected G ∧ ¬ HasK7Minor G ∧ IsTwoApex G ∧
+      order V = 5 * k + 14 ∧ edgeCount G = 5 * order V - 15 := by
+  dsimp only
+  let L := ExtMader.cappedRings_layout k
+  have h := (ExtMader.RingDrawing.ringGraph_planar (k + 1)).ofEmbedding L.iso.toEmbedding
+  refine ⟨ExtMader.cappedRings_join_sevenConnected k, planar_joinTwo_excludes_clique_seven h,
+    joinTwo_isTwoApex h, ExtMader.cappedRings_join_order k, ?_⟩
+  rw [edgeCount_joinTwo, edgeCount_iso L.iso, ExtMader.RingEdge.edgeCount_ringGraph,
+    ExtMader.cappedRings_order, ExtMader.cappedRings_join_order]
+  omega
 
 end Paper2
