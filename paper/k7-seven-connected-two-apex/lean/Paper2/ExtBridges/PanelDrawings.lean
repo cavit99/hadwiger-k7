@@ -41,18 +41,19 @@ theorem mapPlaneEmbedding_U (E : PlaneEmbedding G A) {D : Set ℂ} (hU : E.U ⊆
     (mapPlaneEmbedding E hU f hc hi).U = f '' E.U := by
   simp only [PlaneEmbedding.U, mapPlaneEmbedding, image_union, image_image, image_iUnion, Function.comp_def]
 
-/-- In a rural drawing all incidental contact with the boundary circle
-can be removed while keeping the selected boundary points fixed. -/
-theorem rural_exact_contacts {k : ℕ} (S : DiscSociety G k) (h : S.Rural) :
+/-- Shrink a unit-disc drawing away from the boundary circle except at
+the marked vertices, which keep their prescribed positions. -/
+theorem shrink_to_marked_contacts {k : ℕ} (S : DiscSociety G k) (E : PlaneEmbedding G univ)
+    (hE : E.U ⊆ closedBall (0 : ℂ) 1) (θ : Fin k → ℝ)
+    (hpt : ∀ i, E.pt (S.boundary i) = Complex.exp (-(θ i : ℂ) * Complex.I)) :
     ∃ E : PlaneEmbedding G univ, E.U ⊆ closedBall (0 : ℂ) 1 ∧
-      ClockwiseCircleOrder 1 (E.pt ∘ S.boundary) ∧
+      (∀ i, E.pt (S.boundary i) = Complex.exp (-(θ i : ℂ) * Complex.I)) ∧
       E.U ∩ sphere (0 : ℂ) 1 = E.pt '' range S.boundary := by
-  obtain ⟨E, hE, θ, hθ, hturn, hpt⟩ := h
   let D := closedBall (0 : ℂ) 1
   let F := E.pt '' range S.boundary
   have hD : IsClosedDisc D := isClosedDisc_closedBall.1
   have hBd : discBd D = sphere (0 : ℂ) 1 := isClosedDisc_closedBall.2
-  have hU : E.U ⊆ D := fun _ hz => mem_closedBall_zero_iff.mpr (hE hz)
+  have hU : E.U ⊆ D := hE
   have hFclosed : IsClosed F := ((Set.finite_range S.boundary).image E.pt).isClosed
   have hFsphere : F ⊆ sphere (0 : ℂ) 1 := by
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
@@ -65,7 +66,7 @@ theorem rural_exact_contacts {k : ℕ} (S : DiscSociety G k) (h : S.Rural) :
   have hU' : E'.U = f '' E.U := mapPlaneEmbedding_U E hU f hcont hinj
   have hpts : ∀ i, E'.pt (S.boundary i) = E.pt (S.boundary i) :=
     fun i => hfix _ ⟨_, ⟨i, rfl⟩, rfl⟩
-  refine ⟨E', hU'.symm ▸ (image_mono hU).trans hf, ⟨θ, hθ, hturn, fun i => (hpts i).trans (hpt i)⟩, ?_⟩
+  refine ⟨E', hU'.symm ▸ (image_mono hU).trans hf, fun i => (hpts i).trans (hpt i), ?_⟩
   refine Subset.antisymm ?_ ?_
   · rintro z ⟨hzU, hzB⟩
     obtain ⟨q, hq, rfl⟩ := hU' ▸ hzU
@@ -76,5 +77,17 @@ theorem rural_exact_contacts {k : ℕ} (S : DiscSociety G k) (h : S.Rural) :
     exact ⟨v, hv, rfl⟩
   · rintro _ ⟨v, ⟨i, rfl⟩, rfl⟩
     exact ⟨E'.pt_mem_U (mem_univ _), hpts i ▸ hFsphere ⟨_, ⟨i, rfl⟩, rfl⟩⟩
+
+/-- A rural society has a drawing whose only boundary contacts are the
+marked vertices, in their original clockwise order. -/
+theorem rural_exact_contacts {k : ℕ} (S : DiscSociety G k) (h : S.Rural) :
+    ∃ E : PlaneEmbedding G univ, E.U ⊆ closedBall (0 : ℂ) 1 ∧
+      ClockwiseCircleOrder 1 (E.pt ∘ S.boundary) ∧
+      E.U ∩ sphere (0 : ℂ) 1 = E.pt '' range S.boundary := by
+  obtain ⟨E, hE, θ, hθ, hturn, hpt⟩ := h
+  obtain ⟨F, hF, hfpt, hcontact⟩ :=
+    shrink_to_marked_contacts S E (fun _ hz => mem_closedBall_zero_iff.mpr (hE hz)) θ
+      (fun i => by simpa using hpt i)
+  exact ⟨F, hF, ⟨θ, hθ, hturn, fun i => by simpa using hfpt i⟩, hcontact⟩
 
 end Paper2.ExtBridges

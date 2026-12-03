@@ -32,3 +32,5 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.iUnion_railPanel
 #print axioms Paper2.ExtBridges.glue_panel_embeddings
 #print axioms Paper2.ExtBridges.glue_rail_panels
+#print axioms Paper2.ExtBridges.place_consecutive_edges
+#print axioms Paper2.ExtBridges.rural_embedding_prescribed_arcs
