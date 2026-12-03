@@ -51,14 +51,15 @@ private theorem outer_cells {i j k : Fin 104}
   simp only [Fin.ext_iff, Fin.val_add, Fin.val_one] at hj hk ⊢
   omega
 
-/-- If a bridge has no jump and its feet include a local triad, every
-attachment of the bridge lies on the same three incident segments. -/
-theorem local_triad_contains_all_feet (S : LadderSubdivision G) (A : Set V)
-    (hco : ∀ x ∈ A, ∀ y ∈ A, Cofacial S x y) (h : LocalTriadFeet S A) :
-    ∃ (s : Fin 2) (i : Fin 104), ∀ w ∈ A,
-      w ∈ (S.path (.rim s i)).support ∨ w ∈ (S.path (.rim s (i + 1))).support ∨
-        w ∈ (S.path (.rung (i + 1))).support := by
-  obtain ⟨s, i, x, y, z, hx, hy, hz, hxs, hys, hzs, hn⟩ := h
+/-- A vertex cofacial with each foot of a fixed local triad belongs
+to one of the three incident segments at the centre of that triad. -/
+theorem cofacial_with_triad_mem_star (S : LadderSubdivision G) (s : Fin 2) (i : Fin 104)
+    {x y z w : V} (hxs : x ∈ (S.path (.rim s i)).support)
+    (hys : y ∈ (S.path (.rim s (i + 1))).support) (hzs : z ∈ (S.path (.rung (i + 1))).support)
+    (hn : ∀ F : LadderFace, ¬ (x ∈ F.boundary S ∧ y ∈ F.boundary S ∧ z ∈ F.boundary S))
+    (hx : Cofacial S w x) (hy : Cofacial S w y) (hz : Cofacial S w z) :
+    w ∈ (S.path (.rim s i)).support ∨ w ∈ (S.path (.rim s (i + 1))).support ∨
+      w ∈ (S.path (.rung (i + 1))).support := by
   have hxr : x ∈ (LadderFace.rim s).boundary S := ⟨.rim s i, rfl, hxs⟩
   have hyr : y ∈ (LadderFace.rim s).boundary S := ⟨.rim s (i + 1), rfl, hys⟩
   have hxc : x ≠ S.vertex (s, i + 1) := by
@@ -70,9 +71,8 @@ theorem local_triad_contains_all_feet (S : LadderSubdivision G) (A : Set V)
     exact hn (.cell i) ⟨⟨.rim s i, rfl, hxs⟩,
       (cell_face_at_branch S s i (i + 1)).mpr (Or.inr rfl), ⟨.rung (i + 1), Or.inr rfl, hzs⟩⟩
   have hzr : z ∉ (LadderFace.rim s).boundary S := fun h => hn (.rim s) ⟨hxr, hyr, h⟩
-  refine ⟨s, i, fun w hw => ?_⟩
   by_cases hwr : w ∈ (LadderFace.rim s).boundary S
-  · obtain ⟨F, hwF, hzF⟩ := hco w hw z hz
+  · obtain ⟨F, hwF, hzF⟩ := hz
     cases F with
     | rim t =>
       obtain rfl := common_rim_eq S hwr hwF
@@ -85,8 +85,8 @@ theorem local_triad_contains_all_feet (S : LadderSubdivision G) (A : Set V)
       · rw [hji] at hwF
         exact Or.inr (Or.inl (show w ∈ {a | a ∈ (S.path (.rim s (i + 1))).support} from
           rim_cell_inter S s (i + 1) ▸ ⟨hwr, hwF⟩))
-  · obtain ⟨J, hwJ, hxJ⟩ := hco w hw x hx
-    obtain ⟨K, hwK, hyK⟩ := hco w hw y hy
+  · obtain ⟨J, hwJ, hxJ⟩ := hx
+    obtain ⟨K, hwK, hyK⟩ := hy
     cases J with
     | rim t =>
       obtain rfl := common_rim_eq S hxr hxJ
@@ -104,5 +104,16 @@ theorem local_triad_contains_all_feet (S : LadderSubdivision G) (A : Set V)
         rw [hki] at hwK
         exact Or.inr (Or.inr (show w ∈ {a | a ∈ (S.path (.rung (i + 1))).support} from
           consecutive_cell_inter S i ▸ ⟨hwJ, hwK⟩))
+
+/-- If a bridge has no jump and its feet include a local triad, every
+attachment of the bridge lies on the same three incident segments. -/
+theorem local_triad_contains_all_feet (S : LadderSubdivision G) (A : Set V)
+    (hco : ∀ x ∈ A, ∀ y ∈ A, Cofacial S x y) (h : LocalTriadFeet S A) :
+    ∃ (s : Fin 2) (i : Fin 104), ∀ w ∈ A,
+      w ∈ (S.path (.rim s i)).support ∨ w ∈ (S.path (.rim s (i + 1))).support ∨
+        w ∈ (S.path (.rung (i + 1))).support := by
+  obtain ⟨s, i, x, y, z, hx, hy, hz, hxs, hys, hzs, hn⟩ := h
+  exact ⟨s, i, fun w hw => cofacial_with_triad_mem_star S s i hxs hys hzs hn
+    (hco w hw x hx) (hco w hw y hy) (hco w hw z hz)⟩
 
 end Paper2.ExtNT2016

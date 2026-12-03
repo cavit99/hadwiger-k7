@@ -3,6 +3,7 @@ module
 public import Paper2.ExtNT2016.FaceCycleOrder
 public import Paper2.ExtNT2016.BoundaryWalk
 public import Paper2.ExtNT2016.FreeCellMinor
+public import Paper2.ExtNT2016.FreeRim
 public import Paper2.ExtNT2016.JumpMinor
 public import Paper2.ExtNT2016.RigidReduction
 import Paper2.ExtNT2016.Reduction
@@ -34,6 +35,14 @@ def LadderCross.FreeOnCell {T : LadderSubdivision G} {c : Fin 104} (X : LadderCr
     (T.path (cellStep c j).1).support ∨ ((LadderFace.cell c).boundaryList T).get (X.q k) ∈
     (T.path (cellStep c (j + 1)).1).support))
 
+def LadderCross.FreeOnRim {T : LadderSubdivision G} {s : Fin 2} (X : LadderCross T (.rim s)) : Prop :=
+  (∀ (e : Fin 104) (i : Fin 4), i.val < 2 →
+    ¬ (((LadderFace.rim s).boundaryList T).get (X.q i) ∈ (T.path (.rim s e)).support ∧
+      ((LadderFace.rim s).boundaryList T).get (X.q (i + 2)) ∈ (T.path (.rim s e)).support)) ∧
+  (∀ e : Fin 104, ¬ ∀ i,
+    ((LadderFace.rim s).boundaryList T).get (X.q i) ∈ (T.path (.rim s e)).support ∨
+    ((LadderFace.rim s).boundaryList T).get (X.q i) ∈ (T.path (.rim s (e + 1))).support)
+
 theorem FaceAllocation.exists_ladderCross [Finite V] {S : LadderSubdivision G}
     (A : FaceAllocation S) {F : LadderFace} {P Q : Graph V (Sym2 V)}
     (h : (A.patchSociety F).IsCross P Q) : Nonempty (LadderCross S F) := by
@@ -60,7 +69,7 @@ theorem planar_of_rural_allocated_faces [Finite V] {S : LadderSubdivision G}
   exact planar_of_rural_ladder_patches (GM11.IsSphere.isClosedSurface hSphere).1 hSphere D A h
 
 /-- In the nonplanar, seven-clique-minor-free case, a rigid feasible
-ladder has a local triad, a non-free cell cross, or a ring cross. -/
+ladder has a local triad or a non-free cross on a cell or ring. -/
 theorem exists_rigid_ladder_obstruction [Finite V] {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
     (M : FeasibleMould S hubs) (hc : IsKConnected 6 G) (hfree : ¬ HasK7Minor G)
     (hnp : ¬ IsPlanar (delete G (range hubs))) :
@@ -69,7 +78,7 @@ theorem exists_rigid_ladder_obstruction [Finite V] {S : LadderSubdivision G} {hu
       let T := ladderOffHubs S' hubs N
       (∃ C : LadderComponent T, LocalTriadFeet T (componentAttachments T C)) ∨
         (∃ c, ∃ X : LadderCross T (.cell c), ¬ X.FreeOnCell) ∨
-        ∃ s, Nonempty (LadderCross T (.rim s)) := by
+        ∃ s, ∃ X : LadderCross T (.rim s), ¬ X.FreeOnRim := by
   obtain ⟨S', _, ⟨N, hN⟩, hRigid⟩ := exists_fullCast_rigid_ladder M hc hfree
   refine ⟨S', N, hRigid, hN, ?_⟩
   let T := ladderOffHubs S' hubs N
@@ -81,14 +90,15 @@ theorem exists_rigid_ladder_obstruction [Finite V] {S : LadderSubdivision G} {hu
   · exact (hfree (hasK7Minor_of_jump_off_hubs N hj)).elim
   · exact Or.inl ht
   · obtain ⟨X⟩ := A.exists_ladderCross hX
+    let hS : S'.carrier.verts ⊆ (range hubs)ᶜ := fun _ hx hy =>
+      Set.disjoint_left.mp N.outside hy hx
     cases F with
-    | rim s => exact Or.inr (Or.inr ⟨s, ⟨X⟩⟩)
+    | rim s =>
+      refine Or.inr (Or.inr ⟨s, X, fun h => hfree ?_⟩)
+      exact hasK7Minor_of_free_rim_cross_off_hubs N s hS (ladderOffHubs_eq_restrict S' hubs N hS)
+        X.q X.order X.first X.second X.disjoint h.1 h.2
     | cell c =>
-      right
-      left
-      refine ⟨c, X, fun h => hfree ?_⟩
-      let hS : S'.carrier.verts ⊆ (range hubs)ᶜ := fun _ hx hy =>
-        Set.disjoint_left.mp N.outside hy hx
+      refine Or.inr (Or.inl ⟨c, X, fun h => hfree ?_⟩)
       exact hasK7Minor_of_free_cell_cross_off_hubs N c hS (ladderOffHubs_eq_restrict S' hubs N hS)
         X.q X.order X.first X.second X.disjoint h.1 h.2
 

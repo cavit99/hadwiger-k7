@@ -3,6 +3,7 @@ module
 public import Paper2.ExtNT2016.CellCross
 public import Paper2.ExtNT2016.FullCast
 public import Paper2.ExtNT2016.CutPinwheel
+import Paper2.ExtNT2016.RetainedVaneAvoidance
 
 /-! Lifting a corner cross before contraction of the ladder subdivision.
 The two path interiors reserve their own vertices before the minor is
@@ -55,6 +56,37 @@ theorem walk_interior_connected {u v : V} (p : G.Walk u v) (hp : p.IsPath)
       fun hx => (hb.mp (Or.inr hx)).resolve_left (fun he => hd.1 (he ▸ hx))⟩
   rw [hEq]
   exact p.dropLast.tail.connected_induce_support
+
+/-- Reserve the two cross-path interiors when at most one vane has
+already been omitted. -/
+theorem exists_retained_vanes_for_cross {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
+    {kept : Set (Fin 52)} (B : RetainedVanes S hubs kept) (hkept : keptᶜ.ncard ≤ 1)
+    (hfree : ¬ HasK7Minor G) (D : Fin 2 → Set V)
+    (hD : ∀ s, D s ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (hc : ∀ s, (D s).Nonempty → (G.induce (D s)).Connected) :
+    ∃ remaining : Set (Fin 52), remaining ⊆ kept ∧ remainingᶜ.ncard ≤ 3 ∧
+      ∃ B' : RetainedVanes S hubs remaining, ∀ s i, Disjoint (D s) (B'.verts i) := by
+  classical
+  obtain ⟨avoid, havoid, hav⟩ := exists_omitted_retained_vanes B hkept hfree D hD hc
+  let omitted := Subtype.val '' (↑avoid : Set kept)
+  let remaining := kept \ omitted
+  have hcard : omitted.ncard ≤ 2 := by
+    rw [ncard_image_of_injective _ Subtype.val_injective, ncard_coe_finset]
+    exact havoid
+  have hs : remaining ⊆ kept := Set.sdiff_subset
+  have hbound : remainingᶜ.ncard ≤ 3 := by
+    have hsub : remainingᶜ ⊆ keptᶜ ∪ omitted := by
+      intro i hi
+      by_cases he : i ∈ kept
+      · exact Or.inr (by
+          by_contra hn
+          exact hi ⟨he, hn⟩)
+      · exact Or.inl he
+    have hsum := (ncard_le_ncard hsub).trans (ncard_union_le ..)
+    omega
+  let B' := B.restrict hs
+  refine ⟨remaining, hs, hbound, B', fun s i => ?_⟩
+  exact hav ⟨i.val, hs i.property⟩ (fun hi => i.property.2 ⟨_, hi, rfl⟩) s
 
 /-- Two disjoint paths with their feet in prescribed bags and their
 interiors outside the model can be absorbed as two extra minor edges. -/
@@ -165,6 +197,29 @@ theorem hasK7Minor_of_cell_diagonal_paths {S : LadderSubdivision G} {hubs : Fin 
     (fun s w => modelOfVaneBags_disjoint_exterior M kept B (hC s)
       (fun i => havoids i.val i.property s) w)
 
+/-- A cut-based cell cross can use any retained set of vanes whose
+branch sets avoid the two path interiors. -/
+theorem RetainedVanes.hasK7Minor_of_cell_paths_with_cuts {S : LadderSubdivision G}
+    {hubs : Fin 2 ↪ V} {kept : Set (Fin 52)} (B : RetainedVanes S hubs kept)
+    (hkept : keptᶜ.ncard ≤ 3) (c : Fin 104) {x y : Fin 2 → V}
+    (P : ∀ s, G.Walk (x s) (y s)) (hp : ∀ s, (P s).IsPath)
+    (hpair : Disjoint {z | z ∈ (P 0).support} {z | z ∈ (P 1).support})
+    (hout : ∀ s, walkInterior (P s) ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (havoid : ∀ s i, Disjoint (walkInterior (P s)) (B.verts i))
+    (C : SegmentCuts S kept)
+    (hC : ∀ s, x s ∈ cutRailBag C (s, c) ∧ y s ∈ cutRailBag C (1 - s, c + 1)) :
+    HasK7Minor G := by
+  apply hasK7Minor_of_cell_bags (B.toMinorModel C) hkept c P hp hpair
+  · intro s
+    rw [RetainedVanes.toMinorModel_bag]
+    exact (hC s).1
+  · intro s
+    rw [RetainedVanes.toMinorModel_bag]
+    exact (hC s).2
+  · intro s w
+    rw [RetainedVanes.toMinorModel_bag]
+    exact B.bag_disjoint_exterior C (hout s) (havoid s) w
+
 /-- A cross whose feet can be assigned by segment cuts to opposite corners
 gives a seven-clique minor. One marked rung may be discarded for the cuts,
 in addition to the vanes reserved by the two path interiors. -/
@@ -192,17 +247,81 @@ theorem hasK7Minor_of_cell_paths_with_cuts {S : LadderSubdivision G} {hubs : Fin
   obtain ⟨C, hC⟩ := hcuts kept (Set.disjoint_left.mpr fun _ hi he =>
     hi (Finset.mem_union_right omitted he))
   let B (i : kept) : VaneBag M i.val := Classical.choice (exists_vaneBag M i.val)
-  apply hasK7Minor_of_cell_bags (modelOfSegmentCuts M C B) hkept c P hp hpair
-  · intro s
-    rw [modelOfSegmentCuts_bag]
-    exact (hC s).1
-  · intro s
-    rw [modelOfSegmentCuts_bag]
-    exact (hC s).2
-  · intro s w
-    rw [modelOfSegmentCuts_bag]
-    exact cutBag_disjoint_exterior M C B (hD s)
-      (fun i => hav i.val (fun hi => i.property (Finset.mem_union_left excluded hi)) s) w
+  exact (RetainedVanes.ofCast M B).hasK7Minor_of_cell_paths_with_cuts hkept c P hp hpair hD
+    (fun s i => (hav i.val (fun hi => i.property (Finset.mem_union_left excluded hi)) s).mono_right
+      (B i).located) C hC
+
+private theorem exists_cellCuts_with_ordered_feet {S : LadderSubdivision G} {kept : Set (Fin 52)}
+    (c : Fin 104) {x y : Fin 2 → V}
+    (e : Fin 2 × Bool → LadderEdge) (pos : Fin 2 × Bool → ℕ) (finish : Fin 2 × Bool → Bool)
+    (he : ∀ f, unmarked kept (e f))
+    (hpos₀ : ∀ f, finish f = true → 0 < pos f)
+    (hpos : ∀ f, finish f = false → pos f < (S.path (e f)).length)
+    (horder : ∀ f g, e f = e g → finish f = false → finish g = true → pos f < pos g)
+    (hstart : ∀ s, (S.path (e (s, false))).getVert (pos (s, false)) = x s ∧
+      segmentEnd (e (s, false)) (finish (s, false)) = (s, c))
+    (hend : ∀ s, (S.path (e (s, true))).getVert (pos (s, true)) = y s ∧
+      segmentEnd (e (s, true)) (finish (s, true)) = (1 - s, c + 1)) :
+    ∃ C : SegmentCuts S kept, ∀ s,
+      x s ∈ cutRailBag C (s, c) ∧ y s ∈ cutRailBag C (1 - s, c + 1) := by
+  let edge (f : Fin 2 × Bool) : {a // unmarked kept a} := ⟨e f, he f⟩
+  obtain ⟨C, hc⟩ := exists_segmentCuts_with_feet edge pos finish hpos₀ hpos
+    (fun f g h => horder f g (congrArg Subtype.val h))
+  refine ⟨C, fun s => ⟨?_, ?_⟩⟩
+  · have h := segmentHalf_subset_cutRailBag C (edge (s, false)) _ (hc (s, false))
+    change (S.path (e (s, false))).getVert (pos (s, false)) ∈
+      cutRailBag C (segmentEnd (e (s, false)) (finish (s, false))) at h
+    rwa [(hstart s).1, (hstart s).2] at h
+  · have h := segmentHalf_subset_cutRailBag C (edge (s, true)) _ (hc (s, true))
+    change (S.path (e (s, true))).getVert (pos (s, true)) ∈
+      cutRailBag C (segmentEnd (e (s, true)) (finish (s, true))) at h
+    rwa [(hend s).1, (hend s).2] at h
+
+/-- A cross with assigned feet on unmarked segments uses the retained
+vane bags as they stand, with both path interiors reserved. -/
+theorem RetainedVanes.hasK7Minor_of_ordered_cell_feet {S : LadderSubdivision G}
+    {hubs : Fin 2 ↪ V} {kept : Set (Fin 52)} (B : RetainedVanes S hubs kept)
+    (hkept : keptᶜ.ncard ≤ 3) (c : Fin 104) {x y : Fin 2 → V}
+    (P : ∀ s, G.Walk (x s) (y s)) (hp : ∀ s, (P s).IsPath)
+    (hpair : Disjoint {z | z ∈ (P 0).support} {z | z ∈ (P 1).support})
+    (hout : ∀ s, walkInterior (P s) ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (havoid : ∀ s i, Disjoint (walkInterior (P s)) (B.verts i))
+    (e : Fin 2 × Bool → LadderEdge) (pos : Fin 2 × Bool → ℕ) (finish : Fin 2 × Bool → Bool)
+    (he : ∀ f, unmarked kept (e f))
+    (hpos₀ : ∀ f, finish f = true → 0 < pos f)
+    (hpos : ∀ f, finish f = false → pos f < (S.path (e f)).length)
+    (horder : ∀ f g, e f = e g → finish f = false → finish g = true → pos f < pos g)
+    (hstart : ∀ s, (S.path (e (s, false))).getVert (pos (s, false)) = x s ∧
+      segmentEnd (e (s, false)) (finish (s, false)) = (s, c))
+    (hend : ∀ s, (S.path (e (s, true))).getVert (pos (s, true)) = y s ∧
+      segmentEnd (e (s, true)) (finish (s, true)) = (1 - s, c + 1)) : HasK7Minor G := by
+  obtain ⟨C, hC⟩ := exists_cellCuts_with_ordered_feet c e pos finish he hpos₀ hpos horder hstart hend
+  exact B.hasK7Minor_of_cell_paths_with_cuts hkept c P hp hpair hout havoid C hC
+
+/-- A cut-based cell cross can reserve its two paths after a prior
+omission, provided the prior omission also frees any marked foot
+segment that must be cut. -/
+theorem RetainedVanes.hasK7Minor_of_ordered_cell_feet_with_reservations
+    {S : LadderSubdivision G} {hubs : Fin 2 ↪ V} {kept : Set (Fin 52)}
+    (B : RetainedVanes S hubs kept) (hkept : keptᶜ.ncard ≤ 1) (c : Fin 104) {x y : Fin 2 → V}
+    (P : ∀ s, G.Walk (x s) (y s)) (hp : ∀ s, (P s).IsPath) (hnil : ∀ s, ¬ (P s).Nil)
+    (hpair : Disjoint {z | z ∈ (P 0).support} {z | z ∈ (P 1).support})
+    (hout : ∀ s, walkInterior (P s) ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
+    (e : Fin 2 × Bool → LadderEdge) (pos : Fin 2 × Bool → ℕ) (finish : Fin 2 × Bool → Bool)
+    (he : ∀ f, unmarked kept (e f))
+    (hpos₀ : ∀ f, finish f = true → 0 < pos f)
+    (hpos : ∀ f, finish f = false → pos f < (S.path (e f)).length)
+    (horder : ∀ f g, e f = e g → finish f = false → finish g = true → pos f < pos g)
+    (hstart : ∀ s, (S.path (e (s, false))).getVert (pos (s, false)) = x s ∧
+      segmentEnd (e (s, false)) (finish (s, false)) = (s, c))
+    (hend : ∀ s, (S.path (e (s, true))).getVert (pos (s, true)) = y s ∧
+      segmentEnd (e (s, true)) (finish (s, true)) = (1 - s, c + 1)) : HasK7Minor G := by
+  classical
+  by_contra hfree
+  obtain ⟨_, hsub, hcount, B', havoid⟩ := exists_retained_vanes_for_cross B hkept hfree
+    (fun s => walkInterior (P s)) hout (fun s => walk_interior_connected (P s) (hp s) (hnil s))
+  exact hfree (B'.hasK7Minor_of_ordered_cell_feet hcount c P hp hpair hout havoid e pos finish
+    (fun f i => he f ⟨i.val, hsub i.property⟩) hpos₀ hpos horder hstart hend)
 
 /-- A cross with a consistent assignment of four feet on subdivision
 segments to the four corners of a cell gives a seven-clique minor.
@@ -225,18 +344,8 @@ theorem hasK7Minor_of_ordered_cell_feet {S : LadderSubdivision G} {hubs : Fin 2 
       segmentEnd (e (s, true)) (finish (s, true)) = (1 - s, c + 1)) : HasK7Minor G := by
   apply hasK7Minor_of_cell_paths_with_cuts M hn c P hp hnil hout hpair excluded hexcluded
   intro kept hd
-  let edge (f : Fin 2 × Bool) : {a // unmarked kept a} :=
-    ⟨e f, fun i hi => Set.disjoint_left.mp hd i.property (he f i.val hi)⟩
-  obtain ⟨C, hc⟩ := exists_segmentCuts_with_feet edge pos finish hpos₀ hpos
-    (fun f g h => horder f g (congrArg Subtype.val h))
-  refine ⟨C, fun s => ⟨?_, ?_⟩⟩
-  · have h := segmentHalf_subset_cutRailBag C (edge (s, false)) _ (hc (s, false))
-    change (S.path (e (s, false))).getVert (pos (s, false)) ∈
-      cutRailBag C (segmentEnd (e (s, false)) (finish (s, false))) at h
-    rwa [(hstart s).1, (hstart s).2] at h
-  · have h := segmentHalf_subset_cutRailBag C (edge (s, true)) _ (hc (s, true))
-    change (S.path (e (s, true))).getVert (pos (s, true)) ∈
-      cutRailBag C (segmentEnd (e (s, true)) (finish (s, true))) at h
-    rwa [(hend s).1, (hend s).2] at h
+  exact exists_cellCuts_with_ordered_feet c e pos finish
+    (fun f i hi => Set.disjoint_left.mp hd i.property (he f i.val hi))
+    hpos₀ hpos horder hstart hend
 
 end Paper2.ExtNT2016

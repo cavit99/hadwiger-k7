@@ -169,7 +169,7 @@ private theorem cutRailBag_connected (C : SegmentCuts S kept) (v : LadderVertex)
     exact ((segmentHalf_connected e.val (C e) b).preconnected ⟨_, hr⟩ ⟨_, hx⟩).map
       (G.induceHomOfLE hl).toHom
 
-private theorem cutRailBag_subset (C : SegmentCuts S kept) (v : LadderVertex) :
+theorem cutRailBag_subset (C : SegmentCuts S kept) (v : LadderVertex) :
     cutRailBag C v ⊆ S.carrier.verts := by
   rintro x (rfl | ⟨e, b, _, hx⟩)
   · exact branch_mem_carrier S v
@@ -211,24 +211,144 @@ private theorem cutRailBags_disjoint (C : SegmentCuts S kept) :
 
 variable {hubs : Fin 2 ↪ V}
 
-private theorem cutRail_disjoint_vane (M : FeasibleMould S hubs) (C : SegmentCuts S kept)
-    (v : LadderVertex) (i : kept) : Disjoint (cutRailBag C v) (vaneRegion M i.val) := by
+private theorem cutRail_disjoint_markedRung (C : SegmentCuts S kept)
+    (v : LadderVertex) (i : kept) : Disjoint (cutRailBag C v) (S.interior (markedRung i.val)) := by
   apply Set.disjoint_left.mpr
   intro x hx hy
-  rcases hy with hy | hy
-  · have hr := S.avoidsBranches _ x hy.1 hy.2.1 hy.2.2
-    have ne (w : LadderVertex) : x ≠ S.vertex w := fun h => hr ⟨w, h.symm⟩
-    rcases hx with h | ⟨e, b, _, hi⟩
-    · exact ne _ h
-    · exact S.privateInteriors (e.property i) x
-        (segmentHalf_support e.val (C e) b hi) (ne _) (ne _) hy.1 hy.2.1 hy.2.2
-  · exact hy.1 (Or.inl (cutRailBag_subset C v hx))
+  have hr := S.avoidsBranches _ x hy.1 hy.2.1 hy.2.2
+  have ne (w : LadderVertex) : x ≠ S.vertex w := fun h => hr ⟨w, h.symm⟩
+  rcases hx with h | ⟨e, b, _, hi⟩
+  · exact ne _ h
+  · exact S.privateInteriors (e.property i) x
+      (segmentHalf_support e.val (C e) b hi) (ne _) (ne _) hy.1 hy.2.1 hy.2.2
 
 private theorem singleton_connected (x : V) : (G.induce ({x} : Set V)).Connected := by
   apply (connected_iff_exists_forall_reachable _).mpr
   let root : ↥({x} : Set V) := ⟨x, rfl⟩
   refine ⟨root, fun y => ?_⟩
   rw [show y = root from Subtype.ext y.property]
+
+/-- Connected branch sets for selected vanes, independent of links on
+the omitted marked rungs. -/
+structure RetainedVanes (S : LadderSubdivision G) (hubs : Fin 2 ↪ V) (kept : Set (Fin 52)) where
+  outside : Disjoint (range hubs) S.carrier.verts
+  verts : kept → Set V
+  connected : ∀ i, (G.induce (verts i)).Connected
+  located : ∀ i, verts i ∩ S.carrier.verts ⊆ S.interior (markedRung i.val)
+  avoidsHubs : ∀ i, Disjoint (verts i) (range hubs)
+  separated : Pairwise (fun i j => Disjoint (verts i) (verts j))
+  start : ∀ i, ∃ x ∈ verts i, G.Adj (S.vertex (markedRung i.val).start) x
+  finish : ∀ i, ∃ x ∈ verts i, G.Adj (S.vertex (markedRung i.val).finish) x
+  hub : ∀ i a, ∃ x ∈ verts i, G.Adj (hubs a) x
+
+namespace RetainedVanes
+
+def ofCast (M : FeasibleMould S hubs) (B : ∀ i : kept, VaneBag M i.val) :
+    RetainedVanes S hubs kept where
+  outside := M.outside
+  verts i := (B i).verts
+  connected i := (B i).connected
+  located i _ hx := ((B i).located hx.1).resolve_right (fun he => he.1 (Or.inl hx.2))
+  avoidsHubs i := (vaneRegion_disjoint_hubs M i.val).mono_left (B i).located
+  separated i j h := (vaneRegions_disjoint M (fun he => h (Subtype.ext he))).mono
+    (B i).located (B j).located
+  start i := (B i).start
+  finish i := (B i).finish
+  hub i := (B i).hub
+
+/-- The retained branch sets survive a ladder rerouting that keeps
+their marked rungs and avoids their exterior vertices. -/
+def transport (B : RetainedVanes S hubs kept) {S' : LadderSubdivision G}
+    (hout : Disjoint (range hubs) S'.carrier.verts)
+    (hstart : ∀ i : kept, S'.vertex (markedRung i.val).start = S.vertex (markedRung i.val).start)
+    (hfinish : ∀ i : kept, S'.vertex (markedRung i.val).finish = S.vertex (markedRung i.val).finish)
+    (hsegment : ∀ i : kept, S.interior (markedRung i.val) ⊆ S'.interior (markedRung i.val))
+    (hcarrier : ∀ i : kept, B.verts i ∩ S'.carrier.verts ⊆ S.carrier.verts) :
+    RetainedVanes S' hubs kept where
+  outside := hout
+  verts := B.verts
+  connected := B.connected
+  located i _ hx := hsegment i (B.located i ⟨hx.1, hcarrier i hx⟩)
+  avoidsHubs := B.avoidsHubs
+  separated := B.separated
+  start i := by rw [hstart]; exact B.start i
+  finish i := by rw [hfinish]; exact B.finish i
+  hub := B.hub
+
+def restrict (B : RetainedVanes S hubs kept) {remaining : Set (Fin 52)} (h : remaining ⊆ kept) :
+    RetainedVanes S hubs remaining where
+  outside := B.outside
+  verts i := B.verts ⟨i.val, h i.property⟩
+  connected i := B.connected ⟨i.val, h i.property⟩
+  located i := B.located ⟨i.val, h i.property⟩
+  avoidsHubs i := B.avoidsHubs ⟨i.val, h i.property⟩
+  separated := by
+    intro i j hij
+    apply B.separated
+    intro he
+    exact hij (Subtype.ext (congrArg (fun z : kept => z.val) he))
+  start i := B.start ⟨i.val, h i.property⟩
+  finish i := B.finish ⟨i.val, h i.property⟩
+  hub i := B.hub ⟨i.val, h i.property⟩
+
+variable (B : RetainedVanes S hubs kept) (C : SegmentCuts S kept)
+
+def bag : PinwheelVertex kept → Set V
+  | .inl w => cutRailBag C w
+  | .inr (.inl i) => B.verts i
+  | .inr (.inr a) => {hubs a}
+
+private theorem disjoint_rail_vane (v : LadderVertex) (i : kept) : Disjoint (cutRailBag C v) (B.verts i) :=
+  Set.disjoint_left.mpr (fun _ hR hB => Set.disjoint_left.mp (cutRail_disjoint_markedRung C v i)
+    hR (B.located i ⟨hB, cutRailBag_subset C v hR⟩))
+
+private theorem bag_disjoint : Pairwise (fun u v => Disjoint (B.bag C u) (B.bag C v)) := by
+  have sh (a : Fin 2) : ({hubs a} : Set V) ⊆ range hubs := singleton_subset_iff.mpr (mem_range_self _)
+  rintro (u | (u | u)) (v | (v | v)) h
+  · exact cutRailBags_disjoint C (fun h' => h (congrArg Sum.inl h'))
+  · exact B.disjoint_rail_vane C u v
+  · exact B.outside.symm.mono (cutRailBag_subset C u) (sh v)
+  · exact (B.disjoint_rail_vane C v u).symm
+  · exact B.separated (fun h' => h (congrArg (fun i => Sum.inr (Sum.inl i)) h'))
+  · exact (B.avoidsHubs u).mono_right (sh v)
+  · exact B.outside.mono (sh u) (cutRailBag_subset C v)
+  · exact (B.avoidsHubs v).symm.mono_left (sh u)
+  · exact Set.disjoint_singleton.2 (hubs.injective.ne (fun h' => h (congrArg (fun a => Sum.inr
+      (Sum.inr a)) h')))
+
+private theorem bag_contact {u v : PinwheelVertex kept} (h : pinwheelRelation kept u v) :
+    ∃ x ∈ B.bag C u, ∃ y ∈ B.bag C v, G.Adj x y := by
+  rcases u with u | (i | a) <;> rcases v with v | (j | b) <;> try exact False.elim h
+  · obtain ⟨e, he, rfl, rfl⟩ := h
+    obtain ⟨x, hx, y, hy, hxy⟩ := segmentHalf_contact e (C ⟨e, he⟩)
+    exact ⟨x, segmentHalf_subset_cutRailBag C ⟨e, he⟩ false hx,
+      y, segmentHalf_subset_cutRailBag C ⟨e, he⟩ true hy, hxy⟩
+  · rcases h with rfl | rfl
+    · exact ⟨_, Or.inl rfl, B.start j⟩
+    · exact ⟨_, Or.inl rfl, B.finish j⟩
+  · obtain ⟨x, hx, he⟩ := B.hub i b
+    exact ⟨x, hx, hubs b, rfl, he.symm⟩
+
+/-- Segment cuts and retained vane sets give a pinwheel minor model. -/
+@[no_expose] def toMinorModel : MinorModel (pinwheel kept) G where
+  bag := B.bag C
+  connected := by
+    rintro (v | (i | a))
+    · exact cutRailBag_connected C v
+    · exact B.connected i
+    · exact singleton_connected (hubs a)
+  disjoint := B.bag_disjoint C
+  contact := by
+    intro u v huv
+    rcases huv.2 with h | h
+    · exact B.bag_contact C h
+    · obtain ⟨y, hy, x, hx, hxy⟩ := B.bag_contact C h
+      exact ⟨x, hx, y, hy, hxy.symm⟩
+
+theorem toMinorModel_bag (u : PinwheelVertex kept) : (B.toMinorModel C).bag u = B.bag C u := by
+  rfl
+
+end RetainedVanes
 
 variable (M : FeasibleMould S hubs) (C : SegmentCuts S kept)
   (B : ∀ i : kept, VaneBag M i.val)
@@ -238,54 +358,14 @@ def cutBag : PinwheelVertex kept → Set V
   | .inr (.inl i) => (B i).verts
   | .inr (.inr a) => {hubs a}
 
-private theorem cutBag_disjoint :
-    Pairwise (fun u v => Disjoint (cutBag M C B u) (cutBag M C B v)) := by
-  have sh (a : Fin 2) : ({hubs a} : Set V) ⊆ range hubs := singleton_subset_iff.mpr (mem_range_self _)
-  rintro (u | (u | u)) (v | (v | v)) h
-  · exact cutRailBags_disjoint C (fun h' => h (congrArg Sum.inl h'))
-  · exact (cutRail_disjoint_vane M C u v).mono_right (B v).located
-  · exact M.outside.symm.mono (cutRailBag_subset C u) (sh v)
-  · exact ((cutRail_disjoint_vane M C v u).mono_right (B u).located).symm
-  · exact (vaneRegions_disjoint M (fun h' => h (congrArg (fun i => Sum.inr (Sum.inl i))
-      (Subtype.ext h')))).mono (B u).located (B v).located
-  · exact (vaneRegion_disjoint_hubs M u.val).mono (B u).located (sh v)
-  · exact M.outside.mono (sh u) (cutRailBag_subset C v)
-  · exact (vaneRegion_disjoint_hubs M v.val).symm.mono (sh u) (B v).located
-  · exact Set.disjoint_singleton.2 (hubs.injective.ne (fun h' => h (congrArg (fun a => Sum.inr
-      (Sum.inr a)) h')))
-
-private theorem cutBag_contact {u v : PinwheelVertex kept} (h : pinwheelRelation kept u v) :
-    ∃ x ∈ cutBag M C B u, ∃ y ∈ cutBag M C B v, G.Adj x y := by
-  rcases u with u | (i | a) <;> rcases v with v | (j | b) <;> try exact False.elim h
-  · obtain ⟨e, he, rfl, rfl⟩ := h
-    obtain ⟨x, hx, y, hy, hxy⟩ := segmentHalf_contact e (C ⟨e, he⟩)
-    exact ⟨x, segmentHalf_subset_cutRailBag C ⟨e, he⟩ false hx,
-      y, segmentHalf_subset_cutRailBag C ⟨e, he⟩ true hy, hxy⟩
-  · rcases h with rfl | rfl
-    · exact ⟨_, Or.inl rfl, (B j).start⟩
-    · exact ⟨_, Or.inl rfl, (B j).finish⟩
-  · obtain ⟨x, hx, he⟩ := (B i).hub b
-    exact ⟨x, hx, hubs b, rfl, he.symm⟩
-
 /-- Variable segment cuts preserve all prescribed vane and hub contacts. -/
-@[no_expose] def modelOfSegmentCuts : MinorModel (pinwheel kept) G where
-  bag := cutBag M C B
-  connected := by
-    rintro (v | (i | a))
-    · exact cutRailBag_connected C v
-    · exact (B i).connected
-    · exact singleton_connected (hubs a)
-  disjoint := cutBag_disjoint M C B
-  contact := by
-    intro u v huv
-    rcases huv.2 with h | h
-    · exact cutBag_contact M C B h
-    · obtain ⟨y, hy, x, hx, hxy⟩ := cutBag_contact M C B h
-      exact ⟨x, hx, y, hy, hxy.symm⟩
+@[no_expose] def modelOfSegmentCuts : MinorModel (pinwheel kept) G :=
+  (RetainedVanes.ofCast M B).toMinorModel C
 
 theorem modelOfSegmentCuts_bag (u : PinwheelVertex kept) :
     (modelOfSegmentCuts M C B).bag u = cutBag M C B u := by
-  rfl
+  rw [modelOfSegmentCuts, RetainedVanes.toMinorModel_bag]
+  rcases u with _ | (_ | _) <;> rfl
 
 theorem cutBag_disjoint_exterior {D : Set V} (hD : D ⊆ (S.carrier.verts ∪ range hubs)ᶜ)
     (havoid : ∀ i : kept, Disjoint D (vaneRegion M i.val)) (u : PinwheelVertex kept) :

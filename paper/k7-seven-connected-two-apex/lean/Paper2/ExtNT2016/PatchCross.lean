@@ -12,11 +12,11 @@ open Set Graph SimpleGraph GraphMinor GraphMinor.GM09 OrdinaryPinwheel
 
 variable {V : Type} {G : SimpleGraph V}
 
-private def simpleWalk {u v : V} : Surface.GraphWalk (Graph.ofSimpleGraph G) u v → G.Walk u v
+def simpleWalk {u v : V} : Surface.GraphWalk (Graph.ofSimpleGraph G) u v → G.Walk u v
   | .nil _ => .nil
   | .cons h rest => .cons (G.mem_edgeSet.mp (h.1 ▸ h.2)) (simpleWalk rest)
 
-private theorem simpleWalk_support {u v : V} (W : Surface.GraphWalk (Graph.ofSimpleGraph G) u v) :
+theorem simpleWalk_support {u v : V} (W : Surface.GraphWalk (Graph.ofSimpleGraph G) u v) :
     (simpleWalk W).support = W.support := by
   induction W with
   | nil => rfl

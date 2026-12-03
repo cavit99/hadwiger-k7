@@ -57,7 +57,7 @@ private theorem exists_footCut (A : JumpFootChoice S u) (kept : Set (Fin 52))
         change j - 1 < j
         omega
 
-private theorem exists_jumpCuts {kept : Set (Fin 52)} (A : RailJumpFeet S u v)
+theorem exists_jumpCuts {kept : Set (Fin 52)} (A : RailJumpFeet S u v)
     (hn : ¬ Cofacial S u v)
     (hu : ∀ e, A.first.support = some e → unmarked kept e)
     (hv : ∀ e, A.second.support = some e → unmarked kept e) :

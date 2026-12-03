@@ -28,12 +28,11 @@ private theorem rails_orientation {r s : Fin 2} (h : r ≠ s) :
     (r = 0 ∧ s = 1) ∨ (r = 1 ∧ s = 0) := by
   fin_cases r <;> fin_cases s <;> first | exact (h rfl).elim | decide
 
-theorem hasK7Minor_of_offLadder_jump {hubs : Fin 2 ↪ V} (M : FeasibleMould S hubs)
-    (hn : ¬ United M) {u v : V} (P : OffLadderPath S u v) (hncf : ¬ Cofacial S u v)
-    (hZ : ∀ x ∈ P.walk.support, x ∉ range hubs) : HasK7Minor G := by
-  obtain ⟨A⟩ := exists_railJumpFeet S P.start_mem P.end_mem hncf
-  obtain ⟨kept, hkept, hminor⟩ := exists_pinwheelMinor_with_jump M hn P A hncf hZ
+theorem hasK7Minor_of_railJump_extension {u v : V} (A : RailJumpFeet S u v)
+    {kept : Set (Fin 52)} (hkept : keptᶜ.ncard ≤ 3) :
+    HasK7Minor (pinwheel kept ⊔ fromEdgeSet {s(.inl A.first.label, .inl A.second.label)}) := by
   let J := pinwheel kept ⊔ fromEdgeSet {s(.inl A.first.label, .inl A.second.label)}
+  change HasK7Minor J
   have hne : (Sum.inl A.first.label : PinwheelVertex kept) ≠ .inl A.second.label :=
     fun h => A.opposite (congrArg Prod.fst (Sum.inl.inj h))
   have hadj : J.Adj (.inl A.first.label) (.inl A.second.label) := Or.inr ⟨rfl, hne⟩
@@ -46,8 +45,15 @@ theorem hasK7Minor_of_offLadder_jump {hubs : Fin 2 ↪ V} (M : FeasibleMould S h
   change JumpColumnsFar i j at hfar
   have hJ : pinwheel kept ≤ J := le_sup_left
   obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := rails_orientation hrails
-  · exact (hasK7Minor_of_remote_rail_jump hJ hfar.two_le hfar.symm.two_le hkept hadj).trans hminor
-  · exact (hasK7Minor_of_remote_rail_jump hJ hfar.symm.two_le hfar.two_le hkept hadj.symm).trans hminor
+  · exact hasK7Minor_of_remote_rail_jump hJ hfar.two_le hfar.symm.two_le hkept hadj
+  · exact hasK7Minor_of_remote_rail_jump hJ hfar.symm.two_le hfar.two_le hkept hadj.symm
+
+theorem hasK7Minor_of_offLadder_jump {hubs : Fin 2 ↪ V} (M : FeasibleMould S hubs)
+    (hn : ¬ United M) {u v : V} (P : OffLadderPath S u v) (hncf : ¬ Cofacial S u v)
+    (hZ : ∀ x ∈ P.walk.support, x ∉ range hubs) : HasK7Minor G := by
+  obtain ⟨A⟩ := exists_railJumpFeet S P.start_mem P.end_mem hncf
+  obtain ⟨_, hkept, hminor⟩ := exists_pinwheelMinor_with_jump M hn P A hncf hZ
+  exact (hasK7Minor_of_railJump_extension A hkept).trans hminor
 
 private theorem boundary_restrict {Z : Set V} (h : S.carrier.verts ⊆ Zᶜ) (F : LadderFace)
     (x : ↥Zᶜ) : x ∈ F.boundary (restrictLadder S h) ↔ x.val ∈ F.boundary S := by

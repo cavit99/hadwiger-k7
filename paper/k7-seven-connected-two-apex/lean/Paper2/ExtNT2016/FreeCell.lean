@@ -220,9 +220,11 @@ private theorem support_reversePath {u v : V} (P : OffLadderPath S u v) :
   ext x
   simp [reversePath]
 
-/-- A free cross on a quadrilateral of the subdivided ladder gives a
-seven-clique minor. The one marked rung of the cell may be discarded. -/
-theorem hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} (M : FeasibleMould S hubs) (hn : ¬ United M)
+/-- A free cell cross lifts after at most one prior vane omission,
+with the cell's marked rung among the omissions. -/
+theorem RetainedVanes.hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} {kept : Set (Fin 52)}
+    (B : RetainedVanes S hubs kept) (hkept : keptᶜ.ncard ≤ 1)
+    (hcell : ∀ j, unmarked kept (cellStep i j).1)
     (p : Fin 4 → CellPosition S i) (hm : StrictMono fun j => (p j).index)
     (P : OffLadderPath S (p 0).vertex (p 2).vertex) (Q : OffLadderPath S (p 1).vertex (p 3).vertex)
     (hP : ∀ x ∈ P.walk.support, x ∉ range hubs) (hQ : ∀ x ∈ Q.walk.support, x ∉ range hubs)
@@ -234,7 +236,6 @@ theorem hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} (M : FeasibleMould S 
     (hfree : ∀ j, ¬ (∀ k, (p k).vertex ∈ (S.path (cellStep i j).1).support ∨
       (p k).vertex ∈ (S.path (cellStep i (j + 1)).1).support)) : HasK7Minor G := by
   obtain ⟨r, hr, ho⟩ := exists_free_cell_foot_assignment p hm h₀ h₁ hfree
-  obtain ⟨E, hE, hEX⟩ := cell_rung_exclusions i
   let k (s : Fin 2) := leftCorner s - r
   let f (a : Fin 2 × Bool) : Fin 4 := if a.2 then k a.1 + 2 else k a.1
   let A (s : Fin 2) := orientCross (fun j => (p j).vertex) P Q (k s)
@@ -263,15 +264,15 @@ theorem hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} (M : FeasibleMould S 
     change r + (k s + 2) = leftCorner s + 2
     rw [← add_assoc]
     exact congrArg (· + 2) (hleft s)
-  refine hasK7Minor_of_ordered_cell_feet M hn i (fun s => (A s).walk)
-    (fun s => (A s).isPath) (fun s => (A s).nontrivial) ?_ hpair E hE
+  refine B.hasK7Minor_of_ordered_cell_feet_with_reservations hkept i (fun s => (A s).walk)
+    (fun s => (A s).isPath) (fun s => (A s).nontrivial) hpair ?_
     (fun a => (cellStep i (p (f a)).step).1) (fun a => (p (f a)).originalIndex)
     (fun a => (p (f a)).assignedFinish (r + f a))
-    (fun a => hEX (p (f a)).step)
+    (fun a => hcell (p (f a)).step)
     (fun a => ((p (f a)).assigned_index _ (hr (f a))).2)
     (fun a => ((p (f a)).assigned_index _ (hr (f a))).1)
     (fun a b => ho (f a) (f b)) ?_ ?_
-  · intro s z hz hu hv
+  · rintro s z ⟨hz, hu, hv⟩
     exact fun h => h.elim ((A s).internal_off z hz hu hv) (Ah z hz)
   · intro s
     exact ⟨rfl, ((p (f (s, false))).assigned_corner _ (hr _)).trans
@@ -280,16 +281,45 @@ theorem hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} (M : FeasibleMould S 
     exact ⟨rfl, ((p (f (s, true))).assigned_corner _ (hr _)).trans
       ((congrArg (cellCorner i) (hright s)).trans (cellCorner_right i s))⟩
 
+private theorem exists_retained_vanes_off_cell {hubs : Fin 2 ↪ V} (M : FeasibleMould S hubs)
+    (i : Fin 104) : ∃ kept : Set (Fin 52), keptᶜ.ncard ≤ 1 ∧
+      Nonempty (RetainedVanes S hubs kept) ∧ ∀ j, unmarked kept (cellStep i j).1 := by
+  classical
+  obtain ⟨excluded, hcount, hEX⟩ := cell_rung_exclusions i
+  let kept : Set (Fin 52) := (↑excluded : Set (Fin 52))ᶜ
+  have hkept : keptᶜ.ncard ≤ 1 := by
+    rw [show keptᶜ = (↑excluded : Set (Fin 52)) from compl_compl _, ncard_coe_finset]
+    exact hcount
+  let B (j : kept) : VaneBag M j.val := Classical.choice (exists_vaneBag M j.val)
+  exact ⟨kept, hkept, ⟨RetainedVanes.ofCast M B⟩, fun j a h => a.property (hEX j a.val h)⟩
+
+/-- A free cross on a quadrilateral of the subdivided ladder gives a
+seven-clique minor. The one marked rung of the cell may be discarded. -/
+theorem hasK7Minor_of_free_cell_cross {hubs : Fin 2 ↪ V} (M : FeasibleMould S hubs) (_hn : ¬ United M)
+    (p : Fin 4 → CellPosition S i) (hm : StrictMono fun j => (p j).index)
+    (P : OffLadderPath S (p 0).vertex (p 2).vertex) (Q : OffLadderPath S (p 1).vertex (p 3).vertex)
+    (hP : ∀ x ∈ P.walk.support, x ∉ range hubs) (hQ : ∀ x ∈ Q.walk.support, x ∉ range hubs)
+    (hdisj : Disjoint {x | x ∈ P.walk.support} {x | x ∈ Q.walk.support})
+    (h₀ : ∀ j, ¬ ((p 0).vertex ∈ (S.path (cellStep i j).1).support ∧
+      (p 2).vertex ∈ (S.path (cellStep i j).1).support))
+    (h₁ : ∀ j, ¬ ((p 1).vertex ∈ (S.path (cellStep i j).1).support ∧
+      (p 3).vertex ∈ (S.path (cellStep i j).1).support))
+    (hfree : ∀ j, ¬ (∀ k, (p k).vertex ∈ (S.path (cellStep i j).1).support ∨
+      (p k).vertex ∈ (S.path (cellStep i (j + 1)).1).support)) : HasK7Minor G := by
+  obtain ⟨_, hcount, ⟨B⟩, hcell⟩ := exists_retained_vanes_off_cell M i
+  exact B.hasK7Minor_of_free_cell_cross hcount hcell p hm P Q hP hQ hdisj h₀ h₁ hfree
+
 theorem OffLadderPath.support_transport {u v u' v' : V} (P : OffLadderPath S u v)
     (hu : u = u') (hv : v = v') : (hu ▸ hv ▸ P : OffLadderPath S u' v').walk.support =
       P.walk.support := by
   subst u' v'
   rfl
 
-/-- The free cell-cross conclusion stated using the boundary list that
-underlies the face society's cyclic order. -/
-theorem hasK7Minor_of_free_boundary_cross {hubs : Fin 2 ↪ V}
-    (M : FeasibleMould S hubs) (hn : ¬ United M)
+/-- A free cell cross in boundary-list order uses the retained vanes
+after clearing its marked rung. -/
+theorem RetainedVanes.hasK7Minor_of_free_boundary_cross {hubs : Fin 2 ↪ V} {kept : Set (Fin 52)}
+    (B : RetainedVanes S hubs kept) (hkept : keptᶜ.ncard ≤ 1)
+    (hcell : ∀ j, unmarked kept (cellStep i j).1)
     (q : Fin 4 → Fin ((LadderFace.cell i).boundaryList S).length) (hq : StrictMono q)
     (P : OffLadderPath S (((LadderFace.cell i).boundaryList S).get (q 0))
       (((LadderFace.cell i).boundaryList S).get (q 2)))
@@ -320,7 +350,7 @@ theorem hasK7Minor_of_free_boundary_cross {hubs : Fin 2 ↪ V}
     change (p j).index < (p k).index
     rw [hp, hp]
     exact hq hjk
-  apply hasK7Minor_of_free_cell_cross M hn p hm P' Q'
+  apply B.hasK7Minor_of_free_cell_cross hkept hcell p hm P' Q'
   · simpa only [hPs] using hP
   · simpa only [hQs] using hQ
   · simpa only [hPs, hQs] using hd
@@ -329,5 +359,25 @@ theorem hasK7Minor_of_free_boundary_cross {hubs : Fin 2 ↪ V}
   · intro j
     simpa only [hget, show (1 : Fin 4) + 2 = 3 by decide] using hsep j 1 (Or.inr rfl)
   · simpa only [hget] using hfree
+
+/-- The free cell-cross conclusion stated using the boundary list that
+underlies the face society's cyclic order. -/
+theorem hasK7Minor_of_free_boundary_cross {hubs : Fin 2 ↪ V}
+    (M : FeasibleMould S hubs) (_hn : ¬ United M)
+    (q : Fin 4 → Fin ((LadderFace.cell i).boundaryList S).length) (hq : StrictMono q)
+    (P : OffLadderPath S (((LadderFace.cell i).boundaryList S).get (q 0))
+      (((LadderFace.cell i).boundaryList S).get (q 2)))
+    (Q : OffLadderPath S (((LadderFace.cell i).boundaryList S).get (q 1))
+      (((LadderFace.cell i).boundaryList S).get (q 3)))
+    (hP : ∀ x ∈ P.walk.support, x ∉ range hubs) (hQ : ∀ x ∈ Q.walk.support, x ∉ range hubs)
+    (hd : Disjoint {x | x ∈ P.walk.support} {x | x ∈ Q.walk.support})
+    (hsep : ∀ j k : Fin 4, (k = 0 ∨ k = 1) →
+      ¬ (((LadderFace.cell i).boundaryList S).get (q k) ∈ (S.path (cellStep i j).1).support ∧
+        ((LadderFace.cell i).boundaryList S).get (q (k + 2)) ∈ (S.path (cellStep i j).1).support))
+    (hfree : ∀ j, ¬ (∀ k, ((LadderFace.cell i).boundaryList S).get (q k) ∈
+      (S.path (cellStep i j).1).support ∨ ((LadderFace.cell i).boundaryList S).get (q k) ∈
+      (S.path (cellStep i (j + 1)).1).support)) : HasK7Minor G := by
+  obtain ⟨_, hcount, ⟨B⟩, hcell⟩ := exists_retained_vanes_off_cell M i
+  exact B.hasK7Minor_of_free_boundary_cross hcount hcell q hq P Q hP hQ hd hsep hfree
 
 end Paper2.ExtNT2016
