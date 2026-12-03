@@ -106,6 +106,23 @@ import Lean
 #print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
 #print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
 #print axioms Paper2.HighTangle.lift_fan_at_anchor
+#print axioms Paper2.HighTangle.facial_cover_of_reserved_triple
+#print axioms Paper2.HighTangle.reserve_singleton_triples
+#print axioms Paper2.HighTangle.reachable_within_intact_guard
+#print axioms Paper2.HighTangle.guarded_marks_avoid_three_vertices
+#print axioms Paper2.HighTangle.rooted_triangle_of_fan_and_return
+#print axioms Paper2.HighTangle.rooted_triangle_of_three_cut_shore
+#print axioms Paper2.HighTangle.anchored_minor_of_clique_completion
+#print axioms Paper2.HighTangle.anchored_three_cut_completion
+#print axioms Paper2.HighTangle.marks_inseparable_in_clique_completion
+#print axioms Paper2.HighTangle.boundary_large_of_disjoint
+#print axioms Paper2.HighTangle.anchored_small_cut_completion
+#print axioms Paper2.HighTangle.anchored_two_cut_completion
+#print axioms Paper2.HighTangle.small_boundary_of_successive_completions
+#print axioms Paper2.HighTangle.marks_inseparable_of_guarded_region
+#print axioms Paper2.HighTangle.exists_anchored_torso_of_inseparable_marks
+#print axioms Paper2.HighTangle.AnchoredTorso.singleton_of_retained_neighbours
+#print axioms Paper2.HighTangle.AnchoredTorso.neighbourhood_of_retained_neighbours
 #print axioms Paper2.HighTangle.boundary_meets_connected_set
 #print axioms Paper2.HighTangle.pocket_misses_some_ring
 #print axioms Paper2.HighTangle.pocket_meets_inner_rim
@@ -275,6 +292,23 @@ run_cmd do
       ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
       ``Paper2.HighTangle.four_fan_of_internal_connectivity,
       ``Paper2.HighTangle.lift_fan_at_anchor,
+      ``Paper2.HighTangle.facial_cover_of_reserved_triple,
+      ``Paper2.HighTangle.reserve_singleton_triples,
+      ``Paper2.HighTangle.reachable_within_intact_guard,
+      ``Paper2.HighTangle.guarded_marks_avoid_three_vertices,
+      ``Paper2.HighTangle.rooted_triangle_of_fan_and_return,
+      ``Paper2.HighTangle.rooted_triangle_of_three_cut_shore,
+      ``Paper2.HighTangle.anchored_minor_of_clique_completion,
+      ``Paper2.HighTangle.anchored_three_cut_completion,
+      ``Paper2.HighTangle.marks_inseparable_in_clique_completion,
+      ``Paper2.HighTangle.boundary_large_of_disjoint,
+      ``Paper2.HighTangle.anchored_small_cut_completion,
+      ``Paper2.HighTangle.anchored_two_cut_completion,
+      ``Paper2.HighTangle.small_boundary_of_successive_completions,
+      ``Paper2.HighTangle.marks_inseparable_of_guarded_region,
+      ``Paper2.HighTangle.exists_anchored_torso_of_inseparable_marks,
+      ``Paper2.HighTangle.AnchoredTorso.singleton_of_retained_neighbours,
+      ``Paper2.HighTangle.AnchoredTorso.neighbourhood_of_retained_neighbours,
       ``Paper2.HighTangle.boundary_meets_connected_set,
       ``Paper2.HighTangle.pocket_misses_some_ring,
       ``Paper2.HighTangle.pocket_meets_inner_rim,

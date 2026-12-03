@@ -34,5 +34,7 @@ public import Paper2.HighTangle.SplicedRim
 public import Paper2.HighTangle.StarBypass
 public import Paper2.HighTangle.SubcubicLift
 public import Paper2.HighTangle.TerminalAnnulus
+public import Paper2.HighTangle.TorsoFaces
+public import Paper2.HighTangle.TorsoNeighbourhood
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross
