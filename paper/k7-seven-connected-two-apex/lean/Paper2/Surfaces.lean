@@ -70,3 +70,11 @@ public import Paper2.Surfaces.KleinHalfEdges
 public import Paper2.Surfaces.KleinBoxCoordinates
 public import Paper2.Surfaces.KleinSplitCircuits
 public import Paper2.Surfaces.KleinSplitRealisation
+public import Paper2.Surfaces.KleinCircleCut
+public import Paper2.Surfaces.KleinColourBlocks
+public import Paper2.Surfaces.KleinPolarBox
+public import Paper2.Surfaces.KleinPolarFaces
+public import Paper2.Surfaces.VortexRimLens
+
+public import Paper2.Surfaces.KleinSplitIntegration
+public import Paper2.Surfaces.RootedNestedLinkage

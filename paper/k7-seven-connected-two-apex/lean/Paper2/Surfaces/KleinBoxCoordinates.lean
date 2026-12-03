@@ -141,7 +141,7 @@ theorem strip_eventually_has_direction (side : Coord) {O : Set Box}
   exact ⟨w,hw,by dsimp [w]; field_simp,hY.trans (mul_comm ..)⟩
 
 
-noncomputable def boxRim (Q : closedBall (0 : ℂ) 1 ≃ₜ Box) (w : Circle) : Box :=
+@[expose] noncomputable def boxRim (Q : closedBall (0 : ℂ) 1 ≃ₜ Box) (w : Circle) : Box :=
   Q ⟨w,mem_closedBall_zero_iff.mpr (Circle.norm_coe w).le⟩
 
 /-- A polar disc chart can be read in the square after an arbitrary
