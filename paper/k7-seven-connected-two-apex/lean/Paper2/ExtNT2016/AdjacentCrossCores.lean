@@ -12,10 +12,10 @@ open Set SimpleGraph
 
 variable {V : Type} {G : SimpleGraph V}
 
-private def armInterior {o z : V} (W : G.Walk o z) (n : ℕ) : Set V :=
+def armInterior {o z : V} (W : G.Walk o z) (n : ℕ) : Set V :=
   {x | x ∈ ((W.take n).dropLast.tail).support}
 
-private theorem armInterior_properties {o z : V} (W : G.Walk o z) (hW : W.IsPath)
+theorem armInterior_properties {o z : V} (W : G.Walk o z) (hW : W.IsPath)
     {m n : ℕ} (hm : 0 < m) (hmn : m < n) (hn : n ≤ W.length) :
     armInterior W n ⊆ {x | x ∈ W.support} ∧
       o ∉ armInterior W n ∧ Disjoint (armInterior W n) {x | x ∈ (W.drop n).support} ∧

@@ -241,7 +241,7 @@ def sameSegmentShelterRegion {e : LadderEdge} {rev : Bool} {d : V}
 
 /-- A ladder vertex on the sheltered shore, away from the cut, lies
 strictly inside the span of a tripod with the fixed leg. -/
-theorem sameSegment_shelter_carrier_location {e : LadderEdge} {rev : Bool} {d : V}
+theorem sameSegment_shelter_carrier_location_in_block {e : LadderEdge} {rev : Bool} {d : V}
     (T : SameSegmentTripod S e rev d) {lo hi : ℕ}
     (hLo : ¬ sameSegmentSheltered T lo) (hHi : ¬ sameSegmentSheltered T hi)
     (hblock : ∀ j, lo < j → j < hi → sameSegmentSheltered T j)
@@ -249,13 +249,13 @@ theorem sameSegment_shelter_carrier_location {e : LadderEdge} {rev : Bool} {d : 
     (hLo' : x ≠ (directedPath S (e, rev)).getVert lo)
     (hHi' : x ≠ (directedPath S (e, rev)).getVert hi) (hL : x ≠ T.link.finish) :
     ∃ U : SameSegmentTripod S e rev d, U.leg.support = T.leg.support ∧
-      ∃ j, U.shelters j ∧ (directedPath S (e, rev)).getVert j = x := by
+      ∃ j, U.shelters j ∧ (directedPath S (e, rev)).getVert j = x ∧ lo < j ∧ j < hi := by
   suffices h : ∃ j, lo ≤ j ∧ j ≤ hi ∧ (directedPath S (e, rev)).getVert j = x by
     obtain ⟨j, hj₀, hj₁, he⟩ := h
     have hlo : lo < j := lt_of_le_of_ne hj₀ (fun h => hLo' (h.symm ▸ he.symm))
     have hhi : j < hi := lt_of_le_of_ne hj₁ (fun h => hHi' (h ▸ he.symm))
     obtain ⟨U, hleg, hspan⟩ := hblock j hlo hhi
-    exact ⟨U, hleg, j, hspan, he⟩
+    exact ⟨U, hleg, j, hspan, he, hlo, hhi⟩
   rcases hx with h | ⟨U, hleg, ⟨j, hj₀, hj₁, hj⟩, hU⟩
   · exact h
   · have hleft : lo ≤ U.left.val := by
@@ -271,6 +271,19 @@ theorem sameSegment_shelter_carrier_location {e : LadderEdge} {rev : Bool} {d : 
     · exact ⟨U.middle.val, hleft.trans hLM, hMR.trans hright, he.symm⟩
     · exact ⟨U.right.val, hleft.trans (hLM.trans hMR), hright, he.symm⟩
     · exact (hL (he.trans (T.same_leg_start U hleg))).elim
+
+theorem sameSegment_shelter_carrier_location {e : LadderEdge} {rev : Bool} {d : V}
+    (T : SameSegmentTripod S e rev d) {lo hi : ℕ}
+    (hLo : ¬ sameSegmentSheltered T lo) (hHi : ¬ sameSegmentSheltered T hi)
+    (hblock : ∀ j, lo < j → j < hi → sameSegmentSheltered T j)
+    {x : V} (hx : x ∈ sameSegmentShelterRegion T lo hi) (hxS : x ∈ S.carrier.verts)
+    (hLo' : x ≠ (directedPath S (e, rev)).getVert lo)
+    (hHi' : x ≠ (directedPath S (e, rev)).getVert hi) (hL : x ≠ T.link.finish) :
+    ∃ U : SameSegmentTripod S e rev d, U.leg.support = T.leg.support ∧
+      ∃ j, U.shelters j ∧ (directedPath S (e, rev)).getVert j = x := by
+  obtain ⟨U, hleg, j, hspan, he, _, _⟩ :=
+    sameSegment_shelter_carrier_location_in_block T hLo hHi hblock hx hxS hLo' hHi' hL
+  exact ⟨U, hleg, j, hspan, he⟩
 
 /-- There is a branch vertex away from a given segment and one extra
 vertex, since only the two branch ends belong to the segment. -/

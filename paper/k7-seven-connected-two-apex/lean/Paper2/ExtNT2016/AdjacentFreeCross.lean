@@ -215,7 +215,9 @@ theorem hasK7Minor_of_cyclic_free_cross_at_star (v : LadderVertex)
     exact ⟨fun j i _ => hsep' (.rim s j) i,
       fun j => hcover' (.rim s j) (.rim s (j + 1)) ⟨_, Or.inr rfl, Or.inl rfl⟩⟩
 
-private theorem minor_of_cyclic_escape_pair (v : LadderVertex)
+/-- A path between two legs and an escaping path from the star give
+a free cross whenever their four feet alternate. -/
+theorem hasK7Minor_of_cyclic_escape_pair (v : LadderVertex)
     (B : RetainedVanes S hubs (nonincidentMarks v)) {F : LadderFace}
     (hv : S.vertex v ∈ F.boundary S)
     (o : Fin (F.boundaryList S).length) (q : Fin 4 → Fin (F.boundaryList S).length)
@@ -229,11 +231,11 @@ private theorem minor_of_cyclic_escape_pair (v : LadderVertex)
     (hb : (F.boundaryList S).get (q 2) ∈ segmentVerts S f)
     (ha' : (F.boundaryList S).get (q 0) ≠ S.vertex v)
     (hb' : (F.boundaryList S).get (q 2) ≠ S.vertex v)
-    (hx : (F.boundaryList S).get (q 1) ∈ S.interior e ∨
-      (F.boundaryList S).get (q 1) ∈ S.interior f)
+    (hx : (F.boundaryList S).get (q 1) = S.vertex v ∨
+      (F.boundaryList S).get (q 1) ∈ S.interior e ∨ (F.boundaryList S).get (q 1) ∈ S.interior f)
     (hy : (F.boundaryList S).get (q 3) ∉ starVertices S v) : HasK7Minor G := by
   obtain ⟨hs₀, hs₁, hcover⟩ := escape_feet_are_free S he hf hef ha hb ha' hb'
-    (Or.inr hx) (fun g hg hy' => hy ⟨g, hg, hy'⟩)
+    hx (fun g hg hy' => hy ⟨g, hg, hy'⟩)
   apply hasK7Minor_of_cyclic_free_cross_at_star v B hv o q hq P Q hPQ hPZ hQZ
   · intro g i
     fin_cases i
@@ -299,14 +301,14 @@ theorem hasK7Minor_of_adjacent_cross_exterior_attachment (v : LadderVertex)
     ⟨L, hL, hLZ⟩ | ⟨L, hL, hLZ⟩
   · let k : Fin 4 → Fin 5 := ![1, 2, 3, 4]
     have hk : StrictMono k := by decide
-    exact minor_of_cyclic_escape_pair v B hv o (q ∘ k) (hq.comp hk) Q L hL.symm hQZ hLZ
-      he hf hef hb.1 hd hb' hd' (Or.inr hc) hy
+    exact hasK7Minor_of_cyclic_escape_pair v B hv o (q ∘ k) (hq.comp hk) Q L hL.symm hQZ hLZ
+      he hf hef hb.1 hd hb' hd' (Or.inr (Or.inr hc)) hy
   · let k : Fin 4 → Fin 5 := ![0, 1, 2, 4]
     have hk : StrictMono k := by decide
     have hR := reverseAdjacentPath_support P
     have hRZ : ∀ z ∈ (reverseAdjacentPath P).walk.support, z ∉ range hubs :=
       fun z hz => hPZ z ((Set.ext_iff.mp hR z).mp hz)
-    exact minor_of_cyclic_escape_pair v B hv o (q ∘ k) (hq.comp hk) (reverseAdjacentPath P) L
-      (hR.symm ▸ hL.symm) hRZ hLZ he hf hef ha hc.1 ha' hc' (Or.inl hb) hy
+    exact hasK7Minor_of_cyclic_escape_pair v B hv o (q ∘ k) (hq.comp hk) (reverseAdjacentPath P) L
+      (hR.symm ▸ hL.symm) hRZ hLZ he hf hef ha hc.1 ha' hc' (Or.inr (Or.inl hb)) hy
 
 end Paper2.ExtNT2016

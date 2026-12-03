@@ -95,7 +95,7 @@ private theorem reversed_interior {u v : V} (P : OffLadderPath S u v) :
   rw [Walk.support_reverse, List.mem_reverse]
   exact and_congr_right' and_comm
 
-private theorem segment_middle_interior (S : LadderSubdivision G) (e : LadderEdge)
+theorem segment_middle_interior (S : LadderSubdivision G) (e : LadderEdge)
     (rev : Bool) {j : ℕ} (h₀ : 0 < j) (h₁ : j < (directedPath S (e, rev)).length) :
     (directedPath S (e, rev)).getVert j ∈ S.interior e := by
   have interior (k : ℕ) (hk₀ : 0 < k) (hk₁ : k < (S.path e).length) :
@@ -112,7 +112,7 @@ private theorem segment_middle_interior (S : LadderSubdivision G) (e : LadderEdg
     rw [Walk.getVert_reverse]
     exact interior _ (by omega) (by omega)
 
-private theorem splice_initial_path {u v x z : V} (P : OffLadderPath S u v)
+theorem splice_initial_path {u v x z : V} (P : OffLadderPath S u v)
     (hx : x ∈ walkInterior P.walk) (hz : z ∈ S.carrier.verts)
     (R : G.Walk x z) (hR : R.IsPath)
     (hOff : ∀ y ∈ R.support, y ≠ z → y ∉ S.carrier.verts)

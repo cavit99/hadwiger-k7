@@ -146,3 +146,7 @@ import Paper2.ExtNT2016
 #print axioms Paper2.ExtNT2016.sameSegment_shelter_carrier_location
 #print axioms Paper2.ExtNT2016.SameSegmentTripod.exists_tunnelSpan
 #print axioms Paper2.ExtNT2016.SameSegmentAdjacentEscape.fourth_on_edge
+#print axioms Paper2.ExtNT2016.exists_tripod_or_adjacent_escape_of_counterexample
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_local_adjacent_exception
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_oriented_adjacent_exception
+#print axioms Paper2.ExtNT2016.hasK7Minor_of_sameSegment_adjacent_escape

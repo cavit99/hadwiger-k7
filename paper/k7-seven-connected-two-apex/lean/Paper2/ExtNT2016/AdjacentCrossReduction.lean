@@ -16,7 +16,7 @@ open Set SimpleGraph OrdinaryPinwheel
 
 variable {V : Type} {G : SimpleGraph V} {S : LadderSubdivision G} {hubs : Fin 2 ↪ V}
 
-private theorem directedPath_interior (S : LadderSubdivision G) (d : DirectedSegment)
+theorem directedPath_interior (S : LadderSubdivision G) (d : DirectedSegment)
     {k : ℕ} (hk₀ : 0 < k) (hk₁ : k < (directedPath S d).length) :
     (directedPath S d).getVert k ∈ S.interior d.1 := by
   obtain ⟨e, r⟩ := d
@@ -241,7 +241,7 @@ theorem hasK7Minor_of_adjacent_cross_intervals [Finite V] (M : FeasibleMould S h
         hUnion.symm ▸ (show z ∈ {z | z ∈ A.first.walk.support} ∪ {z | z ∈ A.second.walk.support} from hzA)
       exact ⟨z, hz, h.imp (fun hp => hP'.symm ▸ (hQmem z).mpr hp) (fun hq => hQ'.symm ▸ hq)⟩
 
-private theorem exists_arm_permutation (s : Fin 2) (i : Fin 104)
+theorem exists_arm_permutation (s : Fin 2) (i : Fin 104)
     {e f : LadderEdge} (he : e.incidentTo (s, i + 1)) (hf : f.incidentTo (s, i + 1)) (hef : e ≠ f) :
     ∃ σ : Fin 3 ≃ Fin 3, (starEdgeAt s i (σ 0)).val = e ∧ (starEdgeAt s i (σ 1)).val = f := by
   let E := starEdgeAt s i

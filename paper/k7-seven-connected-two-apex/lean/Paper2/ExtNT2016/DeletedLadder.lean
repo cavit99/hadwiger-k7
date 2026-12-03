@@ -69,6 +69,26 @@ theorem restrictLadder_mem_support (S : LadderSubdivision G) {U : Set V}
   rw [← inducedSegment_support S h e, List.mem_map]
   exact ⟨fun hx => ⟨x, hx, rfl⟩, fun ⟨y, hy, he⟩ => (Subtype.ext he : y = x) ▸ hy⟩
 
+theorem restrictLadder_directedPath_data (S : LadderSubdivision G) {U : Set V}
+    (h : S.carrier.verts ⊆ U) (d : DirectedSegment) :
+    (directedPath (restrictLadder S h) d).length = (directedPath S d).length ∧
+    ∀ j, ((directedPath (restrictLadder S h) d).getVert j).val = (directedPath S d).getVert j := by
+  obtain ⟨e, r⟩ := d
+  have hl := congrArg Walk.length (map_inducedSegment S h e)
+  rw [Walk.length_map] at hl
+  have hv (j : ℕ) : ((inducedSegment S h e).getVert j).val = (S.path e).getVert j := by
+    have h' := congrArg (fun P : G.Walk (S.vertex e.start) (S.vertex e.finish) => P.getVert j)
+      (map_inducedSegment S h e)
+    exact ((inducedSegment S h e).getVert_map (Embedding.induce U).toHom j).symm.trans h'
+  cases r
+  · exact ⟨hl, hv⟩
+  · refine ⟨?_, fun j => ?_⟩
+    · change (inducedSegment S h e).reverse.length = (S.path e).reverse.length
+      exact (inducedSegment S h e).length_reverse.trans (hl.trans (S.path e).length_reverse.symm)
+    · change ((inducedSegment S h e).reverse.getVert j).val = (S.path e).reverse.getVert j
+      rw [Walk.getVert_reverse, Walk.getVert_reverse, hl]
+      exact hv _
+
 theorem restrictLadder_mem_carrier (S : LadderSubdivision G) {U : Set V}
     (h : S.carrier.verts ⊆ U) (x : U) :
     x ∈ (restrictLadder S h).carrier.verts ↔ x.val ∈ S.carrier.verts := by
