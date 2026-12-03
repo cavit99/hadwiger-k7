@@ -15,7 +15,7 @@
 \title[Bipartite contractibility]{A matroid proof of bipartite contractibility}
 \author{Cavit Erginsoy}
 \email{cavit@erginsoy.com}
-\date{2 December 2026}
+\date{3 December 2026}
 
 \begin{document}
 
@@ -93,13 +93,14 @@ colour as a common endpoint of the corresponding edges of $H$. Discarding
 unused nonroot vertices and edges leaves the desired $H$-scheme.
 \end{proof}
 
-As observed in~\cite{KPR}, contractibility is equivalent to property~$(*)$ of
-Kriesell and Mohr~\cite[Definition~1]{KM}, which asks for a rooted $H$-minor
-whenever the roots form a transversal of a proper colouring and every edge
-$uv\in E(H)$ is joined by a $\{u,v\}$-coloured path: such paths form an
-$H$-scheme, while Lemma~\ref{lem:normalization} reduces any $H$-scheme to this
-setting. Theorem~\ref{thm:main} therefore establishes property~$(*)$ for every
-finite simple bipartite graph.
+Combining Lemma~\ref{lem:normalization} (as in~\cite[Remark~3.2 and
+Lemma~3.3]{KPR}) with Definition~1 of Kriesell and Mohr~\cite{KM},
+contractibility is equivalent to property~$(*)$ of~\cite{KM}, which asks for a
+rooted $H$-minor whenever the roots form a transversal of a proper colouring
+and every edge $uv\in E(H)$ is joined by a $\{u,v\}$-coloured path: such paths
+form an $H$-scheme, while Lemma~\ref{lem:normalization} reduces any $H$-scheme
+to this setting. Theorem~\ref{thm:main} therefore establishes property~$(*)$
+for every finite simple bipartite graph.
 
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
@@ -159,9 +160,10 @@ one path $P_{ab}$ for fixed $a$ and hence at most once in $M_a$. Let
 $E_a\subseteq E$ be the set of edge labels in $M_a$.
 
 Suppressing the internal $B$-coloured vertices of $P_{ab}$ and removing $r_b$
-yields a path in $M_a$ starting at $r_a$. Because every vertex of $W_a$ lies on
-some path $P_{ab}$ (or equals $r_a$ if $a$ is isolated in $H$), these projected
-paths cover $M_a$; in particular, $M_a$ is connected.
+yields a path in $M_a$ starting at $r_a$. When $a$ is isolated in $H$, we have
+$W_a=\{r_a\}$ and $M_a$ is a single vertex; otherwise every vertex of $W_a$
+lies on some path $P_{ab}$, so these projected paths cover $M_a$. In either
+case $M_a$ is connected.
 
 \begin{lemma}\label{lem:reduction}
 Suppose $X\subseteq E$ admits pairwise disjoint forests
@@ -249,7 +251,9 @@ If $R=N_A$, then each $I_a$ is a spanning tree of $M_a$. Setting
 \]
 gives pairwise disjoint branch sets in $K$ containing all prescribed roots:
 each $C_a$ is connected via the two-edge paths lifting $I_a$, and for every
-edge $ab\in E(H)$ the final edge of $P_{ab}$ joins $W_a$ to $r_b$.
+edge $ab\in E(H)$ the final edge of $P_{ab}$ joins $W_a$ to $r_b$. Lifting this
+rooted $H$-minor model from the root-preserving minor $K$ back to $G$ yields
+the required model in~$G$.
 
 Otherwise $R < N_A \leq N_B = |E|$. Let $X\subseteq E$ attain the minimum in
 Lemma~\ref{lem:union}. Since~\eqref{eq:union} equals $|E|>R$ at
@@ -414,7 +418,8 @@ and Lokshtanov~\cite[Lemmas~4.3--4.4]{KL}) bypass the extraction step for
 clique-flow eigenvalue bounds by constructing an unrooted clique minor from a
 tailored bounded-degree demand graph. Theorem~\ref{thm:radius} gives the sharp
 intrinsic radius two only for schemes of path length at most three; whether the
-general ambient-diameter depth bound of~\cite[Lemma~3.13]{BLR} holds remains
+intended general bounded-depth assertion of~\cite[Lemma~3.13]{BLR} (whose
+literal preprint statement omits independent-path disjointness) holds remains
 outside the present argument.
 
 \section*{Use of AI}
@@ -437,7 +442,7 @@ J.~ACM \textbf{57}(3) (2010), Article~13.
 J.~Edmonds,
 \href{https://doi.org/10.1007/978-3-540-68279-0_7}{\emph{Matroid partition}},
 reprinted in \emph{50 Years of Integer Programming 1958--2008},
-Springer, 2010, 199--218.
+Springer, 2010, 199--217.
 
 \bibitem{KSJ}
 B.~Kolbe and J.~Spalding-Jamieson,

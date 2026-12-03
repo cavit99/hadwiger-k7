@@ -1,8 +1,8 @@
 # Every graph with no K7-minus minor is six-colourable
 
-**Author:** Cavit Erginsoy. **Revised:** 1 December 2026.
+**Author:** Cavit Erginsoy. **Revised:** 3 December 2026.
 
-[PDF](main.pdf) · [Zenodo DOI: 10.5281/zenodo.24720654](https://doi.org/10.5281/zenodo.24720654) · [LaTeX entry point](main.tex) ·
+[PDF](main.pdf) · [arXiv:2612.04223](https://arxiv.org/abs/2612.04223) · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX entry point](main.tex) ·
 [separate internal audit](main_audit.md).
 
 Every finite simple `K7^-`-minor-free graph is six-colourable.

@@ -1,5 +1,14 @@
 # Internal manuscript audit
 
+**Verdict: GREEN.** A cold independent read-only audit on 3 December 2026 checked the full source diff against the audited 21 September 2026 baseline (`1a3868e`, `02d771ae...`) and reconstructed all theorems, hypotheses, matroid-union steps, radius-2 arguments, sharpness constructions, flow corollary and references, confirming zero mathematical gaps. Four minor editorial clarifications flagged by that audit were applied before sealing the hashes below: separating the Kündgen–Pelsmajer–Ramamurthi coloured-scheme reduction from Kriesell–Mohr's Definition 1 of property `(*)`, stating the isolated-vertex exception to projection coverage separately and retaining the explicit lift in the full-packing case, distinguishing Biswal–Lee–Rao's intended Lemma 3.13 assertion from the literal preprint wording, and correcting Edmonds's chapter page range to `199--217`. Tectonic rebuilt all six A4 pages with zero warnings and zero overfull/underfull boxes.
+
+## Sealed revision — 3 December 2026
+
+| Current artifact | SHA-256 |
+|---|---|
+| [Source](main.tex), including bibliography | `4fa7e0206dea2c73d62d18213e49aab9ce5d1de37311029ccc2acb07fe245dce` |
+| [6-page PDF](main.pdf) | `5d6322a2c24d8b7a87016dbcfb9af09920c88194cd76cd24b86db511b367ae96` |
+
 ## Editorial prose rewrite — 2 December 2026
 
 **Status:** editorial prose and layout rewrite by the editor (not yet separately
