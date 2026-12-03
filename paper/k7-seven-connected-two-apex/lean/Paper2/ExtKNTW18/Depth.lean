@@ -15,13 +15,13 @@ open Set Graph GraphMinor.GM06 GraphMinor.GM09
 
 variable {V E : Type} {S : Society V E}
 
-/-- Every gap of a linear decomposition gives a separation of order at
-most its depth, with the boundary prefix and suffix on the two sides. -/
-theorem exists_separation_at_linear_gap {n d : ℕ} {t : Fin n → V} {X : Fin n → Graph V E}
+/-- The unions of the bags on either side of a gap are a separation of
+order at most the depth of the decomposition. -/
+theorem exists_bag_separation_at_linear_gap {n d : ℕ} {t : Fin n → V} {X : Fin n → Graph V E}
     (h : S.IsLinearDecomposition t X)
     (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d) (q : ℕ) :
     ∃ L R, IsGraphSeparation S.G L R ∧
-      (∀ i : Fin n, i.val < q → t i ∈ V(L)) ∧ (∀ i : Fin n, q ≤ i.val → t i ∈ V(R)) ∧
+      (∀ i : Fin n, i.val < q → X i ≤ L) ∧ (∀ i : Fin n, q ≤ i.val → X i ≤ R) ∧
       (V(L) ∩ V(R)).ncard ≤ d := by
   let A : Set (Graph V E) := X '' {i | i.val < q}
   let B : Set (Graph V E) := X '' {i | q ≤ i.val}
@@ -60,12 +60,12 @@ theorem exists_separation_at_linear_gap {n d : ℕ} {t : Fin n → V} {X : Fin n
       edgeSet_subgraphSUnion (fun P hp => hX P (hB hp))] at heR
     obtain ⟨_, ⟨i, hi, rfl⟩, heᵢ⟩ := mem_iUnion₂.mp heL
     obtain ⟨_, ⟨j, hj, rfl⟩, heⱼ⟩ := mem_iUnion₂.mp heR
-    exact Set.disjoint_left.mp (h.edge_disjoint i j ((show i.val < j.val from lt_of_lt_of_le hi hj))) heᵢ heⱼ
+    exact Set.disjoint_left.mp (h.edge_disjoint i j (show i.val < j.val from lt_of_lt_of_le hi hj)) heᵢ heⱼ
   refine ⟨L, R, ⟨hL, hR, hV, hE, hdisj⟩, ?_, ?_, ?_⟩
   · intro i hi
-    exact (le_subgraphSUnion (fun P hp => hX P (hA hp)) ⟨i, hi, rfl⟩).vertexSet_mono (h.mem_vertexSet i)
+    exact le_subgraphSUnion (fun P hp => hX P (hA hp)) ⟨i, hi, rfl⟩
   · intro i hi
-    exact (le_subgraphSUnion (fun P hp => hX P (hB hp)) ⟨i, hi, rfl⟩).vertexSet_mono (h.mem_vertexSet i)
+    exact le_subgraphSUnion (fun P hp => hX P (hB hp)) ⟨i, hi, rfl⟩
   have hsplit {x : V} (hx : x ∈ V(L) ∩ V(R)) :
       ∃ i j : Fin n, i.val < q ∧ q ≤ j.val ∧ x ∈ V(X i) ∩ V(X j) := by
     have hxL := hx.1
@@ -92,6 +92,18 @@ theorem exists_separation_at_linear_gap {n d : ℕ} {t : Fin n → V} {X : Fin n
   have hm (c : Fin n) (hac : a ≤ c) (hcb : c ≤ b) : y ∈ V(X c) :=
     (h.inter_le a c b hac hcb).vertexSet_mono ((vertexSet_subgraphInter _ _ _).symm ▸ hab)
   exact ⟨hm u hiu hub, hm v hiv hvb⟩
+
+/-- A gap separates the corresponding two blocks of boundary vertices. -/
+theorem exists_separation_at_linear_gap {n d : ℕ} {t : Fin n → V} {X : Fin n → Graph V E}
+    (h : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d) (q : ℕ) :
+    ∃ L R, IsGraphSeparation S.G L R ∧
+      (∀ i : Fin n, i.val < q → t i ∈ V(L)) ∧ (∀ i : Fin n, q ≤ i.val → t i ∈ V(R)) ∧
+      (V(L) ∩ V(R)).ncard ≤ d := by
+  obtain ⟨L, R, hs, hl, hr, hcard⟩ := exists_bag_separation_at_linear_gap h hd q
+  exact ⟨L, R, hs, fun i hi => (hl i hi).vertexSet_mono (h.mem_vertexSet i),
+    fun i hi => (hr i hi).vertexSet_mono (h.mem_vertexSet i), hcard⟩
+
 
 private theorem ncard_le_two_mul_depth_of_fence {n d : ℕ} {t : Fin (n + 1) → V}
     {X : Fin (n + 1) → Graph V E} (h : S.IsLinearDecomposition t X)

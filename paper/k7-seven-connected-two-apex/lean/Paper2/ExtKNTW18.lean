@@ -10,3 +10,5 @@ public import Paper2.ExtKNTW18.BoundaryAlignment
 public import Paper2.ExtKNTW18.RuralGluing
 public import Paper2.ExtKNTW18.Cosmopolitan
 public import Paper2.ExtKNTW18.Reduction
+public import Paper2.ExtKNTW18.IntervalSelection
+public import Paper2.ExtKNTW18.CrossCover
