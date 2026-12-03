@@ -13,9 +13,29 @@ open GraphMinor GraphMinor.Surface GraphMinor.GM09 Set Function Graph
 
 variable {V E S : Type} [TopologicalSpace S] [T2Space S]
 
+omit [T2Space S] in
+private theorem receiver_trace_eq_of_arc_eq {G₁ G₂ R : Graph V E}
+    (Γ₁ : GraphDrawing G₁ S) (Γ₂ : GraphDrawing G₂ S) (h₁ : R ≤ G₁) (h₂ : R ≤ G₂)
+    (vertices : ∀ v : R.vertexSet,
+      (Γ₁.iso.vertexEquiv ⟨v.val, h₁.vertexSet_mono v.2⟩).val =
+      (Γ₂.iso.vertexEquiv ⟨v.val, h₂.vertexSet_mono v.2⟩).val)
+    (edges : ∀ e ∈ R.edgeSet, graphDrawingEdgeSet Γ₁ e = graphDrawingEdgeSet Γ₂ e) :
+    graphDrawingSubgraphU Γ₁ R = graphDrawingSubgraphU Γ₂ R := by
+  have vertex (v : V) (hv : v ∈ R.vertexSet) :
+      graphDrawingVertexSet Γ₁ v = graphDrawingVertexSet Γ₂ v := by
+    ext x
+    constructor
+    · rintro ⟨_, hx⟩
+      exact ⟨h₂.vertexSet_mono hv, (vertices ⟨v, hv⟩).symm.trans hx⟩
+    · rintro ⟨_, hx⟩
+      exact ⟨h₁.vertexSet_mono hv, (vertices ⟨v, hv⟩).trans hx⟩
+  exact congrArg₂ (· ∪ ·) (iUnion_congr fun v => iUnion_congr (vertex v))
+    (iUnion_congr fun e => iUnion_congr fun he => congrArg closure (edges e he))
+
 /-- Glue a clean rural presentation to the receiver interior along its
-registered rim, keeping the map of the entire rural disc. -/
-theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : Neighborhood V E}
+registered rim, keeping the map of the entire rural disc and the
+labelled traces of both subdrawings. -/
+theorem receiver_glue_registered_presentation_with_traces {K J : Graph V E} {N : Neighborhood V E}
     [Nonempty S] (inside : GraphDrawing K S) (P : Presentation N)
     (clean : P.Γ.drawing.U ∩ subBd P.Δ = ⋃ v ∈ N.Ω.bar, graphDrawingVertexSet P.Γ v)
     (hK : K ≤ J) (hN : N.G ≤ J) (hv : V(K) ∪ V(N.G) = V(J))
@@ -31,8 +51,11 @@ theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : 
       (∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
         (inside.iso.vertexEquiv v).val) ∧
       ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧ MapsTo f P.Δ B ∧ outside.drawing.U = f '' P.Γ.drawing.U ∧
-      ∀ v : V(N.G), (joint.iso.vertexEquiv ⟨v.val, hN.vertexSet_mono v.2⟩).val =
-        f (vertexPt P.Γ v.val) := by
+      (∀ v : V(N.G), (joint.iso.vertexEquiv ⟨v.val, hN.vertexSet_mono v.2⟩).val =
+        f (vertexPt P.Γ v.val)) ∧
+      (∀ R ≤ K, graphDrawingSubgraphU joint R = graphDrawingSubgraphU inside R) ∧
+      (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) ∧
+      ∃ g : S → EuclideanPlane, ContinuousOn g B ∧ LeftInvOn g f P.Δ := by
   classical
   have νinj : InjOn ν V(K) := by
     intro x hx y hy eq
@@ -68,7 +91,7 @@ theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : 
   have vin {x : V} (hx : x ∈ V(N.G)) : η x ∈ P.Γ.drawing.U := vertexPt_mem_U P.Γ hx
   have inΔ : P.Γ.drawing.U ⊆ P.Δ := P.U_subset.trans sdiff_subset
   have hcompact := P.isClosedDisc_Δ.isCompact.of_isClosed_subset P.Γ.drawing.isClosed_U inΔ
-  obtain ⟨outside, hout, _, hout_v, _, _, _⟩ :=
+  obtain ⟨outside, hout, _, hout_v, _, _, hout_trace⟩ :=
     GM09.GraphDrawing.transportOn P.Γ hcompact (hc.mono inΔ) (f_inj.mono inΔ)
   have hout_B : outside.drawing.U ⊆ B := hout.subset.trans (image_subset_iff.2 (hf.mono_left inΔ))
   have hout_bd {p : S} (hp : p ∈ outside.drawing.U) (hpb : p ∈ discBd B) :
@@ -112,11 +135,66 @@ theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : 
     rintro p ⟨hp, hp'⟩
     obtain ⟨u, hu, eq⟩ := hout_bd hp' (hab ⟨hin hp, hout_B hp'⟩)
     exact ⟨u, hshared.symm ▸ hu, (τK u (bar_K hu)).trans eq⟩
-  obtain ⟨joint, hj, hjregister⟩ :=
-    GM09.GraphDrawing.glue hK hN hv he hd τinj inside outside inτ outτ meet
-  exact ⟨outside, joint, f, hout_B, hj, (fun v =>
-    (hjregister ⟨v.val, hK.vertexSet_mono v.2⟩).trans (inτ v).symm), hc, f_inj, hf, hout,
-    fun v => (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (τN v.val v.2)⟩
+  obtain ⟨joint, hj, hjregister, hjedges⟩ :=
+    GM09.GraphDrawing.glue_edges hK hN hv he hd τinj inside outside inτ outτ meet
+  have inPos (v : K.vertexSet) :
+      (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
+        (inside.iso.vertexEquiv v).val :=
+    (hjregister ⟨v.val, hK.vertexSet_mono v.2⟩).trans (inτ v).symm
+  have outPos (v : N.G.vertexSet) :
+      (joint.iso.vertexEquiv ⟨v.val, hN.vertexSet_mono v.2⟩).val =
+        (outside.iso.vertexEquiv v).val :=
+    (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (outτ v).symm
+  have noArc {G : Graph V E} (Γ : GraphDrawing G S) {e : E} (h : e ∉ E(G)) :
+      graphDrawingEdgeSet Γ e = ∅ := by
+    simp [graphDrawingEdgeSet, h]
+  refine ⟨outside, joint, f, hout_B, hj, inPos, hc, f_inj, hf, hout,
+    fun v => (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (τN v.val v.2), ?_, ?_, ?_⟩
+  · intro R hR
+    apply receiver_trace_eq_of_arc_eq joint inside (hR.trans hK) hR
+      (fun v => inPos ⟨v.val, hR.vertexSet_mono v.2⟩)
+    intro e heR
+    rw [hjedges e, noArc outside (disjoint_left.1 hd (hR.edgeSet_mono heR)), union_empty]
+  · intro R hR
+    rw [← hout_trace R]
+    apply receiver_trace_eq_of_arc_eq joint outside (hR.trans hN) hR
+      (fun v => outPos ⟨v.val, hR.vertexSet_mono v.2⟩)
+    intro e heR
+    rw [hjedges e, noArc inside (disjoint_right.1 hd (hR.edgeSet_mono heR)), empty_union]
+  · let g (x : S) : EuclideanPlane := if hx : x ∈ B then (F.symm ⟨x, hx⟩).val else 0
+    have gval (x : B) : g x.val = (F.symm x).val := dite_eq_left x.2
+    refine ⟨g, ?_, ?_⟩
+    · rw [continuousOn_iff_continuous_domRestrict]
+      rw [show B.domRestrict g = (fun x : B => (F.symm x).val) from funext gval]
+      exact continuous_subtype_val.comp F.symm.continuous
+    · intro x hx
+      have h : (⟨f x, hf hx⟩ : B) = F ⟨x, hx⟩ := Subtype.ext (hfval ⟨x, hx⟩)
+      rw [gval ⟨f x, hf hx⟩, h, F.symm_apply_apply]
+
+/-- Glue a clean rural presentation to the receiver interior along its
+registered rim, keeping the map of the entire rural disc. -/
+theorem receiver_glue_registered_presentation_with_image {K J : Graph V E} {N : Neighborhood V E}
+    [Nonempty S] (inside : GraphDrawing K S) (P : Presentation N)
+    (clean : P.Γ.drawing.U ∩ subBd P.Δ = ⋃ v ∈ N.Ω.bar, graphDrawingVertexSet P.Γ v)
+    (hK : K ≤ J) (hN : N.G ≤ J) (hv : V(K) ∪ V(N.G) = V(J))
+    (he : E(K) ∪ E(N.G) = E(J)) (hd : Disjoint E(K) E(N.G))
+    (hshared : V(K) ∩ V(N.G) = N.Ω.bar)
+    (A : Set S) {B : Set S} (hB : IsClosedDisc B)
+    (hin : inside.drawing.U ⊆ A) (hab : A ∩ B ⊆ discBd B)
+    {ν : V → S} (e : discBd P.Δ ≃ₜ discBd B)
+    (hregister : ∀ v : V(K), (inside.iso.vertexEquiv v).val = ν v.val)
+    (align : ∀ v ∈ N.Ω.bar, ∀ z : discBd P.Δ, z.val = vertexPt P.Γ v → (e z).val = ν v) :
+    ∃ (outside : GraphDrawing N.G S) (joint : GraphDrawing J S) (f : EuclideanPlane → S),
+      outside.drawing.U ⊆ B ∧ joint.drawing.U = inside.drawing.U ∪ outside.drawing.U ∧
+      (∀ v : V(K), (joint.iso.vertexEquiv ⟨v.val, hK.vertexSet_mono v.2⟩).val =
+        (inside.iso.vertexEquiv v).val) ∧
+      ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧ MapsTo f P.Δ B ∧ outside.drawing.U = f '' P.Γ.drawing.U ∧
+      ∀ v : V(N.G), (joint.iso.vertexEquiv ⟨v.val, hN.vertexSet_mono v.2⟩).val =
+        f (vertexPt P.Γ v.val) := by
+  obtain ⟨outside, joint, f, out, glued, inPos, fc, fi, fr, trace, outPos, _, _, _⟩ :=
+    receiver_glue_registered_presentation_with_traces inside P clean hK hN hv he hd hshared
+      A hB hin hab e hregister align
+  exact ⟨outside, joint, f, out, glued, inPos, fc, fi, fr, trace, outPos⟩
 
 /-- Glue a clean rural presentation to the receiver interior along its registered rim. -/
 theorem receiver_glue_registered_presentation {K J : Graph V E} {N : Neighborhood V E}

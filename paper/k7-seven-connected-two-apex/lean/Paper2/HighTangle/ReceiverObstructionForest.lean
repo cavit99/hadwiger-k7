@@ -106,41 +106,25 @@ theorem receiver_normalize_gridlet (S : Society V E) (h : HasGridlet S) :
   · obtain ⟨U, hG, hΩ, hU⟩ := shared_gridlet_yields_crossed_paths S u v P eq h hP hm
     exact Or.inl ⟨U, hG, ⟨v 1, hΩ⟩, hU⟩
 
-/-- In the reversed-order doublecross, the third bump's first toe lies
-in both permitted endpoint sets. A connector with just that vertex is
-a witness, so the four bumps themselves contain the whole configuration. -/
-theorem receiver_reverse_doublecross_connector (S : Society V E) (u v : Fin 4 → V)
-    (P : Fin 4 → Graph V E) (hP : ∀ i, IsBump S (P i) (u i) (v i))
-    (apart : Pairwise fun i j => Disjoint (P i).vertexSet (P j).vertexSet)
-    (horder : S.Ω.IsClockwiseSeq [v 3, v 2, u 3, u 2, v 1, v 0, u 1, u 0]) :
-    IsGraphPathWithEnds S.G (Graph.noEdge {u 2} E) (u 2) (u 2) ∧
-      u 2 ∈ ((P 0).vertexSet ∪ closedSocietyInterval S.Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
-      u 2 ∈ ((P 2).vertexSet ∪ closedSocietyInterval S.Ω (v 1) (u 3)) \ {v 1, v 2, u 3} := by
-  have hu : u 2 ∈ (P 2).vertexSet := (hP 2).1.1.left_mem
-  have hΩ : u 2 ∈ S.Ω.bar := (hP 2).1.2.2.1
-  have ne (j : Fin 4) (hj : j ≠ 2) : u 2 ≠ u j ∧ u 2 ≠ v j :=
-    ⟨fun h => Set.disjoint_left.1 (apart hj.symm) hu (h.symm ▸ (hP j).1.1.left_mem),
-     fun h => Set.disjoint_left.1 (apart hj.symm) hu (h.symm ▸ (hP j).1.1.right_mem)⟩
-  have htriple : S.Ω.IsClockwiseSeq [v 3, u 2, u 1] := by
-    apply horder.of_isBoundedSubseq (lo := 0) (hi := 8)
-    refine ⟨Nat.zero_le _, fun i => 3 * i, ?_, ?_⟩
-    · intro i hi
-      change i < 3 at hi
-      interval_cases i <;> refine ⟨by simp, Nat.zero_le _, by simp, rfl⟩
-    · intro i j hij _
-      change 3 * i < 3 * j
-      omega
-  have hi : u 2 ∈ S.Ω.interval (v 3) (u 1) :=
-    ⟨⟨hΩ, fun h => h.elim (ne 3 (by decide)).2 (ne 1 (by decide)).1⟩, htriple⟩
-  refine ⟨?_, ⟨Or.inr (Or.inr hi), ?_⟩, ⟨Or.inl hu, ?_⟩⟩
-  · refine ⟨?_, GraphWalk.nil rfl, by simp [GraphWalk.IsSimple, GraphWalk.support],
-      by ext; simp [GraphWalk.support],
-      by simp [GraphWalk.edges]⟩
-    rw [Graph.noEdge_le_iff]
-    exact singleton_subset_iff.2 (S.bar_subset hΩ)
-  · simp only [mem_insert_iff, mem_singleton_iff, not_or]
-    exact ⟨(ne 1 (by decide)).1, (ne 0 (by decide)).2, (ne 3 (by decide)).2⟩
-  · simp only [mem_insert_iff, mem_singleton_iff, not_or]
-    exact ⟨(ne 1 (by decide)).2, (hP 2).1.2.1, (ne 3 (by decide)).1⟩
+/-- Read a separated doublecross in the orientation of its toes and
+connector, leaving the underlying graph and all five witness paths intact. -/
+theorem receiver_orient_doublecross (S : Society V E) (obstruction : HasSeparatedDoublecross S) :
+    ∃ U : Society V E, U.G = S.G ∧ (U.Ω = S.Ω ∨ U.Ω = S.Ω.reverse) ∧
+      ∃ (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V),
+        U.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
+        (∀ i, IsBump U (P i) (u i) (v i)) ∧
+        (Pairwise fun i j => Disjoint (P i).vertexSet (P j).vertexSet) ∧
+        IsGraphPathWithEnds U.G Q a b ∧
+        a ∈ ((P 0).vertexSet ∪ closedSocietyInterval U.Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
+        b ∈ ((P 2).vertexSet ∪ closedSocietyInterval U.Ω (v 1) (u 3)) \ {v 1, v 2, u 3} ∧
+        Disjoint (Q.vertexSet \ {a, b}) (⋃ i, (P i).vertexSet) := by
+  obtain ⟨u, v, P, Q, a, b, Ω, orientation, order, paths, apart, qpath, ha, hb, away⟩ := obstruction
+  have bar : Ω.bar = S.Ω.bar := orientation.elim (fun h => h ▸ rfl) (fun h => h ▸ rfl)
+  let U : Society V E := {S with Ω := Ω, bar_subset := bar.symm ▸ S.bar_subset}
+  refine ⟨U, rfl, orientation, u, v, P, Q, a, b, order, ?_, apart, qpath, ha, hb, away⟩
+  intro i
+  have path := paths i
+  exact ⟨⟨path.1.1, path.1.2.1, bar.symm ▸ path.1.2.2.1, bar.symm ▸ path.1.2.2.2⟩,
+    fun _ h => path.2 ⟨h.1, bar ▸ h.2⟩⟩
 
 end Paper2.HighTangle

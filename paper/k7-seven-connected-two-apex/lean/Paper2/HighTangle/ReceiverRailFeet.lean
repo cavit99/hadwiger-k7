@@ -126,9 +126,9 @@ theorem unique_inward_foot_of_rail {a b c d : V} (P : G.Walk a b) (simple : P.Is
     have hstart : f 0 ∉ inside := by simpa only [f, P.getVert_zero] using mt Or.inl start
     exact (hstart ((sameSide 0 j (Nat.zero_le _) hj avoidUpTo).2 hy.1)).elim
 
-/-- After combing, each rim vertex used to exit towards the receiver
-belongs to a distinct rail. This bounds all such ports by the rail count. -/
-theorem RailedAnnulus.combed_inward_port_bound [Finite V] {p q : ℕ}
+/-- After combing, assign each inward port to the distinct rail carrying
+its exit edge towards the receiver. -/
+theorem RailedAnnulus.combed_inward_port_rails {p q : ℕ}
     (A : RailedAnnulus G p q) (hp : 5 ≤ p) (r : Fin p) (inside : Set V)
     {B : G.Subgraph}
     (combed : A.image B ∩ A.middleFive hp ⊆ ⋃ i, A.image (A.rail i).toSubgraph)
@@ -141,7 +141,8 @@ theorem RailedAnnulus.combed_inward_port_bound [Finite V] {p q : ℕ}
     (exits : ∀ x ∈ ports, x ∈ (A.ring r).toSubgraph.verts ∧
       ∃ y ∈ inside \ (A.ring r).toSubgraph.verts, B.Adj x y ∧ A.compass.Adj x y ∧
       ((A.drawing.line x y \ {A.drawing.pt x, A.drawing.pt y}) ∩ A.middleFive hp).Nonempty) :
-    ports.ncard ≤ q := by
+    ∃ rail : ports ↪ Fin q, ∀ x : ports,
+      ∃ y ∈ inside \ (A.ring r).toSubgraph.verts, (A.rail (rail x)).toSubgraph.Adj x.val y := by
   classical
   let rim := (A.ring r).toSubgraph.verts
   have unique (i : Fin q) : ∃! x, x ∈ rim ∧
@@ -162,6 +163,24 @@ theorem RailedAnnulus.combed_inward_port_bound [Finite V] {p q : ℕ}
     intro u v he
     obtain ⟨x, _, hx⟩ := unique (rail u)
     exact Subtype.ext ((hx u.val (onRail u)).trans (hx v.val (he.symm ▸ onRail v)).symm)
-  simpa only [Nat.card_coe_set_eq, Nat.card_fin] using Nat.card_le_card_of_injective rail inj
+  exact ⟨⟨rail, inj⟩, fun x => (onRail x).2⟩
+
+/-- The inward ports of a combed subgraph are bounded by the rail count. -/
+theorem RailedAnnulus.combed_inward_port_bound [Finite V] {p q : ℕ}
+    (A : RailedAnnulus G p q) (hp : 5 ≤ p) (r : Fin p) (inside : Set V)
+    {B : G.Subgraph}
+    (combed : A.image B ∩ A.middleFive hp ⊆ ⋃ i, A.image (A.rail i).toSubgraph)
+    (start : ∀ i, A.start i ∉ inside ∪ (A.ring r).toSubgraph.verts)
+    (finish : ∀ i, A.finish i ∈ inside \ (A.ring r).toSubgraph.verts)
+    (separated : ∀ i ⦃u v⦄, (A.rail i).toSubgraph.Adj u v →
+      u ∉ (A.ring r).toSubgraph.verts → v ∉ (A.ring r).toSubgraph.verts →
+      (u ∈ inside ↔ v ∈ inside))
+    (ports : Set V)
+    (exits : ∀ x ∈ ports, x ∈ (A.ring r).toSubgraph.verts ∧
+      ∃ y ∈ inside \ (A.ring r).toSubgraph.verts, B.Adj x y ∧ A.compass.Adj x y ∧
+      ((A.drawing.line x y \ {A.drawing.pt x, A.drawing.pt y}) ∩ A.middleFive hp).Nonempty) :
+    ports.ncard ≤ q := by
+  obtain ⟨rail, _⟩ := A.combed_inward_port_rails hp r inside combed start finish separated ports exits
+  simpa only [Nat.card_coe_set_eq, Nat.card_fin] using Nat.card_le_card_of_injective rail rail.injective
 
 end Paper2.HighTangle

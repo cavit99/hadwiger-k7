@@ -145,9 +145,9 @@ private theorem receiver_cylinder_segment_in {B : Set ℂ} (convex : Convex ℝ 
     simpa only [← eq, hs', one_smul, zero_smul, add_zero] using hx
   · exact includeInterior (convex.combo_self_interior_mem_interior ha hb hs hpos one)
 
-/-- Draw the chosen cylinder rings and rails in the reference disc. Its
-only contacts with the outer boundary are the prescribed, spaced toes. -/
-theorem receiver_cylinder_plane_drawing (r q : ℕ) :
+/-- Draw all rings and rails of the reference cylinder, recording the
+arcs and the coverage by their original walks. -/
+theorem receiver_cylinder_plane_drawing_data (r q : ℕ) :
     ∃ (S : (receiverCylinderGrid r q).Subgraph) (d : PlaneEmbedding S.spanningCoe S.verts)
       (C : ∀ j : Fin r, S.spanningCoe.Walk
         (receiverCylinderLeft q j, receiverCylinderBottom j) (receiverCylinderLeft q j, receiverCylinderBottom j))
@@ -160,8 +160,13 @@ theorem receiver_cylinder_plane_drawing (r q : ℕ) :
       (∀ j, (C j).IsCycle ∧ walkVertices (C j) = receiverCylinderRingVertices q j) ∧
       (∀ i, (P i).IsPath) ∧ Pairwise (fun j k => Disjoint (walkVertices (C j)) (walkVertices (C k))) ∧
       Pairwise (fun i j => Disjoint (walkVertices (P i)) (walkVertices (P j))) ∧
-      ∀ i j, walkVertices (P i) ∩ walkVertices (C j) =
-        {(receiverCylinderColumn r i, receiverCylinderTop j)} := by
+      (∀ i j, walkVertices (P i) ∩ walkVertices (C j) =
+        {(receiverCylinderColumn r i, receiverCylinderTop j)}) ∧
+      (∀ u v, S.spanningCoe.Adj u v → d.line u v ⊆ segment ℝ (d.pt u) (d.pt v)) ∧
+      (∀ i, walkVertices (P i) = {v | v.1 = receiverCylinderColumn r i ∧
+        r + 2 ≤ v.2.val ∧ v.2.val ≤ 2 * r + 3}) ∧
+      S.verts = (⋃ j, walkVertices (C j)) ∪ (⋃ i, walkVertices (P i)) ∧
+      S.edgeSet = (⋃ j, {e | e ∈ (C j).edges}) ∪ (⋃ i, {e | e ∈ (P i).edges}) := by
   classical
   obtain ⟨C, P, hC, hP, apartC, apartP, contact⟩ := receiver_cylinder_grid_paths r q
   let S := (⨆ j, (C j).toSubgraph) ⊔ (⨆ i, (P i).toSubgraph)
@@ -236,7 +241,7 @@ theorem receiver_cylinder_plane_drawing (r q : ℕ) :
     exact SimpleGraph.Subgraph.edgeSet_mono ((le_iSup (fun i => (P i).toSubgraph) i).trans le_sup_right)
       ((P i).mem_edges_toSubgraph.2 he)
   refine ⟨S, d, fun j => (C j).transfer _ (cIn j), fun i => (P i).transfer _ (pIn i),
-    disc.1, fun _ => rfl, support, fun i => ⟨toeV i, toeBd i⟩, ?_, ?_, ?_, ?_, ?_⟩
+    disc.1, fun _ => rfl, support, fun i => ⟨toeV i, toeBd i⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro j
     exact ⟨(Walk.isCycle_transfer (cIn j)).2 (hC j).1,
       by simpa only [walkVertices, Walk.support_transfer] using (hC j).2⟩
@@ -245,5 +250,34 @@ theorem receiver_cylinder_plane_drawing (r q : ℕ) :
   · simpa only [walkVertices, Walk.support_transfer] using apartC
   · simpa only [walkVertices, Walk.support_transfer] using apartP
   · simpa only [walkVertices, Walk.support_transfer] using contact
+  · exact fun u v h => receiver_grid_drawn_line_in_segment (S.spanningCoe_le h)
+  · intro i
+    simpa only [walkVertices, Walk.support_transfer] using (hP i).2
+  · rw [SimpleGraph.Subgraph.verts_sup, SimpleGraph.Subgraph.verts_iSup, SimpleGraph.Subgraph.verts_iSup]
+    simp only [walkVertices, Walk.support_transfer, Walk.verts_toSubgraph]
+  · rw [SimpleGraph.Subgraph.edgeSet_sup, SimpleGraph.Subgraph.edgeSet_iSup,
+      SimpleGraph.Subgraph.edgeSet_iSup]
+    simp only [Walk.edges_transfer, Walk.edgeSet_toSubgraph, Walk.edgeSet]
+
+/-- Draw the chosen cylinder rings and rails in the reference disc. Its
+only contacts with the outer boundary are the prescribed, spaced toes. -/
+theorem receiver_cylinder_plane_drawing (r q : ℕ) :
+    ∃ (S : (receiverCylinderGrid r q).Subgraph) (d : PlaneEmbedding S.spanningCoe S.verts)
+      (C : ∀ j : Fin r, S.spanningCoe.Walk
+        (receiverCylinderLeft q j, receiverCylinderBottom j) (receiverCylinderLeft q j, receiverCylinderBottom j))
+      (P : ∀ i : Fin q, S.spanningCoe.Walk (receiverCylinderToe r i) (receiverCylinderFinish r i)),
+      IsClosedDisc (receiverCylinderOuter r q) ∧
+      (∀ v, d.pt v = receiverComplexCoordinates (rectangularGridPoint v)) ∧
+      d.U ⊆ interior (receiverCylinderOuter r q) ∪ range (fun i => d.pt (receiverCylinderToe r i)) ∧
+      (∀ i, receiverCylinderToe r i ∈ S.verts ∧
+        d.pt (receiverCylinderToe r i) ∈ discBd (receiverCylinderOuter r q)) ∧
+      (∀ j, (C j).IsCycle ∧ walkVertices (C j) = receiverCylinderRingVertices q j) ∧
+      (∀ i, (P i).IsPath) ∧ Pairwise (fun j k => Disjoint (walkVertices (C j)) (walkVertices (C k))) ∧
+      Pairwise (fun i j => Disjoint (walkVertices (P i)) (walkVertices (P j))) ∧
+      ∀ i j, walkVertices (P i) ∩ walkVertices (C j) =
+        {(receiverCylinderColumn r i, receiverCylinderTop j)} := by
+  obtain ⟨S, d, C, P, closed, points, support, toes, rings, rails, apartC, apartP, meet, _, _, _, _⟩ :=
+    receiver_cylinder_plane_drawing_data r q
+  exact ⟨S, d, C, P, closed, points, support, toes, rings, rails, apartC, apartP, meet⟩
 
 end Paper2.HighTangle

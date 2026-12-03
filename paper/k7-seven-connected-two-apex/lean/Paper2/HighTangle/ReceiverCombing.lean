@@ -21,9 +21,10 @@ compass can meet a new path. Reattaching the saved edges restores the
 original junction pairs, with no new intersections between chains. An
 edge of the restored path off the junctions still belongs to the
 corresponding combed chain. -/
-theorem receiver_comb_stripped_chains [Finite V] (gst : GST2022_middleFive) (k : ℕ) :
+theorem receiver_comb_stripped_chains (gst : GST2022_middleFive) (k : ℕ) :
     ∃ p₀ q₀ : ℕ, ∃ hp₀ : 5 ≤ p₀, 3 ≤ q₀ ∧
-      ∀ {p q : ℕ} (hp : p₀ ≤ p) (_hq : q₀ ≤ q) (A : RailedAnnulus G p q)
+      ∀ {V : Type} [Finite V] {G : SimpleGraph V} {p q : ℕ}
+        (hp : p₀ ≤ p) (_hq : q₀ ≤ q) (A : RailedAnnulus G p q)
         {X Y : Set V} (L : SourceLinkage G X Y) (_size : X.ncard ≤ k)
         (_apart : Disjoint X Y) (_outside : Disjoint (X ∪ Y) A.compass.verts)
         (J F : Set V) (_avoidCompass : Disjoint (J ∪ F) A.compass.verts)
@@ -47,7 +48,7 @@ theorem receiver_comb_stripped_chains [Finite V] (gst : GST2022_middleFive) (k :
             (R.walk i).toSubgraph.Adj u v := by
   obtain ⟨p₀, q₀, hp₀, hq₀, hcomb⟩ := gst k
   refine ⟨p₀, q₀, hp₀, hq₀, ?_⟩
-  intro p q hp hq A X Y L size apart outside J F avoidCompass avoidOld first last firstJ lastJ
+  intro V _ G p q hp hq A X Y L size apart outside J F avoidCompass avoidOld first last firstJ lastJ
     distinct firstEdge lastEdge
   obtain ⟨R, hr, hverts, hedges, hbelt⟩ := hcomb hp hq A L size apart outside
   have avoids (i : X) (w : V) (hw : w ∈ (R.walk i).support) : w ∉ J ∪ F := by

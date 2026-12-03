@@ -41,7 +41,9 @@ theorem IsPlanarTruncation.edge_disjointify {V E : Type} {S U : Society V E}
 
 variable {V S : Type} [TopologicalSpace S] [T2Space S] [Nonempty S] {G : SimpleGraph V}
 
-private theorem toSimpleGraph_label_iso {K : Graph V (Sym2 V)} (leHost : K ≤ Graph.ofSimpleGraph G) :
+/-- The underlying simple graph retains the host labels of all vertices
+and all edges of a drawn host subgraph. -/
+theorem receiver_toSimpleGraph_label_iso {K : Graph V (Sym2 V)} (leHost : K ≤ Graph.ofSimpleGraph G) :
     ∃ e : GraphMinor.Iso (Graph.ofSimpleGraph K.toSimpleGraph) K,
       ∀ v : K.vertexSet, e.vertexEquiv ⟨v, mem_univ v⟩ = v := by
   classical
@@ -108,7 +110,7 @@ theorem receiver_cap_of_planar_truncation [Finite V]
   obtain ⟨P, outer, joint, f, _, support, _, fc, fi, frange, outerTrace, vertices⟩ :=
     receiver_glue_rural_neighborhood_with_image inside rural left right hV hEdges noCommonEdge shared
       A disc insideA meet registered (orderN.symm ▸ order)
-  obtain ⟨e, epos⟩ := toSimpleGraph_label_iso host
+  obtain ⟨e, epos⟩ := receiver_toSimpleGraph_label_iso host
   let D' := GraphDrawing.ofIso e joint
   let R : Set L.vertexSet := {x | x.val ∈ U.Ω.bar}
   rcases P.agrees_Δ₀ with ⟨_, noBoundary⟩ | ⟨innerDisc, _, _, _⟩

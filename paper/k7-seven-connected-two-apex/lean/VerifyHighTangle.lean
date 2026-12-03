@@ -562,7 +562,7 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_simple_path_of_graph_path
 #print axioms Paper2.HighTangle.receiver_simple_paths_of_disjoint_bumps
 #print axioms Paper2.HighTangle.receiver_normalize_gridlet
-#print axioms Paper2.HighTangle.receiver_reverse_doublecross_connector
+#print axioms Paper2.HighTangle.receiver_orient_doublecross
 #print axioms Paper2.HighTangle.receiver_clockwise_doublecross_contacts
 #print axioms Paper2.HighTangle.leaves_of_disjoint_path_component
 #print axioms Paper2.HighTangle.receiver_disjoint_bumps_form_forest
@@ -634,6 +634,52 @@ import Lean
 #print axioms Paper2.HighTangle.IsPlanarTruncation.edge_disjointify
 #print axioms Paper2.HighTangle.receiver_reduce_selected_cut
 #print axioms Paper2.HighTangle.k7_minor_of_matched_receiver_society
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.exact_path_of_drawn_intersection
+#print axioms Paper2.HighTangle.receiver_strict_nested_discs
+#print axioms Paper2.HighTangle.receiver_comb_chain_family
+#print axioms Paper2.HighTangle.receiver_cylinder_plane_drawing_data
+#print axioms Paper2.HighTangle.receiver_cylinder_presentation_from_sphere
+#print axioms Paper2.HighTangle.receiver_reference_cylinder_neighborhood
+#print axioms Paper2.HighTangle.receiver_glue_registered_presentation_with_traces
+#print axioms Paper2.HighTangle.receiver_toSimpleGraph_label_iso
+#print axioms Paper2.HighTangle.receiver_clean_chosen_presentation
+#print axioms Paper2.HighTangle.receiver_draw_chosen_truncation
+#print axioms Paper2.HighTangle.receiver_assign_truncation_edges_to_neighborhood
+#print axioms Paper2.HighTangle.receiver_draw_nested_truncation
+#print axioms Paper2.HighTangle.receiver_select_transported_band
+#print axioms Paper2.HighTangle.receiver_genuine_disc_of_transported_ring
+#print axioms Paper2.HighTangle.receiver_cap_genuine_disc
+#print axioms Paper2.HighTangle.receiver_split_at_two_plane_rings
+#print axioms Paper2.HighTangle.receiverHostSubgraph
+#print axioms Paper2.HighTangle.receiverHostSubgraph_edgeSet
+#print axioms Paper2.HighTangle.receiver_plane_embedding_on_host_labels
+#print axioms Paper2.HighTangle.receiver_witness_chains
+#print axioms Paper2.HighTangle.receiver_disjoint_bump_chains
+#print axioms Paper2.HighTangle.receiver_clockwise_doublecross_chains
+#print axioms Paper2.HighTangle.receiver_literal_chain_walk
+#print axioms Paper2.HighTangle.receiver_leaf_is_unshared_end
+#print axioms Paper2.HighTangle.receiver_turtle_body_contacts
+#print axioms Paper2.HighTangle.receiver_turtle_leg_body_chains
+#print axioms Paper2.HighTangle.receiver_acyclic_sup_path_at_contact
+#print axioms Paper2.HighTangle.receiver_acyclic_turtle_body_and_legs
+#print axioms Paper2.HighTangle.RailedAnnulus.cut_at_inward_ports
+#print axioms Paper2.HighTangle.RailedAnnulus.combed_inward_port_rails
+#print axioms Paper2.HighTangle.receiver_ordered_ports_of_rural_links
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.tip_mem
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.tip_injOn
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.reverse_order
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path_left
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path_ends
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_as_bump
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_bump
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.disjoint_with_rails
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_disjoint_bumps
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_three_crossed_paths
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_unshared_gridlet
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_gridlet
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle_neck
+#print axioms Paper2.HighTangle.ReceiverBoundaryProlongation.extend_separated_doublecross
 
 open Lean Elab Command in
 run_cmd do
@@ -1198,7 +1244,7 @@ run_cmd do
       ``Paper2.HighTangle.receiver_simple_path_of_graph_path,
       ``Paper2.HighTangle.receiver_simple_paths_of_disjoint_bumps,
       ``Paper2.HighTangle.receiver_normalize_gridlet,
-      ``Paper2.HighTangle.receiver_reverse_doublecross_connector,
+      ``Paper2.HighTangle.receiver_orient_doublecross,
       ``Paper2.HighTangle.receiver_clockwise_doublecross_contacts,
       ``Paper2.HighTangle.leaves_of_disjoint_path_component,
       ``Paper2.HighTangle.receiver_disjoint_bumps_form_forest,
@@ -1269,7 +1315,53 @@ run_cmd do
       ``Paper2.HighTangle.receiver_two_apex_of_apex_deletion,
       ``Paper2.HighTangle.IsPlanarTruncation.edge_disjointify,
       ``Paper2.HighTangle.receiver_reduce_selected_cut,
-      ``Paper2.HighTangle.k7_minor_of_matched_receiver_society] do
+      ``Paper2.HighTangle.k7_minor_of_matched_receiver_society,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.exact_path_of_drawn_intersection,
+      ``Paper2.HighTangle.receiver_strict_nested_discs,
+      ``Paper2.HighTangle.receiver_comb_chain_family,
+      ``Paper2.HighTangle.receiver_cylinder_plane_drawing_data,
+      ``Paper2.HighTangle.receiver_cylinder_presentation_from_sphere,
+      ``Paper2.HighTangle.receiver_reference_cylinder_neighborhood,
+      ``Paper2.HighTangle.receiver_glue_registered_presentation_with_traces,
+      ``Paper2.HighTangle.receiver_toSimpleGraph_label_iso,
+      ``Paper2.HighTangle.receiver_clean_chosen_presentation,
+      ``Paper2.HighTangle.receiver_draw_chosen_truncation,
+      ``Paper2.HighTangle.receiver_assign_truncation_edges_to_neighborhood,
+      ``Paper2.HighTangle.receiver_draw_nested_truncation,
+      ``Paper2.HighTangle.receiver_select_transported_band,
+      ``Paper2.HighTangle.receiver_genuine_disc_of_transported_ring,
+      ``Paper2.HighTangle.receiver_cap_genuine_disc,
+      ``Paper2.HighTangle.receiver_split_at_two_plane_rings,
+      ``Paper2.HighTangle.receiverHostSubgraph,
+      ``Paper2.HighTangle.receiverHostSubgraph_edgeSet,
+      ``Paper2.HighTangle.receiver_plane_embedding_on_host_labels,
+      ``Paper2.HighTangle.receiver_witness_chains,
+      ``Paper2.HighTangle.receiver_disjoint_bump_chains,
+      ``Paper2.HighTangle.receiver_clockwise_doublecross_chains,
+      ``Paper2.HighTangle.receiver_literal_chain_walk,
+      ``Paper2.HighTangle.receiver_leaf_is_unshared_end,
+      ``Paper2.HighTangle.receiver_turtle_body_contacts,
+      ``Paper2.HighTangle.receiver_turtle_leg_body_chains,
+      ``Paper2.HighTangle.receiver_acyclic_sup_path_at_contact,
+      ``Paper2.HighTangle.receiver_acyclic_turtle_body_and_legs,
+      ``Paper2.HighTangle.RailedAnnulus.cut_at_inward_ports,
+      ``Paper2.HighTangle.RailedAnnulus.combed_inward_port_rails,
+      ``Paper2.HighTangle.receiver_ordered_ports_of_rural_links,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.tip_mem,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.tip_injOn,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.reverse_order,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path_left,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_path_ends,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_as_bump,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_bump,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.disjoint_with_rails,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_disjoint_bumps,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_three_crossed_paths,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_unshared_gridlet,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_gridlet,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_turtle_neck,
+      ``Paper2.HighTangle.ReceiverBoundaryProlongation.extend_separated_doublecross] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

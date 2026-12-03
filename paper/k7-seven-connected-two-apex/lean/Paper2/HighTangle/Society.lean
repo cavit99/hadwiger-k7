@@ -61,15 +61,17 @@ def HasGridlet (S : Society V E) : Prop :=
     ∀ i j, i ≠ j → ∀ w ∈ V(P i) ∩ V(P j),
       w = v 1 ∧ w = u 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1))
 
+/-- The order of the toes and both connector intervals are read in a
+single choice of orientation of the society boundary. -/
 def HasSeparatedDoublecross (S : Society V E) : Prop :=
-  ∃ (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V),
-    (let L := [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3]
-     S.Ω.IsClockwiseSeq L ∨ S.Ω.IsClockwiseSeq L.reverse) ∧
+  ∃ (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V) (Ω : CyclicPerm V),
+    (Ω = S.Ω ∨ Ω = S.Ω.reverse) ∧
+    Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
     (∀ i, IsBump S (P i) (u i) (v i)) ∧
     (Pairwise fun i j => Disjoint V(P i) V(P j)) ∧
     IsGraphPathWithEnds S.G Q a b ∧
-    a ∈ (V(P 0) ∪ closedSocietyInterval S.Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
-    b ∈ (V(P 2) ∪ closedSocietyInterval S.Ω (v 1) (u 3)) \ {v 1, v 2, u 3} ∧
+    a ∈ (V(P 0) ∪ closedSocietyInterval Ω (v 3) (u 1)) \ {u 1, v 0, v 3} ∧
+    b ∈ (V(P 2) ∪ closedSocietyInterval Ω (v 1) (u 3)) \ {v 1, v 2, u 3} ∧
     Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i))
 
 open Classical in
@@ -99,11 +101,11 @@ def HasTurtle (S : Society V E) : Prop :=
 def HasSocietyObstruction (S : Society V E) : Prop :=
   HasTurtle S ∨ HasThreeCrossedPaths S ∨ HasGridlet S ∨ HasSeparatedDoublecross S
 
-/-- Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8 of *K₆ minors in large
-6-connected graphs*, with nesting fixed before the cosmopolitan bound,
-as in their proof (authors' copy, pp. 38–39). -/
+/-- The deep-nest form of Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8
+of *K₆ minors in large 6-connected graphs*. The nesting parameter is
+fixed before the cosmopolitan bound (authors' copy, pp. 38–39). -/
 def KNTWlarge_1_8 : Prop :=
-  ∀ s : ℕ, ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} (S : Society V E),
+  ∀ s : ℕ, 25 ≤ s → ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} (S : Society V E),
     S.IsKConnected 6 → IsCosmopolitan S k → IsNestedSociety S s →
     IsNearlyRural S ∨
       (∃ (C : Graph V E) (U : Society V E), IsTriangle S.G C ∧

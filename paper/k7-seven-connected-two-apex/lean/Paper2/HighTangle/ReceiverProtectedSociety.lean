@@ -28,7 +28,7 @@ theorem receiver_two_apex_of_apex_deletion {V : Type} [Finite V] {G : SimpleGrap
 cosmopolitan hypothesis. The almost rural case makes the host apex;
 the other possible outcome is a nested society obstruction. -/
 theorem receiver_reduce_protected_nested_society {D : ArrangementProjection}
-    (ext : HighTangleExternalInputs D) (s : ℕ) :
+    (ext : HighTangleExternalInputs D) (s : ℕ) (depth : 25 ≤ s) :
     ∃ k : ℕ, 1 ≤ k ∧
       ∀ {V S : Type} [Finite V] [TopologicalSpace S] [T2Space S] [Nonempty S]
         {G : SimpleGraph V} (_hG : IsKConnected 6 G)
@@ -46,15 +46,19 @@ theorem receiver_reduce_protected_nested_society {D : ArrangementProjection}
         (_order : AgreesWithOArcHomeo ν E.Ω (discBd B) φ)
         (P : ℕ), P ≤ K.vertexSet.ncard → 3 ≤ P →
           (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * P → IsNestedSociety E s →
-          IsKApex 1 G ∨ ∃ U N, IsPlanarTruncation E U N ∧ IsNestedSociety U s ∧
-            HasSocietyObstruction U := by
-  obtain ⟨k, hk, reduction⟩ := receiver_reduce_to_nested_obstruction ext s
+          IsKApex 1 G ∨ ∃ U N, IsPlanarTruncation E U N ∧ U.Ω.bar.Nonempty ∧
+            IsNestedSociety U s ∧ HasSocietyObstruction U := by
+  obtain ⟨k, hk, reduction⟩ := receiver_reduce_to_nested_obstruction ext s depth
   refine ⟨k, hk, ?_⟩
   intro V S FV tS t₂ nonempty G hG hS sphere K E inside hK hE allV allE apart rim strict A B disc
     insideA meet ν φ registered order P large three margin nested
   have cosmo := receiver_cosmopolitan_of_glued_disc ext hS sphere inside hK hE allV allE apart rim A
     disc insideA meet registered order (minDegree_of_connected hG) k P large three margin
-  exact reduction hG hS sphere E inside hK hE allV allE apart rim strict A disc
-    insideA meet registered order cosmo nested
+  rcases reduction hG hS sphere E inside hK hE allV allE apart rim strict A disc
+      insideA meet registered order cosmo nested with apex | ⟨U, N, truncate, hNest, obstruction⟩
+  · exact Or.inl apex
+  · have many := cosmo U N truncate
+    have nonempty := (ncard_pos (Set.toFinite _)).1 ((show 0 < k by omega).trans_le many)
+    exact Or.inr ⟨U, N, truncate, nonempty.mono (fun _ h => h.1), hNest, obstruction⟩
 
 end Paper2.HighTangle

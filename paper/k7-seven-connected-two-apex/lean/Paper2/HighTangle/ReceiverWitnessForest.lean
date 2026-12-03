@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.ReceiverObstructionForest
 import GraphMinor.GM09.Restriction
+import GraphMinor.GM14.AnnulusRural
 
 @[expose] public section
 
@@ -40,6 +41,15 @@ private theorem receiver_restrict_clockwise {Ω Ω' : CyclicPerm V} {X : Set V}
     (order : Ω.IsRestriction X Ω') {l : List V} (h : Ω.IsClockwiseSeq l)
     (keep : ∀ v ∈ l, v ∈ X) : Ω'.IsClockwiseSeq l :=
   order.isClockwiseSeq_iff.2 ⟨fun v hv => order.1.symm ▸ ⟨h.2.1 v hv, keep v hv⟩, h⟩
+
+private theorem receiver_reverse_restriction {Ω Ω' : CyclicPerm V} {X : Set V}
+    (order : Ω.IsRestriction X Ω') : Ω.reverse.IsRestriction X Ω'.reverse := by
+  refine ⟨order.1, ?_⟩
+  intro v hv
+  have prev := Ω'.invFunBar_mem hv
+  have step := order.2 _ prev
+  rw [Ω'.toFun_invFunBar hv] at step
+  exact GM14.firstHitIn_reverse_of_firstHitIn (order.bar_subset prev) prev step
 
 private theorem receiver_restrict_turtle_neck {S : Society V E}
     {u v : V} {L : Graph V E} {Z : Set V} (neck : IsTurtleNeck S u v L Z) :
@@ -191,7 +201,7 @@ theorem receiver_obstruction_restrict_boundary (S : Society V E) (h : HasSociety
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
         exact keep (by first | apply hu | apply hv)
-  · obtain ⟨u, v, P, Q, a, b, cw, paths, apart, qpath, apos, bpos, away⟩ := doublecross
+  · obtain ⟨u, v, P, Q, a, b, Ω, orientation, cw, paths, apart, qpath, apos, bpos, away⟩ := doublecross
     let T := (range u ∪ range v) ∪ (({a, b} : Set V) ∩ S.Ω.bar)
     have hT : T ⊆ S.Ω.bar := union_subset (wb paths) inter_subset_right
     have hsize : T.ncard ≤ 12 := by
@@ -206,25 +216,28 @@ theorem receiver_obstruction_restrict_boundary (S : Society V E) (h : HasSociety
     have keepBar := of_restriction hT keep order
     have hu (i : Fin 4) : u i ∈ T := Or.inl (Or.inl (mem_range_self i))
     have hv (i : Fin 4) : v i ∈ T := Or.inl (Or.inr (mem_range_self i))
-    have closedBar {x c d : V} (hc : c ∈ S.Ω.bar) (hd : d ∈ S.Ω.bar)
-        (h : x ∈ closedSocietyInterval S.Ω c d) : x ∈ S.Ω.bar :=
-      h.elim (fun eq => eq.elim (fun e => e.symm ▸ hc) (fun e => e.symm ▸ hd))
-        (fun h' => S.Ω.interval_subset_bar _ _ h')
-    refine Or.inr (Or.inr (Or.inr ⟨u, v, P, Q, a, b, ?_, fun i =>
-      receiver_restrict_bump graph order (paths i) (keepBar (hu i)) (keepBar (hv i)),
-      apart, graph.symm ▸ qpath, ?_, ?_, away⟩))
-    · let l := [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3]
-      have hl (w : V) (hw : w ∈ l) : w ∈ X := by
-        simp only [l, List.mem_cons, List.not_mem_nil, or_false] at hw
-        rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          exact keep (by first | apply hu | apply hv)
-      exact cw.elim (fun h => Or.inl (receiver_restrict_clockwise order h hl))
-        (fun h => Or.inr (receiver_restrict_clockwise order h (fun w hw => hl w (List.mem_reverse.1 hw))))
-    · refine ⟨apos.1.elim Or.inl (fun h => Or.inr ?_), apos.2⟩
-      rw [receiver_restrict_closed_interval order (keepBar (hv 3)) (keepBar (hu 1))]
-      exact ⟨h, keepBar (Or.inr ⟨Or.inl rfl, closedBar (hT (hv 3)) (hT (hu 1)) h⟩)⟩
-    · refine ⟨bpos.1.elim Or.inl (fun h => Or.inr ?_), bpos.2⟩
-      rw [receiver_restrict_closed_interval order (keepBar (hv 1)) (keepBar (hu 3))]
-      exact ⟨h, keepBar (Or.inr ⟨Or.inr rfl, closedBar (hT (hv 1)) (hT (hu 3)) h⟩)⟩
+    have bar : Ω.bar = S.Ω.bar := orientation.elim (fun h => h ▸ rfl) (fun h => h ▸ rfl)
+    have hl (w : V) (hw : w ∈ [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3]) : w ∈ X := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+      rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        exact keep (by first | apply hu | apply hv)
+    have transport (Ψ : CyclicPerm V) (choice : Ψ = U.Ω ∨ Ψ = U.Ω.reverse)
+        (bar' : Ψ.bar = U.Ω.bar) (restriction : Ω.IsRestriction X Ψ) : HasSeparatedDoublecross U := by
+      have interval {x c d : V} (hx : x ∈ ({a, b} : Set V)) (hc : c ∈ T) (hd : d ∈ T)
+          (h : x ∈ closedSocietyInterval Ω c d) : x ∈ closedSocietyInterval Ψ c d := by
+        have hx' : x ∈ Ω.bar := h.elim
+          (fun eq => eq.elim (fun e => e.symm ▸ (bar.symm ▸ hT hc)) (fun e => e.symm ▸ (bar.symm ▸ hT hd)))
+          (fun h' => Ω.interval_subset_bar _ _ h')
+        rw [receiver_restrict_closed_interval restriction (bar'.symm ▸ keepBar hc) (bar'.symm ▸ keepBar hd)]
+        exact ⟨h, bar'.symm ▸ keepBar (Or.inr ⟨hx, bar ▸ hx'⟩)⟩
+      exact ⟨u, v, P, Q, a, b, Ψ, choice, receiver_restrict_clockwise restriction cw hl,
+        fun i => receiver_restrict_bump graph order (paths i) (keepBar (hu i)) (keepBar (hv i)),
+        apart, graph.symm ▸ qpath,
+        ⟨apos.1.elim Or.inl (fun h => Or.inr (interval (Or.inl rfl) (hv 3) (hu 1) h)), apos.2⟩,
+        ⟨bpos.1.elim Or.inl (fun h => Or.inr (interval (Or.inr rfl) (hv 1) (hu 3) h)), bpos.2⟩, away⟩
+    refine Or.inr (Or.inr (Or.inr ?_))
+    rcases orientation with eq | eq
+    · exact transport U.Ω (Or.inl rfl) rfl (eq.symm ▸ order)
+    · exact transport U.Ω.reverse (Or.inr rfl) rfl (eq.symm ▸ receiver_reverse_restriction order)
 
 end Paper2.HighTangle

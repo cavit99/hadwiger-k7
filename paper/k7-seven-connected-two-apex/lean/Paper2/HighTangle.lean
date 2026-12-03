@@ -78,6 +78,7 @@ public import Paper2.HighTangle.ReceiverCosmopolitan
 public import Paper2.HighTangle.ReceiverBand
 public import Paper2.HighTangle.ReceiverCollar
 public import Paper2.HighTangle.ReceiverCombing
+public import Paper2.HighTangle.ReceiverCombChains
 public import Paper2.HighTangle.ReceiverCombedForest
 public import Paper2.HighTangle.ReceiverCut
 public import Paper2.HighTangle.ReceiverDegrees
@@ -86,11 +87,17 @@ public import Paper2.HighTangle.ReceiverObstructions
 public import Paper2.HighTangle.ReceiverBumpForest
 public import Paper2.HighTangle.ReceiverDoublecrossForest
 public import Paper2.HighTangle.ReceiverTurtleBody
+public import Paper2.HighTangle.ReceiverTurtleForest
 public import Paper2.HighTangle.ReceiverBoundary
 public import Paper2.HighTangle.ReceiverBelt
 public import Paper2.HighTangle.ReceiverClearedDisc
 public import Paper2.HighTangle.ReceiverCap
 public import Paper2.HighTangle.ReceiverTruncationCap
+public import Paper2.HighTangle.ReceiverTruncationDrawing
+public import Paper2.HighTangle.ReceiverGenuineBand
+public import Paper2.HighTangle.ReceiverAnnularCut
+public import Paper2.HighTangle.ReceiverCompassDrawing
+public import Paper2.HighTangle.ReceiverWitnessChains
 public import Paper2.HighTangle.ReceiverWitnessForest
 public import Paper2.HighTangle.ReceiverSphericalCut
 public import Paper2.HighTangle.ReceiverSelectedCut
@@ -113,6 +120,8 @@ public import Paper2.HighTangle.ReceiverManyLayout
 public import Paper2.HighTangle.ReceiverProtectedRow
 public import Paper2.HighTangle.ReceiverCylinderRegistration
 public import Paper2.HighTangle.ReceiverCylinderRings
+public import Paper2.HighTangle.ReceiverCylinderSociety
+public import Paper2.HighTangle.ReceiverProlongation
 public import Paper2.HighTangle.ReceiverPlantedConfinement
 public import Paper2.HighTangle.RetainedWallSubdivision
 public import Paper2.HighTangle.ReceiverShellCatalogue
@@ -122,6 +131,8 @@ public import Paper2.HighTangle.ReceiverForestPorts
 public import Paper2.HighTangle.ReceiverGateways
 public import Paper2.HighTangle.ReceiverLabelling
 public import Paper2.HighTangle.ReceiverPortMove
+public import Paper2.HighTangle.ReceiverPortCut
+public import Paper2.HighTangle.ReceiverPortOrder
 public import Paper2.HighTangle.ReceiverPolygonalRegistration
 public import Paper2.HighTangle.ReceiverRailFeet
 public import Paper2.HighTangle.ReceiverSociety

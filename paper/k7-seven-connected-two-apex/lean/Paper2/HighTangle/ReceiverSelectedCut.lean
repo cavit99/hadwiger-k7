@@ -13,15 +13,21 @@ namespace Paper2.HighTangle
 
 open Set SimpleGraph Graph GraphMinor GraphMinor.GM09 GraphMinor.GM16 GraphMinor.Surface
 
+/-- The cut rim follows the exterior nest and precedes the prescribed
+number of interior guard rings. -/
+def receiverCutRing (rings guards : ℕ) : Fin (rings + 1 + guards + 1) :=
+  ⟨rings + 1, by omega⟩
+
 /-- Select a clean receiver copy and construct its exact nested exterior.
-The protected row remains inside the cut and supplies a lower bound on
-the number of strict interior host vertices. -/
+The protected row lies inside the innermost guard and supplies a lower
+bound on the number of strict interior host vertices. -/
 theorem SphericalCut.select_protected_receiver_cut
-    {n a₁ u₁ b₁ h b w r : ℕ} {H : SimpleGraph (Fin n)} {T : HostTangle H} {A₀ : Set (Fin n)}
+    {n a₁ u₁ b₁ h b w r g : ℕ} {H : SimpleGraph (Fin n)} {T : HostTangle H} {A₀ : Set (Fin n)}
     (cut : SphericalCut T A₀ a₁ u₁ b₁ h) (C : TrackedClearing cut.coreDrawing.drawing cut.designated b)
     (a : Fin n) (ha : a ∈ cut.major)
     (cleared : ∀ c ∈ cut.major, c ≠ a → cut.apexNeighbours C.drawing c = ∅)
-    (hole : Fin (b + 1) → WallRectangle w) (working : Fin (b + 1) → Fin (r + 2) → WallRectangle w)
+    (hole : Fin (b + 1) → WallRectangle w)
+    (working : Fin (b + 1) → Fin (r + 1 + g + 1) → WallRectangle w)
     (low : Fin w) (htop : ∀ c, (hole c).top = low)
     (contains : ∀ c i, (working c i).contains (hole c))
     (space : ∀ c i, low.val + 1 < (working c i).top.val)
@@ -30,15 +36,15 @@ theorem SphericalCut.select_protected_receiver_cut
     [LinearOrder ↥(receiverMultiOutside hole)]
     (S : TemplateSubdivision (receiverMultiShell hole) (cut.coreDrawing.restrictGraph C.drawing))
     {p : ℕ} (hp : 0 < p) (start : Fin (b + 1) → ℕ)
-    (startIn : ∀ c, (working c (Fin.last (r + 1))).left + 1 < start c)
-    (endIn : ∀ c, start c + p - 1 < (working c (Fin.last (r + 1))).right) :
+    (startIn : ∀ c, (working c (Fin.last (r + 1 + g))).left + 1 < start c)
+    (endIn : ∀ c, start c + p - 1 < (working c (Fin.last (r + 1 + g))).right) :
     let V := ↥({a}ᶜ : Set (Fin n))
     let G := delete H {a}
     let D := cut.coreDrawing.restrictDrawing C.subdrawing
     ∃ (c : Fin (b + 1)) (A : ∀ i, RetainedWallEnclosure (working c i) low S D)
       (K : Graph V (Sym2 V)) (E : Society V (Sym2 V)) (Γ : GraphDrawing K SphereSpace)
-      (ν : V → SphereSpace) (φ : Circle ≃ₜ discBd (interior (A (Fin.last (r + 1))).disc)ᶜ),
-      let B := (A (Fin.last (r + 1))).disc
+      (ν : V → SphereSpace) (φ : Circle ≃ₜ discBd (interior (A (receiverCutRing r g)).disc)ᶜ),
+      let B := (A (receiverCutRing r g)).disc
       let O := (interior B)ᶜ
       (∀ ⦃i j⦄, i < j → (A j).disc ⊆ interior (A i).disc) ∧
       (∀ f ∈ C.designated, Disjoint (A 0).disc f) ∧
@@ -48,14 +54,21 @@ theorem SphericalCut.select_protected_receiver_cut
       IsClosedDisc O ∧ Γ.drawing.U ⊆ B ∧ B ∩ O ⊆ discBd O ∧
       (∀ v : K.vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val) ∧
       AgreesWithOArcHomeo ν E.Ω (discBd O) φ ∧ IsNestedSociety E r ∧
-      p ≤ (K.vertexSet \ E.G.vertexSet).ncard := by
+      p ≤ (K.vertexSet \ E.G.vertexSet).ncard ∧
+      (∀ i, receiverCutRing r g ≤ i →
+        ∃ R, IsGraphCircuit K R ∧ frontier (A i).disc = graphDrawingSubgraphU Γ R) ∧
+      ∃ (x y : cut.coreDrawing.SurvivingVertices C.drawing)
+        (path : (cut.coreDrawing.restrictGraph C.drawing).Walk x y),
+        path.IsPath ∧ p ≤ (walkVertices path).ncard ∧
+        D.walkTrace path ⊆ interior (A (Fin.last (r + 1 + g))).disc := by
   classical
   intro V G D
   obtain ⟨c, A, nested, clean⟩ := receiver_many_clean_working_discs hole working low htop contains space
     nest columns S D C.designated C.designated_faces (by simpa using C.bound)
-  let inner := Fin.last (r + 1)
-  let mid (i : Fin r) : Fin (r + 2) := i.succ.castSucc
-  have firstMid (i : Fin r) : (0 : Fin (r + 2)) < mid i := by
+  let inner := receiverCutRing r g
+  let guard := Fin.last (r + 1 + g)
+  let mid (i : Fin r) : Fin (r + 1 + g + 1) := ⟨i.val + 1, by have := i.isLt; omega⟩
+  have firstMid (i : Fin r) : (0 : Fin (r + 1 + g + 1)) < mid i := by
     change 0 < i.val + 1
     omega
   have midLast (i : Fin r) : mid i < inner := by
@@ -63,6 +76,11 @@ theorem SphericalCut.select_protected_receiver_cut
     exact Nat.succ_lt_succ i.isLt
   have middle (i j : Fin r) (hij : i < j) : mid i < mid j := Nat.succ_lt_succ hij
   have hA : (A inner).disc ⊆ interior (A 0).disc := nested (by change 0 < r + 1; omega)
+  have guardInside : interior (A guard).disc ⊆ interior (A inner).disc := by
+    have le : inner ≤ guard := by change r + 1 ≤ r + 1 + g; omega
+    rcases le.lt_or_eq with lt | eq
+    · exact interior_subset.trans (nested lt)
+    · rw [eq]
   have upper : {v : WallVertex w | low ≤ v.2} ⊆ receiverMultiOutside hole := by
     intro v hv d hd
     exact hd.2.2.2.not_ge ((htop d).symm ▸ hv)
@@ -89,31 +107,41 @@ theorem SphericalCut.select_protected_receiver_cut
   have edges (x y : cut.coreDrawing.SurvivingVertices C.drawing)
       (e : (cut.coreDrawing.restrictGraph C.drawing).Adj x y) :
       (cut.coreDrawing.edge ⟨s(incl x, incl y), incl.map_adj e⟩).val = (D.edge ⟨s(x, y), e⟩).val := rfl
-  let ring (i : Fin (r + 2)) := (S.liftWalk (A i).circuit).map incl
-  have simple (i : Fin (r + 2)) := (S.liftWalk_isCycle (A i).isCycle).map inj
-  have drawnRing (i : Fin (r + 2)) : frontier (A i).disc = cut.coreDrawing.walkTrace (ring i) :=
+  let ring (i : Fin (r + 1 + g + 1)) := (S.liftWalk (A i).circuit).map incl
+  have ringCycle (i : Fin (r + 1 + g + 1)) := (S.liftWalk_isCycle (A i).isCycle).map inj
+  have drawnRing (i : Fin (r + 1 + g + 1)) : frontier (A i).disc = cut.coreDrawing.walkTrace (ring i) :=
     (A i).frontier_eq.trans (congrArg Drawing.U
       (D.walkDrawing_map_eq cut.coreDrawing incl positions edges (S.liftWalk (A i).circuit))).symm
   obtain ⟨K, E, Γ, ν, φ, f, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
-      drawn, meet, pos, order, nesting, _, strict⟩ :=
+      drawn, meet, pos, order, nesting, _, strict, inRings⟩ :=
     cut.receiver_nested_exterior_after_clearing C a ha cleared (A inner).isClosedDisc (A 0).isClosedDisc
-      exit clean hA (ring inner) (ring 0) (simple inner) (simple 0)
+      exit clean hA (ring inner) (ring 0) (ringCycle inner) (ringCycle 0)
       (drawnRing inner) (drawnRing 0) (fun i => (A (mid i)).disc)
-      (fun i => incl (S.vertex (A (mid i)).anchor)) (fun i => ring (mid i)) (fun i => simple (mid i))
+      (fun i => incl (S.vertex (A (mid i)).anchor)) (fun i => ring (mid i)) (fun i => ringCycle (mid i))
       (fun i => (A (mid i)).isClosedDisc) (fun i => drawnRing (mid i))
       (fun i => ⟨nested (midLast i), nested (firstMid i)⟩) (fun i j hij => nested (middle i j hij))
-  obtain ⟨u, v, path, _, size, stay⟩ := (A inner).lift_protected_row upper hp (startIn c) (endIn c)
-    low le_rfl (Nat.lt_of_succ_lt (space c inner))
+  obtain ⟨u, v, path, simple, size, stay⟩ := (A guard).lift_protected_row upper hp (startIn c) (endIn c)
+    low le_rfl (Nat.lt_of_succ_lt (space c guard))
   have enough := size.trans (ncard_le_ncard_of_injOn (f ∘ incl)
-    (fun x hx => strict (incl x) ((positions x).symm ▸ stay (D.vertex_mem_walkTrace path hx)))
+    (fun x hx => strict (incl x) ((positions x).symm ▸ guardInside (stay (D.vertex_mem_walkTrace path hx))))
     (f.injective.comp inj).injOn)
-  exact ⟨c, A, K, E, Γ, ν, φ, nested, clean, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
-    drawn, meet, pos, order, nesting, enough⟩
+  refine ⟨c, A, K, E, Γ, ν, φ, nested, clean, hK, hE, meetV, allV, allE, edgeApart, outerDisc,
+    drawn, meet, pos, order, nesting, enough, ?_, u, v, path, simple, size, stay⟩
+  intro i hi
+  have trace : cut.coreDrawing.walkTrace (ring i) ⊆ (A inner).disc := by
+    rw [← drawnRing i]
+    refine (A i).isClosedDisc.isClosed.frontier_subset.trans ?_
+    rcases hi.lt_or_eq with hj | rfl
+    · exact (nested hj).trans interior_subset
+    · exact Subset.rfl
+  obtain ⟨R, hR, traceEq, _⟩ := inRings (ring i) (ringCycle i) trace
+  exact ⟨R, hR, (drawnRing i).trans traceEq.symm⟩
 
 /-- In a selected protected receiver, the two rural outcomes are settled
 in the original host. In the obstruction outcome the retained collar
 owns no edge of the truncated society. -/
-theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTangleExternalInputs D) (r : ℕ) :
+theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTangleExternalInputs D)
+    (r : ℕ) (depth : 25 ≤ r) :
     ∃ k : ℕ, 1 ≤ k ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}, IsSevenConnected G →
       ∀ a : V, let X := ↥({a}ᶜ : Set V)
       let H := delete G {a}
@@ -129,8 +157,9 @@ theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTang
           ∀ p : ℕ, 3 ≤ p → (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * p →
           p ≤ (K.vertexSet \ E.G.vertexSet).ncard → IsNestedSociety E r →
           IsTwoApex G ∨ ∃ U N, IsPlanarTruncation E U N ∧
-            Disjoint N.G.edgeSet U.G.edgeSet ∧ IsNestedSociety U r ∧ HasSocietyObstruction U := by
-  obtain ⟨k, hk, reduce⟩ := receiver_reduce_protected_nested_society ext r
+            Disjoint N.G.edgeSet U.G.edgeSet ∧ U.Ω.bar.Nonempty ∧
+            IsNestedSociety U r ∧ HasSocietyObstruction U := by
+  obtain ⟨k, hk, reduce⟩ := receiver_reduce_protected_nested_society ext r depth
   refine ⟨k, hk, ?_⟩
   intro V fv G connected a X H K E Γ hK hE allV allE apart rim A O disc inside meet ν φ
     register order p hp margin size nested
@@ -141,9 +170,9 @@ theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTang
   let : Nonempty SphereSpace := ⟨(disc.isOArc_discBd.some (1 : Circle)).val⟩
   rcases reduce conn sphereSpace_isClosedSurface sphereSpace_isSphere E Γ hK hE allV allE apart rim
     strict A disc inside meet register order p (size.trans (ncard_le_ncard sdiff_subset)) hp margin nested with
-    apex | ⟨U, N, truncate, hU, obstruction⟩
+    apex | ⟨U, N, truncate, nonempty, hU, obstruction⟩
   · exact Or.inl (receiver_two_apex_of_apex_deletion a apex)
   · obtain ⟨M, truncation, _, _, _, _, edgeApart⟩ := truncate.edge_disjointify
-    exact Or.inr ⟨U, M, truncation, edgeApart, hU, obstruction⟩
+    exact Or.inr ⟨U, M, truncation, edgeApart, nonempty, hU, obstruction⟩
 
 end Paper2.HighTangle

@@ -120,6 +120,37 @@ theorem LiteralPlaneDisc.draw_cut_collar [Finite V]
     obtain ⟨t, _, eq, place⟩ := arcs ⟨e, he⟩
     exact place (eq ▸ hz)
 
+private theorem receiver_mapped_core_circuit (f : U ↪ V) {N : Graph V (Sym2 V)}
+    {z : U} (P : Q.Walk z z) (cycle : P.IsCycle)
+    (vertices : ∀ u ∈ P.support, f u ∈ N.vertexSet)
+    (links : ∀ ⦃u v⦄, s(u, v) ∈ P.edges → Q.Adj u v → N.IsLink s(f u, f v) (f u) (f v)) :
+    ∃ C : Graph V (Sym2 V), IsGraphCircuit N C ∧
+      C.vertexSet = f '' {v | v ∈ P.support} ∧ C.edgeSet = Sym2.map f '' {e | e ∈ P.edges} := by
+  let incl : Q →g Q.map f := ⟨f, fun h => map_adj_apply.2 h⟩
+  let W := P.map incl
+  have verts (v : V) (hv : v ∈ W.support) : v ∈ N.vertexSet := by
+    rw [Walk.support_map, List.mem_map] at hv
+    obtain ⟨u, hu, rfl⟩ := hv
+    exact vertices u hu
+  have edges {x y : V} (he : s(x, y) ∈ W.edges) (e : (Q.map f).Adj x y) : N.IsLink s(x, y) x y := by
+    obtain ⟨u, v, huv, rfl, rfl⟩ := (SimpleGraph.map_adj f Q x y).1 e
+    rw [Walk.edges_map, List.mem_map] at he
+    obtain ⟨a, ha, eq⟩ := he
+    change Sym2.map f a = Sym2.map f s(u, v) at eq
+    exact links (Sym2.map.injective f.injective eq ▸ ha) huv
+  obtain ⟨C, hC, vC, eC⟩ := receiver_circuit_of_cycle W (cycle.map f.injective) verts (@edges)
+  refine ⟨C, hC, ?_, ?_⟩
+  · rw [vC]
+    ext x
+    change x ∈ (P.map incl).support ↔ _
+    rw [Walk.support_map, List.mem_map]
+    rfl
+  · rw [eC]
+    ext e
+    change e ∈ (P.map incl).edges ↔ _
+    rw [Walk.edges_map, List.mem_map]
+    rfl
+
 /-- Every ring strictly between the cut rims is a circuit of the collar
 on the original host labels. -/
 theorem LiteralPlaneDisc.cut_collar_circuit {A B : Set SphereSpace}
@@ -130,24 +161,16 @@ theorem LiteralPlaneDisc.cut_collar_circuit {A B : Set SphereSpace}
     ∃ C : Graph V (Sym2 V), IsGraphCircuit N C ∧
       C.vertexSet = f '' {v | v ∈ P.support} ∧ C.edgeSet = Sym2.map f '' {e | e ∈ P.edges} := by
   intro N
-  let incl : Q →g Q.map f := ⟨f, fun h => map_adj_apply.2 h⟩
-  let W := P.map incl
   have outside {u : U} (hu : D.vertexPoint u ∈ D.walkTrace P) : f u ∈ Iᶜ := by
     intro hx
     obtain ⟨v, he, hv⟩ := (strict (f u)).1 hx
     exact (between hu).2 (interior_subset (f.injective he ▸ hv))
-  have vertices (v : V) (hv : v ∈ W.support) : v ∈ N.vertexSet := by
-    rw [Walk.support_map, List.mem_map] at hv
-    obtain ⟨u, hu, rfl⟩ := hv
+  refine receiver_mapped_core_circuit f P cycle ?_ ?_
+  · intro u hu
     have hp := D.vertex_mem_walkTrace P hu
     have hv : f u ∈ R.vertices := R.vertices_eq.symm ▸ mem_image_of_mem f (between hp).1
     exact ⟨hv, outside hp⟩
-  have edges {x y : V} (he : s(x, y) ∈ W.edges) (e : (Q.map f).Adj x y) : N.IsLink s(x, y) x y := by
-    obtain ⟨u, v, huv, rfl, rfl⟩ := (SimpleGraph.map_adj f Q x y).1 e
-    rw [Walk.edges_map, List.mem_map] at he
-    obtain ⟨a, ha, eq⟩ := he
-    change Sym2.map f a = Sym2.map f s(u, v) at eq
-    have original : s(u, v) ∈ P.edges := Sym2.map.injective f.injective eq ▸ ha
+  · intro u v original huv
     have trace := D.edge_subset_walkTrace P huv original
     have link := R.portion_link huv (trace.trans (between.trans sdiff_subset))
     have noInner : s(f u, f v) ∉ L.portion.edgeSet := by
@@ -163,18 +186,6 @@ theorem LiteralPlaneDisc.cut_collar_circuit {A B : Set SphereSpace}
     have point (a : U) (h : a ∈ s(u, v)) := outside (trace ((D.incident a ⟨s(u, v), huv⟩).2 h))
     exact ⟨noInner, link, ⟨link.left_mem, point u (Sym2.mem_mk_left _ _)⟩,
       ⟨link.right_mem, point v (Sym2.mem_mk_right _ _)⟩⟩
-  obtain ⟨C, hC, vC, eC⟩ := receiver_circuit_of_cycle W (cycle.map f.injective) vertices (@edges)
-  refine ⟨C, hC, ?_, ?_⟩
-  · rw [vC]
-    ext x
-    change x ∈ (P.map incl).support ↔ _
-    rw [Walk.support_map, List.mem_map]
-    rfl
-  · rw [eC]
-    ext e
-    change e ∈ (P.map incl).edges ↔ _
-    rw [Walk.edges_map, List.mem_map]
-    rfl
 
 /-- Two strictly nested literal cuts and the drawn rings between them
 give a nested exterior society of the host. The two boundary orders
@@ -332,7 +343,10 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
       A ∩ O ⊆ discBd O ∧ (∀ v : K.vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val) ∧
       AgreesWithOArcHomeo ν E.Ω (discBd O) φ ∧ IsNestedSociety E r ∧
       (∀ u, (f u).val = u.val) ∧ (∀ u, cut.coreDrawing.vertexPoint u ∈ interior A →
-        f u ∈ K.vertexSet \ E.G.vertexSet) := by
+        f u ∈ K.vertexSet \ E.G.vertexSet) ∧
+      ∀ {u : cut.coreVertices} (W : cut.coreGraph.Walk u u), W.IsCycle → cut.coreDrawing.walkTrace W ⊆ A →
+        ∃ R, IsGraphCircuit K R ∧ graphDrawingSubgraphU Γ R = cut.coreDrawing.walkTrace W ∧
+          R.vertexSet = f '' {v | v ∈ W.support} := by
   intro V G O
   let : Nonempty cut.coreVertices := ⟨x⟩
   have sub := inside.trans interior_subset
@@ -371,12 +385,12 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
     boundary I J X Y left right ix jy locI locJ locX locY (incident R strictR incidenceR)
     Δ z W cycle disc rim between nested
   let E := receiverCutSociety G L.portion I Ω hΩ
-  obtain ⟨hK, Γ, supp, point, _⟩ := draw_receiver_disc_portion L.drawing hostL L.chart L.chart_open.isEmbedding
+  obtain ⟨hK, Γ, supp, point, edge⟩ := draw_receiver_disc_portion L.drawing hostL L.chart L.chart_open.isEmbedding
   obtain ⟨eHost, meetV, allV, allE, apart⟩ := receiver_cut_decomposition hK I Ω hΩ
     (bar.symm ▸ left) (incident L strictL incidenceL)
   obtain ⟨discO, bdO⟩ := sphere_exterior_disc sphereSpace_isClosedSurface sphereSpace_isSphere hA
   let ν := cut.coreDrawing.vertexPoint ∘ Function.invFun f
-  refine ⟨L.portion, E, Γ, ν, φ, f, hK, eHost, meetV, allV, allE, apart, discO, ?_, ?_, ?_, order, nest, hf, ?_⟩
+  refine ⟨L.portion, E, Γ, ν, φ, f, hK, eHost, meetV, allV, allE, apart, discO, ?_, ?_, ?_, order, nest, hf, ?_, ?_⟩
   · rw [supp]
     rintro _ ⟨w, hw, rfl⟩
     exact L.drawing_inside hw
@@ -393,5 +407,29 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
   · intro u hu
     have hi : f u ∈ I := (locI _).2 ⟨u, rfl, hu⟩
     exact ⟨strictL hi, fun h => h hi⟩
+  · intro u W hw hTrace
+    obtain ⟨C', hC', hV, hE⟩ := receiver_mapped_core_circuit f W hw
+      (N := L.portion) (fun v hv => show f v ∈ L.vertices from
+        L.vertices_eq.symm ▸ mem_image_of_mem f (hTrace (cut.coreDrawing.vertex_mem_walkTrace W hv)))
+      (fun _ _ he adj => L.portion_link adj ((cut.coreDrawing.edge_subset_walkTrace W adj he).trans hTrace))
+    refine ⟨C', hC', receiver_exact_walk_trace cut.coreDrawing f Γ hC'.1 W hV hE ?_ ?_, hV⟩
+    · intro v
+      have hv : v.val ∈ L.vertices := v.2
+      have hw : v.val ∈ f '' (cut.coreDrawing.vertexPoint ⁻¹' A) := L.vertices_eq ▸ hv
+      obtain ⟨w, _, eq⟩ := hw
+      exact ⟨w, eq, (point v).trans (by rw [← eq, L.vertex_position])⟩
+    · intro e
+      obtain ⟨v, w, link⟩ := L.portion.exists_isLink_of_mem_edgeSet e.2
+      have same : e.val = s(v, w) := link.1.1
+      have adj : e.val ∈ L.graph.edgeSet := link.1.2
+      obtain ⟨v', w', original, rfl, rfl, place⟩ :=
+        (L.edge_eq v w).1 (L.graph.mem_edgeSet.1 (same ▸ adj))
+      let t : cut.coreGraph.edgeSet := ⟨s(v', w'), original⟩
+      have h' : L.portion.IsLink s(f v', f w') (f v') (f w') := same ▸ link
+      have eq := edge (f v') (f w') h'
+      rw [L.line_position v' w' original, image_preimage_eq_of_subset (place.trans L.disc_in_range)] at eq
+      have label : (⟨e.val, e.2⟩ : ((Graph.ofSimpleGraph L.graph).induce L.vertices).edgeSet) =
+        ⟨s(f v', f w'), h'.edge_mem⟩ := Subtype.ext same
+      exact ⟨t, same.symm, (congrArg (fun z => closure (Γ.iso.edgeEquiv z).val) label).trans eq⟩
 
 end Paper2.HighTangle
