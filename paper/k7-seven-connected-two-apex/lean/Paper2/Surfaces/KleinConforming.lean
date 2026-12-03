@@ -1,6 +1,8 @@
 module
 
 public import Paper2.Surfaces.KleinFacialDisks
+public import Paper2.Surfaces.KleinFixedExclusion
+public import Paper2.Surfaces.KleinSubdivisionRealisation
 public import Paper2.Surfaces.KleinSurfaceTopology
 public import GraphMinor.GM11.Section6
 
@@ -20,6 +22,7 @@ structure FacialDrawing (s : SurfaceKind) {V : Type} (G : SimpleGraph V) (D : Di
   isOpen : ∀ C, IsOpen (face C)
   disjoint_faces : Pairwise fun C C' => Disjoint (face C) (face C')
   off_support : ∀ C, Disjoint drawing.drawing.U (face C)
+  covers : drawing.drawing.Uᶜ = ⋃ C, face C
   closed_disc : ∀ C, IsClosedDisc (closure (face C))
   disc_interior : ∀ C, closure (face C) \ discBd (closure (face C)) = face C
   boundary : ∀ C, discBd (closure (face C)) =
@@ -83,6 +86,20 @@ theorem Split.lift_injOn_circuits {V : Type} {G : SimpleGraph V} {v : V} (S : Sp
   · obtain ⟨y,hxy⟩ := circuit_vertex_incident hP h
     exact C.edge_vert (adj_le hLift.symm hxy)
 
+/-- A locally planar subdivision of a closed facial drawing realises
+the whole host on the same surface. -/
+theorem FacialDrawing.realise_subdivision {s : SurfaceKind} [T2Space s.Space]
+    {V W : Type} [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
+    {D : Disks G} (F : FacialDrawing s G D) (M : Subdivision G H)
+    (hIncident : ∀ v, ∃ w, G.Adj v w)
+    (hLocal : LocallyPlanar (M.image ⊤) (M.image '' D)) : HasSurfaceEmbedding s H := by
+  refine M.exists_surface_drawing_of_locallyPlanar F.drawing hIncident hLocal F.circuit
+    (fun C => closure (F.face C)) F.closed_disc F.boundary ?_ ?_
+  · intro C C' hne
+    simpa only [F.disc_interior] using F.disjoint_faces hne
+  · intro C
+    simpa only [F.disc_interior] using F.off_support C
+
 end Paper2.Surfaces.HegdeThomas
 
 namespace Paper2.Surfaces.KleinSquareMesh
@@ -136,6 +153,10 @@ noncomputable def facialDrawing {j : ℕ} (hj : 4 ≤ j) :
     Classical.choose_spec (show C.val ∈ range facialDisk by
       rw [← triangular_disks_are_facial hj]
       exact C.property)
+  have hSurj : Function.Surjective cell := by
+    intro c
+    exact ⟨⟨facialDisk c,facialDisk_mem hj c⟩,
+      facialDisk_injective hj (hCell ⟨facialDisk c,facialDisk_mem hj c⟩)⟩
   have hOff (c : Cell j) : Disjoint (drawing hj).drawing.U (face c) := by
     refine Set.disjoint_left.mpr fun x hx hFace => ?_
     apply (show x ∈ (drawing hj).drawing.Uᶜ by
@@ -152,10 +173,20 @@ noncomputable def facialDrawing {j : ℕ} (hj : 4 ≤ j) :
     disjoint_faces := fun C C' h => faces_disjoint
       (fun he => h (Subtype.ext ((hCell C).symm.trans ((congrArg facialDisk he).trans (hCell C')))))
     off_support := fun C => hOff (cell C)
+    covers := ?_
     closed_disc := fun C => closedDisc_closure_face hj (cell C)
     disc_interior := ?_
     boundary := ?_
     circuit := (triangular_disks hj).1 }
+  · rw [faces_cover hj]
+    ext x
+    simp only [mem_iUnion]
+    constructor
+    · rintro ⟨c,hc⟩
+      obtain ⟨C,rfl⟩ := hSurj c
+      exact ⟨C,hc⟩
+    · rintro ⟨C,hC⟩
+      exact ⟨cell C,hC⟩
   · intro C
     rw [hBd, frontier, (face_isOpenDisc (cell C)).1.interior_eq]
     ext x
@@ -164,5 +195,47 @@ noncomputable def facialDrawing {j : ℕ} (hj : 4 ≤ j) :
       fun h => ⟨subset_closure h, fun he => he.2 h⟩⟩
   · intro C
     rw [hBd, facialDisk_frontier hj, hCell]
+
+private theorem mesh_incident {j : ℕ} (hj : 4 ≤ j) (v : Vertex j) :
+    ∃ w, (kleinMesh j).Adj v w := by
+  change ((kleinMesh j).neighborSet v).Nonempty
+  apply nonempty_of_ncard_ne_zero
+  have hD : 4 ≤ ((kleinMesh j).neighborSet v).ncard :=
+    minDegree_of_connected (kleinMesh_fourConnected hj) v
+  omega
+
+/-- Local planarity on a subdivision of the original triangulation
+already gives an embedding of the host on the Klein bottle. -/
+theorem klein_embedding_of_locallyPlanar_subdivision {j : ℕ} (hj : 4 ≤ j)
+    {W : Type} [Finite W] {H : SimpleGraph W} (M : Subdivision (kleinMesh j) H)
+    (hLocal : LocallyPlanar (M.image ⊤) (M.image '' TriangularDisks (kleinMesh j))) :
+    HasSurfaceEmbedding .klein H :=
+  (facialDrawing hj).realise_subdivision M (mesh_incident hj) hLocal
+
+/-- Once a single conforming split preserves a closed facial drawing,
+all later operations in the fixed-mesh exclusion preserve Klein
+embeddability, including the subdivision and every bridge patch. -/
+theorem fixed_klein_exclusion_of_conforming_split (ext : SurfaceExternalInputs)
+    (realise : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {D : Disks G} {v : V}
+      (S : Split G v), S.Conforming D → FacialDrawing .klein G D →
+        Nonempty (FacialDrawing .klein S.graph (S.disks D))) :
+    KleinTriangulationExclusion := by
+  apply fixed_klein_exclusion_of_local_realisation ext
+  intro W _ H hLocal
+  obtain ⟨A,hA,M,hM⟩ := hLocal
+  have hIncident : ∀ v, ∃ w, A.graph.Adj v w :=
+    hasNeighbour_of_conformingExpansion hA (mesh_incident (by decide : 4 ≤ 4))
+  let : Finite A.Vertex := finite_of_conformingExpansion hA
+  have hDrawing : Nonempty (FacialDrawing .klein A.graph A.disks) := by
+    clear hM M hIncident
+    induction hA with
+    | refl => exact ⟨facialDrawing (by decide : 4 ≤ 4)⟩
+    | @tail B _ hB hStep ih =>
+      let : Finite B.Vertex := finite_of_conformingExpansion hB
+      obtain ⟨v,S,hS,rfl⟩ := hStep
+      obtain ⟨F⟩ := ih
+      exact realise S hS F
+  obtain ⟨F⟩ := hDrawing
+  exact F.realise_subdivision M hIncident hM
 
 end Paper2.Surfaces.KleinSquareMesh

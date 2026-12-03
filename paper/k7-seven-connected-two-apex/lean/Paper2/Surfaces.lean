@@ -9,6 +9,7 @@ public import Paper2.Surfaces.MeshTangle
 public import Paper2.Surfaces.RootedPrefixes
 public import Paper2.Surfaces.RootedSpacing
 public import Paper2.Surfaces.RootedLinkage
+public import Paper2.Surfaces.RootedRadial
 public import Paper2.Surfaces.VortexCore
 public import Paper2.Surfaces.RetainedComponent
 public import Paper2.Surfaces.RetainedDrawing
@@ -17,6 +18,7 @@ public import Paper2.Surfaces.ProjectiveExclusion
 public import Paper2.Surfaces.PlanarK33
 public import Paper2.Surfaces.ProjectivePacking
 public import Paper2.Surfaces.ProjectiveSquareMesh
+public import Paper2.Surfaces.ProjectiveK6
 public import Paper2.Surfaces.ProjectiveCharts
 public import Paper2.Surfaces.InducedArcLayout
 public import Paper2.Surfaces.TemplateCompletion
@@ -28,6 +30,7 @@ public import Paper2.Surfaces.KleinLattice
 public import Paper2.Surfaces.DiscGluing
 public import Paper2.Surfaces.SurgeryOwnership
 public import Paper2.Surfaces.GeneralVortexCut
+public import Paper2.Surfaces.VortexCellDrawing
 public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
@@ -38,3 +41,4 @@ public import Paper2.Surfaces.KleinFixedExclusion
 public import Paper2.Surfaces.KleinFacePatches
 public import Paper2.Surfaces.KleinSubdivisionRealisation
 public import Paper2.Surfaces.KleinConforming
+public import Paper2.Surfaces.KleinSplitChart

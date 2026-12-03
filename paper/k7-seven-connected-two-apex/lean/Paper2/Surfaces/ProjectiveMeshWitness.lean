@@ -3,6 +3,8 @@ module
 public import Paper2.Surfaces.DrawingRelabel
 public import Paper2.Surfaces.ProjectiveGridTangle
 import Paper2.Surfaces.PlanarK33
+public import GraphMinor.Surface.TopologyStatements
+import Mathlib.Topology.Compactification.OnePoint.Sphere
 
 /-! A projective triangulation whose surviving regions retain a complete
 bipartite minor, with the finite vertex labels used by Theorem 3.7. -/
@@ -11,7 +13,7 @@ bipartite minor, with the finite vertex labels used by Theorem 3.7. -/
 
 namespace Paper2.Surfaces.ProjectiveSquareMesh
 
-open Set SimpleGraph
+open GraphMinor Surface Set SimpleGraph
 
 private def induceComapIso {U V : Type} (e : U ≃ V) (G : SimpleGraph V) (S : Set V) :
     (G.comap e).induce (e ⁻¹' S) ≃g G.induce S where
@@ -71,5 +73,16 @@ theorem exists_triangulation_with_unique_nonplanar_component (b : ℕ) :
   intro Z hZ
   exact not_planar_of_k33_minor
     (cleanCross_hasK33Minor (by omega : 1 ≤ j) Z (by dsimp [j]; omega))
+
+/-- The projective quotient is nonspherical, witnessed by the finite
+mesh drawing and its complete bipartite minor. -/
+theorem projective_not_isSphere : ¬ GraphMinor.Surface.IsSphere SurfaceKind.projective.Space := by
+  rintro ⟨e⟩
+  obtain ⟨n, F, D, _, R, hMinor⟩ := exists_triangulation_with_persistent_k33 0
+  let f : SurfaceKind.projective.Space ≃ₜ SurfaceKind.sphere.Space :=
+    e.trans (onePointEquivSphereOfFinrankEq (ι := Fin 3) (V := EuclideanPlane) (by simp))
+  let i := (SimpleGraph.Embedding.induce (G := F) (R.region ∅)).toHom
+  exact not_planar_of_k33_minor ((hMinor ∅ (by simp)).trans
+    ⟨MinorModel.ofHom i Subtype.val_injective⟩) (D.isPlanar_of_sphere_homeomorph f)
 
 end Paper2.Surfaces.ProjectiveSquareMesh

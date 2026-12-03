@@ -239,10 +239,11 @@ private instance : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 2 + 1
 private noncomputable def planeCoordinates : ℂ ≃ₜ EuclideanPlane :=
   Complex.orthonormalBasisOneI.repr.toHomeomorph
 
-/-- Remove a point outside the finite drawing and use stereographic
-projection to obtain a plane embedding. -/
-theorem SimpleDrawing.isPlanar {V : Type} {G : SimpleGraph V}
-    (D : SimpleDrawing .sphere G) : Paper2.IsPlanar G := by
+/-- A homeomorphism to the sphere gives a plane chart on the finite drawing
+by stereographic projection from a point off its support. -/
+theorem SimpleDrawing.isPlanar_of_sphere_homeomorph {s : SurfaceKind} [T2Space s.Space]
+    {V : Type} {G : SimpleGraph V} (D : SimpleDrawing s G)
+    (e : s.Space ≃ₜ SurfaceKind.sphere.Space) : Paper2.IsPlanar G := by
   let : Finite D.drawing.V := D.drawing.finite_V.to_subtype
   let : Finite V := Finite.of_equiv _ D.vertex.symm
   obtain ⟨A,_⟩ := exists_simple_arcLayout D
@@ -257,17 +258,27 @@ theorem SimpleDrawing.isPlanar {V : Type} {G : SimpleGraph V}
     intro u v he
     exact c₀.symm.injOn (by rw [c₀.symm_source,ht]; trivial)
       (by rw [c₀.symm_source,ht]; trivial) he
-  obtain ⟨z,hz⟩ := A.exists_off_support (c₀.symm ∘ planeCoordinates)
-    (hp.comp planeCoordinates.continuous) (hi.comp planeCoordinates.injective)
+  obtain ⟨z,hz⟩ := A.exists_off_support (e.symm ∘ c₀.symm ∘ planeCoordinates)
+    (e.symm.continuous.comp (hp.comp planeCoordinates.continuous))
+    (e.symm.injective.comp (hi.comp planeCoordinates.injective))
   let q := c₀.symm (planeCoordinates z)
   let c := stereographic' 2 q
-  have hs : A.support ⊆ c.source := by
+  have hs : MapsTo e A.support c.source := by
+    unfold MapsTo
     rw [stereographic'_source]
     intro x hx he
-    have h : x = q := mem_singleton_iff.mp he
-    exact hz (show q ∈ A.support from h ▸ hx)
-  exact ⟨A.toPlaneEmbedding (planeCoordinates.symm ∘ c)
-    (planeCoordinates.symm.continuous.comp_continuousOn (c.continuousOn.mono hs))
-    (planeCoordinates.symm.injective.injOn.comp (c.injOn.mono hs) (mapsTo_univ _ _))⟩
+    have h : x = e.symm q := e.injective
+      ((mem_singleton_iff.mp he).trans (e.apply_symm_apply q).symm)
+    exact hz (show e.symm q ∈ A.support from h ▸ hx)
+  exact ⟨A.toPlaneEmbedding (planeCoordinates.symm ∘ c ∘ e)
+    (planeCoordinates.symm.continuous.comp_continuousOn
+      (c.continuousOn.comp e.continuous.continuousOn hs))
+    (planeCoordinates.symm.injective.injOn.comp (c.injOn.comp e.injective.injOn hs)
+      (mapsTo_univ _ _))⟩
+
+/-- A spherical drawing gives a plane embedding. -/
+theorem SimpleDrawing.isPlanar {V : Type} {G : SimpleGraph V}
+    (D : SimpleDrawing .sphere G) : Paper2.IsPlanar G :=
+  D.isPlanar_of_sphere_homeomorph (Homeomorph.refl _)
 
 end Paper2.Surfaces

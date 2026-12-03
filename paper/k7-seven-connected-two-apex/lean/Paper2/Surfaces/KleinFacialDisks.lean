@@ -50,7 +50,7 @@ private theorem segment_in_facialDisk (hj : 4 ≤ j) (c : Cell j) (e : Segment j
   rw [facialDisk_edgeSet hj]
   simp only [mem_insert_iff, mem_singleton_iff, Subtype.val_inj, Equiv.apply_eq_iff_eq]
 
-private theorem facialDisk_injective (hj : 4 ≤ j) : Function.Injective (facialDisk (j := j)) := by
+theorem facialDisk_injective (hj : 4 ≤ j) : Function.Injective (facialDisk (j := j)) := by
   intro c d heq
   have hδ : (edgeEquiv hj (diagonalSegment c)).val ∈ (facialDisk d).edgeSet := by
     rw [← heq, segment_in_facialDisk hj]
