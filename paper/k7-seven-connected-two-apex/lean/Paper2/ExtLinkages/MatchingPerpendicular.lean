@@ -26,6 +26,33 @@ def SameMatchingEndCrossings {V : Type} {r : ℕ} (Ω Ω' : CyclicPerm V)
     (Ω'.Crosses (Sum.elim x y i) (Sum.elim x y j) (Sum.elim x y k) (Sum.elim x y l) ↔
       Ω.Crosses (Sum.elim a b i) (Sum.elim a b j) (Sum.elim a b k) (Sum.elim a b l))
 
+def HasCrossingPartner {V : Type} {r : ℕ} (Ω : CyclicPerm V)
+    (a b : Fin r → V) (i : Fin r) : Prop :=
+  ∃ j ≠ i, Ω.Crosses (a j) (b j) (a i) (b i)
+
+/-- Each pair is crossed, or separates two initial ends of crossed pairs. -/
+def MatchingEntersCore {V : Type} {r : ℕ} (Ω : CyclicPerm V) (a b : Fin r → V) : Prop :=
+  ∀ i, HasCrossingPartner Ω a b i ∨
+    ∃ j ≠ i, ∃ k ≠ i, HasCrossingPartner Ω a b j ∧ HasCrossingPartner Ω a b k ∧
+      Ω.Crosses (a i) (b i) (a j) (a k)
+
+private theorem not_le_of_matching_enters_core {V E : Type} {r : ℕ}
+    {S S₀ : Society V E} {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N)
+    (hrural : N.IsRural) {a b : Fin r → V} (hc : MatchingEntersCore S.Ω a b)
+    {P : Fin r → Graph V E} (hP : ∀ i, S.IsOmegaPathWithEnds (P i) (a i) (b i))
+    (hd : Pairwise fun i j => Disjoint V(P i) V(P j)) (i : Fin r) : ¬ P i ≤ N.G := by
+  have hout (j : Fin r) (h : HasCrossingPartner S.Ω a b j) : ¬ P j ≤ N.G := by
+    obtain ⟨k, hkj, hcr⟩ := h
+    intro hle
+    exact (isSeparatingOmegaPath_of_isRural hcomp hrural hle ⟨_, _, hP j⟩).2
+      ⟨P k, hd hkj, _, _, _, _, hP k, hP j, hcr⟩
+  rcases hc i with h | ⟨j, hji, k, hki, hj, hk, hcr⟩
+  · exact hout i h
+  · intro hle
+    exact not_both_not_le_right_of_crosses_in_rural hcomp hrural hle (hP i)
+      (hP j).1 (hP j).2.1 (hP j).2.2.1 (hP k).1 (hP k).2.1 (hP k).2.2.1
+      (hd hji.symm) (hd hki.symm) hcr (hout j hj) (hout k hk)
+
 /-- A crossed matching retained as a cap on a three-ring nest, with
 radial paths reaching every marked foot and meeting each ring in a path. -/
 def HasPerpendicularCrossedMatching {V : Type} (S : Society V (Sym2 V))
@@ -67,7 +94,7 @@ theorem bounded_width_perpendicular_crossed_matching
     (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
     (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
     (hne : ∀ i, a i ≠ b i)
-    (hcross : ∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i))
+    (hcross : MatchingEntersCore N.Ω a b)
     (hex : ∃ F : Fin r → Graph V (Sym2 V),
       (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
       Pairwise (fun i j => Disjoint V(F i) V(F j))) :
@@ -80,10 +107,9 @@ theorem bounded_width_perpendicular_crossed_matching
   have hsepR := disjoint_bar_bar₀_of_isNest hC (by omega)
   have homega (i) : S.IsOmegaPathWithEnds (F i) (a i) (b i) :=
     ⟨(hF i).1, hne i, hcomp.2.1 ▸ ha i, hcomp.2.1 ▸ hb i⟩
-  have hsplit (i) := crossed_path_radial_decomposition hcomp hrural hsepR (homega i)
-    (hcomp.2.1 ▸ (hF i).2) (by
-      obtain ⟨j, hji, hj⟩ := hcross i
-      exact ⟨F j, hFd hji, a j, b j, a i, b i, homega j, homega i, hcomp.2.1 ▸ hj⟩)
+  have hsplit (i) := path_radial_decomposition_of_not_le hcomp hsepR (homega i)
+    (hcomp.2.1 ▸ (hF i).2)
+    (not_le_of_matching_enters_core hcomp hrural (hcomp.2.1 ▸ hcross) homega hFd i)
   choose L M R x y hxy hL hR hM hLF hMF hRF hLR hLM hRM _ using hsplit
   have hx (i) : x i ∈ N.Ω₀.bar :=
     ((hL i).2.2 ▸ mem_singleton (x i) : x i ∈ V(L i) ∩ N.Ω₀.bar).2
@@ -202,7 +228,7 @@ theorem bounded_width_perpendicular_crossed_matching_of_nest
     (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
     (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
     (hne : ∀ i, a i ≠ b i)
-    (hcross : ∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i))
+    (hcross : MatchingEntersCore N.Ω a b)
     (hex : ∃ F : Fin r → Graph V (Sym2 V),
       (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
       Pairwise (fun i j => Disjoint V(F i) V(F j))) :
@@ -239,7 +265,7 @@ theorem perpendicular_crossed_matching_of_marked_nest (r : ℕ) :
       {s : ℕ} {C : Fin s → Graph V (Sym2 V)} (a b : Fin r → V),
       s₀ ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.IsNest D C →
       N.Ω.bar = range a ∪ range b → (∀ i, a i ≠ b i) →
-      (∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i)) →
+      MatchingEntersCore N.Ω a b →
       PairedLinkage (SimpleGraph.fromEdgeSet E(S.G)) a b →
       HasPerpendicularCrossedMatching S N a b := by
   classical
@@ -307,13 +333,13 @@ theorem perpendicular_crossed_matching_of_marked_nest (r : ℕ) :
 /-- Combing a matching of crossed boundary paths requires only a fixed
 nest depth for that number of paths. Both the ambient width and the number
 of unmarked boundary vertices are unrestricted. -/
-theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
+theorem perpendicular_matching_entering_core_of_deep_nest (r : ℕ) :
     ∃ s₀ : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V}
       {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
       (a b : Fin r → V),
       s₀ ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
       (∀ i, a i ∈ N.Ω.bar) → (∀ i, b i ∈ N.Ω.bar) → (∀ i, a i ≠ b i) →
-      (∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i)) →
+      MatchingEntersCore N.Ω a b →
       (∃ P : Fin r → Graph V (Sym2 V), (∀ i, IsGraphPathWithEnds S.G (P i) (a i) (b i)) ∧
         Pairwise (fun i j => Disjoint V(P i) V(P j))) →
       HasPerpendicularCrossedMatching S N a b := by
@@ -334,9 +360,16 @@ theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
     exact (hΩ.symm ▸ h).trans (by rw [hcomp.2.1])
   have ha' (i : Fin r) : a i ∈ Y := Or.inl (mem_range_self i)
   have hb' (i : Fin r) : b i ∈ Y := Or.inr (mem_range_self i)
-  have hcross' (i : Fin r) : ∃ j ≠ i, N'.Ω.Crosses (a j) (b j) (a i) (b i) := by
-    obtain ⟨j, hji, hj⟩ := hcross i
+  have hpartner (i : Fin r) (h : HasCrossingPartner N.Ω a b i) :
+      HasCrossingPartner N'.Ω a b i := by
+    obtain ⟨j, hji, hj⟩ := h
     exact ⟨j, hji, (hcr _ _ _ _ (ha' j) (hb' j) (ha' i) (hb' i)).mpr hj⟩
+  have hcross' : MatchingEntersCore N'.Ω a b := by
+    intro i
+    rcases hcross i with h | ⟨j, hji, k, hki, hj, hk, h⟩
+    · exact Or.inl (hpartner i h)
+    · exact Or.inr ⟨j, hji, k, hki, hpartner j hj, hpartner k hk,
+        (hcr _ _ _ _ (ha' i) (hb' i) (ha' j) (ha' k)).mpr h⟩
   obtain ⟨Q⟩ := paired_linkage_of_graph_paths hSG hP hPd
   obtain ⟨M, x, y, O, E, C'', L, a', b', hO, hOC, hM, hMd, hCrs, horder, hA, hB, hCcap, hL, hLd, hMeet⟩ :=
     hs₀ (S := S.restrictOmega Y hY) a b hs hSG hcomp' hC' hbar hne hcross' Q
@@ -350,5 +383,21 @@ theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
       · exact ha' t
       · exact hb' t
     exact (horder i j k l hd).trans (hcr _ _ _ _ (hY' i) (hY' j) (hY' k) (hY' l))
+
+/-- In particular, the prescribed paths may each have a crossing partner. -/
+theorem perpendicular_crossed_matching_of_deep_nest (r : ℕ) :
+    ∃ s₀ : ℕ, ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (a b : Fin r → V),
+      s₀ ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (∀ i, a i ∈ N.Ω.bar) → (∀ i, b i ∈ N.Ω.bar) → (∀ i, a i ≠ b i) →
+      (∀ i, ∃ j ≠ i, N.Ω.Crosses (a j) (b j) (a i) (b i)) →
+      (∃ P : Fin r → Graph V (Sym2 V), (∀ i, IsGraphPathWithEnds S.G (P i) (a i) (b i)) ∧
+        Pairwise (fun i j => Disjoint V(P i) V(P j))) →
+      HasPerpendicularCrossedMatching S N a b := by
+  obtain ⟨s₀, h⟩ := perpendicular_matching_entering_core_of_deep_nest r
+  refine ⟨s₀, ?_⟩
+  intro V _ G S S₀ N s a b hs hSG hcomp hC ha hb hne hcross hP
+  exact h a b hs hSG hcomp hC ha hb hne (fun i => Or.inl (hcross i)) hP
 
 end Paper2.ExtLinkages

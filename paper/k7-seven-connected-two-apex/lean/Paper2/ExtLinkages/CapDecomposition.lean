@@ -14,14 +14,13 @@ namespace Paper2.ExtLinkages
 
 open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09
 
-/-- A crossed boundary path in a rural composition has separate first
-and last contacts with the inner boundary. The three pieces retain the
-original path and meet precisely at the two feet. -/
-theorem crossed_path_radial_decomposition {V E : Type} {S S₀ : Society V E}
-    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) (hRural : N.IsRural)
+/-- A clean boundary path that leaves the annulus has separate first
+and last contacts with the inner boundary. -/
+theorem path_radial_decomposition_of_not_le {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N)
     (hd : Disjoint N.Ω.bar N.Ω₀.bar) {P : Graph V E} {a b : V}
     (hP : S.IsOmegaPathWithEnds P a b) (hclean : V(P) ∩ S.Ω.bar = {a, b})
-    (hcross : ∃ P', S.OmegaPathsCross P' P) :
+    (hPout : ¬ P ≤ N.G) :
     ∃ (L M R : Graph V E) (x y : V), x ≠ y ∧
       IsFromToPathWithEnds N.G L N.Ω.bar N.Ω₀.bar a x ∧
       IsFromToPathWithEnds N.G R N.Ω.bar N.Ω₀.bar b y ∧
@@ -30,8 +29,6 @@ theorem crossed_path_radial_decomposition {V E : Type} {S S₀ : Society V E}
       Disjoint V(L) V(R) ∧ V(L) ∩ V(M) = {x} ∧ V(R) ∩ V(M) = {y} ∧
       subgraphUnion S.G L (subgraphUnion S.G M R) = P := by
   classical
-  have hPout : ¬ P ≤ N.G := fun h =>
-    (isSeparatingOmegaPath_of_isRural hcomp hRural h ⟨a, b, hP⟩).2 hcross
   have hSep := hcomp.1.1
   have hV₀ : N.Ω₀.bar = V(S₀.G) ∩ V(N.G) := hcomp.2.2.1 ▸ hcomp.2.2.2
   have ha : a ∈ N.Ω.bar := hcomp.2.1 ▸ hP.2.2.1
@@ -124,5 +121,22 @@ theorem crossed_path_radial_decomposition {V E : Type} {S S₀ : Society V E}
   apply (Compatible.of_le_le (subgraphUnion_le hL'.le (hAP.trans hP.1.le)) hP.1.le).ext
   · rw [vertexSet_subgraphUnion, ← vertexSet_subgraphUnion P L A, hLA]
   · rw [edgeSet_subgraphUnion hL'.le (hAP.trans hP.1.le), ← edgeSet_subgraphUnion hLP hAP, hLA]
+
+/-- A crossed, clean boundary path has two radial legs in the annulus
+and a middle path between their distinct feet. -/
+theorem crossed_path_radial_decomposition {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) (hRural : N.IsRural)
+    (hd : Disjoint N.Ω.bar N.Ω₀.bar) {P : Graph V E} {a b : V}
+    (hP : S.IsOmegaPathWithEnds P a b) (hclean : V(P) ∩ S.Ω.bar = {a, b})
+    (hcross : ∃ P', S.OmegaPathsCross P' P) :
+    ∃ (L M R : Graph V E) (x y : V), x ≠ y ∧
+      IsFromToPathWithEnds N.G L N.Ω.bar N.Ω₀.bar a x ∧
+      IsFromToPathWithEnds N.G R N.Ω.bar N.Ω₀.bar b y ∧
+      IsGraphPathWithEnds S.G M x y ∧
+      L ≤ P ∧ M ≤ P ∧ R ≤ P ∧
+      Disjoint V(L) V(R) ∧ V(L) ∩ V(M) = {x} ∧ V(R) ∩ V(M) = {y} ∧
+      subgraphUnion S.G L (subgraphUnion S.G M R) = P :=
+  path_radial_decomposition_of_not_le hcomp hd hP hclean (fun h =>
+    (isSeparatingOmegaPath_of_isRural hcomp hRural h ⟨a, b, hP⟩).2 hcross)
 
 end Paper2.ExtLinkages

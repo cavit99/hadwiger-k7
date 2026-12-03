@@ -6,7 +6,8 @@ import GraphMinor.GM09.Section10e
 import GraphMinor.GM09.Section9
 import GraphMinor.HP25.Gap43
 
-/-! The three-crossed-paths case of KNTWlarge Theorem 11.1. -/
+/-! Matching caps for KNTWlarge Theorem 11.2: three crossed paths,
+gridlets, and the separated doublecross with ends in the open gaps. -/
 
 @[expose] public section
 
@@ -520,33 +521,37 @@ private theorem matching_ends_injective {V : Type} {G : SimpleGraph V} {k : ℕ}
     exact ((hM i).2 he.symm).elim
   · exact congrArg Sum.inr (hsame (hM i).1.right_mem (hM j).1.right_mem he)
 
-/-- On eight rails a combed matching cap can be attached using any
-clockwise numbering of its original ends. -/
-theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+private theorem minor_of_clockwise_matching_cap {U V : Type} {F : SimpleGraph U}
     {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    {r : ℕ} [NeZero (2 * r)]
+    (arcs : ∀ (a b : Fin (2 * r)) (rev : Bool),
+      (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+      (rimArc a b rev).IsChain (railCycle (2 * r)).Adj)
+    (separate : ∀ a b c d : Fin (2 * r), (railCycle (2 * r)).Adj a b →
+      c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d)
     (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
-    (t : Fin 8 → V) (e : Fin 4 ⊕ Fin 4 ≃ Fin 8)
+    (t : Fin (2 * r) → V) (e : Fin r ⊕ Fin r ≃ Fin (2 * r))
     (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
     (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
-    (certificate : IsMinor F (cappedCylinder (rails := 8) (junctions := 0)
+    (certificate : IsMinor F (cappedCylinder (rails := 2 * r) (junctions := 0)
       (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G := by
   classical
   obtain ⟨M, x, y, O, foot, R, hON, hr, hbd, hM, hd, _, horder, hfeet, hf, hout⟩ :=
-    annular_grid_and_cap_of_perpendicular_matching (hN.trans hSG) (by decide : 0 < 2 * 4) h
+    annular_grid_and_cap_of_perpendicular_matching (hN.trans hSG) (Nat.pos_of_ne_zero (NeZero.ne _)) h
   let X := ⋃ i, V(M i)
-  have hroot (i : Fin 8) : foot i ∈ R.bag (toLex (0, i)) :=
+  have hroot (i : Fin (2 * r)) : foot i ∈ R.bag (toLex (0, i)) :=
     ((hf i).symm ▸ mem_singleton (foot i) : foot i ∈ R.bag (toLex (0, i)) ∩ X).1
   have hfi : Function.Injective foot := by
     intro i j he
     by_contra hn
     exact Set.disjoint_left.mp (R.disjoint (i := toLex (0, i)) (j := toLex (0, j))
-      (fun h => hn (congrArg (fun k : CylinderCoordinate 3 8 => (ofLex k).2) h)))
+      (fun h => hn (congrArg (fun k : CylinderCoordinate 3 (2 * r) => (ofLex k).2) h)))
       (hroot i) (he ▸ hroot j)
   let w := Sum.elim x y ∘ e.symm
   have hwi : Function.Injective w :=
     (matching_ends_injective (fun i => ⟨(hM i).1.mono hSG, (hM i).2⟩) hd).comp e.symm.injective
-  have hwleft (i : Fin 4) : w (e (Sum.inl i)) = x i := by simp [w]
-  have hwright (i : Fin 4) : w (e (Sum.inr i)) = y i := by simp [w]
+  have hwleft (i : Fin r) : w (e (Sum.inl i)) = x i := by simp [w]
+  have hwright (i : Fin r) : w (e (Sum.inr i)) = y i := by simp [w]
   have hw : range w = range foot := by
     rw [range_comp, e.symm.surjective.range_eq, image_univ, hfeet]
     ext v
@@ -557,68 +562,69 @@ theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph
     · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
       · exact ⟨Sum.inl i, rfl⟩
       · exact ⟨Sum.inr i, rfl⟩
-  have hp (i : Fin 8) : foot i ∈ range w := hw.symm ▸ mem_range_self i
+  have hp (i : Fin (2 * r)) : foot i ∈ range w := hw.symm ▸ mem_range_self i
   choose p hpe using hp
   have hpi : Function.Injective p :=
     fun i j he => hfi ((hpe i).symm.trans ((congrArg w he).trans (hpe j)))
-  let π : Equiv.Perm (Fin 8) := Equiv.ofBijective p ⟨hpi, Finite.surjective_of_injective hpi⟩
-  have hπ (i : Fin 8) : w (π i) = foot i := hpe i
-  have hπadj (i j : Fin 8) (hij : (railCycle 8).Adj i j) :
-      (railCycle 8).Adj (π i) (π j) := by
+  let π : Equiv.Perm (Fin (2 * r)) := Equiv.ofBijective p ⟨hpi, Finite.surjective_of_injective hpi⟩
+  have hπ (i : Fin (2 * r)) : w (π i) = foot i := hpe i
+  have hπadj (i j : Fin (2 * r)) (hij : (railCycle (2 * r)).Adj i j) :
+      (railCycle (2 * r)).Adj (π i) (π j) := by
     by_contra hn
     obtain ⟨c, d, hci, hcj, hdi, hdj, hcd, hcr⟩ :=
       nonadjacent_feet_cross hcw (π.injective.ne hij.ne) hn
-    have hs := separated_from_rim_edge i j (π.symm c) (π.symm d) hij
+    have hs := separate i j (π.symm c) (π.symm d) hij
       (fun he => hci (by simpa using congrArg π he))
       (fun he => hcj (by simpa using congrArg π he))
       (fun he => hdi (by simpa using congrArg π he))
       (fun he => hdj (by simpa using congrArg π he))
-    have hno := not_crosses_of_rimSeparated ((hON.trans hN).trans hSG) hr rimArc_spec_eight R hroot hbd
+    have hno := not_crosses_of_rimSeparated ((hON.trans hN).trans hSG) hr arcs R hroot hbd
       (hfi.ne hij.ne) (hfi.ne (π.symm.injective.ne hcd)) hs
     apply hno
     have hnd : [π i, π j, c, d].Nodup := by
       simp [List.nodup_cons, π.injective.ne hij.ne, hci.symm, hdi.symm, hcj.symm, hdj.symm, hcd]
     have htransfer := (horder _ _ _ _ (hnd.map e.symm.injective)).mpr
-    have houter (k : Fin 8) :
+    have houter (k : Fin (2 * r)) :
         Sum.elim (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr) (e.symm k) = t k := by
-      have he (z : Fin 4 ⊕ Fin 4) :
+      have he (z : Fin r ⊕ Fin r) :
           Sum.elim (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr) z = t (e z) := by cases z <;> rfl
       rw [he, e.apply_symm_apply]
     simp only [houter] at htransfer
     have hinner : O.Ω₀.Crosses (w (π i)) (w (π j)) (w c) (w d) := htransfer hcr
-    have hcw' (k : Fin 8) : w k = foot (π.symm k) := by simpa using hπ (π.symm k)
+    have hcw' (k : Fin (2 * r)) : w k = foot (π.symm k) := by simpa using hπ (π.symm k)
     rwa [hπ, hπ, hcw', hcw'] at hinner
-  have hadj (i j : Fin 8) (hij : (railCycle 8).Adj i j) :
-      (railCycle 8).Adj (π.symm i) (π.symm j) :=
+  have hadj (i j : Fin (2 * r)) (hij : (railCycle (2 * r)).Adj i j) :
+      (railCycle (2 * r)).Adj (π.symm i) (π.symm j) :=
     reflects_adj_of_perm π hπadj _ _ (by simpa using hij)
   let T := reorderColumns (widenMinorModel (shadow_le_of_labelled_le ((hON.trans hN).trans hSG)) R) π hadj
   let Y := ⋃ k, T.bag k
-  have hTw (i : Fin 8) : w i ∈ T.bag (toLex (0, i)) := by
+  have hTw (i : Fin (2 * r)) : w i ∈ T.bag (toLex (0, i)) := by
     change w i ∈ R.bag (toLex (0, π.symm i))
     have hw' := hπ (π.symm i)
     simpa only [Equiv.apply_symm_apply, ← hw'] using hroot (π.symm i)
-  have hXw (i : Fin 8) : w i ∈ X := by
+  have hXw (i : Fin (2 * r)) : w i ∈ X := by
     have ht : w i ∈ range x ∪ range y := hfeet ▸ hw ▸ mem_range_self i
     rcases ht with ⟨j, hj⟩ | ⟨j, hj⟩
     · rw [← hj]
       exact mem_iUnion.mpr ⟨j, (hM j).1.left_mem⟩
     · rw [← hj]
       exact mem_iUnion.mpr ⟨j, (hM j).1.right_mem⟩
-  let edges : List (Fin (8 + 0) × Fin (8 + 0)) :=
+  let edges : List (Fin (2 * r + 0) × Fin (2 * r + 0)) :=
     List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))
-  have hmatch (d : (capGraph (r := 8) (j := 0) edges).edgeSet) :
-      ∃ i : Fin 4, d.val = s(e (Sum.inl i), e (Sum.inr i)) := by
+  have hmatch (d : (capGraph (r := 2 * r) (j := 0) edges).edgeSet) :
+      ∃ i : Fin r, d.val = s(e (Sum.inl i), e (Sum.inr i)) := by
     obtain ⟨d, hd⟩ := d
     induction d using Sym2.inductionOn with
     | _ a b =>
-      have h : (capGraph (r := 8) (j := 0) edges).Adj a b := hd
+      have h : (capGraph (r := 2 * r) (j := 0) edges).Adj a b := hd
       rcases h.2 with h | h
       · obtain ⟨i, hi⟩ := List.mem_ofFn.mp h
         exact ⟨i, congrArg (fun q => s(q.1, q.2)) hi.symm⟩
       · obtain ⟨i, hi⟩ := List.mem_ofFn.mp h
         exact ⟨i, (Sym2.eq_swap).trans (congrArg (fun q => s(q.1, q.2)) hi.symm)⟩
   choose m hm using hmatch
-  refine minor_of_subdivided_cap_on_rooted_model (r := 8) (j := 0) (edges := edges)
+  have : Nonempty (Fin (2 * r + 0)) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne (2 * r))⟩⟩
+  refine minor_of_subdivided_cap_on_rooted_model (r := 2 * r) (j := 0) (edges := edges)
     (X := X) (S := Y) T (subset_iUnion _) w hwi hXw w (fun _ => rfl) hTw ?_
     (fun d => M (m d)) (fun d => subset_iUnion (fun i => V(M i)) (m d)) ?_ ?_ certificate
   · rintro v ⟨hvX, hvY⟩
@@ -656,6 +662,19 @@ theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph
       rw [hm, hm, h]
     rintro v ⟨hv₁, hv₂⟩
     exact (Set.disjoint_left.mp (hd hne') hv₁ hv₂).elim
+
+/-- On eight rails a combed matching cap can be attached using any
+clockwise numbering of its original ends. -/
+theorem minor_of_clockwise_eight_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+    {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
+    (t : Fin 8 → V) (e : Fin 4 ⊕ Fin 4 ≃ Fin 8)
+    (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
+    (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
+    (certificate : IsMinor F (cappedCylinder (rails := 8) (junctions := 0)
+      (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
+  minor_of_clockwise_matching_cap (r := 4) rimArc_spec_eight separated_from_rim_edge
+    hSG hN t e hcw h certificate
 
 private def gridletLeft (secondOrder : Bool) : Fin 4 → Fin 8 :=
   ![0, 1, 2, if secondOrder then 3 else 4]
@@ -756,5 +775,75 @@ theorem gridlet_minor_of_deep_nest :
     · intro i
       fin_cases i <;> exact hP _
   · exact hshared u v P ((le_max_left _ _).trans hs) hSG hcomp hn hc he hP hmeet
+
+private theorem rimArc_spec_ten : ∀ (a b : Fin 10) (rev : Bool),
+    (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+    (rimArc a b rev).IsChain (railCycle 10).Adj := by decide
+
+private theorem separated_from_rim_edge_ten : ∀ a b c d : Fin 10, (railCycle 10).Adj a b →
+    c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by decide
+
+private noncomputable def openDoublecrossLabels : Fin 5 ⊕ Fin 5 ≃ Fin 10 :=
+  Equiv.ofBijective (Sum.elim ![0, 1, 3, 4, 5] ![2, 9, 8, 6, 7]) (by
+    unfold Function.Bijective Function.Injective Function.Surjective
+    decide)
+
+/-- The separated doublecross with ten distinct terminals in the two open
+gaps forces a `K₆` minor. The connector separates the two crossed pairs,
+which forces it to enter the core of every rural composition. -/
+theorem open_separated_doublecross_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ},
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      OpenSeparatedDoublecross S → IsMinor (clique 6) G := by
+  obtain ⟨s₀, hs₀⟩ := perpendicular_matching_entering_core_of_deep_nest 5
+  refine ⟨max 1 s₀, le_max_left _ _, ?_⟩
+  intro V _ G S S₀ N s hs hSG hcomp hnest ⟨z, P, hcw, hP, hd⟩
+  let t : Fin 10 → V := ![z 6, z 7, z 8, z 9, z 0, z 1, z 2, z 3, z 4, z 5]
+  let ix : Fin 5 → Fin 5 := ![3, 2, 4, 0, 1]
+  let T := P ∘ ix
+  let a := t ∘ openDoublecrossLabels ∘ Sum.inl
+  let b := t ∘ openDoublecrossLabels ∘ Sum.inr
+  have hinj : Function.Injective ix := by decide
+  have hT (i : Fin 5) : S.IsOmegaPathWithEnds (T i) (a i) (b i) := by
+    fin_cases i
+    · exact (hP 3).1
+    · exact (hP 2).1.symm S
+    · exact (hP 4).1
+    · exact (hP 0).1
+    · exact (hP 1).1
+  have hlist : S.Ω.IsClockwiseSeq ([z 0, z 1, z 2, z 3, z 4, z 5] ++ [z 6, z 7, z 8, z 9]) := by
+    convert hcw using 1
+    simp only [List.ofFn_succ, List.ofFn_zero]
+    rfl
+  have hcw' : N.Ω.IsClockwiseSeq (List.ofFn t) := by
+    rw [hcomp.2.1]
+    convert hlist.append_comm using 1
+    simp only [List.ofFn_succ, List.ofFn_zero]
+    rfl
+  have h01 : N.Ω.Crosses (a 0) (b 0) (a 1) (b 1) :=
+    crossed_quadruple_of_clockwise hcw' (by decide : (0 : Fin 10) < 1)
+      (by decide : (1 : Fin 10) < 2) (by decide : (2 : Fin 10) < 9)
+  have h34 : N.Ω.Crosses (a 3) (b 3) (a 4) (b 4) :=
+    crossed_quadruple_of_clockwise hcw' (by decide : (4 : Fin 10) < 5)
+      (by decide : (5 : Fin 10) < 6) (by decide : (6 : Fin 10) < 7)
+  have hsep : N.Ω.Crosses (a 2) (b 2) (a 3) (a 0) :=
+    (crossed_quadruple_of_clockwise hcw' (by decide : (0 : Fin 10) < 3)
+      (by decide : (3 : Fin 10) < 4) (by decide : (4 : Fin 10) < 8)).symm.swap_right
+  have hc : MatchingEntersCore N.Ω a b := by
+    intro i
+    fin_cases i
+    · exact Or.inl ⟨1, by decide, h01.symm⟩
+    · exact Or.inl ⟨0, by decide, h01⟩
+    · exact Or.inr ⟨3, by decide, 0, by decide, ⟨4, by decide, h34.symm⟩,
+        ⟨1, by decide, h01.symm⟩, hsep⟩
+    · exact Or.inl ⟨4, by decide, h34.symm⟩
+    · exact Or.inl ⟨3, by decide, h34⟩
+  have h := hs₀ a b ((le_max_right _ _).trans hs) hSG hcomp hnest
+    (fun i => hcomp.2.1.symm ▸ (hT i).2.2.1)
+    (fun i => hcomp.2.1.symm ▸ (hT i).2.2.2) (fun i => (hT i).2.1) hc
+    ⟨T, fun i => (hT i).1, fun _ _ hij => hd (hinj.ne hij)⟩
+  exact minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
+    hSG hcomp.1.1.2.1 t openDoublecrossLabels hcw' h separated_doublecross_cylinder_certificate
 
 end Paper2.ExtLinkages
