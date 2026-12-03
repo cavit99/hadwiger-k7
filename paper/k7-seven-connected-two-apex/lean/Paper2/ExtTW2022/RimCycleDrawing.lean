@@ -180,6 +180,32 @@ private theorem junction_mem_cycle {S V : Type} [TopologicalSpace S] {G : Simple
     (C.path j).start_mem_support
   exact Walk.mem_support_of_mem_edges ((C.mem_edges_iff e).mpr ⟨j, he⟩) hEnd
 
+/-- With two cycles the vortex misses the outside boundary. A contact
+there would be a junction of both cycles. -/
+theorem vortex_strictly_inside_of_two_cycles {S V : Type} [TopologicalSpace S]
+    {G : SimpleGraph V} {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω}
+    (hS : IsClosedSurface S) {n : ℕ} (N : R.Nest n) (hn : 2 ≤ n) :
+    R.vortex ⊆ discInt R.rendition.disk := by
+  let i : Fin n := ⟨0,by omega⟩
+  let j : Fin n := ⟨1,by omega⟩
+  intro p hp
+  refine ⟨N.disk_le i (N.surrounds i hp),fun hBd => ?_⟩
+  have hHit (k : Fin n) : ∃ v ∈ (N.cycle k).vertices, R.point v = p := by
+    have hIn : p ∈ N.disk k := N.surrounds k hp
+    have hOn : p ∈ discBd (N.disk k) := by
+      by_contra h
+      exact (discInt_mono (fun z => (hS.2.2 z).isManifoldPoint) (N.disk_closed k) (N.disk_le k)
+        ⟨hIn,h⟩).2 hBd
+    obtain ⟨l,hl⟩ := mem_iUnion.mp (N.trace k ▸ hOn)
+    rcases (N.cycle k).arc_off_cells l R.vortex R.vortex_mem ⟨hl,hp⟩ with rfl | rfl
+    · exact ⟨_,junction_mem_cycle (N.cycle k) l,rfl⟩
+    · exact ⟨_,junction_mem_cycle (N.cycle k) ((N.cycle k).next l),rfl⟩
+  obtain ⟨v,hv,hvp⟩ := hHit i
+  obtain ⟨w,hw,hwp⟩ := hHit j
+  have hvw := R.point.injective (hvp.trans hwp.symm)
+  have hne : i ≠ j := fun h => Nat.zero_ne_one (congrArg Fin.val h)
+  exact Set.disjoint_left.mp (N.disjoint hne) hv (hvw.symm ▸ hw)
+
 /-- Every walk from the rendition rim using a vortex edge meets every
 cycle of the nest at a trace junction. -/
 theorem rim_walk_using_vortex_meets_nest {S V : Type} [TopologicalSpace S]

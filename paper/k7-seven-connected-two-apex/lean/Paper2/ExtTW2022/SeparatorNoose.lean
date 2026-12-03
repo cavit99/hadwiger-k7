@@ -4,6 +4,9 @@ public import Paper2.ExtTW2022.NooseExterior
 public import Paper2.ExtTW2022.NodeSeparator
 import GraphMinor.GM07.SideDisc
 import Paper2.ExtTW2022.NooseSeparator
+import GraphMinor.GM07.CuffArcWalk
+import GraphMinor.GM09.DiscDrawing
+import GraphMinor.Surface.Gluing
 import GraphMinor.GM16.DrawingSkeletonPaths
 import GraphMinor.GM12.Section3OneDiscComplement
 public import GraphMinor.Thomas.Separator
@@ -121,71 +124,54 @@ private theorem exists_walk_of_drawing_walk {S V : Type} [TopologicalSpace S]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (hp s hs)
 
-/-- A separating node set has an enclosing noose in a clean rendition
-on a sphere when the vortex is strictly inside the outer disc. -/
-theorem exists_noose_of_node_separator_on_sphere {S V : Type} [TopologicalSpace S] [T2Space S]
-    [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
-    (hSphere : IsSphere S) (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
-    (hStrict : R.vortex ⊆ discInt R.rendition.disk) {Z : Set V}
-    (hZ : Z ⊆ R.rendition.dec.nodes)
-    (hHit : ∀ ⦃x y⦄, x ∈ Ω.bar → y ∈ R.rendition.dec.boundary R.vortex →
-      ∀ p : G.Walk x y, (twWalkVertices p ∩ Z).Nonempty) :
-    ∃ Δ, IsClosedDisc Δ ∧ R.vortex ⊆ Δ ∧ Δ ⊆ R.rendition.disk ∧
-      discBd Δ ∩ R.support ⊆ R.point '' Z := by
-  let D := R.rendition.dec
-  let E := closure (univ \ R.rendition.disk)
-  have hR := R.rendition.isDisc
-  have hV := D.closedDisc R.vortex R.vortex_mem
-  obtain ⟨hE,hEb⟩ := GM12.isClosedDisc_closure_compl_of_sphere hS hSphere hR
-  have hEb' : discBd E = discBd R.rendition.disk := hEb
-  have hEeq : E = closure (R.rendition.diskᶜ) := by
+private theorem exists_noose_of_exterior_drawing_on_sphere {S V : Type}
+    [TopologicalSpace S] [T2Space S] {G : SimpleGraph V} {B : Graph V (Sym2 V)}
+    (hS : IsClosedSurface S) (hSphere : IsSphere S) (hB : B ≤ Graph.ofSimpleGraph G)
+    (Y : GraphDrawing B S) (point : V ↪ S)
+    (hPoint : ∀ v : B.vertexSet, (Y.iso.vertexEquiv v).val = point v.val)
+    {D F : Set S} (hD : IsClosedDisc D) (hF : IsClosedDisc F) (hStrict : D ⊆ discInt F)
+    (hY : Y.drawing.U ⊆ F \ discInt D)
+    (hDNormal : Y.drawing.U ∩ discBd D ⊆ Y.drawing.V)
+    (hFNormal : Y.drawing.U ∩ discBd F ⊆ Y.drawing.V)
+    {A C Z : Set V} (hA : ∀ v, point v ∈ discBd F → v ∈ A)
+    (hC : ∀ v, point v ∈ discBd D → v ∈ C) (hZ : Z ⊆ B.vertexSet)
+    (hHit : ∀ ⦃x y⦄, x ∈ A → y ∈ C → ∀ p : G.Walk x y, (twWalkVertices p ∩ Z).Nonempty) :
+    ∃ Δ, IsClosedDisc Δ ∧ D ⊆ Δ ∧ Δ ⊆ F ∧ discBd Δ ∩ Y.drawing.U ⊆ point '' Z := by
+  let E := closure (univ \ F)
+  obtain ⟨hE,hEb⟩ := GM12.isClosedDisc_closure_compl_of_sphere hS hSphere hF
+  have hEb' : discBd E = discBd F := hEb
+  have hEeq : E = closure (Fᶜ) := by
     apply congrArg closure
     ext x
     exact ⟨And.right,fun h => ⟨mem_univ _,h⟩⟩
-  have hEd : discInt E = R.rendition.diskᶜ := by
-    have hFront := GM11.IsClosedDisc.frontier_eq_discBd hS hR
+  have hEd : discInt E = Fᶜ := by
+    have hFront := GM11.IsClosedDisc.frontier_eq_discBd hS hF
     ext x
-    change x ∈ E \ discBd E ↔ x ∉ R.rendition.disk
-    rw [hEb',← hFront,frontier_eq_closure_inter_closure,hR.isClosed.closure_eq,← hEeq]
-    exact ⟨fun ⟨hx,hn⟩ hi => hn ⟨hi,hx⟩,fun hn => ⟨subset_closure ⟨mem_univ _,hn⟩,fun h => hn h.1⟩⟩
-  have hDis : Disjoint R.vortex E := by
+    change x ∈ E \ discBd E ↔ x ∉ F
+    rw [hEb',← hFront,frontier_eq_closure_inter_closure,hF.isClosed.closure_eq,← hEeq]
+    exact ⟨fun ⟨hx,hn⟩ hi => hn ⟨hi,hx⟩,
+      fun hn => ⟨subset_closure ⟨mem_univ _,hn⟩,fun h => hn h.1⟩⟩
+  have hDis : Disjoint D E := by
     refine Set.disjoint_left.mpr fun x hx he => ?_
     rw [hEeq] at he
-    obtain ⟨y,hy,hy'⟩ := mem_closure_iff.mp he _ (hR.isOpen_discInt (fun z => (hS.2.2 z).isManifoldPoint)) (hStrict hx)
+    obtain ⟨y,hy,hy'⟩ := mem_closure_iff.mp he _
+      (hF.isOpen_discInt (fun z => (hS.2.2 z).isManifoldPoint)) (hStrict hx)
     exact hy' hy.1
-  have hBd := (D.boundary_vertices R.vortex R.vortex_mem :
-    discBd R.vortex ∩ R.support ⊆ range R.point)
-  obtain ⟨_,B,Y,hSep,_,hBW,_,hY,hYp,hCover,hYS⟩ :=
-    exists_noose_separation_with_drawing hS R hClean hV (Subset.rfl) hBd univ
-  have hBV : (R.point '' Z) ⊆ Y.drawing.V := by
-    rintro _ ⟨v,hv,rfl⟩
-    have hvB : v ∈ B.vertexSet := hBW.symm ▸ ⟨mem_univ _,hZ hv R.vortex R.vortex_mem⟩
-    exact (hYp ⟨v,hvB⟩) ▸ (Y.iso.vertexEquiv ⟨v,hvB⟩).property
-  have hImage (v : B.vertexSet) : R.point v.val ∈ Y.drawing.V :=
-    hYp v ▸ (Y.iso.vertexEquiv v).property
-  have hPointV {x : S} (hx : x ∈ Y.drawing.U) (hp : x ∈ range R.point) : x ∈ Y.drawing.V := by
-    obtain ⟨v,rfl⟩ := hp
-    have hv : v ∈ B.vertexSet := hBW.symm ▸ ⟨mem_univ _,(hY hx).2⟩
-    exact hImage ⟨v,hv⟩
-  have hInV : Y.drawing.U ∩ R.vortex ⊆ Y.drawing.V := by
-    rintro x ⟨hx,hxv⟩
-    have hxBd : x ∈ discBd R.vortex := by
-      by_contra h
-      exact (hY hx).2 ⟨hxv,h⟩
-    exact hPointV hx (hBd ⟨hxBd,hYS hx⟩)
   have hEIn : Disjoint Y.drawing.U (discInt E) :=
     Set.disjoint_left.mpr fun _ hx he => (hEd ▸ he) (hY hx).1
-  have hOutV : Y.drawing.U ∩ E ⊆ Y.drawing.V := by
-    rintro x ⟨hx,hxE⟩
-    have hxBd : x ∈ discBd E := by
+  have hInV : Y.drawing.U ∩ D ⊆ Y.drawing.V := fun x ⟨hx,hxD⟩ => by
+    apply hDNormal
+    exact ⟨hx,by by_contra hn; exact (hY hx).2 ⟨hxD,hn⟩⟩
+  have hOutV : Y.drawing.U ∩ E ⊆ Y.drawing.V := fun x ⟨hx,hxE⟩ => by
+    apply hFNormal
+    exact ⟨hx,hEb' ▸ (show x ∈ discBd E from by
       by_contra hn
-      exact Set.disjoint_left.mp hEIn hx ⟨hxE,hn⟩
-    exact hPointV hx (image_subset_range _ _ (R.rendition.rim_drawing ⟨hEb' ▸ hxBd,hYS hx⟩))
-  have hBV' : B ≤ Graph.ofSimpleGraph G := hSep.2.1.trans
-    ((Graph.ofSimpleGraph G).induce_le (subset_univ _))
+      exact Set.disjoint_left.mp hEIn hx ⟨hxE,hn⟩)⟩
   have hSepY : Thomas.Separates Y.drawing.toHypergraph.skeleton Y.drawing.V
-      (Y.drawing.V ∩ R.vortex) (Y.drawing.V ∩ E) (R.point '' Z) := by
-    refine ⟨hBV,?_⟩
+      (Y.drawing.V ∩ D) (Y.drawing.V ∩ E) (point '' Z) := by
+    refine ⟨?_,?_⟩
+    · rintro _ ⟨v,hv,rfl⟩
+      exact hPoint ⟨v,hZ hv⟩ ▸ (Y.iso.vertexEquiv ⟨v,hZ hv⟩).property
     intro u v hu hv p _
     have hSk := GM16.drawing_ofGraph_toGraph Y.drawing
     have hLift {J : Hypergraph S (Set S)} (hJ : J =
@@ -194,15 +180,14 @@ theorem exists_noose_of_node_separator_on_sphere {S V : Type} [TopologicalSpace 
       subst J
       exact GM16.exists_graphWalk_of_skeleton_walk Y.drawing.finite_V Y.drawing.finite_edges hu.1 p
     obtain ⟨q,hSupp⟩ := hLift hSk.symm p
-    obtain ⟨y,x,hy,hx,w,hMap⟩ := exists_walk_of_drawing_walk hBV' Y R.point hYp q
-    have hTarget : y ∈ D.boundary R.vortex := by
-      change R.point y ∈ discBd R.vortex
+    obtain ⟨y,x,hy,hx,w,hMap⟩ := exists_walk_of_drawing_walk hB Y point hPoint q
+    have hTarget : y ∈ C := by
+      apply hC
       rw [hy]
       by_contra hn
       exact (hY (Y.drawing.V_subset_U hu.1)).2 ⟨hu.2,hn⟩
-    have hSrc : x ∈ Ω.bar := by
-      rw [R.rendition.rim]
-      change R.point x ∈ discBd R.rendition.disk
+    have hSrc : x ∈ A := by
+      apply hA
       rw [hx,← hEb']
       by_contra hn
       exact Set.disjoint_left.mp hEIn (Y.drawing.V_subset_U hv.1) ⟨hv.2,hn⟩
@@ -210,22 +195,138 @@ theorem exists_noose_of_node_separator_on_sphere {S V : Type} [TopologicalSpace 
     have hz' : z ∈ w.support := by
       change z ∈ w.reverse.support at hz
       simpa only [Walk.support_reverse,List.mem_reverse] using hz
-    exact ⟨R.point z,hSupp ▸ hMap z hz',mem_image_of_mem _ hzZ⟩
-  obtain ⟨Δ,hΔ,hVΔ,hΔE,hΔZ⟩ := exists_disc_of_drawing_separator hS hSphere Y.drawing (E := E) hV hE hDis
+    exact ⟨point z,hSupp ▸ hMap z hz',mem_image_of_mem _ hzZ⟩
+  obtain ⟨Δ,hΔ,hVΔ,hΔE,hΔZ⟩ := exists_disc_of_drawing_separator hS hSphere Y.drawing (E := E) hD hE hDis
     (Set.disjoint_left.mpr fun _ hp => (hY hp).2) hEIn hInV hOutV hSepY
-  refine ⟨Δ,hΔ,hVΔ,fun z hz => by
+  exact ⟨Δ,hΔ,hVΔ,fun z hz => by
     by_contra hn
-    exact Set.disjoint_left.mp hΔE (hEd.symm ▸ hn) hz,?_⟩
-  rintro z ⟨hz,hzS⟩
-  have hOut : z ∉ discInt R.vortex := fun h =>
-    (discInt_mono (fun w => (hS.2.2 w).isManifoldPoint) hV hVΔ h).2 hz
-  exact hΔZ ⟨hz,hCover rfl ⟨hzS,hOut⟩⟩
+    exact Set.disjoint_left.mp hΔE (hEd.symm ▸ hn) hz,hΔZ⟩
+
+/-- A separating node set has an enclosing noose in a clean rendition
+when the vortex is strictly inside the outer disc. -/
+theorem exists_noose_of_node_separator {S V : Type} [TopologicalSpace S] [T2Space S]
+    [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    (hStrict : R.vortex ⊆ discInt R.rendition.disk) {Z : Set V}
+    (hZ : Z ⊆ R.rendition.dec.nodes)
+    (hHit : ∀ ⦃x y⦄, x ∈ Ω.bar → y ∈ R.rendition.dec.boundary R.vortex →
+      ∀ p : G.Walk x y, (twWalkVertices p ∩ Z).Nonempty) :
+    ∃ Δ, IsClosedDisc Δ ∧ R.vortex ⊆ Δ ∧ Δ ⊆ R.rendition.disk ∧
+      discBd Δ ∩ R.support ⊆ R.point '' Z := by
+  classical
+  let D := R.rendition.dec
+  let F := R.rendition.disk
+  have hF := R.rendition.isDisc
+  have hV := D.closedDisc R.vortex R.vortex_mem
+  have hVF : R.vortex ⊆ F := hStrict.trans (discInt_subset _)
+  have hBd := (D.boundary_vertices R.vortex R.vortex_mem :
+    discBd R.vortex ∩ R.support ⊆ range R.point)
+  obtain ⟨_,B,Y,hSep,_,hBW,_,hY,hYp,hCover,hYS⟩ :=
+    exists_noose_separation_with_drawing hS R hClean hV Subset.rfl hBd univ
+  have hZB : Z ⊆ B.vertexSet := fun v hv =>
+    hBW.symm ▸ ⟨mem_univ _, hZ hv R.vortex R.vortex_mem⟩
+  have hPointV {p : S} (hp : p ∈ Y.drawing.U) (hV : p ∈ range R.point) : p ∈ Y.drawing.V := by
+    obtain ⟨v,rfl⟩ := hV
+    have hv : v ∈ B.vertexSet := hBW.symm ▸ ⟨mem_univ _,(hY hp).2⟩
+    exact hYp ⟨v,hv⟩ ▸ (Y.iso.vertexEquiv ⟨v,hv⟩).property
+  have hDNormal : Y.drawing.U ∩ discBd R.vortex ⊆ Y.drawing.V :=
+    fun _ ⟨hp,hBd'⟩ => hPointV hp (hBd ⟨hBd',hYS hp⟩)
+  have hFNormal : Y.drawing.U ∩ discBd F ⊆ Y.drawing.V :=
+    fun _ ⟨hp,hBd'⟩ => hPointV hp (image_subset_range _ _ (R.rendition.rim_drawing ⟨hBd',hYS hp⟩))
+  have hB : B ≤ Graph.ofSimpleGraph G := hSep.2.1.trans
+    ((Graph.ofSimpleGraph G).induce_le (subset_univ _))
+  obtain ⟨T,tT,ι,hT2,hT,hSphere,hιc,hιi⟩ := GM07.exists_sphere_chart
+  let : TopologicalSpace T := tT
+  let : T2Space T := hT2
+  let chart := hF.some.symm
+  let q (x : F) : T := ι (complexPlane.symm (chart x).val)
+  let f (x : S) : T := if hx : x ∈ F then q ⟨x,hx⟩ else ι 0
+  have hq (x : F) : f x = q x := dite_eq_left x.property
+  have hfc : ContinuousOn f F := by
+    apply continuousOn_iff_continuous_domRestrict.mpr
+    have hqC : Continuous q := hιc.comp (complexPlane.symm.continuous.comp
+      (continuous_subtype_val.comp chart.continuous))
+    exact hqC.congr (fun x => (hq x).symm)
+  have hfi : InjOn f F := by
+    intro x hx y hy he
+    have he' : q ⟨x,hx⟩ = q ⟨y,hy⟩ := (hq ⟨x,hx⟩).symm.trans (he.trans (hq ⟨y,hy⟩))
+    exact congrArg Subtype.val (chart.injective (Subtype.ext (complexPlane.symm.injective (hιi he'))))
+  obtain ⟨hF',hFb⟩ := hF.image_injOn hfc hfi
+  obtain ⟨hD',hDb⟩ := hV.image_injOn (hfc.mono hVF) (hfi.mono hVF)
+  have hDiff {A B : Set S} (hAF : A ⊆ F) (hBF : B ⊆ F) :
+      f '' (A \ B) = f '' A \ f '' B := by
+    apply subset_antisymm ?_ (subset_image_sdiff _ _ _)
+    rintro _ ⟨x,⟨hx,hn⟩,rfl⟩
+    refine ⟨mem_image_of_mem _ hx,?_⟩
+    rintro ⟨y,hy,he⟩
+    exact hn (hfi (hBF hy) (hAF hx) he ▸ hy)
+  have hDiscInt {B : Set S} (hBF : B ⊆ F) (hBd' : discBd (f '' B) = f '' discBd B) :
+      discInt (f '' B) = f '' discInt B := by
+    rw [discInt,hBd',← hDiff hBF ((discBd_subset _).trans hBF)]
+    rfl
+  have hD'F' : f '' R.vortex ⊆ discInt (f '' F) := by
+    rw [hDiscInt Subset.rfl hFb]
+    exact image_mono hStrict
+  have hYF : Y.drawing.U ⊆ F := hY.trans sdiff_subset
+  let : Nonempty S := ⟨(hF.some ⟨0,by simp [ClosedUnitDisc]⟩).val⟩
+  obtain ⟨Y',hYU,hYV,hY'p,_,_,_⟩ := GM09.GraphDrawing.transportOn Y
+    (hF.isCompact.of_isClosed_subset Y.drawing.isClosed_U hYF) (hfc.mono hYF) (hfi.mono hYF)
+  have hPosF : range R.point ⊆ F := fun _ hp => R.rendition.drawing_le (Or.inl hp)
+  let pos : V ↪ T := ⟨f ∘ R.point,fun x y he =>
+    R.point.injective (hfi (hPosF (mem_range_self _)) (hPosF (mem_range_self _)) he)⟩
+  have hY'F : Y'.drawing.U ⊆ (f '' F) \ discInt (f '' R.vortex) := by
+    rw [hYU,hDiscInt hVF hDb,← hDiff Subset.rfl ((discInt_subset _).trans hVF)]
+    exact image_mono hY
+  have hNormal' {B : Set S} (hBF : B ⊆ F)
+      (hBb : discBd (f '' B) = f '' discBd B)
+      (hNorm : Y.drawing.U ∩ discBd B ⊆ Y.drawing.V) :
+      Y'.drawing.U ∩ discBd (f '' B) ⊆ Y'.drawing.V := by
+    rw [hYU,hBb,hYV,← hfi.image_inter hYF ((discBd_subset _).trans hBF)]
+    exact image_mono hNorm
+  have hPreBd {B : Set S} (hBF : B ⊆ F)
+      (hB' : discBd (f '' B) = f '' discBd B) {v : V}
+      (hv : pos v ∈ discBd (f '' B)) : R.point v ∈ discBd B := by
+    obtain ⟨p,hp,he⟩ := hB' ▸ hv
+    exact hfi (hBF (discBd_subset _ hp)) (hPosF (mem_range_self v)) he ▸ hp
+  have hVt (v : B.vertexSet) : (Y'.iso.vertexEquiv v).val = pos v.val :=
+    (hY'p v).trans (congrArg f (hYp v))
+  obtain ⟨Δ',hΔ',hDΔ',hΔ'F',hBdΔ'⟩ := exists_noose_of_exterior_drawing_on_sphere
+    hT hSphere hB Y' pos hVt hD' hF' hD'F' hY'F (hNormal' hVF hDb hDNormal)
+    (hNormal' Subset.rfl hFb hFNormal)
+    (fun v hv => R.rendition.rim.symm ▸
+      (show v ∈ D.boundary F from hPreBd Subset.rfl hFb hv))
+    (fun _ hv => hPreBd hVF hDb hv) hZB hHit
+  obtain ⟨g,hgc,hgf⟩ := Surface.exists_inv_of_compactOn hF.isCompact hfc hfi
+  have hfg {t : T} (ht : t ∈ f '' F) : f (g t) = t := by
+    obtain ⟨x,hx,rfl⟩ := ht
+    rw [hgf hx]
+  have hgi : InjOn g (f '' F) := fun _ hx _ hy e =>
+    (hfg hx).symm.trans ((congrArg f e).trans (hfg hy))
+  obtain ⟨hΔ,hBb⟩ := hΔ'.image_injOn (hgc.mono hΔ'F') (hgi.mono hΔ'F')
+  have hΔF : g '' Δ' ⊆ F := by
+    rintro _ ⟨y,hy,rfl⟩
+    obtain ⟨x,hx,rfl⟩ := hΔ'F' hy
+    exact (hgf hx).symm ▸ hx
+  have hVΔ : R.vortex ⊆ g '' Δ' :=
+    fun p hp => ⟨f p,hDΔ' (mem_image_of_mem _ hp),hgf (hVF hp)⟩
+  refine ⟨g '' Δ',hΔ,hVΔ,hΔF,?_⟩
+  rintro p ⟨hp,hSup⟩
+  obtain ⟨y,hy,rfl⟩ := hBb ▸ hp
+  have hyD : y ∈ Δ' := discBd_subset _ hy
+  have hOff : g y ∉ discInt R.vortex := fun hn =>
+    (discInt_mono (fun s => (hS.2.2 s).isManifoldPoint) hV hVΔ hn).2 hp
+  have hyYU : y ∈ Y'.drawing.U := by
+    rw [hYU,← hfg (hΔ'F' hyD)]
+    exact mem_image_of_mem _ (hCover rfl ⟨hSup,hOff⟩)
+  obtain ⟨v,hv,he⟩ := hBdΔ' ⟨hy,hyYU⟩
+  have he' : R.point v = g y := (hgf (hPosF (mem_range_self v))).symm.trans (congrArg g he)
+  exact ⟨v,hv,he'⟩
 
 /-- A minimum node separator can be realised exactly by a noose in the
-clean spherical case. Its boundary order carries a linkage of that order. -/
-theorem exists_minimum_separator_noose_on_sphere {S V : Type} [TopologicalSpace S] [T2Space S]
+clean closed-surface case. Its boundary order carries a linkage of that order. -/
+theorem exists_minimum_separator_noose {S V : Type} [TopologicalSpace S] [T2Space S]
     [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
-    (hSphere : IsSphere S) (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
     (hStrict : R.vortex ⊆ discInt R.rendition.disk) :
     ∃ Δ : Set S, IsClosedDisc Δ ∧ R.vortex ⊆ Δ ∧ Δ ⊆ R.rendition.disk ∧
       discBd Δ ∩ R.support ⊆ R.point '' R.rendition.dec.nodes ∧
@@ -235,7 +336,7 @@ theorem exists_minimum_separator_noose_on_sphere {S V : Type} [TopologicalSpace 
   classical
   let D := R.rendition.dec
   obtain ⟨X,hX,hHit,⟨L⟩⟩ := exists_minimum_node_separator_linkage hS R
-  obtain ⟨Δ,hΔ,hV,hSub,hBd⟩ := exists_noose_of_node_separator_on_sphere hS hSphere R hClean hStrict hX hHit
+  obtain ⟨Δ,hΔ,hV,hSub,hBd⟩ := exists_noose_of_node_separator hS R hClean hStrict hX hHit
   have hNoose : discBd Δ ∩ R.support ⊆ R.point '' D.nodes := hBd.trans (image_mono hX)
   have hCuts {a b : V} (ha : a ∈ Ω.bar) (hb : b ∈ D.boundary R.vortex) (p : G.Walk a b) :
       (twWalkVertices p ∩ D.boundary Δ).Nonempty :=
