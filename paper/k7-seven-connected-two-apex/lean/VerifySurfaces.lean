@@ -632,3 +632,14 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.TWLemma31.exists_fitted_crop_cut
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.cropExterior
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.edgePartition_of_crops
+#check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_on_boundary
+#check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_in_disc
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.exists_of_cell_drawings
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.exists_disc_rendition
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.dartAt
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.exists_groundedCycle_of_edge_traces
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.exists_prepared_crop_of_cells
+#check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_simpleDrawing
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.exists_cropExteriorDrawing
+#check_surface_axioms Paper2.Surfaces.VortexEdgePartition.exists_position_of_fitted_patches
+#check_surface_axioms Paper2.Surfaces.exists_tight_crop_of_fitted_cells

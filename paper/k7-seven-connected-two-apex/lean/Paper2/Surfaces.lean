@@ -101,3 +101,7 @@ public import Paper2.Surfaces.ArrangementTorsoModel
 public import Paper2.Surfaces.TWFittedCut
 public import Paper2.Surfaces.TWCropPreparation
 public import Paper2.Surfaces.TWCropOwnership
+public import Paper2.Surfaces.TWVortexDrawing
+public import Paper2.Surfaces.TWCellAssembly
+public import Paper2.Surfaces.TWGroundedCollar
+public import Paper2.Surfaces.TWCropExteriorDrawing
