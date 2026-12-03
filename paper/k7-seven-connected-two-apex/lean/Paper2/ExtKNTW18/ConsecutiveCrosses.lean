@@ -105,4 +105,67 @@ theorem hasTurtle_of_threeConsecutiveCrosses {V E : Type} {S : Society V E}
         outside (S.Ω.mem_interval_rotate_left (gap (by decide) (by decide)))⟩,
         hP5.1.1, body hP5 (by decide) (by decide) (by decide) (by decide)⟩
 
+/-- A clean cross and a disjoint neck bump form a turtle when two body
+paths run from a common point between the neck feet to the specified
+points on opposite sides of the neck. -/
+theorem hasTurtle_of_cross_neck_and_body {V E : Type} {S : Society V E}
+    {A B L D₀ D₁ : Graph V E} {a b c d u v p q r : V}
+    (hclock : S.Ω.IsClockwiseSeq [p, u, q, v, r, a, b, c, d])
+    (hA : IsBump S A a c) (hB : IsBump S B b d) (hL : IsBump S L u v)
+    (hAB : Disjoint V(A) V(B)) (hAL : Disjoint V(A) V(L)) (hBL : Disjoint V(B) V(L))
+    (hpA : p ∉ V(A)) (hrB : r ∉ V(B))
+    (h₀ : IsGraphPathWithEnds S.G D₀ q p)
+    (h₁ : IsGraphPathWithEnds S.G D₁ q r)
+    (hd₀ : Disjoint (V(D₀) \ {q, p}) (V(A) ∪ V(B) ∪ V(L) ∪ S.Ω.bar))
+    (hd₁ : Disjoint (V(D₁) \ {q, r}) (V(A) ∪ V(B) ∪ V(L) ∪ S.Ω.bar)) :
+    HasTurtle S := by
+  let t : Fin 9 → V := ![p, u, q, v, r, a, b, c, d]
+  have ht : S.Ω.IsClockwiseSeq (List.ofFn t) := by
+    convert hclock using 1
+    simp only [List.ofFn_succ, List.ofFn_zero]
+    rfl
+  have hinj := List.nodup_ofFn.mp ht.1
+  have distinct {i j : Fin 9} (hne : i ≠ j) : t i ≠ t j := hinj.ne hne
+  have gap {i j k : Fin 9} (hij : i < j) (hjk : j < k) :
+      t j ∈ S.Ω.interval (t i) (t k) := by
+    have hk : k.val < (List.ofFn t).length := by simpa only [List.length_ofFn] using k.isLt
+    simpa only [List.getElem_ofFn] using S.Ω.mem_interval_of_lt ht hij hjk hk
+  have outside {a b c : V} (h : b ∈ S.Ω.interval c a) :
+      b ∉ closedSocietyInterval S.Ω a c := by
+    rintro (hb | hb)
+    · exact h.1.2 (by simpa only [mem_insert_iff, mem_singleton_iff, or_comm] using hb)
+    · exact Set.disjoint_left.mp (S.Ω.disjoint_interval_swap c a) h hb
+  refine ⟨![a, b, u], ![c, d, v], ![A, B], L, ∅,
+    ![q, q], ![p, r], ![D₀, D₁], ?_, hA, hB, Or.inl ⟨hL, rfl⟩, hAB, hAL, hBL,
+    distinct (by decide : (0 : Fin 9) ≠ 4), ?_, ?_, ?_, ?_⟩
+  · apply (hclock.append_comm (L₁ := [p, u, q, v, r]) (L₂ := [a, b, c, d])).sublist
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  · have hp : p ∈ S.Ω.interval v u :=
+      S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
+        (gap (by decide : (0 : Fin 9) < 1) (by decide : (1 : Fin 9) < 3)))
+    have hr : r ∈ S.Ω.interval v u :=
+      S.Ω.mem_interval_rotate_left (gap (by decide : (1 : Fin 9) < 3) (by decide : (3 : Fin 9) < 4))
+    have target {i : Fin 9} (hi : t i ∈ S.Ω.interval v u) (h₁ : i ≠ 1) (h₃ : i ≠ 3) :
+        t i ∈ (V(A) ∪ V(B) ∪ closedSocietyInterval S.Ω v u) \ {u, v} :=
+      ⟨Or.inr (Or.inr hi), fun hb => hb.elim (distinct h₁) (distinct h₃)⟩
+    intro j
+    fin_cases j
+    · exact target (i := 0) hp (by decide) (by decide)
+    · exact target (i := 4) hr (by decide) (by decide)
+  · intro hsub
+    rcases hsub (show p ∈ ({p, r} : Set V) from Or.inl rfl) with hp | hi
+    · exact hpA hp
+    · exact outside (S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
+        (gap (by decide : (0 : Fin 9) < 3) (by decide : (3 : Fin 9) < 5)))) hi
+  · intro hsub
+    rcases hsub (show r ∈ ({p, r} : Set V) from Or.inr rfl) with hr | hi
+    · exact hrB hr
+    · exact outside (gap (by decide : (1 : Fin 9) < 4) (by decide : (4 : Fin 9) < 8)) hi
+  · have hq : q ∈ S.Ω.interval u v :=
+      gap (by decide : (1 : Fin 9) < 2) (by decide : (2 : Fin 9) < 3)
+    intro i
+    fin_cases i
+    · exact ⟨⟨hq, notMem_empty _⟩, h₀, hd₀⟩
+    · exact ⟨⟨hq, notMem_empty _⟩, h₁, hd₁⟩
+
 end Paper2.ExtKNTW18

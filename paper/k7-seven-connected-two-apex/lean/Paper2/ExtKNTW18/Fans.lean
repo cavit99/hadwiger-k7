@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtKNTW18.CrossCover
+import Paper2.ExtKNTW18.ConsecutiveCrosses
 import GraphMinor.GM01.GraphSeparators
 import GraphMinor.GM01.SubdivisionConnected
 import GraphMinor.GM02.DeletedComponents
@@ -324,22 +325,6 @@ theorem hasTurtle_of_fan_with_clean_cross {x y : V} {u v : Fin 5 → V} {P Q : F
     (hAB : Disjoint V(A) V(B))
     (hcross : ∀ i, Disjoint (V(A) ∪ V(B)) (V(P i) ∪ V(Q i)))
     (hcw : S.Ω.IsClockwiseSeq [v 0, u 1, v 2, u 3, v 4, a, b, c, d]) : HasTurtle S := by
-  let t : Fin 9 → V := ![v 0, u 1, v 2, u 3, v 4, a, b, c, d]
-  have ht : S.Ω.IsClockwiseSeq (List.ofFn t) := by
-    convert hcw using 1
-    simp only [List.ofFn_succ, List.ofFn_zero]
-    rfl
-  have hinj := List.nodup_ofFn.mp ht.1
-  have distinct {i j : Fin 9} (hne : i ≠ j) : t i ≠ t j := hinj.ne hne
-  have gap {i j k : Fin 9} (hij : i < j) (hjk : j < k) :
-      t j ∈ S.Ω.interval (t i) (t k) := by
-    have hk : k.val < (List.ofFn t).length := by simpa only [List.length_ofFn] using k.isLt
-    simpa only [List.getElem_ofFn] using S.Ω.mem_interval_of_lt ht hij hjk hk
-  have outside {a b c : V} (h : b ∈ S.Ω.interval c a) :
-      b ∉ closedSocietyInterval S.Ω a c := by
-    rintro (hb | hb)
-    · exact h.1.2 (by simpa only [mem_insert_iff, mem_singleton_iff, or_comm] using hb)
-    · exact Set.disjoint_left.mp (S.Ω.disjoint_interval_swap c a) h hb
   let L := subgraphUnion S.G (P 1) (P 3)
   let R (j : Fin 5) := subgraphUnion S.G (Q 2) (Q j)
   have hL : IsGraphPathWithEnds S.G L (u 1) (u 3) :=
@@ -389,42 +374,19 @@ theorem hasTurtle_of_fan_with_clean_cross {x y : V} {u v : Fin 5 → V} {P Q : F
     rw [vertexSet_subgraphUnion]
     exact disjoint_union_right.mpr ⟨(hcross 1).mono subset_union_right subset_union_left,
       (hcross 3).mono subset_union_right subset_union_left⟩
-  refine ⟨![a, b, u 1], ![c, d, u 3], ![A, B], L, ∅,
-    ![v 2, v 2], ![v 0, v 4], ![R 0, R 4], ?_,
-    ⟨hA.1, hA.2.subset⟩, ⟨hB.1, hB.2.subset⟩, ?_, hAB, hAL, hBL,
-    distinct (by decide : (0 : Fin 9) ≠ 4), ?_, ?_, ?_, ?_⟩
-  · apply (hcw.append_comm (L₁ := [v 0, u 1, v 2, u 3, v 4]) (L₂ := [a, b, c, d])).sublist
-    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
-  · exact Or.inl ⟨⟨⟨hL, distinct (by decide : (1 : Fin 9) ≠ 3),
-      hcw.2.1 _ (by simp), hcw.2.1 _ (by simp)⟩, hLbar⟩, rfl⟩
-  · have h₀ : v 0 ∈ S.Ω.interval (u 3) (u 1) :=
-      S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
-        (gap (by decide : (0 : Fin 9) < 1) (by decide : (1 : Fin 9) < 3)))
-    have h₄ : v 4 ∈ S.Ω.interval (u 3) (u 1) :=
-      S.Ω.mem_interval_rotate_left (gap (by decide : (1 : Fin 9) < 3) (by decide : (3 : Fin 9) < 4))
-    have mem {i : Fin 9} (hi : t i ∈ S.Ω.interval (u 3) (u 1)) (h₁ : i ≠ 1) (h₃ : i ≠ 3) :
-        t i ∈ (V(A) ∪ V(B) ∪ closedSocietyInterval S.Ω (u 3) (u 1)) \ {u 1, u 3} :=
-      ⟨Or.inr (Or.inr hi), fun hb => hb.elim (distinct h₁) (distinct h₃)⟩
-    intro j
-    fin_cases j
-    · exact mem (i := 0) h₀ (by decide) (by decide)
-    · exact mem (i := 4) h₄ (by decide) (by decide)
-  · intro hsub
-    rcases hsub (show v 0 ∈ ({v 0, v 4} : Set V) from Or.inl rfl) with hp | hi
-    · exact Set.disjoint_left.mp (hcross 0) (Or.inl hp)
-        (Or.inr (h.2.2.1 0).2.1.right_mem)
-    · exact outside (S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
-        (gap (by decide : (0 : Fin 9) < 3) (by decide : (3 : Fin 9) < 5)))) hi
-  · intro hsub
-    rcases hsub (show v 4 ∈ ({v 0, v 4} : Set V) from Or.inr rfl) with hp | hi
-    · exact Set.disjoint_left.mp (hcross 4) (Or.inr hp)
-        (Or.inr (h.2.2.1 4).2.1.right_mem)
-    · exact outside (gap (by decide : (1 : Fin 9) < 4) (by decide : (4 : Fin 9) < 8)) hi
-  · have hv : v 2 ∈ S.Ω.interval (u 1) (u 3) :=
-      gap (by decide : (1 : Fin 9) < 2) (by decide : (2 : Fin 9) < 3)
-    intro i
-    fin_cases i
-    · exact ⟨⟨hv, notMem_empty _⟩, body (by decide) (by decide) (by decide)⟩
-    · exact ⟨⟨hv, notMem_empty _⟩, body (by decide) (by decide) (by decide)⟩
+  have hv : u 1 ≠ u 3 := by
+    have hn := hcw.1
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at hn
+    exact hn.2.1.2.1
+  have hn : IsBump S L (u 1) (u 3) :=
+    ⟨⟨hL, hv, hcw.2.1 _ (by simp), hcw.2.1 _ (by simp)⟩, hLbar⟩
+  have hpA : v 0 ∉ V(A) := fun hp => Set.disjoint_left.mp (hcross 0)
+    (Or.inl hp) (Or.inr (h.2.2.1 0).2.1.right_mem)
+  have hrB : v 4 ∉ V(B) := fun hp => Set.disjoint_left.mp (hcross 4)
+    (Or.inr hp) (Or.inr (h.2.2.1 4).2.1.right_mem)
+  obtain ⟨h₀, hd₀⟩ := body (j := 0) (by decide) (by decide) (by decide)
+  obtain ⟨h₁, hd₁⟩ := body (j := 4) (by decide) (by decide) (by decide)
+  exact hasTurtle_of_cross_neck_and_body hcw ⟨hA.1, hA.2.subset⟩ ⟨hB.1, hB.2.subset⟩
+    hn hAB hAL hBL hpA hrB h₀ h₁ hd₀ hd₁
 
 end Paper2.ExtKNTW18
