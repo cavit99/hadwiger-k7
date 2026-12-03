@@ -15,3 +15,5 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.portrayalParts_cover
 #print axioms Paper2.ExtDT2014.portrayalParts_inter_subset_boundary
 #print axioms Paper2.ExtDT2014.smallDiscs_of_redundant_portrayal
+#print axioms Paper2.ExtDT2014.cuff_with_borderCells_isClosedDisc
+#print axioms Paper2.ExtDT2014.exists_drawnMinor_of_linked_portrayal

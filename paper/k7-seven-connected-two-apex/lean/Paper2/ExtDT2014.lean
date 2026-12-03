@@ -7,3 +7,5 @@ public import Paper2.ExtDT2014.FaceWidth
 public import Paper2.ExtDT2014.LinkedCells
 public import Paper2.ExtDT2014.PortrayalCells
 public import Paper2.ExtDT2014.PortrayalDiscs
+public import Paper2.ExtDT2014.CuffedDiscs
+public import Paper2.ExtDT2014.PortrayalSkeleton
