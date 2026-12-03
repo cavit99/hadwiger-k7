@@ -47,21 +47,19 @@ variable {groups g : ℕ} (D : GroupedRailSections G q m groups g)
 
 theorem fine_twist_absent {t : ℕ} {i : Fin groups}
     (ρ : Fin t ↪ Fin q) (moving : ∀ r, ¬ D.fine.Stationary (ρ r))
+    (next : Fin t → Fin t → Prop) (distinct : ∀ ⦃r s⦄, next r s → r ≠ s)
     (clean : ∀ e, ¬ Handoff.sectionObstruction D.grouped i e) :
-    ¬ (D.homogeneous.boundary ρ ρ.injective moving (D.increasing i.castSucc_lt_succ)).HasTwist railLinearNext := by
+    ¬ (D.homogeneous.boundary ρ ρ.injective moving (D.increasing i.castSucc_lt_succ)).HasTwist next := by
   rw [← D.boundary_eq_fine i.castSucc_lt_succ ρ ρ.injective moving]
   apply Handoff.no_twist_of_clean_advancing_interval D.grouped_homogeneous i.castSucc_lt_succ ρ
-    ρ.injective (fun r => D.grouped_moving i.castSucc_lt_succ (moving r)) railLinearNext
-  · intro r s h he
-    subst s
-    exact Nat.succ_ne_self _ h
-  · intro j ha hb
-    have he : j = i := Fin.ext (by
-      change i.val ≤ j.val at ha
-      change j.val + 1 ≤ i.val + 1 at hb
-      omega)
-    subst j
-    exact clean
+    ρ.injective (fun r => D.grouped_moving i.castSucc_lt_succ (moving r)) next distinct
+  intro j ha hb
+  have he : j = i := Fin.ext (by
+    change i.val ≤ j.val at ha
+    change j.val + 1 ≤ i.val + 1 at hb
+    omega)
+  subst j
+  exact clean
 
 theorem linearNext_distinct {t : ℕ} {r s u : Fin t}
     (h₁ : railLinearNext r s) (h₂ : railLinearNext s u) :
@@ -165,7 +163,14 @@ theorem two_apex_of_recurrent_cycle [Finite V]
     hG hfree ht first (cleanSectionCount w - 2) hfirst hcount hend ρ moving j cycle closed
     (fun i _ _ C hC => D.two_selected_rails hG hfree hq (long_groupedSectionCount hqw)
       (by omega) ρ moving i C hC)
-    (fun i hL hR => D.fine_twist_absent ρ moving (clean i hL hR))
+    (fun i hL hR => D.fine_twist_absent ρ moving railCyclicNext
+      (by
+        intro r s h he
+        subst s
+        rcases h with h | ⟨h, h0⟩
+        · exact Nat.succ_ne_self _ h
+        · omega)
+      (clean i hL hR))
     (fun i hL hR => D.fine_tunnel_absent ρ moving railCyclicNext
       (by intro r s u a b; exact cyclicNext_distinct ht a b) (clean i hL hR))
   exact D.two_apex_of_cyclic_portion close hG hfree hqw htw le_rfl ρ j draw

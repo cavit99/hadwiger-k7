@@ -97,27 +97,31 @@ theorem draw_grouped_interval [Finite V]
         ∃ r s : Fin k, r ≠ s ∧ ∀ t : Fin k, C.attaches (ρ t) → t = r ∨ t = s) :
     let hmove := fun i => D.grouped_moving hab (hmoving i)
     let R := D.homogeneous.boundary ρ hρ hmoving (D.increasing hab)
-    (∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
-      ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTwist railLinearNext) →
     ((∀ i j, D.grouped.BridgeAdjacent hab.le (ρ i) (ρ j) →
         railLinearNext i j ∨ railLinearNext j i) →
+      (∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
+        ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTwist railLinearNext) →
       (∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
         ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTunnel railLinearNext) →
       Nonempty R.DiscDrawing) ∧
     (3 ≤ k → (∀ i j, D.grouped.BridgeAdjacent hab.le (ρ i) (ρ j) →
         railCyclicNext i j ∨ railCyclicNext j i) →
       (∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
+        ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTwist railCyclicNext) →
+      (∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
         ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTunnel railCyclicNext) →
       Nonempty R.CylinderDrawing) := by
   dsimp only
-  intro htwist
   let hmove := fun i => D.grouped_moving hab (hmoving i)
   have heq := D.boundary_eq_fine hab ρ hρ hmoving
-  have ntwist : ¬ (D.homogeneous.boundary ρ hρ hmoving (D.increasing hab)).HasTwist railLinearNext := by
+  have ntwist (next : Fin k → Fin k → Prop)
+      (h : ∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
+        ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTwist next) :
+      ¬ (D.homogeneous.boundary ρ hρ hmoving (D.increasing hab)).HasTwist next := by
     rw [← heq]
     intro ht
-    obtain ⟨i, ha, hb, hn⟩ := D.grouped_homogeneous.twist_local ρ hρ hmove hab railLinearNext ht
-    exact htwist i ha hb hn
+    obtain ⟨i, ha, hb, hn⟩ := D.grouped_homogeneous.twist_local ρ hρ hmove hab next ht
+    exact h i ha hb hn
   have ntunnel (next : Fin k → Fin k → Prop)
       (h : ∀ i : Fin n, a ≤ i.castSucc → i.succ ≤ b →
         ¬ (D.grouped_homogeneous.boundary ρ hρ hmove i.castSucc_lt_succ).HasTunnel next) :
@@ -131,9 +135,9 @@ theorem draw_grouped_interval [Finite V]
     (D.increasing hab) (D.increasing hbd) ρ hρ hmoving J hJ j
     (fun _ _ h => hJadj h) hclose
     (RailDecomp.two_rails_of_local hab ρ htwo) (D.stable _ _ (D.increasing hab))
-    lo hi hlen (fun h => hgap _ _ h) hend ntwist
-  exact ⟨fun horder h => draw.1 horder (ntunnel railLinearNext h),
-    fun hk3 horder h => draw.2 hk3 horder (ntunnel railCyclicNext h)⟩
+    lo hi hlen (fun h => hgap _ _ h) hend
+  exact ⟨fun horder htw htu => draw.1 horder (ntwist railLinearNext htw) (ntunnel railLinearNext htu),
+    fun hk3 horder htw htu => draw.2 hk3 horder (ntwist railCyclicNext htw) (ntunnel railCyclicNext htu)⟩
 
 end GroupedRailSections
 

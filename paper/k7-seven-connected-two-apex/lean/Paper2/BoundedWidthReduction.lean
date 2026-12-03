@@ -72,7 +72,8 @@ theorem two_apex_or_repeated_extreme_triple [Finite V]
         hm hg hqw (htq.trans hqw) hG hfree ht start len ρ moving j J
         (fun _ _ => Iff.rfl) (fun r s => (path r s).symm) closed
         (fun i _ _ C hC => D.two_selected_rails hG hfree hq (long_groupedSectionCount hqw) ht ρ moving i C hC)
-        (fun i hL hR => D.fine_twist_absent ρ moving (clean i hL hR))
+        (fun i hL hR => D.fine_twist_absent ρ moving railLinearNext
+          (by intro r s h he; subst s; exact Nat.succ_ne_self _ h) (clean i hL hR))
         (fun i hL hR => D.fine_tunnel_absent ρ moving railLinearNext
           (by intro r s u a b; exact linearNext_distinct a b) (clean i hL hR))
     rcases M with ⟨tag, i, u, v⟩ | ⟨side, a, b, c⟩

@@ -162,11 +162,11 @@ theorem draw_strip [Finite V] (input : ExternalInputs) (hq : 7 ≤ q) (hm : 11 �
     (fun i r h => (T.closed_grouped i r h).imp_right (fun hstat =>
       Classical.byContradiction (fun hmove => D.grouped_moving T.first_lt_last hmove hstat)))
     (fun i _ _ C hC => D.two_selected_rails hG hfree hq hlen T.width T.rail T.advancing i C hC)
+  have draw := data.1 (fun _ _ h => groupedEdge h)
     (fun i ha hb => Handoff.no_twist_of_clean_advancing_interval D.grouped_homogeneous
       i.castSucc_lt_succ T.rail T.rail.injective T.moving railLinearNext
       (by intro r s h he; subst s; exact Nat.succ_ne_self _ h)
       (fun k h₀ h₁ => clean k (ha.trans h₀) (h₁.trans hb)))
-  have draw := data.1 (fun _ _ h => groupedEdge h)
     (fun i ha hb => Handoff.no_tunnel_of_clean_advancing_interval D.grouped_homogeneous
       i.castSucc_lt_succ T.rail T.rail.injective T.moving railLinearNext
       (by intro r s u h₁ h₂; exact linearNext_distinct h₁ h₂)

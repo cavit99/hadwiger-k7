@@ -302,8 +302,9 @@ theorem repeated_path_mark
       ρ ρ.injective hmoving J (path_connected (by omega) J (fun r s h => (hpath r s).mpr (Or.inl h))) j
       (fun {r s} h => (hedges r s).mp h) hcloseFine
       (fun k h₁ h₂ => htwo k (inside k h₁ h₂).1 (inside k h₁ h₂).2)
+    obtain ⟨E⟩ := drawing.1 ordered
       (fun k h₁ h₂ => hnTwist k (inside k h₁ h₂).1 (inside k h₁ h₂).2)
-    obtain ⟨E⟩ := drawing.1 ordered (fun k h₁ h₂ => hnTunnel k (inside k h₁ h₂).1 (inside k h₁ h₂).2)
+      (fun k h₁ h₂ => hnTunnel k (inside k h₁ h₂).1 (inside k h₁ h₂).2)
     have hwidth : pathBlockLength t ≤ (hi i).val - (lo i).val := by have := width i; omega
     exact PathBlockMark.exists_mark_of_disc D.grouped hab ρ ht degree hconn D.grouped_homogeneous
       (fun r => D.grouped_moving hab (hmoving r)) hcloseGroup ordered stable hwidth E

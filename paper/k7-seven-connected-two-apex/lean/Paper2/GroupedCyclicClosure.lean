@@ -37,7 +37,7 @@ theorem draw_cyclic_portion (disc : KNTWbdtw_2_3) (annulus : KNTWbdtw_2_4)
         ∃ r s : Fin t, r ≠ s ∧ ∀ v : Fin t, C.attaches (ρ v) → v = r ∨ v = s)
     (htwist : ∀ i : Fin m, first ≤ i.val → i.val < first + count →
       let R := D.homogeneous.boundary ρ ρ.injective hmoving (D.increasing i.castSucc_lt_succ)
-      ¬ R.HasTwist railLinearNext)
+      ¬ R.HasTwist railCyclicNext)
     (htunnel : ∀ i : Fin m, first ≤ i.val → i.val < first + count →
       let R := D.homogeneous.boundary ρ ρ.injective hmoving (D.increasing i.castSucc_lt_succ)
       ¬ R.HasTunnel railCyclicNext) :
@@ -103,8 +103,8 @@ theorem draw_cyclic_portion (disc : KNTWbdtw_2_3) (annulus : KNTWbdtw_2_4)
     have drawings := D.homogeneous.draw_advancing_section disc annulus hn hconn hfree (by omega)
       hab (D.increasing hbd) ρ ρ.injective hmoving (railCycle t) hJ j
       (fun {r s} h => (hcycle r s).mp h) hloc (htwo u hu hv)
-      (D.stable _ _ hab) lo hi hlen (fun h => hgap _ _ h) hlast (htwist u hu hv)
-    obtain ⟨C⟩ := drawings.2 ht only (htunnel u hu hv)
+      (D.stable _ _ hab) lo hi hlen (fun h => hgap _ _ h) hlast
+    obtain ⟨C⟩ := drawings.2 ht only (htwist u hu hv) (htunnel u hu hv)
     let F := C.clean
     refine ⟨F.drawing.embedding, F.drawing.contained, F.drawing.inner_order,
       F.drawing.outer_order, ?_, ?_⟩

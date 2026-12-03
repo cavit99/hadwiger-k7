@@ -149,15 +149,15 @@ def KNTWbdtw_2_3 : Prop :=
     Nonempty R.DiscDrawing ∨ R.HasJump railLinearNext ∨
       R.HasTwist railLinearNext ∨ R.HasTunnel railLinearNext
 
-/-- Kawarabayashi–Norine–Thomas–Wollan, Lemma 2.4. The extra no-triple
-hypothesis applies at width three. The printed twist alternative uses
-successive linear indices, whereas jumps and tunnels include wraparound. -/
+/-- Kawarabayashi–Norine–Thomas–Wollan, Lemma 2.4, with the indexing in
+alternative (ii) corrected to include twists between the last and first
+rails. The extra no-triple hypothesis applies at width three. -/
 def KNTWbdtw_2_4 : Prop :=
   ∀ {V : Type} [Finite V] {G : SimpleGraph V} {k : ℕ} (R : SectionRailBoundary G k),
     3 ≤ k → R.inducedLinkage.StableBridges → R.PortalFourConnected →
     (k = 3 → R.NoTripleBridge) →
     Nonempty R.CylinderDrawing ∨ R.HasJump railCyclicNext ∨
-      R.HasTwist railLinearNext ∨ R.HasTunnel railCyclicNext
+      R.HasTwist railCyclicNext ∨ R.HasTunnel railCyclicNext
 
 namespace SectionRailBoundary
 
@@ -176,7 +176,7 @@ theorem disc_of_no_obstructions (input : KNTWbdtw_2_3) (hk : 1 ≤ k)
 theorem cylinder_of_no_obstructions (input : KNTWbdtw_2_4) (hk : 3 ≤ k)
     (stable : R.inducedLinkage.StableBridges) (hconn : R.PortalFourConnected)
     (noTriple : k = 3 → R.NoTripleBridge)
-    (noJump : ¬ R.HasJump railCyclicNext) (noTwist : ¬ R.HasTwist railLinearNext)
+    (noJump : ¬ R.HasJump railCyclicNext) (noTwist : ¬ R.HasTwist railCyclicNext)
     (noTunnel : ¬ R.HasTunnel railCyclicNext) : Nonempty R.CylinderDrawing := by
   rcases input R hk stable hconn noTriple with h | h | h | h
   · exact h
@@ -390,14 +390,12 @@ theorem Homogeneous.draw_advancing_section [Finite V]
     (lo hi : Fin 4 → Fin (n + 1)) (hlen : ∀ i, lo i < hi i)
     (hgap : ∀ {i l : Fin 4}, i < l → hi i < lo l) (hend : hi 3 = a) :
     let R := D.asSectionRailBoundary hab.le ρ hρ (fun i => neq_of_not_stationary hD hab (hmoving i))
-    (¬ R.HasTwist railLinearNext) →
-      ((∀ i j, D.BridgeAdjacent hab.le (ρ i) (ρ j) → railLinearNext i j ∨ railLinearNext j i) →
-        (¬ R.HasTunnel railLinearNext) → Nonempty R.DiscDrawing) ∧
-      (3 ≤ k →
-        (∀ i j, D.BridgeAdjacent hab.le (ρ i) (ρ j) → railCyclicNext i j ∨ railCyclicNext j i) →
-        (¬ R.HasTunnel railCyclicNext) → Nonempty R.CylinderDrawing) := by
+    ((∀ i j, D.BridgeAdjacent hab.le (ρ i) (ρ j) → railLinearNext i j ∨ railLinearNext j i) →
+      (¬ R.HasTwist railLinearNext) → (¬ R.HasTunnel railLinearNext) → Nonempty R.DiscDrawing) ∧
+    (3 ≤ k →
+      (∀ i j, D.BridgeAdjacent hab.le (ρ i) (ρ j) → railCyclicNext i j ∨ railCyclicNext j i) →
+      (¬ R.HasTwist railCyclicNext) → (¬ R.HasTunnel railCyclicNext) → Nonempty R.CylinderDrawing) := by
   dsimp only
-  intro noTwist
   let hadv := fun i => neq_of_not_stationary hD hab (hmoving i)
   let R := D.asSectionRailBoundary hab.le ρ hρ hadv
   let B := D.asSectionBridgeBoundary hab.le ρ hρ hmoving hadv hclose htwo
@@ -406,10 +404,10 @@ theorem Homogeneous.draw_advancing_section [Finite V]
       (fun _ _ h => hJadj h) hclose htwo lo hi hlen (fun h => hgap h) hend
   have hstab := hD.section_stable hab ρ hρ hmoving hclose hstable
   constructor
-  · intro order noTunnel
+  · intro order noTwist noTunnel
     exact R.disc_of_no_obstructions disc (by omega) hstab hcut
       (D.no_jump_of_order hab.le ρ hρ hadv railLinearNext order) noTwist noTunnel
-  · intro hk3 order noTunnel
+  · intro hk3 order noTwist noTunnel
     exact R.cylinder_of_no_obstructions cylinder hk3 hstab hcut (fun _ => B.no_triple_bridge)
       (D.no_jump_of_order hab.le ρ hρ hadv railCyclicNext order) noTwist noTunnel
 
