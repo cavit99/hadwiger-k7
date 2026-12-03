@@ -360,3 +360,9 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.HegdeThomas.existsUnique_bridgePatch_of_off_vertex
 #check_surface_axioms Paper2.Surfaces.HegdeThomas.BridgePatchDrawing.of_plane_chart
 #check_surface_axioms Paper2.Surfaces.HegdeThomas.exists_drawing_of_locallyPlanar
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.canonicalDoubleSplit_hasK7Minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixedDoubleSplit_minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_doubleSplit_hasK7Minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_enlargement_hasK7Minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_klein_exclusion_of_local_realisation
+#check_surface_axioms Paper2.Surfaces.VortexCutResult.exists_retained_drawing

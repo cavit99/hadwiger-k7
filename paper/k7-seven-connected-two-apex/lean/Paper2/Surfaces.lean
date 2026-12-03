@@ -10,6 +10,7 @@ public import Paper2.Surfaces.RootedPrefixes
 public import Paper2.Surfaces.RootedSpacing
 public import Paper2.Surfaces.VortexCore
 public import Paper2.Surfaces.RetainedComponent
+public import Paper2.Surfaces.RetainedDrawing
 public import Paper2.Surfaces.MeshRouting
 public import Paper2.Surfaces.ProjectiveExclusion
 public import Paper2.Surfaces.ProjectivePacking
@@ -30,3 +31,4 @@ public import Paper2.Surfaces.KleinSurfaceTopology
 public import Paper2.Surfaces.KleinBridgeRealisation
 public import Paper2.Surfaces.KleinFixedJumps
 public import Paper2.Surfaces.KleinFixedSplits
+public import Paper2.Surfaces.KleinFixedExclusion
