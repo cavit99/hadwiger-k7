@@ -1,8 +1,10 @@
 module
 
 public import Paper2.HighTangle.AnchoredFan
+public import Paper2.HighTangle.AnnularCross
 public import Paper2.HighTangle.AnnularOrder
 public import Paper2.HighTangle.AnnularPocket
+public import Paper2.HighTangle.BoundaryAlignment
 public import Paper2.HighTangle.CleanDisc
 public import Paper2.HighTangle.CleanDiscCopies
 public import Paper2.HighTangle.CleanDiscDrawing
@@ -15,13 +17,18 @@ public import Paper2.HighTangle.Curvature
 public import Paper2.HighTangle.Dispersion
 public import Paper2.HighTangle.DispersedApex
 public import Paper2.HighTangle.External
+public import Paper2.HighTangle.FanIntervals
 public import Paper2.HighTangle.Ladder
 public import Paper2.HighTangle.LadderAssembly
 public import Paper2.HighTangle.LadderLift
+public import Paper2.HighTangle.LadderQuotient
 public import Paper2.HighTangle.MarkedMinor
 public import Paper2.HighTangle.NestedLadder
+public import Paper2.HighTangle.PlanarMinor
+public import Paper2.HighTangle.PlaneContraction
 public import Paper2.HighTangle.PocketConnectivity
 public import Paper2.HighTangle.ReceiverCount
+public import Paper2.HighTangle.RimOrder
 public import Paper2.HighTangle.ShortStar
 public import Paper2.HighTangle.SplicedRim
 public import Paper2.HighTangle.StarBypass

@@ -26,6 +26,21 @@ import Lean
 #print axioms Paper2.HighTangle.extract_annular_rungs
 #print axioms Paper2.HighTangle.annular_rungs_preserve_alternation
 #print axioms Paper2.HighTangle.registered_annular_rungs
+#print axioms Paper2.HighTangle.rotate_cycle_at_index
+#print axioms Paper2.HighTangle.cycle_list_get
+#print axioms Paper2.HighTangle.cycle_list_of_walk
+#print axioms Paper2.HighTangle.crossing_at_first_vertex_between
+#print axioms Paper2.HighTangle.order_of_registered_rim_feet
+#print axioms Paper2.HighTangle.orient_registered_rim
+#print axioms Paper2.HighTangle.orient_cycle_from_annular_registration
+#print axioms Paper2.HighTangle.ladder_of_overlapping_fan_intervals
+#print axioms Paper2.HighTangle.ladder_of_separated_fan_intervals
+#print axioms Paper2.HighTangle.ladder_of_registered_fan_routings
+#print axioms Paper2.HighTangle.planar_of_registered_fan_routings
+#print axioms Paper2.HighTangle.marked_model_of_ladder_subdivision
+#print axioms Paper2.HighTangle.MarkedLadderModel.pull_back_quotient
+#print axioms Paper2.HighTangle.planar_of_ladder_in_quotient
+#print axioms Paper2.HighTangle.retain_disjoint_fan_routings
 #print axioms Paper2.HighTangle.linkable_insert
 #print axioms Paper2.HighTangle.linkable_extend
 #print axioms Paper2.HighTangle.linkable_iff_sourceLinkage
@@ -100,6 +115,18 @@ import Lean
 #print axioms Paper2.HighTangle.connected_pockets_of_no_cross
 #print axioms Paper2.HighTangle.pocket_confined_inside_fourth_ring
 #print axioms Paper2.HighTangle.annular_completion_of_no_cross
+#print axioms Paper2.HighTangle.shared_boundary_alternation
+#print axioms Paper2.HighTangle.plane_arc_collapse
+#print axioms Paper2.HighTangle.planar_edge_quotient
+#print axioms Paper2.HighTangle.planar_connected_quotient
+#print axioms Paper2.HighTangle.planar_of_minor_model
+#print axioms Paper2.HighTangle.disc_match_ordered
+#print axioms Paper2.HighTangle.planar_of_ordered_disc_placement
+#print axioms Paper2.HighTangle.connected_bridge_after_disc_deletion
+#print axioms Paper2.HighTangle.bridge_hub_minor_of_completion
+#print axioms Paper2.HighTangle.annular_no_cross_bridge_hub
+#print axioms Paper2.HighTangle.planar_of_aligned_drawings
+#print axioms Paper2.HighTangle.plane_drawing_image
 #print axioms Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set
 #print axioms Paper2.HighTangle.clear_bounded_diameter_groups
 #print axioms Paper2.HighTangle.clear_nondispersed_vertices
@@ -168,6 +195,21 @@ run_cmd do
       ``Paper2.HighTangle.extract_annular_rungs,
       ``Paper2.HighTangle.annular_rungs_preserve_alternation,
       ``Paper2.HighTangle.registered_annular_rungs,
+      ``Paper2.HighTangle.rotate_cycle_at_index,
+      ``Paper2.HighTangle.cycle_list_get,
+      ``Paper2.HighTangle.cycle_list_of_walk,
+      ``Paper2.HighTangle.crossing_at_first_vertex_between,
+      ``Paper2.HighTangle.order_of_registered_rim_feet,
+      ``Paper2.HighTangle.orient_registered_rim,
+      ``Paper2.HighTangle.orient_cycle_from_annular_registration,
+      ``Paper2.HighTangle.ladder_of_overlapping_fan_intervals,
+      ``Paper2.HighTangle.ladder_of_separated_fan_intervals,
+      ``Paper2.HighTangle.ladder_of_registered_fan_routings,
+      ``Paper2.HighTangle.planar_of_registered_fan_routings,
+      ``Paper2.HighTangle.marked_model_of_ladder_subdivision,
+      ``Paper2.HighTangle.MarkedLadderModel.pull_back_quotient,
+      ``Paper2.HighTangle.planar_of_ladder_in_quotient,
+      ``Paper2.HighTangle.retain_disjoint_fan_routings,
       ``Paper2.HighTangle.linkable_insert,
       ``Paper2.HighTangle.linkable_extend,
       ``Paper2.HighTangle.linkable_iff_sourceLinkage,
@@ -242,6 +284,18 @@ run_cmd do
       ``Paper2.HighTangle.connected_pockets_of_no_cross,
       ``Paper2.HighTangle.pocket_confined_inside_fourth_ring,
       ``Paper2.HighTangle.annular_completion_of_no_cross,
+      ``Paper2.HighTangle.shared_boundary_alternation,
+      ``Paper2.HighTangle.plane_arc_collapse,
+      ``Paper2.HighTangle.planar_edge_quotient,
+      ``Paper2.HighTangle.planar_connected_quotient,
+      ``Paper2.HighTangle.planar_of_minor_model,
+      ``Paper2.HighTangle.disc_match_ordered,
+      ``Paper2.HighTangle.planar_of_ordered_disc_placement,
+      ``Paper2.HighTangle.connected_bridge_after_disc_deletion,
+      ``Paper2.HighTangle.bridge_hub_minor_of_completion,
+      ``Paper2.HighTangle.annular_no_cross_bridge_hub,
+      ``Paper2.HighTangle.planar_of_aligned_drawings,
+      ``Paper2.HighTangle.plane_drawing_image,
       ``Paper2.HighTangle.pocketCompletion_boundary_of_enclosing_set,
       ``Paper2.HighTangle.clear_bounded_diameter_groups,
       ``Paper2.HighTangle.clear_nondispersed_vertices,

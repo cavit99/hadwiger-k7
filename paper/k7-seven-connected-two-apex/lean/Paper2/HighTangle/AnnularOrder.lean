@@ -77,6 +77,50 @@ private theorem nonalternating_circle_pairs {F : Set S} (hF : IsOArc F) {a c b d
   · exact make g f hfg.arc_right hfg.arc_left hga hgc hfa hfc
       ((union_comm _ _).trans hunion) ((inter_comm _ _).subset.trans hcap) (h hbC) (h hdC)
 
+/-- Four points shared by the boundaries of nested discs keep their
+alternation order. Each nonalternating pair on the inner boundary can
+be connected by disjoint subarcs in the outer disc. -/
+theorem shared_boundary_alternation (hS : IsClosedSurface S) (hSphere : IsSphere S)
+    {A B : Set S} (hA : IsClosedDisc A) (hB : IsClosedDisc B) (hAB : A ⊆ B)
+    {a c b d : S} (ha : a ∈ discBd A ∩ discBd B) (hc : c ∈ discBd A ∩ discBd B)
+    (hb : b ∈ discBd A ∩ discBd B) (hd : d ∈ discBd A ∩ discBd B) :
+    PairsCrossOn (discBd A) a c b d ↔ PairsCrossOn (discBd B) a c b d := by
+  have inward {D E : Set S} (hD : IsClosedDisc D) (hE : IsClosedDisc E) (hDE : D ⊆ E)
+      (ha : a ∈ discBd D) (hc : c ∈ discBd D) (hb : b ∈ discBd D) (hd : d ∈ discBd D)
+      (h : PairsCrossOn (discBd E) a c b d) : PairsCrossOn (discBd D) a c b d := by
+    obtain ⟨_, _, _, _, hac, hbd, hab, had, hcb, hcd, _⟩ := id h
+    by_contra hn
+    obtain ⟨P, Q, hPD, hQD, hPc, hQc, hPconn, hQconn, hap, hcp, hbq, hdq, hPQ⟩ :=
+      nonalternating_circle_pairs hD.isOArc_discBd ha hc hb hd hac hbd hab had hcb hcd hn
+    have hsub := (Surface.discBd_subset D).trans hDE
+    exact Set.not_disjoint_iff_nonempty_inter.2
+      (disc_crossing E P Q a c b d hE (hPD.trans hsub) (hQD.trans hsub)
+        hPc hQc hPconn hQconn hap hcp hbq hdq h) hPQ
+  have other {D : Set S} (hD : IsClosedDisc D) :
+      ∃ D' : Set S, IsClosedDisc D' ∧ discBd D' = discBd D ∧ D ∪ D' = univ ∧
+        D ∩ D' = discBd D := by
+    obtain ⟨E, F, _, hE, hF, hEbd, hFbd, hu, hi, _, hall⟩ :=
+      sphere_disc S hSphere (discBd D) hD.isOArc_discBd
+    rcases hall D hD rfl with rfl | rfl
+    · exact ⟨F, hF, hFbd, hu, hi⟩
+    · exact ⟨E, hE, hEbd, (union_comm _ _).trans hu, (inter_comm _ _).trans hi⟩
+  obtain ⟨A', hA', hA'bd, hAunion, hAinter⟩ := other hA
+  obtain ⟨B', hB', hB'bd, _, hBinter⟩ := other hB
+  have hB'A' : B' ⊆ A' := by
+    intro x hx
+    rcases (show x ∈ A ∪ A' from hAunion.symm ▸ mem_univ x) with hxA | hxA'
+    · have hxBdB : x ∈ discBd B := hBinter ▸ ⟨hAB hxA, hx⟩
+      have hxF : x ∈ frontier B := (GM14.IsClosedDisc.frontier_eq_discBd hS hB).symm ▸ hxBdB
+      have hxBdA : x ∈ discBd A := GM14.IsClosedDisc.frontier_eq_discBd hS hA ▸
+        (show x ∈ frontier A from ⟨subset_closure hxA, fun h => hxF.2 (interior_mono hAB h)⟩)
+      exact (show x ∈ A ∩ A' from hAinter.symm ▸ hxBdA).2
+    · exact hxA'
+  refine ⟨?_, inward hA hB hAB ha.1 hc.1 hb.1 hd.1⟩
+  intro h
+  rw [← hB'bd]
+  exact inward hB' hA' hB'A' (hB'bd.symm ▸ ha.2) (hB'bd.symm ▸ hc.2)
+    (hB'bd.symm ▸ hb.2) (hB'bd.symm ▸ hd.2) (hA'bd.symm ▸ h)
+
 private theorem annular_alternation_one_way {F B : Set S}
     (hF : IsOArc F) (hB : IsClosedDisc B) (hFB : F ⊆ B)
     {ι : Type} (u v : ι ↪ S) (Q : ι → Set S)

@@ -90,6 +90,35 @@ theorem cycle_vertex_inj {v : V} {C : G.Walk v v} (hC : C.IsCycle)
     {i j : ℕ} (hi : i < C.length) (hj : j < C.length) (h : C.getVert i = C.getVert j) : i = j :=
   hC.getVert_injOn' (by change i ≤ C.length - 1; omega) (by change j ≤ C.length - 1; omega) h
 
+/-- Rebase a cycle at an indexed vertex, preserving the indices after that
+vertex up to a common shift. -/
+theorem rotate_cycle_at_index {v : V} (C : G.Walk v v) (hc : C.IsCycle)
+    {i : ℕ} (hi : i < C.length) :
+    ∃ D : G.Walk (C.getVert i) (C.getVert i), D.IsCycle ∧ D.length = C.length ∧
+      walkVertices D = walkVertices C ∧
+      ∀ j, i ≤ j → j < C.length → D.getVert (j - i) = C.getVert j := by
+  classical
+  have hv := C.getVert_mem_support i
+  let D := C.rotate (C.getVert i) hv
+  have hsplit : (C.takeUntil _ hv).length = i := by
+    have hle : (C.takeUntil _ hv).length ≤ i :=
+      le_of_not_gt fun h => C.getVert_lt_length_takeUntil_ne hv h rfl
+    exact cycle_vertex_inj hc (hle.trans_lt hi) hi (C.getVert_length_takeUntil hv)
+  have hdrop : (C.dropUntil _ hv).length = C.length - i := by
+    have hm := congrArg Walk.length (C.take_spec hv)
+    rw [Walk.length_append, hsplit] at hm
+    omega
+  refine ⟨D, hc.rotate _, Walk.length_rotate ..,
+    Set.ext (fun _ => Walk.mem_support_rotate_iff ..), ?_⟩
+  intro j hij hj
+  change ((C.dropUntil _ hv).append (C.takeUntil _ hv)).getVert (j - i) = C.getVert j
+  have hj' : j - i < (C.dropUntil _ hv).length := by rw [hdrop]; omega
+  simp only [Walk.getVert_append, hj', ↓reduceIte]
+  have hm := congrArg (fun W : G.Walk v v => W.getVert j) (C.take_spec hv)
+  have hnot : ¬ j < i := not_lt_of_ge hij
+  simp only [Walk.getVert_append, hsplit, hnot, ↓reduceIte] at hm
+  exact hm
+
 private theorem comp_path {v : V} {C : G.Walk v v} (hC : C.IsCycle) {i j : ℕ}
     (hij : i < j) (hj : j < C.length) : ((C.drop j).append (C.take i)).IsPath := by
   apply append_isPath (hC.isPath_drop (by omega)) (hC.isPath_take (hij.trans hj))
