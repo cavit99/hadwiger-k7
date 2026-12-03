@@ -595,6 +595,19 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_matched_leaves_degrees
 #print axioms Paper2.HighTangle.plant_receiver_many_shells
 #print axioms Paper2.HighTangle.receiver_many_shell_placement
+#print axioms Paper2.HighTangle.RetainedWallEnclosure.lift_protected_row
+#print axioms Paper2.HighTangle.retained_wall_confines_planted_receiver
+#print axioms Paper2.HighTangle.receiver_grid_row
+#print axioms Paper2.HighTangle.receiver_grid_column
+#print axioms Paper2.HighTangle.receiver_grid_rectangle
+#print axioms Paper2.HighTangle.receiver_cylinder_grid_paths
+#print axioms Paper2.HighTangle.receiver_cylinder_toe_on_rim
+#print axioms Paper2.HighTangle.receiver_cylinder_plane_drawing
+#print axioms Paper2.HighTangle.receiver_cylinder_toe_alternation
+#print axioms Paper2.HighTangle.receiver_cylinder_place_in_disc
+#print axioms Paper2.HighTangle.receiver_cylinder_ring_is_disc
+#print axioms Paper2.HighTangle.receiver_cylinder_ring_disc_nested
+#print axioms Paper2.HighTangle.receiver_grid_ring_disc_boundary
 
 open Lean Elab Command in
 run_cmd do
@@ -1191,7 +1204,20 @@ run_cmd do
       ``Paper2.HighTangle.receiverMultiGateway_degree,
       ``Paper2.HighTangle.receiver_matched_leaves_degrees,
       ``Paper2.HighTangle.plant_receiver_many_shells,
-      ``Paper2.HighTangle.receiver_many_shell_placement] do
+      ``Paper2.HighTangle.receiver_many_shell_placement,
+      ``Paper2.HighTangle.RetainedWallEnclosure.lift_protected_row,
+      ``Paper2.HighTangle.retained_wall_confines_planted_receiver,
+      ``Paper2.HighTangle.receiver_grid_row,
+      ``Paper2.HighTangle.receiver_grid_column,
+      ``Paper2.HighTangle.receiver_grid_rectangle,
+      ``Paper2.HighTangle.receiver_cylinder_grid_paths,
+      ``Paper2.HighTangle.receiver_cylinder_toe_on_rim,
+      ``Paper2.HighTangle.receiver_cylinder_plane_drawing,
+      ``Paper2.HighTangle.receiver_cylinder_toe_alternation,
+      ``Paper2.HighTangle.receiver_cylinder_place_in_disc,
+      ``Paper2.HighTangle.receiver_cylinder_ring_is_disc,
+      ``Paper2.HighTangle.receiver_cylinder_ring_disc_nested,
+      ``Paper2.HighTangle.receiver_grid_ring_disc_boundary] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

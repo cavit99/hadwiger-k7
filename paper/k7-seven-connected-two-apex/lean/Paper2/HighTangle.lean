@@ -103,6 +103,10 @@ public import Paper2.HighTangle.ReceiverShellProtection
 public import Paper2.HighTangle.ReceiverManyClean
 public import Paper2.HighTangle.ReceiverManyCatalogue
 public import Paper2.HighTangle.ReceiverManyLayout
+public import Paper2.HighTangle.ReceiverProtectedRow
+public import Paper2.HighTangle.ReceiverCylinderRegistration
+public import Paper2.HighTangle.ReceiverCylinderRings
+public import Paper2.HighTangle.ReceiverPlantedConfinement
 public import Paper2.HighTangle.RetainedWallSubdivision
 public import Paper2.HighTangle.ReceiverShellCatalogue
 public import Paper2.HighTangle.ReceiverDisc
