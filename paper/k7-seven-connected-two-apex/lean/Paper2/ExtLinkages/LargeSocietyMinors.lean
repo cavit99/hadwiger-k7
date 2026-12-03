@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtLinkages.CrossedPaths
 public import Paper2.ExtLinkages.LargeSociety
+public import Paper2.ExtLinkages.SimpleSocieties
 import Paper2.RootedRings
 
 /-! Place the minor models from the simple edge-labelled society
@@ -79,5 +80,23 @@ theorem crossed_paths_or_gridlet_minor_of_nested_labelled_society :
       (fun i => hcomp.2.1.symm ▸ (hbump i).1.2.2.2) (fun i => (hbump i).1.2.1)
       (hcomp.2.1.symm ▸ three_crossings_of_clockwise hcw) ⟨P, fun i => (hbump i).1.1, hd⟩
   · exact hg a b P (le_max_right _ _) hl hcomp ⟨D, C, hnest⟩ hcw (fun i => (hbump i).1) hd
+
+
+/-- The three-crossed-paths and gridlet minor theorems hold for arbitrary
+edge labels on a finite ambient vertex type. -/
+theorem crossed_paths_or_gridlet_minor_of_nested_society :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V E : Type} [Finite V] (S : Society V E),
+      IsNestedSociety S L → (HasThreeCrossedPaths S ∨ HasGridlet S) →
+        IsMinor (clique 6) S.G.toSimpleGraph := by
+  obtain ⟨L, hL, hm⟩ := crossed_paths_or_gridlet_minor_of_nested_labelled_society
+  refine ⟨L + 2, by omega, ?_⟩
+  intro V E _ S hn h
+  have ho : HasSocietyObstructionOriented S :=
+    h.elim (fun h => Or.inr (Or.inl h)) (fun h => Or.inr (Or.inr (Or.inl h)))
+  have hsimple := simpleSociety_nested_of_oriented_obstruction hn ho
+  have hminor := hm (simpleSociety S) (simpleSocietyGraph_le S.G) hsimple
+    (h.imp three_crossed_paths_simpleSociety gridlet_simpleSociety)
+  change IsMinor (clique 6) (simpleSocietyGraph S.G).toSimpleGraph at hminor
+  rwa [simpleSocietyGraph_toSimpleGraph] at hminor
 
 end Paper2.ExtLinkages
