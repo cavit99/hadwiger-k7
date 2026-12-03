@@ -27,12 +27,14 @@ elab "#audit_ext_linkages" : command => do
     `Paper2.ExtLinkages.turtle_fork_with_path_neck_of_intersection,
     `Paper2.ExtLinkages.turtle_middle_attachment_minor_of_deep_nest,
     `Paper2.ExtLinkages.turtle_fork_chord_minor_of_nested_society,
+    `Paper2.ExtLinkages.turtle_opposite_leg_fork_chord_minor_of_nested_society,
     `Paper2.ExtLinkages.separated_doublecross_inner_gap_minor_of_nested_society,
     `Paper2.ExtLinkages.separated_doublecross_mixed_bump_has_special_return,
     `Paper2.ExtLinkages.separated_doublecross_joined_bumps_have_special_return,
     `Paper2.ExtLinkages.bounded_width_nested_subdivision,
     `Paper2.ExtLinkages.exists_minimal_inner_return,
     `Paper2.ExtLinkages.smaller_ear_of_third_arm_inside,
+    `Paper2.ExtLinkages.minimal_special_return_avoids_second_centre,
     `Paper2.ExtLinkages.minimum_trivalent_subtree_blocks_shortcut]
   for name in required do
     unless theorems.contains name do

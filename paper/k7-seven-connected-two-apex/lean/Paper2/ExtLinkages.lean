@@ -46,3 +46,4 @@ public import Paper2.ExtLinkages.SimpleSocieties
 public import Paper2.ExtLinkages.FiniteSocieties
 public import Paper2.ExtLinkages.LargeSocietyMinors
 public import Paper2.ExtLinkages.TurtleFork
+public import Paper2.ExtLinkages.TurtleForkExtraction

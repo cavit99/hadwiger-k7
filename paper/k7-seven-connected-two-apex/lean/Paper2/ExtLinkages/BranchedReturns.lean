@@ -1,6 +1,6 @@
 module
 
-public import Paper2.ExtLinkages.ExcursionReturns
+public import Paper2.ExtLinkages.ExcursionWidth
 import Paper2.ExtLinkages.BranchRerouting
 
 /-! The edge-minimality argument for a shortcut spanning a trivalent junction. -/
@@ -47,6 +47,43 @@ theorem smaller_ear_of_third_arm_inside {D X Y Z L A B L' A' B' : Set EuclideanP
   have hpbd : p ∈ discBd L := old.bdL ▸ (Or.inr (heq.symm ▸ Or.inr hp.1))
   rw [interior_eq_discInt_plane old.disc] at hpi
   exact hpi.2 hpbd
+
+/-- A pocket minimal among returns through exactly one of two centres
+cannot contain the second centre if its boundary path meets the return
+only on the inner cuff. Such a path would supply a strictly smaller
+pocket through the second centre. -/
+theorem minimal_special_return_avoids_second_centre {V E : Type}
+    {S T : Society V E} {N : Neighborhood V E} (hcomp : S.IsComposition T N)
+    {D : Presentation N} (hclean : IsCleanPresentation D) (P : InnerReturn D)
+    {F R : Graph V E} {a b x y : V}
+    (hmin : ∀ Q : InnerReturn D, Q.graph ≤ F →
+      ((a ∈ V(Q.graph) \ {Q.a, Q.b} ∧ b ∉ V(Q.graph) \ {Q.a, Q.b}) ∨
+        (b ∈ V(Q.graph) \ {Q.a, Q.b} ∧ a ∉ V(Q.graph) \ {Q.a, Q.b})) →
+      Q.pocket ⊆ P.pocket → P.pocket ⊆ Q.pocket)
+    (hR : IsGraphPathWithEnds S.G R x y) (hRF : R ≤ F) (ha : a ∉ V(R))
+    (hb : b ∈ V(R)) (hbN : b ∈ V(N.G))
+    (hx : x ∈ V(N.G) → vertexPt D.Γ x ∉ interior P.pocket)
+    (hy : y ∈ V(N.G) → vertexPt D.Γ y ∉ interior P.pocket)
+    (hi : V(P.graph) ∩ V(R) ⊆ N.Ω₀.bar) (he : Disjoint E(P.graph) E(R)) :
+    vertexPt D.Γ b ∉ interior P.pocket := by
+  intro hbI
+  have hb₀ : b ∉ N.Ω₀.bar := fun h => disjoint_left.mp P.ear.disjoint_interior hbI
+    (discBd_subset _ (hclean.vertexPt_mem_discBd h))
+  obtain ⟨Q, u, v, hQR, hbQ, hQ, huv, hu, hv, hd, L, A, B, ear, hsub, hopen⟩ :=
+    exists_nested_return_of_path_outside_pocket hcomp hclean P.path.le P.ear hR hx hy hi he hb hbN hbI
+  let I : InnerReturn D := ⟨Q, u, v, hQ, huv, hu, hv, hd, L, A, B, ear,
+    hsub.trans P.pocket_inside⟩
+  have hbi : b ∈ V(Q) \ {u, v} := ⟨hbQ, by
+    rintro (rfl | rfl)
+    · exact hb₀ hu
+    · exact hb₀ hv⟩
+  have hincl := hmin I (hQR.trans hRF) (Or.inr ⟨hbi, fun h => ha (hQR.vertexSet_mono h.1)⟩) hsub
+  obtain ⟨p, hp⟩ := P.ear.nonempty_open
+  have hbd : p ∈ discBd P.pocket := P.ear.bdL ▸ Or.inr hp.1
+  have hpI : p ∈ interior P.pocket := hopen
+    ⟨hincl (discBd_subset _ hbd), disjoint_left.mp P.ear.disjoint_open hp⟩
+  rw [interior_eq_discInt_plane P.ear.disc] at hpI
+  exact hpI.2 hbd
 
 /-- A three-arm subtree anchored at `a`, `b` and `c`. Its other
 vertices avoid the marked set. All of it avoids the surrounding
