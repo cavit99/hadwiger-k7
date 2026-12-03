@@ -9,3 +9,4 @@ public import Paper2.ExtDT2014.PortrayalCells
 public import Paper2.ExtDT2014.PortrayalDiscs
 public import Paper2.ExtDT2014.CuffedDiscs
 public import Paper2.ExtDT2014.PortrayalSkeleton
+public import Paper2.ExtDT2014.SurfaceMinor

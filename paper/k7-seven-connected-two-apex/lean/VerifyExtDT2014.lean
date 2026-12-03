@@ -17,3 +17,6 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.smallDiscs_of_redundant_portrayal
 #print axioms Paper2.ExtDT2014.cuff_with_borderCells_isClosedDisc
 #print axioms Paper2.ExtDT2014.exists_drawnMinor_of_linked_portrayal
+#print axioms Paper2.ExtDT2014.surfaceDigraph_minor_of_faceWidth
+#print axioms Paper2.ExtDT2014.DT2014_23
+#print axioms Paper2.ExtDT2014.DT2014_23_labelled
