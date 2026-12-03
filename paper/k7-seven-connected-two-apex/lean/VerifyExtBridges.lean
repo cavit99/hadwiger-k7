@@ -12,3 +12,5 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.kleinEuler_model
 #print axioms Paper2.ExtBridges.kntwbdtw_2_5
 #print axioms Paper2.ExtBridges.kntwbdtw_2_1
+#print axioms Paper2.ExtBridges.kleinQuotient_model
+#print axioms Paper2.ExtBridges.kleinEuler
