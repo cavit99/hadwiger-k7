@@ -58,17 +58,6 @@ theorem rim_arc_avoiding_exterior_connection (φ : PlaneEmbedding G univ)
     exact Set.not_disjoint_iff_nonempty_inter.2
       (exterior_disc_crossing hJordan hK hM hKc hKn hMn hiK hjK hkM hlM hcross) hKM
 
-private theorem split_path_contact [DecidableEq V] {a b z v : V} {P : G.Walk a b} (hP : P.IsPath)
-    (hz : z ∈ P.support) (hvL : v ∈ (P.takeUntil z hz).support)
-    (hvR : v ∈ (P.dropUntil z hz).support) : v = z := by
-  by_contra hne
-  have hnodup := hP.support_nodup
-  rw [← P.take_spec hz, Walk.support_append, List.nodup_append'] at hnodup
-  have hvR' : v ∈ (P.dropUntil z hz).support.tail := by
-    rw [← Walk.cons_tail_support, List.mem_cons] at hvR
-    exact hvR.resolve_left hne
-  exact hnodup.2.2 hvL hvR'
-
 private theorem append_vertices {a b c : V} (A : G.Walk a b) (B : G.Walk b c) :
     walkVertices (A.append B) = walkVertices A ∪ walkVertices B :=
   Set.ext fun _ => Walk.mem_support_append_iff _ _

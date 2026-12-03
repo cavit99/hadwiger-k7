@@ -88,6 +88,10 @@ import Lean
 #print axioms Paper2.HighTangle.rim_arc_avoiding_exterior_connection
 #print axioms Paper2.HighTangle.splice_star_bypass
 #print axioms Paper2.HighTangle.local_bypass_from_exterior_return
+#print axioms Paper2.HighTangle.split_path_contact
+#print axioms Paper2.HighTangle.marked_ladder_of_rim_blocks
+#print axioms Paper2.HighTangle.spliced_rim_blocks
+#print axioms Paper2.HighTangle.ladder_of_disjoint_bypasses
 #print axioms Paper2.HighTangle.ShortClosedStar.card_le
 #print axioms Paper2.HighTangle.many_fans
 #print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate
@@ -186,6 +190,10 @@ run_cmd do
       ``Paper2.HighTangle.rim_arc_avoiding_exterior_connection,
       ``Paper2.HighTangle.splice_star_bypass,
       ``Paper2.HighTangle.local_bypass_from_exterior_return,
+      ``Paper2.HighTangle.split_path_contact,
+      ``Paper2.HighTangle.marked_ladder_of_rim_blocks,
+      ``Paper2.HighTangle.spliced_rim_blocks,
+      ``Paper2.HighTangle.ladder_of_disjoint_bypasses,
       ``Paper2.HighTangle.ShortClosedStar.card_le,
       ``Paper2.HighTangle.many_fans,
       ``Paper2.HighTangle.small_contact_blocks_do_not_separate,

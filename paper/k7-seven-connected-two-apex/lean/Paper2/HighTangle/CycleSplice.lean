@@ -218,4 +218,17 @@ theorem cycles_from_detour {v : V} (C : G.Walk v v) (hC : C.IsCycle)
     rw [Walk.mem_support_append_iff]
     exact or_congr Iff.rfl (show w ∈ walkVertices B ↔ _ by rw [hB])
 
+/-- Both pieces of a path cut at a vertex share only that vertex. -/
+theorem split_path_contact [DecidableEq V] {a b z v : V} {P : G.Walk a b} (hP : P.IsPath)
+    (hz : z ∈ P.support) (hvL : v ∈ (P.takeUntil z hz).support)
+    (hvR : v ∈ (P.dropUntil z hz).support) : v = z := by
+  by_contra hne
+  have hnodup := hP.support_nodup
+  rw [← P.take_spec hz, Walk.support_append, List.nodup_append'] at hnodup
+  have hvR' : v ∈ (P.dropUntil z hz).support.tail := by
+    rw [← Walk.cons_tail_support, List.mem_cons] at hvR
+    exact hvR.resolve_left hne
+  exact hnodup.2.2 hvL hvR'
+
+
 end Paper2.HighTangle
