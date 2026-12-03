@@ -1,7 +1,7 @@
 module
 
 public import Paper2.AdhesionChain
-public import Paper2.LinearSections
+public import Paper2.RailDecomp
 public import Mathlib.Data.Finset.Sort
 
 @[expose] public section
@@ -205,16 +205,9 @@ private theorem card_matching_positions {U : Type} (f : U → ℕ) (xs : List U)
     by_cases h : f x = k <;> simp [← ih, h, Nat.add_comm]
 
 /-- A linear decomposition with proper portals of one order, saturated
-by a common linkage. -/
+by a common ordered linkage. -/
 def HasLinkedLinearSections (G : SimpleGraph V) (w m : ℕ) : Prop :=
-    ∃ (L : LinearDecomp G m) (k : ℕ), 7 ≤ k ∧ k ≤ w ∧
-      (∀ j, (L.portal j).ncard = k ∧ L.portal j ⊂ L.bag j.castSucc ∧
-        L.portal j ⊂ L.bag j.succ) ∧
-      ∃ (X Y : Set V) (P : Fin k → PathFromTo G X Y),
-        (Pairwise fun i j => Disjoint {x | x ∈ (P i).walk.support}
-          {x | x ∈ (P j).walk.support}) ∧
-        ∀ j, (∀ i, ∃! x, x ∈ (P i).walk.support ∧ x ∈ L.portal j) ∧
-          ∀ x ∈ L.portal j, ∃ i, x ∈ (P i).walk.support
+  ∃ k, 7 ≤ k ∧ k ≤ w ∧ Nonempty (RailDecomp G k m)
 
 /-- The linked chain at the paper's explicit order threshold induces a
 linear decomposition. A single family of disjoint paths saturates all
@@ -224,7 +217,8 @@ theorem linear_sections_of_large_order [Finite V] {w m : ℕ}
     (hconn : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
     (horder : chainOrderBound w m < order V) :
     HasLinkedLinearSections G w m := by
-  obtain ⟨ι, inst, D, _, _, hr, a, b, p, k, l, r, _, hp, _, h7, hkw, _, _, hn, _, P, hP, hsat⟩ :=
+  classical
+  obtain ⟨ι, inst, D, _, _, hr, a, b, p, k, l, r, mid, hp, hpdr, h7, hkw, _, _, hn, _, P, hP, hsat⟩ :=
     lemma_5_1 hwge hm hw hconn hfree horder
   let J := Finset.univ.filter (fun i : Fin p.darts.length => adhesionSize D p.darts[i] = k)
   have hJ : m ≤ J.card := (card_matching_positions (adhesionSize D) p.darts k).symm ▸ hn
@@ -236,13 +230,49 @@ theorem linear_sections_of_large_order [Finite V] {w m : ℕ}
     cutsOfTreePath_portal D p hp e e.strictMono j
   have hk (j : Fin m) : adhesionSize D p.darts[e j] = k :=
     (Finset.mem_filter.1 (hU (U.orderEmbOfFin_mem hcard j))).2
-  refine ⟨L, k, h7, hkw, fun j => ⟨(eq j).symm ▸ hk j,
-      cutsOfTreePath_strict_portals D hr p hp e e.strictMono j⟩,
-    D.bag l.fst ∩ D.bag l.snd, D.bag r.fst ∩ D.bag r.snd, P, hP, ?_⟩
-  intro j
-  rw [eq j]
-  exact hsat _ (List.getElem_mem (e j).isLt) (hk j)
-
+  have hportal (j : Fin m) :
+      (∀ i, ∃! x, x ∈ (P i).walk.support ∧ x ∈ L.portal j) ∧
+      ∀ x ∈ L.portal j, ∃ i, x ∈ (P i).walk.support := by
+    rw [eq j]
+    exact hsat _ (List.getElem_mem (e j).isLt) (hk j)
+  let c (j : Fin m) (i : Fin k) := ((hportal j).1 i).exists.choose
+  have hc (j : Fin m) (i : Fin k) :
+      c j i ∈ (P i).walk.support ∧ c j i ∈ L.portal j :=
+    ((hportal j).1 i).exists.choose_spec
+  have hunique (j : Fin m) (i : Fin k) (x : V) (hxs : x ∈ (P i).walk.support)
+      (hxp : x ∈ L.portal j) : x = c j i :=
+    ((hportal j).1 i).unique ⟨hxs, hxp⟩ (hc j i)
+  refine ⟨k, h7, hkw, ⟨{
+    cuts := cutsOfTreePath D p hp e e.strictMono
+    proper := cutsOfTreePath_strict_portals D hr p hp e e.strictMono
+    first := _
+    last := _
+    rail := P
+    disjoint := hP
+    contact := c
+    contact_mem := hc
+    contact_unique := hunique
+    covers_portal := ?_
+    ordered := ?_ }⟩⟩
+  · intro j x hx
+    obtain ⟨i, hi⟩ := (hportal j).2 x hx
+    exact ⟨i, (hunique j i x hi hx).symm⟩
+  · intro instEq i j t hjt
+    rcases hjt.eq_or_lt with rfl | hjt
+    · rfl
+    have ha : l.fst = a := by
+      have hl : 0 < p.darts.length := by rw [hpdr]; simp
+      have h₁ := dart_fst_eq_getVert p ⟨0, hl⟩
+      change (p.darts[0]'hl).fst = p.getVert 0 at h₁
+      rwa [show p.darts[0]'hl = l by simp [hpdr], Walk.getVert_zero] at h₁
+    have hpre := adhesion_contacts_in_order D hp (e j) (e t) (e.strictMono hjt)
+      (P i).walk (ha ▸ (P i).first_mem.1) (hc t i).1 (eq t ▸ (hc t i).2)
+      (eq j ▸ (hportal j).1 i) ⟨(hc j i).1, eq j ▸ (hc j i).2⟩
+    have hlt := List.idxOf_lt_length_of_mem hpre
+    change (P i).walk.support.idxOf (c j i) ≤ (P i).walk.support.idxOf (c t i)
+    rw [← ((P i).walk.support_takeUntil_prefix_support (hc t i).1).idxOf_eq_of_mem hpre]
+    rw [Walk.length_support, Walk.length_takeUntil] at hlt
+    omega
 
 /-- The number of sections in the manuscript suffices for the
 nondegeneracy hypothesis of the chain lemma. -/
@@ -267,7 +297,7 @@ theorem boundedTreewidth_of_linked_sections
   intro w _ n G hconn hfree hw horder
   have hge : 7 ≤ w := connectivity_le_treewidth hconn hw
   have hn : chainOrderBound w (sectionCount w) < order (Fin n) := by
-    simp only [N₀, if_neg (not_lt_of_ge hge)] at horder
+    simp [N₀, not_lt_of_ge hge] at horder
     change chainOrderBound w (sectionCount w) < Nat.card (Fin n)
     rw [Nat.card_fin]
     omega

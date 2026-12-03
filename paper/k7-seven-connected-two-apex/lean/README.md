@@ -30,10 +30,25 @@ strict order bounds.
   selected adhesions as their actual portals, with both incident sections
   strictly larger. `boundedTreewidth_of_linked_sections` reduces the exact
   `N₀(w)` theorem to the closure of these linked sections.
+- [Lemma 5.4 and grouping](Paper2/BoundedWidthSetup.lean) are proved at
+  `N₀(w)` from the published KNTW Lemmas 2.1 and 3.4. [Rail records](Paper2/RailRecords.lean)
+  are the actual advances and unordered bridge pairs of each slab, proved
+  to be unions of fine records. [Normalisation](Paper2/BridgeNormalisation.lean)
+  tracks proper reroutings in disjoint connected sets, rules out unstable
+  pockets using seven-connectivity, and removes the artificial edges.
+  [Stitching](Paper2/NormalisedRailDecomp.lean) preserves the portal contacts
+  and bridge stability through the second homogenisation and grouping into
+  exactly `100 * (w + 2)^2` fine sections per group.
 - The [stationary-neighbour argument](Paper2/HandoffStationary.lean)
   proves the pocket count and the five-stationary exclusion from
-  disjoint connected slices. It also gives the four-stationary
-  completion for three pairwise adjacent moving bags.
+  disjoint connected slices. [Stationary exclusions](Paper2/RailExclusions.lean)
+  derive those slices from the actual homogeneous rails and rule out an
+  all-stationary chain at the required length. The [section carriers](Paper2/SectionComponents.lean)
+  show that every moving rail has a moving neighbour and derive the
+  flanking blocks from the actual fine sections. [Component bounds](Paper2/ComponentStationary.lean)
+  give at most four stationary neighbours for a whole component and
+  at most three for a proper connected subset, using an actual bypass
+  rail in the latter case.
 - The [Return Lemma routing](Paper2/Returns.lean) proves the disjoint
   paths across clean even sections, pure stationary routing, and
   reassembly from balanced directed pieces.
@@ -45,20 +60,26 @@ strict order bounds.
   and [tunnel detachment](Paper2/HandoffTunnel.lean) supply local routing
   steps, and [the page count](Paper2/SectionCounts.lean) bounds the sum
   of leaf lengths of an isolated claw by 22 under the stated edge and
-  degree inequalities.
-- The endpoint-allowing [escape linkage](Paper2/BridgeEscape.lean)
-  proves the three-path Menger step and the two exits on one rail.
+  degree inequalities. [Three-rail twists](Paper2/RailTwists.lean) build
+  the ordered crossing paths inside the actual rail slabs.
+  The [clean interval lemma](Paper2/CleanInterval.lean) proves the
+  consecutive interval selection at the manuscript constants once
+  the occurrence bound for each obstruction type is established.
+- The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
+  proves the exact neighbour-set saturation, both cases of the escape
+  argument, and the resulting `K₇` model. It applies to an advancing
+  component with the two-rail attachment property of Lemma 5.6.
   Lean checks the [three cap-cross models](Paper2/CapModels.lean),
   the [24-rung Möbius reduction](Paper2/MobiusPinwheel.lean), and the
   [ordinary 104-rung mould](Paper2/OrdinaryPinwheel.lean). The finite
   models use kernel-checked proofs and lift by minor composition.
 
-The full bounded-treewidth theorem still requires a common stabilised
-rail decomposition, including the global bridge rerouting and both
-collars' transferred incidences. The remaining proof must derive the
-drawn section and cylinder hypotheses, assemble the cap and pinwheel
-models in the host, and close the rural sector case. Sections 2–4 remain
-open in Lean.
+The full bounded-treewidth theorem remains an explicit paper obligation.
+The remaining work includes the global Return Lemma, the repeated handoff
+and isolated claw exclusions in Lemma 5.6, and the drawn strip and cylinder
+closures in Theorem 5.7. The cap and pinwheel models still need their host
+constructions, and the rural case needs the annular sector argument.
+Sections 2–4 remain open in Lean.
 
 ## Literature inputs
 
@@ -68,8 +89,9 @@ five-clique minor (`Wagner1937`), the Four Colour Theorem (`RSST1997`),
 Mader's Satz 6 for seven colours (`Mader1968b`), and Mader's all-order
 edge bound (`Mader1968a`). The last field records the statement after
 Corollary 1.4. The Section 5 fields are `KNTWbdtw` for the [consecutive
-record unions](Paper2/Homogenisation.lean) of Lemma 3.4 and `NT2016`
-for the two-hub instance of (10.2). The proofs of the corollaries use
+record unions](Paper2/Homogenisation.lean) of Lemma 3.4,
+`KNTWbdtw_2_1` for the disjoint-path case of Lemma 2.1, and
+`NT2016` for the two-hub instance of (10.2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity
 together with the large-order theorem.
 
@@ -110,12 +132,15 @@ transitive GraphMinor source files. Mathlib archives are cached separately.
 | `GraphMinor.HP25.Web` | 5 |
 | `GraphMinor.Planar.Defs` | 178 |
 | `GraphMinor.Crossing.PlanarEuler` | 253 |
+| `GraphMinor.Wagner.PlanarBridge` | 2,416 |
 
 The introduction uses `GM10.TreeWidth` and the topological plane
 embeddings and face definitions of `HP25.Web`. It uses the finite
 hypergraph conversion in `Minor.Model` and defines branch sets directly
 on Mathlib's simple graphs. Section 5 uses the simple-graph Menger theorem and the proved
 Bellenbaum–Diestel lean decomposition theorem. The wider planarity and
-Euler developments have larger transitive dependencies, including
-`Compute` modules for the latter. The project imports only the light
+Euler developments and Wagner's planarity bridge have larger transitive
+dependencies, including 19 `Compute` modules in the Euler and Wagner
+closures. The Euler module supplies the bound. The formalisation also
+needs the equality characterisation for Corollary 1.4. The project imports only the light
 modules above that its proofs use. [GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).

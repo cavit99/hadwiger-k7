@@ -163,3 +163,182 @@ import Paper2
 #print axioms Paper2.two_exits_one_rail
 #print axioms Paper2.sectionCount_ge_two
 #print axioms Paper2.boundedTreewidth_of_linked_sections
+
+-- RailDecomp
+#print axioms Paper2.NestedVertexCuts.portal_subset_slab
+#print axioms Paper2.NestedVertexCuts.select_portal
+#print axioms Paper2.NestedVertexCuts.slab_contains_neighbour
+#print axioms Paper2.NestedVertexCuts.select_proper
+#print axioms Paper2.NestedVertexCuts.slab_mono
+#print axioms Paper2.NestedVertexCuts.edge_in_fine_slab
+#print axioms Paper2.RailDecomp.contact_injective
+#print axioms Paper2.RailDecomp.portal_ncard
+#print axioms Paper2.RailDecomp.position_le_length
+#print axioms Paper2.RailDecomp.getVert_position
+#print axioms Paper2.RailDecomp.route_isPath
+#print axioms Paper2.RailDecomp.route_length
+#print axioms Paper2.RailDecomp.route_getVert
+#print axioms Paper2.RailDecomp.route_vertex_position
+#print axioms Paper2.RailDecomp.mem_route_of_position
+#print axioms Paper2.RailDecomp.contact_mem_route
+#print axioms Paper2.RailDecomp.route_support_mono
+#print axioms Paper2.RailDecomp.route_support
+#print axioms Paper2.RailDecomp.route_in_slab
+#print axioms Paper2.RailDecomp.route_support_restrict
+#print axioms Paper2.RailDecomp.route_disjoint
+#print axioms Paper2.RailDecomp.routes_intersect_at_contact
+
+-- RailRecords
+#print axioms Paper2.RailDecomp.portal_avoided_of_off_rails
+#print axioms Paper2.RailDecomp.bridgeAdjacent_iff_exists_fine
+#print axioms Paper2.RailDecomp.advancing_iff_exists_fine
+#print axioms Paper2.RailDecomp.bridgeAdjacent_symm
+#print axioms Paper2.RailDecomp.hasFeature_pair
+#print axioms Paper2.RailDecomp.hasFeature_iff_exists_fine
+#print axioms Paper2.RailDecomp.hasFeature_select
+#print axioms Paper2.RailDecomp.Homogeneous.bridgeAdjacent
+#print axioms Paper2.RailDecomp.Homogeneous.stationary_or_advancing
+#print axioms Paper2.RailDecomp.Homogeneous.select
+#print axioms Paper2.RailDecomp.hasFeature_iff_mem_sectionRecords
+#print axioms Paper2.RailDecomp.homogenise
+
+-- RailStationary
+#print axioms Paper2.RailDecomp.stationaryVertices_in_portal
+#print axioms Paper2.RailDecomp.stationaryVertices_in_slab
+#print axioms Paper2.RailDecomp.stationary_contact_of_equal
+#print axioms Paper2.RailDecomp.neq_of_not_stationary
+#print axioms Paper2.RailDecomp.stationary_route_support
+#print axioms Paper2.RailDecomp.slabs_inter_disjoint_off_stationary
+#print axioms Paper2.RailDecomp.route_avoids_stationary
+
+-- RailExclusions
+#print axioms Paper2.RailDecomp.extend_stationary_slice
+#print axioms Paper2.RailDecomp.stationaryNeighbours_ncard_le_four
+#print axioms Paper2.RailDecomp.section_count_le_of_all_stationary
+
+-- StabilisedSections
+#print axioms Paper2.sectionPayload_pos
+#print axioms Paper2.sectionGroupSize_pos
+#print axioms Paper2.record_bound_lt_homogenisationBound
+#print axioms Paper2.homogeneous_rails_of_large_order
+#print axioms Paper2.RailDecomp.homogenise_for_grouping
+#print axioms Paper2.RailDecomp.group_sections
+
+-- BridgeNormalisation
+#print axioms Paper2.RailLinkage.rail_subset
+#print axioms Paper2.RailLinkage.left_mem
+#print axioms Paper2.RailLinkage.right_mem
+#print axioms Paper2.RailLinkage.Bridge.attachments_subset
+#print axioms Paper2.RailLinkage.footprints_of_proper_reroutes
+#print axioms Paper2.railSection_le
+#print axioms Paper2.RailLinkage.railEnds_subset
+#print axioms Paper2.RailLinkage.rail_in_section
+#print axioms Paper2.RailLinkage.edge_in_original_rail
+#print axioms Paper2.RailLinkage.normalise_section
+#print axioms Paper2.RailLinkage.stableBridges_of_refinement
+#print axioms Paper2.RailLinkage.stableBridges_of_same_rails
+
+-- NormalisedRailDecomp
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_isPath
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_on_old_rail_if_on_portal
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_disjoint
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_factor
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_length_mono
+#print axioms Paper2.RailDecomp.SectionPaths.prefix_contact
+#print axioms Paper2.RailDecomp.SectionPaths.stitch_position
+#print axioms Paper2.RailDecomp.SectionPaths.route_stitch
+#print axioms Paper2.RailDecomp.not_moving_constant
+#print axioms Paper2.RailDecomp.moving_not_stationary
+#print axioms Paper2.RailDecomp.route_edges_in_section
+#print axioms Paper2.RailDecomp.movingLinkage_exit
+#print axioms Paper2.RailDecomp.ofMovingLinkages_path
+#print axioms Paper2.RailDecomp.movingLinkage_stitch
+#print axioms Paper2.RailDecomp.normalise
+#print axioms Paper2.RailDecomp.stationaryBridge_of_movingLinkage
+#print axioms Paper2.RailDecomp.route_edgeSet_mono
+#print axioms Paper2.RailDecomp.stableBridges_movingLinkage
+#print axioms Paper2.RailDecomp.stationary_select_iff
+#print axioms Paper2.RailDecomp.stationaryVertices_select
+#print axioms Paper2.RailDecomp.advancing_select_iff
+#print axioms Paper2.RailDecomp.stableBridges_select
+
+-- BoundedWidthSetup
+#print axioms Paper2.normalised_rails_of_large_order
+#print axioms Paper2.GroupedRailSections.grouped_homogeneous
+#print axioms Paper2.GroupedRailSections.grouped_stable
+#print axioms Paper2.GroupedRailSections.grouped_two_moving
+#print axioms Paper2.grouped_rail_sections_of_large_order
+
+-- SectionBlocks
+#print axioms Paper2.RailDecomp.exists_connected_sight_block_avoiding_rail_vertices
+#print axioms Paper2.RailDecomp.exists_connected_sight_block
+#print axioms Paper2.RailDecomp.Homogeneous.bridgeAdjacent_in_slab
+#print axioms Paper2.RailDecomp.Homogeneous.connected_sight_block
+
+-- SectionSeparator
+#print axioms Paper2.SectionRailBoundary.left_mem_rail
+#print axioms Paper2.SectionRailBoundary.right_mem_rail
+#print axioms Paper2.SectionRailBoundary.rail_subset_rails
+#print axioms Paper2.SectionRailBoundary.portals_subset_rails
+#print axioms Paper2.SectionRailBoundary.rails_subset_vertices
+#print axioms Paper2.SectionRailBoundary.portals_subset_vertices
+#print axioms Paper2.SectionRailBoundary.leftPortal_subset_vertices
+#print axioms Paper2.SectionRailBoundary.rightPortal_subset_vertices
+#print axioms Paper2.SectionRailBoundary.left_mem_portal
+#print axioms Paper2.SectionRailBoundary.right_mem_portal
+#print axioms Paper2.SectionRailBoundary.left_injective
+#print axioms Paper2.SectionRailBoundary.right_injective
+#print axioms Paper2.SectionRailBoundary.disjoint_portals
+#print axioms Paper2.SectionRailBoundary.ncard_portals
+#print axioms Paper2.SectionRailBoundary.rail_leftPortal
+#print axioms Paper2.SectionRailBoundary.rail_rightPortal
+#print axioms Paper2.SectionPocket.nonempty
+#print axioms Paper2.SectionPocket.neighbours_subset
+#print axioms Paper2.SectionPocket.saturated
+#print axioms Paper2.SectionPocket.rail_neighbour_arms
+#print axioms Paper2.SectionPocket.at_most_one_rail
+#print axioms Paper2.SectionPocket.escapes_of_meets_rail
+#print axioms Paper2.SectionPocket.contained_in_bridge
+#print axioms Paper2.SectionPocket.escapes_of_inside_bridge
+#print axioms Paper2.SectionPocket.escapes
+#print axioms Paper2.StationaryBlocks.root_mem
+#print axioms Paper2.StationaryBlocks.connected_bag
+#print axioms Paper2.StationaryBlocks.disjoint_bags
+#print axioms Paper2.StationaryBlocks.complete
+#print axioms Paper2.SectionPocket.hasK7Minor_of_escapes
+#print axioms Paper2.SectionPocket.no_small_cut
+#print axioms Paper2.SectionBridgeBoundary.component_meets_portal
+#print axioms Paper2.StationarySight.whole_component_bound
+#print axioms Paper2.StationarySight.proper_subset_bound
+
+-- SectionComponents
+#print axioms Paper2.RailDecomp.slabRails_contains_portal
+#print axioms Paper2.RailDecomp.outside_on_rail
+#print axioms Paper2.RailDecomp.SlabBridge.bridgeAdjacent
+#print axioms Paper2.RailDecomp.bridgeAdjacent_of_rail_edge
+#print axioms Paper2.RailDecomp.advancingSectionStationary_subset
+#print axioms Paper2.RailDecomp.advancingSectionVertices_within
+#print axioms Paper2.RailDecomp.rail_in_advancingSection
+#print axioms Paper2.RailDecomp.bridge_in_advancingSection
+#print axioms Paper2.RailDecomp.advancingSectionVertices_avoids_stationary
+#print axioms Paper2.RailDecomp.rail_mem_of_advancingSection
+#print axioms Paper2.RailDecomp.advancingSection_closed
+#print axioms Paper2.RailDecomp.advancingSection_inter_left
+#print axioms Paper2.RailDecomp.advancingSection_inter_right
+#print axioms Paper2.RailDecomp.advancingSectionStationary_eq_fine
+#print axioms Paper2.RailDecomp.Homogeneous.exists_moving_neighbour
+#print axioms Paper2.RailDecomp.Homogeneous.support_disjoint_of_gap
+#print axioms Paper2.RailDecomp.Homogeneous.section_flanks
+
+-- ComponentStationary
+#print axioms Paper2.RailDecomp.Homogeneous.component_stationary_ncard_le_four
+#print axioms Paper2.RailDecomp.Homogeneous.rail_bypass
+#print axioms Paper2.RailDecomp.Homogeneous.proper_stationary_ncard_le_three
+#print axioms Paper2.RailDecomp.Homogeneous.no_small_section_cut
+
+-- CleanInterval
+#print axioms Paper2.exists_clean_interval
+#print axioms Paper2.clean_interval_of_bounded_occurrences
+
+-- RailTwists
+#print axioms Paper2.RailDecomp.orderedTwist_of_triangle

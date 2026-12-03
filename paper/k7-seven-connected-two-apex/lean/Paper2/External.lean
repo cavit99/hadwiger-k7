@@ -2,6 +2,7 @@ module
 
 public import Paper2.Basic
 public import Paper2.Homogenisation
+public import Paper2.BridgeNormalisation
 public import Paper2.OrdinaryPinwheel
 
 @[expose] public section
@@ -30,6 +31,8 @@ structure ExternalInputs : Prop where
       MinorMinimalNonSixColourable G → IsEmpty (G ≃g clique 7) → IsSevenConnected G
   /-- Kawarabayashi–Norine–Thomas–Wollan, consecutive record unions. -/
   KNTWbdtw : KNTWbdtw_3_4
+  /-- The disjoint-path rerouting and pocket conclusion of Lemma 2.1. -/
+  KNTWbdtw_2_1 : Paper2.KNTWbdtw_2_1
   /-- Norin–Thomas (10.2), two hubs. -/
   NT2016 : OrdinaryPinwheel.NT2016_10_2
   /-- Mader's extremal bound for a complete minor of order seven. -/
