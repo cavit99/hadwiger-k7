@@ -48,6 +48,8 @@ public import Paper2.HighTangle.GuardedLadder
 public import Paper2.HighTangle.CavityFanRouting
 public import Paper2.HighTangle.FanRoutingMap
 public import Paper2.HighTangle.ReceiverPlanting
+public import Paper2.HighTangle.ReceiverEnclosure
+public import Paper2.HighTangle.ReceiverConnectedCatalogue
 public import Paper2.HighTangle.HighTangleAssembly
 public import Paper2.HighTangle.PackedContactQuotient
 public import Paper2.HighTangle.ReceiverNearRural
@@ -106,6 +108,16 @@ public import Paper2.HighTangle.TorsoBramble
 public import Paper2.HighTangle.TorsoExceptionalAnchors
 public import Paper2.HighTangle.TorsoSingletonCover
 public import Paper2.HighTangle.TorsoStarLift
+public import Paper2.HighTangle.MixedSupportCover
+public import Paper2.HighTangle.MixedSupportDeletion
+public import Paper2.HighTangle.MixedSupportConnectivity
+public import Paper2.HighTangle.MixedSupportTriangles
+public import Paper2.HighTangle.MixedSupportEdgeFamily
+public import Paper2.HighTangle.MixedSupportRepresentatives
+public import Paper2.HighTangle.MixedSupportFourRoots
+public import Paper2.HighTangle.MixedSupportQuadruple
+public import Paper2.HighTangle.MixedSupportReservations
+public import Paper2.HighTangle.TorsoTreewidthMarks
 public import Paper2.HighTangle.TwoDispersedAnnulus
 public import Paper2.HighTangle.VortexHandoff
 public import Paper2.HighTangle.WheelCross

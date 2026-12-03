@@ -1,6 +1,7 @@
 module
 
-public import Paper2.HighTangle.PlaneContraction
+public import Paper2.HighTangle.MixedSupportFaces
+import GraphMinor.HP25.Embedding
 public import Paper2.Elementary
 
 @[expose] public section
@@ -51,6 +52,11 @@ structure PlaneQuotient {V W : Type} {G : SimpleGraph V}
   lines : ∀ u v, H.Adj u v → ∃ a b, p a = u ∧ p b = v ∧ G.Adj a b ∧
     drawing.line u v = pointMap '' d.line a b
   single : ∀ x ∉ drawnFibreEdges d p, ∀ y, pointMap x = pointMap y → x = y
+  faces_of_small_fibres : (∀ w, (p ⁻¹' ({w} : Set W)).ncard ≤ 2) →
+    (∀ a b c e, G.Adj a b → G.Adj c e → p a ≠ p b →
+      p a = p c → p b = p e → a = c ∧ b = e) →
+    ∀ q ∈ drawing.faces, ∃ r ∈ d.faces, ∀ w,
+      drawing.pt w ∈ frontier q ↔ ∃ v, p v = w ∧ d.pt v ∈ frontier r
 
 /-- A quotient of a finite planar graph by connected vertex sets is planar.
 Each induction step identifies the ends of an edge in one fibre. -/
@@ -88,12 +94,46 @@ theorem planar_connected_quotient_transport {V W : Type} [Finite V] {G : SimpleG
         surjective := Function.surjective_id
         points := ?_
         lines := ?_
-        single := fun _ _ _ h => h }⟩
+        single := fun _ _ _ h => h
+        faces_of_small_fibres := ?_ }⟩
       · intro x
         change d.pt (g (f x)) = d.pt x
         rw [hinj (hg (f x))]
       · intro u v h
         exact ⟨g u, g v, hg u, hg v, inc.toHom.map_adj h, (image_id _).symm⟩
+      · intro _ _ q hq
+        let b := pullPlaneEmbedding d inc.toHom inc.injective
+        have hgf (x : U) : g (f x) = x := hinj (hg (f x))
+        have hGraph : b.U = d.U := by
+          ext z
+          constructor
+          · rintro (⟨u, _, rfl⟩ | hz)
+            · exact d.pt_mem_U (u := g u) (mem_univ _)
+            · obtain ⟨u, _, hz₁⟩ := mem_iUnion₂.1 hz
+              obtain ⟨v, _, hz₂⟩ := mem_iUnion₂.1 hz₁
+              obtain ⟨e, he⟩ := mem_iUnion.1 hz₂
+              exact d.line_subset_U (u := g u) (v := g v) (mem_univ _) (mem_univ _)
+                (inc.toHom.map_adj e) he
+          · rintro (⟨x, _, rfl⟩ | hz)
+            · have h := b.pt_mem_U (u := f x) (mem_univ _)
+              change d.pt (g (f x)) ∈ b.U at h
+              exact hgf x ▸ h
+            · obtain ⟨u, _, hz₁⟩ := mem_iUnion₂.1 hz
+              obtain ⟨v, _, hz₂⟩ := mem_iUnion₂.1 hz₁
+              obtain ⟨e, he⟩ := mem_iUnion.1 hz₂
+              have hL : z ∈ b.line (f u) (f v) := by
+                change z ∈ d.line (g (f u)) (g (f v))
+                rwa [hgf, hgf]
+              exact b.line_subset_U (mem_univ _) (mem_univ _)
+                ⟨fun h => e.ne (hinj h), u, v, rfl, rfl, e⟩ hL
+        have hFaces : b.faces = d.faces := by
+          unfold PlaneEmbedding.faces
+          rw [hGraph]
+        have hqb : q ∈ b.faces := hq
+        exact ⟨q, hFaces ▸ hqb, fun w => ⟨fun hw => ⟨g w, hg w, hw⟩, by
+          rintro ⟨v, rfl, hv⟩
+          change d.pt (g (f v)) ∈ frontier q
+          simpa only [hgf] using hv⟩⟩
     obtain ⟨x, y, hxy, hne⟩ := Function.not_injective_iff.1 hinj
     let F := f ⁻¹' ({f x} : Set Z)
     obtain ⟨P⟩ := (hconn (f x)).preconnected (⟨x, rfl⟩ : F) ⟨y, hxy.symm⟩
@@ -147,17 +187,17 @@ theorem planar_connected_quotient_transport {V W : Type} [Finite V] {G : SimpleG
       apply ncard_lt_card
       intro h
       exact (show b ∈ ({b}ᶜ : Set U) from h.symm ▸ mem_univ b) rfl
-    obtain ⟨d', c, hcc, hcs, hcp, hcf, hcl⟩ := planar_edge_quotient_transport d e q hq hpair
+    obtain ⟨d', c, hcc, hcs, hclosed, hcp, hcf, hcl⟩ := planar_edge_quotient_transport_closed d e q hq hpair
+    have hrFib (z : Z) : q '' (f ⁻¹' {z}) = r ⁻¹' {z} := by
+      ext u
+      constructor
+      · rintro ⟨v, hv, rfl⟩
+        exact (hrq v).trans hv
+      · intro hu
+        obtain ⟨v, rfl⟩ := hq u
+        exact ⟨v, (hrq v).symm.trans hu, rfl⟩
     have hrc (z : Z) : ((quotientGraph H q).induce (r ⁻¹' {z})).Connected := by
-      have heq : q '' (f ⁻¹' {z}) = r ⁻¹' {z} := by
-        ext u
-        constructor
-        · rintro ⟨v, hv, rfl⟩
-          exact (hrq v).trans hv
-        · intro hu
-          obtain ⟨v, rfl⟩ := hq u
-          exact ⟨v, (hrq v).symm.trans hu, rfl⟩
-      rw [← heq]
+      rw [← hrFib]
       exact quotient_image_connected q (hconn z)
     have heq : quotientGraph (quotientGraph H q) r = quotientGraph H f := by
       ext u v
@@ -179,7 +219,8 @@ theorem planar_connected_quotient_transport {V W : Type} [Finite V] {G : SimpleG
       surjective := P.surjective.comp hcs
       points := ?_
       lines := ?_
-      single := ?_ }⟩
+      single := ?_
+      faces_of_small_fibres := ?_ }⟩
     · intro x
       change P.drawing.pt (f x) = P.pointMap (c (d.pt x))
       rw [← hrq x, P.points, hcp]
@@ -203,6 +244,51 @@ theorem planar_connected_quotient_transport {V W : Type} [Finite V] {G : SimpleG
         have hb' : f b = r v := (hrq b).symm.trans (congrArg r hb)
         exact hx ⟨a, b, hab, ha'.trans (hrv.trans hb'.symm), (hcSingle z he.symm).symm ▸ hz⟩
       exact hcSingle y (P.single _ hx' _ hxy)
+    · intro hSmall hUnique face hFace
+      have hrSmall (z : Z) : (r ⁻¹' ({z} : Set Z)).ncard ≤ 2 := by
+        rw [← hrFib]
+        exact (ncard_image_le (toFinite _)).trans (hSmall z)
+      have hqUnique (u v w t : U) (e₁ : H.Adj u v) (e₂ : H.Adj w t)
+          (hn : q u ≠ q v) (hu : q u = q w) (hv : q v = q t) : u = w ∧ v = t := by
+        have hfu : f u = f w := (hrq u).symm.trans ((congrArg r hu).trans (hrq w))
+        have hfv : f v = f t := (hrq v).symm.trans ((congrArg r hv).trans (hrq t))
+        by_cases h : f u = f v
+        · have hp : f ⁻¹' ({f u} : Set Z) = {u, v} := by
+            refine (eq_of_subset_of_ncard_le ?_ ?_).symm
+            · rintro x (rfl | rfl)
+              · rfl
+              · exact h.symm
+            · rw [ncard_pair e₁.ne]
+              exact hSmall (f u)
+          have hw : w ∈ ({u, v} : Set U) :=
+            hp ▸ (show w ∈ f ⁻¹' ({f u} : Set Z) from hfu.symm)
+          have ht : t ∈ ({u, v} : Set U) :=
+            hp ▸ (show t ∈ f ⁻¹' ({f u} : Set Z) from hfv.symm.trans h.symm)
+          exact ⟨(hw.resolve_right (fun he => hn (he ▸ hu))).symm,
+            (ht.resolve_left (fun he => hn (he ▸ hv).symm)).symm⟩
+        · exact hUnique u v w t e₁ e₂ h hfu hfv
+      have hrUnique (u v w t : U') (e₁ : (quotientGraph H q).Adj u v)
+          (e₂ : (quotientGraph H q).Adj w t) (hn : r u ≠ r v)
+          (hu : r u = r w) (hv : r v = r t) : u = w ∧ v = t := by
+        obtain ⟨_, a, b, ha, hb, e₁⟩ := e₁
+        obtain ⟨_, a', b', ha', hb', e₂⟩ := e₂
+        have h₁ : f a = r u := (hrq a).symm.trans (congrArg r ha)
+        have h₂ : f b = r v := (hrq b).symm.trans (congrArg r hb)
+        have h₃ : f a' = r w := (hrq a').symm.trans (congrArg r ha')
+        have h₄ : f b' = r t := (hrq b').symm.trans (congrArg r hb')
+        obtain ⟨rfl, rfl⟩ := hUnique a b a' b' e₁ e₂ (fun he => hn (h₁.symm.trans (he.trans h₂)))
+          (h₁.trans (hu.trans h₃.symm)) (h₂.trans (hv.trans h₄.symm))
+        exact ⟨ha.symm.trans ha', hb.symm.trans hb'⟩
+      obtain ⟨M, hM, hFin⟩ := P.faces_of_small_fibres hrSmall hrUnique face hFace
+      obtain ⟨N, hN, hIni⟩ := pullback_face_vertices_of_edge_quotient d e hq hpair d' (f := c)
+        hcc hcs hclosed hcp hcf hcl hqUnique hM
+      refine ⟨N, hN, fun w => ⟨?_, ?_⟩⟩
+      · intro hw
+        obtain ⟨y, hy, hyPt⟩ := (hFin w).1 hw
+        obtain ⟨x, hx, hxPt⟩ := (hIni y).1 hyPt
+        exact ⟨x, (hrq x).symm.trans ((congrArg r hx).trans hy), hxPt⟩
+      · rintro ⟨x, hx, hxPt⟩
+        exact (hFin w).2 ⟨q x, (hrq x).trans hx, (hIni (q x)).2 ⟨x, rfl, hxPt⟩⟩
 
 /-- Quotienting the vertices of a finite planar graph by connected fibres
 preserves planarity. -/

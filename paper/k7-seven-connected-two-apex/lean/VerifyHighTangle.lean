@@ -481,6 +481,34 @@ import Lean
 #print axioms Paper2.HighTangle.planar_of_guarded_prefix_fans
 #print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans
 #print axioms Paper2.HighTangle.high_tangle_of_one_dispersed
+#print axioms Paper2.HighTangle.receiver_bags_inside_guard
+#print axioms Paper2.HighTangle.receiver_overlay_connected_with_slots
+#print axioms Paper2.HighTangle.pullback_face_of_exact_plane_quotient
+#print axioms Paper2.HighTangle.pullback_face_vertices_of_edge_quotient
+#print axioms Paper2.HighTangle.exists_edge_quotient_with_exact_face_incidences
+#print axioms Paper2.HighTangle.delete_edge_face_vertex_incidences
+#print axioms Paper2.HighTangle.delete_facial_edge_preserves_support_incidences
+#print axioms Paper2.HighTangle.delete_facial_edge_family_preserves_supports
+#print axioms Paper2.HighTangle.three_connected_quotient_of_disjoint_edges
+#print axioms Paper2.HighTangle.reach_neighbours_away_from_noncofacial_vertices
+#print axioms Paper2.HighTangle.connected_after_deleting_noncofacial_pairs
+#print axioms Paper2.HighTangle.triangle_facial_of_no_degree_three_neighbour
+#print axioms Paper2.HighTangle.delete_parallel_support_representatives
+#print axioms Paper2.HighTangle.rooted_four_minor_of_mixed_support_quotient
+#print axioms Paper2.HighTangle.k7_minor_of_contracted_mixed_triple_supports
+#print axioms Paper2.HighTangle.k7_minor_of_four_noncofacial_mixed_triple_supports
+#print axioms Paper2.HighTangle.facial_cover_of_reserved_mixed_triple
+#print axioms Paper2.HighTangle.union_facial_covers_for_triples
+#print axioms Paper2.HighTangle.rooted_triangle_of_three_paths_and_return
+#print axioms Paper2.HighTangle.rooted_triangle_of_two_connected
+#print axioms Paper2.HighTangle.reserve_disjoint_mixed_supports
+#print axioms Paper2.HighTangle.exists_support_label_map
+#print axioms Paper2.HighTangle.two_connected_quotient_of_small_fibres
+#print axioms Paper2.HighTangle.k7_minor_of_three_disjoint_four_apex_supports
+#print axioms Paper2.HighTangle.transversal_of_reserved_mixed_quadruple
+#print axioms Paper2.HighTangle.HasBrambleOn.mono_graph
+#print axioms Paper2.HighTangle.HasBrambleOn.delete_with_order
+#print axioms Paper2.HighTangle.exists_anchored_torso_retaining_treewidth_marks
 
 open Lean Elab Command in
 run_cmd do
@@ -963,7 +991,35 @@ run_cmd do
       ``Paper2.HighTangle.SurfaceGraphDrawing.cons_pathImage_exterior,
       ``Paper2.HighTangle.planar_of_guarded_prefix_fans,
       ``Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans,
-      ``Paper2.HighTangle.high_tangle_of_one_dispersed] do
+      ``Paper2.HighTangle.high_tangle_of_one_dispersed,
+      ``Paper2.HighTangle.receiver_bags_inside_guard,
+      ``Paper2.HighTangle.receiver_overlay_connected_with_slots,
+      ``Paper2.HighTangle.pullback_face_of_exact_plane_quotient,
+      ``Paper2.HighTangle.pullback_face_vertices_of_edge_quotient,
+      ``Paper2.HighTangle.exists_edge_quotient_with_exact_face_incidences,
+      ``Paper2.HighTangle.delete_edge_face_vertex_incidences,
+      ``Paper2.HighTangle.delete_facial_edge_preserves_support_incidences,
+      ``Paper2.HighTangle.delete_facial_edge_family_preserves_supports,
+      ``Paper2.HighTangle.three_connected_quotient_of_disjoint_edges,
+      ``Paper2.HighTangle.reach_neighbours_away_from_noncofacial_vertices,
+      ``Paper2.HighTangle.connected_after_deleting_noncofacial_pairs,
+      ``Paper2.HighTangle.triangle_facial_of_no_degree_three_neighbour,
+      ``Paper2.HighTangle.delete_parallel_support_representatives,
+      ``Paper2.HighTangle.rooted_four_minor_of_mixed_support_quotient,
+      ``Paper2.HighTangle.k7_minor_of_contracted_mixed_triple_supports,
+      ``Paper2.HighTangle.k7_minor_of_four_noncofacial_mixed_triple_supports,
+      ``Paper2.HighTangle.facial_cover_of_reserved_mixed_triple,
+      ``Paper2.HighTangle.union_facial_covers_for_triples,
+      ``Paper2.HighTangle.rooted_triangle_of_three_paths_and_return,
+      ``Paper2.HighTangle.rooted_triangle_of_two_connected,
+      ``Paper2.HighTangle.reserve_disjoint_mixed_supports,
+      ``Paper2.HighTangle.exists_support_label_map,
+      ``Paper2.HighTangle.two_connected_quotient_of_small_fibres,
+      ``Paper2.HighTangle.k7_minor_of_three_disjoint_four_apex_supports,
+      ``Paper2.HighTangle.transversal_of_reserved_mixed_quadruple,
+      ``Paper2.HighTangle.HasBrambleOn.mono_graph,
+      ``Paper2.HighTangle.HasBrambleOn.delete_with_order,
+      ``Paper2.HighTangle.exists_anchored_torso_retaining_treewidth_marks] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
