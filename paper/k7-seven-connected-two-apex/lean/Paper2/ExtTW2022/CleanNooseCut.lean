@@ -16,11 +16,37 @@ namespace Paper2.ExtTW2022
 
 open GraphMinor GraphMinor.GM09 Paper2.Surfaces Set SimpleGraph Surface
 
-private theorem exists_inner_walk {S V : Type} [TopologicalSpace S] [T2Space S]
-    [Finite V] {G : SimpleGraph V} (hS : IsClosedSurface S) (D : TWDecomposition S G)
+private theorem ends_mem_wholly_enclosed_cells {S V : Type} [TopologicalSpace S] [T2Space S]
+    {G : SimpleGraph V} (hS : IsClosedSurface S) (D : TWDecomposition S G)
     {Δ : Set S} (hΔ : IsClosedDisc Δ)
     (hCells : ∀ C ∈ D.cells, Disjoint (discInt C) (discBd Δ))
     {U : Set V} (hU : U = ⋃ C ∈ D.cells, ⋃ (_ : C ⊆ Δ), D.cellVertices C)
+    (f : G.edgeSet) (hMeet : ((D.drawing.line f \ range D.drawing.point) ∩ Δ).Nonempty)
+    {v : V} (hv : v ∈ f.val) : v ∈ U := by
+  obtain ⟨z,hzF,hzΔ⟩ := hMeet
+  obtain ⟨C,hC,hCF⟩ := D.edges_in_cells f
+  have hIn := hCF hzF
+  have hCΔ : C ⊆ Δ := (D.cell_in_crop_or_int_disjoint hS hΔ hC (hCells C hC)).resolve_right
+    (fun h => Set.disjoint_left.mp h hIn hzΔ)
+  have hF : D.drawing.line f ⊆ C := by
+    obtain ⟨⟨x,y⟩,he⟩ := Sym2.mk_surjective f.val
+    apply GM07.line_subset_of_inner (D.drawing.ends f he.symm) (D.closedDisc C hC).isClosed
+    rintro z ⟨hz,hn⟩
+    refine (hCF ⟨hz,?_⟩).1
+    rintro ⟨w,rfl⟩
+    have hw := (D.drawing.line_vertices f w).mp hz
+    rw [← he] at hw
+    change w ∈ s(x,y) at hw
+    rw [Sym2.mem_iff] at hw
+    exact hn (hw.imp (congrArg D.drawing.point) (congrArg D.drawing.point))
+  rw [hU]
+  exact mem_iUnion₂.mpr ⟨C,hC,mem_iUnion.mpr ⟨hCΔ,hF ((D.drawing.line_vertices f v).mpr hv)⟩⟩
+
+private theorem exists_inner_walk {S V : Type} [TopologicalSpace S]
+    {G : SimpleGraph V} (D : TWDecomposition S G)
+    {Δ : Set S} {U : Set V}
+    (hClosed : ∀ f : G.edgeSet, ((D.drawing.line f \ range D.drawing.point) ∩ Δ).Nonempty →
+      ∀ v ∈ f.val, v ∈ U)
     {A : Graph V (Sym2 V)} (hA : A ≤ Graph.ofSimpleGraph G)
     (hEdge : ∀ e ∈ A.edgeSet, ∃ f : G.edgeSet, f.val = e ∧
       ((D.drawing.line f \ range D.drawing.point) ∩ Δ).Nonempty)
@@ -28,24 +54,8 @@ private theorem exists_inner_walk {S V : Type} [TopologicalSpace S] [T2Space S]
     ∃ hx : a ∈ U, ∃ hy : b ∈ U, ∃ q : (G.induce U).Walk ⟨a,hx⟩ ⟨b,hy⟩,
       q.IsPath ∧ ∀ v : U, v ∈ q.support ↔ v.val ∈ p.support := by
   have hEnds {e : Sym2 V} (he : e ∈ A.edgeSet) {v : V} (hv : v ∈ e) : v ∈ U := by
-    obtain ⟨f,rfl,z,hzF,hzΔ⟩ := hEdge e he
-    obtain ⟨C,hC,hCF⟩ := D.edges_in_cells f
-    have hIn := hCF hzF
-    have hCΔ : C ⊆ Δ := (D.cell_in_crop_or_int_disjoint hS hΔ hC (hCells C hC)).resolve_right
-      (fun h => Set.disjoint_left.mp h hIn hzΔ)
-    have hF : D.drawing.line f ⊆ C := by
-      obtain ⟨⟨x,y⟩,he⟩ := Sym2.mk_surjective f.val
-      apply GM07.line_subset_of_inner (D.drawing.ends f he.symm) (D.closedDisc C hC).isClosed
-      rintro z ⟨hz,hn⟩
-      refine (hCF ⟨hz,?_⟩).1
-      rintro ⟨w,rfl⟩
-      have hw := (D.drawing.line_vertices f w).mp hz
-      rw [← he] at hw
-      change w ∈ s(x,y) at hw
-      rw [Sym2.mem_iff] at hw
-      exact hn (hw.imp (congrArg D.drawing.point) (congrArg D.drawing.point))
-    rw [hU]
-    exact mem_iUnion₂.mpr ⟨C,hC,mem_iUnion.mpr ⟨hCΔ,hF ((D.drawing.line_vertices f v).mpr hv)⟩⟩
+    obtain ⟨f,rfl,hf⟩ := hEdge e he
+    exact hClosed f hf v hv
   have hAll : ∀ x ∈ p.support, x ∈ U := by
     clear hp
     induction p with
@@ -71,16 +81,16 @@ private theorem exists_inner_walk {S V : Type} [TopologicalSpace S] [T2Space S]
     rw [← hSuppQ, Walk.support_induce]
     exact List.mem_attachWith hUq v
 
-/-- A cross whose paths survive in a retained vertex set pulls inward
-through the clean exterior. The noose must avoid cell interiors so that
-the inner edges are present in the graph on the wholly enclosed cells. -/
-theorem cross_pulls_back_through_clean_noose {S V : Type} [TopologicalSpace S] [T2Space S]
+/-- A retained cross pulls back to the inner graph once that graph
+contains all endpoints of edges drawn on the inner side of the noose. -/
+private theorem cross_pulls_back_to_inner_vertices {S V : Type} [TopologicalSpace S] [T2Space S]
     [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
     (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
     {Δ : Set S} (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ R.rendition.disk) (hV : R.vortex ⊆ Δ)
     (hBd : discBd Δ ∩ R.support ⊆ range R.point)
-    (hCells : ∀ C ∈ R.rendition.dec.cells, Disjoint (discInt C) (discBd Δ))
-    {U : Set V} (hU : U = ⋃ C ∈ R.rendition.dec.cells, ⋃ (_ : C ⊆ Δ), R.rendition.dec.cellVertices C)
+    {U : Set V}
+    (hClosed : ∀ f : G.edgeSet,
+      ((R.rendition.dec.drawing.line f \ range R.point) ∩ Δ).Nonempty → ∀ v ∈ f.val, v ∈ U)
     (hX : R.rendition.dec.boundary Δ ⊆ U) {Ψ : CyclicPerm U}
     (hBar : Ψ.bar = Subtype.val ⁻¹' R.rendition.dec.boundary Δ)
     (hOrder : GM14.IsNaturalOrderFrom (R.point ∘ Subtype.val) Ψ (discBd Δ))
@@ -89,7 +99,7 @@ theorem cross_pulls_back_through_clean_noose {S V : Type} [TopologicalSpace S] [
   classical
   let D := R.rendition.dec
   let X := W ∩ D.boundary Δ
-  obtain ⟨A,B,Y,hSep,hAW,hBW,hEdge,hY,hVtx⟩ :=
+  obtain ⟨A,B,Y,hSep,hAW,hBW,hEdge,hY,hVtx,_,_⟩ :=
     exists_noose_separation_with_drawing hS R hClean hΔ hV hBd W
   have hAB : A.vertexSet ∩ B.vertexSet = X := by
     rw [hAW,hBW]
@@ -179,9 +189,9 @@ theorem cross_pulls_back_through_clean_noose {S V : Type} [TopologicalSpace S] [
   have hAin {v : V} (hv : v ∈ Ψ₁.bar) : v ∈ U := hX ((hInnerBar ▸ hv).2)
   obtain ⟨j',hJ',_⟩ := exists_walk_up_of_le hJA j
   obtain ⟨k',hK',_⟩ := exists_walk_up_of_le hKA k
-  obtain ⟨aU,cU,p',hp',hP'⟩ := exists_inner_walk hS D hΔ hCells hU hLift hEdge j'
+  obtain ⟨aU,cU,p',hp',hP'⟩ := exists_inner_walk D hClosed hLift hEdge j'
     (hAin ha) (by simpa [GraphWalk.IsSimple,hJ'] using hj)
-  obtain ⟨bU,dU,q',hq',hQ'⟩ := exists_inner_walk hS D hΔ hCells hU hLift hEdge k'
+  obtain ⟨bU,dU,q',hq',hQ'⟩ := exists_inner_walk D hClosed hLift hEdge k'
     (hAin hb) (by simpa [GraphWalk.IsSimple,hK'] using hk)
   have hPsi {v : V} (hv : v ∈ Ψ₁.bar) (hvU : v ∈ U) : (⟨v,hvU⟩ : U) ∈ Ψ.bar := by
     rw [hBar]
@@ -204,13 +214,14 @@ theorem cross_pulls_back_through_clean_noose {S V : Type} [TopologicalSpace S] [
 
 /-- A cross-killing set in the inner graph of a clean noose produces a
 vortex-free shore of the original society with the same separator size. -/
-theorem vortexFreeSide_of_crossFree_inner_cut {S V : Type} [TopologicalSpace S] [T2Space S]
+private theorem vortexFreeSide_of_inner_vertex_cut {S V : Type} [TopologicalSpace S] [T2Space S]
     [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
     (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
     {Δ : Set S} (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ R.rendition.disk) (hV : R.vortex ⊆ Δ)
     (hBd : discBd Δ ∩ R.support ⊆ range R.point)
-    (hCells : ∀ C ∈ R.rendition.dec.cells, Disjoint (discInt C) (discBd Δ))
-    {U : Set V} (hU : U = ⋃ C ∈ R.rendition.dec.cells, ⋃ (_ : C ⊆ Δ), R.rendition.dec.cellVertices C)
+    {U : Set V}
+    (hClosed : ∀ f : G.edgeSet,
+      ((R.rendition.dec.drawing.line f \ range R.point) ∩ Δ).Nonempty → ∀ v ∈ f.val, v ∈ U)
     (hX : R.rendition.dec.boundary Δ ⊆ U) {Ψ : CyclicPerm U}
     (hBar : Ψ.bar = Subtype.val ⁻¹' R.rendition.dec.boundary Δ)
     (hOrder : GM14.IsNaturalOrderFrom (R.point ∘ Subtype.val) Ψ (discBd Δ))
@@ -264,7 +275,61 @@ theorem vortexFreeSide_of_crossFree_inner_cut {S V : Type} [TopologicalSpace S] 
     refine ⟨mem_univ _,?_⟩
     rintro ⟨w,hw,hwv⟩
     exact hv (Subtype.ext hwv ▸ hw)
-  exact hNo (hW ▸ cross_pulls_back_through_clean_noose hS R hClean hΔ hSub hV hBd
-    hCells hU hX hBar hOrder hOuter)
+  exact hNo (hW ▸ cross_pulls_back_to_inner_vertices hS R hClean hΔ hSub hV hBd
+    hClosed hX hBar hOrder hOuter)
+
+/-- An exterior with clean cells transports surviving rim crosses
+into the wholly enclosed cells of a noose avoiding cell interiors. -/
+theorem cross_pulls_back_through_clean_noose {S V : Type} [TopologicalSpace S] [T2Space S]
+    [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    {Δ : Set S} (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ R.rendition.disk) (hV : R.vortex ⊆ Δ)
+    (hBd : discBd Δ ∩ R.support ⊆ range R.point)
+    (hCells : ∀ C ∈ R.rendition.dec.cells, Disjoint (discInt C) (discBd Δ))
+    {U : Set V} (hU : U = ⋃ C ∈ R.rendition.dec.cells, ⋃ (_ : C ⊆ Δ), R.rendition.dec.cellVertices C)
+    (hX : R.rendition.dec.boundary Δ ⊆ U) {Ψ : CyclicPerm U}
+    (hBar : Ψ.bar = Subtype.val ⁻¹' R.rendition.dec.boundary Δ)
+    (hOrder : GM14.IsNaturalOrderFrom (R.point ∘ Subtype.val) Ψ (discBd Δ))
+    {W : Set V} (hCross : HasCrossIn G Ω W) :
+    HasCrossIn (G.induce U) Ψ (Subtype.val ⁻¹' W) :=
+  cross_pulls_back_to_inner_vertices hS R hClean hΔ hSub hV hBd
+    (fun f hf _ hv => ends_mem_wholly_enclosed_cells hS R.rendition.dec hΔ hCells hU f hf hv)
+    hX hBar hOrder hCross
+
+/-- Deleting an inner cross-killing set gives a vortex-free shore with
+the same budget when the tight noose avoids all cell interiors. -/
+theorem vortexFreeSide_of_crossFree_inner_cut {S V : Type} [TopologicalSpace S] [T2Space S]
+    [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    {Δ : Set S} (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ R.rendition.disk) (hV : R.vortex ⊆ Δ)
+    (hBd : discBd Δ ∩ R.support ⊆ range R.point)
+    (hCells : ∀ C ∈ R.rendition.dec.cells, Disjoint (discInt C) (discBd Δ))
+    {U : Set V} (hU : U = ⋃ C ∈ R.rendition.dec.cells, ⋃ (_ : C ⊆ Δ), R.rendition.dec.cellVertices C)
+    (hX : R.rendition.dec.boundary Δ ⊆ U) {Ψ : CyclicPerm U}
+    (hBar : Ψ.bar = Subtype.val ⁻¹' R.rendition.dec.boundary Δ)
+    (hOrder : GM14.IsNaturalOrderFrom (R.point ∘ Subtype.val) Ψ (discBd Δ))
+    {Z : Set U} {k : ℕ} (hSize : Z.ncard ≤ k) (hNo : ¬ HasCrossIn (G.induce U) Ψ (univ \ Z)) :
+    TWVortexFreeSide S G Ω k :=
+  vortexFreeSide_of_inner_vertex_cut hS R hClean hΔ hSub hV hBd
+    (fun f hf _ hv => ends_mem_wholly_enclosed_cells hS R.rendition.dec hΔ hCells hU f hf hv)
+    hX hBar hOrder hSize hNo
+
+/-- Taking all vertices drawn in the closed inner disc permits the same
+cut across a clean exterior even when the noose cuts cell interiors. -/
+theorem vortexFreeSide_of_crossFree_drawn_inner_cut {S V : Type} [TopologicalSpace S] [T2Space S]
+    [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    {Δ : Set S} (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ R.rendition.disk) (hV : R.vortex ⊆ Δ)
+    (hBd : discBd Δ ∩ R.support ⊆ range R.point)
+    {Ψ : CyclicPerm (R.rendition.dec.discVertices Δ)}
+    (hBar : Ψ.bar = Subtype.val ⁻¹' R.rendition.dec.boundary Δ)
+    (hOrder : GM14.IsNaturalOrderFrom (R.point ∘ Subtype.val) Ψ (discBd Δ))
+    {Z : Set (R.rendition.dec.discVertices Δ)} {k : ℕ} (hSize : Z.ncard ≤ k)
+    (hNo : ¬ HasCrossIn (G.induce (R.rendition.dec.discVertices Δ)) Ψ (univ \ Z)) :
+    TWVortexFreeSide S G Ω k :=
+  vortexFreeSide_of_inner_vertex_cut hS R hClean hΔ hSub hV hBd
+    (fun f hf v hv => edge_ends_in_disc_of_open_arc_meets hS R.rendition.dec.drawing hΔ hBd f hf
+      ((R.rendition.dec.drawing.line_vertices f v).mpr hv))
+    (preimage_mono (discBd_subset Δ)) hBar hOrder hSize hNo
 
 end Paper2.ExtTW2022

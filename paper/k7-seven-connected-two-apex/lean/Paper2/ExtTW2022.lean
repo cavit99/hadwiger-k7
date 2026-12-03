@@ -33,3 +33,7 @@ public import Paper2.ExtTW2022.NodeSeparator
 public import Paper2.ExtTW2022.TightCrossPacking
 public import Paper2.ExtTW2022.NooseExterior
 public import Paper2.ExtTW2022.CleanNooseCut
+public import Paper2.ExtTW2022.RoutedMinor
+public import Paper2.ExtTW2022.SeparatorNoose
+public import Paper2.ExtTW2022.CleanCellCounterexample
+public import Paper2.ExtTW2022.Lemma31Reduction

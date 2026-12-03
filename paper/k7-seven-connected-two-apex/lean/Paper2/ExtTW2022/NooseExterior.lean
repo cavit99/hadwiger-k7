@@ -26,7 +26,8 @@ theorem exists_noose_separation_with_drawing {S V : Type} [TopologicalSpace S] [
       (∀ e ∈ A.edgeSet, ∃ f : G.edgeSet, f.val = e ∧
         ((R.rendition.dec.drawing.line f \ range R.point) ∩ Δ).Nonempty) ∧
       Y.drawing.U ⊆ R.rendition.disk \ discInt Δ ∧
-      ∀ v : B.vertexSet, (Y.iso.vertexEquiv v).val = R.point v.val := by
+      (∀ v : B.vertexSet, (Y.iso.vertexEquiv v).val = R.point v.val) ∧
+      (W = univ → R.support \ discInt Δ ⊆ Y.drawing.U) ∧ Y.drawing.U ⊆ R.support := by
   classical
   let D := R.rendition.dec.drawing
   let H := Graph.ofSimpleGraph G
@@ -128,14 +129,44 @@ theorem exists_noose_separation_with_drawing {S V : Type} [TopologicalSpace S] [
       exact (he.2 ⟨⟨e,hGe he⟩,rfl,z,⟨hz.1,hPt⟩,hV (hCross.1 hz.1)⟩).elim
   obtain ⟨Y, hYV, hVtx, hYEdge⟩ := GM16.exists_graphDrawing_of_finite_lines B (Set.toFinite _)
     (Set.toFinite _) D.point D.point.injective.injOn line hNoLoop hLine hInc hMeet
-  refine ⟨A,B,Y,hSep,rfl,rfl,fun _ he => he.2,?_,hVtx⟩
-  rw [Y.drawing.U_eq, hYV]
-  apply union_subset
-  · rintro z ⟨v,hv,rfl⟩
-    exact ⟨R.rendition.drawing_le (Or.inl (mem_range_self _)),hv.2⟩
-  · refine iUnion₂_subset fun e he => ?_
+  refine ⟨A,B,Y,hSep,rfl,rfl,fun _ he => he.2,?_,hVtx,?_,?_⟩
+  · rw [Y.drawing.U_eq, hYV]
+    apply union_subset
+    · rintro z ⟨v,hv,rfl⟩
+      exact ⟨R.rendition.drawing_le (Or.inl (mem_range_self _)),hv.2⟩
+    · refine iUnion₂_subset fun e he => ?_
+      obtain ⟨a,ha⟩ := Y.iso.edgeEquiv.surjective ⟨e,he⟩
+      have heq : (Y.iso.edgeEquiv a).val = e := congrArg Subtype.val ha
+      exact heq ▸ ((hYEdge a).symm ▸ hCurve a.property)
+  · intro hW z ⟨hz,hzOut⟩
+    have hDrawV {v : V} (hv : D.point v ∉ discInt Δ) : D.point v ∈ Y.drawing.U :=
+      Y.drawing.V_subset_U (hYV ▸ mem_image_of_mem D.point (show v ∈ B.vertexSet from
+        ⟨hW.symm ▸ mem_univ v,hv⟩))
+    by_cases hZ : z ∈ range D.point
+    · obtain ⟨v,rfl⟩ := hZ
+      exact hDrawV hzOut
+    have hzE : z ∈ ⋃ e, D.line e := hz.resolve_left hZ
+    obtain ⟨f,hf⟩ := mem_iUnion.mp hzE
+    have hfI : f.val ∉ I := by
+      rintro ⟨g,hg,hgM⟩
+      have hg' : g = f := Subtype.ext hg
+      have hD := edge_ends_in_disc_of_open_arc_meets hS D hΔ hBd f (hg' ▸ hgM) hf
+      exact hZ (hBd ⟨by by_contra h; exact hzOut ⟨hD,h⟩,hz⟩)
+    have hfB : f.val ∈ B.edgeSet := by
+      obtain ⟨⟨a,b⟩,hab⟩ := f
+      have hLink : H.IsLink s(a,b) a b := (Graph.ofSimpleGraph_isLink G _ _ _).mpr ⟨rfl,hab⟩
+      exact ⟨⟨a,b,hLink,hEndsQ hLink hfI (hW.symm ▸ mem_univ a)
+        (hW.symm ▸ mem_univ b)⟩,hfI⟩
+    refine Y.drawing.closure_subset_U (Y.iso.edgeEquiv ⟨_,hfB⟩).property ?_
+    rw [hYEdge ⟨_,hfB⟩, heLine (hGe hfB)]
+    exact hf
+
+  · rw [Y.drawing.U_eq,hYV]
+    refine union_subset (fun z hz => Or.inl (image_subset_range _ _ hz)) ?_
+    refine iUnion₂_subset fun e he => ?_
     obtain ⟨a,ha⟩ := Y.iso.edgeEquiv.surjective ⟨e,he⟩
     have heq : (Y.iso.edgeEquiv a).val = e := congrArg Subtype.val ha
-    exact heq ▸ ((hYEdge a).symm ▸ hCurve a.property)
+    rw [← heq,hYEdge a,heLine (hGe a.property)]
+    exact fun z hz => Or.inr (mem_iUnion.mpr ⟨_,hz⟩)
 
 end Paper2.ExtTW2022
