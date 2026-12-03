@@ -218,21 +218,31 @@ theorem collapse_surjective : Function.Surjective collapse := by
   obtain ⟨x,hx,he⟩ := h p.1.property
   exact ⟨(⟨x,hx⟩,p.2), Prod.ext (Subtype.ext he) rfl⟩
 
+private theorem fibre_zero (y : Coord) : fibre y.val 0 = 0 := by
+  simp [fibre, clip_at (show (0 : ℝ) ∈ Icc (-cut y.val) (cut y.val) from
+    ⟨by linarith [cut_pos y], (cut_pos y).le⟩)]
+
+theorem collapse_first_sign (p : Box) :
+    (0 ≤ p.1.val → 0 ≤ (collapse p).1.val) ∧
+      (p.1.val ≤ 0 → (collapse p).1.val ≤ 0) := by
+  constructor
+  · intro h
+    simpa only [collapse,fibre_zero] using monotone_fibre p.2 h
+  · intro h
+    simpa only [collapse,fibre_zero] using monotone_fibre p.2 h
+
 theorem collapse_eq_point (p : Box) : collapse p = point ↔ p ∈ splitEdge := by
-  have hZero (y : Coord) : fibre y.val 0 = 0 := by
-    simp [fibre, clip_at (show (0 : ℝ) ∈ Icc (-cut y.val) (cut y.val) from
-      ⟨by linarith [cut_pos y], (cut_pos y).le⟩)]
   constructor
   · intro h
     have hy : p.2.val = 0 := congrArg (fun p : Box => p.2.val) h
     have hx : fibre p.2.val p.1.val = fibre p.2.val 0 :=
-      (congrArg (fun p : Box => p.1.val) h).trans (hZero p.2).symm
+      (congrArg (fun p : Box => p.1.val) h).trans (fibre_zero p.2).symm
     rcases (fibre_eq_iff _ _ _).mp hx with hx | hx
     · simp [splitEdge, hy, hx]
     · exact ⟨hy,hx.2.1⟩
   · rintro ⟨hy,hx⟩
     have he := (fibre_eq_iff p.2 p.1.val 0).mpr (Or.inr ⟨hy,hx,by norm_num⟩)
-    exact Prod.ext (Subtype.ext (he.trans (hZero p.2))) (Subtype.ext hy)
+    exact Prod.ext (Subtype.ext (he.trans (fibre_zero p.2))) (Subtype.ext hy)
 
 theorem collapse_injOn : InjOn collapse (splitEdgeᶜ : Set Box) := by
   rintro ⟨x,y⟩ hp ⟨x',y'⟩ _ h

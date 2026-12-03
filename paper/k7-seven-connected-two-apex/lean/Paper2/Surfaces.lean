@@ -42,6 +42,11 @@ public import Paper2.Surfaces.LowContactClasses
 public import Paper2.Surfaces.LowContactProfiles
 public import Paper2.Surfaces.VortexCellDrawing
 public import Paper2.Surfaces.VortexClearedCore
+public import Paper2.Surfaces.VortexCollarZones
+public import Paper2.Surfaces.VortexZoneMetric
+public import Paper2.Surfaces.VortexCoreConformality
+public import Paper2.Surfaces.VortexCoreConnected
+public import Paper2.Surfaces.VortexLiteralCore
 public import Paper2.Surfaces.DoubleSplit
 public import Paper2.Surfaces.KleinTypeFiveRouting
 public import Paper2.Surfaces.KleinSurfaceTopology
@@ -62,3 +67,6 @@ public import Paper2.Surfaces.KleinSplitSupport
 public import Paper2.Surfaces.KleinSplitCorners
 public import Paper2.Surfaces.KleinSplitRotation
 public import Paper2.Surfaces.KleinHalfEdges
+public import Paper2.Surfaces.KleinBoxCoordinates
+public import Paper2.Surfaces.KleinSplitCircuits
+public import Paper2.Surfaces.KleinSplitRealisation
