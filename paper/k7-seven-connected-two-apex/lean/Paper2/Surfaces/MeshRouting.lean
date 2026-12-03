@@ -168,4 +168,74 @@ theorem minor_of_clearance [Finite I] {U : Type} [LinearOrder U] {J : SimpleGrap
 
 end ClosedMesh
 
+/-- Two disjoint compact pieces have uniform clearance in all sufficiently
+fine meshes. The bound is uniform over both pieces. -/
+theorem eventually_compact_clearance {X J : Type} [MetricSpace X]
+    {f : Filter J} {ε : J → ℝ} (hε : Filter.Tendsto ε f (nhds 0))
+    {A B : Set X} (hA : IsCompact A) (hB : IsCompact B) (hAB : Disjoint A B) :
+    ∀ᶠ j in f, ∀ x ∈ A, ∀ y ∈ B, ε j + ε j < dist x y := by
+  have hpos : ∀ p ∈ A ×ˢ B, 0 < dist p.1 p.2 := by
+    rintro ⟨x, y⟩ ⟨hx, hy⟩
+    exact dist_pos.mpr (fun h => Set.disjoint_left.mp hAB hx (h.symm ▸ hy))
+  obtain ⟨δ, hδ, hd⟩ :=
+    (hA.prod hB).exists_forall_le' continuous_dist.continuousOn hpos
+  have hh := (hε.add hε).eventually_lt_const (show (0 : ℝ) + 0 < δ by simpa using hδ)
+  filter_upwards [hh] with j hj x hx y hy
+  exact hj.trans_le (hd (x, y) ⟨hx, hy⟩)
+
+/-- A fixed finite template is realised simultaneously in every sufficiently
+fine mesh in a family. All the marked discs stay in their assigned bags. -/
+theorem ClosedMesh.eventually_minor_of_compact {X J U : Type} {I V : J → Type}
+    [MetricSpace X] [∀ j, Finite (I j)] [Finite U] [LinearOrder U]
+    {G : ∀ j, SimpleGraph (V j)} {H : SimpleGraph U} {f : Filter J} {ε : J → ℝ}
+    (M : ∀ j, ClosedMesh (X := X) (I := I j) (G j)) (pt : ∀ j, V j → X)
+    (hε : Filter.Tendsto ε f (nhds 0))
+    (hpt : ∀ j i v, v ∈ (M j).vertices i → pt j v ∈ (M j).carrier i)
+    (hd : ∀ j i, ∀ x ∈ (M j).carrier i, ∀ y ∈ (M j).carrier i, dist x y ≤ ε j)
+    (hcover : ∀ j, (⋃ i, (M j).carrier i) = univ)
+    (B : U → Set X) (A : U → U → Set X)
+    (hB : ∀ i, IsConnected (B i) ∧ IsCompact (B i))
+    (hA : ∀ ⦃i j⦄, i < j → H.Adj i j →
+      IsConnected (A i j) ∧ IsCompact (A i j) ∧
+        (B i ∩ A i j).Nonempty ∧ (B j ∩ A i j).Nonempty)
+    (hDiscs : Pairwise fun i j => Disjoint (B i) (B j))
+    (hClean : ∀ ⦃i j⦄, i < j → H.Adj i j → ∀ k, k ≠ i → k ≠ j →
+      Disjoint (A i j) (B k))
+    (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → H.Adj i j → H.Adj k l → i ≠ k →
+      Disjoint (A i j) (A k l)) :
+    ∀ᶠ j in f, ∃ N : MinorModel H (G j), ∀ i, (M j).patch (B i) ⊆ N.bag i := by
+  have h₁ : ∀ᶠ j in f, ∀ i k, i ≠ k →
+      ∀ x ∈ B i, ∀ y ∈ B k, ε j + ε j < dist x y := by
+    refine Filter.eventually_all.2 (fun i => Filter.eventually_all.2 (fun k => ?_))
+    by_cases h : i = k
+    · simp [h]
+    exact (eventually_compact_clearance hε (hB i).2 (hB k).2 (hDiscs h)).mono fun _ h _ => h
+  have h₂ : ∀ᶠ j in f, ∀ i k l, i < k → H.Adj i k → l ≠ i → l ≠ k →
+      ∀ x ∈ A i k, ∀ y ∈ B l, ε j + ε j < dist x y := by
+    refine Filter.eventually_all.2 (fun i => Filter.eventually_all.2
+      (fun k => Filter.eventually_all.2 (fun l => ?_)))
+    by_cases h : i < k ∧ H.Adj i k ∧ l ≠ i ∧ l ≠ k
+    · filter_upwards [eventually_compact_clearance hε (hA h.1 h.2.1).2.1 (hB l).2
+        (hClean h.1 h.2.1 l h.2.2.1 h.2.2.2)] with j hj _ _ _ _
+      exact hj
+    · exact Filter.Eventually.of_forall fun _ hik ha hi hk => (h ⟨hik, ha, hi, hk⟩).elim
+  have h₃ : ∀ᶠ j in f, ∀ i k l m, i < k → l < m → H.Adj i k → H.Adj l m → i ≠ l →
+      ∀ x ∈ A i k, ∀ y ∈ A l m, ε j + ε j < dist x y := by
+    refine Filter.eventually_all.2 (fun i => Filter.eventually_all.2 (fun k =>
+      Filter.eventually_all.2 (fun l => Filter.eventually_all.2 (fun m => ?_))))
+    by_cases h : i < k ∧ l < m ∧ H.Adj i k ∧ H.Adj l m ∧ i ≠ l
+    · obtain ⟨hik, hlm, hi, hl, hil⟩ := h
+      filter_upwards [eventually_compact_clearance hε (hA hik hi).2.1 (hA hlm hl).2.1
+        (hIndependent hik hlm hi hl hil)] with j hj _ _ _ _ _
+      exact hj
+    · exact Filter.Eventually.of_forall fun _ hik hlm hi hl hil => (h ⟨hik, hlm, hi, hl, hil⟩).elim
+  filter_upwards [h₁, h₂, h₃] with j hj₁ hj₂ hj₃
+  refine (M j).minor_of_clearance (pt j) (hpt j) (hd j) B A
+    (fun i => ⟨(hB i).1, (hcover j).symm ▸ subset_univ _⟩) ?_
+    (fun {i k} => hj₁ i k) (fun {i k} hik ha l => hj₂ i k l hik ha)
+    (fun {i k l m} => hj₃ i k l m)
+  intro i k hik ha
+  obtain ⟨hc, _, hi, hk⟩ := hA hik ha
+  exact ⟨hc, (hcover j).symm ▸ subset_univ _, hi, hk⟩
+
 end Paper2.Surfaces

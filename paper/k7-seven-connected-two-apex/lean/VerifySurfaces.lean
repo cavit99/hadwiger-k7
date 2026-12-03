@@ -102,3 +102,10 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.degrees_after_common_neighbour_cuts
 #check_surface_axioms Paper2.Surfaces.exists_commonNeighbourCut
 #check_surface_axioms Paper2.Surfaces.projective_core_order_of_zones
+
+#check_surface_axioms Paper2.Surfaces.eventually_compact_clearance
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.eventually_minor_of_compact
+#check_surface_axioms Paper2.Surfaces.minor_of_add_routes
+#check_surface_axioms Paper2.Surfaces.k7_of_klein_jump
+#check_surface_axioms Paper2.Surfaces.k7_of_klein_crossing
+#check_surface_axioms Paper2.Surfaces.fourConnected_of_chordless_six_links

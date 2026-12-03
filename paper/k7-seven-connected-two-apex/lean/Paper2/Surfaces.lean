@@ -11,3 +11,5 @@ public import Paper2.Surfaces.VortexCore
 public import Paper2.Surfaces.MeshRouting
 public import Paper2.Surfaces.ProjectiveExclusion
 public import Paper2.Surfaces.ProjectiveDegree
+public import Paper2.Surfaces.TemplateCompletion
+public import Paper2.Surfaces.TriangularLinks
