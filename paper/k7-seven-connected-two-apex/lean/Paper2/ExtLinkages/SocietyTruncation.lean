@@ -92,26 +92,38 @@ private theorem truncation_boundary_nonempty_or_null {V E : Type} {S S' : Societ
     exact hh
   exact (hconn 0 (by decide) S'.G N.G ⟨hsep, by simp [he], hneq⟩).elim
 
-/-- Theorem 5.1 in transaction form. The truncation in the last alternative
-has depth at most 67. -/
-theorem kntwlarge_5_1 {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4) :
-    HasTruncationObstruction S ∨
+/-- A planar truncation of bounded depth or a transaction of the prescribed
+size. The sizes can be increased before extracting boundary-clean paths. -/
+theorem truncation_or_transactions {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4)
+    {r s t : ℕ} (hr : 2 ≤ r) (hs : 3 ≤ s) (ht : 4 ≤ t) :
+    (∃ P : Set (Graph V E), (P.ncard = r ∧ S.IsCrosscapTransaction P) ∨
+      (P.ncard = s ∧ S.IsLeapTransaction P) ∨ (P.ncard = t ∧ S.IsDoublecrossTransaction P)) ∨
       ∃ (S' : Society V E) (N : Neighborhood V E),
-        S.IsComposition S' N ∧ N.IsRural ∧ S'.HasLinearDecompositionOfDepthLE 67 := by
+        S.IsComposition S' N ∧ N.IsRural ∧
+          S'.HasLinearDecompositionOfDepthLE (3 * max 4 ((r - 1) * (2 * s + t - 7)) + 7) := by
   classical
-  by_cases h : ∃ P : Set (Graph V E), S.IsCrookedTransaction P ∧ P.ncard = 20
+  let p := max 4 ((r - 1) * (2 * s + t - 7))
+  have hp : 4 ≤ p := le_max_left _ _
+  by_cases h : ∃ P : Set (Graph V E), S.IsCrookedTransaction P ∧ P.ncard = p
   · obtain ⟨P, hP, hn⟩ := h
-    obtain ⟨Q, _, hQ⟩ := S.theorem_7_1_proof (r := 3) (s := 6) (t := 5)
-      (by decide) (by decide) (by decide) hP (by rw [hn])
+    obtain ⟨Q, _, hQ⟩ := S.theorem_7_1_proof hr hs ht hP (hn ▸ le_max_right _ _)
     exact Or.inl ⟨Q, hQ⟩
   right
   have h₃ : S.IsKConnected 3 := fun q hq => hconn q (by omega)
-  have h₄ : S.IsInternallyKConnected 4 := fun q hq A B h => hconn q hq A B h.1
-  have hcrooked (P : Set (Graph V E)) (hP : S.IsCrookedTransaction P) : P.ncard ≠ 20 :=
+  have h₄ : S.IsInternallyKConnected 4 := fun q hq A B hh => hconn q hq A B hh.1
+  have hcrooked (P : Set (Graph V E)) (hP : S.IsCrookedTransaction P) : P.ncard ≠ p :=
     fun hn => h ⟨P, hP, hn⟩
   obtain ⟨S', N, hcomp, hrural, htrans⟩ :=
-    (S.theorem_6_1_proof (p := 20) (by decide) (by decide) h₃ h₄ hcrooked).1
+    (S.theorem_6_1_proof (p := p) (by omega) (by omega) h₃ h₄ hcrooked).1
   exact ⟨S', N, hcomp, hrural,
-    S'.theorem_8_1_proof (truncation_boundary_nonempty_or_null hconn hcomp) 67 htrans⟩
+    S'.theorem_8_1_proof (truncation_boundary_nonempty_or_null hconn hcomp) (3 * p + 7) htrans⟩
+
+/-- Theorem 5.1 in transaction form with depth at most 67. -/
+theorem kntwlarge_5_1 {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4) :
+    HasTruncationObstruction S ∨
+      ∃ (S' : Society V E) (N : Neighborhood V E),
+        S.IsComposition S' N ∧ N.IsRural ∧ S'.HasLinearDecompositionOfDepthLE 67 :=
+  truncation_or_transactions S hconn (r := 3) (s := 6) (t := 5)
+    (by decide) (by decide) (by decide)
 
 end Paper2.ExtLinkages
