@@ -522,18 +522,39 @@ theorem rooted_ring_grid_of_combed_rails
   · obtain ⟨i, hi⟩ := mem_iUnion.mp hv
     exact Or.inr (mem_iUnion.mpr ⟨σ i, (hTL (σ i)).vertexSet_mono hi⟩)
 
-/-- Extract a rooted three-ring model and its cap from a combed crossed
-matching. Every cap foot is in its own rim bag, and these are the only
-contacts of the cap with the cylinder bags. -/
-theorem rooted_grid_and_cap_of_perpendicular_matching
+/-- A subgraph with simple edge labels has its simple shadow in the same host. -/
+theorem shadow_le_of_labelled_le {V : Type} {H : Graph V (Sym2 V)} {G : SimpleGraph V}
+    (hle : H ≤ Graph.ofSimpleGraph G) : fromEdgeSet E(H) ≤ G := by
+  intro u v huv
+  obtain ⟨a, b, hab⟩ := H.exists_isLink_of_mem_edgeSet ((fromEdgeSet_adj _).mp huv).1
+  have h := hab.mono hle
+  rw [Graph.ofSimpleGraph_isLink] at h
+  exact h.2
+
+/-- Widen the host while keeping each branch set. -/
+def widenMinorModel {U V : Type} {F : SimpleGraph U} {G H : SimpleGraph V}
+    (hle : G ≤ H) (R : MinorModel F G) : MinorModel F H where
+  bag := R.bag
+  connected k := (R.connected k).mono (fun _ _ h => hle h)
+  disjoint := R.disjoint
+  contact := by
+    intro _ _ h
+    obtain ⟨a, ha, b, hb, hab⟩ := R.contact h
+    exact ⟨a, ha, b, hb, hle hab⟩
+
+/-- The cylinder bags and their connecting edges lie in the rural
+annulus. Its inner cyclic permutation is the one measuring cap crossings. -/
+theorem annular_grid_and_cap_of_perpendicular_matching
     {V : Type} {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
     (hN : N.G ≤ Graph.ofSimpleGraph G) {r : ℕ} (hr : 0 < 2 * r) {a b : Fin r → V}
     (h : HasPerpendicularCrossedMatching S N a b) :
-    ∃ (M : Fin r → Graph V (Sym2 V)) (x y : Fin r → V) (Ω₀ : CyclicPerm V)
-      (foot : Fin (2 * r) → V) (R : MinorModel (ringGrid 3 (2 * r)) G),
+    ∃ (M : Fin r → Graph V (Sym2 V)) (x y : Fin r → V) (O : Neighborhood V (Sym2 V))
+      (foot : Fin (2 * r) → V)
+      (R : MinorModel (ringGrid 3 (2 * r)) (fromEdgeSet E(O.G))),
+      O.G ≤ N.G ∧ O.IsRural ∧ (∀ i, foot i ∈ O.Ω₀.bar) ∧
       (∀ i, IsGraphPathWithEnds S.G (M i) (x i) (y i) ∧ x i ≠ y i) ∧
       Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
-      (∀ i j, i ≠ j → (Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
+      (∀ i j, i ≠ j → (O.Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
         N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
       range foot = range x ∪ range y ∧
       (∀ i, R.bag (toLex (0, i)) ∩ (⋃ j, V(M j)) = {foot i}) ∧
@@ -542,7 +563,14 @@ theorem rooted_grid_and_cap_of_perpendicular_matching
   obtain ⟨M, x, y, N', D', C, L, u, v, hNG, hC, hM, hMdisj, hcr, _, hv, hCcap,
     hL, hLd, hI⟩ := h
   let cap := ⋃ j, V(M j)
-  obtain ⟨σ, R, hR, hsub⟩ := rooted_ring_grid_of_combed_rails (hNG.trans hN)
+  have hann : N'.G ≤ Graph.ofSimpleGraph (fromEdgeSet E(N'.G)) := by
+    refine ⟨subset_univ _, ?_⟩
+    intro e a b he
+    have h := he.mono (hNG.trans hN)
+    rw [Graph.ofSimpleGraph_isLink] at h ⊢
+    obtain ⟨rfl, hab⟩ := h
+    exact ⟨rfl, (fromEdgeSet_adj _).mpr ⟨he.edge_mem, (show G.Adj a b from hab).ne⟩⟩
+  obtain ⟨σ, R, hR, hsub⟩ := rooted_ring_grid_of_combed_rails hann
     hr (by decide : 0 < 3) (by decide : 2 ≤ 3) hC hLd (fun i => (hL i).1.1)
     (fun i => ((hL i).1.2.2 ▸ mem_singleton (v i) : v i ∈ V(L i) ∩ N'.Ω₀.bar).2) hI
   let foot := v ∘ σ
@@ -563,7 +591,12 @@ theorem rooted_grid_and_cap_of_perpendicular_matching
       by_cases hk : k = toLex (0, i)
       · exact ⟨i, hk, hzi⟩
       · exact (Set.disjoint_left.mp (R.disjoint hk) hz hi).elim
-  refine ⟨M, x, y, N'.Ω₀, foot, R, hM, hMdisj, hcr, hfeet, ?_, ?_⟩
+  refine ⟨M, x, y, N', foot, R, hNG, ?_, ?_, hM, hMdisj, hcr, hfeet, ?_, ?_⟩
+  · exact ⟨D'.Γ, D'.Δ, D'.Δ₀, D'.isClosedDisc_Δ, D'.Δ₀_subset_Δ, D'.U_subset,
+      D'.mem_bd_Δ_iff, D'.mem_bd_Δ₀_iff, D'.agrees_Δ, D'.agrees_Δ₀⟩
+  · intro i
+    exact ((hL (σ i)).1.2.2 ▸ mem_singleton (foot i) :
+      foot i ∈ V(L (σ i)) ∩ N'.Ω₀.bar).2
   · intro i
     refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hR i, ?_⟩)
     · rintro z ⟨hz, hzM⟩
@@ -575,6 +608,28 @@ theorem rooted_grid_and_cap_of_perpendicular_matching
     refine Set.disjoint_left.mpr (fun _ hz hzM => ?_)
     obtain ⟨i, hi, _⟩ := hcontact hz hzM
     exact hk (congrArg (fun p => (ofLex p).1) hi)
+
+/-- Extract a rooted three-ring model and its cap from a combed crossed
+matching. Every cap foot is in its own rim bag, and these are the only
+contacts of the cap with the cylinder bags. -/
+theorem rooted_grid_and_cap_of_perpendicular_matching
+    {V : Type} {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hN : N.G ≤ Graph.ofSimpleGraph G) {r : ℕ} (hr : 0 < 2 * r) {a b : Fin r → V}
+    (h : HasPerpendicularCrossedMatching S N a b) :
+    ∃ (M : Fin r → Graph V (Sym2 V)) (x y : Fin r → V) (Ω₀ : CyclicPerm V)
+      (foot : Fin (2 * r) → V) (R : MinorModel (ringGrid 3 (2 * r)) G),
+      (∀ i, IsGraphPathWithEnds S.G (M i) (x i) (y i) ∧ x i ≠ y i) ∧
+      Pairwise (fun i j => Disjoint V(M i) V(M j)) ∧
+      (∀ i j, i ≠ j → (Ω₀.Crosses (x i) (y i) (x j) (y j) ↔
+        N.Ω.Crosses (a i) (b i) (a j) (b j))) ∧
+      range foot = range x ∪ range y ∧
+      (∀ i, R.bag (toLex (0, i)) ∩ (⋃ j, V(M j)) = {foot i}) ∧
+      ∀ k : CylinderCoordinate 3 (2 * r), (ofLex k).1 ≠ 0 →
+        Disjoint (R.bag k) (⋃ j, V(M j)) := by
+  obtain ⟨M, x, y, O, foot, R, hON, _, _, hM, hd, hc, hf, hroot, hcap⟩ :=
+    annular_grid_and_cap_of_perpendicular_matching hN hr h
+  let R' := widenMinorModel (shadow_le_of_labelled_le (hON.trans hN)) R
+  exact ⟨M, x, y, O.Ω₀, foot, R', hM, hd, hc, hf, hroot, hcap⟩
 
 /-- Lift a certificate on a capped three-ring cylinder using the rail
 order and inner feet of the combed drawing. -/

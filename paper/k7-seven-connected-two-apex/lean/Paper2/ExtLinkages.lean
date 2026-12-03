@@ -30,3 +30,4 @@ public import Paper2.ExtLinkages.DegreeTwoWidth
 public import Paper2.ExtLinkages.LinkageSuppression
 public import Paper2.ExtLinkages.CombedCylinder
 public import Paper2.ExtLinkages.NestRestriction
+public import Paper2.ExtLinkages.CrossedPaths
