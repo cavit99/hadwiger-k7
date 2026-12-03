@@ -52,3 +52,6 @@ public import Paper2.ExtDT2014.RespectfulCappedMinor
 public import Paper2.ExtDT2014.K7RespectfulMinor
 public import Paper2.ExtDT2014.CuffConformality
 public import Paper2.ExtDT2014.MinorEdgeOrientation
+public import Paper2.ExtDT2014.PartBoundaryArrangement
+public import Paper2.ExtDT2014.LinkedPortrayalParts
+public import Paper2.ExtDT2014.DT2014_28

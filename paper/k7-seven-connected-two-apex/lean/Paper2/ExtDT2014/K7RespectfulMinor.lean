@@ -37,6 +37,7 @@ theorem DT2014_28_metric :
               (portrayalRedundancy p A.ncard r)) ∧
             ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : T2Space Z) (cap : GM19.IsCappedSurface π.S Z),
               (∃ b ≤ 2, Nonempty (Z ≃ₜ SurfaceModel 0 b 0)) ∧
+              (¬ CanBeDrawn Z (asHypergraph (⊤ : SimpleGraph (Fin 7)))) ∧
               ∃ (D : Drawing Z) (hV : D.V = cap.emb '' π.Γ.N) (m : ℕ),
                 φ A.ncard ≤ m ∧
                 (∀ e ∈ D.E, ∃ c L u v, π.Γ.IsGap c L u v ∧ ¬ (c ∩ bd π.S).Nonempty ∧
@@ -65,9 +66,11 @@ theorem DT2014_28_metric :
   obtain ⟨A, hA, hTdel, π, hw, hq, hNoS, htrue, hred, hdom, hcell, hnode⟩ := hInput G η T hT hθη hNo
   have hq' : (cuffs π.S).ncard ≤ q := by
     exact_mod_cast ((finite_of_encard_le_coe hq).cast_ncard_eq.trans_le hq)
-  obtain ⟨Z, _, cap, hSurface⟩ := exists_capped_K7_portrayal π hNoS
+  let : T2Space π.S := π.isSurface.2.1
+  obtain ⟨Z, _, cap, hNoZ⟩ := exists_cappedPortrayal π (asHypergraph_isGraph _) hNoS
   let : T2Space Z := cap.isSurface.2.1
   let : ConnectedSpace Z := cap.connected
+  have hSurface := closed_surface_K7_restriction cap.isClosedSurface hNoZ
   have hm : 14 * (cuffs π.S).ncard + 2 ≤ m A.ncard := by
     dsimp [m]
     omega
@@ -108,7 +111,7 @@ theorem DT2014_28_metric :
     have hProd := Nat.mul_le_mul_right p (show 6 ≤ 3 * k A.ncard by omega)
     omega
   refine ⟨A, hA, π, hw, hq', htrue, hTdel, hdom, hcell, hnode, hθDel, ⟨_, hred⟩,
-    Z, inferInstance, inferInstance, cap, hSurface, D, hDV, k A.ncard, le_max_right _ _,
+    Z, inferInstance, inferInstance, cap, hSurface, hNoZ, D, hDV, k A.ncard, le_max_right _ _,
     hEdges, hGap, _, _, hMetric', ⟨M, hRoot, μ, hInj, hμ⟩, f, hf, hPart, ?_⟩
   intro Θ Ψ hne
   exact le_min (hk'.trans (hDist Θ Ψ hne)) le_rfl

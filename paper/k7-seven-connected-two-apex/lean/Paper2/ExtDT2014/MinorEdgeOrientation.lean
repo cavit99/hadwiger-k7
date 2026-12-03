@@ -126,7 +126,7 @@ theorem exists_separation_of_drawing_edge_signature {D : Drawing Z}
       hfInj.injOn (A ∩ B).vertexSet_finite
     rwa [ncard_univ, Nat.card_coe_set_eq] at hc
 
-private theorem closure_gap_inter_vertices (π : Portrayal G)
+theorem closure_gap_inter_vertices (π : Portrayal G)
     (cap : GM19.IsCappedSurface π.S Z) {D : Drawing Z} (hV : D.V = cap.emb '' π.Γ.N)
     {c L : Set π.S} {u v : π.S} (hL : π.Γ.IsGap c L u v) :
     closure (cap.emb '' (L \ π.Γ.N)) ∩ D.V = {cap.emb u, cap.emb v} := by
