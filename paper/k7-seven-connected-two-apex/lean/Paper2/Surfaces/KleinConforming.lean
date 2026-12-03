@@ -52,7 +52,7 @@ private theorem circuit_vertex_incident {V : Type} {G : SimpleGraph V} {C : G.Su
     · exact ⟨b,hab⟩
     · exact ⟨a,hab.symm⟩
 
-private theorem project_endpoint {V : Type} {G : SimpleGraph V} {v : V} (S : Split G v)
+theorem project_endpoint {V : Type} {G : SimpleGraph V} {v : V} (S : Split G v)
     (a b : V) : (S.endpoint a b).getD v = a := by
   classical
   by_cases h : a = v ∧ b ∉ S.first
