@@ -42,6 +42,14 @@ public import Paper2.HighTangle.FanAnnulus
 public import Paper2.HighTangle.FanIntervals
 public import Paper2.HighTangle.FanRouting
 public import Paper2.HighTangle.FanRimAlignment
+public import Paper2.HighTangle.PackedWallRerouting
+public import Paper2.HighTangle.PackedContactQuotient
+public import Paper2.HighTangle.ReceiverNearRural
+public import Paper2.HighTangle.ReceiverPathPieces
+public import Paper2.HighTangle.ReceiverDoublecrossPaths
+public import Paper2.HighTangle.ReceiverSocietyReduction
+public import Paper2.HighTangle.ReceiverTurtleNeck
+public import Paper2.HighTangle.CleanDiscThreshold
 public import Paper2.HighTangle.FanExteriorOrder
 public import Paper2.HighTangle.FanAnnulusRegistration
 public import Paper2.HighTangle.FanRimQuotient

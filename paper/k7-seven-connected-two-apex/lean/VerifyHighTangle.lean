@@ -439,6 +439,21 @@ import Lean
 #print axioms Paper2.HighTangle.wheel_centre_support
 #print axioms Paper2.HighTangle.SphericalCut.planar_of_planted_wheel_copies
 #print axioms Paper2.HighTangle.two_dispersed_apices
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.walkDrawing_map_eq
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.draw_working_rings
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.reroute_working_tails
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.register_working_rims
+#print axioms Paper2.HighTangle.AnnularArm.first_prefix
+#print axioms Paper2.HighTangle.quotient_of_registered_annular_arms
+#print axioms Paper2.HighTangle.clean_wall_system_of_one_dispersed
+#print axioms Paper2.HighTangle.receiver_planar_of_spherical_drawing
+#print axioms Paper2.HighTangle.receiver_apex_of_nearly_rural_exterior
+#print axioms Paper2.HighTangle.receiver_split_path_at_marks
+#print axioms Paper2.HighTangle.receiver_normalize_split_turtle_neck
+#print axioms Paper2.HighTangle.receiver_split_doublecross_bumps
+#print axioms Paper2.HighTangle.receiver_reduce_to_nested_obstruction
+#print axioms Paper2.HighTangle.plane_surjective_arc_collapse_closed
+#print axioms Paper2.HighTangle.planar_edge_quotient_transport_closed
 
 open Lean Elab Command in
 run_cmd do
@@ -879,7 +894,22 @@ run_cmd do
       ``Paper2.HighTangle.wheel_lifted_rails,
       ``Paper2.HighTangle.wheel_centre_support,
       ``Paper2.HighTangle.SphericalCut.planar_of_planted_wheel_copies,
-      ``Paper2.HighTangle.two_dispersed_apices] do
+      ``Paper2.HighTangle.two_dispersed_apices,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.walkDrawing_map_eq,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.draw_working_rings,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.reroute_working_tails,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.register_working_rims,
+      ``Paper2.HighTangle.AnnularArm.first_prefix,
+      ``Paper2.HighTangle.quotient_of_registered_annular_arms,
+      ``Paper2.HighTangle.clean_wall_system_of_one_dispersed,
+      ``Paper2.HighTangle.receiver_planar_of_spherical_drawing,
+      ``Paper2.HighTangle.receiver_apex_of_nearly_rural_exterior,
+      ``Paper2.HighTangle.receiver_split_path_at_marks,
+      ``Paper2.HighTangle.receiver_normalize_split_turtle_neck,
+      ``Paper2.HighTangle.receiver_split_doublecross_bumps,
+      ``Paper2.HighTangle.receiver_reduce_to_nested_obstruction,
+      ``Paper2.HighTangle.plane_surjective_arc_collapse_closed,
+      ``Paper2.HighTangle.planar_edge_quotient_transport_closed] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

@@ -52,6 +52,7 @@ theorem labelled_annular_arms (d : SurfaceGraphDrawing S G) (hS : IsClosedSurfac
     ∃ R : ∀ i, AnnularArm (P i) C D,
       (Pairwise fun k l : ι × Bool => Disjoint (walkVertices ((R k.1).contact k.2))
         (walkVertices ((R l.1).contact l.2))) ∧
+      (∀ i, d.vertexPoint '' walkInterior (R i).rail ⊆ interior B \ A) ∧
       ∀ i k j l,
         PairsCrossOn CN.U (d.vertexPoint (R i).left) (d.vertexPoint (R k).left)
           (d.vertexPoint (R j).left) (d.vertexPoint (R l).left) ↔
@@ -112,7 +113,7 @@ theorem labelled_annular_arms (d : SurfaceGraphDrawing S G) (hS : IsClosedSurfac
       contact_path := fun s => Bool.rec (hKC i) (hKD i) s
       contact_vertices := fun s => Bool.rec (hKCV i) (hKDV i) s
       contact_edges := fun s => Bool.rec (hKCE i) (hKDE i) s }
-  refine ⟨R, ?_, ?_⟩
+  refine ⟨R, ?_, ?_, ?_⟩
   · intro k j hk
     refine Set.disjoint_left.2 fun z hz hj => ?_
     have hk1 := (R k.1).contact_vertices k.2
@@ -137,6 +138,11 @@ theorem labelled_annular_arms (d : SurfaceGraphDrawing S G) (hS : IsClosedSurfac
     · have hzP : d.vertexPoint z ∈ (PN k.1).V := (hPV k.1).symm ▸ mem_image_of_mem _ hz.1
       have hjP : d.vertexPoint z ∈ (PN j.1).V := (hPV j.1).symm ▸ mem_image_of_mem _ hj.1
       exact Set.disjoint_left.1 (hPD he) hzP hjP
+  · rintro i _ ⟨v, ⟨hv, hvn⟩, rfl⟩
+    refine (hQ i).2.2.2.2.2.2 ⟨(Q i).V_subset_U ((hWV i).symm ▸ mem_image_of_mem _ hv), ?_⟩
+    rintro (he | he)
+    · exact hvn (Or.inl (d.vertexPoint_injective (he.trans (hl i).symm)))
+    · exact hvn (Or.inr (d.vertexPoint_injective (he.trans (hr i).symm)))
   · intro i k j l
     simpa only [R, hl, hr] using hreg i k j l
 

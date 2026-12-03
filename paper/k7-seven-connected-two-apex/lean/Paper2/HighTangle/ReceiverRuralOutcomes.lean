@@ -14,7 +14,8 @@ open Set SimpleGraph GraphMinor GraphMinor.Surface GraphMinor.GM09 Graph
 
 variable {V S : Type} [TopologicalSpace S] [T2Space S] [Nonempty S]
 
-private theorem receiver_planar_of_spherical_drawing [Finite V] {G : SimpleGraph V}
+/-- Read an ordinary planar embedding from a simple graph drawn on the sphere. -/
+theorem receiver_planar_of_spherical_drawing [Finite V] {G : SimpleGraph V}
     (hS : IsClosedSurface S) (sphere : IsSphere S)
     (D : GraphDrawing (Graph.ofSimpleGraph G) S) : Paper2.IsPlanar G := by
   obtain ⟨p, _, hp⟩ := GM11.exists_notMem_U (Γ := D.drawing) hS isOpen_univ univ_nonempty
