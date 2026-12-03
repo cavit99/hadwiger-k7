@@ -15,7 +15,7 @@ open Paper2.Surfaces Set SimpleGraph Topology
 
 /-- View a finite simple graph with a cyclic boundary order as a
 Graph Minors society. -/
-def simpleGraphSociety {V : Type} [Finite V] (G : SimpleGraph V) (Ω : CyclicPerm V) :
+@[expose] def simpleGraphSociety {V : Type} [Finite V] (G : SimpleGraph V) (Ω : CyclicPerm V) :
     Society V (Sym2 V) :=
   ⟨Graph.ofSimpleGraph G, Ω, Set.toFinite _, Set.toFinite _, subset_univ _⟩
 

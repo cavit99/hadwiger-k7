@@ -21,3 +21,4 @@ public import Paper2.ExtTW2022.FiniteCellStatements
 public import Paper2.ExtTW2022.TightBoundaryLinkage
 public import Paper2.ExtTW2022.SubdivisionMinor
 public import Paper2.ExtTW2022.RimCycleDrawing
+public import Paper2.ExtTW2022.RimCross

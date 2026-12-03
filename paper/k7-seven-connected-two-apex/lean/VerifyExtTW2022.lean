@@ -55,3 +55,8 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.disjoint_node_edges_of_small_cells
 #check_tw_axioms Paper2.ExtTW2022.rim_cycle_edge_arcs_disjoint
 #check_tw_axioms Paper2.ExtTW2022.rim_cycle_walks_do_not_cross
+#check_tw_axioms Paper2.ExtTW2022.exists_cross_walks
+#check_tw_axioms Paper2.ExtTW2022.exists_rim_cycle_indices_of_cross
+#check_tw_axioms Paper2.ExtTW2022.exists_crossed_cycle_support
+#check_tw_axioms Paper2.ExtTW2022.isMinor_clique_four_of_crossed_cycle
+#check_tw_axioms Paper2.ExtTW2022.twLemma31_orderOne
