@@ -1,6 +1,10 @@
 # Cold audit of high-order tangles in seven-connected graphs with no seven-clique minor
 
-3 December 2026. **Overall verdict GREEN.** The pinned proof establishes that every seven-connected graph with no $K_7$ minor and with a tangle of sufficiently large order is two-apex. The treewidth implication $\operatorname{tw}(G)\ge 3\Theta$ also passes. The deduction uses neither a colouring assumption nor well-quasi-ordering. I found no unsupported mathematical step in the high-order argument. This is a separate internal audit. The conclusion resolves the high-order tangle case of the announced large-order assertion at $t=7$. The bounded-treewidth case for arbitrary seven-connected hosts requires a separate argument. [Thomas, announcement and large-bramble case, PDF pp. 52–53](https://thomas.math.gatech.edu/SLIDE/ktminors.pdf#page=52)
+## Verdict
+
+**GREEN.**
+
+3 December 2026. The pinned proof establishes that every seven-connected graph with no $K_7$ minor and with a tangle of sufficiently large order is two-apex. The treewidth implication $\operatorname{tw}(G)\ge 3\Theta$ also passes. The deduction uses neither a colouring assumption nor well-quasi-ordering. I found no unsupported mathematical step in the high-order argument. This is a separate internal audit. The conclusion resolves the high-order tangle case of the announced large-order assertion at $t=7$. The bounded-treewidth case for arbitrary seven-connected hosts requires a separate argument. [Thomas, announcement and large-bramble case, PDF pp. 52–53](https://thomas.math.gatech.edu/SLIDE/ktminors.pdf#page=52)
 
 ## Pinned inputs
 

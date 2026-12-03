@@ -570,6 +570,41 @@ kind = "uses"
 note = "Uses Mader seven-connectivity and surface precolouring Corollary 3.2 for minimum-host reductions."
 
 [[claims]]
+id = "hc7.high_order_tangle_two_apex"
+title = "High-order tangles in seven-connected K7-minor-free graphs force global two-apex planarity"
+kind = "theorem"
+status = "audited-green"
+source = "results/hc7_high_order_tangle_two_apex.md"
+audit = "results/hc7_high_order_tangle_two_apex_audit.md"
+expected_source_sha256 = "bba6878b884997b6946e2ddcef6a7d528824f5a64e4571ef074c8e26ce72eec2"
+active = true
+scope = "all finite simple seven-connected K7-minor-free graphs with a tangle of order at least Theta (in particular tw(G) >= 3 Theta), purely structurally with no colouring assumption and no WQO"
+strict_parameter = "absolute tangle threshold Theta fixed after bounded apex, face, spider-packing, grid-count, and 104-rung ladder thresholds via Dvorak-Thomas Theorem 28; tw(G) >= 3 Theta implies a tangle of order >= Theta by Seymour-Thomas (1.4)"
+colour_compatibility = "purely structural theorem; zero colouring hypotheses"
+label_fidelity = "Lemma 1 places the minimal annular D-C0 separator on one face boundary for DeVos-Seymour Theorem 3.1 / KNTW Theorem 2.5; Lemma 3 preserves genuine 5-wheel closed stars and lifts 4-fans across anchored torso minors outside arbitrary bounded deletions H; Lemma 4 packs vertex-disjoint 3-fans via Liu-Thomas Theorem 3.5 and integral flow augmentation; Lemma 5 expands interval contractions via medians to a literal 104-rung circular ladder subdivision in G-{a_1,a_2} with interior apex marks for Norin-Thomas Theorem (10.2)"
+conclusions = ["there exists an absolute integer Theta such that every seven-connected K7-minor-free graph with a tangle of order >= Theta (equivalently tw(G) >= 3 Theta) becomes planar after deleting at most two vertices", "closes the entire high-order tangle half of the announced Norin-Thomas (2010) theorem without WQO", "matched-ring cap nonplanarity forces K7 whenever the two-apex deletion is 5-connected (Section 4, checked across 3,692 collar models)"]
+does_not_prove = ["the bounded-treewidth half of Norin-Thomas (2010)", "all-order K7-Jorgensen conjecture", "all-order HC7"]
+keywords = ["Norin-Thomas 2010", "high-order tangle", "two-apex planar", "pinwheel theorem", "circular ladder", "spider packing", "Liu-Thomas", "DeVos-Seymour", "concentrated apices", "seven-connected"]
+
+[[relations]]
+source = "hc7.target.hadwiger7"
+target = "hc7.high_order_tangle_two_apex"
+kind = "uses"
+note = "Purely structurally proves every seven-connected K7-minor-free graph with a sufficiently high-order tangle (tw(G) >= 3 Theta) is globally two-apex planar, closing the high-order tangle half of Norin-Thomas (2010)."
+
+[[relations]]
+source = "hc7.high_order_tangle_two_apex"
+target = "hc7.projective_plane_tangle_elimination"
+kind = "uses"
+note = "Uses Theorem B (sphere-only high-order tangles), Proposition 6 (vortex-cut conformal core Q on S_0), and Lemma 3 (nested-annulus orthogonal cycles)."
+
+[[relations]]
+source = "hc7.high_order_tangle_two_apex"
+target = "hc7.constant_treewidth_and_bounded_order"
+kind = "uses"
+note = "Uses Theorem 3 (two dispersed apices), Lemma 8 (clearing), Lemma A.1 (anchored internally 4-connected torso and facial cover), and Theorem 9 (single dispersed vertex construction)."
+
+[[claims]]
 id = "hc7.barrier.two_root_kempe_minimum"
 title = "All simultaneous Kempe locks at a globally minimum marked count"
 kind = "barrier"
@@ -22832,7 +22867,7 @@ status = "active-target"
 source = "active/hc7_c21_rooted_density_construction.md"
 source_heading = "4. What remains towards HC7"
 active = true
-expected_source_sha256 = "4ed794d73d96556e45b51381e382ba2938765dbf7b4980940d2dfe3b6a0e3d77"
+expected_source_sha256 = "f9f8f3f1d874523ce38ba8c3c35ed7551b8f9a3b83952dc3bfbbfaaa5f2d2608"
 scope = "every finite simple graph"
 hypotheses = ["G contains no K7 minor"]
 allowed_exits = ["a six-colouring of every such graph, including a contradiction by constructing a K7 minor in a minimum counterexample"]

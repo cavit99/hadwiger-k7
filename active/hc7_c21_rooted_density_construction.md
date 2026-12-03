@@ -179,10 +179,21 @@ with `0` major apices on `N_1` and `N_2`:
    Additional reconnaissance is preserved in
    [hc7_rung2_vortex_nest_working.md](hc7_rung2_vortex_nest_working.md) and
    [hc7_n2_tangle_elimination_working.md](hc7_n2_tangle_elimination_working.md).
-3. **Rung 3 (Full Norin–Thomas 2010 & All-order `HC_7`):** Close the remaining
-   concentrated spherical tangle and bounded-treewidth halves of Norin–Thomas
-   (2010), map small-order seven-connected `K_7`-minor-free exceptions, and
-   push from bounded order `N` to all-order `HC_7` without GMST.
+3. **Rung 3 (Norin–Thomas 2010 high-tangle half CLOSED — GREEN audited;
+   bounded-treewidth half & all-order `HC_7` active):**
+   [High-order tangles in seven-connected `K_7`-minor-free graphs](../results/hc7_high_order_tangle_two_apex.md)
+   ([GREEN audit](../results/hc7_high_order_tangle_two_apex_audit.md),
+   [collar verifier](experiments/hc7_concentrated_probe/verify_collar.py),
+   [pinwheel routing verifier](experiments/hc7_concentrated_probe/verify_pinwheel_routing.py))
+   proves purely structurally (no colouring assumptions, no WQO) that every
+   seven-connected `K_7`-minor-free graph with a tangle of order at least `Theta`
+   (equivalently `tw(G) >= 3 Theta`) is globally two-apex planar, closing the
+   entire high-order tangle half of Norin–Thomas (2010). Remaining obligations:
+   close the bounded-treewidth half of Norin–Thomas (2010), and push from
+   bounded order `N` to all-order `HC_7` without GMST (with the
+   [generalized Jørgensen-`K_7` finite census](experiments/hc7_jorgensen7_census/FINDINGS.md)
+   certifying zero exceptions through `n <= 14` and zero `delta >= 8` through
+   `n <= 15`).
 
 **Wave 1–2 synthesis, 2 December.** Six coordinated investigations (finite
 oracles plus five mathematical campaigns) updated the `HC7` frontier without

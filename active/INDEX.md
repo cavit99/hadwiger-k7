@@ -50,6 +50,8 @@ Selected audited inputs:
   Proves a fixed projective-plane triangulation `P` is excluded from every 7-connected `K_7`-minor-free graph, giving a fixed representativity threshold `R_1` and restricting every sufficiently high-order Dvořák–Thomas Theorem 28 tangle arrangement of every 7-connected `K_7`-minor-free graph (and minimum `HC_7` host) strictly to the sphere `S_0` (sharp by `K_2 \vee H`).
 - [Constant treewidth and bounded order for `HC_7`, structural `δ≥8` width bound, and dispersed two-apex planarity](../results/hc7_constant_treewidth_and_bounded_order.md).
   Proves WQO-free, unconditionally computable constants `C, N` (bypassing KTW 2.8 via GSW 6.2 + KTW 11.4 post-Claim-1) such that every minimum `HC_7` host (including `δ=7`) has `tw(G)≤C` and `|V(G)|≤N` (Theorem A), every 7-connected `K_7`-minor-free graph with `δ≥8` has `tw(G)≤C` (Corollary A.3), and two dispersed apices on `S_0` force global two-apex planarity (Theorem 3), plus linear nested-triangle patch bounds (Theorem 1), 4-vertex common-neighbour cap `97` (Proposition 4), and the single-dispersed-vertex dichotomy (Theorem 9).
+- [High-order tangles in seven-connected `K_7`-minor-free graphs force two-apex planarity](../results/hc7_high_order_tangle_two_apex.md).
+  Proves purely structurally (no colouring assumptions, no WQO) that there is an absolute integer `Θ` such that every 7-connected `K_7`-minor-free graph with a tangle of order `≥Θ` (equivalently `tw(G)≥3Θ`) is globally two-apex planar, closing the entire high-order tangle half of Norin–Thomas (2010) via annular minimal separators, deletion-robust Euler curvature, spider packing + flow augmentation, and a 104-rung circular ladder into Norin–Thomas Theorem (10.2).
 
 Immediate barriers:
 
