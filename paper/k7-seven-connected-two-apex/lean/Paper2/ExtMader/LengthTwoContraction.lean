@@ -1,6 +1,6 @@
 module
 
-public import Paper2.ExtMader.BoundaryPalette
+public import Paper2.ExtMader.CriticalColouring
 
 @[expose] public section
 

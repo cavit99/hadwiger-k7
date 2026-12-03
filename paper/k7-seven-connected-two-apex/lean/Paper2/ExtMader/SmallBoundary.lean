@@ -132,11 +132,11 @@ private theorem small_palette_shore (critical : MinorMinimalNonSixColourable G)
     (hs : S.ncard ≤ 6) (hpair : ∀ T ⊆ S, (G.induce X).IsIndepSet T → T.ncard ≤ 2)
     (hmax : ∀ d : (G.induce X).Coloring (Fin 6), (d '' S).ncard ≤ (c '' S).ncard)
     (hno : ¬ Set.InjOn c S)
-    (hsmall : (singleColours c S).ncard ≤ 1 ∨ (singleColours c S).ncard = 3) : False := by
+    (hsmall : (singleColours c S).ncard ≤ 4) : False := by
   classical
   obtain ⟨heq,hncol,hcount⟩ := palette_cardinalities c S hpair
   obtain ⟨spare,P,hP,hproot,hPpal,hPdis⟩ := paired_colour_bags c S hmax hs hpair
-  obtain ⟨T,hT,htroot,hTpal,hTdis,htcont⟩ := single_colour_bags c S hsmall
+  obtain ⟨T,hT,htroot,hTpal,hTdis,htcont⟩ := single_colour_bags c S hsmall hpair
   let I := c '' S
   let I₁ := singleColours c S
   let I₂ := pairedColours c S
@@ -216,9 +216,9 @@ private theorem choose_maximal_colouring {X : Set V} (S : Set X) (h : (G.induce 
     (fun c => (c '' S).ncard) ⟨c,Finset.mem_univ _⟩
   exact ⟨d,fun e => hd e (Finset.mem_univ _)⟩
 
-private theorem five_boundary_one_shore (critical : MinorMinimalNonSixColourable G)
+private theorem bounded_boundary_one_shore (critical : MinorMinimalNonSixColourable G)
     {X Y : Set V} (hXY : X ∪ Y = univ) (hsep : ∀ x ∉ Y, ∀ y ∉ X, ¬ G.Adj x y)
-    (hS : (X ∩ Y).ncard = 5) (hpair : ∀ T ⊆ X ∩ Y, G.IsIndepSet T → T.ncard ≤ 2)
+    (hS : (X ∩ Y).ncard ≤ 6) (hpair : ∀ T ⊆ X ∩ Y, G.IsIndepSet T → T.ncard ≤ 2)
     (hcol : (G.induce X).Colorable 6)
     (hno : ∀ c : (G.induce X).Coloring (Fin 6), ¬ Set.InjOn c (Subtype.val ⁻¹' Y)) : False := by
   classical
@@ -230,7 +230,7 @@ private theorem five_boundary_one_shore (critical : MinorMinimalNonSixColourable
       exact ⟨x.2,hx⟩
     · intro h
       exact ⟨⟨v,h.1⟩,h.2,rfl⟩
-  have hs : S.ncard = 5 := by rw [← Set.ncard_image_of_injective S Subtype.val_injective, hSX, hS]
+  have hs : S.ncard ≤ 6 := by rwa [← Set.ncard_image_of_injective S Subtype.val_injective, hSX]
   have halpha (T : Set X) (hT : T ⊆ S) (hi : (G.induce X).IsIndepSet T) : T.ncard ≤ 2 := by
     rw [← Set.ncard_image_of_injective T Subtype.val_injective]
     apply hpair _ (hSX ▸ Set.image_mono hT)
@@ -241,14 +241,14 @@ private theorem five_boundary_one_shore (critical : MinorMinimalNonSixColourable
   have hn : (c '' S).ncard < S.ncard :=
     lt_of_le_of_ne Set.ncard_image_le (fun he => hno c (Set.injOn_of_ncard_image_eq he))
   apply small_palette_shore critical hXY hsep c S (fun _ => Iff.rfl)
-    (by omega) halpha hmax (hno c)
+    hs halpha hmax (hno c)
   omega
 
-/-- No separator of size five can have independence number at most two
+/-- No separator of size at most six can have independence number at most two
 in a minor-minimal graph that is not six-colourable. -/
-theorem critical_no_five_boundary_of_independence_at_most_two (critical : MinorMinimalNonSixColourable G)
+theorem critical_no_small_boundary_of_independence_at_most_two (critical : MinorMinimalNonSixColourable G)
     {A B : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
-    (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b) (hS : (A ∪ B)ᶜ.ncard = 5)
+    (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b) (hS : (A ∪ B)ᶜ.ncard ≤ 6)
     (hpair : ∀ T ⊆ (A ∪ B)ᶜ, G.IsIndepSet T → T.ncard ≤ 2) : False := by
   classical
   let X := Aᶜ
@@ -279,10 +279,10 @@ theorem critical_no_five_boundary_of_independence_at_most_two (critical : MinorM
       intro x y
       exact ⟨fun h => congrArg d (Subtype.ext (congrArg (Subtype.val : X → V) (hc x.2.2 y.2.2 h))),
         fun h => congrArg c (Subtype.ext (congrArg (Subtype.val : Y → V) (hd x.2.1 y.2.1 h)))⟩
-    · exact five_boundary_one_shore critical (by rwa [union_comm])
+    · exact bounded_boundary_one_shore critical (by rwa [union_comm])
         (fun x hx y hy h => hsepXY y hy x hx h.symm) (by rwa [inter_comm,he])
         (by rwa [inter_comm,he]) hcY (fun c h => hy ⟨c,h⟩)
-  · exact five_boundary_one_shore critical hXY hsepXY (he.symm ▸ hS)
+  · exact bounded_boundary_one_shore critical hXY hsepXY (he.symm ▸ hS)
       (he.symm ▸ hpair) hcX (fun c h => hx ⟨c,h⟩)
 
 theorem critical_sixConnected (critical : MinorMinimalNonSixColourable G) (horder : 6 < order V) :
@@ -292,7 +292,7 @@ theorem critical_sixConnected (critical : MinorMinimalNonSixColourable G) (horde
   intro A B ha hb hd hsep
   by_contra! h
   have he : (A ∪ B)ᶜ.ncard = 5 := by have := ht.2 A B ha hb hd hsep; omega
-  refine critical_no_five_boundary_of_independence_at_most_two critical ha hb hd hsep he ?_
+  refine critical_no_small_boundary_of_independence_at_most_two critical ha hb hd hsep (by omega) ?_
   intro T hT hi
   by_contra! hn
   apply critical_no_minimum_boundary_with_three_outside critical ha hb hd hsep (he.symm ▸ ht)

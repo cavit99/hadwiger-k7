@@ -1,6 +1,6 @@
 module
 
-public import Paper2.ExtMader.SingletonBags
+public import Paper2.ExtMader.FourSingletonBags
 public import Paper2.ExtMader.ComponentColouring
 
 @[expose] public section
@@ -148,11 +148,11 @@ private theorem singleton_roots (c : G.Coloring (Fin 6)) (S : Set V) :
   choose r hr using h
   exact ⟨r,hr⟩
 
-omit [Finite V] in
-/-- Choose connected bags for the singleton colour classes of a boundary
-that has either at most one singleton class or exactly three. -/
+/-- Choose connected bags for at most four singleton colour classes
+and retain all two-colour contacts between their boundary vertices. -/
 theorem single_colour_bags (c : G.Coloring (Fin 6)) (S : Set V)
-    (hs : (singleColours c S).ncard ≤ 1 ∨ (singleColours c S).ncard = 3) :
+    (hs : (singleColours c S).ncard ≤ 4)
+    (hpair : ∀ T ⊆ S, G.IsIndepSet T → T.ncard ≤ 2) :
     ∃ B : singleColours c S → Set V, (∀ i, (G.induce (B i)).Connected) ∧
       (∀ (i : singleColours c S), colourFibre c S i.1 ⊆ B i) ∧
       (∀ i, ∀ v ∈ B i, c v ∈ singleColours c S) ∧
@@ -165,29 +165,29 @@ theorem single_colour_bags (c : G.Coloring (Fin 6)) (S : Set V)
   have hrmem (i : T) : r i ∈ colourFibre c S i.1 := by rw [hr]; rfl
   have hfibre (i : T) (x : V) (hx : x ∈ colourFibre c S i.1) : x = r i := by
     rwa [hr] at hx
-  rcases hs with hsmall | hthree
+  by_cases hsmall : T.ncard ≤ 1
   · have hsub := (Set.ncard_le_one_iff_subsingleton (s := T)).mp hsmall
-    refine ⟨fun i => {r i},?_,fun i => (hr i).subset,?_,?_,?_⟩
-    · intro i
-      simp
+    refine ⟨fun i => {r i},by simp,fun i => (hr i).subset,?_,?_,?_⟩
     · intro i _ hx
       rcases Set.mem_singleton_iff.mp hx with rfl
       exact (hrmem i).2.symm ▸ i.2
     · exact fun i j he => (he (Subtype.ext (hsub i.2 j.2))).elim
     · exact fun i j he => (he (Subtype.ext (hsub i.2 j.2))).elim
-  · let := Fintype.ofFinite T
-    let e : T ≃ Fin 3 := Fintype.equivFinOfCardEq (by simpa [← Nat.card_eq_fintype_card] using hthree)
+  let Pack {I : Type} (r' : I → V) := ∃ B : I → Set V,
+    (∀ i, r' i ∈ B i) ∧ (∀ i, (G.induce (B i)).Connected) ∧
+    Pairwise (fun i j => Disjoint (B i) (B j)) ∧
+    (∀ i, ∀ x ∈ B i, c x ∈ range (c ∘ r')) ∧
+    ∀ i j, i ≠ j → (twoColourGraph c (c (r' i)) (c (r' j))).Reachable (r' i) (r' j) →
+      HasContact G (B i) (B j)
+  have transport {I : Type} (e : T ≃ I) (h : Pack (r ∘ e.symm)) :
+      ∃ B : T → Set V, (∀ i, (G.induce (B i)).Connected) ∧
+        (∀ (i : T), colourFibre c S i.1 ⊆ B i) ∧ (∀ i, ∀ v ∈ B i, c v ∈ T) ∧
+        Pairwise (fun i j => Disjoint (B i) (B j)) ∧
+        ∀ (i j : T), i ≠ j → ∀ x ∈ colourFibre c S i.1, ∀ y ∈ colourFibre c S j.1,
+          (twoColourGraph c i.1 j.1).Reachable x y → HasContact G (B i) (B j) := by
+    obtain ⟨B,hroot,hconn,hdis,hpal,hreach⟩ := h
     let r' := r ∘ e.symm
-    have hcolour (i : Fin 3) : c (r' i) = (e.symm i).1 := (hrmem (e.symm i)).2
-    have hinj : Function.Injective (c ∘ r') := by
-      intro i j he
-      apply e.symm.injective
-      apply Subtype.ext
-      exact (hcolour i).symm.trans (he.trans (hcolour j))
-    obtain ⟨B,hroot,hconn,hdis,hpal,_,hreach⟩ := three_singleton_bags c r'
-      (fun i => (hrmem (e.symm i)).1) hinj (by
-        intro i x hx he
-        exact hfibre (e.symm i) x ⟨hx,he.trans (hcolour i)⟩)
+    have hcolour (i : I) : c (r' i) = (e.symm i).1 := (hrmem (e.symm i)).2
     have he (i : T) : r' (e i) = r i := by simp [r']
     refine ⟨B ∘ e,fun i => hconn (e i),?_,?_,fun i j hn => hdis (e.injective.ne hn),?_⟩
     · intro i x hx
@@ -200,7 +200,56 @@ theorem single_colour_bags (c : G.Coloring (Fin 6)) (S : Set V)
       have hrooti : r' (e i) = x := (he i).trans (hfibre i x hx).symm
       have hrootj : r' (e j) = y := (he j).trans (hfibre j y hy).symm
       apply hreach (e i) (e j) (e.injective.ne hn)
+      change (twoColourGraph c (c (r' (e i))) (c (r' (e j)))).Reachable (r' (e i)) (r' (e j))
       rw [hrooti,hrootj,hx.2,hy.2]
       exact h
+  have hcolour {I : Type} (e : T ≃ I) (i : I) : c ((r ∘ e.symm) i) = (e.symm i).1 :=
+    (hrmem (e.symm i)).2
+  have hinj {I : Type} (e : T ≃ I) : Function.Injective (c ∘ r ∘ e.symm) := by
+    intro i j he
+    apply e.symm.injective
+    exact Subtype.ext ((hcolour e i).symm.trans (he.trans (hcolour e j)))
+  let := Fintype.ofFinite T
+  have hcard : Fintype.card T = T.ncard := by rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
+  change T.ncard ≤ 4 at hs
+  by_cases htwo : T.ncard = 2
+  · let e : T ≃ Fin 2 := Fintype.equivFinOfCardEq (hcard.trans htwo)
+    exact transport e (two_singleton_bags c (r ∘ e.symm) (hinj e))
+  by_cases hthree : T.ncard = 3
+  · let e : T ≃ Fin 3 := Fintype.equivFinOfCardEq (hcard.trans hthree)
+    have hsingle (i : Fin 3) (x : V) (hx : x ∈ S) (he : c x = c ((r ∘ e.symm) i)) :
+        x = (r ∘ e.symm) i := hfibre (e.symm i) x ⟨hx,he.trans (hcolour e i)⟩
+    obtain ⟨B,hroot,hconn,hdis,hpal,_,hreach⟩ := three_singleton_bags c (r ∘ e.symm)
+      (fun i => (hrmem (e.symm i)).1) (hinj e) hsingle
+    exact transport e ⟨B,hroot,hconn,hdis,hpal,hreach⟩
+  have hfour : T.ncard = 4 := by omega
+  have hr4 : Fintype.card FourRoots = 4 := by simp [FourRoots,Fintype.card_prod]
+  let e : T ≃ FourRoots := Fintype.equivOfCardEq (hcard.trans (hfour.trans hr4.symm))
+  let r' := r ∘ e.symm
+  have hmem (i : FourRoots) : r' i ∈ S := (hrmem (e.symm i)).1
+  have hinjr : Function.Injective r' := fun _ _ h => hinj e (congrArg c h)
+  have hsingle (i : FourRoots) (x : V) (hx : x ∈ S) (he : c x = c (r' i)) : x = r' i :=
+    hfibre (e.symm i) x ⟨hx,he.trans (hcolour e i)⟩
+  apply transport e
+  apply four_singleton_bags c r' hmem (hinj e) hsingle
+  intro i j l hij hil hjl
+  by_contra! h
+  let U : Set V := {r' i,r' j,r' l}
+  have hUS : U ⊆ S := by rintro _ (rfl | rfl | rfl) <;> exact hmem _
+  have hcard : U.ncard = 3 := Set.ncard_eq_three.mpr
+    ⟨r' i,r' j,r' l,hinjr.ne hij,hinjr.ne hil,hinjr.ne hjl,rfl⟩
+  have hi : G.IsIndepSet U := by
+    rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl) hn hadj
+    all_goals
+      first
+      | exact hn rfl
+      | exact h.1 hadj
+      | exact h.1 hadj.symm
+      | exact h.2.1 hadj
+      | exact h.2.1 hadj.symm
+      | exact h.2.2 hadj
+      | exact h.2.2 hadj.symm
+  have := hpair U hUS hi
+  omega
 
 end Paper2.ExtMader

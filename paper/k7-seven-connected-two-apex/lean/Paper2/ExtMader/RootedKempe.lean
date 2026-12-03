@@ -20,7 +20,7 @@ theorem HasContact.symm {A B : Set V} (h : HasContact G A B) : HasContact G B A 
 
 def vertices {a b : V} (p : G.Walk a b) : Set V := {x | x ∈ p.support}
 
-private theorem before_endpoint {a b : V} {p : G.Walk a b} (hp : ¬ p.Nil) :
+theorem before_endpoint {a b : V} {p : G.Walk a b} (hp : ¬ p.Nil) :
     vertices p.dropLast ⊆ vertices p := by
   intro x hx
   change x ∈ p.dropLast.support at hx
@@ -61,7 +61,7 @@ private theorem first_contact {a b : V} (p : G.Walk a b) (hp : p.IsPath) {S : Se
 
 /-- Splitting a path at a specified vertex places the predecessor and the
 specified vertex in the two respective parts. -/
-private theorem split_at [DecidableEq V] {a b x y : V} (p : G.Walk a b) (hp : p.IsPath)
+theorem split_at [DecidableEq V] {a b x y : V} (p : G.Walk a b) (hp : p.IsPath)
     (hy : y ∈ p.support) (hxy : x ≠ y)
     (hbefore : x ∈ (p.takeUntil y hy).support) :
     ∃ A B : Set V, a ∈ A ∧ b ∈ B ∧ x ∈ A ∧ y ∈ B ∧

@@ -44,3 +44,6 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.ExtMader.three_singleton_bags
 #audit_ext_mader Paper2.ExtMader.critical_sixConnected
 #audit_ext_mader Paper2.ExtMader.suppress_two_edges
+#audit_ext_mader Paper2.ExtMader.FourMatchingPaths.rooted_minor
+#audit_ext_mader Paper2.ExtMader.four_singleton_bags
+#audit_ext_mader Paper2.Mader1968b

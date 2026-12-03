@@ -11,14 +11,14 @@ open Set SimpleGraph
 
 variable {V : Type} {G : SimpleGraph V} {k : ℕ}
 
-private def add_missing_contacts (c : G.Coloring (Fin k)) (S : Set V) : SimpleGraph V where
+def add_missing_contacts (c : G.Coloring (Fin k)) (S : Set V) : SimpleGraph V where
   Adj x y := G.Adj x y ∨ (x ∈ S ∧ y ∈ S ∧ x ≠ y ∧
     ¬ (twoColourGraph c (c x) (c y)).Reachable x y)
   symm := ⟨fun _ _ h => h.elim (fun h => Or.inl h.symm)
     (fun ⟨hx,hy,hn,hr⟩ => Or.inr ⟨hy,hx,hn.symm,fun h => hr ((twoColourReachable_comm c _ _).2 h)⟩)⟩
   loopless := ⟨fun _ h => h.elim G.irrefl (fun hd => hd.2.2.1 rfl)⟩
 
-private theorem palette_path (c : G.Coloring (Fin k)) {S : Set V}
+theorem palette_path (c : G.Coloring (Fin k)) {S : Set V}
     {x y : V} (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) :
     ∃ p : (add_missing_contacts c S).Walk x y, p.IsPath ∧
       ∀ v ∈ vertices p, c v ∈ ({c x,c y} : Set (Fin k)) := by
@@ -123,5 +123,80 @@ theorem three_singleton_bags (c : G.Coloring (Fin k)) {S : Set V} (r : Fin 3 →
   refine ⟨x,hx,y,hy,h.elim id ?_⟩
   rintro ⟨hxR,hyR,_,hn⟩
   exact (hn (htraceR i x hx hxR ▸ htraceR j y hy hyR ▸ hreach)).elim
+
+private theorem two_root_sets (c : G.Coloring (Fin k)) {a b : V} (hne : a ≠ b) :
+    ∃ A B : Set V, a ∈ A ∧ b ∈ B ∧
+      (G.induce A).Connected ∧ (G.induce B).Connected ∧ Disjoint A B ∧
+      (∀ x ∈ A ∪ B, c x ∈ ({c a,c b} : Set (Fin k))) ∧
+      ((twoColourGraph c (c a) (c b)).Reachable a b → HasContact G A B) := by
+  classical
+  let H := twoColourGraph c (c a) (c b)
+  have hconn : (G.induce ({b} : Set V)).Connected := by simp
+  by_cases h : H.Reachable a b
+  · obtain ⟨p⟩ := h
+    let inc : H →g G := ⟨id,fun h => h.1⟩
+    let P := p.toPath.1.map inc
+    have hpath : P.IsPath := p.toPath.2.map Function.injective_id
+    have hnil : ¬ P.Nil := fun h => hne h.eq
+    let A := vertices P.dropLast
+    have he : b ∉ A := by
+      have h := hpath.support_nodup
+      rw [← P.support_dropLast_concat hnil,List.nodup_append'] at h
+      exact fun hm => h.2.2 hm (List.mem_singleton.mpr rfl)
+    refine ⟨A,{b},P.dropLast.start_mem_support,rfl,P.dropLast.connected_induce_support,hconn,
+      Set.disjoint_singleton_right.mpr he,?_,?_⟩
+    · intro x hx
+      rcases hx with hx | hx
+      · have hm := before_endpoint hnil hx
+        change x ∈ P.support at hm
+        rw [Walk.support_map] at hm
+        obtain ⟨y,hy,hxy⟩ := List.mem_map.mp hm
+        change y = x at hxy
+        subst x
+        exact in_palette_of_reachable c (Or.inl rfl) ⟨p.toPath.1.takeUntil y hy⟩
+      · exact Or.inr (congrArg c hx)
+    · exact fun _ => ⟨P.penultimate,P.dropLast.end_mem_support,b,rfl,P.adj_penultimate hnil⟩
+  · refine ⟨{a},{b},rfl,rfl,by simp,hconn,Set.disjoint_singleton.mpr hne,?_,fun he => (h he).elim⟩
+    intro x hx
+    exact hx.elim (fun h => Or.inl (congrArg c h)) (fun h => Or.inr (congrArg c h))
+
+/-- Choose connected bags for two roots and preserve their two-colour contact. -/
+theorem two_singleton_bags (c : G.Coloring (Fin k)) (r : Fin 2 → V)
+    (hr : Function.Injective (c ∘ r)) :
+    ∃ B : Fin 2 → Set V, (∀ i, r i ∈ B i) ∧
+      (∀ i, (G.induce (B i)).Connected) ∧ Pairwise (fun i j => Disjoint (B i) (B j)) ∧
+      (∀ i, ∀ v ∈ B i, c v ∈ Set.range (c ∘ r)) ∧
+      ∀ i j, i ≠ j → (twoColourGraph c (c (r i)) (c (r j))).Reachable (r i) (r j) →
+        HasContact G (B i) (B j) := by
+  have hn : r 0 ≠ r 1 := fun he => (show (0 : Fin 2) ≠ 1 by decide) (hr (congrArg c he))
+  obtain ⟨A,B,ha,hb,hA,hB,hd,hpal,hcontact⟩ := two_root_sets c hn
+  let D : Fin 2 → Set V := ![A,B]
+  refine ⟨D,?_,?_,?_,?_,?_⟩
+  · intro i
+    fin_cases i
+    · exact ha
+    · exact hb
+  · intro i
+    fin_cases i
+    · exact hA
+    · exact hB
+  · intro i j he
+    fin_cases i <;> fin_cases j
+    · exact (he rfl).elim
+    · exact hd
+    · exact hd.symm
+    · exact (he rfl).elim
+  · intro i x hx
+    have hm : x ∈ A ∪ B := by
+      fin_cases i
+      · exact Or.inl hx
+      · exact Or.inr hx
+    exact (hpal _ hm).elim (fun h => ⟨0,h.symm⟩) (fun h => ⟨1,h.symm⟩)
+  · intro i j he h
+    fin_cases i <;> fin_cases j
+    · exact (he rfl).elim
+    · exact hcontact h
+    · exact (hcontact ((twoColourReachable_comm c _ _).2 h)).symm
+    · exact (he rfl).elim
 
 end Paper2.ExtMader
