@@ -112,3 +112,10 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.tree_cuts_at_nonadjacent_vertices
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_same_fibre_cut
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_inside_fibre
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.MinorContacts.exists_split_minorModel
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_opposite_face_jump
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_expansion_branch_jump
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_expansion_carrier_jump
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_bridge_carriers_confluent
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.image_isCircuit
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_locallyPlanar_or_expansion_patch_cross

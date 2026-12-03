@@ -32,7 +32,7 @@ theorem ExpansionProjection.connected_graph (P : ExpansionProjection F H) (hF : 
   · obtain ⟨a⟩ := hF.nonempty
     exact (P.connected a).nonempty.map Subtype.val
 
-private theorem exists_two_disk_neighbours [Finite U] {C : F.Subgraph}
+theorem exists_two_disk_neighbours [Finite U] {C : F.Subgraph}
     (hC : IsCircuit C) (x : U) (hx : x ∈ C.verts) :
     ∃ y z, y ≠ z ∧ ∀ t, C.Adj x t ↔ t = y ∨ t = z := by
   obtain ⟨a,p,hp,rfl⟩ := hC
@@ -128,7 +128,7 @@ private theorem lift_has_two_neighbours
 
 end Split
 
-private theorem isCircuit_of_two_neighbours [Finite U] {C : F.Subgraph} (hc : C.coe.Connected)
+theorem isCircuit_of_two_neighbours [Finite U] {C : F.Subgraph} (hc : C.coe.Connected)
     (hC : ∀ x ∈ C.verts, ∃ y z, y ≠ z ∧ ∀ t, C.Adj x t ↔ t = y ∨ t = z) : IsCircuit C := by
   classical
   let inst : C.coe.LocallyFinite := fun _ => Fintype.ofFinite _

@@ -50,12 +50,14 @@ theorem terminalSide_subset (v : U) (A : Set V) :
 
 /-- Split a bag along a connected bipartition and keep each of its marked
 contacts on its assigned side. -/
-theorem exists_split_minor (v : U) {A B : Set V}
+theorem exists_split_minorModel (v : U) {A B : Set V}
     (hd : Disjoint A B) (hcover : A ∪ B = M.bag v)
     (hA : (G.induce A).Connected) (hB : (G.induce B).Connected)
     (hlink : ∃ a ∈ A, ∃ b ∈ B, G.Adj a b)
     (ha : 2 ≤ (P.terminalSide v A).ncard) (hb : 2 ≤ (P.terminalSide v B).ncard) :
-    ∃ S : Split F v, S.first = P.terminalSide v A ∧ IsMinor S.graph G := by
+    ∃ (S : Split F v) (N : MinorModel S.graph G),
+      S.first = P.terminalSide v A ∧ N.bag none = B ∧ N.bag (some v) = A ∧
+        ∀ u, u ≠ v → N.bag (some u) = M.bag u := by
   classical
   have hsecond : F.neighborSet v \ P.terminalSide v A = P.terminalSide v B := by
     ext u
@@ -122,15 +124,26 @@ theorem exists_split_minor (v : U) {A B : Set V}
     · simpa [S.endpoint_of_ne h₁, bag, h₁] using P.mem_bag h
   have hsplit : ∃ a ∈ bag (some v), ∃ b ∈ bag none, G.Adj a b := by
     simpa [bag] using hlink
-  refine ⟨S, rfl, ⟨⟨bag, hconnect, hdisj, ?_⟩⟩⟩
-  intro i j hij
-  rcases hij with (h | ⟨_, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩) | ⟨_, ⟨a,b,h,rfl,rfl⟩ | ⟨a,b,h,rfl,rfl⟩⟩
-  · exact h.elim
-  · exact hsplit
-  · obtain ⟨a, ha, b, hb, he⟩ := hsplit
-    exact ⟨b, hb, a, ha, he.symm⟩
-  · exact ⟨P.terminal h, hterminal h, P.terminal h.symm, hterminal h.symm, P.adj h⟩
-  · exact ⟨P.terminal h.symm, hterminal h.symm, P.terminal h, hterminal h, (P.adj h).symm⟩
+  refine ⟨S, ⟨bag, hconnect, hdisj, ?_⟩, rfl, rfl, by simp [bag], ?_⟩
+  · intro i j hij
+    rcases hij with (h | ⟨_, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩) | ⟨_, ⟨a,b,h,rfl,rfl⟩ | ⟨a,b,h,rfl,rfl⟩⟩
+    · exact h.elim
+    · exact hsplit
+    · obtain ⟨a, ha, b, hb, he⟩ := hsplit
+      exact ⟨b, hb, a, ha, he.symm⟩
+    · exact ⟨P.terminal h, hterminal h, P.terminal h.symm, hterminal h.symm, P.adj h⟩
+    · exact ⟨P.terminal h.symm, hterminal h.symm, P.terminal h, hterminal h, (P.adj h).symm⟩
+  · intro u hu
+    simp [bag,hu]
+
+theorem exists_split_minor (v : U) {A B : Set V}
+    (hd : Disjoint A B) (hcover : A ∪ B = M.bag v)
+    (hA : (G.induce A).Connected) (hB : (G.induce B).Connected)
+    (hlink : ∃ a ∈ A, ∃ b ∈ B, G.Adj a b)
+    (ha : 2 ≤ (P.terminalSide v A).ncard) (hb : 2 ≤ (P.terminalSide v B).ncard) :
+    ∃ S : Split F v, S.first = P.terminalSide v A ∧ IsMinor S.graph G := by
+  obtain ⟨S,N,hS,_,_,_⟩ := P.exists_split_minorModel v hd hcover hA hB hlink ha hb
+  exact ⟨S,hS,⟨N⟩⟩
 
 end MinorContacts
 

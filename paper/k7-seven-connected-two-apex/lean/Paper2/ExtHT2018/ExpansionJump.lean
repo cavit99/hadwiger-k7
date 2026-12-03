@@ -119,6 +119,7 @@ theorem fixed_mesh_expansion_jump_cases {A : GraphWithDisks}
       ⟨Vertex 4,kleinMesh 4,TriangularDisks (kleinMesh 4)⟩ A) :
     ∃ (P : ExpansionProjection (kleinMesh 4) A.graph)
       (face : TriangularDisks (kleinMesh 4) → A.disks),
+      (∀ a, (A.graph.induce {z | P.project z = a}).IsTree) ∧
       (∀ C, P.Tracks C.val (face C).val) ∧
       ∀ x y, x ≠ y → ¬ Confluent A.disks x y → ¬ HasK7Minor (addEdge A.graph x y) →
         ∃ C D : TriangularDisks (kleinMesh 4), C ≠ D ∧
@@ -133,7 +134,7 @@ theorem fixed_mesh_expansion_jump_cases {A : GraphWithDisks}
   have hmin : MinDegree (kleinMesh 4) 3 :=
     fun a => Nat.le_trans (by decide) (minDegree_of_connected (kleinMesh_fourConnected le_rfl) a)
   obtain ⟨hfinite,hdeg⟩ := finite_minDegree_of_expansion hexp hmin
-  refine ⟨P,face,hface,?_⟩
+  refine ⟨P,face,htree,hface,?_⟩
   intro x y hne hjump hfree
   by_cases he : P.project x = P.project y
   · exact (hfree (fixed_mesh_K7_of_jump_inside_fibre P hdeg hCircuits hCover' face hsurj hface

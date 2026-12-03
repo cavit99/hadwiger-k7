@@ -38,6 +38,10 @@ public import Paper2.ExtHT2018.ExpandedCircuits
 public import Paper2.ExtHT2018.ExpandedDoubleCover
 public import Paper2.ExtHT2018.TreePairedCuts
 public import Paper2.ExtHT2018.SameFibreJump
+public import Paper2.ExtHT2018.OppositeJump
+public import Paper2.ExtHT2018.ExpansionBridge
+public import Paper2.ExtHT2018.SubdividedCircuits
+public import Paper2.ExtHT2018.ExpandedPatches
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -57,9 +61,14 @@ added edge yields a complete minor of order seven.
 
 In an arbitrary conforming expansion, each original vertex has an induced
 tree fibre, and each lifted disk meets the fibre in a connected trace.
-The lifted disks form a circuit double cover. Cutting a tree fibre
-reduces the remaining branch jumps to jumps between opposite lifted
-faces of one original edge.
+The lifted disks form a circuit double cover. Cuts of the vertex trees
+descend every branch jump to a complete minor of order seven. As a result,
+distinct carrier vertices of bridge attachments must share a lifted disk
+in a host with no such minor.
+
+Subdivision preserves the lifted facial circuits. Given a face assignment
+for all bridge attachments, the weakly four-connected host has a locally
+planar extension or a crossed facial patch.
 A weakly free cross based at a branch vertex of degree at least four
 forces a further split minor.
 -/
