@@ -119,3 +119,43 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.LabelledDrawing.boundary_uses_whole_edges
 #check_surface_axioms Paper2.Surfaces.LabelledDrawing.edge_stays_inside
 #check_surface_axioms Paper2.Surfaces.zone_boundary_guards
+
+#check_surface_axioms Paper2.Surfaces.intervalFlip_false
+#check_surface_axioms Paper2.Surfaces.intervalFlip_true
+#check_surface_axioms Paper2.Surfaces.kleinFlip_comp
+#check_surface_axioms Paper2.Surfaces.klein_eqv_iff
+#check_surface_axioms Paper2.Surfaces.squareAntipode_antipode
+#check_surface_axioms Paper2.Surfaces.projective_eqv_iff
+#check_surface_axioms Paper2.Surfaces.continuous_kleinPoint
+#check_surface_axioms Paper2.Surfaces.continuous_projectivePoint
+#check_surface_axioms Paper2.Surfaces.kleinPoint_eq_iff
+#check_surface_axioms Paper2.Surfaces.projectivePoint_eq_iff
+#check_surface_axioms Paper2.Surfaces.kleinPoint_injOn_halfOpen
+#check_surface_axioms Paper2.Surfaces.kleinPoint_wrap_right
+#check_surface_axioms Paper2.Surfaces.kleinPoint_reflect_top
+#check_surface_axioms Paper2.Surfaces.kleinPoint_exists_halfOpen
+#check_surface_axioms Paper2.Surfaces.isClosed_kleinRelation
+#check_surface_axioms Paper2.Surfaces.isClosed_projectiveRelation
+#check_surface_axioms Paper2.Surfaces.kleinSpace_t2
+#check_surface_axioms Paper2.Surfaces.projectiveSpace_t2
+
+#check_surface_axioms Paper2.Surfaces.closure_arcInterior_image
+#check_surface_axioms Paper2.Surfaces.ArcLayout.support_diff_vertices
+#check_surface_axioms Paper2.Surfaces.ArcLayout.arcComponents_support
+#check_surface_axioms Paper2.Surfaces.ArcLayout.toLabelledDrawing
+
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.startX_le
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.endX_le
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.endY_le
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.affine_mem
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arc_continuous
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arc_at_first
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arc_at_last
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arcInterior_avoids_vertices
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arcInteriors_disjoint
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.arc_injective
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.segment_relation
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.relation_ne
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.segment_exists
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.edgeEquiv_apply
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.drawing
