@@ -55,14 +55,14 @@ variable (ext : SurfaceExternalInputs)
     (hPlanarMinor : ∀ {U V : Type} [Finite U] [Finite V] {F : SimpleGraph U} {G : SimpleGraph V},
       IsMinor F G → IsPlanar G → IsPlanar F)
 
-include ext hKlein hArrange hCut hProjective hSphere hPlanarMinor in
-/-- Nested non-planar regions suffice for the mesh tangle used in Theorem
-3.7. In the spherical case, its region for the cut separator must lift into
-the retained planar graph. -/
-theorem projective_exclusion_of_persistent_regions
+include ext hKlein hArrange hCut hProjective hSphere in
+/-- In the spherical case of Theorem 3.7, the mesh region for the cut
+separator lifts into the retained planar graph. -/
+private theorem projective_exclusion_of_mesh_witness
     (hMesh : ∀ b, ∃ (n : ℕ) (F : SimpleGraph (Fin n)) (D : SimpleDrawing .projective F),
       Triangulates D ∧ ∃ P : PersistentRegions F b,
-        ∀ Z, Z.ncard ≤ b → ¬ IsPlanar (F.induce (P.region Z))) :
+        ∀ Z, Z.ncard ≤ b → ∀ {X : Type} [Finite X] {H : SimpleGraph X},
+          IsMinor (F.induce (P.region Z)) H → ¬ IsPlanar H) :
     ProjectiveTriangulationExclusion := by
   obtain ⟨rK, _, excludesKlein⟩ := cor_3_3_of_triangulation ext hKlein
   let height a := max (a₁ a + u₁ a) (limit (a₁ a) (u₁ a)) + 1
@@ -110,7 +110,23 @@ theorem projective_exclusion_of_persistent_regions
   | sphere =>
       change VortexCutResult T S.surface S.apices (a₁ a) (u₁ a) (b₁ a) (height a) at D
       rw [hs] at D
-      exact P.no_spherical_cut M hΘ le_rfl hNonplanar D hsmall hcore (hSphere D.embedding) hPlanarMinor
+      obtain ⟨Z,hZ,hMinor⟩ := P.region_minor_in_spherical_cut M hΘ le_rfl D hsmall hcore
+      exact hNonplanar Z hZ hMinor (hSphere D.embedding)
+
+include ext hKlein hArrange hCut hProjective hSphere hPlanarMinor in
+/-- Nested non-planar regions suffice for the mesh tangle of Theorem 3.7. -/
+theorem projective_exclusion_of_persistent_regions
+    (hMesh : ∀ b, ∃ (n : ℕ) (F : SimpleGraph (Fin n)) (D : SimpleDrawing .projective F),
+      Triangulates D ∧ ∃ P : PersistentRegions F b,
+        ∀ Z, Z.ncard ≤ b → ¬ IsPlanar (F.induce (P.region Z))) :
+    ProjectiveTriangulationExclusion := by
+  apply projective_exclusion_of_mesh_witness ext hKlein Arr skeleton hArrange a₁ u₁ b₁ b₀
+    limit hCut hProjective hSphere
+  intro b
+  obtain ⟨n,F,D,hTri,R,hR⟩ := hMesh b
+  refine ⟨n,F,D,hTri,R,?_⟩
+  intro Z hZ X _ H hMinor hp
+  exact hR Z hZ (hPlanarMinor hMinor hp)
 
 include ext hKlein hArrange hCut hProjective hSphere hPlanarMinor in
 /-- Theorem 3.7's assembly using the unique non-planar component after each
@@ -125,17 +141,20 @@ theorem projective_exclusion_of_cut_results
   obtain ⟨n,F,D,hTri,hUnique⟩ := hMesh b
   exact ⟨n,F,D,hTri,persistentNonplanarRegions hUnique,persistentNonplanarRegions_not_planar hUnique⟩
 
-include ext hKlein hArrange hCut hProjective hPlanarMinor in
+include ext hKlein hArrange hCut hProjective in
 /-- Use the concrete clean rows and columns for the mesh tangle in Theorem
 3.7. Their surviving bipartite minor certifies non-planarity. -/
 theorem projective_exclusion_of_clean_cross
-    (hK33 : ¬ IsPlanar (completeBipartiteGraph (Fin 3) (Fin 3))) :
+    (hK33 : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+      IsMinor (completeBipartiteGraph (Fin 3) (Fin 3)) G → ¬ IsPlanar G) :
     ProjectiveTriangulationExclusion := by
-  apply projective_exclusion_of_persistent_regions ext hKlein Arr skeleton hArrange a₁ u₁ b₁ b₀
-    limit hCut hProjective (fun D => D.isPlanar) hPlanarMinor
+  apply projective_exclusion_of_mesh_witness ext hKlein Arr skeleton hArrange a₁ u₁ b₁ b₀
+    limit hCut hProjective (fun D => D.isPlanar)
   intro b
   obtain ⟨n,F,D,hTri,R,hR⟩ := ProjectiveSquareMesh.exists_triangulation_with_persistent_k33 b
-  exact ⟨n,F,D,hTri,R,fun Z hZ hp => hK33 (hPlanarMinor (hR Z hZ) hp)⟩
+  refine ⟨n,F,D,hTri,R,?_⟩
+  intro Z hZ X _ H hMinor
+  exact hK33 ((hR Z hZ).trans hMinor)
 
 end
 

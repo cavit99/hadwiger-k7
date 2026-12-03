@@ -366,3 +366,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_enlargement_hasK7Minor
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.fixed_klein_exclusion_of_local_realisation
 #check_surface_axioms Paper2.Surfaces.VortexCutResult.exists_retained_drawing
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.region_minor_in_spherical_cut
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.planar_of_disjoint_cleanCross
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.uniqueNonplanarAfter_of_cleanCross
+#check_surface_axioms Paper2.Surfaces.ProjectiveSquareMesh.exists_triangulation_with_unique_nonplanar_component

@@ -58,4 +58,20 @@ theorem exists_triangulation_with_persistent_k33 (b : ℕ) :
   exact (cleanCross_hasK33Minor (by omega) (e '' Z) hbound).trans
     ⟨MinorModel.ofHom i.symm.toHom i.symm.injective⟩
 
+/-- For each deletion budget the concrete projective mesh retains a
+unique non-planar component, given the planar obstruction for a complete
+bipartite minor with two classes of size three. -/
+theorem exists_triangulation_with_unique_nonplanar_component
+    (hK33 : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
+      IsMinor (completeBipartiteGraph (Fin 3) (Fin 3)) G → ¬ IsPlanar G)
+    (b : ℕ) :
+    ∃ (j : ℕ) (D : SimpleDrawing .projective (graph j)),
+      Triangulates D ∧ UniqueNonplanarAfter (graph j) b := by
+  let j := 6 * (4*b + 1) + 1
+  have hj : 2 ≤ j := by dsimp [j]; omega
+  refine ⟨j, drawing (by omega), triangulates hj, ?_⟩
+  apply uniqueNonplanarAfter_of_cleanCross (by omega : 1 ≤ j) (by dsimp [j]; omega)
+  intro Z hZ
+  exact hK33 (cleanCross_hasK33Minor (by omega : 1 ≤ j) Z (by dsimp [j]; omega))
+
 end Paper2.Surfaces.ProjectiveSquareMesh

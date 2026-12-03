@@ -233,19 +233,15 @@ theorem large_shore (D : VortexCutResult T s A₀ a₁ u₁ b₁ h) (hb : a₁ +
 
 end VortexCutResult
 
-/-- Spherical case of the mesh-tangle contradiction in Theorem 3.7.
-The recovered host separation can have a smaller separator than the apex
-and contact set. The nested region revision accounts for that difference. -/
-theorem PersistentRegions.no_spherical_cut {U : Type} {F : SimpleGraph U} {b θ : ℕ}
+/-- The persistent region for the full apex and contact separator lifts
+into the retained induced graph. -/
+theorem PersistentRegions.region_minor_in_spherical_cut {U : Type} {F : SimpleGraph U} {b θ : ℕ}
     (P : PersistentRegions F b) (M : MinorModel F G) (hθ : 1 ≤ θ)
     (hbudget : 3 * (θ - 1) ≤ b)
-    (hNonplanar : ∀ Z, Z.ncard ≤ b → ¬ IsPlanar (F.induce (P.region Z)))
     {A₀ : Set V} {a₁ u₁ b₁ h : ℕ}
     (D : VortexCutResult (P.hostTangle M hθ hbudget) .sphere A₀ a₁ u₁ b₁ h)
-    (hcut : a₁ + u₁ < θ) (hcore : a₁ + u₁ < h)
-    (hPlanar : IsPlanar (G.induce D.W))
-    (hMinorClosed : ∀ {Z : Set U}, IsMinor (F.induce Z) (G.induce D.W) →
-      IsPlanar (G.induce D.W) → IsPlanar (F.induce Z)) : False := by
+    (hcut : a₁ + u₁ < θ) (hcore : a₁ + u₁ < h) :
+    ∃ Z, Z.ncard ≤ b ∧ IsMinor (F.induce (P.region Z)) (G.induce D.W) := by
   obtain ⟨C, E, ht, hcap, hW⟩ := D.large_shore hcore
   let S := D.A₁ ∪ D.contacts
   have hS : S.ncard ≤ b := by
@@ -259,7 +255,21 @@ theorem PersistentRegions.no_spherical_cut {U : Type} {F : SimpleGraph U} {b θ 
     have hh : (C, E) ∈ P.orientation M θ := ht
     exact hW ⟨hh.2.2 hx', fun hA => Set.disjoint_left.mp (P.inHost_avoids M S)
       hx (Or.inl (D.apices_subset hA))⟩
-  exact hNonplanar _ ((PersistentRegions.hit_card_le M S).trans hS)
-    (hMinorClosed ⟨P.model_in_induced M hin⟩ hPlanar)
+  exact ⟨PersistentRegions.hit M S, (PersistentRegions.hit_card_le M S).trans hS,
+    ⟨P.model_in_induced M hin⟩⟩
+
+/-- A spherical cut contradicts a persistent non-planar region. -/
+theorem PersistentRegions.no_spherical_cut {U : Type} {F : SimpleGraph U} {b θ : ℕ}
+    (P : PersistentRegions F b) (M : MinorModel F G) (hθ : 1 ≤ θ)
+    (hbudget : 3 * (θ - 1) ≤ b)
+    (hNonplanar : ∀ Z, Z.ncard ≤ b → ¬ IsPlanar (F.induce (P.region Z)))
+    {A₀ : Set V} {a₁ u₁ b₁ h : ℕ}
+    (D : VortexCutResult (P.hostTangle M hθ hbudget) .sphere A₀ a₁ u₁ b₁ h)
+    (hcut : a₁ + u₁ < θ) (hcore : a₁ + u₁ < h)
+    (hPlanar : IsPlanar (G.induce D.W))
+    (hMinorClosed : ∀ {Z : Set U}, IsMinor (F.induce Z) (G.induce D.W) →
+      IsPlanar (G.induce D.W) → IsPlanar (F.induce Z)) : False := by
+  obtain ⟨Z,hZ,hMinor⟩ := P.region_minor_in_spherical_cut M hθ hbudget D hcut hcore
+  exact hNonplanar Z hZ (hMinorClosed hMinor hPlanar)
 
 end Paper2.Surfaces

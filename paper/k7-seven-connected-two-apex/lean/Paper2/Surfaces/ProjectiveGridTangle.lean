@@ -1,7 +1,10 @@
 module
 
 public import Paper2.Surfaces.ProjectiveSquareMesh
-public import Paper2.Surfaces.MeshTangle
+public import Paper2.Surfaces.ProjectiveRegions
+import Paper2.Surfaces.InducedArcLayout
+import Paper2.Surfaces.Planarity
+import Paper2.Surfaces.ProjectiveCharts
 
 /-! Clean rows and columns give persistent connected regions of the
 projective mesh under bounded deletion. -/
@@ -591,6 +594,271 @@ theorem cleanCross_hasK33Minor (hj : 1 ≤ j) (Z : Set (Vertex j))
     · exact right _ _
     · exact union_subset (right _ _) (low _ _)
   exact ⟨restrictHostModel (C.bipartiteModel hj) (fun i _ hv => retain (cycleIndex i) hv)⟩
+
+private def gridAxis (vertical : Bool) (p : Grid j) : Fin (j+2) :=
+  if vertical then p.2 else p.1
+
+private def squareAxis (vertical : Bool) (p : Square) : unitInterval :=
+  if vertical then p.2 else p.1
+
+private def middle (lo x : Fin (j+2)) : Prop :=
+  lo.val < x.val ∧ x.val < (reflectIndex lo).val
+
+private theorem middle_reflect (lo x : Fin (j+2)) :
+    middle lo (reflectIndex x) ↔ middle lo x := by
+  have hlo := lo.isLt
+  have hx := x.isLt
+  unfold middle reflectIndex
+  change (lo.val < j+1-x.val ∧ j+1-x.val < j+1-lo.val) ↔
+    (lo.val < x.val ∧ x.val < j+1-lo.val)
+  omega
+
+private def middleVertex (vertical : Bool) (lo : Fin (j+2)) (v : Vertex j) : Prop :=
+  middle lo (gridAxis vertical (representative v))
+
+private theorem middleVertex_vertex (vertical : Bool) (lo : Fin (j+2)) (p : Grid j) :
+    middleVertex vertical lo (vertex p) ↔ middle lo (gridAxis vertical p) := by
+  let q := representative (vertex p)
+  change middle lo (gridAxis vertical q) ↔ _
+  rcases (vertex_eq_iff q p).mp (vertex_representative (vertex p)) with h | ⟨_,h⟩
+  · rw [h]
+  · rw [h]
+    cases vertical
+    · exact (middle_reflect lo q.1).symm
+    · exact (middle_reflect lo q.2).symm
+
+private def adjacentIndices (a b : Fin (j+2)) : Prop :=
+  a.val ≤ b.val+1 ∧ b.val ≤ a.val+1
+
+private theorem step_adjacentIndices {a b : Grid j} (h : Step a b) (vertical : Bool) :
+    adjacentIndices (gridAxis vertical a) (gridAxis vertical b) := by
+  cases vertical <;>
+    rcases h with ⟨hx,hy⟩ | ⟨hx,hy⟩ | ⟨hx,hy,_⟩ | ⟨hx,hy,_⟩ <;>
+    first
+    | (change a.1.val ≤ b.1.val+1 ∧ b.1.val ≤ a.1.val+1; try rw [hx]; omega)
+    | (change a.2.val ≤ b.2.val+1 ∧ b.2.val ≤ a.2.val+1; try rw [hy]; omega)
+
+private def awayFromCuts (lo x : Fin (j+2)) : Prop :=
+  x.val ≠ lo.val ∧ x.val ≠ (reflectIndex lo).val
+
+private theorem clean_cut_avoided {Z S : Set (Vertex j)} (hS : Disjoint S (cleanCross Z))
+    (vertical : Bool) (lo : Fin (j+2)) (hl : lo ∉ blocked Z (gridAxis vertical))
+    (hr : reflectIndex lo ∉ blocked Z (gridAxis vertical))
+    {p : Grid j} (hp : vertex p ∈ S) : awayFromCuts lo (gridAxis vertical p) := by
+  have noCut (n : Fin (j+2)) (hn : n ∉ blocked Z (gridAxis vertical))
+      (he : (gridAxis vertical p).val = n.val) : False := by
+    have hclean : gridAxis vertical p ∉ blocked Z (gridAxis vertical) := Fin.ext he ▸ hn
+    apply Set.disjoint_left.mp hS hp
+    cases vertical
+    · exact ⟨p,Or.inl hclean,rfl⟩
+    · exact ⟨p,Or.inr hclean,rfl⟩
+  exact ⟨noCut lo hl,noCut (reflectIndex lo) hr⟩
+
+private theorem middle_step {lo x y : Fin (j+2)} (hx : awayFromCuts lo x)
+    (hy : awayFromCuts lo y) (hxy : adjacentIndices x y) :
+    middle lo x ↔ middle lo y := by
+  obtain ⟨hx,hx'⟩ := hx
+  obtain ⟨hy,hy'⟩ := hy
+  obtain ⟨hxy,hyx⟩ := hxy
+  unfold middle
+  omega
+
+private theorem middleVertex_constant {Z S : Set (Vertex j)}
+    (hS : Disjoint S (cleanCross Z)) (hConnected : ((graph j).induce S).Connected)
+    (vertical : Bool) (lo : Fin (j+2)) (hl : lo ∉ blocked Z (gridAxis vertical))
+    (hr : reflectIndex lo ∉ blocked Z (gridAxis vertical)) (u v : S) :
+    middleVertex vertical lo u.val ↔ middleVertex vertical lo v.val := by
+  have same {a b : Grid j} (h : Step a b) (ha : vertex a ∈ S) (hb : vertex b ∈ S) :
+      middleVertex vertical lo (vertex a) ↔ middleVertex vertical lo (vertex b) :=
+    (middleVertex_vertex vertical lo a).trans
+      ((middle_step (clean_cut_avoided hS vertical lo hl hr ha)
+        (clean_cut_avoided hS vertical lo hl hr hb) (step_adjacentIndices h vertical)).trans
+        (middleVertex_vertex vertical lo b).symm)
+  have step {u v : S} (h : ((graph j).induce S).Adj u v) :
+      middleVertex vertical lo u.val ↔ middleVertex vertical lo v.val := by
+    obtain ⟨u,hu⟩ := u
+    obtain ⟨v,hv⟩ := v
+    change (graph j).Adj u v at h
+    rcases h.2 with ⟨a,b,rfl,rfl,hstep⟩ | ⟨a,b,rfl,rfl,hstep⟩
+    · exact same hstep hu hv
+    · exact (same hstep hv hu).symm
+  obtain ⟨p⟩ := hConnected.preconnected u v
+  induction p with
+  | nil => rfl
+  | cons h _ ih => exact (step h).trans ih
+
+private theorem clean_cut_pair (Z : Set (Vertex j)) (vertical : Bool)
+    (h : 6 * (4 * Z.ncard + 1) < j+1) :
+    ∃ lo : Fin (j+2), 0 < lo.val ∧ 2 * lo.val < j+1 ∧
+      lo ∉ blocked Z (gridAxis vertical) ∧ reflectIndex lo ∉ blocked Z (gridAxis vertical) := by
+  obtain ⟨lo,ha,hb,hc,hd⟩ := exists_cleanPair_in_band Z (gridAxis vertical) (l := 1)
+    (n := 4*Z.ncard+1) (by omega) (by omega)
+  exact ⟨lo,by omega,by omega,hc,hd⟩
+
+private theorem affine_bounds (a b : ℕ) (t : unitInterval) :
+    min (a : ℝ) b ≤ KleinSquareMesh.affine a b t ∧
+      KleinSquareMesh.affine a b t ≤ max (a : ℝ) b := by
+  have h₀ := t.property.1
+  have h₁ := sub_nonneg.mpr t.property.2
+  have hmin := add_le_add (mul_le_mul_of_nonneg_left (min_le_left (a : ℝ) b) h₁)
+    (mul_le_mul_of_nonneg_left (min_le_right (a : ℝ) b) h₀)
+  have hmax := add_le_add (mul_le_mul_of_nonneg_left (le_max_left (a : ℝ) b) h₁)
+    (mul_le_mul_of_nonneg_left (le_max_right (a : ℝ) b) h₀)
+  rw [← add_mul,sub_add_cancel,one_mul] at hmin
+  rw [← add_mul,sub_add_cancel,one_mul] at hmax
+  exact ⟨hmin,hmax⟩
+
+private theorem rawArc_coordinate (vertical : Bool) (a b : Grid j) (t : unitInterval) :
+    (squareAxis vertical (rawArc a b t)).val =
+      KleinSquareMesh.affine (gridAxis vertical a).val (gridAxis vertical b).val t / ↑(j+1 : ℕ) := by
+  cases vertical <;> rfl
+
+private theorem rawArc_inside {lo : Fin (j+2)} (a b : Grid j) (t : unitInterval)
+    (vertical : Bool) (ha : middle lo (gridAxis vertical a))
+    (hb : middle lo (gridAxis vertical b)) :
+    (squareAxis vertical (rawArc a b t)).val ∈ Ioo (0 : ℝ) 1 := by
+  let x := gridAxis vertical a
+  let y := gridAxis vertical b
+  have hl : (reflectIndex lo).val ≤ j+1 := Nat.sub_le ..
+  change lo.val < x.val ∧ x.val < (reflectIndex lo).val at ha
+  change lo.val < y.val ∧ y.val < (reflectIndex lo).val at hb
+  have h₀ : 0 < min (x.val : ℝ) y.val :=
+    lt_min (by exact_mod_cast (show 0 < x.val by omega))
+      (by exact_mod_cast (show 0 < y.val by omega))
+  have h₁ : max (x.val : ℝ) y.val < ↑(j+1 : ℕ) :=
+    max_lt (by exact_mod_cast (ha.2.trans_le hl)) (by exact_mod_cast (hb.2.trans_le hl))
+  obtain ⟨haff,hAff⟩ := affine_bounds x.val y.val t
+  rw [rawArc_coordinate]
+  exact ⟨div_pos (h₀.trans_le haff) (by positivity),
+    (div_lt_one (by positivity)).mpr (hAff.trans_lt h₁)⟩
+
+private theorem rawArc_off_midline {lo : Fin (j+2)} (hlo : 2 * lo.val < j+1)
+    (a b : Grid j) (t : unitInterval) (vertical : Bool)
+    (ha : awayFromCuts lo (gridAxis vertical a)) (hb : awayFromCuts lo (gridAxis vertical b))
+    (hxy : adjacentIndices (gridAxis vertical a) (gridAxis vertical b))
+    (hm : ¬ middle lo (gridAxis vertical a)) :
+    (squareAxis vertical (rawArc a b t)).val ≠ 1/2 := by
+  let x := gridAxis vertical a
+  let y := gridAxis vertical b
+  have hl : (reflectIndex lo).val = j+1-lo.val := rfl
+  have hs : x.val < lo.val ∧ y.val < lo.val ∨
+      (reflectIndex lo).val < x.val ∧ (reflectIndex lo).val < y.val := by
+    obtain ⟨ha,ha'⟩ : awayFromCuts lo x := ha
+    obtain ⟨hb,hb'⟩ : awayFromCuts lo y := hb
+    obtain ⟨hxy,hyx⟩ : adjacentIndices x y := hxy
+    change ¬ (lo.val < x.val ∧ x.val < (reflectIndex lo).val) at hm
+    omega
+  rw [rawArc_coordinate]
+  intro he
+  change KleinSquareMesh.affine x.val y.val t / ↑(j+1 : ℕ) = _ at he
+  have he' := (div_eq_iff (by positivity : (↑(j+1 : ℕ) : ℝ) ≠ 0)).mp he
+  obtain ⟨hmin,hmax⟩ := affine_bounds x.val y.val t
+  rcases hs with ⟨hx,hy⟩ | ⟨hx,hy⟩
+  · have hle : max (x.val : ℝ) y.val < (lo.val : ℝ) :=
+      max_lt (by exact_mod_cast hx) (by exact_mod_cast hy)
+    have hLo : 2 * (lo.val : ℝ) < ↑(j+1 : ℕ) := by exact_mod_cast hlo
+    linarith
+  · have hge : (↑(reflectIndex lo).val : ℝ) < min (x.val : ℝ) y.val :=
+      lt_min (by exact_mod_cast hx) (by exact_mod_cast hy)
+    have hHi : ↑(j+1 : ℕ) < 2 * (↑(reflectIndex lo).val : ℝ) := by
+      exact_mod_cast (show j+1 < 2 * (reflectIndex lo).val by omega)
+    linarith
+
+private theorem interior_of_axis_inside {p : Square}
+    (hX : p.1.val ∈ Ioo (0 : ℝ) 1) (hY : p.2.val ∈ Ioo (0 : ℝ) 1) :
+    ¬ SquareBoundary p := by
+  rintro ((hx | hx) | (hy | hy))
+  · exact hX.1.ne' (congrArg Subtype.val hx)
+  · exact hX.2.ne (congrArg Subtype.val hx)
+  · exact hY.1.ne' (congrArg Subtype.val hy)
+  · exact hY.2.ne (congrArg Subtype.val hy)
+
+private theorem component_layout_in_chart (hj : 1 ≤ j) {Z S : Set (Vertex j)}
+    (hSize : 6 * (4 * Z.ncard + 1) < j+1)
+    (hS : Disjoint S (cleanCross Z)) (hConnected : ((graph j).induce S).Connected) :
+    ∃ k : Fin 3, ((layout hj).induce S).support ⊆ ProjectiveCharts.domain k := by
+  obtain ⟨x,_,hxb,hx,hX⟩ := clean_cut_pair Z false hSize
+  obtain ⟨y,_,hyb,hy,hY⟩ := clean_cut_pair Z true hSize
+  obtain ⟨u⟩ := hConnected.nonempty
+  let tagged (vertical : Bool) (lo : Fin (j+2)) := middleVertex vertical lo u.val
+  have tag_eq (vertical : Bool) (lo : Fin (j+2)) (hl : lo ∉ blocked Z (gridAxis vertical))
+      (hr : reflectIndex lo ∉ blocked Z (gridAxis vertical)) (p : Grid j) (hp : vertex p ∈ S) :
+      middle lo (gridAxis vertical p) ↔ tagged vertical lo :=
+    (middleVertex_vertex vertical lo p).symm.trans
+      (middleVertex_constant hS hConnected vertical lo hl hr ⟨vertex p,hp⟩ u)
+  let ArcIn (k : Fin 3) := ∀ (a b : Grid j), vertex a ∈ S → vertex b ∈ S →
+    (∀ vertical, adjacentIndices (gridAxis vertical a) (gridAxis vertical b)) →
+    ∀ t, arc a b t ∈ ProjectiveCharts.domain k
+  have by_axis (vertical : Bool) (lo : Fin (j+2)) (hlo : 2 * lo.val < j+1)
+      (hl : lo ∉ blocked Z (gridAxis vertical)) (hr : reflectIndex lo ∉ blocked Z (gridAxis vertical))
+      (hOut : ¬ tagged vertical lo) : ArcIn (if vertical then 1 else 0) := by
+    intro a b ha hb hclose t
+    have hmid := rawArc_off_midline hlo a b t vertical
+      (clean_cut_avoided hS vertical lo hl hr ha) (clean_cut_avoided hS vertical lo hl hr hb)
+      (hclose vertical) (fun h => hOut ((tag_eq vertical lo hl hr a ha).mp h))
+    cases vertical
+    · exact ProjectiveCharts.x_domain _ hmid
+    · exact ProjectiveCharts.y_domain _ hmid
+  have by_both (hMx : tagged false x) (hMy : tagged true y) : ArcIn 2 := by
+    intro a b ha hb _ t
+    have mx (p) (hp : vertex p ∈ S) := (tag_eq false x hx hX p hp).mpr hMx
+    have my (p) (hp : vertex p ∈ S) := (tag_eq true y hy hY p hp).mpr hMy
+    exact ProjectiveCharts.interior_domain _
+      (interior_of_axis_inside (rawArc_inside a b t false (mx a ha) (mx b hb))
+        (rawArc_inside a b t true (my a ha) (my b hb)))
+  have hex : ∃ k, ArcIn k := by
+    by_cases hMx : tagged false x
+    · by_cases hMy : tagged true y
+      · exact ⟨2,by_both hMx hMy⟩
+      · exact ⟨1,by_axis true y hyb hy hY hMy⟩
+    · exact ⟨0,by_axis false x hxb hx hX hMx⟩
+  obtain ⟨k,hk⟩ := hex
+  refine ⟨k,(layout hj).induce_support_subset S ?_ ?_⟩
+  · intro v hv
+    let a := representative v
+    have he : vertex a = v := vertex_representative v
+    have ha : vertex a ∈ S := he.symm ▸ hv
+    have hp := hk a a ha ha (fun _ => ⟨Nat.le_succ _,Nat.le_succ _⟩) 0
+    simpa only [arc_at_first,show point a = (layout hj).point v from congrArg Subtype.val he] using hp
+  · intro e
+    let b := edgeLift (inducedEdge S e)
+    have ha : vertex b.val.1 ∈ S := (((layout hj).induce S).first e).property
+    have hb : vertex b.val.2 ∈ S := (((layout hj).induce S).last e).property
+    rintro _ ⟨t,rfl⟩
+    exact hk _ _ ha hb (step_adjacentIndices b.property.1) t
+
+/-- A connected induced subgraph disjoint from all surviving complete rows
+and columns lies in a single affine chart of the projective plane. -/
+theorem planar_of_disjoint_cleanCross (hj : 1 ≤ j) {Z S : Set (Vertex j)}
+    (hSize : 6 * (4 * Z.ncard + 1) < j+1)
+    (hS : Disjoint S (cleanCross Z)) (hConnected : ((graph j).induce S).Connected) :
+    IsPlanar ((graph j).induce S) := by
+  obtain ⟨k,hk⟩ := component_layout_in_chart hj hSize hS hConnected
+  exact ⟨((layout hj).induce S).toPlaneEmbedding (ProjectiveCharts.chart k)
+    ((ProjectiveCharts.chart_continuousOn k).mono hk) ((ProjectiveCharts.chart_injOn k).mono hk)⟩
+
+/-- Once the surviving cross is non-planar, every other component is
+planar. The non-planar component is therefore uniquely determined. -/
+theorem uniqueNonplanarAfter_of_cleanCross (hj : 1 ≤ j) {b : ℕ}
+    (hSize : 6 * (4 * b + 1) < j+1)
+    (hn : ∀ Z : Set (Vertex j), Z.ncard ≤ b → ¬ IsPlanar ((graph j).induce (cleanCross Z))) :
+    UniqueNonplanarAfter (graph j) b := by
+  intro Z hZ
+  have hSmall : 6 * (4 * Z.ncard + 1) < j+1 := by omega
+  obtain ⟨C,hC⟩ := subset_componentRegion (cleanCross_connected hj (by omega : 2*Z.ncard < j+2))
+    (cleanCross_avoids Z)
+  refine ⟨C,fun hp => hn Z hZ (hp.ofEmbedding ((graph j).induceHomOfLE hC)),?_⟩
+  intro D hD
+  by_contra hne
+  have hDis : Disjoint (componentRegion Z D) (cleanCross Z) := by
+    refine Set.disjoint_left.mpr ?_
+    rintro v ⟨x,hx,rfl⟩ hv
+    obtain ⟨y,hy,he⟩ := hC hv
+    have hyx : y = x := Subtype.ext he
+    subst y
+    rw [ConnectedComponent.mem_supp_iff] at hx hy
+    exact hne (hx.symm.trans hy)
+  exact hD (planar_of_disjoint_cleanCross hj hSmall hDis (componentRegion_connected D))
 
 end
 
