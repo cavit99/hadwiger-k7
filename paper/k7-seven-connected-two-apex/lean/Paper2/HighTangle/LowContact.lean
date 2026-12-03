@@ -432,6 +432,36 @@ theorem count_low_contacts {I : Type} [Finite I] [Finite V] (A W : Set V)
 def componentVertices {X : Set V} (D : (delete G X).ConnectedComponent) : Set V :=
   Subtype.val '' D.supp
 
+/-- The vertices of a component of a vertex-deleted graph induce a connected
+subgraph of the host. -/
+theorem componentVertices_connected {X : Set V} (D : (delete G X).ConnectedComponent) :
+    (G.induce (componentVertices D)).Connected := by
+  let map : D.toSimpleGraph →g G.induce (componentVertices D) :=
+    ⟨fun v => ⟨v.val.val, v.val, v.2, rfl⟩, fun h => h⟩
+  apply D.connected_toSimpleGraph.map map
+  rintro ⟨v, w, hw, rfl⟩
+  exact ⟨⟨w, hw⟩, rfl⟩
+
+/-- Distinct components have disjoint vertex sets in the host. -/
+theorem componentVertices_disjoint {X : Set V} :
+    Pairwise fun D E : (delete G X).ConnectedComponent =>
+      Disjoint (componentVertices D) (componentVertices E) := by
+  intro D E hne
+  refine Set.disjoint_left.2 ?_
+  rintro _ ⟨v, hv, rfl⟩ ⟨w, hw, he⟩
+  have hvw : w = v := Subtype.ext he
+  subst w
+  exact hne (hv.symm.trans hw)
+
+/-- Every external neighbour of a component belongs to the deletion set. -/
+theorem componentVertices_boundary_subset {X : Set V} (D : (delete G X).ConnectedComponent) :
+    boundary G (componentVertices D) ⊆ X := by
+  intro x hx
+  by_contra hx'
+  obtain ⟨y, ⟨v, hv, rfl⟩, hxy⟩ := hx.2
+  have hm : ⟨x, hx'⟩ ∈ D.supp := D.mem_supp_of_adj_mem_supp hv hxy.symm
+  exact hx.1 ⟨⟨x, hx'⟩, hm, rfl⟩
+
 /-- Reduction of Lemma 2.1(2) to its four-attachment case. The component
 neighbourhood outside each component is computed in the original graph. -/
 theorem low_contact_of_four_attachment_bound [Finite V]
@@ -449,31 +479,11 @@ theorem low_contact_of_four_attachment_bound [Finite V]
   let := Finite.of_surjective J.connectedComponentMk (fun D => D.exists_rep)
   have inside (D : J.ConnectedComponent) : componentVertices D ⊆ (A ∪ W)ᶜ :=
     fun _ ⟨v, _, he⟩ => he ▸ v.2
-  have hcomp (D : J.ConnectedComponent) : (G.induce (componentVertices D)).Connected := by
-    let map : D.toSimpleGraph →g G.induce (componentVertices D) :=
-      ⟨fun v => ⟨v.val.val, v.val, v.2, rfl⟩, fun h => h⟩
-    apply D.connected_toSimpleGraph.map map
-    rintro ⟨v, w, hw, rfl⟩
-    exact ⟨⟨w, hw⟩, rfl⟩
-  have hdisjoint : Pairwise fun D E : J.ConnectedComponent =>
-      Disjoint (componentVertices D) (componentVertices E) := by
-    intro D E hne
-    refine Set.disjoint_left.2 ?_
-    rintro _ ⟨v, hv, rfl⟩ ⟨w, hw, he⟩
-    have hvw : w = v := Subtype.ext he
-    subst w
-    exact hne (hv.symm.trans hw)
-  have hsep (D : J.ConnectedComponent) : boundary G (componentVertices D) ⊆ A ∪ W := by
-    intro x hx
-    by_contra hx'
-    obtain ⟨y, ⟨v, hv, rfl⟩, hxy⟩ := hx.2
-    have hm : ⟨x, hx'⟩ ∈ D.supp := D.mem_supp_of_adj_mem_supp hv hxy.symm
-    exact hx.1 ⟨⟨x, hx'⟩, hm, rfl⟩
   have hmin (D : J.ConnectedComponent) : 4 ≤ (boundary G (componentVertices D) ∩ A).ncard :=
     boundary_exceptional_card hG hW (by
       obtain ⟨v, hv⟩ := D.nonempty_supp
       exact ⟨v.val, v, hv, rfl⟩)
-      (Set.disjoint_left.2 (fun _ h hw => inside D h (Or.inr hw))) (hsep D) (hcontact D)
+      (Set.disjoint_left.2 (fun _ h hw => inside D h (Or.inr hw))) (componentVertices_boundary_subset D) (hcontact D)
   apply count_low_contacts A W (fun D : J.ConnectedComponent => componentVertices D) hcontact
   intro U hU
   by_cases h4 : U.ncard = 4
@@ -489,8 +499,8 @@ theorem low_contact_of_four_attachment_bound [Finite V]
     rw [hD] at hm
     omega
   have hfiber := large_attachment_class_le (I := I) hG hfree U
-    (fun D => componentVertices D.val) hU' (fun D => hcomp D.val)
-    (fun _ _ hDE => hdisjoint (fun he => hDE (Subtype.ext he))) (fun D => by
+    (fun D => componentVertices D.val) hU' (fun D => componentVertices_connected D.val)
+    (fun _ _ hDE => componentVertices_disjoint (fun he => hDE (Subtype.ext he))) (fun D => by
       rw [← show boundary G (componentVertices D.val) ∩ A = U from D.2]
       exact inter_subset_left)
   rw [Nat.card_coe_set_eq] at hfiber

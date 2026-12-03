@@ -49,6 +49,11 @@ import Lean
 #print axioms Paper2.HighTangle.k7_minor_of_inseparable_marks
 #print axioms Paper2.HighTangle.threeInseparable_delete_four
 #print axioms Paper2.HighTangle.four_common_neighbours_le
+#print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate_relative
+#print axioms Paper2.HighTangle.componentVertices_connected
+#print axioms Paper2.HighTangle.componentVertices_disjoint
+#print axioms Paper2.HighTangle.componentVertices_boundary_subset
+#print axioms Paper2.HighTangle.low_contact_components
 #print axioms Paper2.HighTangle.large_attachment_class_le
 #print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
 #print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
@@ -127,6 +132,11 @@ run_cmd do
       ``Paper2.HighTangle.k7_minor_of_inseparable_marks,
       ``Paper2.HighTangle.threeInseparable_delete_four,
       ``Paper2.HighTangle.four_common_neighbours_le,
+      ``Paper2.HighTangle.small_contact_blocks_do_not_separate_relative,
+      ``Paper2.HighTangle.componentVertices_connected,
+      ``Paper2.HighTangle.componentVertices_disjoint,
+      ``Paper2.HighTangle.componentVertices_boundary_subset,
+      ``Paper2.HighTangle.low_contact_components,
       ``Paper2.HighTangle.large_attachment_class_le,
       ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
       ``Paper2.HighTangle.four_fan_of_internal_connectivity,

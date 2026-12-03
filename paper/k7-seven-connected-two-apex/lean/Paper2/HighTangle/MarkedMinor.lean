@@ -167,4 +167,242 @@ theorem four_common_neighbours_le (hG : IsSevenConnected G) (hfree : ¬ HasK7Min
     (by omega) (fun a ha => ha))
 
 
+private theorem marked_contraction_bound {W : Type} [Finite W] {H : SimpleGraph W}
+    (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (Q : MinorModel H G) (root : Fin 4 ↪ W) (M : Set W)
+    (hcover : ⋃ j, Q.bag j = univ)
+    (hreflect : ∀ j k, j ≠ k → ∀ x ∈ Q.bag j, ∀ y ∈ Q.bag k, G.Adj x y → H.Adj j k)
+    (hrootM : Disjoint (range root) M)
+    (hroot : ∀ j ∈ M, ∀ i, H.Adj (root i) j)
+    (hsingle : ∀ j ∉ M, (Q.bag j).ncard ≤ 1)
+    (hcontact : ∀ j ∈ M, (boundary G (Q.bag j) \ ⋃ i, Q.bag (root i)).ncard ≤ 3)
+    (hindependent : ∀ j ∈ M, ∀ k ∈ M, ¬ H.Adj j k) : M.ncard ≤ 97 := by
+  classical
+  let T : Set ↥(range root)ᶜ := Subtype.val ⁻¹' M
+  have he : Subtype.val '' T = M := by
+    ext x
+    constructor
+    · rintro ⟨v, hv, rfl⟩
+      exact hv
+    · intro hx
+      exact ⟨⟨x, fun hr => Set.disjoint_left.1 hrootM hr hx⟩, hx, rfl⟩
+  have ht : T.ncard = M.ncard := by rw [← he, ncard_image_of_injective _ Subtype.val_injective]
+  suffices hT : ThreeInseparable (delete H (range root)) T by
+    by_contra! hn
+    exact hfree ((k7_minor_of_inseparable_marks root T hT (by omega) (fun j hj => hroot j.val hj)).trans ⟨Q⟩)
+  intro Z hZ x hx y hy
+  rcases path_or_shores Z hx.2 hy.2 with h | ⟨L, R, hxL, hyR, hLR, hLRcov, hLRno⟩
+  · exact h
+  exfalso
+  let A : Set V := ⋃ j : L, Q.bag j.val.val
+  let B : Set V := ⋃ j : R, Q.bag j.val.val
+  let _ : Fintype Z := Fintype.ofFinite Z
+  let I := Fin 4 ⊕ Z
+  let f : I → W := Sum.elim root (fun j => j.val.val)
+  have hfin : Fintype.card I < 7 := by
+    have hcZ : Fintype.card Z = Z.ncard := Set.fintypeCard_eq_ncard Z
+    change Fintype.card (Fin 4 ⊕ Z) < 7
+    rw [Fintype.card_sum, Fintype.card_fin, hcZ]
+    omega
+  have hfinj : Function.Injective f := by
+    intro i j heq
+    rcases i with i | i <;> rcases j with j | j
+    · exact congrArg Sum.inl (root.injective heq)
+    · exact (j.val.2 ⟨i, heq⟩).elim
+    · exact (i.val.2 ⟨j, heq.symm⟩).elim
+    · exact congrArg Sum.inr (Subtype.ext (Subtype.ext heq))
+  have sep_ne {L' : Set ↥(range root)ᶜ} (hsub : L' ⊆ Zᶜ)
+      (j : L') (i : I) : j.val.val ≠ f i := by
+    intro heq
+    cases i with
+    | inl i => exact j.val.2 ⟨i, heq.symm⟩
+    | inr i => exact (hsub j.2) (show j.val ∈ Z from (Subtype.ext heq).symm ▸ i.2)
+  have hLsub : L ⊆ Zᶜ := hLRcov ▸ subset_union_left
+  have hRsub : R ⊆ Zᶜ := hLRcov ▸ subset_union_right
+  have hD : Pairwise fun i j => Disjoint (Q.bag (f i)) (Q.bag (f j)) :=
+    fun i j h => Q.disjoint (fun heq => h (hfinj heq))
+  have hA (i : I) : Disjoint A (Q.bag (f i)) := by
+    refine Set.disjoint_left.2 ?_
+    intro v hv hi
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hv
+    exact Set.disjoint_left.1 (Q.disjoint (sep_ne hLsub j i)) hj hi
+  have hB (i : I) : Disjoint B (Q.bag (f i)) := by
+    refine Set.disjoint_left.2 ?_
+    intro v hv hi
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hv
+    exact Set.disjoint_left.1 (Q.disjoint (sep_ne hRsub j i)) hj hi
+  have hneq (j : L) (k : R) : j.val.val ≠ k.val.val := by
+    intro heq
+    exact Set.disjoint_left.1 hLR j.2 (show j.val ∈ R from (Subtype.ext heq).symm ▸ k.2)
+  have hab : Disjoint A B := by
+    refine Set.disjoint_left.2 ?_
+    intro v hv hw
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hv
+    obtain ⟨k, hk⟩ := mem_iUnion.1 hw
+    exact Set.disjoint_left.1 (Q.disjoint (hneq j k)) hj hk
+  have hno : ∀ l ∈ A, ∀ r ∈ B, ¬ G.Adj l r := by
+    intro l hl r hr e
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hl
+    obtain ⟨k, hk⟩ := mem_iUnion.1 hr
+    exact hLRno j.val j.2 k.val k.2 (hreflect _ _ (hneq j k) _ hj _ hk e)
+  have hcov : A ∪ B ∪ ⋃ i, Q.bag (f i) = univ := by
+    apply eq_univ_of_forall
+    intro v
+    obtain ⟨w, hw⟩ := mem_iUnion.1 (show v ∈ ⋃ j, Q.bag j from hcover.symm ▸ mem_univ v)
+    by_cases hg : w ∈ range root
+    · obtain ⟨i, rfl⟩ := hg
+      exact Or.inr (mem_iUnion.2 ⟨Sum.inl i, hw⟩)
+    let w' : ↥(range root)ᶜ := ⟨w, hg⟩
+    by_cases hw' : w' ∈ Z
+    · exact Or.inr (mem_iUnion.2 ⟨Sum.inr (⟨w', hw'⟩ : Z), hw⟩)
+    have hwLR : w' ∈ L ∪ R := hLRcov.symm ▸ hw'
+    rcases hwLR with hl | hr
+    · exact Or.inl (Or.inl (mem_iUnion.2 ⟨⟨w', hl⟩, hw⟩))
+    · exact Or.inl (Or.inr (mem_iUnion.2 ⟨⟨w', hr⟩, hw⟩))
+  have rel_contact (i : I) (hi : f i ∈ M) :
+      (boundary G (Q.bag (f i)) ∩ (A ∪ B)).ncard ≤ 3 := by
+    apply (ncard_le_ncard ?_).trans (hcontact _ hi)
+    intro v hv
+    refine ⟨hv.1, ?_⟩
+    intro hu
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hu
+    exact hv.2.elim (fun ha => Set.disjoint_left.1 (hA (Sum.inl j)) ha hj)
+      (fun hb => Set.disjoint_left.1 (hB (Sum.inl j)) hb hj)
+  have mark_no {j k : W} (hj : j ∈ M) (hk : k ∈ M) (hne : j ≠ k)
+      (u : V) (hu : u ∈ Q.bag j) (v : V) (hv : v ∈ Q.bag k) : ¬ G.Adj u v :=
+    fun h => hindependent j hj k hk (hreflect j k hne u hu v hv h)
+  obtain ⟨l⟩ := (Q.connected x.val).nonempty
+  obtain ⟨r⟩ := (Q.connected y.val).nonempty
+  have hl : l.val ∈ A := mem_iUnion.2 ⟨⟨x, hxL⟩, l.2⟩
+  have hr : r.val ∈ B := mem_iUnion.2 ⟨⟨y, hyR⟩, r.2⟩
+  refine small_contact_blocks_do_not_separate_relative hG hfin A B (fun i => Q.bag (f i))
+    (fun i => f i ∈ M) hcov hab hA hB hD hno (fun i => hsingle (f i)) rel_contact
+    (fun i j hi hj hij => mark_no hi hj (fun heq => hij (hfinj heq))) l.val r.val hl hr ?_
+  intro i hi
+  constructor
+  · rintro ⟨_, v, hv, hadj⟩
+    exact mark_no hx.1 hi (sep_ne hLsub ⟨x, hxL⟩ i) l.val l.2 v hv hadj
+  · rintro ⟨_, v, hv, hadj⟩
+    exact mark_no hy.1 hi (sep_ne hRsub ⟨y, hyR⟩ i) r.val r.2 v hv hadj
+
+
+private theorem four_attachment_class_le {I : Type} [Finite I]
+    (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G) (U : Set V) (hU : U.ncard = 4)
+    (D : I → Set V) (hD : ∀ i, (G.induce (D i)).Connected)
+    (hdis : Pairwise fun i j => Disjoint (D i) (D j))
+    (hadj : ∀ i j, i ≠ j → ∀ x ∈ D i, ∀ y ∈ D j, ¬ G.Adj x y)
+    (hUadj : ∀ i, U ⊆ boundary G (D i))
+    (hc : ∀ i, (boundary G (D i) \ U).ncard ≤ 3) : Nat.card I ≤ 97 := by
+  classical
+  let S : Set V := (⋃ i, D i)ᶜ
+  let W := I ⊕ S
+  let bag : W → Set V := Sum.elim D (fun x => {x.val})
+  let H : SimpleGraph W :=
+    { Adj := fun i j => i ≠ j ∧ ∃ x ∈ bag i, ∃ y ∈ bag j, G.Adj x y
+      symm := ⟨fun i j ⟨hne, x, hx, y, hy, h⟩ => ⟨hne.symm, y, hy, x, hx, h.symm⟩⟩
+      loopless := ⟨fun _ h => h.1 rfl⟩ }
+  let Q : MinorModel H G :=
+    { bag := bag
+      connected := by
+        rintro (i | x)
+        · exact hD i
+        · exact (connected_iff (G.induce {x.val})).2 ⟨Preconnected.of_subsingleton, ⟨⟨x.val, rfl⟩⟩⟩
+      disjoint := by
+        rintro (i | x) (j | y) hne
+        · exact hdis (fun he => hne (congrArg Sum.inl he))
+        · exact disjoint_singleton_right.2 (fun h => y.2 (mem_iUnion.2 ⟨i, h⟩))
+        · exact disjoint_singleton_left.2 (fun h => x.2 (mem_iUnion.2 ⟨j, h⟩))
+        · exact disjoint_singleton.2 (fun h => hne (congrArg Sum.inr (Subtype.ext h)))
+      contact := by
+        intro i j h
+        exact h.2 }
+  have hcov : ⋃ j, Q.bag j = univ := by
+    apply eq_univ_of_forall
+    intro x
+    by_cases hi : x ∈ ⋃ i, D i
+    · obtain ⟨i, hi⟩ := mem_iUnion.1 hi
+      exact mem_iUnion.2 ⟨Sum.inl i, hi⟩
+    · exact mem_iUnion.2 ⟨Sum.inr (⟨x, hi⟩ : S), rfl⟩
+  let _ : Fintype U := Fintype.ofFinite U
+  let e : Fin 4 ≃ U := (Fintype.equivFinOfCardEq (by rwa [Set.fintypeCard_eq_ncard])).symm
+  have huS : U ⊆ S := by
+    intro x hx h
+    obtain ⟨i, hi⟩ := mem_iUnion.1 h
+    exact (hUadj i hx).1 hi
+  let root : Fin 4 ↪ W := ⟨fun i => Sum.inr ⟨(e i).val, huS (e i).2⟩,
+    by
+      intro i j he
+      have hinj : (⟨(e i).val, huS (e i).2⟩ : S) = ⟨(e j).val, huS (e j).2⟩ :=
+        Sum.inr.inj he
+      exact e.injective (Subtype.ext (congrArg (fun v : S => v.val) hinj))⟩
+  let M : Set W := range (Sum.inl : I → W)
+  have hrootM : Disjoint (range root) M := by
+    refine Set.disjoint_left.2 ?_
+    rintro w ⟨j, rfl⟩ ⟨i, he⟩
+    exact Sum.inl_ne_inr he
+  have hroot : ∀ j ∈ M, ∀ i, H.Adj (root i) j := by
+    rintro _ ⟨j, rfl⟩ i
+    obtain ⟨v, hv, hadj⟩ := (hUadj j (e i).2).2
+    exact ⟨Sum.inr_ne_inl, (e i).val, rfl, v, hv, hadj⟩
+  have hsingle : ∀ j ∉ M, (Q.bag j).ncard ≤ 1 := by
+    rintro (j | v) hj
+    · exact (hj ⟨j, rfl⟩).elim
+    · exact (ncard_singleton v.val).le
+  have hUeq : (⋃ i, Q.bag (root i)) = U := by
+    ext v
+    constructor
+    · intro hv
+      obtain ⟨i, hi⟩ := mem_iUnion.1 hv
+      exact (show v = (e i).val from hi).symm ▸ (e i).2
+    · intro hv
+      obtain ⟨i, he⟩ := e.surjective ⟨v, hv⟩
+      exact mem_iUnion.2 ⟨i, (congrArg Subtype.val he).symm⟩
+  have hcontact : ∀ j ∈ M, (boundary G (Q.bag j) \ ⋃ i, Q.bag (root i)).ncard ≤ 3 := by
+    rintro _ ⟨i, rfl⟩
+    rw [hUeq]
+    exact hc i
+  have hindep : ∀ j ∈ M, ∀ k ∈ M, ¬ H.Adj j k := by
+    rintro _ ⟨j, rfl⟩ _ ⟨k, rfl⟩ ⟨hne, x, hx, y, hy, hxy⟩
+    exact hadj j k (fun h => hne (congrArg Sum.inl h)) x hx y hy hxy
+  have h := marked_contraction_bound hG hfree Q root M hcov
+    (fun _ _ hne x hx y hy hadj => ⟨hne, x, hx, y, hy, hadj⟩)
+    hrootM hroot hsingle hcontact hindep
+  rwa [show M.ncard = Nat.card I from ncard_range_of_injective Sum.inl_injective] at h
+
+
+/-- Lemma 2.1(2). Components off the exceptional set and the core, with at
+most three contacts each in the core, have bounded number and total contacts. -/
+theorem low_contact_components (hG : IsSevenConnected G) (hfree : ¬ HasK7Minor G)
+    (A W : Set V) (hW : 4 ≤ W.ncard)
+    (hcontact : ∀ D : (delete G (A ∪ W)).ConnectedComponent,
+      (boundary G (componentVertices D) ∩ W).ncard ≤ 3) :
+    Nat.card (delete G (A ∪ W)).ConnectedComponent ≤ 97 * 2 ^ A.ncard ∧
+      (⋃ D : (delete G (A ∪ W)).ConnectedComponent, boundary G (componentVertices D) ∩ W).ncard ≤
+        291 * 2 ^ A.ncard := by
+  classical
+  let J := delete G (A ∪ W)
+  let _ := Finite.of_surjective J.connectedComponentMk (fun D => D.exists_rep)
+  apply low_contact_of_four_attachment_bound hG hfree A W hW hcontact
+  intro U _ hU4
+  let I := {D : J.ConnectedComponent | boundary G (componentVertices D) ∩ A = U}
+  have edges (D E : J.ConnectedComponent) (hne : D ≠ E) :
+      ∀ x ∈ componentVertices D, ∀ y ∈ componentVertices E, ¬ G.Adj x y := by
+    rintro x ⟨v, hv, rfl⟩ y ⟨w, hw, rfl⟩ h
+    have hu := D.mem_supp_of_adj_mem_supp hv (show J.Adj v w from h)
+    exact hne (hu.symm.trans hw)
+  have hsub (i : I) : U ⊆ boundary G (componentVertices i.val) := by
+    rw [← i.2]
+    exact inter_subset_left
+  have hcontacts (i : I) : (boundary G (componentVertices i.val) \ U).ncard ≤ 3 := by
+    apply (ncard_le_ncard ?_).trans (hcontact i.val)
+    intro x hx
+    refine ⟨hx.1, (componentVertices_boundary_subset i.val hx.1).resolve_left ?_⟩
+    exact fun h => hx.2 (i.2 ▸ ⟨hx.1, h⟩)
+  have h := four_attachment_class_le hG hfree U hU4 (fun i : I => componentVertices i.val)
+    (fun i => componentVertices_connected i.val)
+    (fun _ _ h => componentVertices_disjoint (fun he => h (Subtype.ext he)))
+    (fun i j h => edges i.val j.val (fun he => h (Subtype.ext he))) hsub hcontacts
+  rwa [Nat.card_coe_set_eq] at h
+
+
 end Paper2.HighTangle
