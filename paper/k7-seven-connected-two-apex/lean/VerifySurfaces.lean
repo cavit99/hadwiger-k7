@@ -344,3 +344,4 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar_of_chart
 #check_surface_axioms Paper2.Surfaces.SimpleDrawing.isPlanar
 #check_surface_axioms Paper2.Surfaces.spaced_edges_along_walk
+#check_surface_axioms Paper2.Surfaces.klein_isClosedSurface
