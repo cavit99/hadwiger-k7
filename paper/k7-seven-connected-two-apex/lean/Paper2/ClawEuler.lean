@@ -207,12 +207,6 @@ theorem crossFan_planar (hp : IsPlanar (C.pageFan i)) : IsPlanar (C.crossFan i) 
 
 end IsolatedRailClaw
 
-/-- The bipartite planar edge inequality from Euler's formula. The
-lower order hypothesis allows disconnected graphs and isolated vertices. -/
-def BipartiteEulerBound : Prop :=
-  ∀ {W : Type} [Finite W] (J : SimpleGraph W), 3 ≤ order W → IsPlanar J → J.Colorable 2 →
-    edgeCount J ≤ 2 * order W - 4
-
 namespace IsolatedRailClaw
 
 variable (C : IsolatedRailClaw D hab)

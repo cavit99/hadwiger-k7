@@ -37,3 +37,4 @@ public import Paper2.CapDiscCleanup
 public import Paper2.CylinderCrosses
 public import Paper2.CylinderTail
 public import Paper2.ExtremeTriple
+public import Paper2.GroupedComponentOrder

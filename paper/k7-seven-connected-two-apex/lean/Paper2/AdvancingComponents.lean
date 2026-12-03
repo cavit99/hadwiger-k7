@@ -46,7 +46,8 @@ theorem isolated_claw_of_large_degree [Finite V] (hG : IsSevenConnected G)
     (hfree : ¬ HasK7Minor G) (hq : 7 ≤ q) (hn : 1000 * (q + 2) < n)
     (j : Fin n) (o : D.movingRails) (hd : 3 ≤ ((D.advancingGraph j).neighborSet o).ncard)
     {a b : Fin (n + 1)} (hab : a < b) :
-    Nonempty (IsolatedRailClaw D hab) := by
+    ∃ C : IsolatedRailClaw D hab,
+      ∀ i : Fin 3, D.BridgeAdjacent hab.le (C.label 0) (C.label i.succ) := by
   classical
   obtain ⟨leaves, hLeaves, cardLeaves⟩ := Set.exists_subset_card_eq hd
   have hFin : Nat.card leaves = 3 := by rw [Nat.card_coe_set_eq, cardLeaves]
@@ -114,11 +115,12 @@ theorem isolated_claw_of_large_degree [Finite V] (hG : IsSevenConnected G)
     · exact D.bridgeAdjacent_symm _ (ladj s)
     · exact D.bridgeAdjacent_symm _ leafEdge
     · exact (huv rfl).elim
-  refine ⟨⟨σ, fun i => neq_of_not_stationary hom hab (moving i), isolate, ?_⟩⟩
-  intro i j hne edge
-  change D.BridgeAdjacent hab.le (Fin.cases o.val L i.succ) (Fin.cases o.val L j.succ) at edge
-  rw [Fin.cases_succ, Fin.cases_succ] at edge
-  exact no_edge hne edge
+  refine ⟨⟨σ, fun i => neq_of_not_stationary hom hab (moving i), isolate, ?_⟩, ?_⟩
+  · intro i j hne edge
+    change D.BridgeAdjacent hab.le (Fin.cases o.val L i.succ) (Fin.cases o.val L j.succ) at edge
+    rw [Fin.cases_succ, Fin.cases_succ] at edge
+    exact no_edge hne edge
+  · exact fun i => hom.bridgeAdjacent_in_slab hab j (hadj i.succ (Fin.succ_ne_zero _))
 
 omit hom
 

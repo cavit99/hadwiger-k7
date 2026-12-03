@@ -13,6 +13,11 @@ namespace Paper2
 
 open SimpleGraph
 
+/-- The bipartite planar edge inequality from Euler's formula. -/
+def BipartiteEulerBound : Prop :=
+  ∀ {W : Type} [Finite W] (J : SimpleGraph W), 3 ≤ order W → IsPlanar J → J.Colorable 2 →
+    edgeCount J ≤ 2 * order W - 4
+
 /-- Literature inputs used by the introduction. The manuscript's own
 structural theorems are passed separately as `PaperObligations`. -/
 structure ExternalInputs : Prop where
@@ -21,6 +26,8 @@ structure ExternalInputs : Prop where
     ∀ {V : Type} [Finite V] (G : SimpleGraph V), 3 ≤ order V → IsPlanar G →
       edgeCount G ≤ 3 * order V - 6 ∧
         (edgeCount G = 3 * order V - 6 ↔ IsTriangulation G)
+  /-- The bipartite form of Euler's planar edge bound. -/
+  EulerBipartite : BipartiteEulerBound
   /-- The planar direction of Wagner's complete-minor exclusion. -/
   Wagner1937 :
     ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → ¬ IsMinor (clique 5) G

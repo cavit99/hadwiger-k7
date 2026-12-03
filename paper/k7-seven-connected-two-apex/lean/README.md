@@ -84,9 +84,12 @@ strict order bounds.
   [claw page separator](Paper2/ClawPage.lean) verifies both dummy-path
   exclusions and the host cut contradiction for an augmented page.
   [Page stability](Paper2/ClawStability.lean) applies KNTW Lemma 2.3
-  to the actual augmented graphs, and [page counting](Paper2/ClawEuler.lean)
-  gives the contradiction from the planar exterior fans and the
-  ordinary and bipartite Euler bounds.
+  to the actual augmented graphs. [Exterior fans](Paper2/ClawExteriorFan.lean)
+  use a crosscut and Schoenflies to put both real page rails on the
+  boundary before applying the two Euler inequalities. The resulting
+  [Lemma 5.6](Paper2/GroupedComponentOrder.lean) supplies the clean
+  interval and a path or cycle order on each advancing component, with
+  at least two rails in every component.
 - The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
   proves the exact neighbour-set saturation, both cases of the escape
   argument, and the resulting `K₇` model. It applies to an advancing
@@ -134,19 +137,18 @@ strict order bounds.
   `K₇` minor for the swapped pairing.
 
 The full bounded-treewidth theorem remains an explicit paper obligation.
-The repeated handoff exclusions and the passage from the augmented claw
-pages to the page inequalities still need to be composed. The cylindrical
-branch needs angular registration of the cleaned local annuli, the
-complementary host subgraph and the drawn-cylinder implication as a
-paper obligation. The path branch needs the extraction of the repeated
-marked blocks, the cap shifts and the marked ladder schedule, and
-the realisation of the rural sectors and off-face connectivity in the
-drawn strip. Sections 2–4 remain open in Lean.
+The cyclic branch reaches the drawn-cylinder implication of Theorem 5.3(1).
+The cylinder development proves the order obstruction for a contact-free
+interval and constructs the two cap societies in the singleton-contact case.
+The path development reaches the recurring literal pair or triple marks,
+with the cap shift and rural sector constructions still to be connected
+to the triple marks.
 
 ## Literature inputs
 
 [ExternalInputs](Paper2/External.lean) contains Euler's planar edge bound
-and its triangulation case (`Euler`), the planar exclusion of a
+and its triangulation case (`Euler`), the general bipartite planar
+edge bound (`EulerBipartite`), the planar exclusion of a
 five-clique minor (`Wagner1937`), the Four Colour Theorem (`RSST1997`),
 Mader's Satz 6 for seven colours (`Mader1968b`), and Mader's all-order
 edge bound (`Mader1968a`). The last field records the statement after
@@ -196,6 +198,7 @@ transitive GraphMinor source files. Mathlib archives are cached separately.
 | `GraphMinor.Thomas.LeanDecomp` | 8 |
 | `GraphMinor.GM10.TreeWidth` | 11 |
 | `GraphMinor.HP25.Web` | 5 |
+| `GraphMinor.Surface.PlaneDisc` | 20 |
 | `GraphMinor.Planar.Defs` | 178 |
 | `GraphMinor.Crossing.PlanarEuler` | 253 |
 | `GraphMinor.Wagner.PlanarBridge` | 2,416 |
@@ -209,4 +212,8 @@ Euler developments and Wagner's planarity bridge have larger transitive
 dependencies, including 19 `Compute` modules in the Euler and Wagner
 closures. The Euler module supplies the bound. The formalisation also
 needs the equality characterisation for Corollary 1.4. The project imports only the light
-modules above that its proofs use. [GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).
+modules above that its proofs use. The disc topology closure supplies the
+proved crosscut and Schoenflies theorems for Lemma 5.6. Lake replays five
+upstream linter warnings in the pinned `Surface.Crossing` and
+`Surface.CrossCut` modules.
+[GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).
