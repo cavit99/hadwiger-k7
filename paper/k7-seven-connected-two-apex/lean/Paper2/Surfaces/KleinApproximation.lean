@@ -4,6 +4,7 @@ public import Paper2.Surfaces.KleinClosedMesh
 public import Paper2.Surfaces.PolygonMetric
 public import Paper2.Surfaces.RobustMesh
 public import Paper2.Surfaces.TemplateCompletion
+public import Paper2.Surfaces.HegdeThomas
 
 /-! Uniform approximation by the concrete Klein-bottle triangulations. -/
 
@@ -125,6 +126,43 @@ theorem jump_minor_for_large_meshes
   exact k7_of_klein_jump N' u v
     ⟨u, (hN 0).1 (vertex_mem_patch j u hu), rfl⟩
     ⟨v, (hN 1).1 (vertex_mem_patch j v hv), rfl⟩ huv
+
+/-- The distant-jump threshold is uniform over all pairs at separation
+`δ`. The marked template can be chosen separately at each test pair. -/
+theorem far_jumps_for_large_meshes {δ : ℝ} (hδ : 0 < δ)
+    (hPlace : ∀ x y : SurfaceKind.klein.Space, x ≠ y →
+      ∃ T : CompactTemplate kleinMissing SurfaceKind.klein.Space,
+        x ∈ interior (T.disc 0) ∧ y ∈ interior (T.disc 1)) :
+    ∃ n : ℕ, 4 ≤ n ∧ ∀ j : MeshSize, n ≤ j.val →
+      ∀ u v : Vertex j.val, δ ≤ dist (vertexPoint (by have := j.property; omega) u)
+        (vertexPoint (by have := j.property; omega) v) →
+        HasK7Minor (HegdeThomas.addEdge (kleinMesh j.val) u v) := by
+  classical
+  let X := SurfaceKind.klein.Space × SurfaceKind.klein.Space
+  let K : Set X := {p | δ ≤ dist p.1 p.2}
+  have hK : IsCompact K := (isClosed_le continuous_const
+    (continuous_fst.dist continuous_snd)).isCompact
+  have hne (p : K) : p.val.1 ≠ p.val.2 := by
+    intro h
+    have hp := p.property
+    change δ ≤ dist p.val.1 p.val.2 at hp
+    rw [h, _root_.dist_self] at hp
+    exact hδ.not_ge hp
+  choose T hT₁ hT₂ using fun p : K => hPlace p.val.1 p.val.2 (hne p)
+  let O (p : K) : Set X := interior ((T p).disc 0) ×ˢ interior ((T p).disc 1)
+  have hO (p : K) : IsOpen (O p) := isOpen_interior.prod isOpen_interior
+  have cover : K ⊆ ⋃ p, O p := fun p hp =>
+    mem_iUnion.mpr ⟨⟨p,hp⟩, hT₁ ⟨p,hp⟩, hT₂ ⟨p,hp⟩⟩
+  obtain ⟨C, hC⟩ := hK.elim_finite_subcover O hO cover
+  choose n _ hn using fun p : K => jump_minor_for_large_meshes (T p)
+  refine ⟨max 4 (C.sup n), le_max_left _ _, ?_⟩
+  intro j hj u v huv
+  let pt := vertexPoint (show 0 < j.val by have := j.property; omega)
+  obtain ⟨p, hp, hmarks⟩ := mem_iUnion₂.mp (hC (show (pt u, pt v) ∈ K from huv))
+  have hlarge := (Finset.le_sup hp : n p ≤ C.sup n).trans ((le_max_right _ _).trans hj)
+  have huv' : u ≠ v := fun h => hδ.not_ge (by simpa [h] using huv)
+  exact hn p j hlarge _ le_sup_left u v (interior_subset hmarks.1) (interior_subset hmarks.2)
+    (Or.inr ⟨huv', Or.inl ⟨rfl,rfl⟩⟩)
 
 end
 

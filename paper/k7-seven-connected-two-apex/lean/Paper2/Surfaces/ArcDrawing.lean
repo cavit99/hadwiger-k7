@@ -67,7 +67,7 @@ def openEdge (e : E) : Set s.Space := A.arc e '' arcInterior
 
 def support : Set s.Space := range A.point ∪ ⋃ e, range (A.arc e)
 
-private theorem endpoint_or_interior (t : unitInterval) : t = 0 ∨ t = 1 ∨ t ∈ arcInterior := by
+theorem endpoint_or_interior (t : unitInterval) : t = 0 ∨ t = 1 ∨ t ∈ arcInterior := by
   by_cases h0 : t = 0
   · exact Or.inl h0
   by_cases h1 : t = 1
@@ -226,5 +226,109 @@ noncomputable def toLabelledDrawing : LabelledDrawing s inc where
       · exact ⟨1, A.at_last e⟩
 
 end ArcLayout
+
+namespace LabelledDrawing
+
+variable {s : SurfaceKind} {V E : Type} {inc : V → E → Prop} (D : LabelledDrawing s inc)
+
+/-- Recover a parametrisation of a loopless drawn edge, including its
+original open edge and the incidence labels of its endpoints. -/
+theorem exists_edge_parametrisation (e : E)
+    (hloopless : ∃ u v, u ≠ v ∧ inc u e ∧ inc v e) :
+    ∃ (u v : V) (γ : unitInterval → s.Space),
+      Continuous γ ∧ Function.Injective γ ∧ γ 0 = (D.vertex u).val ∧
+      γ 1 = (D.vertex v).val ∧ γ '' arcInterior = (D.edge e).val ∧
+      ∀ w, inc w e ↔ w = u ∨ w = v := by
+  let C := (D.edge e).val
+  have hC : C ∈ D.drawing.E := (D.edge e).property
+  rcases D.drawing.edge_cond C hC with ⟨a, b, _, hcap, f, h0, h1⟩ | ⟨a, ha, _⟩
+  · have hav : a ∈ D.drawing.V := (show a ∈ closure C ∩ D.drawing.V by rw [hcap]; simp).2
+    have hbv : b ∈ D.drawing.V := (show b ∈ closure C ∩ D.drawing.V by rw [hcap]; simp).2
+    let u := D.vertex.symm ⟨a, hav⟩
+    let v := D.vertex.symm ⟨b, hbv⟩
+    have hu : (D.vertex u).val = a := congrArg Subtype.val (D.vertex.apply_symm_apply ⟨a, hav⟩)
+    have hv : (D.vertex v).val = b := congrArg Subtype.val (D.vertex.apply_symm_apply ⟨b, hbv⟩)
+    let γ := fun t => (f t).val
+    have hc : Continuous γ := continuous_subtype_val.comp f.continuous
+    have hi : Function.Injective γ := fun _ _ h => f.injective (Subtype.ext h)
+    have image_eq : γ '' arcInterior = C := by
+      rw [← D.drawing.closure_diff_V hC]
+      ext x
+      constructor
+      · rintro ⟨t, ht, rfl⟩
+        refine ⟨(f t).property, ?_⟩
+        intro hx
+        have hend : γ t ∈ ({a,b} : Set s.Space) := hcap ▸ ⟨(f t).property, hx⟩
+        rcases hend with he | he
+        · have hz : t = 0 := hi (he.trans h0.symm)
+          have hlt := ht.1
+          rw [hz, show (0 : unitInterval).val = (0 : ℝ) from rfl] at hlt
+          exact (lt_irrefl (0 : ℝ)) hlt
+        · have ho : t = 1 := hi (he.trans h1.symm)
+          have hlt := ht.2
+          rw [ho, show (1 : unitInterval).val = (1 : ℝ) from rfl] at hlt
+          exact (lt_irrefl (1 : ℝ)) hlt
+      · intro hx
+        let t := f.symm ⟨x, hx.1⟩
+        have hEq : γ t = x := congrArg Subtype.val (f.apply_symm_apply ⟨x, hx.1⟩)
+        refine ⟨t, ?_, hEq⟩
+        rcases ArcLayout.endpoint_or_interior t with ht | ht | ht
+        · have he : x = a := hEq.symm.trans (by rw [ht]; exact h0)
+          exact (hx.2 (he.symm ▸ hav)).elim
+        · have he : x = b := hEq.symm.trans (by rw [ht]; exact h1)
+          exact (hx.2 (he.symm ▸ hbv)).elim
+        · exact ht
+    refine ⟨u, v, γ, hc, hi, h0.trans hu.symm, h1.trans hv.symm, image_eq, fun w => ?_⟩
+    rw [← D.incident]
+    constructor
+    · intro hw
+      have hw' : (D.vertex w).val ∈ ({a,b} : Set s.Space) :=
+        hcap ▸ ⟨hw, (D.vertex w).property⟩
+      exact hw'.imp (fun h => D.vertex.injective (Subtype.ext (h.trans hu.symm)))
+        (fun h => D.vertex.injective (Subtype.ext (h.trans hv.symm)))
+    · rintro (rfl | rfl)
+      · exact (show (D.vertex u).val ∈ closure C ∩ D.drawing.V by rw [hcap, hu]; simp).1
+      · exact (show (D.vertex v).val ∈ closure C ∩ D.drawing.V by rw [hcap, hv]; simp).1
+  · obtain ⟨u, v, hne, hu, hv⟩ := hloopless
+    have same (w : V) (hw : inc w e) : (D.vertex w).val = a := by
+      have hmem : (D.vertex w).val ∈ closure C ∩ D.drawing.V :=
+        ⟨(D.incident w e).2 hw, (D.vertex w).property⟩
+      rw [ha] at hmem
+      exact hmem
+    exact (hne (D.vertex.injective (Subtype.ext ((same u hu).trans (same v hv).symm)))).elim
+
+/-- Reparametrise all edges of a loopless drawing without moving any
+vertex or open edge. -/
+theorem exists_arcLayout (hloopless : ∀ e, ∃ u v, u ≠ v ∧ inc u e ∧ inc v e) :
+    ∃ A : ArcLayout s inc, (∀ u, A.point u = (D.vertex u).val) ∧
+      ∀ e, A.openEdge e = (D.edge e).val := by
+  classical
+  choose first last arc hc hi h0 h1 hImage hEnds using
+    fun e => D.exists_edge_parametrisation e (hloopless e)
+  let A : ArcLayout s inc := {
+    point := D.vertex.toEmbedding.trans ⟨Subtype.val, Subtype.val_injective⟩
+    first := first
+    last := last
+    incident := fun u e => hEnds e u
+    arc := arc
+    continuous := hc
+    injective := hi
+    at_first := h0
+    at_last := h1
+    avoids_vertices := by
+      intro e
+      rw [hImage e]
+      exact Set.disjoint_left.2 (by
+        rintro _ hx ⟨u, rfl⟩
+        exact ((D.edge e).property.2.1 hx).2 (D.vertex u).property)
+    disjoint := by
+      intro e f hef
+      rw [hImage e, hImage f]
+      exact Set.disjoint_left.2 (fun _ he hf =>
+        hef (D.edge.injective (Subtype.ext
+          (D.drawing.edge_eq_of_mem (D.edge e).property (D.edge f).property he hf)))) }
+  exact ⟨A, fun _ => rfl, hImage⟩
+
+end LabelledDrawing
 
 end Paper2.Surfaces

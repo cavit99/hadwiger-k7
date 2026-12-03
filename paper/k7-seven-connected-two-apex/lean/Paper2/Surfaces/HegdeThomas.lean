@@ -87,6 +87,21 @@ def graph : SimpleGraph (Option V) :=
   addEdge ⊥ (some v) none ⊔ SimpleGraph.fromRel (fun x y =>
     ∃ a b, G.Adj a b ∧ x = S.endpoint a b ∧ y = S.endpoint b a)
 
+theorem adj_endpoint {x y : V} (h : G.Adj x y) :
+    S.graph.Adj (S.endpoint x y) (S.endpoint y x) := by
+  refine Or.inr ⟨fun he => h.ne ?_, Or.inl ⟨x, y, h, rfl, rfl⟩⟩
+  simpa only [endpoint_getD] using congrArg (fun a : Option V => a.getD v) he
+
+theorem first_edge {x : V} (hx : x ∈ S.first) :
+    S.graph.Adj (some v) (some x) := by
+  have h : G.Adj v x := S.subset hx
+  simpa [endpoint, hx, h.ne.symm] using S.adj_endpoint h
+
+theorem second_edge {x : V} (hx : x ∈ G.neighborSet v) (hn : x ∉ S.first) :
+    S.graph.Adj none (some x) := by
+  have h : G.Adj v x := hx
+  simpa [endpoint, hn, h.ne.symm] using S.adj_endpoint h
+
 def Crosses (C : G.Subgraph) : Prop :=
   ∃ a ∈ S.first, ∃ b ∉ S.first, C.Adj v a ∧ C.Adj v b
 
