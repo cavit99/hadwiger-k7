@@ -31,3 +31,5 @@ public import Paper2.ExtTW2022.BoundaryOrderTransfer
 public import Paper2.ExtTW2022.CrossSplice
 public import Paper2.ExtTW2022.NodeSeparator
 public import Paper2.ExtTW2022.TightCrossPacking
+public import Paper2.ExtTW2022.NooseExterior
+public import Paper2.ExtTW2022.CleanNooseCut

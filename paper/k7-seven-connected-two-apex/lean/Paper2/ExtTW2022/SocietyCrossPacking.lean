@@ -77,7 +77,7 @@ private theorem sorted_prefix_is_segment {V : Type} {Ω : CyclicPerm V}
   · exact hContra hc.1 ha.1 hd' hb' hac hbd ha.2 hrd hCross.swap_left.swap_right
 
 /-- A cross of `Ω` drawn by walks with all their vertices in `U`. -/
-def HasCrossIn {V : Type} (G : SimpleGraph V) (Ω : CyclicPerm V) (U : Set V) : Prop :=
+@[expose] def HasCrossIn {V : Type} (G : SimpleGraph V) (Ω : CyclicPerm V) (U : Set V) : Prop :=
   ∃ a c b d : V, ∃ p : G.Walk a c, ∃ q : G.Walk b d,
     p.IsPath ∧ q.IsPath ∧ Disjoint (twWalkVertices p) (twWalkVertices q) ∧
     Ω.Crosses a c b d ∧ twWalkVertices p ∪ twWalkVertices q ⊆ U

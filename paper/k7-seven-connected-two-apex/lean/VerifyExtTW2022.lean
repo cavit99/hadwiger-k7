@@ -86,3 +86,6 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.exists_node_separator_of_rim_separator
 #check_tw_axioms Paper2.ExtTW2022.exists_minimum_node_separator_linkage
 #check_tw_axioms Paper2.ExtTW2022.tight_inner_crosses_or_small_deletion
+#check_tw_axioms Paper2.ExtTW2022.exists_noose_separation_with_drawing
+#check_tw_axioms Paper2.ExtTW2022.cross_pulls_back_through_clean_noose
+#check_tw_axioms Paper2.ExtTW2022.vortexFreeSide_of_crossFree_inner_cut
