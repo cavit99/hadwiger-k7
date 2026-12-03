@@ -473,6 +473,14 @@ import Lean
 #print axioms Paper2.HighTangle.working_disc_in_chart
 #print axioms Paper2.HighTangle.plant_marked_receiver_and_literal_collar
 #print axioms Paper2.HighTangle.realize_template_in_marked_receiver
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.vertex_mem_of_subdrawing_trace
+#print axioms Paper2.HighTangle.disjoint_packed_fan_tails
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.reroute_packed_fans
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.cons_trace_subset_disc
+#print axioms Paper2.HighTangle.SurfaceGraphDrawing.cons_pathImage_exterior
+#print axioms Paper2.HighTangle.planar_of_guarded_prefix_fans
+#print axioms Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans
+#print axioms Paper2.HighTangle.high_tangle_of_one_dispersed
 
 open Lean Elab Command in
 run_cmd do
@@ -947,7 +955,15 @@ run_cmd do
       ``Paper2.HighTangle.cycle_trace_in_chart,
       ``Paper2.HighTangle.working_disc_in_chart,
       ``Paper2.HighTangle.plant_marked_receiver_and_literal_collar,
-      ``Paper2.HighTangle.realize_template_in_marked_receiver] do
+      ``Paper2.HighTangle.realize_template_in_marked_receiver,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.vertex_mem_of_subdrawing_trace,
+      ``Paper2.HighTangle.disjoint_packed_fan_tails,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.reroute_packed_fans,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.cons_trace_subset_disc,
+      ``Paper2.HighTangle.SurfaceGraphDrawing.cons_pathImage_exterior,
+      ``Paper2.HighTangle.planar_of_guarded_prefix_fans,
+      ``Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans,
+      ``Paper2.HighTangle.high_tangle_of_one_dispersed] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

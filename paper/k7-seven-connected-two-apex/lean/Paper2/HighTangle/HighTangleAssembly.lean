@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.CleanDiscThreshold
 public import Paper2.HighTangle.CleanWallFanPacking
+public import Paper2.HighTangle.GuardedLadder
 
 @[expose] public section
 
@@ -32,5 +33,16 @@ theorem high_tangle_of_receiver_and_packed_fans (D : ArrangementProjection)
   rcases clean A₀.ncard cut hc hfree le_rfl with htwo | ⟨_, C, ⟨S⟩⟩
   · exact htwo
   · exact ladder cut S hc hfree (pack A₀.ncard cut S hc hfree)
+
+/-- The high-tangle conclusion once the one-dispersed-apex implication
+has been established. All other inputs are the cited theorems or the
+explicit spherical reduction and vortex surgery from Section 3. -/
+theorem high_tangle_of_one_dispersed (D : ArrangementProjection)
+    (ext : HighTangleExternalInputs D) (sphere : SphereOnlyTangle D) (surgery : VortexSurgery D)
+    (one : OneDispersedInClearedCut) : HighTangleConclusion := by
+  let _ : ConnectedSpace SphereSpace := sphereSpace_isSphere.some.connectedSpace_iff.2 inferInstance
+  apply high_tangle_of_receiver_and_packed_fans D ext sphere surgery one
+  intro n a₁ u₁ b₁ h b guards width G T A₀ cut C S hc hfree pack
+  exact S.two_apex_of_packed_fans ext.DKW2012 ext.NT2016 le_rfl hc hfree pack
 
 end Paper2.HighTangle

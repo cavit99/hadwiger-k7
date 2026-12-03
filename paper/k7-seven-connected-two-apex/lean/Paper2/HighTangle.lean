@@ -44,6 +44,7 @@ public import Paper2.HighTangle.FanRouting
 public import Paper2.HighTangle.FanRimAlignment
 public import Paper2.HighTangle.PackedWallRerouting
 public import Paper2.HighTangle.PackedWallPlane
+public import Paper2.HighTangle.GuardedLadder
 public import Paper2.HighTangle.CavityFanRouting
 public import Paper2.HighTangle.FanRoutingMap
 public import Paper2.HighTangle.ReceiverPlanting
