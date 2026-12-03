@@ -1,7 +1,7 @@
 module
 
 public import Paper2.Surfaces.TWCollarCells
-public import Paper2.Surfaces.TWCropTightness
+public import Paper2.Surfaces.TWCropPreparation
 public import Paper2.Surfaces.TWCellAssembly
 import GraphMinor.GM14.Section8
 import GraphMinor.Surface.DiscMerge
@@ -49,7 +49,7 @@ variable {S V : Type} [TopologicalSpace S] {G : SimpleGraph V} {Ω : CyclicPerm 
   {u : V} (C : G.Walk u u)
 
 /-- Index the darts of a walk by its length. -/
-def dartAt (i : Fin C.length) : G.Dart :=
+@[expose] def dartAt (i : Fin C.length) : G.Dart :=
   C.darts[i.val]'(C.length_darts.symm ▸ i.isLt)
 
 /-- The closed disc trace uses one two-contact cell per cycle edge. The
@@ -78,7 +78,9 @@ theorem exists_groundedCycle_of_edge_traces [T2Space S] (hCycle : C.IsCycle)
         (discBd (E i).cell \ {R.point (dartAt C i).fst,R.point (dartAt C i).snd}) p
       (E i).cell ∩ T = closure A ∧ discBd T = closure A ∪ L i ∧
         R.tieBreaker (E i).cell = A) :
-    ∃ N : R.GroundedCycle, N.trace = ⋃ i, L i ∧ ∀ i, (N.path i).length = 1 := by
+    ∃ N : R.GroundedCycle, N.trace = (⋃ i, L i) ∧ N.vertices = twWalkVertices C ∧
+      (∀ i, (N.path i).length = 1) ∧
+      ∀ Γ, (∀ i, (E i).region ⊆ Γ) → N.FitsCrop Γ := by
   have hLen := (Walk.isCycle_iff_isPath_tail_and_le_length.mp hCycle).2
   let j (i : Fin C.length) := (dartAt C i).fst
   let next (i : Fin C.length) : Fin C.length := ⟨(i.val+1) % C.length,Nat.mod_lt _ (by omega)⟩
@@ -114,6 +116,21 @@ theorem exists_groundedCycle_of_edge_traces [T2Space S] (hCycle : C.IsCycle)
   have hDart (i : Fin C.length) : (a i).toWalk.darts = [dartAt C i] := by
     simp only [Adj.toWalk,Walk.darts_cons,Walk.darts_nil,List.cons.injEq,and_true]
     exact Dart.ext _ _ (Prod.ext rfl (hNext i).symm)
+  have hStrip (i : Fin C.length) :
+      (∀ Δ ∈ R.rendition.dec.cells, T i ∩ Δ ⊆ closure (side i)) ∧
+        T i ∩ range R.point ⊆ {R.point (j i),R.point (j (next i))} := by
+    constructor
+    · intro Δ hΔ
+      by_cases h : Δ = (E i).cell
+      · subst Δ
+        exact (inter_comm _ _).trans (hTC i) |>.subset
+      · have hArc : IsLineWithEnds (L i) (R.point (j i)) (R.point (j (next i))) :=
+          hNext i ▸ hEnds i
+        have hPair := ends_mem_closed_trace_side (hT i) hArc isClosed_closure (hTB i)
+        have hOther' := ((inter_subset_inter_left Δ (hTsub i)).trans (hOther i Δ hΔ h))
+        exact hOther'.trans (by simpa only [j,← hNext] using hPair)
+    · simpa only [j,← hNext] using
+        (inter_subset_inter_left (range R.point) (hTsub i)).trans (hPoints i)
   let N : R.GroundedCycle := {
     blocks := C.length
     uses_multiple_cells := by omega
@@ -163,24 +180,14 @@ theorem exists_groundedCycle_of_edge_traces [T2Space S] (hCycle : C.IsCycle)
         simpa only [j,← hNext,inter_comm] using (hTrace i).1
       · simpa only [j,← hNext] using
           (inter_subset_inter_left Δ (hTrace i).2.1).trans (hOther i Δ hΔ h)
-    shift := by
-      intro i
-      refine ⟨T i,hT i,(hTsub i).trans (hRegion i),hTB i,?_,?_⟩
-      · intro Δ hΔ
-        by_cases h : Δ = (E i).cell
-        · subst Δ
-          exact (inter_comm _ _).trans (hTC i) |>.subset
-        · have hArc : IsLineWithEnds (L i) (R.point (j i)) (R.point (j (next i))) :=
-            hNext i ▸ hEnds i
-          have hPair := ends_mem_closed_trace_side (hT i) hArc isClosed_closure (hTB i)
-          have hOther' := ((inter_subset_inter_left Δ (hTsub i)).trans (hOther i Δ hΔ h))
-          exact hOther'.trans (by simpa only [j,← hNext] using hPair)
-      · simpa only [j,← hNext] using (inter_subset_inter_left (range R.point) (hTsub i)).trans (hPoints i)
+    shift := fun i => ⟨T i,hT i,(hTsub i).trans (hRegion i),hTB i,(hStrip i).1,(hStrip i).2⟩
     arc_intersections := by
       intro i k hik
       simpa only [j,← hNext] using
         (inter_subset_inter (hTrace i).2.1 (hTrace k).2.1).trans (hMeet hik) }
-  exact ⟨N,rfl,fun _ => rfl⟩
+  exact ⟨N,rfl,rfl,fun _ => rfl,fun Γ hΓ =>
+    ⟨fun i => (E i).cell_in_region.trans (hΓ i),fun i =>
+      ⟨T i,hT i,(hTsub i).trans (hΓ i),hTB i,(hStrip i).1,(hStrip i).2⟩⟩⟩
 
 end TWCylindricalRendition
 

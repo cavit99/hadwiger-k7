@@ -227,7 +227,8 @@ def patchVertices (i : Option I) : Set P.retained :=
   | none => Subtype.val ⁻¹' P.exterior.verts
   | some j => Subtype.val ⁻¹' (P.cuts j).nodes
 
-private theorem incident_in_patch (x : P.retained) (e : (G.induce P.retained).edgeSet)
+/-- Both endpoints of an owned retained edge belong to its patch. -/
+theorem incident_in_patch (x : P.retained) (e : (G.induce P.retained).edgeSet)
     (hx : x ∈ e.val) : x ∈ P.patchVertices (P.owner e) := by
   have he := (P.owner_eq_iff e (P.owner e)).mp rfl
   have hInside : x.val ∈ (P.piece (P.owner e)).verts :=

@@ -105,3 +105,11 @@ public import Paper2.Surfaces.TWVortexDrawing
 public import Paper2.Surfaces.TWCellAssembly
 public import Paper2.Surfaces.TWGroundedCollar
 public import Paper2.Surfaces.TWCropExteriorDrawing
+public import Paper2.Surfaces.TWGlobalCut
+public import Paper2.Surfaces.ArrangementTorsoContacts
+public import Paper2.Surfaces.TWTraceHomotopy
+public import Paper2.Surfaces.TWVortexCollar
+public import Paper2.Surfaces.TWLiteralNest
+public import Paper2.Surfaces.TWFittedNest
+public import Paper2.Surfaces.TWShallowPatch
+public import Paper2.Surfaces.ArrangementTorsoCut

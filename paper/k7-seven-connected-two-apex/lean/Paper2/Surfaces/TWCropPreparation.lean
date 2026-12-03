@@ -211,6 +211,33 @@ theorem GroundedCycle.mem_edges_iff (C : R.GroundedCycle) (e : Sym2 V) :
 
 omit [T2Space S] in
 variable {R} in
+/-- In a single-edge cell the corresponding block of a grounded
+cycle is one edge. The cycle condition excludes traversing it twice. -/
+theorem GroundedCycle.path_length_one_of_single_edges (C : R.GroundedCycle)
+    (hOne : ∀ i, (R.rendition.dec.cellEdges (C.cell i)).Subsingleton)
+    (i : Fin C.blocks) : (C.path i).length = 1 := by
+  let p := C.path i
+  have hSub : List.Sublist p.edges C.cycle.edges := by
+    have hDarts : List.Sublist p.darts C.cycle.darts := by
+      rw [C.cycle_blocks]
+      exact List.sublist_flatten_of_mem ((List.mem_ofFn' _ _).mpr ⟨i,rfl⟩)
+    exact hDarts.map Dart.edge
+  have hInj := List.nodup_iff_injective_get.mp
+    (C.isCycle.isCircuit.isTrail.edges_nodup.sublist hSub)
+  have hPos : 0 < p.length := C.path_nonempty i
+  change p.length = 1
+  by_contra h
+  have hLen : 1 < p.edges.length := by rw [Walk.length_edges]; omega
+  let a : Fin p.edges.length := ⟨0,by omega⟩
+  let b : Fin p.edges.length := ⟨1,hLen⟩
+  let edge (j : Fin p.edges.length) : G.edgeSet :=
+    ⟨p.edges.get j,p.edges_subset_edgeSet (List.get_mem _ _)⟩
+  have hEdge (j) : edge j ∈ R.rendition.dec.cellEdges (C.cell i) :=
+    C.path_in_cell i (edge j) (List.get_mem _ _)
+  exact zero_ne_one (congrArg Fin.val (hInj (congrArg Subtype.val (hOne i (hEdge a) (hEdge b)))))
+
+omit [T2Space S] in
+variable {R} in
 /-- If the collar represents each edge in its own cell, the rim order
 is on the original vertices of the cycle. A trace strip excludes any
 vertex except the ends of its block. -/
