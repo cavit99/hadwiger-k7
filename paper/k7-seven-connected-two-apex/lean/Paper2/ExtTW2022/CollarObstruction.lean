@@ -1,6 +1,7 @@
 module
 
 public import Paper2.Surfaces.TWRendition
+import GraphMinor.Surface.DiscMerge
 import GraphMinor.Surface.SurfaceGraph
 
 public section
@@ -68,5 +69,37 @@ theorem grounded_trace_vertex_mem_iff {S V : Type} [TopologicalSpace S]
     · exact ⟨C.next i, R.point.injective he.symm⟩
   · rintro ⟨i, rfl⟩
     exact mem_iUnion.mpr ⟨i, (C.arc_ends i).left_mem⟩
+
+/-- With finitely many cells a boundary point off the drawing vertices
+cannot be blocked by accumulation of cells. -/
+theorem not_mem_interior_closure_cells_of_finite {S V : Type} [TopologicalSpace S]
+    {G : SimpleGraph V} (hS : IsClosedSurface S) (D : TWDecomposition S G)
+    (hFinite : D.cells.Finite) {Δ : Set S} (hΔ : Δ ∈ D.cells)
+    {p : S} (hp : p ∈ discBd Δ) (hVertex : p ∉ range D.drawing.point) :
+    p ∉ interior (closure (⋃ Γ ∈ D.cells, Γ)) := by
+  let : T2Space S := hS.2.1
+  let others := ⋃ Γ ∈ D.cells \ ({Δ} : Set (Set S)), Γ
+  let all := ⋃ Γ ∈ D.cells, Γ
+  have hClosed : IsClosed others := (hFinite.subset sdiff_subset).isClosed_biUnion
+    (fun Γ hΓ => (D.closedDisc Γ hΓ.1).isClosed)
+  have hAllClosed : IsClosed all :=
+    hFinite.isClosed_biUnion (fun Γ hΓ => (D.closedDisc Γ hΓ).isClosed)
+  have hNot : p ∉ others := by
+    intro h
+    obtain ⟨Γ, hΓ, hpΓ⟩ := mem_iUnion₂.mp h
+    have hn : Γ ≠ Δ := hΓ.2
+    exact hVertex (D.meet_vertices hΔ hΓ.1 hn.symm ⟨discBd_subset Δ hp, hpΓ⟩)
+  have hSub : interior all ∩ othersᶜ ⊆ Δ := by
+    rintro x ⟨hx, hxOut⟩
+    obtain ⟨Γ, hΓ, hxΓ⟩ := mem_iUnion₂.mp (interior_subset hx)
+    by_cases he : Γ = Δ
+    · exact he ▸ hxΓ
+    · exact (hxOut (mem_iUnion₂.mpr ⟨Γ, ⟨hΓ, he⟩, hxΓ⟩)).elim
+  have hInside := subset_discInt_of_isOpen (fun x _ => hS.2.2 x)
+    (isOpen_interior.inter hClosed.isOpen_compl) hSub
+  intro hpInt
+  change p ∈ interior (closure all) at hpInt
+  rw [hAllClosed.closure_eq] at hpInt
+  exact (hInside ⟨hpInt, hNot⟩).2 hp
 
 end Paper2.ExtTW2022

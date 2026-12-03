@@ -96,3 +96,40 @@ strip in the grounded-cycle definition. A finite cell-set hypothesis
 excludes this construction. The construction already uses a Hausdorff
 closed surface.
 -/
+
+public section
+
+namespace Paper2.ExtTW2022
+
+open GraphMinor GraphMinor.GM09 Paper2.Surfaces Set SimpleGraph Surface
+
+/-- If all grounded traces have precisely the rim as their vertex
+contacts, and the off-rim vertices can reach the vortex off the rim,
+every disk of every nest counts the same nodes. -/
+theorem nest_nodeCount_eq_of_forced_rim
+    {S V : Type} [TopologicalSpace S] {G : SimpleGraph V} {Ω : CyclicPerm V}
+    (hS : IsClosedSurface S) {R : TWCylindricalRendition (S := S) G Ω}
+    (hGrounded : ∀ C : R.GroundedCycle, range C.junction = Ω.bar)
+    (hReach : ∀ x ∉ Ω.bar, ∃ y ∈ R.rendition.dec.boundary R.vortex,
+      ∃ p : G.Walk x y, Disjoint (twWalkVertices p) Ω.bar)
+    {n : ℕ} (D : R.Nest n) (i : Fin n) :
+    D.nodeCount i = R.rendition.dec.nodes.ncard := by
+  have hAll (v : V) : R.point v ∈ D.disk i := by
+    have hTrace (x : V) : R.point x ∈ (D.cycle i).trace ↔ x ∈ Ω.bar := by
+      rw [grounded_trace_vertex_mem_iff, hGrounded]
+    by_cases hv : v ∈ Ω.bar
+    · exact discBd_subset _ ((D.trace i).symm ▸ (hTrace v).mpr hv)
+    · obtain ⟨y, hy, p, hp⟩ := hReach v hv
+      have hbd : discBd (D.disk i) ∩ R.support ⊆ range R.point := by
+        rw [D.trace i]
+        exact (D.cycle i).trace_drawn_nodes.trans (image_subset_range _ _)
+      have hyDisk : R.point y ∈ D.disk i := D.surrounds i (discBd_subset R.vortex hy)
+      apply walk_start_mem_disc_of_avoids_boundary hS R.rendition.dec.drawing
+        (D.disk_closed i) hbd p hyDisk
+      intro x hx hxb
+      exact Set.disjoint_left.mp hp hx ((hTrace x).mp (D.trace i ▸ hxb))
+  have hVertices : R.rendition.dec.discVertices (D.disk i) = univ :=
+    eq_univ_of_forall hAll
+  rw [TWCylindricalRendition.Nest.nodeCount, hVertices, inter_univ]
+
+end Paper2.ExtTW2022
