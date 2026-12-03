@@ -19,16 +19,19 @@ open Set Graph Relation GraphMinor GraphMinor.Surface GraphMinor.GM06 GraphMinor
 
 variable {V E : Type} {S : Society V E}
 
-/-- A fan with two hubs and the specified number of blades. -/
+/-- The two arms of each blade of a fan, with their hubs and boundary feet. -/
+def IsFan (S : Society V E) {m : ℕ} (x y : V) (u v : Fin m → V) (P Q : Fin m → Graph V E) : Prop :=
+  x ≠ y ∧
+  (∀ a : Fin m → V, (∀ i, a i = u i ∨ a i = v i) → S.Ω.IsClockwiseSeq (List.ofFn a)) ∧
+  (∀ i, IsGraphPathWithEnds S.G (P i) x (u i) ∧ IsGraphPathWithEnds S.G (Q i) y (v i) ∧
+    V(P i) \ {x} ⊆ V(S.G) \ {x, y} ∧ V(Q i) \ {y} ⊆ V(S.G) \ {x, y} ∧
+    V(P i) ∩ S.Ω.bar ⊆ {x, u i} ∧ V(Q i) ∩ S.Ω.bar ⊆ {y, v i} ∧
+    u i ∉ ({x, y} : Set V) ∧ v i ∉ ({x, y} : Set V)) ∧
+  Pairwise (fun i j => Disjoint ((V(P i) ∪ V(Q i)) \ {x, y}) ((V(P j) ∪ V(Q j)) \ {x, y}))
+
+/-- A fan with the specified number of blades. -/
 def HasFan (S : Society V E) (m : ℕ) : Prop :=
-  ∃ (x y : V) (u v : Fin m → V) (P Q : Fin m → Graph V E),
-    x ≠ y ∧
-    (∀ a : Fin m → V, (∀ i, a i = u i ∨ a i = v i) → S.Ω.IsClockwiseSeq (List.ofFn a)) ∧
-    (∀ i, IsGraphPathWithEnds S.G (P i) x (u i) ∧ IsGraphPathWithEnds S.G (Q i) y (v i) ∧
-      V(P i) \ {x} ⊆ V(S.G) \ {x, y} ∧ V(Q i) \ {y} ⊆ V(S.G) \ {x, y} ∧
-      V(P i) ∩ S.Ω.bar ⊆ {x, u i} ∧ V(Q i) ∩ S.Ω.bar ⊆ {y, v i} ∧
-      u i ∉ ({x, y} : Set V) ∧ v i ∉ ({x, y} : Set V)) ∧
-    Pairwise (fun i j => Disjoint ((V(P i) ∪ V(Q i)) \ {x, y}) ((V(P j) ∪ V(Q j)) \ {x, y}))
+  ∃ (x y : V) (u v : Fin m → V) (P Q : Fin m → Graph V E), IsFan S x y u v P Q
 
 private def componentNeighbours (G : Graph V E) (Z : Set V) (a : V) : Set V :=
   {z ∈ Z | ∃ w ∈ GM02.deletedComponent G Z a, G.Adj w z}
@@ -293,5 +296,135 @@ theorem fan_or_goose_bump {b m d : ℕ} (hm : 1 ≤ m) (hc : S.IsKConnected 3)
     have hle := Nat.add_le_add hcard
       (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hcard hcard))
     exact Or.inl (fan_of_bump_transversal hm h hZ hc hhit (hle.trans_lt hmany))
+
+private theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) {i j : Fin m} (hij : i ≠ j) :
+    V(P i) ∩ V(P j) = {x} ∧ V(Q i) ∩ V(Q j) = {y} := by
+  have prove {z : V} {R : Fin m → Graph V E} {f : Fin m → V}
+      (hr : ∀ i, IsGraphPathWithEnds S.G (R i) z (f i))
+      (hpart : ∀ i, V(R i) ⊆ V(P i) ∪ V(Q i))
+      (havoid : ∀ i, V(R i) \ {z} ⊆ V(S.G) \ {x, y}) : V(R i) ∩ V(R j) = {z} := by
+    have hz : z ∈ V(R i) ∩ V(R j) := ⟨(hr i).left_mem, (hr j).left_mem⟩
+    apply Subset.antisymm _ (singleton_subset_iff.mpr hz)
+    rintro b ⟨hb₁, hb₂⟩
+    by_contra hne
+    have avoid := (havoid i ⟨hb₁, hne⟩).2
+    exact Set.disjoint_left.mp (h.2.2.2 hij) ⟨hpart i hb₁, avoid⟩ ⟨hpart j hb₂, avoid⟩
+  exact ⟨prove (fun i => (h.2.2.1 i).1) (fun _ => subset_union_left)
+      (fun i => (h.2.2.1 i).2.2.1),
+    prove (fun i => (h.2.2.1 i).2.1) (fun _ => subset_union_right)
+      (fun i => (h.2.2.1 i).2.2.2.1)⟩
+
+/-- A fan with five blades, interior hubs, and an exterior clean cross
+contains a turtle. The middle blade supplies both starts of the body. -/
+theorem hasTurtle_of_fan_with_clean_cross {x y : V} {u v : Fin 5 → V} {P Q : Fin 5 → Graph V E}
+    (h : IsFan S x y u v P Q) (hx : x ∉ S.Ω.bar) (hy : y ∉ S.Ω.bar)
+    {A B : Graph V E} {a b c d : V}
+    (hA : ExtLinkages.IsCleanBoundaryPath S A a c) (hB : ExtLinkages.IsCleanBoundaryPath S B b d)
+    (hAB : Disjoint V(A) V(B))
+    (hcross : ∀ i, Disjoint (V(A) ∪ V(B)) (V(P i) ∪ V(Q i)))
+    (hcw : S.Ω.IsClockwiseSeq [v 0, u 1, v 2, u 3, v 4, a, b, c, d]) : HasTurtle S := by
+  let t : Fin 9 → V := ![v 0, u 1, v 2, u 3, v 4, a, b, c, d]
+  have ht : S.Ω.IsClockwiseSeq (List.ofFn t) := by
+    convert hcw using 1
+    simp only [List.ofFn_succ, List.ofFn_zero]
+    rfl
+  have hinj := List.nodup_ofFn.mp ht.1
+  have distinct {i j : Fin 9} (hne : i ≠ j) : t i ≠ t j := hinj.ne hne
+  have gap {i j k : Fin 9} (hij : i < j) (hjk : j < k) :
+      t j ∈ S.Ω.interval (t i) (t k) := by
+    have hk : k.val < (List.ofFn t).length := by simpa only [List.length_ofFn] using k.isLt
+    simpa only [List.getElem_ofFn] using S.Ω.mem_interval_of_lt ht hij hjk hk
+  have outside {a b c : V} (h : b ∈ S.Ω.interval c a) :
+      b ∉ closedSocietyInterval S.Ω a c := by
+    rintro (hb | hb)
+    · exact h.1.2 (by simpa only [mem_insert_iff, mem_singleton_iff, or_comm] using hb)
+    · exact Set.disjoint_left.mp (S.Ω.disjoint_interval_swap c a) h hb
+  let L := subgraphUnion S.G (P 1) (P 3)
+  let R (j : Fin 5) := subgraphUnion S.G (Q 2) (Q j)
+  have hL : IsGraphPathWithEnds S.G L (u 1) (u 3) :=
+    (h.2.2.1 1).1.symm.subgraphUnion (h.2.2.1 3).1 (fan_arms_intersect_at_hub h (by decide)).1
+  have hLbar : V(L) ∩ S.Ω.bar ⊆ {u 1, u 3} := by
+    rw [show V(L) = V(P 1) ∪ V(P 3) from vertexSet_subgraphUnion S.G _ _]
+    rintro w ⟨hw | hw, hwbar⟩
+    · exact Or.inl (((h.2.2.1 1).2.2.2.2.1 ⟨hw, hwbar⟩).resolve_left (fun he => hx (he ▸ hwbar)))
+    · exact Or.inr (((h.2.2.1 3).2.2.2.2.1 ⟨hw, hwbar⟩).resolve_left (fun he => hx (he ▸ hwbar)))
+  have body {j : Fin 5} (hj₂ : j ≠ 2) (hj₁ : j ≠ 1) (hj₃ : j ≠ 3) :
+      IsGraphPathWithEnds S.G (R j) (v 2) (v j) ∧
+      Disjoint (V(R j) \ {v 2, v j}) (V(A) ∪ V(B) ∪ V(L) ∪ S.Ω.bar) := by
+    refine ⟨(h.2.2.1 2).2.1.symm.subgraphUnion (h.2.2.1 j).2.1
+      (fan_arms_intersect_at_hub h hj₂.symm).2, ?_⟩
+    have disj_limb {i k : Fin 5} (hik : i ≠ k) : Disjoint V(Q i) V(P k) := by
+      apply Set.disjoint_left.mpr
+      intro w hwq hwp
+      have hnx : w ≠ x := fun he => (h.2.2.1 i).2.2.2.1
+        ⟨hwq, fun he' => h.1 (he.symm.trans he')⟩ |>.2 (Or.inl he)
+      have hny : w ≠ y := fun he => (h.2.2.1 k).2.2.1
+        ⟨hwp, fun he' => h.1 (he'.symm.trans he)⟩ |>.2 (Or.inr he)
+      have hw : w ∉ ({x, y} : Set V) := fun hw => hw.elim hnx hny
+      exact Set.disjoint_left.mp (h.2.2.2 hik) ⟨Or.inr hwq, hw⟩ ⟨Or.inl hwp, hw⟩
+    have limb {i : Fin 5} (hi₁ : i ≠ 1) (hi₃ : i ≠ 3) :
+        Disjoint V(Q i) (V(A) ∪ V(B) ∪ V(L)) := by
+      refine disjoint_union_right.mpr ⟨(hcross i).symm.mono_left subset_union_right, ?_⟩
+      change Disjoint V(Q i) V(subgraphUnion S.G (P 1) (P 3))
+      rw [vertexSet_subgraphUnion]
+      exact disjoint_union_right.mpr ⟨disj_limb hi₁, disj_limb hi₃⟩
+    apply Set.disjoint_left.mpr
+    rintro w ⟨hwR, hwind⟩ (hw | hwbar)
+    change w ∈ V(Q 2) ∪ V(Q j) at hwR
+    · exact (hwR.elim (fun hwR => Set.disjoint_left.mp (limb (by decide) (by decide)) hwR hw)
+        (fun hwR => Set.disjoint_left.mp (limb hj₁ hj₃) hwR hw))
+    · exact hwR.elim
+        (fun hwR => ((h.2.2.1 2).2.2.2.2.2.1 ⟨hwR, hwbar⟩).elim
+          (fun he => hy (he ▸ hwbar)) (fun he => hwind (Or.inl he)))
+        (fun hwR => ((h.2.2.1 j).2.2.2.2.2.1 ⟨hwR, hwbar⟩).elim
+          (fun he => hy (he ▸ hwbar)) (fun he => hwind (Or.inr he)))
+  have hAL : Disjoint V(A) V(L) := by
+    change Disjoint V(A) V(subgraphUnion S.G (P 1) (P 3))
+    rw [vertexSet_subgraphUnion]
+    exact disjoint_union_right.mpr ⟨(hcross 1).mono subset_union_left subset_union_left,
+      (hcross 3).mono subset_union_left subset_union_left⟩
+  have hBL : Disjoint V(B) V(L) := by
+    change Disjoint V(B) V(subgraphUnion S.G (P 1) (P 3))
+    rw [vertexSet_subgraphUnion]
+    exact disjoint_union_right.mpr ⟨(hcross 1).mono subset_union_right subset_union_left,
+      (hcross 3).mono subset_union_right subset_union_left⟩
+  refine ⟨![a, b, u 1], ![c, d, u 3], ![A, B], L, ∅,
+    ![v 2, v 2], ![v 0, v 4], ![R 0, R 4], ?_,
+    ⟨hA.1, hA.2.subset⟩, ⟨hB.1, hB.2.subset⟩, ?_, hAB, hAL, hBL,
+    distinct (by decide : (0 : Fin 9) ≠ 4), ?_, ?_, ?_, ?_⟩
+  · apply (hcw.append_comm (L₁ := [v 0, u 1, v 2, u 3, v 4]) (L₂ := [a, b, c, d])).sublist
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  · exact Or.inl ⟨⟨⟨hL, distinct (by decide : (1 : Fin 9) ≠ 3),
+      hcw.2.1 _ (by simp), hcw.2.1 _ (by simp)⟩, hLbar⟩, rfl⟩
+  · have h₀ : v 0 ∈ S.Ω.interval (u 3) (u 1) :=
+      S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
+        (gap (by decide : (0 : Fin 9) < 1) (by decide : (1 : Fin 9) < 3)))
+    have h₄ : v 4 ∈ S.Ω.interval (u 3) (u 1) :=
+      S.Ω.mem_interval_rotate_left (gap (by decide : (1 : Fin 9) < 3) (by decide : (3 : Fin 9) < 4))
+    have mem {i : Fin 9} (hi : t i ∈ S.Ω.interval (u 3) (u 1)) (h₁ : i ≠ 1) (h₃ : i ≠ 3) :
+        t i ∈ (V(A) ∪ V(B) ∪ closedSocietyInterval S.Ω (u 3) (u 1)) \ {u 1, u 3} :=
+      ⟨Or.inr (Or.inr hi), fun hb => hb.elim (distinct h₁) (distinct h₃)⟩
+    intro j
+    fin_cases j
+    · exact mem (i := 0) h₀ (by decide) (by decide)
+    · exact mem (i := 4) h₄ (by decide) (by decide)
+  · intro hsub
+    rcases hsub (show v 0 ∈ ({v 0, v 4} : Set V) from Or.inl rfl) with hp | hi
+    · exact Set.disjoint_left.mp (hcross 0) (Or.inl hp)
+        (Or.inr (h.2.2.1 0).2.1.right_mem)
+    · exact outside (S.Ω.mem_interval_rotate_left (S.Ω.mem_interval_rotate_left
+        (gap (by decide : (0 : Fin 9) < 3) (by decide : (3 : Fin 9) < 5)))) hi
+  · intro hsub
+    rcases hsub (show v 4 ∈ ({v 0, v 4} : Set V) from Or.inr rfl) with hp | hi
+    · exact Set.disjoint_left.mp (hcross 4) (Or.inr hp)
+        (Or.inr (h.2.2.1 4).2.1.right_mem)
+    · exact outside (gap (by decide : (1 : Fin 9) < 4) (by decide : (4 : Fin 9) < 8)) hi
+  · have hv : v 2 ∈ S.Ω.interval (u 1) (u 3) :=
+      gap (by decide : (1 : Fin 9) < 2) (by decide : (2 : Fin 9) < 3)
+    intro i
+    fin_cases i
+    · exact ⟨⟨hv, notMem_empty _⟩, body (by decide) (by decide) (by decide)⟩
+    · exact ⟨⟨hv, notMem_empty _⟩, body (by decide) (by decide) (by decide)⟩
 
 end Paper2.ExtKNTW18
