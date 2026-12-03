@@ -7,3 +7,4 @@ public import Paper2.ExtLinkages.CylinderCertificates
 public import Paper2.ExtLinkages.LinkedCylinder
 public import Paper2.ExtLinkages.DoubleCrossedCylinder
 public import Paper2.ExtLinkages.KomanGeometry
+public import Paper2.ExtLinkages.SingularLinkage
