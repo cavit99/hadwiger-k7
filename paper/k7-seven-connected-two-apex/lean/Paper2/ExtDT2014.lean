@@ -19,3 +19,6 @@ public import Paper2.ExtDT2014.InternalCellLinks
 public import Paper2.ExtDT2014.CappedCellularity
 public import Paper2.ExtDT2014.CuffRegion
 public import Paper2.ExtDT2014.CellularDeletion
+public import Paper2.ExtDT2014.CappedSkeleton
+public import Paper2.ExtDT2014.CellularPortrayal
+public import Paper2.ExtDT2014.CuffDistance

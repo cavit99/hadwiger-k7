@@ -47,3 +47,9 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.region_borderCell_unique
 #print axioms Paper2.ExtDT2014.region_containing_old_region
 #print axioms Paper2.ExtDT2014.exists_twoCell_delete_leaf_edges
+#print axioms Paper2.ExtDT2014.isMinor_of_linked_portrayal
+#print axioms Paper2.ExtDT2014.exists_cellular_cappedSkeleton
+#print axioms Paper2.ExtDT2014.cappedPortrayal_genus_bound
+#print axioms Paper2.ExtDT2014.exists_cellular_drawnMinor_of_redundant_portrayal
+#print axioms Paper2.ExtDT2014.no_short_normal_path_between_cuffs
+#print axioms Paper2.ExtDT2014.no_short_region_walk_between_cuffs
