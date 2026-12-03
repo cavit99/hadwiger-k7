@@ -25,7 +25,7 @@ the sides on cuffs. -/
 def portrayalGaps (Γ : GM17.Painting S) : Set (Set S) :=
   {L | ∃ c a b, Γ.IsGap c L a b}
 
-private theorem gaps_cover_cellBoundary [T2Space S] (Γ : GM17.Painting S)
+theorem gaps_cover_cellBoundary [T2Space S] (Γ : GM17.Painting S)
     {c : Set S} (hc : c ∈ Γ.C) (hcard : 2 ≤ (tilde c).ncard) :
     discBd (closure c) ⊆ ⋃₀ portrayalGaps Γ := by
   obtain ⟨a, ha, b, hb, hne⟩ :=
@@ -41,7 +41,7 @@ private theorem gaps_cover_cellBoundary [T2Space S] (Γ : GM17.Painting S)
   rw [← hends, ← Γ.closure_cell_inter_N hc, ← inter_assoc,
     inter_eq_left.mpr (hbd.trans (discBd_subset _))]
 
-private theorem discInterior_mem_regions [T2Space Z] (hZ : IsClosedSurface Z)
+theorem discInterior_mem_regions [T2Space Z] (hZ : IsClosedSurface Z)
     {D : Drawing Z} {C : Set Z} (hC : IsClosedDisc C) (hb : discBd C ⊆ D.U)
     (hi : Disjoint (discInt C) D.U) : discInt C ∈ D.R := by
   have hO := GM11.isOpenDisc_interior hZ hC

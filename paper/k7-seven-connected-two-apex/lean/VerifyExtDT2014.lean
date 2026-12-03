@@ -89,3 +89,8 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.small_cell_disc_pullback
 #print axioms Paper2.ExtDT2014.exists_small_capped_disc_of_closed_normal_curve
 #print axioms Paper2.ExtDT2014.exists_small_capped_disc_of_normal_arc_and_chord
+#print axioms Paper2.ExtDT2014.exists_push_off_disc_preserving_contacts
+#print axioms Paper2.ExtDT2014.exists_push_off_cell_discs
+#print axioms Paper2.ExtDT2014.exists_two_spoke_trace_in_closed_face
+#print axioms Paper2.ExtDT2014.exists_push_off_radial_cell_discs
+#print axioms Paper2.ExtDT2014.exists_closed_normal_curve_of_radial_circuit

@@ -65,7 +65,7 @@ theorem exists_cellular_drawnMinor_of_redundant_portrayal
   have h83 := fun (F : Set π.S) => GM17.theorem_8_3_proof hT π htrue hred' hw hord (F := F)
   have h88 := fun (c d : Set π.S) (hc : c ∈ π.Γ.C) (hd : d ∈ π.Γ.C) hne hsub => (GM17.theorem_8_8_proof hT π htrue hred' hw hord hc hd hne hsub).2
   have hdom := GM17.theorem_8_4_proof hT π htrue hred' hw hord
-  obtain ⟨D, hDV, hD, hedge, hall, hcaps, haccess⟩ := exists_cellular_cappedSkeleton cap π.isSurface π.Γ
+  obtain ⟨D, hDV, hD, hedge, hall, hcaps, haccess, _⟩ := exists_cellular_cappedSkeleton cap π.isSurface π.Γ
     hcell hreg (fun hr hc hd hL hM hLr hMr =>
       region_borderCell_unique π.isSurface hreg hsix hcell h83 h88 hr hc hd hL hM hLr hMr)
   let f (n : π.Γ.N) : D.V := ⟨cap.emb n.val, hDV.symm ▸ mem_image_of_mem cap.emb n.2⟩

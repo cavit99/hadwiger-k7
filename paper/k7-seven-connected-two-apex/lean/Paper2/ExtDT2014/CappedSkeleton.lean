@@ -466,9 +466,12 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
         ∃! L, Γ.IsGap c L a b ∧ cap.emb '' (L \ Γ.N) ∈ J.E) ∧
       (∀ Θ Θ', Θ ∈ cuffs S → Θ' ∈ cuffs S → Θ ≠ Θ' →
         ∀ r ∈ J.R, ¬ (cap.cuffDisc Θ ⊆ r ∧ cap.cuffDisc Θ' ⊆ r)) ∧
-      ∀ r ∈ J.R, CappedFaceAccess Γ cap r := by
+      (∀ r ∈ J.R, CappedFaceAccess Γ cap r) ∧
+      ∀ c ∈ Γ.C, ¬ (c ∩ bd S).Nonempty → 3 ≤ (tilde c).ncard →
+        cap.emb '' discInt (closure c) ∈ J.R := by
   classical
   let : T2Space S := hS.2.1
+  let : T2Space Z := cap.isSurface.2.1
   let I := {c ∈ Γ.C | (tilde c).ncard = 2}
   have hchoose (c : I) : ∃ L a b, Γ.IsGap c.val L a b ∧
       ((c.val ∩ bd S).Nonempty → L = closure c.val ∩ bd S) := by
@@ -541,7 +544,8 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
     rintro ⟨d, x, y, hd, hbd⟩
     obtain ⟨z, hz, _, _, hzN⟩ := GM17.Painting.exists_inner hg.2.1 Γ.finite_N
     exact hc ((hg.unique hd.1 hz hz hzN).1.symm ▸ hbd)
-  refine ⟨J, hJV.trans (hKV.trans hDV), hJ, ?_, ?_, hcaps, haccess⟩
+  have hJV' := hJV.trans (hKV.trans hDV)
+  refine ⟨J, hJV', hJ, ?_, ?_, hcaps, haccess, ?_⟩
   · intro f hf
     have hf' : f ∈ D.E := by rw [hJE, hKE] at hf; exact hf.1.1
     obtain ⟨P, hP, rfl⟩ : f ∈ capGap (Γ := Γ) cap '' portrayalGaps Γ := hDE ▸ hf'
@@ -663,5 +667,35 @@ theorem exists_cellular_cappedSkeleton (hS : IsSurface S) [ConnectedSpace S]
         rcases hcover hR.1 with h | rfl
         · exact h
         · exact (hxne (hR.1.2.2.2 ▸ ⟨hxQ, hxN⟩)).elim
+  · intro c hc hb hthree
+    have hJD : J.IsSubdrawing D := ⟨(hJV'.trans hDV.symm).subset, by
+      rw [hJE, hKE]
+      exact sdiff_subset.trans sdiff_subset⟩
+    let A := cap.emb '' closure c
+    have hA := image_emb_disc cap.isEmbedding (Γ.isClosedDisc_closure_cell hc)
+    have hbA := discBd_image cap.isEmbedding (closure c)
+    have hiA : discInt A = cap.emb '' discInt (closure c) := by
+      rw [discInt, hbA, ← image_sdiff cap.isEmbedding.injective]
+      rfl
+    have hboundary : discBd A ⊆ J.U := by
+      rw [hbA]
+      rintro _ ⟨x, hx, rfl⟩
+      by_cases hxN : x ∈ Γ.N
+      · exact J.V_subset_U (hJV'.symm ▸ mem_image_of_mem _ hxN)
+      obtain ⟨P, ⟨d, u, v, hP⟩, hxP⟩ := mem_sUnion.mp (gaps_cover_cellBoundary Γ hc (hcell c hc) hx)
+      have hxc : x ∈ c := Γ.closure_cell_diff_N hc ▸ ⟨Surface.discBd_subset _ hx, hxN⟩
+      have hxd : x ∈ d := Γ.closure_cell_diff_N hP.1 ▸ ⟨hP.subset_closure hxP, hxN⟩
+      have he := Γ.cell_eq_of_mem hP.1 hc hxd hxc
+      have hg : Γ.IsGap c P u v := he ▸ hP
+      have hPe : capGap (Γ := Γ) cap P ∈ J.E := (hgapJ ⟨c, u, v, hg⟩).mpr
+        ⟨fun h => by
+          obtain ⟨k, hk, _⟩ := hbelongs hg h
+          have ht : (tilde c).ncard = 2 := hk ▸ k.2.2
+          omega,
+          hside_not_outer hg hb⟩
+      exact J.closure_subset_U hPe (subset_closure (mem_image_of_mem _ ⟨hxP, hxN⟩))
+    have hdis : Disjoint (discInt A) J.U := disjoint_left.mpr fun x hx hU =>
+      region_subset (hC c hc) (hiA ▸ hx) (hJD.U_subset hU)
+    exact hiA ▸ discInterior_mem_regions cap.isClosedSurface hA hboundary hdis
 
 end Paper2.ExtDT2014
