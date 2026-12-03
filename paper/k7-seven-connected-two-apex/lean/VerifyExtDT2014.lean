@@ -10,3 +10,8 @@ import Paper2.ExtDT2014
 #print axioms Paper2.ExtDT2014.isMinor_of_hostIso
 #print axioms Paper2.ExtDT2014.hasFaceWidthAtLeast_of_frontier
 #print axioms Paper2.ExtDT2014.minorModel_of_linkedCells
+#print axioms Paper2.ExtDT2014.exists_internalCellDrawing
+#print axioms Paper2.ExtDT2014.exists_portrayalPart_of_cell
+#print axioms Paper2.ExtDT2014.portrayalParts_cover
+#print axioms Paper2.ExtDT2014.portrayalParts_inter_subset_boundary
+#print axioms Paper2.ExtDT2014.smallDiscs_of_redundant_portrayal
