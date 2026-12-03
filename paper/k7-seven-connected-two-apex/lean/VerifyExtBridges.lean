@@ -38,3 +38,16 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.railPanel_no_cross_of_spanning_rails
 #print axioms Paper2.ExtBridges.discDrawing_width_two_of_no_panel_cross
 #print axioms Paper2.ExtBridges.discDrawing_width_two_of_spanning_rails
+#print axioms Paper2.ExtBridges.edgeCount_add_faceEdgeCount_le
+#print axioms Paper2.ExtBridges.face_frontier_preconnected
+#print axioms Paper2.ExtBridges.faceVertexCount_le_faceEdgeCount
+#print axioms Paper2.ExtBridges.frontier_of_adj_to_deleted_outerVertex
+#print axioms Paper2.ExtBridges.perimeter_after_peeling
+#print axioms Paper2.ExtBridges.ds2003_order_of_boundaryPeeling
+#print axioms Paper2.ExtBridges.kntw_7_3_order_of_boundaryPeeling
+#print axioms Paper2.ExtBridges.add_boundary_arcs
+#print axioms Paper2.ExtBridges.boundaryPeeling_of_connected
+#print axioms Paper2.ExtBridges.add_disc_boundary_cycle
+#print axioms Paper2.ExtBridges.ds2003_disc
+#print axioms Paper2.ExtBridges.ds2003_unitDisc
+#print axioms Paper2.ExtBridges.kntwbdtw_7_3

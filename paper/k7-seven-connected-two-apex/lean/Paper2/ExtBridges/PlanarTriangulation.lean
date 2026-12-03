@@ -1,13 +1,16 @@
 module
 
 public import Paper2.Basic
-import GraphMinor.Crossing.PlanarEuler
+public import GraphMinor.Crossing.PlanarEuler
+public import GraphMinor.HP25.SplitTools
 import GraphMinor.GM11.Section5
 import GraphMinor.GM11.PerimeterPull
 import GraphMinor.GM19.FragmentOuter
 import GraphMinor.HP25.EdgeFaces
 import GraphMinor.HP25.Rib
 import GraphMinor.Surface.ChartCells
+import GraphMinor.Surface.OpenDisc
+import GraphMinor.Surface.TriPath
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 public section
@@ -36,7 +39,7 @@ private theorem isPreconnected_sdiff_finite_complex {A P : Set ℂ} (hA : IsOpen
 
 variable {V : Type} {G : SimpleGraph V}
 
-private theorem frontier_subset_drawing (φ : PlaneEmbedding G univ) {f : Set ℂ}
+private theorem frontier_subset_drawing {R : Set V} (φ : PlaneEmbedding G R) {f : Set ℂ}
     (hf : f ∈ φ.faces) : frontier f ⊆ φ.U := by
   intro z hz
   by_contra hnot
@@ -45,6 +48,67 @@ private theorem frontier_subset_drawing (φ : PlaneEmbedding G univ) {f : Set �
   have he := φ.eq_of_mem_faces hf hg hwf hwg
   rw [← he] at hzg
   exact hz.2 ((φ.isOpen_of_mem_faces hf).1.interior_eq.symm ▸ hzg)
+
+/-- Removing part of a drawing can only enlarge its unbounded face. -/
+theorem unbounded_face_subset_of_drawing_subset {W : Type} {H : SimpleGraph W}
+    {R : Set V} {T : Set W} (φ : PlaneEmbedding G R) (ψ : PlaneEmbedding H T)
+    (hsub : ψ.U ⊆ φ.U) {f g : Set ℂ} (hf : f ∈ φ.faces) (hg : g ∈ ψ.faces)
+    (hfUnbounded : ¬ Bornology.IsBounded f) (hgUnbounded : ¬ Bornology.IsBounded g) : f ⊆ g := by
+  obtain ⟨M, hM0, hM⟩ := φ.isCompact_U.isBounded.subset_closedBall_lt 0 0
+  let D := Metric.closedBall (0 : ℂ) M
+  have hD : Bornology.IsBounded D := Metric.isBounded_closedBall
+  obtain ⟨x, hxf, hxD⟩ := not_subset.mp (fun h => hfUnbounded (hD.subset h))
+  obtain ⟨y, hyg, hyD⟩ := not_subset.mp (fun h => hgUnbounded (hD.subset h))
+  have hDc : IsPreconnected Dᶜ := isPreconnected_compl_closedBall M hM0.le
+  have hDφ : Dᶜ ⊆ φ.Uᶜ := compl_subset_compl.mpr hM
+  have hDg := ψ.subset_face hg hDc (hDφ.trans (compl_subset_compl.mpr hsub)) hyD hyg
+  exact ψ.subset_face hg (φ.isOpen_of_mem_faces hf).2.1.isPreconnected
+    ((φ.isOpen_of_mem_faces hf).2.2.trans (compl_subset_compl.mpr hsub)) hxf (hDg hxD)
+
+/-- A retained neighbour of a deleted outer vertex is on the new outer
+frontier. The original edge, with its retained end removed, lies in the new
+outer face. -/
+theorem frontier_of_adj_to_deleted_outerVertex (φ : PlaneEmbedding G univ) {R : Set V}
+    {f g : Set ℂ} (hf : f ∈ φ.faces) (hg : g ∈ (φ.restrict (subset_univ R)).faces)
+    (hfUnbounded : ¬ Bornology.IsBounded f) (hgUnbounded : ¬ Bornology.IsBounded g)
+    {u v : V} (hu : u ∈ R) (hv : v ∉ R) (e : G.Adj u v)
+    (hvf : φ.pt v ∈ frontier f) : φ.pt u ∈ frontier g := by
+  let ψ := φ.restrict (subset_univ R)
+  have hψ : ψ.U ⊆ φ.U := by
+    rintro x (⟨w, _, rfl⟩ | hx)
+    · exact φ.pt_mem_U (mem_univ w)
+    · simp only [mem_iUnion] at hx
+      obtain ⟨a, _, b, _, h, hl⟩ := hx
+      exact φ.line_subset_U (mem_univ a) (mem_univ b) h hl
+  have hfg := unbounded_face_subset_of_drawing_subset φ ψ hψ hf hg hfUnbounded hgUnbounded
+  let L := φ.line u v \ {φ.pt u}
+  have hL := φ.isLine u (mem_univ _) v (mem_univ _) e
+  have hvL : φ.pt v ∈ L := ⟨hL.right_mem, fun h => e.ne (φ.injOn (mem_univ _) (mem_univ _) h).symm⟩
+  have hLsub : L ⊆ ψ.Uᶜ := by
+    rintro x ⟨hx, hxu⟩ (⟨w, hw, rfl⟩ | hx')
+    · rcases φ.avoid u (mem_univ _) v (mem_univ _) e w (mem_univ _) hx with rfl | rfl
+      · exact hxu rfl
+      · exact hv hw
+    · simp only [mem_iUnion] at hx'
+      obtain ⟨a, ha, b, hb, e', hl⟩ := hx'
+      have hne : s(u, v) ≠ s(a, b) := by
+        intro h
+        rcases Sym2.eq_iff.mp h with ⟨_, rfl⟩ | ⟨_, rfl⟩
+        · exact hv hb
+        · exact hv ha
+      obtain ⟨w, ⟨hw, hw'⟩, rfl⟩ := φ.inter u (mem_univ _) v (mem_univ _) a (mem_univ _)
+        b (mem_univ _) e e' hne ⟨hx, hl⟩
+      rcases hw with rfl | rfl
+      · exact hxu rfl
+      · exact hv (hw'.elim (fun he => he.symm ▸ ha) (fun he => he.symm ▸ hb))
+  have hvg : φ.pt v ∈ g := by
+    have hc := closure_mono hfg hvf.1
+    rw [closure_eq_self_union_frontier] at hc
+    exact hc.resolve_right (fun h => hLsub hvL (frontier_subset_drawing ψ hg h))
+  have hLg := ψ.subset_face hg hL.isPreconnected_diff_left hLsub hvL hvg
+  refine ⟨closure_mono hLg (closure_mono ?_ (hL.subset_closure_diff hL.left_mem)), ?_⟩
+  · exact fun _ h => ⟨h.1, fun he => h.2 (Or.inl he)⟩
+  · exact fun h => (ψ.isOpen_of_mem_faces hg).2.2 (interior_subset h) (ψ.pt_mem_U hu)
 
 private theorem frontier_subset_of_faceEdges (φ : PlaneEmbedding G univ) {f T : Set ℂ}
     (hf : f ∈ φ.faces)
@@ -181,7 +245,7 @@ private theorem not_isBridge_of_cycle_head {u v : V} {t : List V}
   have hreach : H.Reachable v u := ⟨by simpa [D] using hw⟩
   exact fun hb => hb hreach.symm
 
-private theorem connected_euler [Finite V] (G : SimpleGraph V) (φ : PlaneEmbedding G univ)
+theorem connected_euler [Finite V] (G : SimpleGraph V) (φ : PlaneEmbedding G univ)
     (hG : G.Connected) : (edgesOn G univ).ncard + 2 = order V + φ.faces.ncard := by
   classical
   induction hm : (edgesOn G univ).ncard using Nat.strong_induction_on generalizing G with
@@ -227,6 +291,321 @@ private theorem connected_euler [Finite V] (G : SimpleGraph V) (φ : PlaneEmbedd
       rw [edgesOn_univ_eq, ← Nat.card_coe_set_eq] at hm
       simp only [ncard_univ, order] at hle ⊢
       omega
+
+/-- Euler's edge bound with the number of distinct edges on one specified
+face retained. For a connected graph with a cycle, every other face has at
+least three edges. -/
+theorem edgeCount_add_faceEdgeCount_le [Finite V] (φ : PlaneEmbedding G univ)
+    (hG : G.Connected) {C : List V} (hC : IsCycleList G C) {f : Set ℂ}
+    (hf : f ∈ φ.faces) : edgeCount G + edgeCount (φ.faceGraph f) + 3 ≤ 3 * order V := by
+  classical
+  let F := (φ.faces_finite _ rfl).toFinset
+  let E := (finite_edgesOn (G := G) φ.finite).toFinset
+  let inc (g : Set ℂ) := (E.filter (φ.IsFaceEdge g)).card
+  have hinc (g : Set ℂ) : inc g = (edgesOn (φ.faceGraph g) univ).ncard := by
+    unfold inc
+    rw [φ.edgesOn_faceGraph_eq, ← ncard_coe_finset]
+    congr 1
+    ext e
+    simp [E]
+  have htotal : ∑ g ∈ F, inc g ≤ 2 * (edgesOn G univ).ncard := by
+    calc
+      ∑ g ∈ F, inc g = ∑ e ∈ E, (F.filter (fun g => φ.IsFaceEdge g e)).card := by
+        simp only [inc, Finset.card_filter]
+        exact Finset.sum_comm
+      _ ≤ ∑ _e ∈ E, 2 := by
+        apply Finset.sum_le_sum
+        intro e he
+        have hCard : (F.filter (fun g => φ.IsFaceEdge g e)).card =
+            {g ∈ φ.faces | φ.IsFaceEdge g e}.ncard := by
+          rw [← ncard_coe_finset]
+          congr 1
+          ext g
+          simp [F]
+        rw [hCard]
+        exact φ.ncard_faces_isFaceEdge_le_two ((finite_edgesOn φ.finite).mem_toFinset.mp he)
+      _ = 2 * (edgesOn G univ).ncard := by
+        simp [E, ← ncard_eq_toFinset_card, Nat.mul_comm]
+  have hf' : f ∈ F := (φ.faces_finite _ rfl).mem_toFinset.mpr hf
+  have hother : 3 * (F.erase f).card ≤ ∑ g ∈ F.erase f, inc g := by
+    calc
+      3 * (F.erase f).card = ∑ _g ∈ F.erase f, 3 := by simp [Nat.mul_comm]
+      _ ≤ ∑ g ∈ F.erase f, inc g := by
+        apply Finset.sum_le_sum
+        intro g hg
+        have hg' := (φ.faces_finite _ rfl).mem_toFinset.mp (Finset.mem_of_mem_erase hg)
+        obtain ⟨D, hD, hDR⟩ := φ.exists_cycle_faceGraph hC (fun _ _ => mem_univ _) hg'
+        rw [hinc]
+        exact hD.1.trans (isCycleList_length_le_edgesOn φ.finite hD hDR)
+  rw [← Finset.sum_erase_add F inc hf'] at htotal
+  have hcard := Finset.card_pos.mpr ⟨f, hf'⟩
+  rw [Finset.card_erase_of_mem hf'] at hother
+  have hF : F.card = φ.faces.ncard := (ncard_eq_toFinset_card _ _).symm
+  have hEuler := connected_euler G φ hG
+  unfold edgeCount
+  rw [← edgesOn_univ_eq G, ← edgesOn_univ_eq (φ.faceGraph f), ← hinc]
+  omega
+
+private theorem isPreconnected_drawing (φ : PlaneEmbedding G univ) (hG : G.Connected) :
+    IsPreconnected φ.U := by
+  obtain ⟨root⟩ := hG.nonempty
+  have along {a b : V} (w : G.Walk a b) : ∃ A : Set ℂ,
+      A ⊆ φ.U ∧ φ.pt a ∈ A ∧ φ.pt b ∈ A ∧ IsPreconnected A := by
+    induction w with
+    | @nil u =>
+      exact ⟨{φ.pt u}, singleton_subset_iff.mpr (φ.pt_mem_U (mem_univ _)), by simp,
+        by simp, isPreconnected_singleton⟩
+    | @cons u v w e _ ih =>
+      obtain ⟨A, hA, hv, hw, hAp⟩ := ih
+      have hL := φ.isLine u (mem_univ _) v (mem_univ _) e
+      exact ⟨φ.line u v ∪ A, union_subset (φ.line_subset_U (mem_univ _) (mem_univ _) e) hA,
+        Or.inl hL.left_mem, Or.inr hw, hL.isPreconnected_self.union _ hL.right_mem hv hAp⟩
+  apply isPreconnected_of_forall (φ.pt root)
+  intro z hz
+  rcases hz with ⟨v, _, rfl⟩ | hz
+  · obtain ⟨w⟩ := hG.preconnected root v
+    exact along w
+  · simp only [mem_iUnion] at hz
+    obtain ⟨u, hu, v, hv, e, hz⟩ := hz
+    obtain ⟨w⟩ := hG.preconnected root u
+    obtain ⟨A, hA, hroot, huA, hAp⟩ := along w
+    have hL := φ.isLine u hu v hv e
+    exact ⟨A ∪ φ.line u v, union_subset hA (φ.line_subset_U hu hv e), Or.inl hroot,
+      Or.inr hz, hAp.union _ huA hL.left_mem hL.isPreconnected_self⟩
+
+/-- The frontier of every face of a connected plane graph is connected.
+On the sphere, each face of the drawing is an open disc. -/
+theorem face_frontier_preconnected (φ : PlaneEmbedding G univ) (hG : G.Connected)
+    {f : Set ℂ} (hf : f ∈ φ.faces) : IsPreconnected (frontier f) := by
+  let S := OnePoint EuclideanPlane
+  let j : ℂ → S := fun z => (complexPlane z : S)
+  have hj : IsOpenEmbedding j :=
+    OnePoint.isOpenEmbedding_coe.comp complexPlane.toHomeomorph.isOpenEmbedding
+  have hsph : IsSphere S := ⟨Homeomorph.refl _⟩
+  obtain ⟨hS, hConn⟩ := GM11.IsSphere.isClosedSurface hsph
+  let _ : ConnectedSpace S := hConn
+  let _ : LocallyConnectedSpace S := GM11.IsClosedSurface.locallyConnectedSpace hS
+  let _ : CompactSpace S := hS.1
+  let K := j '' φ.U
+  have hK : IsClosed K := (φ.isCompact_U.image hj.continuous).isClosed
+  have hKp : IsPreconnected K := (isPreconnected_drawing φ hG).image j hj.continuous.continuousOn
+  obtain ⟨_, hfc, hfU⟩ := φ.isOpen_of_mem_faces hf
+  obtain ⟨z, hz⟩ := hfc.nonempty
+  have hKavoid {x : ℂ} (hx : x ∉ φ.U) : j x ∈ Kᶜ := by
+    rintro ⟨y, hy, he⟩
+    exact hx (hj.injective he ▸ hy)
+  let r := connectedComponentIn Kᶜ (j z)
+  have hzr : j z ∈ r := mem_connectedComponentIn (hKavoid (hfU hz))
+  have hrSub : r ⊆ Kᶜ := connectedComponentIn_subset _ _
+  have hrOpen : IsOpen r := hK.isOpen_compl.connectedComponentIn
+  have hrPre : IsPreconnected r := isPreconnected_connectedComponentIn
+  have hFill (F : Set S) (hF : F ⊆ r) (hO : IsOArc F) :
+      ∃ D : Set S, D ⊆ r ∧ IsClosedDisc D ∧ discBd D = F := by
+    obtain ⟨D, hD, hb, hDj⟩ := GM11.exists_disc_missing hS hsph hO hKp
+      (Set.disjoint_left.mpr fun _ hx hxF => hrSub (hF hxF) hx)
+    obtain ⟨e⟩ := hO
+    let x := (e 1).val
+    have hx : x ∈ F := (e 1).property
+    have hxD : x ∈ D := discBd_subset _ (hb ▸ hx)
+    have hDK : D ⊆ Kᶜ := fun _ hw h => Set.disjoint_left.mp hDj hw h
+    have hDr : D ⊆ r := by
+      change D ⊆ connectedComponentIn Kᶜ (j z)
+      rw [connectedComponentIn_eq (hF hx : x ∈ r)]
+      exact hD.isPathConnected.isConnected.isPreconnected.subset_connectedComponentIn hxD hDK
+    exact ⟨D, hDr, hD, hb⟩
+  have hrDisc : IsOpenDisc r := by
+    rcases open_disc S r hS hConn ⟨⟨_, hzr⟩, hrPre⟩ hrOpen hFill with h | h
+    · obtain ⟨x⟩ := hG.nonempty
+      have hx : j (φ.pt x) ∈ r := h.2.symm ▸ mem_univ _
+      exact (hrSub hx ⟨_, φ.pt_mem_U (mem_univ x), rfl⟩).elim
+    · exact h
+  have hjimg : j '' (j ⁻¹' r) = r \ {OnePoint.infty} := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨hx, OnePoint.coe_ne_infty _⟩
+    · rintro ⟨hy, hne⟩
+      cases y with
+      | none => exact (hne rfl).elim
+      | some x =>
+        have he : j (complexPlane.symm x) = x := by simp [j]
+        exact ⟨complexPlane.symm x, by change j (complexPlane.symm x) ∈ r; rwa [he], he⟩
+  have hpre : IsPreconnected (j ⁻¹' r) := by
+    apply hj.isEmbedding.isPreconnected_image.mp
+    rw [hjimg]
+    exact GM11.isPreconnected_sdiff_finite hS hrOpen hrPre (finite_singleton _)
+  have hfeq : j ⁻¹' r = f := by
+    refine Subset.antisymm ?_ ?_
+    · obtain ⟨a, _, rfl⟩ := hf
+      rw [connectedComponentIn_eq hz]
+      exact hpre.subset_connectedComponentIn hzr fun x hx =>
+        ⟨mem_univ _, fun h => hrSub hx (mem_image_of_mem j h)⟩
+    · intro x hx
+      apply (hfc.isPreconnected.image j hj.continuous.continuousOn).subset_connectedComponentIn
+        (mem_image_of_mem j hz) ?_ (mem_image_of_mem j hx)
+      rintro _ ⟨w, hw, rfl⟩
+      exact hKavoid (hfU hw)
+  have hrFront : frontier r ⊆ K := by
+    intro x hx
+    by_contra hn
+    have hx' : x ∈ connectedComponentIn Kᶜ x := mem_connectedComponentIn hn
+    obtain ⟨w, hw, hwr⟩ := mem_closure_iff.mp hx.1 _ hK.isOpen_compl.connectedComponentIn hx'
+    have he : connectedComponentIn Kᶜ x = r :=
+      (connectedComponentIn_eq hw).trans (connectedComponentIn_eq hwr).symm
+    exact hx.2 (hrOpen.interior_eq.symm ▸ (he ▸ hx'))
+  have hrImage : j '' (frontier f) = frontier r := by
+    rw [← hfeq, ← hj.isOpenMap.preimage_frontier_eq_frontier_preimage hj.continuous]
+    exact image_preimage_eq_of_subset (hrFront.trans (image_subset_range _ _))
+  apply hj.isEmbedding.isPreconnected_image.mp
+  rw [hrImage]
+  exact GM11.isPreconnected_frontier hrDisc
+
+/-- The graph of the edges on a face, restricted to the vertices on its
+frontier, is preconnected when the plane graph is connected. -/
+theorem faceGraph_preconnected (φ : PlaneEmbedding G univ) (hG : G.Connected)
+    {f : Set ℂ} (hf : f ∈ φ.faces) :
+    ((φ.faceGraph f).induce {v | φ.pt v ∈ frontier f}).Preconnected := by
+  let B : Set V := {v | φ.pt v ∈ frontier f}
+  let K := φ.faceGraph f
+  intro a b
+  change (K.induce B).Reachable a b
+  have ends {u v : V} (e : K.Adj u v) : u ∈ B ∧ v ∈ B := by
+    have hL := φ.isLine u (mem_univ _) v (mem_univ _) e.2.2.1
+    exact ⟨e.2.2.2 hL.left_mem, e.2.2.2 hL.right_mem⟩
+  have support_in {u v : V} (w : K.Walk u v) : u ∈ B → ∀ x ∈ w.support, x ∈ B := by
+    induction w with
+    | @nil u =>
+      intro hu x hx
+      have he : x = u := by simpa using hx
+      exact he.symm ▸ hu
+    | @cons u v z e _ ih =>
+      intro hu x hx
+      rw [Walk.support_cons, List.mem_cons] at hx
+      exact hx.elim (fun he => he.symm ▸ hu) (ih (ends e).2 x)
+  suffices h : K.Reachable a.val b.val by
+    obtain ⟨w⟩ := h
+    exact ⟨w.induce B (support_in w a.property)⟩
+  by_contra hb
+  let A : Set V := {v ∈ B | K.Reachable a.val v}
+  let D : Set V := B \ A
+  let EA : PlaneEmbedding K A := φ.mono (fun _ _ _ _ e => e.2.2.1) (subset_univ _)
+  let ED : PlaneEmbedding K D := φ.mono (fun _ _ _ _ e => e.2.2.1) (subset_univ _)
+  have haA : a.val ∈ A := ⟨a.property, Reachable.rfl⟩
+  have hbD : b.val ∈ D := ⟨b.property, fun h => hb h.2⟩
+  have hcover : frontier f ⊆ EA.U ∪ ED.U := by
+    have hFrame := frontier_subset_of_faceEdges φ hf (T := EA.U ∪ ED.U) (by
+      intro u v e he x hx
+      have e' : K.Adj u v := ⟨mem_univ _, mem_univ _, e, he⟩
+      obtain ⟨hu, hv⟩ := ends e'
+      by_cases h : K.Reachable a.val u
+      · exact Or.inl (EA.line_subset_U ⟨hu, h⟩ ⟨hv, h.trans e'.reachable⟩ e' hx)
+      · exact Or.inr (ED.line_subset_U ⟨hu, fun h' => h h'.2⟩
+          ⟨hv, fun h' => h (h'.2.trans e'.symm.reachable)⟩ e' hx))
+    intro x hx
+    rcases hFrame hx with hu | ⟨u, rfl⟩
+    · exact hu
+    · by_cases h : u ∈ A
+      · exact Or.inl (EA.pt_mem_U h)
+      · exact Or.inr (ED.pt_mem_U ⟨hx, h⟩)
+  have hdis : Disjoint EA.U ED.U := by
+    apply Set.disjoint_left.mpr
+    intro x hx hy
+    rcases hx with ⟨u, hu, rfl⟩ | hx <;> rcases hy with ⟨v, hv, he⟩ | hy
+    · exact hv.2 ((φ.injOn (mem_univ _) (mem_univ _) he).symm ▸ hu)
+    · simp only [mem_iUnion] at hy
+      obtain ⟨v, hv, w, hw, e, hl⟩ := hy
+      rcases φ.avoid v (mem_univ _) w (mem_univ _) e.2.2.1 u (mem_univ _) hl with rfl | rfl
+      · exact hv.2 hu
+      · exact hw.2 hu
+    · simp only [mem_iUnion] at hx
+      obtain ⟨u, hu, w, hw, e, hl⟩ := hx
+      subst x
+      rcases φ.avoid u (mem_univ _) w (mem_univ _) e.2.2.1 v (mem_univ _) hl with rfl | rfl
+      · exact hv.2 hu
+      · exact hv.2 hw
+    · simp only [mem_iUnion] at hx hy
+      obtain ⟨u, hu, v, hv, e, hl⟩ := hx
+      obtain ⟨a', ha', b', hb', e', hl'⟩ := hy
+      have hne : s(u, v) ≠ s(a', b') := by
+        intro h
+        rcases Sym2.eq_iff.mp h with ⟨rfl, _⟩ | ⟨rfl, _⟩
+        · exact ha'.2 hu
+        · exact hb'.2 hu
+      obtain ⟨w, ⟨hw, hw'⟩, _⟩ := φ.inter u (mem_univ _) v (mem_univ _) a' (mem_univ _)
+        b' (mem_univ _) e.2.2.1 e'.2.2.1 hne ⟨hl, hl'⟩
+      have hA : w ∈ A := hw.elim (fun he => he.symm ▸ hu) (fun he => he.symm ▸ hv)
+      exact (hw'.elim (fun he => he.symm ▸ ha') (fun he => he.symm ▸ hb') : w ∈ D).2 hA
+  obtain ⟨x, _, hx, hy⟩ := isPreconnected_closed_iff.mp (face_frontier_preconnected φ hG hf)
+    EA.U ED.U EA.isClosed_U ED.isClosed_U hcover
+    ⟨φ.pt a.val, a.property, EA.pt_mem_U haA⟩ ⟨φ.pt b.val, b.property, ED.pt_mem_U hbD⟩
+  exact Set.disjoint_left.mp hdis hx hy
+
+/-- For a connected plane graph with a cycle, each face has at least as
+many distinct frontier edges as frontier vertices. -/
+theorem faceVertexCount_le_faceEdgeCount [Finite V] (φ : PlaneEmbedding G univ)
+    (hG : G.Connected) {C : List V} (hC : IsCycleList G C) {f : Set ℂ}
+    (hf : f ∈ φ.faces) : {v | φ.pt v ∈ frontier f}.ncard ≤ edgeCount (φ.faceGraph f) := by
+  classical
+  let B : Set V := {v | φ.pt v ∈ frontier f}
+  let K := φ.faceGraph f
+  let H := K.induce B
+  obtain ⟨D, hD, _⟩ := φ.exists_cycle_faceGraph hC (fun _ _ => mem_univ _) hf
+  let ψ : PlaneEmbedding K univ := φ.mono (fun _ _ _ _ e => e.2.2.1) (subset_univ _)
+  have hCycle : ψ.cycleImage D ⊆ frontier f := by
+    intro x hx
+    simp only [PlaneEmbedding.cycleImage, mem_iUnion] at hx
+    obtain ⟨uv, huv, hx'⟩ := hx
+    exact (hD.2.2 uv huv).2.2.2 hx'
+  have covers (v : V) (hv : v ∈ D) : v ∈ B :=
+    hCycle (ψ.pt_mem_cycleImage hD (fun _ _ => mem_univ _) hv)
+  let D' : List B := D.attach.map (fun v => ⟨v.val, covers v.val v.property⟩)
+  have hMap : D'.map (Subtype.val : B → V) = D := by
+    simpa only [D', List.map_map, Function.comp_def] using D.attach_map_subtype_val
+  have hlen : D'.length = D.length := by simp [D']
+  have hD' : IsCycleList H D' := by
+    refine ⟨hlen ▸ hD.1, List.Nodup.of_map Subtype.val (hMap ▸ hD.2.1), ?_⟩
+    intro uv huv
+    change K.Adj uv.1.val uv.2.val
+    apply hD.2.2 (uv.1.val, uv.2.val)
+    rw [← hMap, ← List.map_rotate, List.zip_map]
+    exact List.mem_map.mpr ⟨uv, huv, rfl⟩
+  have hB : Nonempty B := ⟨D'[0]'(by have := hD'.1; omega)⟩
+  have hH : H.Connected := by
+    let _ : Nonempty B := hB
+    exact { preconnected := faceGraph_preconnected φ hG hf }
+  have hCount : Nat.card B ≤ Nat.card H.edgeSet := by
+    have hNear := hH.card_vert_le_card_edgeSet_add_one
+    by_contra! hlt
+    have hTree : H.IsTree := (isTree_iff_connected_and_card).mpr ⟨hH, by omega⟩
+    rcases D' with _ | ⟨u, _ | ⟨v, t⟩⟩
+    · simp [IsCycleList] at hD'
+    · simp [IsCycleList] at hD'
+    have hp : (u, v) ∈ (u :: v :: t).zip ((u :: v :: t).rotate 1) := by
+      rw [zip_rotate_one_cons]
+      exact List.mem_cons_self
+    exact not_isBridge_of_cycle_head hD'
+      (isAcyclic_iff_forall_adj_isBridge.mp hTree.isAcyclic (hD'.2.2 _ hp))
+  let i : H ↪g K := SimpleGraph.Embedding.induce B
+  let e : H.edgeSet → K.edgeSet := fun x => ⟨x.val.map i, i.toHom.map_mem_edgeSet x.property⟩
+  calc
+    B.ncard = Nat.card B := (Nat.card_coe_set_eq _).symm
+    _ ≤ Nat.card H.edgeSet := hCount
+    _ ≤ Nat.card K.edgeSet := Nat.card_le_card_of_injective e (fun _ _ h =>
+      Subtype.ext (Sym2.map.injective i.injective (congrArg Subtype.val h)))
+    _ = edgeCount K := Nat.card_coe_set_eq _
+
+/-- The number of distinct frontier edges lies between the number of
+frontier vertices and the number of edges induced by those vertices. -/
+theorem faceEdgeCount_le_edgesOn (φ : PlaneEmbedding G univ) (f : Set ℂ) :
+    edgeCount (φ.faceGraph f) ≤ (edgesOn G {v | φ.pt v ∈ frontier f}).ncard := by
+  unfold edgeCount
+  apply ncard_le_ncard _ (finite_edgesOn (φ.finite.subset (subset_univ _)))
+  intro e he
+  induction e using Sym2.ind with
+  | _ u v =>
+    have h : (φ.faceGraph f).Adj u v := he
+    have hL := φ.isLine u (mem_univ _) v (mem_univ _) h.2.2.1
+    exact mem_edgesOn_iff.mpr ⟨h.2.2.2 hL.left_mem, h.2.2.2 hL.right_mem, h.2.2.1⟩
 
 /-- A plane graph attaining the planar edge bound has a triangular frontier at every face. -/
 theorem isTriangulation_of_edgeCount_eq [Finite V] (φ : PlaneEmbedding G univ) (hV : 3 ≤ order V)
@@ -366,6 +745,21 @@ private theorem drawing_compl_dense (φ : PlaneEmbedding G univ) : Dense φ.Uᶜ
     by_cases huv : G.Adj u v
     · simpa [huv] using hLine huv
     · simpa [huv] using hEmpty)).2
+
+/-- Every vertex of an acyclic plane graph lies on its sole face. -/
+theorem face_frontier_eq_drawing_of_no_cycle (φ : PlaneEmbedding G univ)
+    (hacyclic : ¬ ∃ C : List V, IsCycleList G C) {f : Set ℂ} (hf : f ∈ φ.faces) :
+    frontier f = φ.U := by
+  have hsingle := (φ.faces_ncard_of_acyclic (fun ⟨C, hC, _⟩ => hacyclic ⟨C, hC⟩)).1
+  have he : f = φ.Uᶜ := by
+    refine Subset.antisymm (φ.isOpen_of_mem_faces hf).2.2 ?_
+    intro z hz
+    obtain ⟨hg, hzg⟩ := φ.mem_faces_of_notMem hz
+    exact (hsingle hg hf) ▸ hzg
+  refine Subset.antisymm (frontier_subset_drawing φ hf) ?_
+  intro z hz
+  exact ⟨he.symm ▸ drawing_compl_dense φ z,
+    fun h => (φ.isOpen_of_mem_faces hf).2.2 (interior_subset h) hz⟩
 
 private theorem triangles_connected (φ : PlaneEmbedding G univ) (hn : Nonempty V)
     (hTriangles : ∀ f ∈ φ.faces, ∃ a b c, IsTriangleOn G univ a b c ∧

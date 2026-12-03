@@ -17,3 +17,9 @@ public import Paper2.ExtBridges.MaderFinite
 public import Paper2.ExtBridges.PanelGluing
 public import Paper2.ExtBridges.PanelArcs
 public import Paper2.ExtBridges.TwoRailDisc
+
+public import Paper2.ExtBridges.DiscPeeling
+public import Paper2.ExtBridges.DiscGraphPeeling
+public import Paper2.ExtBridges.DiscOrder
+public import Paper2.ExtBridges.BoundaryCycle
+public import Paper2.ExtBridges.KNTWDiscBound
