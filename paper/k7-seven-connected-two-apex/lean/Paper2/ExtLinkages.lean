@@ -16,6 +16,7 @@ public import Paper2.ExtLinkages.BoundaryConfigurations
 public import Paper2.ExtLinkages.VorticalDecomposition
 public import Paper2.ExtLinkages.NestedSocieties
 public import Paper2.ExtLinkages.NestCut
+public import Paper2.ExtLinkages.CuffChord
 public import Paper2.ExtLinkages.CapCombing
 public import Paper2.ExtLinkages.CapDecomposition
 public import Paper2.ExtLinkages.ExcursionReturns
@@ -30,13 +31,18 @@ public import Paper2.ExtLinkages.DegreeTwoWidth
 public import Paper2.ExtLinkages.LinkageSuppression
 public import Paper2.ExtLinkages.CombedCylinder
 public import Paper2.ExtLinkages.NestRestriction
+public import Paper2.ExtLinkages.TargetWidth
 public import Paper2.ExtLinkages.CrossedPaths
 public import Paper2.ExtLinkages.LargeSociety
 public import Paper2.ExtLinkages.ReversedDoublecross
 public import Paper2.ExtLinkages.SeparatedDoublecross
+public import Paper2.ExtLinkages.DoublecrossMatching
 public import Paper2.ExtLinkages.BranchRerouting
+public import Paper2.ExtLinkages.BranchedReturns
 public import Paper2.ExtLinkages.Turtle
 public import Paper2.ExtLinkages.TurtleMatching
+public import Paper2.ExtLinkages.TurtleSplit
 public import Paper2.ExtLinkages.SimpleSocieties
 public import Paper2.ExtLinkages.FiniteSocieties
 public import Paper2.ExtLinkages.LargeSocietyMinors
+public import Paper2.ExtLinkages.TurtleFork

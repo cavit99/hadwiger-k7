@@ -188,17 +188,24 @@ theorem separated_doublecross_simpleSociety {V E : Type} {S : Society V E} {whol
   exact ⟨Ω, u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph Q, a, b, hΩ, hcw,
     fun i => shadow_bump (hP i), hd, simpleSocietyGraph_path hQ, ha, hb, hQi⟩
 
+/-- Simplification preserves the turtle's body intersections. -/
+theorem turtle_simpleSociety {V E : Type} {S : Society V E} {disjointBodies : Bool}
+    (h : HasTurtleWith S disjointBodies) : HasTurtleWith (simpleSociety S) disjointBodies := by
+  obtain ⟨u, v, P, L, Z, a, b, Q, hcw, hP₀, hP₁, hL, hd, hd₀, hd₁,
+      hb, hbmem, hex₀, hex₁, hQ⟩ := h
+  refine ⟨u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph L, Z, a, b,
+      simpleSocietyGraph ∘ Q, hcw, shadow_bump hP₀, shadow_bump hP₁, shadow_turtle_neck hL,
+      hd, hd₀, hd₁, hb, hbmem, hex₀, hex₁, ?_⟩
+  cases disjointBodies
+  · exact fun i => ⟨(hQ i).1, simpleSocietyGraph_path (hQ i).2.1, (hQ i).2.2⟩
+  · exact ⟨fun i => ⟨(hQ.1 i).1, simpleSocietyGraph_path (hQ.1 i).2.1, (hQ.1 i).2.2⟩, hQ.2⟩
+
 /-- Simplification preserves the four obstruction predicates with the
 same boundary vertices, connector ends and intersections. -/
 theorem society_obstruction_oriented_simpleSociety {V E : Type} {S : Society V E}
     (h : HasSocietyObstructionOriented S) : HasSocietyObstructionOriented (simpleSociety S) := by
   rcases h with h | h | h | h
-  · obtain ⟨u, v, P, L, Z, a, b, Q, hcw, hP₀, hP₁, hL, hd, hd₀, hd₁,
-      hb, hbmem, hex₀, hex₁, hQ⟩ := h
-    exact Or.inl ⟨u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph L, Z, a, b,
-      simpleSocietyGraph ∘ Q, hcw, shadow_bump hP₀, shadow_bump hP₁, shadow_turtle_neck hL,
-      hd, hd₀, hd₁, hb, hbmem, hex₀, hex₁, fun i =>
-        ⟨(hQ i).1, simpleSocietyGraph_path (hQ i).2.1, (hQ i).2.2⟩⟩
+  · exact Or.inl (turtle_simpleSociety h)
   · exact Or.inr (Or.inl (three_crossed_paths_simpleSociety h))
   · exact Or.inr (Or.inr (Or.inl (gridlet_simpleSociety h)))
   · exact Or.inr (Or.inr (Or.inr (separated_doublecross_simpleSociety h)))

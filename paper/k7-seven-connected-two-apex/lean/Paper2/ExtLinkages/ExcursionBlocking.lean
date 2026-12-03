@@ -3,6 +3,7 @@ module
 public import GraphMinor.GM09.Lawns
 import GraphMinor.GM09.Section9
 import GraphMinor.GM09.Section11b
+import GraphMinor.GM09.NestUncrossing
 import Paper2.ExtLinkages.ExcursionReturns
 
 /-! A path blocking a ring shortcut in a clean excursion pocket makes
@@ -38,16 +39,17 @@ theorem exists_ear_of_return {V E : Type} {N : Neighborhood V E}
     · exact hn (Or.inr rfl)
   exact disjoint_left.mp hd ⟨hvP, h⟩ hv
 
-/-- A second path with both ends on the outer rim and a vertex in an
-excursion pocket contains a return to the inner rim inside that pocket,
-provided it misses the original excursion. -/
-theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
+/-- A path blocking an excursion can have ends anywhere outside its
+open pocket. It can share inner boundary vertices with the excursion. -/
+theorem exists_nested_return_of_path_outside_pocket {V E : Type} {S S₀ : Society V E}
     {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) {D : Presentation N}
     (hclean : IsCleanPresentation D) {P R : Graph V E} (hP : P ≤ N.G)
     {L A B : Set EuclideanPlane} {u v : EuclideanPlane}
     (ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ P) L A B u v)
-    (hL : L ⊆ D.Δ) {a b q : V} (hR : IsGraphPathWithEnds S.G R a b)
-    (ha : a ∈ N.Ω.bar) (hb : b ∈ N.Ω.bar) (hd : Disjoint V(P) V(R))
+    {a b q : V} (hR : IsGraphPathWithEnds S.G R a b)
+    (ha : a ∈ V(N.G) → vertexPt D.Γ a ∉ interior L)
+    (hb : b ∈ V(N.G) → vertexPt D.Γ b ∉ interior L)
+    (hd : V(P) ∩ V(R) ⊆ N.Ω₀.bar) (he : Disjoint E(P) E(R))
     (hqR : q ∈ V(R)) (hqN : q ∈ V(N.G)) (hqL : vertexPt D.Γ q ∈ interior L) :
     ∃ (Q : Graph V E) (x y : V), Q ≤ R ∧ q ∈ V(Q) ∧
       IsGraphPathWithEnds N.G Q x y ∧ x ≠ y ∧
@@ -62,7 +64,7 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
   have hqCore : q ∉ V(S₀.G) := fun h => hq₀ (hV₀.symm ▸ ⟨h, hqN⟩)
   have hSep := hcomp.1.1
   have hprefix {T : Graph V E} {t : V} (hTR : T ≤ R)
-      (hT : IsGraphPathWithEnds S.G T q t) (ht : t ∈ N.Ω.bar) :
+      (hT : IsGraphPathWithEnds S.G T q t) (ht : t ∈ V(N.G) → vertexPt D.Γ t ∉ interior L) :
       ∃ W ≤ T, ∃ x ∈ N.Ω₀.bar, IsGraphPathWithEnds N.G W q x ∧
         Disjoint (V(W) \ {x}) N.Ω₀.bar := by
     have hhit : (V(T) ∩ N.Ω₀.bar).Nonempty := by
@@ -72,8 +74,10 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
         exact disjoint_left.mpr fun x hx hx₀ => hn ⟨x, hx.1, hx₀⟩
       have hTN := (le_or_le_of_isGraphPathWithEnds hSep hT hsepT).resolve_left
         (fun h => hqCore (h.vertexSet_mono hT.left_mem))
+      have hvt : Disjoint V(T) V(P) := Set.disjoint_left.mpr fun z hz hzP =>
+        hn ⟨z, hz, hd ⟨hzP, hTR.vertexSet_mono hz⟩⟩
       have hdP : Disjoint (graphDrawingSubgraphU D.Γ T) (graphDrawingSubgraphU D.Γ P) :=
-        disjoint_subgraphU_of_disjoint_vertexSet D.Γ hTN hP (hd.symm.mono_left hTR.vertexSet_mono)
+        disjoint_subgraphU_of_disjoint_vertexSet D.Γ hTN hP hvt
       have hdL : Disjoint (graphDrawingSubgraphU D.Γ T) (discBd L) := by
         rw [ear.bdL, disjoint_left]
         rintro x hx (hxA | hxP)
@@ -83,12 +87,8 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
         · exact disjoint_left.mp hdP hx hxP
       have hconn := isPreconnected_graphDrawingSubgraphU D.Γ (hT.of_le hTN)
       rcases subset_interior_or_compl ear.disc hconn hdL with hin | hout
-      · have htU := vertexPt_mem_subgraphU D.Γ hT.right_mem hTN
-        have htbd : vertexPt D.Γ t ∈ subBd D.Δ :=
-          (D.mem_bd_Δ_iff t (N.bar_subset ht)).mpr ht
-            ((mem_vertexSet_iff D.Γ (N.bar_subset ht)).mpr rfl)
-        rw [GraphMinor.GM11.subBd_eq_frontier] at htbd
-        exact htbd.2 (interior_mono hL (hin htU))
+      · exact ht (hTN.vertexSet_mono hT.right_mem)
+          (hin (vertexPt_mem_subgraphU D.Γ hT.right_mem hTN))
       · exact hout (vertexPt_mem_subgraphU D.Γ hT.left_mem hTN) (interior_subset hqL)
     obtain ⟨x, hx, W, _, hW, _, hWp, _, _, _, _, hWd⟩ := hT.exists_first_split_at_mem hhit
     have hd' : Disjoint (V(W) \ {q, x}) (V(S₀.G) ∩ V(N.G)) := by
@@ -128,15 +128,25 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
     · exact disjoint_left.mp hUd ⟨hz, fun h => hn (Or.inl h)⟩ hz₀
     · exact disjoint_left.mp hWd ⟨hz, fun h => hn (Or.inr h)⟩ hz₀
   obtain ⟨L', A', B', ear'⟩ := exists_ear_of_return hclean hQ hxy hx hy hQd
-  have hdd : Disjoint (graphDrawingSubgraphU D.Γ P) (graphDrawingSubgraphU D.Γ Q) :=
-    disjoint_subgraphU_of_disjoint_vertexSet D.Γ hP hQ.le (hd.mono_right hQR.vertexSet_mono)
+  have hdd : Disjoint (graphDrawingSubgraphU D.Γ P \ D.Δ₀) (graphDrawingSubgraphU D.Γ Q \ D.Δ₀) := by
+    refine disjoint_left.mpr (fun z hzP hzQ => ?_)
+    have hi : z ∈ graphDrawingSubgraphU D.Γ P ∩ graphDrawingSubgraphU D.Γ Q := ⟨hzP.1, hzQ.1⟩
+    rw [graphDrawingSubgraphU_inter_of_disjoint_edgeSet D.Γ hP hQ.le
+      (he.mono_right hQR.edgeSet_mono)] at hi
+    obtain ⟨a, ha, hz⟩ := mem_iUnion₂.mp hi
+    have ha₀ := hd ⟨ha.1, hQR.vertexSet_mono ha.2⟩
+    rw [vertexSet_eq_vertexPt D.Γ (N.bar₀_subset ha₀), mem_singleton_iff] at hz
+    exact hzP.2 (hz.symm ▸ Surface.discBd_subset _ (hclean.vertexPt_mem_discBd ha₀))
   have hqo : vertexPt D.Γ q ∈
       graphDrawingSubgraphU D.Γ Q \ {vertexPt D.Γ x, vertexPt D.Γ y} := by
     refine ⟨vertexPt_mem_subgraphU D.Γ hqQ hQ.le, ?_⟩
     rintro (h | h)
     · exact hq₀ (vertexPt_injOn D.Γ hqN (N.bar₀_subset hx) h ▸ hx)
     · exact hq₀ (vertexPt_injOn D.Γ hqN (N.bar₀_subset hy) h ▸ hy)
-  have hsub := (ear.open_subset_or ear' (hdd.mono sdiff_subset sdiff_subset)).resolve_right
+  have hOpen := hdd.mono
+    (fun _ hz => ⟨hz.1, disjoint_left.mp ear.disjoint_open hz⟩)
+    (fun _ hz => ⟨hz.1, disjoint_left.mp ear'.disjoint_open hz⟩)
+  have hsub := (ear.open_subset_or ear' hOpen).resolve_right
     (fun h => h hqo (Or.inr (interior_subset hqL)))
   have hLL := ear.subset_of_open_subset ear' hsub
   refine ⟨Q, x, y, hQR, hqQ, hQ, hxy, hx, hy, hQd, L', A', B', ear', hLL, ?_⟩
@@ -154,8 +164,38 @@ theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
   rw [ear.bdL] at hzbd
   rw [ear'.bdL] at hzbd'
   exact disjoint_left.mp hdd
-    (hzbd.resolve_left fun h => hz₀ (Surface.discBd_subset _ (ear.A_subset h)))
-    (hzbd'.resolve_left fun h => hz₀ (Surface.discBd_subset _ (ear'.A_subset h)))
+    ⟨hzbd.resolve_left fun h => hz₀ (Surface.discBd_subset _ (ear.A_subset h)), hz₀⟩
+    ⟨hzbd'.resolve_left fun h => hz₀ (Surface.discBd_subset _ (ear'.A_subset h)), hz₀⟩
+
+/-- A second path with both ends on the outer rim and a vertex in an
+excursion pocket contains a return to the inner rim inside that pocket,
+provided it misses the original excursion. -/
+theorem exists_nested_return_of_blocker {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) {D : Presentation N}
+    (hclean : IsCleanPresentation D) {P R : Graph V E} (hP : P ≤ N.G)
+    {L A B : Set EuclideanPlane} {u v : EuclideanPlane}
+    (ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ P) L A B u v)
+    (hL : L ⊆ D.Δ) {a b q : V} (hR : IsGraphPathWithEnds S.G R a b)
+    (ha : a ∈ N.Ω.bar) (hb : b ∈ N.Ω.bar) (hd : Disjoint V(P) V(R))
+    (hqR : q ∈ V(R)) (hqN : q ∈ V(N.G)) (hqL : vertexPt D.Γ q ∈ interior L) :
+    ∃ (Q : Graph V E) (x y : V), Q ≤ R ∧ q ∈ V(Q) ∧
+      IsGraphPathWithEnds N.G Q x y ∧ x ≠ y ∧
+      x ∈ N.Ω₀.bar ∧ y ∈ N.Ω₀.bar ∧ Disjoint (V(Q) \ {x, y}) N.Ω₀.bar ∧
+      ∃ L' A' B', EarData D.Δ₀ (graphDrawingSubgraphU D.Γ Q) L' A' B'
+        (vertexPt D.Γ x) (vertexPt D.Γ y) ∧ L' ⊆ L ∧ L' \ D.Δ₀ ⊆ interior L := by
+  have hout {t : V} (ht : t ∈ N.Ω.bar) (_ : t ∈ V(N.G)) : vertexPt D.Γ t ∉ interior L := by
+    have hbd : vertexPt D.Γ t ∈ subBd D.Δ :=
+      (D.mem_bd_Δ_iff t (N.bar_subset ht)).mpr ht
+        ((mem_vertexSet_iff D.Γ (N.bar_subset ht)).mpr rfl)
+    rw [GraphMinor.GM11.subBd_eq_frontier] at hbd
+    exact fun h => hbd.2 (interior_mono hL h)
+  have he : Disjoint E(P) E(R) := by
+    refine disjoint_left.mpr (fun e heP heR => ?_)
+    obtain ⟨x, y, hl⟩ := P.exists_isLink_of_mem_edgeSet heP
+    have hr := hR.le.isLink_iff'.mpr ⟨hl.mono (hP.trans hcomp.1.1.2.1), heR⟩
+    exact disjoint_left.mp hd hl.left_mem hr.left_mem
+  exact exists_nested_return_of_path_outside_pocket hcomp hclean hP ear hR
+    (hout ha) (hout hb) (fun _ hz => (disjoint_left.mp hd hz.1 hz.2).elim) he hqR hqN hqL
 
 /-- In a minimum linkage, a return extending beyond a ring strictly
 inside the annulus produces another return meeting that ring. Its open

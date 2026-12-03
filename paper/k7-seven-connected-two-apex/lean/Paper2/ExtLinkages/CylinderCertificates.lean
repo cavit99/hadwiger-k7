@@ -427,4 +427,22 @@ theorem single_neck_turtle_boundary_ends_certificate :
     [18, 8, 0, 1, 3], [27, 26, 28, 25, 24, 29, 23, 20, 21, 22, 10, 11, 12, 2],
     [4, 5], [19, 9, 6], [17, 7], [16, 15, 14, 13]]) ?_ ?_ ?_ <;> decide
 
+
+/-- A noncrossed split neck with opposite body starts and a reversed
+pair of far attachments, one on a leg and one on the boundary. -/
+theorem split_neck_turtle_one_leg_reversed_ends_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      [(0, 8), (1, 3), (2, 5), (4, 6), (7, 9)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [8, 3, 11, 1, 0], [12, 5, 2], [25, 24, 14, 4], [7, 6],
+    [13, 26, 27, 28, 29, 23, 22, 21, 20, 10, 19, 9], [18, 17, 16, 15]]) ?_ ?_ ?_ <;> decide
+
+/-- Three consecutive crosses cap a cylinder with twelve rails. -/
+theorem three_consecutive_crosses_cylinder_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 12) (junctions := 0)
+      [(0, 2), (1, 3), (4, 6), (5, 7), (8, 10), (9, 11)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [23, 2, 9, 11, 0], [12, 10, 22, 34, 35, 24, 26, 25, 13, 1], [6, 4, 3],
+    [16, 17, 8, 7, 5], [15, 14], [21, 20, 33, 32, 31, 27, 28, 29, 30, 19, 18]]) ?_ ?_ ?_ <;> decide
+
 end Paper2.ExtLinkages

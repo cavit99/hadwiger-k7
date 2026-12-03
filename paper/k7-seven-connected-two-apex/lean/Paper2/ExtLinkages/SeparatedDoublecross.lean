@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtLinkages.CrossedPaths
 public import Paper2.ExtLinkages.LargeSociety
+import Paper2.ExtLinkages.CapDecomposition
 import Paper2.ExtLinkages.SubdivisionMinor
 import GraphMinor.GM01.PathLastEdgeCover
 import GraphMinor.GM01.SubdivisionConnected
@@ -487,5 +488,103 @@ theorem separated_doublecross_joined_toes_leave_annulus {V E : Type}
   exact not_both_not_le_right_of_crosses_in_rural hcomp hrural hle hA
     (hb i).1 (hb i).2.1 (hb i).2.2.1 (hb j).1 (hb j).2.1 (hb j).2.2.1
     (hdA i) (hdA j) (move hcr) (hout i) (hout j)
+
+/-- When a connector joins both bumps and its first junction lies
+outside the inner cuff, the joined component has a return containing
+exactly one of the junctions in its interior. -/
+theorem separated_doublecross_joined_bumps_have_special_return {V E : Type}
+    {S T : Society V E} {N : Neighborhood V E} (hcomp : S.IsComposition T N)
+    (hrural : N.IsRural) {Ω : CyclicPerm V} (hΩ : Ω = S.Ω ∨ Ω = S.Ω.reverse)
+    {u v : Fin 4 → V} {P : Fin 4 → Graph V E}
+    (hcw : Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3])
+    (hP : ∀ i, IsBump S (P i) (u i) (v i)) (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
+    {Q : Graph V E} {a b : V} (hQ : IsGraphPathWithEnds S.G Q a b)
+    (hQa : V(P 0) ∩ V(Q) = {a}) (hQb : V(P 2) ∩ V(Q) = {b})
+    (hQ₁ : Disjoint V(Q) V(P 1)) (hQ₃ : Disjoint V(Q) V(P 3))
+    (ha : a ∈ V(N.G) \ N.Ω₀.bar) :
+    ∃ (R : Graph V E) (x y : V), x ∈ N.Ω₀.bar ∧ y ∈ N.Ω₀.bar ∧ x ≠ y ∧
+      IsGraphPathWithEnds N.G R x y ∧ Disjoint (V(R) \ {x, y}) N.Ω₀.bar ∧
+      ((a ∈ V(R) \ {x, y} ∧ b ∉ V(R) \ {x, y}) ∨
+        (b ∈ V(R) \ {x, y} ∧ a ∉ V(R) \ {x, y})) ∧
+      R ≤ subgraphUnion S.G (P 0) (subgraphUnion S.G Q (P 2)) := by
+  classical
+  obtain ⟨haP, _⟩ : a ∈ V(P 0) ∩ V(Q) := hQa.symm ▸ mem_singleton a
+  obtain ⟨hbP, _⟩ : b ∈ V(P 2) ∩ V(Q) := hQb.symm ▸ mem_singleton b
+  obtain ⟨A₀, A₁, hA₀, hA₁, hpA₀, hpA₁, heA, hiA, _⟩ := (hP 0).1.1.exists_split_at haP
+  obtain ⟨B₀, B₁, hB₀, hB₁, hpB₀, hpB₁, heB, hiB, _⟩ := (hP 2).1.1.exists_split_at hbP
+  let A : Fin 2 → Graph V E := ![A₀, A₁]
+  let B : Fin 2 → Graph V E := ![B₀, B₁]
+  let head : Fin 2 → Fin 4 := ![0, 1]
+  let tail : Fin 2 → Fin 4 := ![2, 3]
+  let toe : Fin 4 → V := ![u 0, v 0, u 2, v 2]
+  have hA (i : Fin 2) : A i ≤ P 0 := by
+    fin_cases i
+    · exact hA₀
+    · exact hA₁
+  have hB (i : Fin 2) : B i ≤ P 2 := by
+    fin_cases i
+    · exact hB₀
+    · exact hB₁
+  have hAp (i : Fin 2) : IsGraphPathWithEnds S.G (A i) a (toe (head i)) := by
+    fin_cases i
+    · exact hpA₀.symm.mono (hP 0).1.1.le
+    · exact hpA₁.mono (hP 0).1.1.le
+  have hBp (i : Fin 2) : IsGraphPathWithEnds S.G (B i) b (toe (tail i)) := by
+    fin_cases i
+    · exact hpB₀.symm.mono (hP 2).1.1.le
+    · exact hpB₁.mono (hP 2).1.1.le
+  have hAn (i : Fin 2) : toe (head i) ∈ S.Ω.bar := by
+    fin_cases i
+    · exact (hP 0).1.2.2.1
+    · exact (hP 0).1.2.2.2
+  have hBn (i : Fin 2) : toe (tail i) ∈ S.Ω.bar := by
+    fin_cases i
+    · exact (hP 2).1.2.2.1
+    · exact (hP 2).1.2.2.2
+  have hAQ (i : Fin 2) : V(A i) ∩ V(Q) = {a} := subset_antisymm
+    ((inter_subset_inter_left _ (hA i).vertexSet_mono).trans hQa.subset)
+    (singleton_subset_iff.mpr ⟨(hAp i).left_mem, hQ.left_mem⟩)
+  have hQB (i : Fin 2) : V(Q) ∩ V(B i) = {b} := by
+    rw [inter_comm]
+    exact subset_antisymm ((inter_subset_inter_left _ (hB i).vertexSet_mono).trans hQb.subset)
+      (singleton_subset_iff.mpr ⟨(hBp i).left_mem, hQ.right_mem⟩)
+  have hAB (i j : Fin 2) : Disjoint V(A i) V(B j) :=
+    (hd (show (0 : Fin 4) ≠ 2 by decide)).mono (hA i).vertexSet_mono (hB j).vertexSet_mono
+  have heA' : subgraphUnion S.G (A 0) (A 1) = P 0 := by
+    apply (Compatible.of_le_le (subgraphUnion_le (hAp 0).le (hAp 1).le) (hP 0).1.1.le).ext
+    · rw [← heA, vertexSet_subgraphUnion, vertexSet_subgraphUnion]
+      simp [A]
+    · rw [edgeSet_subgraphUnion (hAp 0).le (hAp 1).le, ← heA, edgeSet_subgraphUnion hA₀ hA₁]
+      simp [A]
+  have heB' : subgraphUnion S.G (B 0) (B 1) = P 2 := by
+    apply (Compatible.of_le_le (subgraphUnion_le (hBp 0).le (hBp 1).le) (hP 2).1.1.le).ext
+    · rw [← heB, vertexSet_subgraphUnion, vertexSet_subgraphUnion]
+      simp [B]
+    · rw [edgeSet_subgraphUnion (hBp 0).le (hBp 1).le, ← heB, edgeSet_subgraphUnion hB₀ hB₁]
+      simp [B]
+  have hout {R : Graph V E} :=
+    separated_doublecross_joined_toes_leave_annulus hcomp hrural hΩ hcw hP hd (A := R)
+  have houtA : ¬ subgraphUnion S.G (A 0) (A 1) ≤ N.G := by
+    rw [heA']
+    exact hout 0 1 (by decide) (hP 0).1 (hd (by decide)) (hd (by decide))
+  have houtB : ¬ subgraphUnion S.G (B 0) (B 1) ≤ N.G := by
+    rw [heB']
+    exact hout 2 3 (by decide) (hP 2).1 (hd (by decide)) (hd (by decide))
+  have houtAB (i j : Fin 2) : ¬ subgraphUnion S.G (A i) (subgraphUnion S.G Q (B j)) ≤ N.G := by
+    have hQBpath := hQ.subgraphUnion (hBp j) (hQB j)
+    have hjoin : V(A i) ∩ V(subgraphUnion S.G Q (B j)) = {a} := by
+      rw [vertexSet_subgraphUnion, inter_union_distrib_left, hAQ, (hAB i j).inter_eq, union_empty]
+    have hab := (hAp i).symm.subgraphUnion hQBpath hjoin
+    have hne : toe (head i) ≠ toe (tail j) := fun h =>
+      disjoint_left.mp (hAB i j) ((hAp i).right_mem) (h.symm ▸ (hBp j).right_mem)
+    have hdab {k : Fin 4} (h₀ : (0 : Fin 4) ≠ k) (h₂ : (2 : Fin 4) ≠ k)
+        (hq : Disjoint V(Q) V(P k)) :
+        Disjoint V(subgraphUnion S.G (A i) (subgraphUnion S.G Q (B j))) V(P k) := by
+      rw [vertexSet_subgraphUnion, vertexSet_subgraphUnion, disjoint_union_left, disjoint_union_left]
+      exact ⟨(hd h₀).mono_left (hA i).vertexSet_mono, hq, (hd h₂).mono_left (hB j).vertexSet_mono⟩
+    exact hout (head i) (tail j) (fun h => hne (congrArg toe h)) ⟨hab, hne, hAn i, hBn j⟩
+      (hdab (by decide) (by decide) hQ₁) (hdab (by decide) (by decide) hQ₃)
+  simpa only [heA', heB'] using
+    special_return_of_joined_arms hcomp hAp hBp hQ hiA hiB hAQ hAB houtA houtB houtAB ha
 
 end Paper2.ExtLinkages

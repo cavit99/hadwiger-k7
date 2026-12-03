@@ -90,12 +90,13 @@ private theorem simple_walk_of_labelled_lists {V : Type} {G : SimpleGraph V}
 
 /-- Convert disjoint labelled paths to a paired linkage on the edge set
 of the same simple society. -/
-theorem paired_linkage_of_graph_paths {V : Type} {G : SimpleGraph V}
+theorem paired_linkage_of_graph_paths_support {V : Type} {G : SimpleGraph V}
     {H : Graph V (Sym2 V)} (hH : H ≤ Graph.ofSimpleGraph G)
     {r : ℕ} {a b : Fin r → V} {P : Fin r → Graph V (Sym2 V)}
     (hP : ∀ i, IsGraphPathWithEnds H (P i) (a i) (b i))
     (hd : Pairwise fun i j => Disjoint V(P i) V(P j)) :
-    Nonempty (PairedLinkage (fromEdgeSet E(H)) a b) := by
+    ∃ Q : PairedLinkage (fromEdgeSet E(H)) a b,
+      ∀ i, {z | z ∈ (Q.walk i).support} = V(P i) := by
   classical
   have hh : H ≤ Graph.ofSimpleGraph (fromEdgeSet E(H)) := by
     refine ⟨subset_univ _, ?_⟩
@@ -109,12 +110,22 @@ theorem paired_linkage_of_graph_paths {V : Type} {G : SimpleGraph V}
   let L (i : Fin r) := simple_walk_of_labelled ((hP i).le.trans hh) (W i)
   have hhL (i) : {z | z ∈ (L i).support} = V(P i) := by
     rw [(simple_walk_of_labelled_lists ((hP i).le.trans hh) (W i)).1, ← hV i]
-  refine ⟨{ walk := L, isPath := ?_, disjoint := ?_ }⟩
+  refine ⟨{ walk := L, isPath := ?_, disjoint := ?_ }, hhL⟩
   · intro i
     exact Walk.IsPath.mk' ((simple_walk_of_labelled_lists ((hP i).le.trans hh) (W i)).1.symm ▸ hs i)
   · intro i j hij
     rw [hhL i, hhL j]
     exact hd hij
+
+/-- Convert disjoint labelled paths to a linkage on the same edges. -/
+theorem paired_linkage_of_graph_paths {V : Type} {G : SimpleGraph V}
+    {H : Graph V (Sym2 V)} (hH : H ≤ Graph.ofSimpleGraph G)
+    {r : ℕ} {a b : Fin r → V} {P : Fin r → Graph V (Sym2 V)}
+    (hP : ∀ i, IsGraphPathWithEnds H (P i) (a i) (b i))
+    (hd : Pairwise fun i j => Disjoint V(P i) V(P j)) :
+    Nonempty (PairedLinkage (fromEdgeSet E(H)) a b) := by
+  obtain ⟨Q, _⟩ := paired_linkage_of_graph_paths_support hH hP hd
+  exact ⟨Q⟩
 
 private theorem degree_of_ring_union {V : Type} [Finite V] {G : SimpleGraph V}
     {N : Neighborhood V (Sym2 V)} {D : Presentation N} (hN : N.G ≤ Graph.ofSimpleGraph G)

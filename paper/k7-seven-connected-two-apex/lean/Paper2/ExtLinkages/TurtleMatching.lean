@@ -693,4 +693,104 @@ theorem turtle_disjoint_bodies_neck_path_minor_of_deep_nest :
           fun i => hfar (fun ⟨j, h⟩ => hoff i j h), hoff, hbl, hbr,
           fun i => (hQ i).2.1, hQd, fun i => (hQ i).2.2⟩
 
+/-- A single body ending strictly between two consecutive leg toes gives
+three crossed paths or a gridlet with the two legs and the path neck.
+The other body may intersect this body. -/
+theorem turtle_middle_attachment_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S T : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      {u v : Fin 3 → V} {P : Fin 2 → Graph V (Sym2 V)} {K Q : Graph V (Sym2 V)} {a b : V},
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition T N → N.HasBreadthGe s →
+      S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2] →
+      (∀ i, IsBump S (P i) (u i.castSucc) (v i.castSucc)) →
+      IsGraphPathWithEnds S.G K (u 2) (v 2) → IsGraphPathWithEnds S.G Q a b →
+      Disjoint V(P 0) V(P 1) → (∀ i, Disjoint V(P i) V(K)) →
+      (∀ i, Disjoint V(P i) V(Q)) → Disjoint V(K) V(Q) →
+      a ∈ S.Ω.interval (u 2) (v 2) →
+      (b ∈ S.Ω.interval (u 0) (u 1) ∨ b ∈ S.Ω.interval (u 1) (v 0) ∨
+        b ∈ S.Ω.interval (v 0) (v 1)) → IsMinor (clique 6) G := by
+  obtain ⟨L₃, hL₃, hthree⟩ := three_crossed_paths_minor_of_deep_nest
+  obtain ⟨L₄, _, hgrid⟩ := gridlet_minor_of_deep_nest
+  refine ⟨max L₃ L₄, hL₃.trans (le_max_left _ _), ?_⟩
+  intro V _ G S T N s u v P K Q a b hs hSG comp hn hc hP hK hQ hd hPK hPQ hKQ ha hb
+  have hcw : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a, v 2] :=
+    insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1]) (R := []) hc ha
+  have path {x y : V} {R : Graph V (Sym2 V)} (hp : IsGraphPathWithEnds S.G R x y)
+      (hxy : S.Ω.IsClockwiseSeq [x, y]) : S.IsOmegaPathWithEnds R x y :=
+    ⟨hp, by simpa using hxy.1, hxy.2.1 _ (by simp), hxy.2.1 _ (by simp)⟩
+  have grid (x y : Fin 4 → V) (F : Fin 4 → Graph V (Sym2 V))
+      (hc : S.Ω.IsClockwiseSeq [x 0, x 1, x 2, y 1, x 3, y 0, y 3, y 2])
+      (hp : ∀ i, IsGraphPathWithEnds S.G (F i) (x i) (y i))
+      (hd : Pairwise fun i j => Disjoint V(F i) V(F j)) : IsMinor (clique 6) G := by
+    refine hgrid x y F ((le_max_right _ _).trans hs) hSG comp hn (Or.inl hc) ?_
+      (fun i j hij w hw => (Set.disjoint_left.mp (hd hij) hw.1 hw.2).elim)
+    intro i
+    apply path (hp i)
+    fin_cases i
+    · exact hc.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    · exact hc.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    · exact hc.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    · exact hc.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+  rcases hb with hb | hb | hb
+  · have hleft : S.Ω.IsClockwiseSeq [u 0, b, u 1, v 0, v 1, u 2, a, v 2] :=
+      insert_in_clockwise_gap (L := []) (R := [v 0, v 1, u 2, a, v 2]) hcw hb
+    have horder : S.Ω.IsClockwiseSeq [b, u 1, v 0, v 1, u 2, a, v 2, u 0] :=
+      (show S.Ω.IsClockwiseSeq ([u 0] ++ [b, u 1, v 0, v 1, u 2, a, v 2]) from hleft).append_comm
+    refine grid ![b, u 1, v 0, u 2] ![a, v 1, u 0, v 2] ![Q, P 1, P 0, K] horder ?_ ?_
+    · intro i
+      fin_cases i
+      · exact hQ.symm
+      · exact (hP 1).1.1
+      · exact (hP 0).1.1.symm
+      · exact hK
+    · intro i j h
+      fin_cases i <;> fin_cases j <;>
+        first | exact (h rfl).elim | exact hd | exact hd.symm | exact hPK _ | exact (hPK _).symm |
+          exact hPQ _ | exact (hPQ _).symm | exact hKQ | exact hKQ.symm
+  · have hmid : S.Ω.IsClockwiseSeq [u 0, u 1, b, v 0, v 1, u 2, a, v 2] :=
+      insert_in_clockwise_gap (L := [u 0]) (R := [v 1, u 2, a, v 2]) hcw hb
+    let x : Fin 3 → V := ![u 0, u 1, b]
+    let y : Fin 3 → V := ![v 0, v 1, a]
+    let F : Fin 3 → Graph V (Sym2 V) := ![P 0, P 1, Q]
+    have hc : S.Ω.IsClockwiseSeq [x 0, x 1, x 2, y 0, y 1, y 2] := hmid.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    exact hthree x y ((le_max_left _ _).trans hs) hSG comp hn
+      (fun i => comp.2.1.symm ▸ hc.2.1 _ (by fin_cases i <;> simp [x]))
+      (fun i => comp.2.1.symm ▸ hc.2.1 _ (by fin_cases i <;> simp [y]))
+      (fun i => by
+        have hsub : ([x i, y i] : List V).Sublist [x 0, x 1, x 2, y 0, y 1, y 2] := by
+          fin_cases i <;>
+            repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+        simpa using (hc.sublist hsub).1)
+      (comp.2.1.symm ▸ three_crossings_of_clockwise hc)
+      ⟨F, by
+        intro i
+        fin_cases i
+        · exact (hP 0).1.1
+        · exact (hP 1).1.1
+        · exact hQ.symm,
+        by
+          intro i j h
+          fin_cases i <;> fin_cases j <;>
+            first | exact (h rfl).elim | exact hd | exact hd.symm | exact hPQ _ | exact (hPQ _).symm⟩
+  · have hright : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, b, v 1, u 2, a, v 2] :=
+      insert_in_clockwise_gap (L := [u 0, u 1]) (R := [u 2, a, v 2]) hcw hb
+    have horder : S.Ω.IsClockwiseSeq [v 1, u 2, a, v 2, u 0, u 1, v 0, b] :=
+      (show S.Ω.IsClockwiseSeq ([u 0, u 1, v 0, b] ++ [v 1, u 2, a, v 2]) from hright).append_comm
+    refine grid ![v 1, u 2, a, u 0] ![u 1, v 2, b, v 0] ![P 1, K, Q, P 0] horder ?_ ?_
+    · intro i
+      fin_cases i
+      · exact (hP 1).1.1.symm
+      · exact hK
+      · exact hQ
+      · exact (hP 0).1.1
+    · intro i j h
+      fin_cases i <;> fin_cases j <;>
+        first | exact (h rfl).elim | exact hd | exact hd.symm | exact hPK _ | exact (hPK _).symm |
+          exact hPQ _ | exact (hPQ _).symm | exact hKQ | exact hKQ.symm
+
 end Paper2.ExtLinkages

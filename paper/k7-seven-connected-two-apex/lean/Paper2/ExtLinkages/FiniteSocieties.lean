@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtLinkages.LargeSocietyMinors
+import Paper2.ExtLinkages.TurtleSplit
 public import Paper2.ExtLinkages.SeparatedDoublecross
 import GraphMinor.Compute.Algorithm99TransportRural
 import GraphMinor.GM09.Section11b
@@ -436,14 +437,21 @@ private theorem supportedTurtleNeck {V E : Type} {A : Set V} {S : Society V E}
       · simp only [he', ↓reduceIte, ht, supportedOrder_closedInterval]
         split <;> rfl
 
-private theorem supportedTurtle {V E : Type} {A : Set V} {S : Society V E}
-    (hS : V(S.G) ⊆ A) (h : HasTurtle S) : HasTurtle (supportedSociety S hS) := by
+private theorem supportedTurtle {V E : Type} {A : Set V} {S : Society V E} {disjointBodies : Bool}
+    (hS : V(S.G) ⊆ A) (h : HasTurtleWith S disjointBodies) :
+    HasTurtleWith (supportedSociety S hS) disjointBodies := by
   obtain ⟨u, v, P, L, Z, a, b, Q, hcw, hp₀, hp₁, hL, hd, hd₀, hd₁, hb, hbmem, hn₀, hn₁, hQ⟩ := h
+  have hbody (i : Fin 2) : a i ∈ S.Ω.interval (u 2) (v 2) \ Z ∧
+      IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
+      Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar) := by
+    cases disjointBodies
+    · exact hQ i
+    · exact hQ.1 i
   have hΩ := S.bar_subset.trans hS
   let u' (i : Fin 3) : A := ⟨u i, hΩ (hcw.2.1 _ (by fin_cases i <;> simp))⟩
   let v' (i : Fin 3) : A := ⟨v i, hΩ (hcw.2.1 _ (by fin_cases i <;> simp))⟩
-  let a' (i : Fin 2) : A := ⟨a i, hS ((hQ i).2.1.le.vertexSet_mono (hQ i).2.1.left_mem)⟩
-  let b' (i : Fin 2) : A := ⟨b i, hS ((hQ i).2.1.le.vertexSet_mono (hQ i).2.1.right_mem)⟩
+  let a' (i : Fin 2) : A := ⟨a i, hS ((hbody i).2.1.le.vertexSet_mono (hbody i).2.1.left_mem)⟩
+  let b' (i : Fin 2) : A := ⟨b i, hS ((hbody i).2.1.le.vertexSet_mono (hbody i).2.1.right_mem)⟩
   have d {X Y : Set V} (h : Disjoint X Y) : Disjoint (Subtype.val ⁻¹' X : Set A) (Subtype.val ⁻¹' Y) :=
     Set.disjoint_left.mpr (fun _ hx hy => Set.disjoint_left.mp h hx hy)
   have prime {X : Set V} (hx : ¬ ({b 0, b 1} : Set V) ⊆ X) :
@@ -466,12 +474,15 @@ private theorem supportedTurtle {V E : Type} {A : Set V} {S : Society V E}
   · rw [show (supportedSociety S hS).Ω = supportedOrder S.Ω hΩ from rfl,
       supportedOrder_closedInterval]
     exact prime hn₁
-  · intro i
-    refine ⟨?_, supportedGraph_path hS (hQ i).2.1, ?_⟩
-    · rw [show (supportedSociety S hS).Ω = supportedOrder S.Ω hΩ from rfl, supportedOrder_interval]
-      exact (hQ i).1
-    · refine Set.disjoint_left.mpr (fun x hx hbody => ?_)
-      exact Set.disjoint_left.mp (hQ i).2.2 ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩ hbody
+  · cases disjointBodies <;> simp only [Bool.false_eq_true, ↓reduceIte] at hQ ⊢
+    case' true => refine ⟨?_, d hQ.2⟩
+    all_goals
+      intro i
+      refine ⟨?_, supportedGraph_path hS (hbody i).2.1, ?_⟩
+      · rw [show (supportedSociety S hS).Ω = supportedOrder S.Ω hΩ from rfl, supportedOrder_interval]
+        exact (hbody i).1
+      · refine Set.disjoint_left.mpr (fun x hx hmember => ?_)
+        exact Set.disjoint_left.mp (hbody i).2.2 ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩ hmember
 
 private theorem supportedOrientedObstruction {V E : Type} {A : Set V} {S : Society V E}
     (hS : V(S.G) ⊆ A) (h : HasSocietyObstructionOriented S) :
@@ -524,6 +535,38 @@ theorem separated_doublecross_disjoint_connector_minor_of_nested_society :
   obtain ⟨T, hcomp, _⟩ := hUN.exists_composition
   have hminor := hm le_rfl (simpleSocietyGraph_le S'.G) hcomp ⟨D, C, hnest⟩
     (separated_doublecross_simpleSociety h')
+  apply supportedSociety_minor S
+  exact minor_toSimpleGraph_of_adj hminor (by
+    intro i
+    exact ⟨i + 1, (by decide : ∀ i : Fin 6, i ≠ i + 1) i⟩) (fun {_ _} h => h.2)
+
+/-- A turtle with vertex-disjoint bodies forces a `K₆` minor in any
+sufficiently nested society, for both possible neck types. -/
+theorem turtle_disjoint_bodies_minor_of_nested_society :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V E : Type} (S : Society V E),
+      IsNestedSociety S L → HasDisjointBodyTurtle S → IsMinor (clique 6) S.G.toSimpleGraph := by
+  obtain ⟨s, _, hm⟩ := turtle_disjoint_bodies_minor_of_deep_nest
+  refine ⟨s + 2, by omega, ?_⟩
+  intro V E S hn h
+  let _ : Finite V(S.G) := S.finite_V
+  let S' := supportedSociety S (Subset.rfl : V(S.G) ⊆ V(S.G))
+  have hn' : IsNestedSociety S' (s + 2) := supportedSociety_nested Subset.rfl hn
+  have h' : HasDisjointBodyTurtle S' := supportedTurtle Subset.rfl h
+  have hs := simpleSociety_nested_of_oriented_obstruction hn' (Or.inl (hasTurtle_of_disjoint_bodies h'))
+  obtain ⟨U, N, hUN, D, C, _, hnest⟩ := hs
+  obtain ⟨T, hcomp, _⟩ := hUN.exists_composition
+  obtain ⟨u, v, P, K, Z, a, b, Q, hcw, hP₀, hP₁, hneck, hPd, hP₀K, hP₁K, _, hb, hbl, hbr, hQ, hQd⟩ :=
+    turtle_simpleSociety h'
+  have hP (i : Fin 2) : IsBump (simpleSociety S') (P i) (u i.castSucc) (v i.castSucc) := by
+    fin_cases i
+    · exact hP₀
+    · exact hP₁
+  have hPK (i : Fin 2) : Disjoint V(P i) V(K) := by
+    fin_cases i
+    · exact hP₀K
+    · exact hP₁K
+  have hminor := hm le_rfl (simpleSocietyGraph_le S'.G) hcomp ⟨D, C, hnest⟩
+    ⟨u, v, P, Q, K, Z, a, b, hcw, hP, hneck, hPd, hPK, hb, hbl, hbr, hQ, hQd⟩
   apply supportedSociety_minor S
   exact minor_toSimpleGraph_of_adj hminor (by
     intro i

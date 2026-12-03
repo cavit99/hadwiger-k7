@@ -921,4 +921,41 @@ theorem minor_of_clockwise_ten_rail_matching_cap {U V : Type} {F : SimpleGraph U
   minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
     hSG hN t e N.Ω hcw (fun _ _ _ _ h => h) h certificate
 
+
+/-- The ten-rail rooted matching lift also permits reading the cyclic
+order in the reverse direction. -/
+theorem minor_of_oriented_ten_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+    {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
+    (t : Fin 10 → V) (e : Fin 5 ⊕ Fin 5 ≃ Fin 10)
+    (Ω : CyclicPerm V) (hΩ : Ω = N.Ω ∨ Ω = N.Ω.reverse)
+    (hcw : Ω.IsClockwiseSeq (List.ofFn t))
+    (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
+    (certificate : IsMinor F (cappedCylinder (rails := 10) (junctions := 0)
+      (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
+  minor_of_clockwise_matching_cap (r := 5) rimArc_spec_ten separated_from_rim_edge_ten
+    hSG hN t e Ω hcw (fun _ _ _ _ hc => by
+      rcases hΩ with rfl | rfl
+      · exact hc
+      · exact crosses_reverse_iff.mp hc) h certificate
+
+private theorem rimArc_spec_twelve : ∀ (a b : Fin 12) (rev : Bool),
+    (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+      (rimArc a b rev).IsChain (railCycle 12).Adj := by decide
+
+private theorem separated_from_rim_edge_twelve : ∀ a b c d : Fin 12, (railCycle 12).Adj a b →
+    c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by decide
+
+/-- The rooted matching lift on twelve rails. -/
+theorem minor_of_clockwise_twelve_rail_matching_cap {U V : Type} {F : SimpleGraph U}
+    {G : SimpleGraph V} {S : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hN : N.G ≤ S.G)
+    (t : Fin 12 → V) (e : Fin 6 ⊕ Fin 6 ≃ Fin 12)
+    (hcw : N.Ω.IsClockwiseSeq (List.ofFn t))
+    (h : HasPerpendicularCrossedMatching S N (t ∘ e ∘ Sum.inl) (t ∘ e ∘ Sum.inr))
+    (certificate : IsMinor F (cappedCylinder (rails := 12) (junctions := 0)
+      (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
+  minor_of_clockwise_matching_cap (r := 6) rimArc_spec_twelve separated_from_rim_edge_twelve
+    hSG hN t e N.Ω hcw (fun _ _ _ _ hc => hc) h certificate
+
 end Paper2.ExtLinkages

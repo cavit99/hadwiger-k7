@@ -97,7 +97,8 @@ def IsTurtleNeck (S : Society V E) (u v : V) (L : Graph V E) (Z : Set V) : Prop 
         else if S.Ω.IsClockwise3 u x y ∨ x = u ∨ y = v then closedSocietyInterval S.Ω x y
         else closedSocietyInterval S.Ω y x)
 
-def HasTurtle (S : Society V E) : Prop :=
+/-- The flag adds vertex-disjointness of the bodies to the turtle witness. -/
+def HasTurtleWith (S : Society V E) (disjointBodies : Bool) : Prop :=
   ∃ (u v : Fin 3 → V) (P : Fin 2 → Graph V E) (L : Graph V E) (Z : Set V)
     (a b : Fin 2 → V) (Q : Fin 2 → Graph V E),
     S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2] ∧
@@ -107,8 +108,20 @@ def HasTurtle (S : Society V E) : Prop :=
     (∀ j, b j ∈ (V(P 0) ∪ V(P 1) ∪ closedSocietyInterval S.Ω (v 2) (u 2)) \ {u 2, v 2}) ∧
     ¬ ({b 0, b 1} : Set V) ⊆ V(P 0) ∪ closedSocietyInterval S.Ω (v 2) (u 0) ∧
     ¬ ({b 0, b 1} : Set V) ⊆ V(P 1) ∪ closedSocietyInterval S.Ω (v 1) (u 2) ∧
-    (∀ i, a i ∈ S.Ω.interval (u 2) (v 2) \ Z ∧ IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
-      Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar))
+    (let bodies := ∀ i, a i ∈ S.Ω.interval (u 2) (v 2) \ Z ∧
+        IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
+        Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar)
+     if disjointBodies then bodies ∧ Disjoint V(Q 0) V(Q 1) else bodies)
+
+def HasTurtle (S : Society V E) : Prop := HasTurtleWith S false
+
+def HasDisjointBodyTurtle (S : Society V E) : Prop := HasTurtleWith S true
+
+theorem hasTurtle_of_disjoint_bodies {S : Society V E} (h : HasDisjointBodyTurtle S) :
+    HasTurtle S := by
+  obtain ⟨u, v, P, L, Z, a, b, Q, hcw, hP₀, hP₁, hL, hd, hd₀, hd₁,
+    hb, hbmem, hex₀, hex₁, hQ, _⟩ := h
+  exact ⟨u, v, P, L, Z, a, b, Q, hcw, hP₀, hP₁, hL, hd, hd₀, hd₁, hb, hbmem, hex₀, hex₁, hQ⟩
 
 def HasSocietyObstruction (S : Society V E) : Prop :=
   HasTurtle S ∨ HasThreeCrossedPaths S ∨ HasGridlet S ∨ HasSeparatedDoublecross S
