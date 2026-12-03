@@ -1,0 +1,14 @@
+name = "hc7-paper2"
+version = "0.1.0"
+defaultTargets = ["Paper2", "Verify"]
+
+[[require]]
+name = "GraphMinor"
+git = "https://github.com/mahdi-jfri/GraphMinor.git"
+rev = "438ee57351039d9a115ab6df0b7f29e9a6923e92"
+
+[[lean_lib]]
+name = "Paper2"
+
+[[lean_lib]]
+name = "Verify"

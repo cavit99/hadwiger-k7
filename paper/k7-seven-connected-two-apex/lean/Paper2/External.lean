@@ -1,0 +1,33 @@
+module
+
+public import Paper2.Basic
+
+@[expose] public section
+
+namespace Paper2
+
+open SimpleGraph
+
+/-- Literature inputs used by the introduction. The manuscript's own
+structural theorems are passed separately as `PaperObligations`. -/
+structure ExternalInputs : Prop where
+  /-- Euler's planar edge bound and its triangulation equality case. -/
+  Euler :
+    ∀ {V : Type} [Finite V] (G : SimpleGraph V), 3 ≤ order V → IsPlanar G →
+      edgeCount G ≤ 3 * order V - 6 ∧
+        (edgeCount G = 3 * order V - 6 ↔ IsTriangulation G)
+  /-- The planar direction of Wagner's complete-minor exclusion. -/
+  Wagner1937 :
+    ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → ¬ IsMinor (clique 5) G
+  /-- Robertson–Sanders–Seymour–Thomas, the Four Colour Theorem. -/
+  RSST1997 :
+    ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4
+  /-- Mader, Satz 6, specialised to seven colours and proper-minor minimality. -/
+  Mader1968b :
+    ∀ {n} (G : SimpleGraph (Fin n)), G.Colorable 7 →
+      MinorMinimalNonSixColourable G → IsEmpty (G ≃g clique 7) → IsSevenConnected G
+  /-- Mader's extremal bound for a complete minor of order seven. -/
+  Mader1968a :
+    ∀ {n} (G : SimpleGraph (Fin n)), 5 ≤ n → ¬ HasK7Minor G → edgeCount G ≤ 5 * n - 15
+
+end Paper2
