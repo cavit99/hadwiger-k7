@@ -58,11 +58,9 @@ theorem connectingPath_of_patch {A B C : Set V} (hC : (G.induce C).Connected)
   obtain ⟨w, _, rfl⟩ := List.mem_map.mp hv
   exact w.property
 
-/-- Connected mesh vertex and edge patches give a minor model when the
-edge patches meet only their endpoint bags and can be routed independently.
-The input routes may include reserved paths, with their endpoint contacts
-handled by the same trimming argument. -/
-theorem minor_from_patches {U : Type} [LinearOrder U] {J : SimpleGraph U}
+/-- Connected mesh patches can be routed within a prescribed set of host
+vertices while retaining every marked vertex patch. -/
+theorem minor_from_patches_within {U : Type} [LinearOrder U] {J : SimpleGraph U} {S : Set V}
     (B : U → Set V) (hB : ∀ i, (G.induce (B i)).Connected)
     (hDisjoint : Pairwise (fun i j => Disjoint (B i) (B j)))
     (A : U → U → Set V)
@@ -71,8 +69,10 @@ theorem minor_from_patches {U : Type} [LinearOrder U] {J : SimpleGraph U}
     (hClean : ∀ ⦃i j⦄, i < j → J.Adj i j → ∀ k, k ≠ i → k ≠ j →
       Disjoint (A i j) (B k))
     (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → J.Adj i j → J.Adj k l → i ≠ k →
-      Disjoint (A i j) (A k l)) :
-    ∃ N : MinorModel J G, ∀ i, B i ⊆ N.bag i := by
+      Disjoint (A i j) (A k l))
+    (hBwithin : ∀ i, B i ⊆ S)
+    (hAwithin : ∀ ⦃i j⦄, i < j → J.Adj i j → A i j ⊆ S) :
+    ∃ N : MinorModel J G, ∀ i, B i ⊆ N.bag i ∧ N.bag i ⊆ S := by
   have hPaths : ∀ i j, i < j → J.Adj i j →
       ∃ Q : ConnectingPath G (B i) (B j), Q.interior ⊆ A i j ∧
         Disjoint Q.interior (B i) ∧ Disjoint Q.interior (B j) := by
@@ -99,18 +99,45 @@ theorem minor_from_patches {U : Type} [LinearOrder U] {J : SimpleGraph U}
     independent := by
       intro i j k l hij hkl h h' hne
       exact (hIndependent hij hkl h h' hne).mono (hp i j hij h).1 (hp k l hkl h').1 }
-  exact ⟨M.toMinorModel, fun _ => subset_union_left⟩
+  refine ⟨M.toMinorModel, fun i => ⟨subset_union_left, ?_⟩⟩
+  rintro x (hx | ⟨j, hij, h, hx⟩)
+  · exact hBwithin i hx
+  · exact hAwithin hij h ((hp i j hij h).1 hx)
+
+/-- Connected mesh vertex and edge patches give a minor model when the
+edge patches meet only their endpoint bags and can be routed independently.
+The input routes may include reserved paths, with their endpoint contacts
+handled by the same trimming argument. -/
+theorem minor_from_patches {U : Type} [LinearOrder U] {J : SimpleGraph U}
+    (B : U → Set V) (hB : ∀ i, (G.induce (B i)).Connected)
+    (hDisjoint : Pairwise (fun i j => Disjoint (B i) (B j)))
+    (A : U → U → Set V)
+    (hArc : ∀ ⦃i j⦄, i < j → J.Adj i j →
+      (G.induce (A i j)).Connected ∧ (B i ∩ A i j).Nonempty ∧ (B j ∩ A i j).Nonempty)
+    (hClean : ∀ ⦃i j⦄, i < j → J.Adj i j → ∀ k, k ≠ i → k ≠ j →
+      Disjoint (A i j) (B k))
+    (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → J.Adj i j → J.Adj k l → i ≠ k →
+      Disjoint (A i j) (A k l)) :
+    ∃ N : MinorModel J G, ∀ i, B i ⊆ N.bag i := by
+  obtain ⟨N, hN⟩ := minor_from_patches_within B hB hDisjoint A hArc hClean hIndependent
+    (fun i => subset_univ (B i)) (fun {i j} _ _ => subset_univ (A i j))
+  exact ⟨N, fun i => (hN i).1⟩
 
 namespace ClosedMesh
 
 variable {X I : Type} [PseudoMetricSpace X] (M : ClosedMesh (X := X) (I := I) G)
 
-private theorem patch_dist {A : Set X} {ε : ℝ}
+theorem patch_dist {A : Set X} {ε : ℝ}
     (pt : V → X) (hpt : ∀ i v, v ∈ M.vertices i → pt v ∈ M.carrier i)
     (hd : ∀ i, ∀ x ∈ M.carrier i, ∀ y ∈ M.carrier i, dist x y ≤ ε)
     {v : V} (hv : v ∈ M.patch A) : ∃ x ∈ A, dist x (pt v) ≤ ε := by
   obtain ⟨i, ⟨x, hxA, hxi⟩, hv⟩ := hv
   exact ⟨x, hxA, hd i x hxi _ (hpt i v hv)⟩
+
+theorem patch_mono : Monotone M.patch := by
+  intro A B hAB v hv
+  obtain ⟨i, ⟨x, hxA, hxi⟩, hvi⟩ := hv
+  exact ⟨i, ⟨x, hAB hxA, hxi⟩, hvi⟩
 
 /-- Meeting at a point of the surface yields a shared mesh vertex, as soon
 as the point is covered by the mesh. -/
@@ -136,6 +163,39 @@ theorem patches_disjoint_of_clearance {A B : Set X} {ε : ℝ}
   rw [dist_comm (pt v) y] at ht
   exact (not_lt_of_ge (ht.trans (add_le_add hdx hdy))) (hAB x hx y hy)
 
+/-- Fixed-template transfer with branch sets contained in the patch of any
+common carrier of the template pieces. -/
+theorem minor_of_clearance_within [Finite I] {U : Type} [LinearOrder U]
+    {J : SimpleGraph U} {ε : ℝ} {K : Set X}
+    (pt : V → X) (hpt : ∀ i v, v ∈ M.vertices i → pt v ∈ M.carrier i)
+    (hd : ∀ i, ∀ x ∈ M.carrier i, ∀ y ∈ M.carrier i, dist x y ≤ ε)
+    (B : U → Set X) (A : U → U → Set X)
+    (hB : ∀ i, IsConnected (B i) ∧ B i ⊆ ⋃ k, M.carrier k)
+    (hArc : ∀ ⦃i j⦄, i < j → J.Adj i j →
+      IsConnected (A i j) ∧ A i j ⊆ (⋃ k, M.carrier k) ∧
+        (B i ∩ A i j).Nonempty ∧ (B j ∩ A i j).Nonempty)
+    (hDiscs : ∀ ⦃i j⦄, i ≠ j → ∀ x ∈ B i, ∀ y ∈ B j, ε + ε < dist x y)
+    (hClear : ∀ ⦃i j⦄, i < j → J.Adj i j → ∀ k, k ≠ i → k ≠ j →
+      ∀ x ∈ A i j, ∀ y ∈ B k, ε + ε < dist x y)
+    (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → J.Adj i j → J.Adj k l → i ≠ k →
+      ∀ x ∈ A i j, ∀ y ∈ A k l, ε + ε < dist x y)
+    (hBK : ∀ i, B i ⊆ K) (hAK : ∀ ⦃i j⦄, i < j → J.Adj i j → A i j ⊆ K) :
+    ∃ N : MinorModel J G, ∀ i, M.patch (B i) ⊆ N.bag i ∧ N.bag i ⊆ M.patch K := by
+  apply minor_from_patches_within (fun i => M.patch (B i))
+    (fun i => M.patch_connected (hB i).1 (hB i).2)
+    (fun _ _ hij => M.patches_disjoint_of_clearance pt hpt hd (hDiscs hij))
+    (fun i j => M.patch (A i j))
+  · intro i j hij ha
+    obtain ⟨hc, hcCov, hi, hj⟩ := hArc hij ha
+    exact ⟨M.patch_connected hc hcCov,
+      M.patches_meet (hB i).2 hi, M.patches_meet (hB j).2 hj⟩
+  · intro i j hij ha k hi hj
+    exact M.patches_disjoint_of_clearance pt hpt hd (hClear hij ha k hi hj)
+  · intro i j k l hij hkl hi hk hn
+    exact M.patches_disjoint_of_clearance pt hpt hd (hIndependent hij hkl hi hk hn)
+  · exact fun i => M.patch_mono (hBK i)
+  · exact fun {_ _} hij ha => M.patch_mono (hAK hij ha)
+
 /-- The fixed-template mesh transfer used in Lemma 3.1. Connected vertex
 discs and edge arcs with clearance greater than twice the mesh diameter
 give a model that contains every marked vertex patch. -/
@@ -153,18 +213,9 @@ theorem minor_of_clearance [Finite I] {U : Type} [LinearOrder U] {J : SimpleGrap
     (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → J.Adj i j → J.Adj k l → i ≠ k →
       ∀ x ∈ A i j, ∀ y ∈ A k l, ε + ε < dist x y) :
     ∃ N : MinorModel J G, ∀ i, M.patch (B i) ⊆ N.bag i := by
-  apply minor_from_patches (fun i => M.patch (B i))
-    (fun i => M.patch_connected (hB i).1 (hB i).2)
-    (fun _ _ hij => M.patches_disjoint_of_clearance pt hpt hd (hDiscs hij))
-    (fun i j => M.patch (A i j))
-  · intro i j hij ha
-    obtain ⟨hc, hcCov, hi, hj⟩ := hArc hij ha
-    exact ⟨M.patch_connected hc hcCov,
-      M.patches_meet (hB i).2 hi, M.patches_meet (hB j).2 hj⟩
-  · intro i j hij ha k hi hj
-    exact M.patches_disjoint_of_clearance pt hpt hd (hClear hij ha k hi hj)
-  · intro i j k l hij hkl hi hk hn
-    exact M.patches_disjoint_of_clearance pt hpt hd (hIndependent hij hkl hi hk hn)
+  obtain ⟨N, hN⟩ := M.minor_of_clearance_within pt hpt hd B A hB hArc hDiscs hClear hIndependent
+    (fun i => subset_univ (B i)) (fun {i j} _ _ => subset_univ (A i j))
+  exact ⟨N, fun i => (hN i).1⟩
 
 end ClosedMesh
 
@@ -183,11 +234,11 @@ theorem eventually_compact_clearance {X J : Type} [MetricSpace X]
   filter_upwards [hh] with j hj x hx y hy
   exact hj.trans_le (hd (x, y) ⟨hx, hy⟩)
 
-/-- A fixed finite template is realised simultaneously in every sufficiently
-fine mesh in a family. All the marked discs stay in their assigned bags. -/
-theorem ClosedMesh.eventually_minor_of_compact {X J U : Type} {I V : J → Type}
+/-- Asymptotic transfer with the entire model retained in the patch of the
+template carrier. -/
+theorem ClosedMesh.eventually_minor_of_compact_within {X J U : Type} {I V : J → Type}
     [MetricSpace X] [∀ j, Finite (I j)] [Finite U] [LinearOrder U]
-    {G : ∀ j, SimpleGraph (V j)} {H : SimpleGraph U} {f : Filter J} {ε : J → ℝ}
+    {G : ∀ j, SimpleGraph (V j)} {H : SimpleGraph U} {f : Filter J} {ε : J → ℝ} {K : Set X}
     (M : ∀ j, ClosedMesh (X := X) (I := I j) (G j)) (pt : ∀ j, V j → X)
     (hε : Filter.Tendsto ε f (nhds 0))
     (hpt : ∀ j i v, v ∈ (M j).vertices i → pt j v ∈ (M j).carrier i)
@@ -202,8 +253,10 @@ theorem ClosedMesh.eventually_minor_of_compact {X J U : Type} {I V : J → Type}
     (hClean : ∀ ⦃i j⦄, i < j → H.Adj i j → ∀ k, k ≠ i → k ≠ j →
       Disjoint (A i j) (B k))
     (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → H.Adj i j → H.Adj k l → i ≠ k →
-      Disjoint (A i j) (A k l)) :
-    ∀ᶠ j in f, ∃ N : MinorModel H (G j), ∀ i, (M j).patch (B i) ⊆ N.bag i := by
+      Disjoint (A i j) (A k l))
+    (hBK : ∀ i, B i ⊆ K) (hAK : ∀ ⦃i j⦄, i < j → H.Adj i j → A i j ⊆ K) :
+    ∀ᶠ j in f, ∃ N : MinorModel H (G j),
+      ∀ i, (M j).patch (B i) ⊆ N.bag i ∧ N.bag i ⊆ (M j).patch K := by
   have h₁ : ∀ᶠ j in f, ∀ i k, i ≠ k →
       ∀ x ∈ B i, ∀ y ∈ B k, ε j + ε j < dist x y := by
     refine Filter.eventually_all.2 (fun i => Filter.eventually_all.2 (fun k => ?_))
@@ -230,12 +283,37 @@ theorem ClosedMesh.eventually_minor_of_compact {X J U : Type} {I V : J → Type}
       exact hj
     · exact Filter.Eventually.of_forall fun _ hik hlm hi hl hil => (h ⟨hik, hlm, hi, hl, hil⟩).elim
   filter_upwards [h₁, h₂, h₃] with j hj₁ hj₂ hj₃
-  refine (M j).minor_of_clearance (pt j) (hpt j) (hd j) B A
+  refine (M j).minor_of_clearance_within (pt j) (hpt j) (hd j) B A
     (fun i => ⟨(hB i).1, (hcover j).symm ▸ subset_univ _⟩) ?_
     (fun {i k} => hj₁ i k) (fun {i k} hik ha l => hj₂ i k l hik ha)
-    (fun {i k l m} => hj₃ i k l m)
+    (fun {i k l m} => hj₃ i k l m) hBK hAK
   intro i k hik ha
   obtain ⟨hc, _, hi, hk⟩ := hA hik ha
   exact ⟨hc, (hcover j).symm ▸ subset_univ _, hi, hk⟩
+
+/-- A fixed finite template is realised simultaneously in every sufficiently
+fine mesh in a family. All the marked discs stay in their assigned bags. -/
+theorem ClosedMesh.eventually_minor_of_compact {X J U : Type} {I V : J → Type}
+    [MetricSpace X] [∀ j, Finite (I j)] [Finite U] [LinearOrder U]
+    {G : ∀ j, SimpleGraph (V j)} {H : SimpleGraph U} {f : Filter J} {ε : J → ℝ}
+    (M : ∀ j, ClosedMesh (X := X) (I := I j) (G j)) (pt : ∀ j, V j → X)
+    (hε : Filter.Tendsto ε f (nhds 0))
+    (hpt : ∀ j i v, v ∈ (M j).vertices i → pt j v ∈ (M j).carrier i)
+    (hd : ∀ j i, ∀ x ∈ (M j).carrier i, ∀ y ∈ (M j).carrier i, dist x y ≤ ε j)
+    (hcover : ∀ j, (⋃ i, (M j).carrier i) = univ)
+    (B : U → Set X) (A : U → U → Set X)
+    (hB : ∀ i, IsConnected (B i) ∧ IsCompact (B i))
+    (hA : ∀ ⦃i j⦄, i < j → H.Adj i j →
+      IsConnected (A i j) ∧ IsCompact (A i j) ∧
+        (B i ∩ A i j).Nonempty ∧ (B j ∩ A i j).Nonempty)
+    (hDiscs : Pairwise fun i j => Disjoint (B i) (B j))
+    (hClean : ∀ ⦃i j⦄, i < j → H.Adj i j → ∀ k, k ≠ i → k ≠ j →
+      Disjoint (A i j) (B k))
+    (hIndependent : ∀ ⦃i j k l⦄, i < j → k < l → H.Adj i j → H.Adj k l → i ≠ k →
+      Disjoint (A i j) (A k l)) :
+    ∀ᶠ j in f, ∃ N : MinorModel H (G j), ∀ i, (M j).patch (B i) ⊆ N.bag i :=
+  (ClosedMesh.eventually_minor_of_compact_within M pt hε hpt hd hcover B A hB hA hDiscs hClean hIndependent
+    (fun i => subset_univ (B i)) (fun {i j} _ _ => subset_univ (A i j))).mono
+    fun _ ⟨N, hN⟩ => ⟨N, fun i => (hN i).1⟩
 
 end Paper2.Surfaces

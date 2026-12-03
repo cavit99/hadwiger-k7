@@ -1,6 +1,7 @@
 module
 
 public import Paper2.Surfaces.MeshTangle
+public import Paper2.Surfaces.RobustMesh
 
 /-! Select the unique non-planar component surviving a bounded deletion,
 and verify the compatibility of this selection with enlarging a separator. -/
@@ -9,7 +10,7 @@ and verify the compatibility of this selection with enlarging a separator. -/
 
 namespace Paper2.Surfaces
 
-open Set SimpleGraph
+open Set SimpleGraph Topology Filter
 
 variable {V : Type} {F : SimpleGraph V}
 
@@ -52,6 +53,81 @@ existence and uniqueness of a non-planar component after each small deletion. -/
 def UniqueNonplanarAfter (F : SimpleGraph V) (b : ℕ) : Prop :=
   ∀ Z : Set V, Z.ncard ≤ b → ∃! c : (delete F Z).ConnectedComponent,
     ¬ IsPlanar (F.induce (componentRegion Z c))
+
+/-- A connected minor surviving a deletion is already present in one
+component of the deletion. -/
+theorem surviving_minor_in_component {U : Type} [LinearOrder U] {H : SimpleGraph U}
+    (hConn : H.Connected) {Z : Set V} (hMinor : IsMinor H (delete F Z)) :
+    ∃ c : (delete F Z).ConnectedComponent, IsMinor H (F.induce (componentRegion Z c)) := by
+  obtain ⟨M⟩ := hMinor
+  let inc : delete F Z →g F := ⟨Subtype.val, fun h => h⟩
+  let N := M.comp (MinorModel.ofHom inc Subtype.val_injective)
+  let S := N.liftSet univ
+  have hH : (H.induce (univ : Set U)).Connected := by
+    let f : H →g H.induce (univ : Set U) := ⟨fun v => ⟨v, trivial⟩, fun h => h⟩
+    exact hConn.map f fun v => ⟨v.val, rfl⟩
+  let K : MinorModel (⊥ : SimpleGraph Unit) H :=
+    { bag := fun _ => univ
+      connected := fun _ => hH
+      disjoint := fun _ _ h => (h rfl).elim
+      contact := by intro _ _ h; exact (h : False).elim }
+  have hS : (F.induce S).Connected := (K.comp N).connected ()
+  have hAvoid : Disjoint S Z := by
+    refine Set.disjoint_left.mpr ?_
+    rintro x ⟨i, _, y, _, he⟩ hx
+    change x = y.val at he
+    exact y.property (he ▸ hx)
+  obtain ⟨C, hC⟩ := subset_componentRegion hS hAvoid
+  exact ⟨C, ⟨restrictHostModel N (fun i x hx => hC ⟨i, trivial, hx⟩)⟩⟩
+
+/-- The remaining topological uniqueness condition is that two disjoint
+connected subgraphs of the embedded graph cannot both be non-planar.
+Survival of a complete minor of order five supplies existence. -/
+theorem uniqueNonplanarAfter_of_clique_survival {b : ℕ}
+    (hK : ∀ Z : Set V, Z.ncard ≤ b → IsMinor (clique 5) (delete F Z))
+    (hNonplanar : ∀ S : Set V, IsMinor (clique 5) (F.induce S) → ¬ IsPlanar (F.induce S))
+    (hTwo : ∀ A B : Set V, Disjoint A B → (F.induce A).Connected → (F.induce B).Connected →
+      IsPlanar (F.induce A) ∨ IsPlanar (F.induce B)) : UniqueNonplanarAfter F b := by
+  intro Z hZ
+  have hc : (clique 5).Connected := SimpleGraph.connected_top
+  obtain ⟨c, hm⟩ := surviving_minor_in_component hc (hK Z hZ)
+  have hcn := hNonplanar _ hm
+  refine ⟨c, hcn, fun d hdn => ?_⟩
+  by_contra h
+  have hdisj : Disjoint (componentRegion Z c) (componentRegion Z d) := by
+    refine Set.disjoint_left.mpr ?_
+    rintro v ⟨x, hx, rfl⟩ ⟨y, hy, he⟩
+    have hxy : y = x := Subtype.ext he
+    subst y
+    rw [ConnectedComponent.mem_supp_iff] at hx hy
+    exact h (hy.symm.trans hx)
+  exact (hTwo _ _ hdisj (componentRegion_connected c) (componentRegion_connected d)).elim hcn hdn
+
+/-- The mesh used by Theorem 3.7 follows from a refining family of cellular
+triangulations, point avoidance for a complete graph of order five, and
+the topological uniqueness property on the projective plane. -/
+theorem projective_mesh_of_fine_triangulations {X J : Type}
+    [MetricSpace X] [CompactSpace X] [Nonempty X] {f : Filter J} [NeBot f]
+    {I : J → Type} [∀ j, Finite (I j)]
+    (n : J → ℕ) (G : ∀ j, SimpleGraph (Fin (n j)))
+    (D : ∀ j, SimpleDrawing .projective (G j)) (hTri : ∀ j, Triangulates (D j))
+    (M : ∀ j, ClosedMesh (X := X) (I := I j) (G j)) (pt : ∀ j, Fin (n j) → X)
+    {ε : J → ℝ} (hε : Tendsto ε f (nhds 0))
+    (hpt : ∀ j i v, v ∈ (M j).vertices i → pt j v ∈ (M j).carrier i)
+    (hd : ∀ j i, ∀ x ∈ (M j).carrier i, ∀ y ∈ (M j).carrier i, dist x y ≤ ε j)
+    (hcover : ∀ j, (⋃ i, (M j).carrier i) = univ)
+    (hPlace : ∀ (b : ℕ) (p : Fin b → X),
+      ∃ T : CompactTemplate (clique 5) X, Disjoint (range p) T.support)
+    (hNonplanar : ∀ j (S : Set (Fin (n j))), IsMinor (clique 5) ((G j).induce S) →
+      ¬ IsPlanar ((G j).induce S))
+    (hTwo : ∀ j (A B : Set (Fin (n j))), Disjoint A B →
+      ((G j).induce A).Connected → ((G j).induce B).Connected →
+      IsPlanar ((G j).induce A) ∨ IsPlanar ((G j).induce B)) :
+    ∀ b, ∃ (m : ℕ) (F : SimpleGraph (Fin m)) (draw : SimpleDrawing .projective F),
+      Triangulates draw ∧ UniqueNonplanarAfter F b := by
+  intro b
+  obtain ⟨j, hj⟩ := (ClosedMesh.eventually_minor_after_deletion b M pt hε hpt hd hcover (hPlace b)).exists
+  exact ⟨n j, G j, D j, hTri j, uniqueNonplanarAfter_of_clique_survival hj (hNonplanar j) (hTwo j)⟩
 
 noncomputable def chosenComponent {b : ℕ} (hf : UniqueNonplanarAfter F b)
     (Z : Set V) (hZ : Z.ncard ≤ b) : (delete F Z).ConnectedComponent :=

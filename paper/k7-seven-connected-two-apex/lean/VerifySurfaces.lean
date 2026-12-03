@@ -194,3 +194,37 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.diagonal_ends
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.frontier_face_edges
 #check_surface_axioms Paper2.Surfaces.KleinSquareMesh.triangulates
+
+#check_surface_axioms Paper2.Surfaces.minor_from_patches_within
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patch_dist
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patch_mono
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.minor_of_clearance_within
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.eventually_minor_of_compact_within
+#check_surface_axioms Paper2.Surfaces.restrictHostModel
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.eventually_minor_after_deletion
+#check_surface_axioms Paper2.Surfaces.surviving_minor_in_component
+#check_surface_axioms Paper2.Surfaces.uniqueNonplanarAfter_of_clique_survival
+#check_surface_axioms Paper2.Surfaces.projective_mesh_of_fine_triangulations
+
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closure_face
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closedFace_spec
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closedFaces_cover
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.corners_connected
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.corner_on_closedFace
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.touching_closedFaces_share_corner
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closedMesh
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closedFace_square_diameter
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.closedFaces_eventually_small
+#check_surface_axioms Paper2.Surfaces.secondCountable_of_compact_closed_surjection
+#check_surface_axioms Paper2.Surfaces.kleinSpace_compact
+#check_surface_axioms Paper2.Surfaces.projectiveSpace_compact
+#check_surface_axioms Paper2.Surfaces.kleinSpace_secondCountable
+#check_surface_axioms Paper2.Surfaces.projectiveSpace_secondCountable
+#check_surface_axioms Paper2.Surfaces.kleinMetric
+#check_surface_axioms Paper2.Surfaces.projectiveMetric
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.dist_le_meshDiameter
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.meshDiameter_tendsto
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.eventually_template_minor
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.template_minor_for_large_meshes
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.vertex_mem_patch
+#check_surface_axioms Paper2.Surfaces.KleinSquareMesh.jump_minor_for_large_meshes

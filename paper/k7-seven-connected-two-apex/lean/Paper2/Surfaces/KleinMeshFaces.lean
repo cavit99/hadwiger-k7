@@ -450,6 +450,63 @@ theorem frontier_face (c : Cell j) :
     exact ⟨⟨p, hp, rfl⟩, fun h => hq
       ((kleinPoint_image_preimage_interior (squareFace_strict c)).subset h)⟩
 
+theorem closure_face (c : Cell j) : closure (face c) = kleinPoint '' closedFace c := by
+  unfold face
+  rw [continuous_kleinPoint.isClosedMap.closure_image_eq_of_continuous continuous_kleinPoint,
+    closure_squareFace]
+
+theorem closedFace_spec (c : Cell j) (p : Square) :
+    p ∈ closedFace c ↔
+      (c.1.1.val : ℝ) ≤ gridX j p ∧ gridX j p ≤ (c.1.1.val : ℝ) + 1 ∧
+      (c.1.2.val : ℝ) ≤ gridY j p ∧ gridY j p ≤ (c.1.2.val : ℝ) + 1 ∧
+      (if c.2 then 0 ≤ diagonalLevel c.1.1.val c.1.2.val (gridX j p) (gridY j p)
+        else diagonalLevel c.1.1.val c.1.2.val (gridX j p) (gridY j p) ≤ 0) := by
+  change (0 ≤ triangleX c p ∧ 0 ≤ triangleY c p ∧ triangleX c p + triangleY c p ≤ 1) ↔ _
+  by_cases he : c.1.2.val % 2 = 0 <;> cases hs : c.2 <;>
+    simp only [triangleX, triangleY, reversedX, diagonalLevel, he, hs, ite_true, ite_false,
+      Bool.false_eq_true, Bool.not_true, Bool.not_false]
+  all_goals
+    constructor
+    · rintro ⟨h₁, h₂, h₃⟩
+      exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+    · rintro ⟨h₁, h₂, h₃, h₄, h₅⟩
+      exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- The closed cells cover the surface, including the seam points. -/
+theorem closedFaces_cover (hj : 0 < j) : (⋃ c : Cell j, closure (face c)) = univ := by
+  refine subset_antisymm (subset_univ _) ?_
+  intro z _
+  obtain ⟨p, hpx, hpy, rfl⟩ := kleinPoint_exists_halfOpen z
+  let x := gridX j p
+  let y := gridY j p
+  have hx0 : 0 ≤ x := mul_nonneg p.1.property.1 (by positivity)
+  have hy0 : 0 ≤ y := mul_nonneg p.2.property.1 (by positivity)
+  have hxlt : x < j := by
+    have hlt := p.1.property.2.lt_of_ne (fun h => hpx (Subtype.ext h))
+    calc
+      x = p.1.val * (j : ℝ) := rfl
+      _ < 1 * (j : ℝ) := mul_lt_mul_of_pos_right hlt (by positivity)
+      _ = j := one_mul _
+  have hylt : y < ↑(2 * j : ℕ) := by
+    have hlt := p.2.property.2.lt_of_ne (fun h => hpy (Subtype.ext h))
+    calc
+      y = p.2.val * (↑(2 * j : ℕ) : ℝ) := rfl
+      _ < 1 * (↑(2 * j : ℕ) : ℝ) := mul_lt_mul_of_pos_right hlt (by positivity)
+      _ = ↑(2 * j : ℕ) := one_mul _
+  let c : Fin j := ⟨⌊x⌋₊, (Nat.floor_lt hx0).mpr hxlt⟩
+  let r : Fin (2 * j) := ⟨⌊y⌋₊, (Nat.floor_lt hy0).mpr hylt⟩
+  have hx : (c.val : ℝ) ≤ x := Nat.floor_le hx0
+  have hy : (r.val : ℝ) ≤ y := Nat.floor_le hy0
+  rcases le_or_gt (diagonalLevel c.val r.val x y) 0 with hd | hd
+  · refine mem_iUnion.mpr ⟨((c, r), false), ?_⟩
+    rw [closure_face]
+    exact ⟨p, (closedFace_spec _ p).2
+      ⟨hx, (Nat.lt_floor_add_one _).le, hy, (Nat.lt_floor_add_one _).le, hd⟩, rfl⟩
+  · refine mem_iUnion.mpr ⟨((c, r), true), ?_⟩
+    rw [closure_face]
+    exact ⟨p, (closedFace_spec _ p).2
+      ⟨hx, (Nat.lt_floor_add_one _).le, hy, (Nat.lt_floor_add_one _).le, hd.le⟩, rfl⟩
+
 /-- A point of the closed rectangle at the given horizontal and vertical
 fractions of its side lengths. -/
 def rectPoint (c : Cell j) (u v : Interval) : Square :=

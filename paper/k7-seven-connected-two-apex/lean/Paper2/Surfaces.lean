@@ -14,4 +14,4 @@ public import Paper2.Surfaces.ProjectivePacking
 public import Paper2.Surfaces.TemplateCompletion
 public import Paper2.Surfaces.TriangularLinks
 public import Paper2.Surfaces.KleinMeshConnectivity
-public import Paper2.Surfaces.KleinMeshFaces
+public import Paper2.Surfaces.KleinApproximation
