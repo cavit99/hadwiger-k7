@@ -371,4 +371,131 @@ theorem pack_fans_same_label [Finite V] {L : Type} [Finite L] (lt : LT2019_3_5)
   exact ⟨fun i => ⟨c (e i), hc (e i)⟩, fun i => Q (e i), a, he,
     fun _ _ h => hstars (e.injective.ne h), fun _ _ h => hQ (e.injective.ne h)⟩
 
+/-- The separation condition on the internally four-connected torso needed
+for the last step of Lemma 4.6. -/
+def NoNontrivialThreeCut [Finite V] (G : SimpleGraph V) : Prop :=
+  ∀ A B : Set V, Disjoint A B → (A ∪ B)ᶜ.ncard ≤ 3 →
+    (∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b) → A.ncard ≤ 1 ∨ B.ncard ≤ 1
+
+/-- A degree-five vertex of the torso has a four-fan to any set of at
+least five other retained vertices. -/
+theorem four_fan_of_internal_connectivity [Finite V] (hc : NoNontrivialThreeCut G)
+    (hx : 5 ≤ degree G x) (hY : 5 ≤ Y.ncard) (hxy : x ∉ Y) :
+    Nonempty (Fan G x Y 4) := by
+  classical
+  let T := ({x} : Set V)ᶜ
+  let H := G.induce T
+  let X' : Set T := Subtype.val ⁻¹' G.neighborSet x
+  let Y' : Set T := Subtype.val ⁻¹' Y
+  have link : GraphMinor.HasDisjointPaths H X' Y' 4 := by
+    apply GraphMinor.Menger.exists_disjointPaths H X' Y' inferInstance 4
+    intro Z hZ
+    by_contra! hz
+    let cut : Set V := Subtype.val '' Z
+    have hcZ : cut.ncard = Z.ncard := ncard_image_of_injective _ Subtype.val_injective
+    let U : Set T := {v | ∃ a ∈ X', ∃ p : H.Walk a v, ∀ q ∈ p.support, q ∉ Z}
+    have hUz : Disjoint U Z := Set.disjoint_left.2 (fun _ ⟨_, _, p, hp⟩ => hp _ p.end_mem_support)
+    have hUY : Disjoint U Y' := by
+      refine Set.disjoint_left.2 ?_
+      rintro v ⟨a, ha, p, hp⟩ hv
+      obtain ⟨q, hq, hqz⟩ := hZ ⟨a, v, p.toPath.val, p.toPath.property, ha, hv⟩
+      exact hp q (p.support_toPath_subset_support hq) hqz
+    let A := insert x (Subtype.val '' U)
+    let B : Set V := Subtype.val '' (Zᶜ \ U)
+    have hAB : Disjoint A B := by
+      refine Set.disjoint_left.2 ?_
+      rintro _ (rfl | ⟨a, ha, rfl⟩) ⟨b, hb, he⟩
+      · exact b.2 he
+      · have he' : b = a := Subtype.ext he
+        exact hb.2 (he'.symm ▸ ha)
+    have hoc : (A ∪ B)ᶜ = cut := by
+      ext v
+      by_cases hv : v = x
+      · subst v
+        refine ⟨fun h => (h (Or.inl (mem_insert _ _))).elim, ?_⟩
+        rintro ⟨w, _, he⟩
+        exact (w.2 he).elim
+      · let v' : T := ⟨v, hv⟩
+        have hvv : v'.val = v := rfl
+        constructor
+        · intro h
+          refine ⟨v', ?_, hvv⟩
+          by_contra hZ'
+          by_cases hu : v' ∈ U
+          · exact h (Or.inl (Or.inr ⟨v', hu, hvv⟩))
+          · exact h (Or.inr ⟨v', ⟨hZ', hu⟩, hvv⟩)
+        · rintro ⟨w, hw, rfl⟩ (ha | hb)
+          · rcases ha with he | ⟨b, hb, he⟩
+            · exact w.2 he
+            · have he' : b = w := Subtype.ext he
+              exact Set.disjoint_left.1 hUz (he' ▸ hb) hw
+          · obtain ⟨b, hb, he⟩ := hb
+            exact hb.1 ((Subtype.ext he : b = w).symm ▸ hw)
+    have hA : 1 < A.ncard := by
+      obtain ⟨v, hv, hvc⟩ := exists_mem_notMem_of_ncard_lt_ncard
+        (show cut.ncard < (G.neighborSet x).ncard by
+          rw [hcZ]
+          exact hz.trans_le (Nat.le_trans (by decide : 4 ≤ 5) hx))
+      let v' : T := ⟨v, hv.ne.symm⟩
+      have hv' : v' ∈ U := ⟨v', hv, .nil, by
+        intro a ha h
+        have he : a = v' := by simpa using ha
+        exact hvc ⟨a, h, congrArg Subtype.val he⟩⟩
+      exact (one_lt_ncard (Set.toFinite A)).2 ⟨x, mem_insert _ _, v,
+        Or.inr ⟨v', hv', rfl⟩, hv.ne⟩
+    have hB : 1 < B.ncard := by
+      have hs : Y \ cut ⊆ B := by
+        intro v hv
+        let v' : T := ⟨v, fun he => hxy (he ▸ hv.1)⟩
+        exact ⟨v', ⟨fun h => hv.2 ⟨v', h, rfl⟩,
+          fun h => Set.disjoint_left.1 hUY h hv.1⟩, rfl⟩
+      have hcomp := ncard_le_ncard_sdiff_add_ncard Y cut
+      have hsub := ncard_le_ncard hs
+      omega
+    have hres := hc A B hAB (by rw [hoc, hcZ]; omega) (by
+      intro a ha b hb hab
+      obtain ⟨v, hv, rfl⟩ := hb
+      rcases ha with rfl | ⟨u, hu, rfl⟩
+      · exact hv.2 ⟨v, hab, .nil, by
+          intro w hw
+          have he : w = v := by simpa using hw
+          exact he ▸ hv.1⟩
+      · obtain ⟨s, hs, p, hp⟩ := hu
+        have e : H.Adj u v := hab
+        apply hv.2
+        refine ⟨s, hs, p.append e.toWalk, ?_⟩
+        intro w hw
+        rw [Walk.mem_support_append_iff] at hw
+        rcases hw with hw | hw
+        · exact hp w hw
+        · have he : w = u ∨ w = v := by simpa [Adj.toWalk] using hw
+          rcases he with rfl | rfl
+          · exact hp _ p.end_mem_support
+          · exact hv.1)
+    omega
+  obtain ⟨P, hP⟩ := link
+  let incl : H →g G := ⟨Subtype.val, fun h => h⟩
+  refine ⟨{
+    first := fun i => (P i).first.val
+    last := fun i => (P i).last.val
+    edge := fun i => (P i).first_mem
+    walk := fun i => (P i).walk.map incl
+    isPath := fun i => (P i).isPath.map Subtype.val_injective
+    last_mem := fun i => (P i).last_mem
+    center_avoided := ?_
+    disjoint := ?_ }⟩
+  · intro i h
+    rw [Walk.support_map] at h
+    obtain ⟨w, _, he⟩ := List.mem_map.1 h
+    exact w.2 he
+  · intro i j hij
+    refine Set.disjoint_left.2 ?_
+    intro w hw hw'
+    have hmem₁ : w ∈ ((P i).walk.support.map incl) := by simpa only [Walk.support_map, Set.mem_ofPred_eq] using hw
+    have hmem₂ : w ∈ ((P j).walk.support.map incl) := by simpa only [Walk.support_map, Set.mem_ofPred_eq] using hw'
+    obtain ⟨v, hv, he⟩ := List.mem_map.1 hmem₁
+    obtain ⟨v', hv', he'⟩ := List.mem_map.1 hmem₂
+    have eq : v = v' := Subtype.ext (he.trans he'.symm)
+    exact Set.disjoint_left.1 (hP hij) hv (eq ▸ hv')
+
 end Paper2.HighTangle

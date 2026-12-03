@@ -1,3 +1,12 @@
 module
 
-public import Paper2.HighTangle.Fans
+public import Paper2.HighTangle.AnchoredFan
+public import Paper2.HighTangle.AnnularPocket
+public import Paper2.HighTangle.Conflicts
+public import Paper2.HighTangle.ContactContraction
+public import Paper2.HighTangle.Curvature
+public import Paper2.HighTangle.Dispersion
+public import Paper2.HighTangle.DispersedApex
+public import Paper2.HighTangle.External
+public import Paper2.HighTangle.Ladder
+public import Paper2.HighTangle.ShortStar

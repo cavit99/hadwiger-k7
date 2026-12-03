@@ -10,6 +10,41 @@ import Lean
 #print axioms Paper2.HighTangle.linkable_add_block
 #print axioms Paper2.HighTangle.pack_fans
 #print axioms Paper2.HighTangle.pack_fans_same_label
+#print axioms Paper2.HighTangle.annular_grid_bag_lower_bound
+#print axioms Paper2.HighTangle.torso_euler_curvature
+#print axioms Paper2.HighTangle.grid_credit_lower_bound
+#print axioms Paper2.HighTangle.exists_unpaid_degree_five
+#print axioms Paper2.HighTangle.choose_dispersed_roots
+#print axioms Paper2.HighTangle.cover_of_no_dispersed_set
+#print axioms Paper2.HighTangle.intervals_disjoint_or_overlap
+#print axioms Paper2.HighTangle.nesting_of_nonalternating
+#print axioms Paper2.HighTangle.planar_of_ladder_centres
+#print axioms Paper2.HighTangle.clique_minor_of_common_contacts
+#print axioms Paper2.HighTangle.k7_minor_of_five_common_contacts
+#print axioms Paper2.HighTangle.boundary_exceptional_card
+#print axioms Paper2.HighTangle.count_low_contacts
+#print axioms Paper2.HighTangle.le_thresholdMajorant
+#print axioms Paper2.HighTangle.thresholdMajorant_mono
+#print axioms Paper2.HighTangle.thresholdMajorant_pos
+#print axioms Paper2.HighTangle.highTangle_of_spherical_arrangements
+#print axioms Paper2.HighTangle.k7_minor_of_marked_cycle
+#print axioms Paper2.HighTangle.large_attachment_class_le
+#print axioms Paper2.HighTangle.low_contact_of_four_attachment_bound
+#print axioms Paper2.HighTangle.four_fan_of_internal_connectivity
+#print axioms Paper2.HighTangle.lift_fan_at_anchor
+#print axioms Paper2.HighTangle.boundary_meets_connected_set
+#print axioms Paper2.HighTangle.pocket_misses_some_ring
+#print axioms Paper2.HighTangle.exists_disjoint_member_of_small_set
+#print axioms Paper2.HighTangle.independent_of_outdegree_bound
+#print axioms Paper2.HighTangle.retain_nonconflicting_fans
+#print axioms Paper2.HighTangle.jordan_ring_contact
+#print axioms Paper2.HighTangle.paths_in_disc_nonalternating
+#print axioms Paper2.HighTangle.ShortClosedStar.card_le
+#print axioms Paper2.HighTangle.many_fans
+#print axioms Paper2.HighTangle.small_contact_blocks_do_not_separate
+#print axioms Paper2.HighTangle.minDegree_of_connected
+#print axioms Paper2.HighTangle.nonplanar_after_removing_three_edges
+#print axioms Paper2.HighTangle.k7_minor_of_labelled_k6
 
 open Lean Elab Command in
 run_cmd do
@@ -21,7 +56,42 @@ run_cmd do
       ``Paper2.HighTangle.Linkable.mono,
       ``Paper2.HighTangle.linkable_add_block,
       ``Paper2.HighTangle.pack_fans,
-      ``Paper2.HighTangle.pack_fans_same_label] do
+      ``Paper2.HighTangle.pack_fans_same_label,
+      ``Paper2.HighTangle.annular_grid_bag_lower_bound,
+      ``Paper2.HighTangle.torso_euler_curvature,
+      ``Paper2.HighTangle.grid_credit_lower_bound,
+      ``Paper2.HighTangle.exists_unpaid_degree_five,
+      ``Paper2.HighTangle.choose_dispersed_roots,
+      ``Paper2.HighTangle.cover_of_no_dispersed_set,
+      ``Paper2.HighTangle.intervals_disjoint_or_overlap,
+      ``Paper2.HighTangle.nesting_of_nonalternating,
+      ``Paper2.HighTangle.planar_of_ladder_centres,
+      ``Paper2.HighTangle.clique_minor_of_common_contacts,
+      ``Paper2.HighTangle.k7_minor_of_five_common_contacts,
+      ``Paper2.HighTangle.boundary_exceptional_card,
+      ``Paper2.HighTangle.count_low_contacts,
+      ``Paper2.HighTangle.le_thresholdMajorant,
+      ``Paper2.HighTangle.thresholdMajorant_mono,
+      ``Paper2.HighTangle.thresholdMajorant_pos,
+      ``Paper2.HighTangle.highTangle_of_spherical_arrangements,
+      ``Paper2.HighTangle.k7_minor_of_marked_cycle,
+      ``Paper2.HighTangle.large_attachment_class_le,
+      ``Paper2.HighTangle.low_contact_of_four_attachment_bound,
+      ``Paper2.HighTangle.four_fan_of_internal_connectivity,
+      ``Paper2.HighTangle.lift_fan_at_anchor,
+      ``Paper2.HighTangle.boundary_meets_connected_set,
+      ``Paper2.HighTangle.pocket_misses_some_ring,
+      ``Paper2.HighTangle.exists_disjoint_member_of_small_set,
+      ``Paper2.HighTangle.independent_of_outdegree_bound,
+      ``Paper2.HighTangle.retain_nonconflicting_fans,
+      ``Paper2.HighTangle.jordan_ring_contact,
+      ``Paper2.HighTangle.paths_in_disc_nonalternating,
+      ``Paper2.HighTangle.ShortClosedStar.card_le,
+      ``Paper2.HighTangle.many_fans,
+      ``Paper2.HighTangle.small_contact_blocks_do_not_separate,
+      ``Paper2.HighTangle.minDegree_of_connected,
+      ``Paper2.HighTangle.nonplanar_after_removing_three_edges,
+      ``Paper2.HighTangle.k7_minor_of_labelled_k6] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
