@@ -5,3 +5,4 @@ public import Paper2.ExtBridges.CylinderCounterexample
 public import Paper2.ExtBridges.PlanarTriangulation
 public import Paper2.ExtBridges.Wagner
 public import Paper2.ExtBridges.FourTerminalPockets
+public import Paper2.ExtBridges.SurfaceEuler
