@@ -354,4 +354,248 @@ theorem turtle_one_leg_one_boundary_minor_of_deep_nest :
     exact hcw.sublist (by
       repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
 
+
+private noncomputable def boundaryTurtleLabels : Fin 5 ⊕ Fin 5 ≃ Fin 10 :=
+  Equiv.ofBijective (Sum.elim ![1, 2, 6, 8, 7] ![3, 4, 9, 0, 5]) (by
+    unfold Function.Bijective Function.Injective Function.Surjective
+    decide)
+
+private theorem turtle_boundary_end_slot {V : Type} {Ω : CyclicPerm V}
+    {u v : Fin 3 → V} {t : V}
+    (hcw : Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
+    (ht : t ∈ Ω.interval (v 2) (u 2))
+    (hne : ∀ j : Fin 2, t ≠ u j.castSucc ∧ t ≠ v j.castSucc) :
+    t ∈ Ω.interval (v 2) (u 0) ∨
+    (∃ j : Fin 2, Ω.IsClockwiseSeq [u j.castSucc, t, v j.castSucc, u 2, v 2]) ∨
+    t ∈ Ω.interval (v 1) (u 2) := by
+  have hrot : Ω.IsClockwiseSeq [v 2, u 0, u 1, v 0, v 1, u 2] :=
+    (show Ω.IsClockwiseSeq ([u 0, u 1, v 0, v 1, u 2] ++ [v 2]) from hcw).append_comm
+  have hm₀ : u 0 ∈ Ω.interval (v 2) (u 2) :=
+    Ω.mem_interval_of_lt hrot (i₁ := 0) (i₂ := 1) (i₃ := 5) (by decide) (by decide) (by simp)
+  have hm₁ : u 1 ∈ Ω.interval (u 0) (u 2) :=
+    Ω.mem_interval_of_lt hcw (i₁ := 0) (i₂ := 1) (i₃ := 4) (by decide) (by decide) (by simp)
+  have hm₂ : v 0 ∈ Ω.interval (u 1) (u 2) :=
+    Ω.mem_interval_of_lt hcw (i₁ := 1) (i₂ := 2) (i₃ := 4) (by decide) (by decide) (by simp)
+  have hm₃ : v 1 ∈ Ω.interval (v 0) (u 2) :=
+    Ω.mem_interval_of_lt hcw (i₁ := 2) (i₂ := 3) (i₃ := 4) (by decide) (by decide) (by simp)
+  rw [Ω.interval_eq_union_of_mem hm₀, Ω.interval_eq_union_of_mem hm₁,
+    Ω.interval_eq_union_of_mem hm₂, Ω.interval_eq_union_of_mem hm₃] at ht
+  rcases ht with (h | h) | ((h | h) | ((h | h) | ((h | h) | h)))
+  · exact Or.inl h
+  · exact ((hne 0).1 h).elim
+  · have hz : Ω.IsClockwiseSeq [u 0, t, u 1, v 0, v 1, u 2, v 2] :=
+      insert_in_clockwise_gap (L := []) (R := [v 0, v 1, u 2, v 2]) hcw h
+    refine Or.inr (Or.inl ⟨0, hz.sublist ?_⟩)
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  · exact ((hne 1).1 h).elim
+  · have hz : Ω.IsClockwiseSeq [u 0, u 1, t, v 0, v 1, u 2, v 2] :=
+      insert_in_clockwise_gap (L := [u 0]) (R := [v 1, u 2, v 2]) hcw h
+    refine Or.inr (Or.inl ⟨0, hz.sublist ?_⟩)
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  · exact ((hne 0).2 h).elim
+  · have hz : Ω.IsClockwiseSeq [u 0, u 1, v 0, t, v 1, u 2, v 2] :=
+      insert_in_clockwise_gap (L := [u 0, u 1]) (R := [u 2, v 2]) hcw h
+    refine Or.inr (Or.inl ⟨1, hz.sublist ?_⟩)
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  · exact ((hne 1).2 h).elim
+  · exact Or.inr (Or.inr h)
+
+/-- A turtle with a path through the neck and vertex-disjoint bodies
+whose two ends are off both legs forces a minor in a deep nest. -/
+theorem turtle_boundary_ends_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ},
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      (∃ (u v : Fin 3 → V) (P Q : Fin 2 → Graph V (Sym2 V)) (K : Graph V (Sym2 V))
+        (Z : Set V) (a b : Fin 2 → V),
+        S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2] ∧
+        (∀ i, IsBump S (P i) (u i.castSucc) (v i.castSucc)) ∧
+        IsTurtleNeck S (u 2) (v 2) K Z ∧ IsGraphPathWithEnds S.G K (u 2) (v 2) ∧
+        Disjoint V(P 0) V(P 1) ∧ (∀ i, Disjoint V(P i) V(K)) ∧
+        (∀ i, a i ∈ S.Ω.interval (u 2) (v 2) \ Z) ∧
+        (∀ i, b i ∈ closedSocietyInterval S.Ω (v 2) (u 2) \ {u 2, v 2}) ∧
+        (∀ i j, b i ∉ V(P j)) ∧
+        ¬ ({b 0, b 1} : Set V) ⊆ V(P 0) ∪ closedSocietyInterval S.Ω (v 2) (u 0) ∧
+        ¬ ({b 0, b 1} : Set V) ⊆ V(P 1) ∪ closedSocietyInterval S.Ω (v 1) (u 2) ∧
+        (∀ i, IsGraphPathWithEnds S.G (Q i) (a i) (b i)) ∧ Disjoint V(Q 0) V(Q 1) ∧
+        (∀ i, Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(K) ∪ S.Ω.bar))) →
+      IsMinor (clique 6) G := by
+  obtain ⟨L₁, hL₁, hone⟩ := one_leg_matching_minor
+  obtain ⟨L₂, _, hthree⟩ := three_crossed_paths_minor_of_deep_nest
+  obtain ⟨L₃, hcomb⟩ := perpendicular_crossed_matching_of_deep_nest 5
+  refine ⟨max L₁ (max L₂ L₃), hL₁.trans (le_max_left _ _), ?_⟩
+  intro V _ G S S₀ N s hs hSG hcomp hn
+    ⟨u, v, P, Q, K, Z, a, b, hcw, hP, hneck, hK, hPd, hPK, ha, hb, hboff, hbl, hbr, hQ, hQd, hQi⟩
+  have hnear (i : Fin 2) : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a i, v 2] :=
+    insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1]) (R := []) hcw (ha i).1
+  have hb' (i : Fin 2) : b i ∈ S.Ω.interval (v 2) (u 2) := by
+    rcases (hb i).1 with (h | h) | h
+    · exact ((hb i).2 (Or.inr h)).elim
+    · exact ((hb i).2 (Or.inl h)).elim
+    · exact h
+  have hQd' {i j : Fin 2} (hij : i ≠ j) : Disjoint V(Q i) V(Q j) := by
+    fin_cases i <;> fin_cases j <;> first | exact (hij rfl).elim | exact hQd | exact hQd.symm
+  have htop (i j : Fin 2) : a i ∉ V(P j) := by
+    intro h
+    rcases (hP j).2 ⟨h, (ha i).1.1.1⟩ with he | he
+    · have hl : ([u j.castSucc, a i] : List V).Sublist [u 0, u 1, v 0, v 1, u 2, a i, v 2] := by
+        fin_cases j <;>
+          repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+      exact (show u j.castSucc ≠ a i from by simpa using ((hnear i).sublist hl).1) he.symm
+    · have hl : ([v j.castSucc, a i] : List V).Sublist [u 0, u 1, v 0, v 1, u 2, a i, v 2] := by
+        fin_cases j <;>
+          repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+      exact (show v j.castSucc ≠ a i from by simpa using ((hnear i).sublist hl).1) he.symm
+  have hQP (i j : Fin 2) : Disjoint V(Q i) V(P j) := by
+    refine Set.disjoint_left.mpr (fun x hx hxp => ?_)
+    have hlegs : x ∈ V(P 0) ∪ V(P 1) := by
+      fin_cases j
+      · exact Or.inl hxp
+      · exact Or.inr hxp
+    refine Set.disjoint_left.mp (hQi i) ⟨hx, ?_⟩ (Or.inl (Or.inl hlegs))
+    rintro (rfl | rfl)
+    · exact htop i j hxp
+    · exact hboff i j hxp
+  have hQK (i : Fin 2) : Disjoint V(Q i) V(K) := by
+    refine Set.disjoint_left.mpr (fun x hx hxK =>
+      Set.disjoint_left.mp (hQi i) ⟨hx, ?_⟩ (Or.inl (Or.inr hxK)))
+    rintro (rfl | rfl)
+    · rcases (turtle_neck_boundary hneck ⟨hxK, (ha i).1.1.1⟩).2 with h | h | h
+      · exact (ha i).1.1.2 (Or.inl h)
+      · exact (ha i).1.1.2 (Or.inr h)
+      · exact (ha i).2 h
+    · rcases (turtle_neck_boundary hneck ⟨hxK, (hb' i).1.1⟩).1 with (h | h) | h
+      · exact (hb i).2 (Or.inl h)
+      · exact (hb i).2 (Or.inr h)
+      · exact Set.disjoint_left.mp (S.Ω.disjoint_interval_swap (v 2) (u 2)) (hb' i) h
+  have hB (i : Fin 2) : S.IsOmegaPathWithEnds (Q i) (b i) (a i) :=
+    ⟨(hQ i).symm, fun he => Set.disjoint_left.mp (S.Ω.disjoint_interval_swap (v 2) (u 2))
+      (hb' i) (he.symm ▸ (ha i).1), (hb' i).1.1, (ha i).1.1.1⟩
+  have hK' : S.IsOmegaPathWithEnds K (u 2) (v 2) :=
+    ⟨hK, by
+      have hl : ([u 2, v 2] : List V).Sublist [u 0, u 1, v 0, v 1, u 2, v 2] := by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+      simpa using (hcw.sublist hl).1,
+      hcw.2.1 _ (by simp), hcw.2.1 _ (by simp)⟩
+  have hbn (i j : Fin 2) : b i ≠ u j.castSucc ∧ b i ≠ v j.castSucc :=
+    ⟨fun he => hboff i j (he.symm ▸ (hP j).1.1.left_mem),
+      fun he => hboff i j (he.symm ▸ (hP j).1.1.right_mem)⟩
+  have hcentral {i j k : Fin 2} (hij : i ≠ j)
+      (hc : S.Ω.IsClockwiseSeq [u k.castSucc, b i, v k.castSucc, u 2, v 2]) :
+      IsMinor (clique 6) G :=
+    hone ((le_max_left _ _).trans hs) hSG hcomp hn hc (ha i).1 (ha j).1 (hb' j)
+      (hbn j k).1 (fun he => Set.disjoint_left.mp (hQd' hij)
+        (hQ i).right_mem (he ▸ (hQ j).right_mem))
+      (hbn j k).2 (hP k).1 (hB i) hK' (hB j)
+      (hQP i k).symm (hPK k) (hQP j k).symm (hQK i) (hQd' hij) (hQK j).symm
+  have extreme {i j : Fin 2} (hij : i ≠ j)
+      (hi : b i ∈ S.Ω.interval (v 2) (u 0)) (hj : b j ∈ S.Ω.interval (v 1) (u 2)) :
+      IsMinor (clique 6) G := by
+    have hneq : a i ≠ a j := fun he =>
+      Set.disjoint_left.mp (hQd' hij) (hQ i).left_mem (he ▸ (hQ j).left_mem)
+    have hpos := (ha j).1
+    rw [S.Ω.interval_eq_union_of_mem (ha i).1] at hpos
+    rcases hpos with (hbefore | hsame) | hafter
+    · have hnear' : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a j, a i, v 2] :=
+        insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1]) (R := [v 2]) (hnear i) hbefore
+      have hright : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, b j, u 2, a j, a i, v 2] :=
+        insert_in_clockwise_gap (L := [u 0, u 1, v 0]) (R := [a j, a i, v 2]) hnear' hj
+      have hrot : S.Ω.IsClockwiseSeq [v 2, u 0, u 1, v 0, v 1, b j, u 2, a j, a i] :=
+        (show S.Ω.IsClockwiseSeq ([u 0, u 1, v 0, v 1, b j, u 2, a j, a i] ++ [v 2]) from hright).append_comm
+      have hall : S.Ω.IsClockwiseSeq [v 2, b i, u 0, u 1, v 0, v 1, b j, u 2, a j, a i] :=
+        insert_in_clockwise_gap (L := []) (R := [u 1, v 0, v 1, b j, u 2, a j, a i]) hrot hi
+      let t : Fin 10 → V := ![b i, u 0, u 1, v 0, v 1, b j, u 2, a j, a i, v 2]
+      let F : Fin 5 → Graph V (Sym2 V) := ![P 0, P 1, K, Q i, Q j]
+      let x := t ∘ boundaryTurtleLabels ∘ Sum.inl
+      let y := t ∘ boundaryTurtleLabels ∘ Sum.inr
+      have hcw' : N.Ω.IsClockwiseSeq (List.ofFn t) := by
+        rw [hcomp.2.1]
+        have ho := (show S.Ω.IsClockwiseSeq ([v 2] ++
+          [b i, u 0, u 1, v 0, v 1, b j, u 2, a j, a i]) from hall).append_comm
+        convert ho using 1
+        simp only [List.ofFn_succ, List.ofFn_zero]
+        rfl
+      have hF (k : Fin 5) : S.IsOmegaPathWithEnds (F k) (x k) (y k) := by
+        fin_cases k
+        · exact (hP 0).1
+        · exact (hP 1).1
+        · exact hK'
+        · exact (hB i).symm S
+        · exact (hB j).symm S
+      have hc01 : S.Ω.Crosses (u 0) (v 0) (u 1) (v 1) := Or.inl (hcw.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+      have hc23 : S.Ω.Crosses (u 2) (v 2) (a i) (b i) := by
+        have h : S.Ω.Crosses (v 2) (u 2) (b i) (a i) := Or.inl (hall.sublist (by
+          repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+        exact h.swap_left.swap_right
+      have hc24 : S.Ω.Crosses (u 2) (v 2) (a j) (b j) := by
+        have h : S.Ω.Crosses (v 2) (u 2) (b j) (a j) := Or.inl (hall.sublist (by
+          repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+        exact h.swap_left.swap_right
+      have hcross (k : Fin 5) : ∃ l ≠ k, N.Ω.Crosses (x l) (y l) (x k) (y k) := by
+        rw [hcomp.2.1]
+        fin_cases k
+        · exact ⟨1, by decide, hc01.symm⟩
+        · exact ⟨0, by decide, hc01⟩
+        · exact ⟨3, by decide, hc23.symm⟩
+        · exact ⟨2, by decide, hc23⟩
+        · exact ⟨2, by decide, hc24⟩
+      have hdis : Pairwise fun k l => Disjoint V(F k) V(F l) := by
+        intro k l hkl
+        fin_cases k <;> fin_cases l <;>
+          first | exact (hkl rfl).elim | exact hPd | exact hPd.symm | exact hPK _ | exact (hPK _).symm |
+            exact hQP _ _ | exact (hQP _ _).symm | exact hQK _ | exact (hQK _).symm |
+            exact hQd' hij | exact hQd' hij.symm
+      have hM := hcomb x y ((le_max_right _ _).trans ((le_max_right _ _).trans hs)) hSG hcomp hn
+        (fun k => hcomp.2.1.symm ▸ (hF k).2.2.1) (fun k => hcomp.2.1.symm ▸ (hF k).2.2.2)
+        (fun k => (hF k).2.1) hcross ⟨F, fun k => (hF k).1, hdis⟩
+      exact minor_of_clockwise_ten_rail_matching_cap hSG hcomp.1.1.2.1 t boundaryTurtleLabels hcw' hM
+        single_neck_turtle_boundary_ends_certificate
+    · exact (hneq hsame.symm).elim
+    · have hnear' : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, a i, a j, v 2] :=
+        insert_in_clockwise_gap (L := [u 0, u 1, v 0, v 1, u 2]) (R := []) (hnear i) hafter
+      have hright : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, b j, u 2, a i, a j, v 2] :=
+        insert_in_clockwise_gap (L := [u 0, u 1, v 0]) (R := [a i, a j, v 2]) hnear' hj
+      have hrot : S.Ω.IsClockwiseSeq [v 2, u 0, u 1, v 0, v 1, b j, u 2, a i, a j] :=
+        (show S.Ω.IsClockwiseSeq ([u 0, u 1, v 0, v 1, b j, u 2, a i, a j] ++ [v 2]) from hright).append_comm
+      have hall : S.Ω.IsClockwiseSeq [b i, u 0, u 1, v 0, v 1, b j, u 2, a i, a j, v 2] := by
+        have ho : S.Ω.IsClockwiseSeq [v 2, b i, u 0, u 1, v 0, v 1, b j, u 2, a i, a j] :=
+          insert_in_clockwise_gap (L := []) (R := [u 1, v 0, v 1, b j, u 2, a i, a j]) hrot hi
+        exact (show S.Ω.IsClockwiseSeq ([v 2] ++
+          [b i, u 0, u 1, v 0, v 1, b j, u 2, a i, a j]) from ho).append_comm
+      let x : Fin 3 → V := ![b i, b j, u 2]
+      let y : Fin 3 → V := ![a i, a j, v 2]
+      let F : Fin 3 → Graph V (Sym2 V) := ![Q i, Q j, K]
+      have hF (k : Fin 3) : S.IsOmegaPathWithEnds (F k) (x k) (y k) := by
+        fin_cases k
+        · exact hB i
+        · exact hB j
+        · exact hK'
+      have hc : S.Ω.IsClockwiseSeq [x 0, x 1, x 2, y 0, y 1, y 2] := hall.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+      refine hthree x y ((le_max_left _ _).trans ((le_max_right _ _).trans hs)) hSG hcomp hn
+        (fun k => hcomp.2.1.symm ▸ (hF k).2.2.1) (fun k => hcomp.2.1.symm ▸ (hF k).2.2.2)
+        (fun k => (hF k).2.1) (hcomp.2.1.symm ▸ three_crossings_of_clockwise hc)
+        ⟨F, fun k => (hF k).1, ?_⟩
+      intro k l hkl
+      fin_cases k <;> fin_cases l <;>
+        first | exact (hkl rfl).elim | exact hQd' hij | exact hQd' hij.symm | exact hQK _ |
+          exact (hQK _).symm
+  rcases turtle_boundary_end_slot hcw (hb' 0) (hbn 0) with h₀ | ⟨k, hc⟩ | h₀
+  · rcases turtle_boundary_end_slot hcw (hb' 1) (hbn 1) with h₁ | ⟨k, hc⟩ | h₁
+    · apply (hbl ?_).elim
+      rintro z (rfl | rfl)
+      · exact Or.inr (Or.inr h₀)
+      · exact Or.inr (Or.inr h₁)
+    · exact hcentral (i := 1) (j := 0) (by decide) hc
+    · exact extreme (i := 0) (j := 1) (by decide) h₀ h₁
+  · exact hcentral (i := 0) (j := 1) (by decide) hc
+  · rcases turtle_boundary_end_slot hcw (hb' 1) (hbn 1) with h₁ | ⟨k, hc⟩ | h₁
+    · exact extreme (i := 1) (j := 0) (by decide) h₁ h₀
+    · exact hcentral (i := 1) (j := 0) (by decide) hc
+    · apply (hbr ?_).elim
+      rintro z (rfl | rfl)
+      · exact Or.inr (Or.inr h₀)
+      · exact Or.inr (Or.inr h₁)
+
 end Paper2.ExtLinkages

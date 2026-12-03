@@ -247,4 +247,64 @@ theorem turtle_different_legs_minor_of_deep_nest :
     (fun i => (hcross i (i + 1) (hstep i)).ne_ends.1)
     (hcomp.2.1.symm ▸ hcross) ⟨F, hF, hd⟩
 
+
+open Classical in
+/-- A neck is either reducible to a path without excluding further
+body starts, or consists of two disjoint bumps with distinct internal
+toes in the neck interval. -/
+theorem turtle_neck_path_or_disjoint_split {V E : Type} {S : Society V E}
+    {u v : V} {L : Graph V E} {Z : Set V} (huv : u ≠ v) (h : IsTurtleNeck S u v L Z) :
+    (∃ K ≤ L, ∃ W ⊆ Z, IsTurtleNeck S u v K W ∧ IsGraphPathWithEnds S.G K u v) ∨
+    (∃ (x y : V) (P Q : Graph V E),
+      x ∈ S.Ω.interval u v ∧ y ∈ S.Ω.interval u v ∧ x ≠ y ∧
+      IsBump S P u x ∧ IsBump S Q v y ∧ Disjoint V(P) V(Q) ∧
+      L = subgraphUnion S.G P Q ∧
+      Z = (if S.Ω.IsClockwise3 u x y then closedSocietyInterval S.Ω x y
+        else closedSocietyInterval S.Ω y x)) := by
+  classical
+  rcases h with ⟨hL, rfl⟩ | ⟨x, y, P, Q, hx, hy, hP, hQ, hPQ, rfl, hZ⟩
+  · exact Or.inl ⟨L, le_rfl, ∅, Subset.rfl, Or.inl ⟨hL, rfl⟩, hL.1.1⟩
+  · have hux : u ≠ x := hP.1.2.1
+    have hvy : v ≠ y := hQ.1.2.1
+    by_cases hxv : x = v
+    · subst x
+      exact Or.inl ⟨P, le_subgraphUnion_left hP.1.1.le hQ.1.1.le, ∅, empty_subset _,
+        Or.inl ⟨hP, rfl⟩, hP.1.1⟩
+    by_cases hyu : y = u
+    · subst y
+      have hQ' : IsBump S Q u v :=
+        ⟨⟨hQ.1.1.symm, hvy.symm, hQ.1.2.2.2, hQ.1.2.2.1⟩, pair_comm v u ▸ hQ.2⟩
+      exact Or.inl ⟨Q, le_subgraphUnion_right hP.1.1.le hQ.1.1.le, ∅, empty_subset _,
+        Or.inl ⟨hQ', rfl⟩, hQ'.1.1⟩
+    by_cases hxy : x = y
+    · subst y
+      have hi : V(P) ∩ V(Q) = {x} := by
+        refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hP.1.1.right_mem, hQ.1.1.right_mem⟩)
+        intro a ha
+        rcases hPQ ha with ⟨he | he, hf | hf⟩
+        · exact (huv (he.symm.trans hf)).elim
+        · exact hf
+        · exact he
+        · exact he
+      exact Or.inl ⟨_, le_rfl, Z, Subset.rfl, Or.inr ⟨x, x, P, Q, hx, hy, hP, hQ, hPQ, rfl, hZ⟩,
+        hP.1.1.subgraphUnion hQ.1.1.symm hi⟩
+    have hxi : x ∈ S.Ω.interval u v := by
+      rcases hx with (he | he) | hi
+      · exact (hux he.symm).elim
+      · exact (hxv he).elim
+      · exact hi
+    have hyi : y ∈ S.Ω.interval u v := by
+      rcases hy with (he | he) | hi
+      · exact (hyu he).elim
+      · exact (hvy he.symm).elim
+      · exact hi
+    refine Or.inr ⟨x, y, P, Q, hxi, hyi, hxy, hP, hQ, Set.disjoint_left.mpr ?_, rfl, ?_⟩
+    · intro a ha hb
+      rcases hPQ ⟨ha, hb⟩ with ⟨he | he, hf | hf⟩
+      · exact huv (he.symm.trans hf)
+      · exact hyu (hf.symm.trans he)
+      · exact hxv (he.symm.trans hf)
+      · exact hxy (he.symm.trans hf)
+    · simpa only [hxy, hux.symm, hvy.symm, false_or, or_false, ↓reduceIte] using hZ
+
 end Paper2.ExtLinkages
