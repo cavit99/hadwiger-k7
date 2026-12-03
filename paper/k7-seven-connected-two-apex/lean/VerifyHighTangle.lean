@@ -47,6 +47,7 @@ import Lean
 #print axioms Paper2.HighTangle.minDegree_of_connected
 #print axioms Paper2.HighTangle.nonplanar_after_removing_three_edges
 #print axioms Paper2.HighTangle.k7_minor_of_labelled_k6
+#print axioms Paper2.HighTangle.k7_minor_of_wheel_and_cross
 
 open Lean Elab Command in
 run_cmd do
@@ -95,7 +96,8 @@ run_cmd do
       ``Paper2.HighTangle.small_contact_blocks_do_not_separate,
       ``Paper2.HighTangle.minDegree_of_connected,
       ``Paper2.HighTangle.nonplanar_after_removing_three_edges,
-      ``Paper2.HighTangle.k7_minor_of_labelled_k6] do
+      ``Paper2.HighTangle.k7_minor_of_labelled_k6,
+      ``Paper2.HighTangle.k7_minor_of_wheel_and_cross] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
