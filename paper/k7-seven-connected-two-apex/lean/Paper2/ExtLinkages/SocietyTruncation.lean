@@ -5,6 +5,7 @@ import GraphMinor.GM09.Section6c
 import GraphMinor.GM09.Section7
 import GraphMinor.GM09.Section8
 import GraphMinor.GM09.Section3a
+import GraphMinor.GM09.Section10g
 
 /-! The bounded-depth truncation step in Kawarabayashi–Norine–Thomas–Wollan,
 Theorem 5.1 (arXiv:1203.2192). The three configurations are represented by
@@ -92,22 +93,14 @@ private theorem truncation_boundary_nonempty_or_null {V E : Type} {S S' : Societ
     exact hh
   exact (hconn 0 (by decide) S'.G N.G ⟨hsep, by simp [he], hneq⟩).elim
 
-/-- A planar truncation of bounded depth or a transaction of the prescribed
-size. The sizes can be increased before extracting boundary-clean paths. -/
-theorem truncation_or_transactions {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4)
-    {r s t : ℕ} (hr : 2 ≤ r) (hs : 3 ≤ s) (ht : 4 ≤ t) :
-    (∃ P : Set (Graph V E), (P.ncard = r ∧ S.IsCrosscapTransaction P) ∨
-      (P.ncard = s ∧ S.IsLeapTransaction P) ∨ (P.ncard = t ∧ S.IsDoublecrossTransaction P)) ∨
+private theorem truncation_or_crooked {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4)
+    {p : ℕ} (hp : 4 ≤ p) :
+    (∃ P : Set (Graph V E), S.IsCrookedTransaction P ∧ P.ncard = p) ∨
       ∃ (S' : Society V E) (N : Neighborhood V E),
-        S.IsComposition S' N ∧ N.IsRural ∧
-          S'.HasLinearDecompositionOfDepthLE (3 * max 4 ((r - 1) * (2 * s + t - 7)) + 7) := by
+        S.IsComposition S' N ∧ N.IsRural ∧ S'.HasLinearDecompositionOfDepthLE (3 * p + 7) := by
   classical
-  let p := max 4 ((r - 1) * (2 * s + t - 7))
-  have hp : 4 ≤ p := le_max_left _ _
   by_cases h : ∃ P : Set (Graph V E), S.IsCrookedTransaction P ∧ P.ncard = p
-  · obtain ⟨P, hP, hn⟩ := h
-    obtain ⟨Q, _, hQ⟩ := S.theorem_7_1_proof hr hs ht hP (hn ▸ le_max_right _ _)
-    exact Or.inl ⟨Q, hQ⟩
+  · exact Or.inl h
   right
   have h₃ : S.IsKConnected 3 := fun q hq => hconn q (by omega)
   have h₄ : S.IsInternallyKConnected 4 := fun q hq A B hh => hconn q hq A B hh.1
@@ -117,6 +110,107 @@ theorem truncation_or_transactions {V E : Type} (S : Society V E) (hconn : S.IsK
     (S.theorem_6_1_proof (p := p) (by omega) (by omega) h₃ h₄ hcrooked).1
   exact ⟨S', N, hcomp, hrural,
     S'.theorem_8_1_proof (truncation_boundary_nonempty_or_null hconn hcomp) (3 * p + 7) htrans⟩
+
+/-- A planar truncation of bounded depth or a transaction of the prescribed
+size. The sizes can be increased before extracting boundary-clean paths. -/
+theorem truncation_or_transactions {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4)
+    {r s t : ℕ} (hr : 2 ≤ r) (hs : 3 ≤ s) (ht : 4 ≤ t) :
+    (∃ P : Set (Graph V E), (P.ncard = r ∧ S.IsCrosscapTransaction P) ∨
+      (P.ncard = s ∧ S.IsLeapTransaction P) ∨ (P.ncard = t ∧ S.IsDoublecrossTransaction P)) ∨
+      ∃ (S' : Society V E) (N : Neighborhood V E),
+        S.IsComposition S' N ∧ N.IsRural ∧
+          S'.HasLinearDecompositionOfDepthLE (3 * max 4 ((r - 1) * (2 * s + t - 7)) + 7) := by
+  rcases truncation_or_crooked S hconn (p := max 4 ((r - 1) * (2 * s + t - 7)))
+    (le_max_left _ _) with ⟨P, hP, hn⟩ | h
+  · obtain ⟨Q, _, hQ⟩ := S.theorem_7_1_proof hr hs ht hP (hn ▸ le_max_right _ _)
+    exact Or.inl ⟨Q, hQ⟩
+  · exact Or.inr h
+
+/-- Each crooked transaction path contributes two disjoint annular tails.
+Their trimmed starting vertices form a linked outer set of twice the size
+of the transaction. -/
+theorem linked_outer_set_of_crooked {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hcomp : S.IsComposition S₀ N) (hrural : N.IsRural)
+    {P : Set (Graph V E)} (hP : S.IsCrookedTransaction P) :
+    ∃ X : Set V, N.IsLinked X ∧ X.ncard = 2 * P.ncard := by
+  classical
+  obtain ⟨_, _, hfence⟩ := hP.1
+  let _ : Finite P := (Society.IsDisjointOmegaPathSet.finite S hfence.1).to_subtype
+  have ht (Q : P) : ∃ L R : Graph V E, ∃ a b c d : V,
+      L ≤ Q.val ∧ R ≤ Q.val ∧ Disjoint V(L) V(R) ∧
+      a ∈ N.Ω.bar ∧ b ∈ N.Ω₀.bar ∧ c ∈ N.Ω.bar ∧ d ∈ N.Ω₀.bar ∧
+      IsFromToPathWithEnds N.G L N.Ω.bar N.Ω₀.bar a b ∧
+      IsFromToPathWithEnds N.G R N.Ω.bar N.Ω₀.bar c d := by
+    obtain ⟨s, t, hQ⟩ := hfence.1.1 Q.val Q.property
+    obtain ⟨u, hu, v, hv, _, L, _, R, hLQ, _, hRQ, hL, _, hR, _, _, hd, _, _⟩ :=
+      exists_middle_subpath_in_composition hcomp hQ
+        (forall_not_le_right_of_isCrookedTransaction hcomp hrural hP Q.val Q.property)
+    obtain ⟨a, ha, b, hb, L', hL'L, hL'⟩ := hL.exists_isFromToPathWithEnds
+      (hcomp.2.1.symm ▸ hQ.2.2.1) (hcomp.2.2.1.symm ▸ hu)
+    obtain ⟨c, hc, d, hd', R', hR'R, hR'⟩ := hR.exists_isFromToPathWithEnds
+      (hcomp.2.1.symm ▸ hQ.2.2.2) (hcomp.2.2.1.symm ▸ hv)
+    exact ⟨L', R', a, b, c, d, hL'L.trans hLQ, hR'R.trans hRQ,
+      hd.mono hL'L.vertexSet_mono hR'R.vertexSet_mono, ha, hb, hc, hd', hL', hR'⟩
+  choose L R a b c d hL hR hd ha hb hc hdn hpL hpR using ht
+  let Tail (i : P × Fin 2) := if i.2 = 0 then L i.1 else R i.1
+  have htsp (i : P × Fin 2) : Tail i ≤ i.1.val := by
+    change (if i.2 = 0 then L i.1 else R i.1) ≤ i.1.val
+    split
+    · exact hL i.1
+    · exact hR i.1
+  have htp (i : P × Fin 2) : ∃ u ∈ N.Ω.bar, ∃ v ∈ N.Ω₀.bar,
+      IsFromToPathWithEnds N.G (Tail i) N.Ω.bar N.Ω₀.bar u v := by
+    by_cases he : i.2 = 0
+    · exact ⟨a i.1, ha i.1, b i.1, hb i.1, by simpa only [Tail, he, ite_true] using hpL i.1⟩
+    · exact ⟨c i.1, hc i.1, d i.1, hdn i.1, by simpa only [Tail, he, ite_false] using hpR i.1⟩
+  have htd : Pairwise fun i j => Disjoint V(Tail i) V(Tail j) := by
+    rintro ⟨Q, i⟩ ⟨R', j⟩ hij
+    by_cases he : Q = R'
+    · subst R'
+      fin_cases i <;> fin_cases j
+      · exact (hij rfl).elim
+      · exact hd Q
+      · exact (hd Q).symm
+      · exact (hij rfl).elim
+    · exact (hfence.1.2 Q.property R'.property (fun h => he (Subtype.ext h))).mono
+        (htsp (Q, i)).vertexSet_mono (htsp (R', j)).vertexSet_mono
+  choose f hf g hg hp using htp
+  have hfinj : Function.Injective f := by
+    intro i j he
+    by_contra hij
+    exact Set.disjoint_left.mp (htd hij) (hp i).1.left_mem (he.symm ▸ (hp j).1.left_mem)
+  let X := range f
+  have hcard : X.ncard = Nat.card (P × Fin 2) := ncard_range_of_injective hfinj
+  let e := (Finite.equivFinOfCardEq hcard.symm).symm
+  refine ⟨X, ⟨range_subset_iff.mpr hf, fun i => Tail (e i), ?_, ?_⟩, ?_⟩
+  · intro i
+    exact ⟨f (e i), mem_range_self _, g (e i), hg _, hp _⟩
+  · intro i j hij
+    exact htd (e.injective.ne hij)
+  · rw [hcard, Nat.card_prod, Nat.card_fin, Nat.card_coe_set_eq, Nat.mul_comm]
+
+/-- In a rural composition of breadth at least 25, the configuration
+alternative of the depth-79 truncation has only clean boundary paths.
+The original society and its nest are retained in this alternative. -/
+theorem clean_transactions_or_truncation {V E : Type} {S S₀ : Society V E}
+    {N : Neighborhood V E} (hconn : S.IsKConnected 4) (hcomp : S.IsComposition S₀ N)
+    (hrural : N.IsRural) (hnest : N.HasBreadthGe 25) :
+    (∃ P : Set (Graph V E),
+      ((P.ncard = 3 ∧ S.IsCrosscapTransaction P) ∨ (P.ncard = 6 ∧ S.IsLeapTransaction P) ∨
+        (P.ncard = 5 ∧ S.IsDoublecrossTransaction P)) ∧
+      (∀ Q ∈ P, Disjoint (pathInternalVerts S.G Q) S.Ω.bar)) ∨
+    ∃ (S' : Society V E) (N' : Neighborhood V E),
+      S.IsComposition S' N' ∧ N'.IsRural ∧ S'.HasLinearDecompositionOfDepthLE 79 := by
+  rcases truncation_or_crooked S hconn (p := 24) (by decide) with ⟨P, hP, hpcard⟩ | h
+  · have hpcard' : 20 ≤ P.ncard := by omega
+    obtain ⟨X, hX, hcard⟩ := linked_outer_set_of_crooked hcomp hrural hP
+    have hXcard : 48 ≤ X.ncard := by omega
+    obtain ⟨P', hP', hcard', _, hclean⟩ := theorem_10_4_proof (p := 20)
+      (by decide) (by decide) hnest hX hXcard hcomp hP hpcard'
+    obtain ⟨Q, hsub, hQ⟩ := S.theorem_7_1_proof (r := 3) (s := 6) (t := 5)
+      (by decide) (by decide) (by decide) hP' hcard'
+    exact Or.inl ⟨Q, hQ, fun R hR => hclean R (hsub hR)⟩
+  · exact Or.inr h
 
 /-- Theorem 5.1 in transaction form with depth at most 67. -/
 theorem kntwlarge_5_1 {V E : Type} (S : Society V E) (hconn : S.IsKConnected 4) :
