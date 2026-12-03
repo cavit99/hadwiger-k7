@@ -1,0 +1,109 @@
+module
+
+public import Paper2.Surfaces.CoreSeparation
+public import Paper2.Surfaces.Exclusion
+public import Paper2.Surfaces.ProjectiveRegions
+
+/-! The threshold selection and surface case split in Theorem 3.7. The
+arrangement type is retained so the cut construction can use its vortex
+data in addition to its linked skeleton. -/
+
+@[expose] public section
+
+namespace Paper2.Surfaces
+
+open SimpleGraph Set
+
+/-- A positive nondecreasing function dominating the individual order
+requests for each possible size of the original exceptional set. -/
+def orderMajorant (f : ℕ → ℕ) (a : ℕ) : ℕ :=
+  ((Finset.range (a + 1)).sup f) + 1
+
+theorem orderMajorant_monotone (f : ℕ → ℕ) : Monotone (orderMajorant f) := by
+  intro a b hab
+  exact Nat.add_le_add_right (Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hab))) 1
+
+theorem lt_orderMajorant (f : ℕ → ℕ) {a b : ℕ} (hab : a ≤ b) : f a < orderMajorant f b :=
+  Nat.lt_succ_of_le (Finset.le_sup (f := f) (Finset.mem_range.mpr (Nat.lt_succ_of_le hab)))
+
+/-- Theorem 3.7's assembly from the bounded-deletion mesh property and
+the projective and spherical consequences of vortex surgery. Each
+geometric proof obligation is explicit in the argument list. -/
+theorem projective_exclusion_of_cut_results (ext : SurfaceExternalInputs)
+    (hKlein : KleinTriangulationExclusion)
+    (Arr : ∀ {V : Type} [Finite V] (G : SimpleGraph V), HostTangle G → Type)
+    (skeleton : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G},
+      Arr G T → ArrangementSkeleton G)
+    (hArrange : ∀ φ : ℕ → ℕ, Monotone φ → (∀ a, 1 ≤ φ a) →
+      ∃ Θ α : ℕ, α < Θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V) (T : HostTangle G),
+        Θ ≤ T.order → ¬ HasK7Minor G →
+        ∃ C : Arr G T, (skeleton C).apices.ncard ≤ α ∧
+          φ (skeleton C).apices.ncard ≤ (skeleton C).respectful.order)
+    (a₁ u₁ b₁ : ℕ → ℕ) (b₀ limit : ℕ → ℕ → ℕ)
+    (hCut : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G}
+      (C : Arr G T) {h : ℕ}, 1 ≤ h → IsSevenConnected G → ¬ HasK7Minor G →
+      (skeleton C).surface ≠ .klein →
+      b₀ (skeleton C).apices.ncard h ≤ (skeleton C).respectful.order →
+      Nonempty (VortexCutResult T (skeleton C).surface (skeleton C).apices
+        (a₁ (skeleton C).apices.ncard) (u₁ (skeleton C).apices.ncard)
+        (b₁ (skeleton C).apices.ncard) h))
+    (hProjective : ∀ {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G}
+      {A₀ : Set V} {a u b h : ℕ}, IsSevenConnected G → ¬ HasK7Minor G →
+      VortexCutResult T .projective A₀ a u b h → h < limit a u)
+    (hSphere : ∀ {V : Type} {G : SimpleGraph V}, SimpleDrawing .sphere G → IsPlanar G)
+    (hPlanarMinor : ∀ {U V : Type} [Finite U] [Finite V] {F : SimpleGraph U} {G : SimpleGraph V},
+      IsMinor F G → IsPlanar G → IsPlanar F)
+    (hMesh : ∀ b, ∃ (n : ℕ) (F : SimpleGraph (Fin n)) (D : SimpleDrawing .projective F),
+      Triangulates D ∧ UniqueNonplanarAfter F b) :
+    ProjectiveTriangulationExclusion := by
+  obtain ⟨rK, _, excludesKlein⟩ := cor_3_3_of_triangulation ext hKlein
+  let height a := max (a₁ a + u₁ a) (limit (a₁ a) (u₁ a)) + 1
+  let req a := max rK (b₀ a (height a))
+  obtain ⟨Θ₀, α, hΘ₀, arrange⟩ := hArrange (orderMajorant req) (orderMajorant_monotone req)
+    (fun a => Nat.succ_le_succ (Nat.zero_le _))
+  let Θ := max Θ₀ (orderMajorant (fun a => a₁ a + u₁ a) α)
+  have hΘ : 1 ≤ Θ := (Nat.succ_le_of_lt hΘ₀).trans' (Nat.succ_le_succ (Nat.zero_le α))
+    |>.trans (le_max_left _ _)
+  obtain ⟨n, F, draw, hTri, hUnique⟩ := hMesh (3 * (Θ - 1))
+  refine ⟨n, F, draw, hTri, ?_⟩
+  intro V _ G hConn hMinor
+  by_contra hFree
+  obtain ⟨M⟩ := hMinor
+  let P := persistentNonplanarRegions hUnique
+  let T := P.hostTangle M hΘ le_rfl
+  obtain ⟨C, hA, hOrder⟩ := arrange G T (le_max_left _ _) hFree
+  let S := skeleton C
+  let a := S.apices.ncard
+  have hReq : req a ≤ S.respectful.order :=
+    ((lt_orderMajorant req (a := a) (b := a) le_rfl).le).trans hOrder
+  have hNoKlein (C : ArrangementSkeleton G) (hr : rK ≤ C.respectful.order) :
+      C.surface ≠ .klein := by
+    cases C with
+    | mk surface apices U E graph drawing cellular respectful minor =>
+      intro hs
+      change surface = .klein at hs
+      subst surface
+      exact excludesKlein G graph drawing hConn hFree cellular
+        (ArrangementSkeleton.mk .klein apices U E graph drawing cellular respectful minor).isMinor
+        (Or.inr ⟨respectful, hr⟩)
+  have hSNoKlein := hNoKlein S ((le_max_left _ _).trans hReq)
+  have hHeight : 1 ≤ height a := Nat.succ_le_succ (Nat.zero_le _)
+  obtain ⟨D⟩ := hCut C hHeight hConn hFree hSNoKlein ((le_max_right _ _).trans hReq)
+  have hsmall : a₁ a + u₁ a < Θ :=
+    (lt_orderMajorant (fun i => a₁ i + u₁ i) (show a ≤ α from hA)).trans_le (le_max_right _ _)
+  have hcore : a₁ a + u₁ a < height a :=
+    Nat.lt_succ_of_le (le_max_left _ _)
+  cases hs : S.surface with
+  | klein => exact hSNoKlein hs
+  | projective =>
+      change VortexCutResult T S.surface S.apices (a₁ a) (u₁ a) (b₁ a) (height a) at D
+      rw [hs] at D
+      have hbad := hProjective hConn hFree D
+      exact (not_lt_of_ge (Nat.le_succ_of_le (le_max_right _ _))) hbad
+  | sphere =>
+      change VortexCutResult T S.surface S.apices (a₁ a) (u₁ a) (b₁ a) (height a) at D
+      rw [hs] at D
+      exact P.no_spherical_cut M hΘ le_rfl (persistentNonplanarRegions_not_planar hUnique)
+        D hsmall hcore (hSphere D.embedding) hPlanarMinor
+
+end Paper2.Surfaces

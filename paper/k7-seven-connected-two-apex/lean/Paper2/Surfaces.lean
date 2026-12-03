@@ -8,3 +8,6 @@ public import Paper2.Surfaces.KleinRays
 public import Paper2.Surfaces.MeshTangle
 public import Paper2.Surfaces.RootedPrefixes
 public import Paper2.Surfaces.VortexCore
+public import Paper2.Surfaces.MeshRouting
+public import Paper2.Surfaces.ProjectiveExclusion
+public import Paper2.Surfaces.ProjectiveDegree

@@ -71,3 +71,34 @@ elab "#check_surface_axioms " decl:ident : command => do
 
 #check_surface_axioms Paper2.Surfaces.projective_core_order_of_cut_regions
 #check_surface_axioms Paper2.Surfaces.spherical_skeleton_of_hasTangle
+
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patch_connected
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patch_disjoint
+#check_surface_axioms Paper2.Surfaces.ConnectingPath.trim_to_contacts
+#check_surface_axioms Paper2.Surfaces.connectingPath_of_patch
+#check_surface_axioms Paper2.Surfaces.minor_from_patches
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patches_meet
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.patches_disjoint_of_clearance
+#check_surface_axioms Paper2.Surfaces.ClosedMesh.minor_of_clearance
+
+#check_surface_axioms Paper2.Surfaces.asHypergraph_incidence_iff
+#check_surface_axioms Paper2.Surfaces.separation_from_shores
+#check_surface_axioms Paper2.Surfaces.VortexCutResult.large_shore
+#check_surface_axioms Paper2.Surfaces.PersistentRegions.no_spherical_cut
+#check_surface_axioms Paper2.Surfaces.componentRegion_connected
+#check_surface_axioms Paper2.Surfaces.componentRegion_avoids
+#check_surface_axioms Paper2.Surfaces.subset_componentRegion
+#check_surface_axioms Paper2.Surfaces.persistentNonplanarRegions
+#check_surface_axioms Paper2.Surfaces.persistentNonplanarRegions_not_planar
+#check_surface_axioms Paper2.Surfaces.orderMajorant_monotone
+#check_surface_axioms Paper2.Surfaces.lt_orderMajorant
+#check_surface_axioms Paper2.Surfaces.projective_exclusion_of_cut_results
+
+#check_surface_axioms Paper2.Surfaces.CommonNeighbourCut.exceptional_card
+#check_surface_axioms Paper2.Surfaces.CommonNeighbourCut.neighbours_retained
+#check_surface_axioms Paper2.Surfaces.CommonNeighbourCut.degree_retained
+#check_surface_axioms Paper2.Surfaces.CommonNeighbourCut.avoids_group
+#check_surface_axioms Paper2.Surfaces.degree_le_core_add_apex
+#check_surface_axioms Paper2.Surfaces.degrees_after_common_neighbour_cuts
+#check_surface_axioms Paper2.Surfaces.exists_commonNeighbourCut
+#check_surface_axioms Paper2.Surfaces.projective_core_order_of_zones
