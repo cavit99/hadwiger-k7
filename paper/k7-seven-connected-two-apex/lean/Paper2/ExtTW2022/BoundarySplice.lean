@@ -21,14 +21,16 @@ private theorem append_isPath_of_inter_subset {V : Type} {G : SimpleGraph V} {x 
 /-- Extend a linkage in the inner graph to the rim along disjoint paths
 ending at every boundary vertex. Splicing preserves all inner vertices
 of each path and preserves disjointness of the whole family. -/
-theorem exists_spliced_boundary_linkage {V : Type} {G : SimpleGraph V}
+theorem exists_spliced_boundary_linkage_with_ends {V : Type} {G : SimpleGraph V}
     {U X Rim : Set V} {m : ℕ} {A B : Set U} (P : TWLinkage G Rim X X.ncard)
     (hRange : range P.last = X)
     (hTouch : ∀ i v, v ∈ twWalkVertices (P.path i) → v ∈ U → v = P.last i)
     (Q : TWLinkage (G.induce U) A B m) (hAB : Disjoint A B)
     (hA : Subtype.val '' A ⊆ X) (hB : Subtype.val '' B ⊆ X) :
-    ∃ L : TWLinkage G Rim Rim m,
-      ∀ i, ((Q.path i).map (⟨Subtype.val, fun h => h⟩ : G.induce U →g G)).IsSubwalk (L.path i) ∧
+    ∃ (L : TWLinkage G Rim Rim m) (f g : Fin m → Fin X.ncard),
+      ∀ i, P.last (f i) = (Q.first i).val ∧ P.last (g i) = (Q.last i).val ∧
+        L.first i = P.first (f i) ∧ L.last i = P.first (g i) ∧
+        ((Q.path i).map (⟨Subtype.val, fun h => h⟩ : G.induce U →g G)).IsSubwalk (L.path i) ∧
         twWalkVertices (L.path i) ∩ U = Subtype.val '' twWalkVertices (Q.path i) := by
   classical
   let q (i : Fin m) := (Q.path i).map (⟨Subtype.val, fun h => h⟩ : G.induce U →g G)
@@ -126,7 +128,7 @@ theorem exists_spliced_boundary_linkage {V : Type} {G : SimpleGraph V}
       first_mem := fun i => P.first_mem (f i)
       last_mem := fun i => P.first_mem (g i)
       disjoint := hDis }
-  refine ⟨L, fun i => ⟨?_, ?_⟩⟩
+  refine ⟨L, f, g, fun i => ⟨hf i, hg i, rfl, rfl, ?_, ?_⟩⟩
   · change (q i).IsSubwalk (w i)
     exact (Walk.isSubwalk_of_append_right (p₁ := F i) rfl).trans
       (Walk.isSubwalk_of_append_left (p₂ := (H i).reverse) rfl)
@@ -136,6 +138,19 @@ theorem exists_spliced_boundary_linkage {V : Type} {G : SimpleGraph V}
       exact (hSub i hx).elim id (fun h => hESub i ⟨h, hxU⟩)
     · intro x hx
       exact ⟨hSupp i ▸ Or.inl (Or.inr hx), hWSub i hx⟩
+
+/-- Extend an inner linkage and retain its walks and vertex sets. -/
+theorem exists_spliced_boundary_linkage {V : Type} {G : SimpleGraph V}
+    {U X Rim : Set V} {m : ℕ} {A B : Set U} (P : TWLinkage G Rim X X.ncard)
+    (hRange : range P.last = X)
+    (hTouch : ∀ i v, v ∈ twWalkVertices (P.path i) → v ∈ U → v = P.last i)
+    (Q : TWLinkage (G.induce U) A B m) (hAB : Disjoint A B)
+    (hA : Subtype.val '' A ⊆ X) (hB : Subtype.val '' B ⊆ X) :
+    ∃ L : TWLinkage G Rim Rim m,
+      ∀ i, ((Q.path i).map (⟨Subtype.val, fun h => h⟩ : G.induce U →g G)).IsSubwalk (L.path i) ∧
+        twWalkVertices (L.path i) ∩ U = Subtype.val '' twWalkVertices (Q.path i) := by
+  obtain ⟨L, _, _, h⟩ := exists_spliced_boundary_linkage_with_ends P hRange hTouch Q hAB hA hB
+  exact ⟨L, fun i => (h i).2.2.2.2⟩
 
 /-- The large-linkage alternative of tightness extends an inner
 linkage at the noose to the rim, keeping each inner path intact. -/
