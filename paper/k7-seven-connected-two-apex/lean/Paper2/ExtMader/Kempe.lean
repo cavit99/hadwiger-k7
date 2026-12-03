@@ -84,4 +84,36 @@ theorem reachable_of_max_colors (c : G.Coloring (Fin k)) (S : Set V)
     fun he => hj (he ▸ ⟨x, hx, hcx⟩)⟩
   exact (Set.ncard_lt_ncard hssub).not_ge (hmax c')
 
+/-- If two roots must retain equal colours while a protected set is fixed,
+a two-colour component joins them whenever the two colours avoid that set. -/
+theorem kempe_component_of_forced_equality (c : G.Coloring (Fin k)) (P : Set V)
+    {a b : V} {i j : Fin k} (hij : i ≠ j) (ha : c a = i) (hb : c b = i)
+    (hP : ∀ x ∈ P, c x ∉ ({i,j} : Set (Fin k)))
+    (hforce : ∀ c' : G.Coloring (Fin k), Set.EqOn c' c P → c' a = c' b) :
+    ∃ C : Set V, a ∈ C ∧ b ∈ C ∧ (G.induce C).Connected ∧
+      ∀ x ∈ C, c x ∈ ({i,j} : Set (Fin k)) := by
+  classical
+  let T := c ⁻¹' ({i,j} : Set (Fin k))
+  let a' : T := ⟨a, Or.inl ha⟩
+  let D := (G.induce T).connectedComponentMk a'
+  let C : Set V := Subtype.val '' D.supp
+  have haC : a ∈ C := ⟨a',rfl,rfl⟩
+  have hCt : C ⊆ T := by rintro _ ⟨v, _, rfl⟩; exact v.2
+  have hconn : (G.induce C).Connected := by
+    let lift : D.toSimpleGraph →g G.induce C := ⟨fun v => ⟨v.1.1, ⟨v.1, v.2, rfl⟩⟩, fun h => h⟩
+    exact D.connected_toSimpleGraph.map lift (by rintro ⟨_,v,hv,rfl⟩; exact ⟨⟨v,hv⟩,rfl⟩)
+  refine ⟨C,haC,?_,hconn,hCt⟩
+  by_contra hbc
+  have hC : ∀ ⦃x y⦄, x ∈ C → y ∉ C → G.Adj x y →
+      c x ∈ ({i,j} : Set (Fin k)) → c y ∉ ({i,j} : Set (Fin k)) := by
+    rintro x y ⟨x,hx,rfl⟩ hy hxy _ hyT
+    apply hy
+    exact ⟨⟨y,hyT⟩, (D.mem_supp_congr_adj (show (G.induce T).Adj x ⟨y,hyT⟩ from hxy)).1 hx, rfl⟩
+  let c' := swapOn c i j C hC
+  have hp : Set.EqOn c' c P := fun v hv => swapOn_of_notMem c i j hC (fun h => hP v hv (hCt h))
+  have he := hforce c' hp
+  change swapOn c i j C hC a = swapOn c i j C hC b at he
+  rw [swapOn_of_mem c i j hC haC, swapOn_of_notMem c i j hC hbc, ha, hb, Equiv.swap_apply_left] at he
+  exact hij he.symm
+
 end Paper2.ExtMader

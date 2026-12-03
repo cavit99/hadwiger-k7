@@ -32,5 +32,8 @@ elab "#audit_ext_mader" theoremName:ident : command => do
 #audit_ext_mader Paper2.ExtMader.critical_min_degree_seven
 #audit_ext_mader Paper2.ExtMader.critical_no_independent_minimum_boundary
 #audit_ext_mader Paper2.ExtMader.critical_threeConnected
+#audit_ext_mader Paper2.ExtMader.critical_fourConnected
+#audit_ext_mader Paper2.ExtMader.critical_fiveConnected
+#audit_ext_mader Paper2.ExtMader.critical_no_minimum_boundary_with_small_complement
 #audit_ext_mader Paper2.ExtMader.cappedRings_join_sevenConnected
 #audit_ext_mader Paper2.ExtMader.cappedRings_join_order

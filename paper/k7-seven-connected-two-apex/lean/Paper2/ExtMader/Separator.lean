@@ -10,7 +10,7 @@ open SimpleGraph Set
 
 variable {V : Type} [Finite V] {G : SimpleGraph V}
 
-private theorem no_clique_boundary (critical : MinorMinimalNonSixColourable G)
+theorem critical_no_clique_boundary (critical : MinorMinimalNonSixColourable G)
     {A B : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
     (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b) : ¬ G.IsClique (A ∪ B)ᶜ := by
   have hne (S : Set V) (hs : S.Nonempty) : Sᶜ ≠ univ := by
@@ -75,34 +75,62 @@ private theorem connected_shore_bundle {A B : Set V} (ha : A.Nonempty) (hb : B.N
     exact ((hConn ⟨a, haC⟩ ⟨w, hw⟩).map g).trans
       (show (G.induce (C ∪ U)).Adj (g ⟨w, hw⟩) ⟨x, Or.inr hx⟩ from hax).reachable
 
-/-- No minimum separator of a contraction-critical graph is independent. -/
-theorem critical_no_independent_minimum_boundary (critical : MinorMinimalNonSixColourable G)
-    {A B : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
+/-- Contracting a connected part of the opposite shore makes an independent
+subset of a minimum separator monochromatic. -/
+theorem sixColourable_monochromatic_on_boundary (critical : MinorMinimalNonSixColourable G)
+    {A B U : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
     (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b)
-    (hmin : IsKConnected ((A ∪ B)ᶜ.ncard) G) (hS : ((A ∪ B)ᶜ).Nonempty) :
-    ¬ G.IsIndepSet (A ∪ B)ᶜ := by
-  let S : Set V := (A ∪ B)ᶜ
-  intro hi
-  obtain ⟨s, hs⟩ := hS
-  have colour (X Y : Set V) (hx : X.Nonempty) (hy : Y.Nonempty) (hd : Disjoint X Y)
-      (hsep : ∀ x ∈ X, ∀ y ∈ Y, ¬ G.Adj x y) (he : (X ∪ Y)ᶜ = S) :
-      ∃ c : (G.induce Xᶜ).Coloring (Fin 6), ∀ x y : ↥Xᶜ, x.1 ∈ S → y.1 ∈ S → c x = c y := by
-    obtain ⟨C, hCX, ⟨r, hr⟩, hconn⟩ := connected_shore_bundle hx hy hd hsep
-      (he.symm ▸ hmin) (U := S) he.symm.subset
-    have hSx : S ⊆ Xᶜ := by intro x hx h; exact (he.symm ▸ hx) (Or.inl h)
-    have eq : Xᶜ ∩ (C ∪ S) = S := by
-      ext x
-      constructor
-      · rintro ⟨hn, hc | hs⟩
-        · exact (hn (hCX hc)).elim
-        · exact hs
-      · exact fun hx => ⟨hSx hx, Or.inr hx⟩
-    obtain ⟨c, hc⟩ := sixColourable_after_collapse critical (D := C ∪ S) (U := Xᶜ)
-      (Or.inl hr) (Or.inr hs) (fun h => hSx hs (h.symm ▸ hCX hr)) hconn (eq.symm ▸ hi)
-    exact ⟨c, fun x y hx hy => hc x y (Or.inr hx) (Or.inr hy)⟩
-  obtain ⟨cx, hcx⟩ := colour A B ha hb hd hsep rfl
-  obtain ⟨cy, hcy⟩ := colour B A hb ha hd.symm (fun b hb a ha h => hsep a ha b hb h.symm)
-    (by rw [union_comm])
+    (hmin : IsKConnected ((A ∪ B)ᶜ.ncard) G) (hU : U ⊆ (A ∪ B)ᶜ)
+    (hu : U.Nonempty) (hi : G.IsIndepSet U) :
+    ∃ c : (G.induce Aᶜ).Coloring (Fin 6), ∀ x y : ↥Aᶜ, x.1 ∈ U → y.1 ∈ U → c x = c y := by
+  obtain ⟨s, hs⟩ := hu
+  obtain ⟨C, hCA, ⟨r, hr⟩, hconn⟩ := connected_shore_bundle ha hb hd hsep hmin hU
+  have hUA : U ⊆ Aᶜ := fun _ h hn => hU h (Or.inl hn)
+  have eq : Aᶜ ∩ (C ∪ U) = U := by
+    ext x
+    constructor
+    · rintro ⟨hn, hc | hx⟩
+      · exact (hn (hCA hc)).elim
+      · exact hx
+    · exact fun hx => ⟨hUA hx, Or.inr hx⟩
+  obtain ⟨c, hc⟩ := sixColourable_after_collapse critical (D := C ∪ U) (U := Aᶜ)
+    (Or.inl hr) (Or.inr hs) (fun h => hUA hs (h.symm ▸ hCA hr)) hconn (eq.symm ▸ hi)
+  exact ⟨c, fun x y hx hy => hc x y (Or.inr hx) (Or.inr hy)⟩
+
+/-- When the vertices outside the monochromatic independent set form a clique
+and each meets that set, both sides can be coloured with the same partition. -/
+theorem critical_no_split_minimum_boundary (critical : MinorMinimalNonSixColourable G)
+    {A B U : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
+    (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b)
+    (hmin : IsKConnected ((A ∪ B)ᶜ.ncard) G) (hU : U ⊆ (A ∪ B)ᶜ)
+    (hu : U.Nonempty) (hi : G.IsIndepSet U) (hc : G.IsClique ((A ∪ B)ᶜ \ U))
+    (hdom : ∀ x ∈ (A ∪ B)ᶜ \ U, ∃ u ∈ U, G.Adj x u) : False := by
+  classical
+  let S := (A ∪ B)ᶜ
+  have partition {X : Set V} (hX : S ⊆ X) (c : (G.induce X).Coloring (Fin 6))
+      (hm : ∀ x y : X, x.1 ∈ U → y.1 ∈ U → c x = c y) (a b : X) (ha : a.1 ∈ S) (hb : b.1 ∈ S) :
+      c a = c b ↔ a = b ∨ a.1 ∈ U ∧ b.1 ∈ U := by
+    refine ⟨?_, ?_⟩
+    · intro he
+      by_cases hab : a = b
+      · exact Or.inl hab
+      apply Or.inr
+      have cross {x y : X} (hx : x.1 ∈ S) (hxu : x.1 ∉ U) (hyu : y.1 ∈ U) (he : c x = c y) : False := by
+        obtain ⟨v, hv, hvx⟩ := hdom x.1 ⟨hx,hxu⟩
+        let v' : X := ⟨v,hX (hU hv)⟩
+        exact c.valid (show (G.induce X).Adj x v' from hvx) (he.trans (hm v' y hv hyu).symm)
+      by_cases ha' : a.1 ∈ U <;> by_cases hb' : b.1 ∈ U
+      · exact ⟨ha',hb'⟩
+      · exact (cross hb hb' ha' he.symm).elim
+      · exact (cross ha ha' hb' he).elim
+      · exact (c.valid (show (G.induce X).Adj a b from hc ⟨ha,ha'⟩ ⟨hb,hb'⟩
+          (fun h => hab (Subtype.ext h))) he).elim
+    · rintro (rfl | ⟨ha',hb'⟩)
+      · rfl
+      · exact hm a b ha' hb'
+  obtain ⟨cx, hcx⟩ := sixColourable_monochromatic_on_boundary critical ha hb hd hsep hmin hU hu hi
+  obtain ⟨cy, hcy⟩ := sixColourable_monochromatic_on_boundary critical hb ha hd.symm
+    (fun b hb a ha h => hsep a ha b hb h.symm) (by rwa [union_comm]) (by rwa [union_comm]) hu hi
   apply critical.1 (colour_of_matching_partitions (X := Aᶜ) (Y := Bᶜ) ?_ ?_ cx cy ?_)
   · rw [← compl_inter, disjoint_iff_inter_eq_empty.1 hd, compl_empty]
   · intro a ha b hb h
@@ -110,7 +138,23 @@ theorem critical_no_independent_minimum_boundary (critical : MinorMinimalNonSixC
   · intro a b
     have hs₁ : a.1 ∈ S := fun h => h.elim a.2.1 a.2.2
     have hs₂ : b.1 ∈ S := fun h => h.elim b.2.1 b.2.2
-    exact iff_of_true (hcx _ _ hs₁ hs₂) (hcy _ _ hs₁ hs₂)
+    have hA : S ⊆ Aᶜ := fun _ h hx => h (Or.inl hx)
+    have hB : S ⊆ Bᶜ := fun _ h hx => h (Or.inr hx)
+    rw [partition hA cx hcx _ _ hs₁ hs₂, partition hB cy hcy _ _ hs₁ hs₂]
+    apply or_congr ?_ Iff.rfl
+    exact ⟨fun h => Subtype.ext (congrArg (fun x : ↥Aᶜ => x.1) h),
+      fun h => Subtype.ext (congrArg (fun x : ↥Bᶜ => x.1) h)⟩
+
+/-- No minimum separator of a contraction-critical graph is independent. -/
+theorem critical_no_independent_minimum_boundary (critical : MinorMinimalNonSixColourable G)
+    {A B : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
+    (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b)
+    (hmin : IsKConnected ((A ∪ B)ᶜ.ncard) G) (hS : ((A ∪ B)ᶜ).Nonempty) :
+    ¬ G.IsIndepSet (A ∪ B)ᶜ := by
+  intro hi
+  apply critical_no_split_minimum_boundary critical ha hb hd hsep hmin Subset.rfl hS hi
+  · exact fun _ h => (h.2 h.1).elim
+  · exact fun _ h => (h.2 h.1).elim
 
 /-- The order and clique-separator arguments give two-connectivity. -/
 theorem critical_twoConnected (critical : MinorMinimalNonSixColourable G)
@@ -118,7 +162,7 @@ theorem critical_twoConnected (critical : MinorMinimalNonSixColourable G)
   refine ⟨horder, ?_⟩
   intro A B ha hb hd hsep
   by_contra! h
-  refine no_clique_boundary critical ha hb hd hsep ?_
+  refine critical_no_clique_boundary critical ha hb hd hsep ?_
   intro a ha b hb hab
   have hsub : ({a, b} : Set V) ⊆ (A ∪ B)ᶜ := by rintro _ (rfl | rfl) <;> assumption
   have hn := Set.ncard_le_ncard hsub
@@ -134,7 +178,7 @@ theorem critical_threeConnected (critical : MinorMinimalNonSixColourable G)
   by_contra! h
   have he : (A ∪ B)ᶜ.ncard = 2 := by have := ht.2 A B ha hb hd hsep; omega
   have hmin : IsKConnected (A ∪ B)ᶜ.ncard G := he.symm ▸ ht
-  have hn := no_clique_boundary critical ha hb hd hsep
+  have hn := critical_no_clique_boundary critical ha hb hd hsep
   rw [SimpleGraph.IsClique, Set.Pairwise] at hn
   push Not at hn
   obtain ⟨a, ha', b, hb', hab, hno⟩ := hn
@@ -147,5 +191,61 @@ theorem critical_threeConnected (critical : MinorMinimalNonSixColourable G)
   · exact hno h
   · exact hno h.symm
   · exact hxy rfl
+
+/-- A minimum boundary cannot have an independent set missing at most one vertex. -/
+theorem critical_no_almost_independent_minimum_boundary (critical : MinorMinimalNonSixColourable G)
+    {A B U : Set V} (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B)
+    (hsep : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b)
+    (hmin : IsKConnected ((A ∪ B)ᶜ.ncard) G) (hU : U ⊆ (A ∪ B)ᶜ)
+    (hu : U.Nonempty) (hi : G.IsIndepSet U) (hn : ((A ∪ B)ᶜ \ U).ncard ≤ 1) : False := by
+  classical
+  let S := (A ∪ B)ᶜ
+  have hone : (S \ U).Subsingleton := Set.ncard_le_one_iff_subsingleton.1 hn
+  have hdom (x : V) (hx : x ∈ S \ U) : ∃ u ∈ U, G.Adj x u := by
+    by_contra! hn
+    have he : S = insert x U := by
+      ext v
+      constructor
+      · intro hv
+        by_cases hu : v ∈ U
+        · exact Or.inr hu
+        · exact Or.inl (hone ⟨hv, hu⟩ hx)
+      · rintro (rfl | hv)
+        · exact hx.1
+        · exact hU hv
+    exact critical_no_independent_minimum_boundary critical ha hb hd hsep hmin (hu.mono hU)
+      (by
+        change G.IsIndepSet S
+        rw [he]
+        rintro a (rfl | ha) b (rfl | hb) hab h
+        · exact hab rfl
+        · exact hn b hb h
+        · exact hn a ha h.symm
+        · exact hi ha hb hab h)
+  exact critical_no_split_minimum_boundary critical ha hb hd hsep hmin hU hu hi
+    (fun _ hx _ hy h => (h (hone hx hy)).elim) hdom
+
+theorem critical_fourConnected (critical : MinorMinimalNonSixColourable G)
+    (horder : 4 < order V) : IsKConnected 4 G := by
+  have ht := critical_threeConnected critical (by omega)
+  refine ⟨horder, ?_⟩
+  intro A B ha hb hd hsep
+  by_contra! h
+  have he : (A ∪ B)ᶜ.ncard = 3 := by have := ht.2 A B ha hb hd hsep; omega
+  have hmin : IsKConnected (A ∪ B)ᶜ.ncard G := he.symm ▸ ht
+  have hn := critical_no_clique_boundary critical ha hb hd hsep
+  rw [SimpleGraph.IsClique, Set.Pairwise] at hn
+  push Not at hn
+  obtain ⟨a, ha', b, hb', hab, hno⟩ := hn
+  have hsub : ({a,b} : Set V) ⊆ (A ∪ B)ᶜ := by rintro _ (rfl | rfl) <;> assumption
+  apply critical_no_almost_independent_minimum_boundary critical ha hb hd hsep hmin hsub ⟨a, Or.inl rfl⟩
+  · rintro x (rfl | rfl) y (rfl | rfl) hxy h
+    · exact hxy rfl
+    · exact hno h
+    · exact hno h.symm
+    · exact hxy rfl
+  · have h := Set.ncard_sdiff_add_ncard_of_subset hsub
+    rw [Set.ncard_pair hab, he] at h
+    omega
 
 end Paper2.ExtMader

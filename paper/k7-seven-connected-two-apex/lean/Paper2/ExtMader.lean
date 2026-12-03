@@ -10,3 +10,5 @@ public import Paper2.ExtMader.Separator
 public import Paper2.ExtMader.CappedRings
 public import Paper2.ExtMader.RingLayout
 public import Paper2.ExtMader.RingArcs
+public import Paper2.ExtMader.ComponentColouring
+public import Paper2.ExtMader.TwoBoundaryVertices
