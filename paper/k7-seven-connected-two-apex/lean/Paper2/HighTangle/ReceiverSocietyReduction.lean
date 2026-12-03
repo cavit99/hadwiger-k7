@@ -9,8 +9,6 @@ namespace Paper2.HighTangle
 
 open Set SimpleGraph GraphMinor GraphMinor.Surface GraphMinor.GM09 Graph
 
-variable {V S : Type} [TopologicalSpace S] [T2Space S] [Nonempty S]
-
 /-- For an exact drawn receiver cut, the society theorem reduces the
 conclusion to the four obstructions in a nested planar truncation.
 The nearly rural outcome makes the host apex, and the triangle
@@ -18,7 +16,8 @@ outcome contradicts its minimum degree. -/
 theorem receiver_reduce_to_nested_obstruction {D : ArrangementProjection}
     (ext : HighTangleExternalInputs D) (s : ℕ) :
     ∃ k : ℕ, 1 ≤ k ∧
-      ∀ [Finite V] {G : SimpleGraph V} (_hG : Paper2.IsKConnected 6 G)
+      ∀ {V S : Type} [Finite V] [TopologicalSpace S] [T2Space S] [Nonempty S]
+        {G : SimpleGraph V} (_hG : Paper2.IsKConnected 6 G)
         (_hS : IsClosedSurface S) (_sphere : IsSphere S)
         {K : Graph V (Sym2 V)} (E : Society V (Sym2 V)) (inside : GraphDrawing K S)
         (_hK : K ≤ Graph.ofSimpleGraph G) (_hE : E.G ≤ Graph.ofSimpleGraph G)
@@ -35,7 +34,7 @@ theorem receiver_reduce_to_nested_obstruction {D : ArrangementProjection}
         IsKApex 1 G ∨ ∃ U N, IsPlanarTruncation E U N ∧ IsNestedSociety U s ∧ HasSocietyObstruction U := by
   obtain ⟨k, hk, casesE⟩ := ext.KNTWlarge s
   refine ⟨k, hk, ?_⟩
-  intro FV G hG hS sphere K E inside hK hE hcoverV hcoverE hdis rim strict
+  intro V S FV tS t₂ nonempty G hG hS sphere K E inside hK hE hcoverV hcoverE hdis rim strict
     A B hB hinside hmeet ν φ hν agree cosmo nest
   have hconn := receiver_cut_isKConnected 6 hG E hK hE rim hcoverV hcoverE strict
   rcases casesE E hconn cosmo nest with near | triangle | obstruction

@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.ReceiverShellDetours
 public import Paper2.HighTangle.WheelEnclosure
+public import Paper2.HighTangle.RetainedWallSides
 import GraphMinor.GM11.Separate
 
 @[expose] public section
@@ -12,40 +13,30 @@ open Set SimpleGraph GraphMinor GraphMinor.GM16 GraphMinor.Surface
 
 variable {n : ℕ}
 
-private theorem receiverShell_above_connected (R H : WallRectangle n) (ht : H.top < R.top) :
-    (H.receiverShell.induce {v | R.top < v.val.2}).Connected := by
-  let X : Set (WallVertex n) := {v | R.top < v.2}
-  let Y : Set ↥H.interiorᶜ := {v | R.top < v.val.2}
-  have keep (v : X) : v.val ∈ H.interiorᶜ :=
-    fun h => h.2.2.2.not_ge (ht.trans v.property).le
-  let e : (sphereWallSimpleGraph n).induce X ≃g H.receiverShell.induce Y :=
-    { toEquiv :=
-        { toFun := fun v => ⟨⟨v.val, keep v⟩, v.property⟩
-          invFun := fun v => ⟨v.val.val, v.property⟩
-          left_inv := fun _ => rfl
-          right_inv := fun _ => rfl }
-      map_rel_iff' := Iff.rfl }
-  exact e.connected_iff.1 R.above_connected
-
 set_option maxHeartbeats 800000 in
-/-- In any spherical drawing of a shell subdivision, an outer ring
-encloses the entire upper box above the hole. The intact rows above the
-outer ring lie on its other side. -/
-theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
-    (contains : R.contains H) (space : H.top.val + 1 < R.top.val)
-    {V : Type} {G : SimpleGraph V} [LinearOrder ↥H.interiorᶜ]
-    (S : TemplateSubdivision H.receiverShell G) (D : SurfaceGraphDrawing SphereSpace G) :
-    ∃ (x : ↥H.interiorᶜ) (W : H.receiverShell.Walk x x) (Δ E : Set SphereSpace),
+/-- The rim band and the retained upper rows determine the two sides of
+the working ring in any spherical drawing of its subdivision. -/
+theorem WallRectangle.drawn_retained_wall_enclosure (R : WallRectangle n)
+    (keep : Set (WallVertex n)) (low : Fin n) (below : R.bottom < low)
+    (space : low.val + 1 < R.top.val) (keepBand : R.band ⊆ keep)
+    (keepUpper : {v : WallVertex n | low ≤ v.2} ⊆ keep)
+    {V : Type} {G : SimpleGraph V} [LinearOrder ↥keep]
+    (S : TemplateSubdivision ((sphereWallSimpleGraph n).induce keep) G) (D : SurfaceGraphDrawing SphereSpace G) :
+    let H := (sphereWallSimpleGraph n).induce keep
+    ∃ (x : ↥keep) (W : H.Walk x x) (Δ E : Set SphereSpace),
       W.IsCycle ∧ IsClosedDisc Δ ∧ frontier Δ = (S.drawnWalk D W).U ∧
-      (∀ v : ↥H.interiorᶜ, (v.val.2 = R.bottom ∨ v.val.2 = R.top) →
+      walkVertices W ⊆ Subtype.val ⁻¹' R.band ∧
+      (∀ v : ↥keep, (v.val.2 = R.bottom ∨ v.val.2 = R.top) →
         R.left + 1 ≤ v.val.1.val → v.val.1.val ≤ R.right → v ∈ walkVertices W) ∧
-      (∀ {x y : ↥H.interiorᶜ} (P : H.receiverShell.Walk x y),
-        walkVertices P ⊆ R.receiverUpperBox H → (S.drawnWalk D P).U ⊆ _root_.interior Δ) ∧
+      (∀ {x y : ↥keep} (P : H.Walk x y),
+        walkVertices P ⊆ R.retainedUpperBox keep low → (S.drawnWalk D P).U ⊆ _root_.interior Δ) ∧
       IsPreconnected E ∧ Disjoint Δ E ∧
-      ∀ {x y : ↥H.interiorᶜ} (P : H.receiverShell.Walk x y),
+      ∀ {x y : ↥keep} (P : H.Walk x y),
         walkVertices P ⊆ {v | R.top < v.val.2} → (S.drawnWalk D P).U ⊆ E := by
+  intro H
   let : ConnectedSpace SphereSpace := sphereSpace_isSphere.some.connectedSpace_iff.2 inferInstance
-  obtain ⟨a, ha, ha', foot, P, Q, feet, hP, hQ, hPQ, inner, outer⟩ := R.receiverShell_detours H space
+  obtain ⟨a, ha, ha', foot, P, Q, feet, hP, hQ, hPQ, inner, outer⟩ :=
+    R.retained_wall_detours keep low space keepUpper
   have hw := R.width
   have hright := R.right_bound
   obtain ⟨C, hC, hRows, hBand, k, hk, hWalk⟩ :=
@@ -67,19 +58,13 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
     have hpi : pos 3 ≤ pos i := by dsimp [pos]; omega
     have he : pos i - pos 3 = 3 - i.val := by dsimp [pos]; omega
     rw [← he, hIndex _ hpi (hpos i), atPos]
-  have keep (v : WallVertex n) (hv : v ∈ C₁.support) : v ∈ H.interiorᶜ := by
-    intro hh
-    have h := hBand (hVert ▸ (show v ∈ walkVertices C₁ from hv))
-    rcases h.2.2.2.2 with hb | ht | hl | hr
-    · exact (contains.2.2.1.trans hh.2.2.1).ne' hb
-    · exact (hh.2.2.2.trans contains.2.2.2).ne ht
-    · exact (contains.1.trans (Nat.lt_of_succ_lt hh.1)).not_ge hl
-    · exact (hh.2.1.trans (Nat.lt_of_succ_lt contains.2.1)).not_ge hr
-  let W := C₁.induce H.interiorᶜ keep
-  let f := (SimpleGraph.Embedding.induce (G := sphereWallSimpleGraph n) H.interiorᶜ).toHom
+  have stays (v : WallVertex n) (hv : v ∈ C₁.support) : v ∈ keep :=
+    keepBand (hBand (hVert ▸ (show v ∈ walkVertices C₁ from hv)))
+  let W := C₁.induce keep stays
+  let f := (SimpleGraph.Embedding.induce (G := sphereWallSimpleGraph n) keep).toHom
   have hMap : W.map f = C₁ := Walk.map_induce ..
   have hW : W.IsCycle := (Walk.isCycle_map_iff_of_injective
-    (SimpleGraph.Embedding.induce (G := sphereWallSimpleGraph n) H.interiorᶜ).injective).1
+    (SimpleGraph.Embedding.induce (G := sphereWallSimpleGraph n) keep).injective).1
     (hMap.symm ▸ hC₁)
   have hv (i : Fin 4) : W.getVert (3 - i.val) = foot i := by
     apply Subtype.ext
@@ -89,14 +74,14 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
   have hsupp : W.support.map f = C₁.support := by
     simp [← Walk.support_map, hMap]
     rfl
-  have rows (v : ↥H.interiorᶜ) (hr : v.val.2 = R.bottom ∨ v.val.2 = R.top)
+  have rows (v : ↥keep) (hr : v.val.2 = R.bottom ∨ v.val.2 = R.top)
       (hl : R.left + 1 ≤ v.val.1.val) (hh : v.val.1.val ≤ R.right) : v ∈ walkVertices W := by
     have hCmem : v.val ∈ C₁.support :=
       (show v.val ∈ walkVertices C₁ from hVert.symm ▸ hRows ⟨hr, hl, hh⟩)
     rw [← hsupp] at hCmem
     obtain ⟨u, hu, he⟩ := List.mem_map.1 hCmem
     exact (Subtype.ext he) ▸ hu
-  have band (v : ↥H.interiorᶜ) (hv : v ∈ walkVertices W) :
+  have band (v : ↥keep) (hv : v ∈ walkVertices W) :
       R.left ≤ v.val.1.val ∧ v.val.1.val ≤ R.right + 1 ∧ R.bottom ≤ v.val.2 ∧ v.val.2 ≤ R.top ∧
       (v.val.2 = R.bottom ∨ v.val.2 = R.top ∨ v.val.1.val ≤ R.left + 1 ∨ R.right ≤ v.val.1.val) := by
     have hmem : v.val ∈ C₁.support := hsupp ▸ List.mem_map.2 ⟨v, hv, rfl⟩
@@ -110,7 +95,7 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
     have h3 := hpos 3
     dsimp [pos] at h0 h3
     omega
-  have hStart : (⟨C.getVert (pos 3), keep _ C₁.start_mem_support⟩ : ↥H.interiorᶜ) = foot 3 :=
+  have hStart : (⟨C.getVert (pos 3), stays _ C₁.start_mem_support⟩ : ↥keep) = foot 3 :=
     Subtype.ext (atPos 3)
   have hv1 : W.getVert 1 = foot 2 := hv 2
   have hv2 : W.getVert 2 = foot 1 := hv 1
@@ -118,7 +103,7 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
   have hCross := S.drawn_cycle_alternates D W hW (i := 1) (j := 2) (k := 3)
     (by decide) (by decide) (by decide) long
   let trace := (S.drawnWalk D W).U
-  let pt (v : ↥H.interiorᶜ) := D.vertexPoint (S.vertex v)
+  let pt (v : ↥keep) := D.vertexPoint (S.vertex v)
   have aligned {a b c d a' b' c' d' : SphereSpace} (ha : a = a') (hb : b = b')
       (hc : c = c') (hd : d = d') (h : PairsCrossOn trace a b c d) : PairsCrossOn trace a' b' c' d' := by
     subst a' b' c' d'
@@ -128,11 +113,11 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
   have footMem (i : Fin 4) : foot i ∈ W.support := (hv i) ▸ W.getVert_mem_support _
   have ne {i j : Fin 4} (h : i ≠ j) : foot i ≠ foot j := by
     intro he
-    have hEq := congrArg (fun v : ↥H.interiorᶜ => v.val.1.val) he
+    have hEq := congrArg (fun v : ↥keep => v.val.1.val) he
     have hEq' : (foot i).val.1.val = (foot j).val.1.val := hEq
     rw [(feet i).1, (feet j).1] at hEq'
     exact h (Fin.ext (by omega))
-  have nonadj (i : Fin 2) : ¬ H.receiverShell.Adj
+  have nonadj (i : Fin 2) : ¬ H.Adj
       (foot ⟨i.val, by have := i.isLt; omega⟩) (foot ⟨i.val + 2, by have := i.isLt; omega⟩) := by
     let j : Fin 4 := ⟨i.val, by have := i.isLt; omega⟩
     let l : Fin 4 := ⟨i.val + 2, by have := i.isLt; omega⟩
@@ -144,9 +129,18 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
     · omega
     · have he := congrArg Fin.val e
       omega
-  have hi := R.receiverUpperBox_connected H contains.2.2.2
-  have ho := receiverShell_above_connected R H contains.2.2.2
-  have avoidI := R.receiverUpperBox_avoids_ring H contains band
+  have hspace : low < R.top := by change low.val < R.top.val; omega
+  have hi := R.retainedUpperBox_connected keep low hspace keepUpper
+  have ho := retained_wall_region_connected (A := {v : WallVertex n | R.top < v.2})
+    (fun _ h => keepUpper (hspace.le.trans (le_of_lt h))) R.above_connected
+  have avoidI : Disjoint (R.retainedUpperBox keep low) (walkVertices W) := by
+    refine disjoint_left.2 ?_
+    intro v hv hWv
+    rcases (band v hWv).2.2.2.2 with hb | ht | hl | hr
+    · exact (below.trans_le hv.2.2.1).ne' hb
+    · exact hv.2.2.2.ne ht
+    · exact hv.1.not_ge hl
+    · exact hv.2.1.not_ge hr
   have avoidO : Disjoint {v | R.top < v.val.2} (walkVertices W) :=
     disjoint_left.2 fun v hv hw => hv.not_ge (band v hw).2.2.2.1
   obtain ⟨I, hI, hIF, captureP, keepI⟩ := extend_side_by_detour S D W P hP (ne (by decide))
@@ -161,6 +155,36 @@ theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
     (draw_disjoint_walks S D P Q hPQ) (S.drawnWalk_mem_of_mem_support D P P.end_mem_support)
     (S.drawnWalk_mem_of_mem_support D P P.start_mem_support) (S.drawnWalk_mem_of_mem_support D Q Q.end_mem_support)
     (S.drawnWalk_mem_of_mem_support D Q Q.start_mem_support) hCross'
-  exact ⟨_, W, Δ, E, hW, hΔ, front, rows, fun P hP => (keepI P hP).trans inside, hE, outside, keepE⟩
+  exact ⟨_, W, Δ, E, hW, hΔ, front, fun v hv => band v hv, rows,
+    fun P hP => (keepI P hP).trans inside, hE, outside, keepE⟩
+
+/-- The one-hole wall has the required retained rim band and upper rows. -/
+theorem WallRectangle.drawn_receiverShell_enclosure (R H : WallRectangle n)
+    (contains : R.contains H) (space : H.top.val + 1 < R.top.val)
+    {V : Type} {G : SimpleGraph V} [LinearOrder ↥H.interiorᶜ]
+    (S : TemplateSubdivision H.receiverShell G) (D : SurfaceGraphDrawing SphereSpace G) :
+    ∃ (x : ↥H.interiorᶜ) (W : H.receiverShell.Walk x x) (Δ E : Set SphereSpace),
+      W.IsCycle ∧ IsClosedDisc Δ ∧ frontier Δ = (S.drawnWalk D W).U ∧
+      (∀ v : ↥H.interiorᶜ, (v.val.2 = R.bottom ∨ v.val.2 = R.top) →
+        R.left + 1 ≤ v.val.1.val → v.val.1.val ≤ R.right → v ∈ walkVertices W) ∧
+      (∀ {x y : ↥H.interiorᶜ} (P : H.receiverShell.Walk x y),
+        walkVertices P ⊆ R.receiverUpperBox H → (S.drawnWalk D P).U ⊆ _root_.interior Δ) ∧
+      IsPreconnected E ∧ Disjoint Δ E ∧
+      ∀ {x y : ↥H.interiorᶜ} (P : H.receiverShell.Walk x y),
+        walkVertices P ⊆ {v | R.top < v.val.2} → (S.drawnWalk D P).U ⊆ E := by
+  have keepBand : R.band ⊆ H.interiorᶜ := by
+    intro v h hh
+    rcases h.2.2.2.2 with hb | ht | hl | hr
+    · exact (contains.2.2.1.trans hh.2.2.1).ne' hb
+    · exact (hh.2.2.2.trans contains.2.2.2).ne ht
+    · exact (contains.1.trans (Nat.lt_of_succ_lt hh.1)).not_ge hl
+    · exact (hh.2.1.trans (Nat.lt_of_succ_lt contains.2.1)).not_ge hr
+  have keepUpper : {v : WallVertex n | H.top ≤ v.2} ⊆ H.interiorᶜ :=
+    fun _ h hh => hh.2.2.2.not_ge h
+  have hbelow : R.bottom < H.top := contains.2.2.1.trans
+    (show H.bottom.val < H.top.val by have := H.inside_height; omega)
+  obtain ⟨x, W, Δ, E, hW, hΔ, front, _, rows, inside, hE, outside, above⟩ :=
+    R.drawn_retained_wall_enclosure H.interiorᶜ H.top hbelow space keepBand keepUpper S D
+  exact ⟨x, W, Δ, E, hW, hΔ, front, rows, inside, hE, outside, above⟩
 
 end Paper2.HighTangle

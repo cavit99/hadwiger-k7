@@ -82,12 +82,18 @@ public import Paper2.HighTangle.ReceiverCut
 public import Paper2.HighTangle.ReceiverDegrees
 public import Paper2.HighTangle.ReceiverDoublecross
 public import Paper2.HighTangle.ReceiverObstructions
+public import Paper2.HighTangle.ReceiverBumpForest
+public import Paper2.HighTangle.ReceiverDoublecrossForest
+public import Paper2.HighTangle.ReceiverTurtleBody
 public import Paper2.HighTangle.ReceiverBoundary
 public import Paper2.HighTangle.ReceiverBelt
 public import Paper2.HighTangle.ReceiverClearedDisc
 public import Paper2.HighTangle.ReceiverCap
 public import Paper2.HighTangle.ReceiverTruncationCap
 public import Paper2.HighTangle.ReceiverSphericalCut
+public import Paper2.HighTangle.ReceiverProtectedSociety
+public import Paper2.HighTangle.ReceiverCompressedDrawing
+public import Paper2.HighTangle.ReceiverMarkedArms
 public import Paper2.HighTangle.ReceiverCatalogue
 public import Paper2.HighTangle.ReceiverGluing
 public import Paper2.HighTangle.ReceiverRuralOutcomes
@@ -97,6 +103,7 @@ public import Paper2.HighTangle.ReceiverShellProtection
 public import Paper2.HighTangle.ReceiverShellCatalogue
 public import Paper2.HighTangle.ReceiverDisc
 public import Paper2.HighTangle.ReceiverForest
+public import Paper2.HighTangle.ReceiverForestPorts
 public import Paper2.HighTangle.ReceiverGateways
 public import Paper2.HighTangle.ReceiverLabelling
 public import Paper2.HighTangle.ReceiverPortMove

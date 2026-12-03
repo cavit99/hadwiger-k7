@@ -551,6 +551,28 @@ import Lean
 #print axioms Paper2.HighTangle.WallRectangle.receiverShell_detours
 #print axioms Paper2.HighTangle.WallRectangle.drawn_receiverShell_enclosure
 #print axioms Paper2.HighTangle.WallRectangle.receiverShell_protected_path
+#print axioms Paper2.HighTangle.receiver_reduce_protected_nested_society
+#print axioms Paper2.HighTangle.compress_receiver_path_family
+#print axioms Paper2.HighTangle.ReceiverCompressedPieces.draw
+#print axioms Paper2.HighTangle.receiver_arm_two_successive_marks
+#print axioms Paper2.HighTangle.walkEdgeGraph_cons
+#print axioms Paper2.HighTangle.acyclic_sup_walk_at_first
+#print axioms Paper2.HighTangle.disjoint_paths_form_acyclic_graph
+#print axioms Paper2.HighTangle.acyclic_sup_walk_between_separated_sides
+#print axioms Paper2.HighTangle.receiver_simple_path_of_graph_path
+#print axioms Paper2.HighTangle.receiver_simple_paths_of_disjoint_bumps
+#print axioms Paper2.HighTangle.receiver_normalize_gridlet
+#print axioms Paper2.HighTangle.receiver_reverse_doublecross_connector
+#print axioms Paper2.HighTangle.receiver_clockwise_doublecross_contacts
+#print axioms Paper2.HighTangle.leaves_of_disjoint_path_component
+#print axioms Paper2.HighTangle.receiver_disjoint_bumps_form_forest
+#print axioms Paper2.HighTangle.receiver_clockwise_doublecross_is_forest
+#print axioms Paper2.HighTangle.receiver_turtle_body_disjoint_or_fork
+#print axioms Paper2.HighTangle.boundary_count_le_reachable_leaves
+#print axioms Paper2.HighTangle.retained_wall_region_connected
+#print axioms Paper2.HighTangle.WallRectangle.retainedUpperBox_connected
+#print axioms Paper2.HighTangle.WallRectangle.retained_wall_detours
+#print axioms Paper2.HighTangle.WallRectangle.drawn_retained_wall_enclosure
 
 open Lean Elab Command in
 run_cmd do
@@ -1103,7 +1125,29 @@ run_cmd do
       ``Paper2.HighTangle.WallRectangle.receiverCatalogue_in_hole,
       ``Paper2.HighTangle.WallRectangle.receiverShell_detours,
       ``Paper2.HighTangle.WallRectangle.drawn_receiverShell_enclosure,
-      ``Paper2.HighTangle.WallRectangle.receiverShell_protected_path] do
+      ``Paper2.HighTangle.WallRectangle.receiverShell_protected_path,
+      ``Paper2.HighTangle.receiver_reduce_protected_nested_society,
+      ``Paper2.HighTangle.compress_receiver_path_family,
+      ``Paper2.HighTangle.ReceiverCompressedPieces.draw,
+      ``Paper2.HighTangle.receiver_arm_two_successive_marks,
+      ``Paper2.HighTangle.walkEdgeGraph_cons,
+      ``Paper2.HighTangle.acyclic_sup_walk_at_first,
+      ``Paper2.HighTangle.disjoint_paths_form_acyclic_graph,
+      ``Paper2.HighTangle.acyclic_sup_walk_between_separated_sides,
+      ``Paper2.HighTangle.receiver_simple_path_of_graph_path,
+      ``Paper2.HighTangle.receiver_simple_paths_of_disjoint_bumps,
+      ``Paper2.HighTangle.receiver_normalize_gridlet,
+      ``Paper2.HighTangle.receiver_reverse_doublecross_connector,
+      ``Paper2.HighTangle.receiver_clockwise_doublecross_contacts,
+      ``Paper2.HighTangle.leaves_of_disjoint_path_component,
+      ``Paper2.HighTangle.receiver_disjoint_bumps_form_forest,
+      ``Paper2.HighTangle.receiver_clockwise_doublecross_is_forest,
+      ``Paper2.HighTangle.receiver_turtle_body_disjoint_or_fork,
+      ``Paper2.HighTangle.boundary_count_le_reachable_leaves,
+      ``Paper2.HighTangle.retained_wall_region_connected,
+      ``Paper2.HighTangle.WallRectangle.retainedUpperBox_connected,
+      ``Paper2.HighTangle.WallRectangle.retained_wall_detours,
+      ``Paper2.HighTangle.WallRectangle.drawn_retained_wall_enclosure] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"
