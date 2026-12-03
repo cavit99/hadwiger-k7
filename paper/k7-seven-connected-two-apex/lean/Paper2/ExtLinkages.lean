@@ -10,3 +10,4 @@ public import Paper2.ExtLinkages.KomanGeometry
 public import Paper2.ExtLinkages.SingularLinkage
 public import Paper2.ExtLinkages.SeparatorCover
 public import Paper2.ExtLinkages.SpiderPacking
+public import Paper2.ExtLinkages.PairedLinkage
