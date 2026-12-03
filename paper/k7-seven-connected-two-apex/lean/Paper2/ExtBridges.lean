@@ -16,3 +16,4 @@ public import Paper2.ExtBridges.MaderDensity
 public import Paper2.ExtBridges.MaderFinite
 public import Paper2.ExtBridges.PanelGluing
 public import Paper2.ExtBridges.PanelArcs
+public import Paper2.ExtBridges.TwoRailDisc

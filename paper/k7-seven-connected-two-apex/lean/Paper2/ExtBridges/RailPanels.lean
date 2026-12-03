@@ -568,6 +568,97 @@ theorem railPanel_rural_or_unbalancedCross [Finite V] (R : SectionRailBoundary G
     by_contra! he
     exact noTwist (twist_of_panel_cross R hij hn hab hbc hcd he.2 he.1 p q hp hq hdis hP hQ)
 
+private theorem adj_of_support_pair {a b : V} (p : G.Walk a b) (hne : a ≠ b)
+    (h : ∀ v ∈ p.support, v = a ∨ v = b) : G.Adj a b := by
+  cases p with
+  | nil => exact (hne rfl).elim
+  | @cons _ v _ e q =>
+    have hv := h v (by simp)
+    exact (hv.resolve_left e.ne.symm) ▸ e
+
+private theorem no_rail_edge_of_gap (R : SectionRailBoundary G k)
+    (stable : R.inducedLinkage.StableBridges) (i : Fin k) {a b : ℕ}
+    (hab : a + 1 < b) (hb : b ≤ (R.walk i).length) :
+    ¬ G.Adj ((R.walk i).getVert a) ((R.walk i).getVert b) := by
+  intro h
+  let P := R.walk i
+  have hmem := rail_edge_of_adj R stable i (P.getVert_mem_support a) (P.getVert_mem_support b) h
+  obtain ⟨n, hn, he⟩ := P.mk_mem_edges_iff_exists.mp (Walk.mem_edgeSet.mp hmem)
+  have ha : a ≤ P.length := by change b ≤ P.length at hb; omega
+  have hb' : b ≤ P.length := hb
+  have hinj := (R.path i).getVert_injOn
+  rcases Sym2.eq_iff.mp he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  · have e₁ := hinj hn.le ha h₁
+    have e₂ := hinj (Nat.succ_le_of_lt hn) hb' h₂
+    omega
+  · have e₁ := hinj hn.le hb' h₁
+    have e₂ := hinj (Nat.succ_le_of_lt hn) ha h₂
+    omega
+
+/-- When the rails cover a section, every cross in a two-rail panel is a
+twist. An unbalanced cross would need a rail chord. -/
+theorem railPanel_no_cross_of_spanning_rails (R : SectionRailBoundary G k)
+    (stable : R.inducedLinkage.StableBridges) (spanning : R.vertices ⊆ R.rails)
+    {i j : Fin k} (hij : i ≠ j) {next : Fin k → Fin k → Prop} (hn : next i j)
+    (noTwist : ¬ R.HasTwist next) : ¬ (railPanelSociety R hij).HasCross := by
+  let S := railPanelSociety R hij
+  have onBoundary (v : railPanel R i j) : v ∈ range S.boundary := by
+    have hv := (railPanel_rail_iff R i j v.property).mp (spanning (railPanel_subset R i j v.property))
+    rw [← railPanelSociety_range R hij] at hv
+    obtain ⟨w, hw, he⟩ := hv
+    exact (Subtype.ext he : w = v) ▸ hw
+  have endsAdjacent {a c : Fin (railPanelBoundary R i j).length} (hac : a < c)
+      (p : (G.induce (railPanel R i j)).Walk (S.boundary a) (S.boundary c))
+      (hP : ∀ x ∈ p.support, x ≠ S.boundary a → x ≠ S.boundary c → x ∉ range S.boundary) :
+      G.Adj (S.boundary a).val (S.boundary c).val := by
+    classical
+    apply adj_of_support_pair p (fun h => hac.ne (S.boundary.injective h))
+    intro x hx
+    by_contra! he
+    exact hP x hx he.1 he.2 (onBoundary x)
+  rintro ⟨a, b, c, d, p, q, hab, hbc, hcd, hp, hq, hdis, hP, hQ⟩
+  have hs (v : Fin (railPanelBoundary R i j).length) :
+      v.val < (R.walk i).support.length + ((R.walk j).length + 1) := by
+    simpa [railPanelBoundary] using v.isLt
+  by_cases hc : c.val < (R.walk i).support.length
+  · have hla : a.val < (R.walk i).support.length :=
+      (show a.val < c.val from hab.trans hbc).trans hc
+    have hcl : c.val ≤ (R.walk i).length := by simpa using hc
+    have hal : a.val ≤ (R.walk i).length := by simpa using hla
+    have he := endsAdjacent (hab.trans hbc) p hP
+    change G.Adj ((R.walk i).support ++ (R.walk j).support.reverse)[a.val]
+      ((R.walk i).support ++ (R.walk j).support.reverse)[c.val] at he
+    rw [List.getElem_append_left hla, List.getElem_append_left hc,
+      ← (R.walk i).getVert_eq_support_getElem hal, ← (R.walk i).getVert_eq_support_getElem hcl] at he
+    exact no_rail_edge_of_gap R stable i (by change a.val < b.val at hab; change b.val < c.val at hbc; omega) hcl he
+  · by_cases hb : b.val < (R.walk i).support.length
+    · exact noTwist (twist_of_panel_cross R hij hn hab hbc hcd hb (Nat.le_of_not_lt hc)
+        p q hp hq hdis hP hQ)
+    · let m := (R.walk i).support.length
+      let n := (R.walk j).length
+      have hmb : m ≤ b.val := Nat.le_of_not_lt hb
+      have hmd : m ≤ d.val := hmb.trans (hbc.trans hcd).le
+      let B := n - (b.val - m)
+      let D := n - (d.val - m)
+      have hB : B ≤ n := Nat.sub_le _ _
+      have hD : D ≤ n := Nat.sub_le _ _
+      have hbound := hs d
+      have hgap : D + 1 < B := by
+        change b.val < c.val at hbc
+        change c.val < d.val at hcd
+        change d.val < m + (n + 1) at hbound
+        dsimp only [B, D]
+        omega
+      have he := endsAdjacent (hbc.trans hcd) q hQ
+      change G.Adj ((R.walk i).support ++ (R.walk j).support.reverse)[b.val]
+        ((R.walk i).support ++ (R.walk j).support.reverse)[d.val] at he
+      rw [List.getElem_append_right hmb, List.getElem_append_right hmd, List.getElem_reverse,
+        List.getElem_reverse] at he
+      have h' : G.Adj ((R.walk j).getVert B) ((R.walk j).getVert D) := by
+        rw [(R.walk j).getVert_eq_support_getElem hB, (R.walk j).getVert_eq_support_getElem hD]
+        simpa [B, D, n, m] using he
+      exact no_rail_edge_of_gap R stable j hgap hB h'.symm
+
 /-- In width one the relative connectivity and stability hypotheses force the
 section graph to be the induced rail itself. -/
 theorem vertices_eq_rail_of_width_one (R : SectionRailBoundary G 1)

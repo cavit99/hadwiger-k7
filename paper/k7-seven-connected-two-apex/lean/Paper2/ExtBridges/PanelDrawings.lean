@@ -41,6 +41,66 @@ theorem mapPlaneEmbedding_U (E : PlaneEmbedding G A) {D : Set ℂ} (hU : E.U ⊆
     (mapPlaneEmbedding E hU f hc hi).U = f '' E.U := by
   simp only [PlaneEmbedding.U, mapPlaneEmbedding, image_union, image_image, image_iUnion, Function.comp_def]
 
+/-- Interpret an embedding of an induced graph as an embedding on its
+vertex set in the host graph. -/
+theorem lift_induced_embedding (E : PlaneEmbedding (G.induce A) univ) :
+    ∃ F : PlaneEmbedding G A, F.U = E.U ∧
+      (∀ u (hu : u ∈ A), F.pt u = E.pt ⟨u, hu⟩) ∧
+      ∀ u v (hu : u ∈ A) (hv : v ∈ A), F.line u v = E.line ⟨u, hu⟩ ⟨v, hv⟩ := by
+  classical
+  let pt (u : V) : ℂ := if h : u ∈ A then E.pt ⟨u, h⟩ else 0
+  let L (u v : V) : Set ℂ :=
+    if hu : u ∈ A then if hv : v ∈ A then E.line ⟨u, hu⟩ ⟨v, hv⟩ else ∅ else ∅
+  have hpt (u : V) (hu : u ∈ A) : pt u = E.pt ⟨u, hu⟩ := by
+    simp only [pt, dite_eq_left hu]
+  have hL (u v : V) (hu : u ∈ A) (hv : v ∈ A) : L u v = E.line ⟨u, hu⟩ ⟨v, hv⟩ := by
+    simp only [L, dite_eq_left hu, dite_eq_left hv]
+  let F : PlaneEmbedding G A := {
+    pt := pt
+    line := L
+    finite := finite_univ_iff.mp E.finite
+    injOn := fun u hu v hv h =>
+      congrArg Subtype.val (E.injOn trivial trivial ((hpt u hu).symm.trans (h.trans (hpt v hv))))
+    line_comm := by
+      intro u v
+      by_cases hu : u ∈ A <;> by_cases hv : v ∈ A <;> simp [L, hu, hv, E.line_comm]
+    isLine := by
+      intro u hu v hv e
+      rw [hL u v hu hv, hpt u hu, hpt v hv]
+      exact E.isLine ⟨u, hu⟩ trivial ⟨v, hv⟩ trivial e
+    inter := by
+      intro u hu v hv x hx y hy e e' hne z hz
+      have hne' : s(⟨u, hu⟩, ⟨v, hv⟩) ≠ (s(⟨x, hx⟩, ⟨y, hy⟩) : Sym2 A) :=
+        fun h => hne (congrArg (Sym2.map Subtype.val) h)
+      rw [hL u v hu hv, hL x y hx hy] at hz
+      obtain ⟨w, ⟨hwu, hwx⟩, hw⟩ :=
+        E.inter ⟨u, hu⟩ trivial ⟨v, hv⟩ trivial ⟨x, hx⟩ trivial ⟨y, hy⟩ trivial e e' hne' hz
+      exact ⟨w.val, ⟨hwu.imp (congrArg Subtype.val) (congrArg Subtype.val),
+        hwx.imp (congrArg Subtype.val) (congrArg Subtype.val)⟩, (hpt w.val w.property).trans hw⟩
+    avoid := by
+      intro u hu v hv e w hw h
+      rw [hL u v hu hv, hpt w hw] at h
+      exact (E.avoid ⟨u, hu⟩ trivial ⟨v, hv⟩ trivial e ⟨w, hw⟩ trivial h).imp
+        (congrArg Subtype.val) (congrArg Subtype.val)
+  }
+  refine ⟨F, ?_, hpt, hL⟩
+  refine Subset.antisymm ?_ ?_
+  · rintro z (⟨u, hu, rfl⟩ | hz)
+    · change pt u ∈ E.U
+      rw [hpt u hu]
+      exact E.pt_mem_U trivial
+    · simp only [mem_iUnion] at hz
+      obtain ⟨u, hu, v, hv, e, hz⟩ := hz
+      exact E.line_subset_U (u := ⟨u, hu⟩) (v := ⟨v, hv⟩) trivial trivial e (hL u v hu hv ▸ hz)
+  · rintro z (⟨u, _, rfl⟩ | hz)
+    · rw [← hpt u.val u.property]
+      exact F.pt_mem_U u.property
+    · simp only [mem_iUnion] at hz
+      obtain ⟨u, _, v, _, e, hz⟩ := hz
+      apply F.line_subset_U u.property v.property e
+      change z ∈ L u.val v.val
+      rwa [hL u.val v.val u.property v.property]
+
 /-- Shrink a unit-disc drawing away from the boundary circle except at
 the marked vertices, which keep their prescribed positions. -/
 theorem shrink_to_marked_contacts {k : ℕ} (S : DiscSociety G k) (E : PlaneEmbedding G univ)

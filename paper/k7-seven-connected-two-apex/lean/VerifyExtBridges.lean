@@ -34,3 +34,7 @@ import Paper2.ExtBridges
 #print axioms Paper2.ExtBridges.glue_rail_panels
 #print axioms Paper2.ExtBridges.place_consecutive_edges
 #print axioms Paper2.ExtBridges.rural_embedding_prescribed_arcs
+#print axioms Paper2.ExtBridges.lift_induced_embedding
+#print axioms Paper2.ExtBridges.railPanel_no_cross_of_spanning_rails
+#print axioms Paper2.ExtBridges.discDrawing_width_two_of_no_panel_cross
+#print axioms Paper2.ExtBridges.discDrawing_width_two_of_spanning_rails

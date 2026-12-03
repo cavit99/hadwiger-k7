@@ -13,10 +13,10 @@ namespace Paper2.ExtBridges
 open GraphMinor GraphMinor.Surface GraphMinor.HP25 Set Metric SimpleGraph
 
 /-- The clockwise parametrisation used in `ClockwiseCircleOrder`. -/
-noncomputable def clockwisePoint (t : ℝ) : ℂ := Complex.exp (-(t : ℂ) * Complex.I)
+@[expose] noncomputable def clockwisePoint (t : ℝ) : ℂ := Complex.exp (-(t : ℂ) * Complex.I)
 
 /-- The clockwise closed arc swept between two lifted angles. -/
-def clockwiseArc (a b : ℝ) : Set ℂ := clockwisePoint '' Icc a b
+@[expose] def clockwiseArc (a b : ℝ) : Set ℂ := clockwisePoint '' Icc a b
 
 private theorem clockwisePoint_injOn {D : Set ℝ}
     (h : ∀ x ∈ D, ∀ y ∈ D, x - y < 2 * Real.pi) : InjOn clockwisePoint D := by
