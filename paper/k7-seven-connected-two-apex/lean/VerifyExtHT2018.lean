@@ -94,3 +94,15 @@ elab "#check_ht_axioms " decl:ident : command => do
 #check_ht_axioms Paper2.Surfaces.HegdeThomas.Split.moveContact_isMinor
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_from_split_mate
 #check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_one_split_jump
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_expansionProjection_trees
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.Tracks.path_mem
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.Tracks.adj_project_iff
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_expansionProjection_disks
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.Subdivision.split_minor_of_cross_at_large_branch
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.Tracks.connected_trace
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.exists_tree_cut
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.two_contacts_of_cutSide
+#check_ht_axioms Paper2.Surfaces.HegdeThomas.ExpansionProjection.exists_minorModel_splitOfCut
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_face_separating_cut
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_K7_of_jump_outside_edge_faces
+#check_ht_axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_expansion_jump_cases

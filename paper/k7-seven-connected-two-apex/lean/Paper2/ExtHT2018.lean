@@ -28,6 +28,12 @@ public import Paper2.ExtHT2018.SaturatedTriangles
 public import Paper2.ExtHT2018.ExpansionProjection
 public import Paper2.ExtHT2018.ProjectedBridge
 public import Paper2.ExtHT2018.OneSplitJump
+public import Paper2.ExtHT2018.ProjectionTrees
+public import Paper2.ExtHT2018.DiskProjection
+public import Paper2.ExtHT2018.FibreCut
+public import Paper2.ExtHT2018.TreeCut
+public import Paper2.ExtHT2018.CutContacts
+public import Paper2.ExtHT2018.ExpansionJump
 
 /-!
 Verified subdivision and face-patch arguments for Hegde–Thomas, Theorem 2.1.
@@ -44,4 +50,11 @@ If the fixed mesh admits no split minor in a weakly four-connected host,
 the split obstruction and three-connectivity reduce the subdivision to a
 literal subgraph. For a one-step conforming expansion, every nonconfluent
 added edge yields a complete minor of order seven.
+
+In an arbitrary conforming expansion, each original vertex has an induced
+tree fibre, and each lifted disk meets the fibre in a connected trace.
+Cutting a tree fibre reduces branch jumps to jumps within one original
+fibre and jumps between opposite lifted faces of one original edge.
+A weakly free cross based at a branch vertex of degree at least four
+forces a further split minor.
 -/

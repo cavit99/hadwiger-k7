@@ -264,4 +264,24 @@ theorem split_minor_of_adjacent_segments [Finite U] {a b c : U} (hab : F.Adj a b
   exact M.split_minor_of_three_routes hab hac hbc hdeg hxa hxb hxc u.reverse v (p.append w)
     (fun z h => h.elim (hcutA z) (fun h => h.elim (hcutB z) (hcutC z)))
 
+/-- Two legs of a weakly free cross based at two segments through a
+branch vertex of degree at least four give a split minor. The alternating
+order is unnecessary once both legs run between the two segments and
+neither leg uses the common branch vertex. -/
+theorem split_minor_of_cross_at_large_branch [Finite U] {a b c : U} (hab : F.Adj a b)
+    (hac : F.Adj a c) (hbc : b ≠ c) (hdeg : 4 ≤ (F.neighborSet a).ncard)
+    {x₁ x₂ y₁ y₂ : V} (hx : x₁ ≠ x₂)
+    (hx₁ : x₁ ∈ (M.path hab).support) (hx₂ : x₂ ∈ (M.path hab).support)
+    (hy₁ : y₁ ∈ (M.path hac).support) (hy₂ : y₂ ∈ (M.path hac).support)
+    (hxa₁ : x₁ ≠ M.branch a) (hxa₂ : x₂ ≠ M.branch a)
+    (hya₁ : y₁ ≠ M.branch a) (hya₂ : y₂ ≠ M.branch a)
+    (p : G.Walk x₁ y₁) (q : G.Walk x₂ y₂)
+    (hp : ∀ z ∈ p.dropLast.support, z ∈ (M.image ⊤).verts → z = x₁)
+    (hq : ∀ z ∈ q.dropLast.support, z ∈ (M.image ⊤).verts → z = x₂) :
+    ∃ S : Split F a, S.first = {b,c} ∧ IsMinor S.graph G := by
+  by_cases hb : x₁ = M.branch b
+  · exact M.split_minor_of_adjacent_segments hab hac hbc hdeg hx₂ hxa₂
+      (fun e => hx (hb.trans e.symm)) hy₂ hya₂ q hq
+  · exact M.split_minor_of_adjacent_segments hab hac hbc hdeg hx₁ hxa₁ hb hy₁ hya₁ p hp
+
 end Paper2.Surfaces.HegdeThomas.Subdivision
