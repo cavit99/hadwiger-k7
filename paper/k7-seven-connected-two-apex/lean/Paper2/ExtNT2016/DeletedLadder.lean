@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtNT2016.RungBags
+public import Paper2.ExtNT2016.FaceBoundaries
 
 @[expose] public section
 
@@ -90,6 +91,22 @@ theorem restrictLadder_adj_carrier (S : LadderSubdivision G) {U : Set V}
   rw [← hmap]
   exact ⟨fun ha => ⟨x, y, ha, rfl, rfl⟩, fun ⟨a, b, ha, hax, hby⟩ =>
     (Subtype.ext hax : a = x) ▸ (Subtype.ext hby : b = y) ▸ ha⟩
+
+theorem restrictLadder_boundaryList (S : LadderSubdivision G) {U : Set V}
+    (h : S.carrier.verts ⊆ U) (F : LadderFace) :
+    ((F.boundaryList (restrictLadder S h)).map Subtype.val) = F.boundaryList S := by
+  rw [F.boundaryList_eq, F.boundaryList_eq, List.map_flatMap]
+  apply congrArg (fun f => F.steps.flatMap f)
+  funext d
+  simp only [stepPrefix, Walk.support_dropLast (directedPath_nonnil _ d),
+    List.map_dropLast]
+  apply congrArg List.dropLast
+  obtain ⟨e, b⟩ := d
+  cases b
+  · change (inducedSegment S h e).support.map Subtype.val = (S.path e).support
+    exact inducedSegment_support S h e
+  · change (inducedSegment S h e).reverse.support.map Subtype.val = (S.path e).reverse.support
+    rw [Walk.support_reverse, Walk.support_reverse, List.map_reverse, inducedSegment_support]
 
 /-- A full cast keeps its underlying ladder in the graph with both hubs
 deleted. -/

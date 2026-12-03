@@ -16,3 +16,13 @@ public import Paper2.ExtNT2016.PolarFaces
 public import Paper2.ExtNT2016.RigidReduction
 public import Paper2.ExtNT2016.RailJump
 public import Paper2.ExtNT2016.PolarFrame
+public import Paper2.ExtNT2016.FreeCell
+public import Paper2.ExtNT2016.JumpFeet
+public import Paper2.ExtNT2016.RemoteRailJump
+public import Paper2.ExtNT2016.FaceCycleOrder
+public import Paper2.ExtNT2016.JumpMinor
+public import Paper2.ExtNT2016.BoundaryWalk
+public import Paper2.ExtNT2016.FreeCellMinor
+public import Paper2.ExtNT2016.LadderObstructions
+public import Paper2.ExtNT2016.RimAssignment
+public import Paper2.ExtNT2016.RingCross

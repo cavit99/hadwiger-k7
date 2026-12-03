@@ -26,7 +26,7 @@ def LadderFace.steps : LadderFace → List DirectedSegment
   | .cell i => [(.rim 0 i, false), (.rung (i + 1), false),
       (.rim 1 i, true), (.rung i, true)]
 
-private theorem uses_iff_step (F : LadderFace) (e : LadderEdge) :
+theorem uses_iff_step (F : LadderFace) (e : LadderEdge) :
     F.uses e ↔ ∃ d ∈ F.steps, d.1 = e := by
   cases F with
   | rim s =>
@@ -88,7 +88,7 @@ private theorem finish_is_start {F : LadderFace} {d : DirectedSegment} (hd : d �
 
 variable {V : Type} {G : SimpleGraph V}
 
-private def directedPath (S : LadderSubdivision G) (d : DirectedSegment) :
+def directedPath (S : LadderSubdivision G) (d : DirectedSegment) :
     G.Walk (S.vertex (DirectedSegment.start d)) (S.vertex (DirectedSegment.finish d)) :=
   match d with
   | (e, false) => S.path e
@@ -101,7 +101,7 @@ private theorem directedPath_path (S : LadderSubdivision G) (d : DirectedSegment
   · exact S.isPath e
   · exact (S.isPath e).reverse
 
-private theorem directedPath_nonnil (S : LadderSubdivision G) (d : DirectedSegment) :
+theorem directedPath_nonnil (S : LadderSubdivision G) (d : DirectedSegment) :
     ¬ (directedPath S d).Nil := by
   obtain ⟨e, b⟩ := d
   intro hn
@@ -118,7 +118,7 @@ private theorem directedPath_support (S : LadderSubdivision G) (d : DirectedSegm
   · change x ∈ (S.path e).reverse.support ↔ x ∈ (S.path e).support
     rw [Walk.support_reverse, List.mem_reverse]
 
-private def stepPrefix (S : LadderSubdivision G) (d : DirectedSegment) : List V :=
+def stepPrefix (S : LadderSubdivision G) (d : DirectedSegment) : List V :=
   (directedPath S d).dropLast.support
 
 private theorem mem_stepPrefix (S : LadderSubdivision G) (d : DirectedSegment) {x : V} :
@@ -154,6 +154,11 @@ private theorem stepPrefix_owner (S : LadderSubdivision G) (d : DirectedSegment)
 vertex, which is the initial vertex of the following segment. -/
 @[no_expose] def LadderFace.boundaryList (F : LadderFace) (S : LadderSubdivision G) : List V :=
   F.steps.flatMap (stepPrefix S)
+
+theorem LadderFace.boundaryList_eq (F : LadderFace) (S : LadderSubdivision G) :
+    F.boundaryList S = F.steps.flatMap (stepPrefix S) := by
+  unfold boundaryList
+  rfl
 
 theorem LadderFace.mem_boundaryList (F : LadderFace) (S : LadderSubdivision G) (x : V) :
     x ∈ F.boundaryList S ↔ x ∈ F.boundary S := by

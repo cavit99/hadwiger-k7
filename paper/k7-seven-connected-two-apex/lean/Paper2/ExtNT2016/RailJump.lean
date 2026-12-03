@@ -19,27 +19,28 @@ private abbrev hub (s : Fin 2) : PinwheelVertex kept := .inr (.inr s)
 
 private abbrev out := MobiusPinwheel.Vertex 12
 
-private def span (s : Fin 2) (l r : ℕ) : Set (PinwheelVertex kept) :=
-  {x | ∃ i : Fin 104, l ≤ i.val ∧ i.val ≤ r ∧ x = rail s i}
+def railInterval (s : Fin 2) (l r : ℕ) : Set (PinwheelVertex kept) :=
+  {x | ∃ i : Fin 104, l ≤ i.val ∧ i.val ≤ r ∧ x = .inl (s, i)}
 
-private theorem rail_mem_span {s t : Fin 2} {i : Fin 104} {l r : ℕ} :
-    rail (kept := kept) t i ∈ span s l r ↔ t = s ∧ l ≤ i.val ∧ i.val ≤ r := by
+theorem pinwheel_rail_mem_railInterval {s t : Fin 2} {i : Fin 104} {l r : ℕ} :
+    (Sum.inl (t, i) : PinwheelVertex kept) ∈ railInterval s l r ↔
+      t = s ∧ l ≤ i.val ∧ i.val ≤ r := by
   change (∃ j : Fin 104, l ≤ j.val ∧ j.val ≤ r ∧ rail t i = rail s j) ↔ _
   simp only [Sum.inl.injEq, Prod.mk.injEq]
   exact ⟨fun ⟨j, hj, hj', ht, h⟩ => h ▸ ⟨ht, hj, hj'⟩,
     fun ⟨ht, hi, hi'⟩ => ⟨i, hi, hi', ht, rfl⟩⟩
 
-private theorem span_connected {J : SimpleGraph (PinwheelVertex kept)} (hJ : pinwheel kept ≤ J)
+theorem pinwheel_railInterval_connected {J : SimpleGraph (PinwheelVertex kept)} (hJ : pinwheel kept ≤ J)
     (s : Fin 2) (l r : Fin 104) (h : l.val ≤ r.val) :
-    (J.induce (span s l.val r.val)).Connected := by
+    (J.induce (railInterval s l.val r.val)).Connected := by
   let lift (i : Fin 104) (hi : l.val ≤ i.val) (hi' : i.val ≤ r.val) :
-      span (kept := kept) s l.val r.val :=
-    ⟨rail s i, rail_mem_span.mpr ⟨rfl, hi, hi'⟩⟩
+      railInterval (kept := kept) s l.val r.val :=
+    ⟨rail s i, pinwheel_rail_mem_railInterval.mpr ⟨rfl, hi, hi'⟩⟩
   let root := lift l le_rfl h
   apply (connected_iff_exists_forall_reachable _).mpr
   refine ⟨root, ?_⟩
   have reach (n : ℕ) : ∀ (i : Fin 104) (hi : l.val ≤ i.val) (hi' : i.val ≤ r.val),
-      i.val = n → (J.induce (span s l.val r.val)).Reachable root (lift i hi hi') := by
+      i.val = n → (J.induce (railInterval s l.val r.val)).Reachable root (lift i hi hi') := by
     induction n using Nat.strong_induction_on with
     | h n ih =>
       intro i hi hi' hn
@@ -54,13 +55,13 @@ private theorem span_connected {J : SimpleGraph (PinwheelVertex kept)} (hJ : pin
           rw [Fin.val_add, Fin.val_one, hp, Nat.mod_eq_of_lt i.isLt]
         have hadj := pinwheel_rim_adj kept s p
         rw [hstep] at hadj
-        have hlink : (J.induce (span s l.val r.val)).Adj
+        have hlink : (J.induce (railInterval s l.val r.val)).Adj
             (lift p (by omega) (by omega)) (lift i hi hi') := hJ hadj
         exact (ih p.val (by omega) p (by omega) (by omega) rfl).trans hlink.reachable
   rintro ⟨_, i, hi, hi', rfl⟩
   exact reach i.val i hi hi' rfl
 
-private theorem one_connected {V : Type} (J : SimpleGraph V) (v : V) :
+theorem pinwheel_singleton_connected {V : Type} (J : SimpleGraph V) (v : V) :
     (J.induce ({v} : Set V)).Connected := by
   apply (connected_iff_exists_forall_reachable _).mpr
   let root : ({v} : Set V) := ⟨v, rfl⟩
@@ -83,10 +84,10 @@ private def owned (b k m : Fin 104) (via : Option kept) (u : out) : Set (Pinwhee
   {v | owner b k m via v = some u}
 
 private def top (b m : Fin 104) : Set (PinwheelVertex kept) :=
-  span 0 11 b.val ∪ span 1 m.val 103
+  railInterval 0 11 b.val ∪ railInterval 1 m.val 103
 
 private def bottom (k : Fin 104) (via : Option kept) : Set (PinwheelVertex kept) :=
-  (span 1 11 k.val ∪ {x | ∃ a : kept, via = some a ∧ x = vane a}) ∪ span 0 k.val 103
+  (railInterval 1 11 k.val ∪ {x | ∃ a : kept, via = some a ∧ x = vane a}) ∪ railInterval 0 k.val 103
 
 private theorem sides (s : Fin 2) : s = 0 ∨ s = 1 := by fin_cases s <;> decide
 
@@ -97,11 +98,11 @@ private theorem owned_top (b k m : Fin 104) (via : Option kept) (hb : 12 ≤ b.v
   rcases x with ⟨s, i⟩ | (a | s)
   · have hi := i.isLt
     rcases sides s with rfl | rfl <;>
-      simp only [owned, mem_ofPred_eq, owner, top, mem_union, rail_mem_span] <;>
+      simp only [owned, mem_ofPred_eq, owner, top, mem_union, pinwheel_rail_mem_railInterval] <;>
       split_ifs <;> simp_all [Fin.ext_iff] <;> omega
-  · simp only [owned, mem_ofPred_eq, owner, top, mem_union, span]
+  · simp only [owned, mem_ofPred_eq, owner, top, mem_union, railInterval]
     split_ifs <;> simp
-  · simp [owned, owner, top, span]
+  · simp [owned, owner, top, railInterval]
 
 private theorem owned_bottom (b k m : Fin 104) (via : Option kept) (hbk : b.val < k.val)
     (hv : ∀ a, via = some a → 6 ≤ a.val.val)
@@ -111,7 +112,7 @@ private theorem owned_bottom (b k m : Fin 104) (via : Option kept) (hbk : b.val 
   rcases x with ⟨s, i⟩ | (a | s)
   · have hi := i.isLt
     rcases sides s with rfl | rfl <;>
-      simp only [owned, mem_ofPred_eq, owner, bottom, mem_union, rail_mem_span] <;>
+      simp only [owned, mem_ofPred_eq, owner, bottom, mem_union, pinwheel_rail_mem_railInterval] <;>
       split_ifs <;> simp_all [Fin.ext_iff] <;> omega
   · have hmem : vane a ∈ bottom k via ↔ via = some a := by
       constructor
@@ -126,7 +127,7 @@ private theorem owned_bottom (b k m : Fin 104) (via : Option kept) (hbk : b.val 
     · have hv' : via ≠ some a := fun h => (Nat.not_lt_of_ge (hv a h)) ha
       simp [owned, owner, ha, hv']
     · by_cases hv' : via = some a <;> simp [owned, owner, ha, hv']
-  · simp [owned, owner, bottom, span]
+  · simp [owned, owner, bottom, railInterval]
 
 private def column (i : Fin 12) : Fin 104 := i.castLE (by decide)
 private def firstMark (i : Fin 6) : Fin 52 := i.castLE (by decide)
@@ -180,18 +181,18 @@ private theorem owned_rail (b k m : Fin 104) (via : Option kept)
     subst j
     rcases sides s with rfl | rfl
     · rw [owned_top b k m via hb hbk hkm]
-      exact Or.inl (rail_mem_span.mpr ⟨rfl, by decide, by change 11 ≤ b.val; omega⟩)
+      exact Or.inl (pinwheel_rail_mem_railInterval.mpr ⟨rfl, by decide, by change 11 ≤ b.val; omega⟩)
     · rw [owned_bottom b k m via hbk hv hb]
-      exact Or.inl (Or.inl (rail_mem_span.mpr ⟨rfl, by decide, by change 11 ≤ k.val; omega⟩))
+      exact Or.inl (Or.inl (pinwheel_rail_mem_railInterval.mpr ⟨rfl, by decide, by change 11 ≤ k.val; omega⟩))
 
 private theorem top_connected {J : SimpleGraph (PinwheelVertex kept)} (hJ : pinwheel kept ≤ J)
     {b m : Fin 104} (hb : 12 ≤ b.val) (hjump : J.Adj (rail 0 b) (rail 1 m)) :
     (J.induce (top b m)).Connected := by
   have hm : m.val ≤ 103 := by have := m.isLt; omega
   exact connected_induce_union
-    (span_connected hJ 0 11 b (by omega)).preconnected
-    (span_connected hJ 1 m 103 hm).preconnected
-    (rail_mem_span.mpr ⟨rfl, by omega, le_rfl⟩) (rail_mem_span.mpr ⟨rfl, le_rfl, hm⟩) hjump
+    (pinwheel_railInterval_connected hJ 0 11 b (by omega)).preconnected
+    (pinwheel_railInterval_connected hJ 1 m 103 hm).preconnected
+    (pinwheel_rail_mem_railInterval.mpr ⟨rfl, by omega, le_rfl⟩) (pinwheel_rail_mem_railInterval.mpr ⟨rfl, le_rfl, hm⟩) hjump
 
 private def returnAdj (J : SimpleGraph (PinwheelVertex kept)) (k : Fin 104) :
     Option kept → Prop
@@ -203,24 +204,24 @@ private theorem bottom_connected {J : SimpleGraph (PinwheelVertex kept)}
     (h : returnAdj J k via) :
     (J.induce (bottom k via)).Connected := by
   have hk' : k.val ≤ 103 := by have := k.isLt; omega
-  have hl := span_connected hJ 1 11 k hk
-  have hr := span_connected hJ 0 k 103 hk'
-  have hlmem : rail (kept := kept) 1 k ∈ span 1 11 k.val := rail_mem_span.mpr ⟨rfl, hk, le_rfl⟩
-  have hrmem : rail (kept := kept) 0 k ∈ span 0 k.val 103 := rail_mem_span.mpr ⟨rfl, le_rfl, hk'⟩
+  have hl := pinwheel_railInterval_connected hJ 1 11 k hk
+  have hr := pinwheel_railInterval_connected hJ 0 k 103 hk'
+  have hlmem : rail (kept := kept) 1 k ∈ railInterval 1 11 k.val := pinwheel_rail_mem_railInterval.mpr ⟨rfl, hk, le_rfl⟩
+  have hrmem : rail (kept := kept) 0 k ∈ railInterval 0 k.val 103 := pinwheel_rail_mem_railInterval.mpr ⟨rfl, le_rfl, hk'⟩
   cases via with
   | none =>
-    have he : bottom (kept := kept) k none = span 1 11 k.val ∪ span 0 k.val 103 := by
+    have he : bottom (kept := kept) k none = railInterval 1 11 k.val ∪ railInterval 0 k.val 103 := by
       ext x
       simp [bottom]
     rw [he]
     exact connected_induce_union hl.preconnected hr.preconnected hlmem hrmem h
   | some a =>
     change J.Adj (rail 1 k) (vane a) ∧ J.Adj (vane a) (rail 0 k) at h
-    have he : bottom k (some a) = (span 1 11 k.val ∪ {vane a}) ∪ span 0 k.val 103 := by
+    have he : bottom k (some a) = (railInterval 1 11 k.val ∪ {vane a}) ∪ railInterval 0 k.val 103 := by
       ext x
       simp [bottom]
     rw [he]
-    have hL := connected_induce_union hl.preconnected (one_connected J (vane a)).preconnected
+    have hL := connected_induce_union hl.preconnected (pinwheel_singleton_connected J (vane a)).preconnected
       hlmem (mem_singleton _) h.1
     exact connected_induce_union hL.preconnected hr.preconnected (Or.inr rfl) hrmem h.2
 
@@ -246,9 +247,9 @@ private theorem model_contact {J : SimpleGraph (PinwheelVertex kept)} (hJ : pinw
       rcases sides s with rfl | rfl <;> rcases sides t with rfl | rfl
       · exact (hst rfl).elim
       · rw [owned_top b k m via hb hbk hkm]
-        exact Or.inr (rail_mem_span.mpr ⟨rfl, by have := m.isLt; omega, le_rfl⟩)
+        exact Or.inr (pinwheel_rail_mem_railInterval.mpr ⟨rfl, by have := m.isLt; omega, le_rfl⟩)
       · rw [owned_bottom b k m via hbk hv hb]
-        exact Or.inr (rail_mem_span.mpr ⟨rfl, by have := k.isLt; omega, le_rfl⟩)
+        exact Or.inr (pinwheel_rail_mem_railInterval.mpr ⟨rfl, by have := k.isLt; omega, le_rfl⟩)
       · exact (hst rfl).elim
     · exact ⟨_, owned_rail b k m via hb hbk hkm hv 0 i, _,
         owned_rail b k m via hb hbk hkm hv 1 i, hJ (pinwheel_even_rung_adj kept _ he)⟩
@@ -275,7 +276,7 @@ private theorem mobius_of_rail_jump_with_return
   · rintro (⟨s, j⟩ | (i | a))
     · by_cases hj : j.val < 11
       · rw [owned_early b k m via s j hj]
-        exact one_connected _ _
+        exact pinwheel_singleton_connected _ _
       · have hj' : j = 11 := Fin.ext (by have := j.isLt; omega)
         subst j
         rcases sides s with rfl | rfl
@@ -284,9 +285,9 @@ private theorem mobius_of_rail_jump_with_return
         · rw [owned_bottom b k m via hbk hv hb]
           exact bottom_connected hJ (by omega) via hret
     · rw [owned_mark b k m via i (hM i)]
-      exact one_connected _ _
+      exact pinwheel_singleton_connected _ _
     · rw [owned_hub b k m via a]
-      exact one_connected _ _
+      exact pinwheel_singleton_connected _ _
   · intro i j hij
     exact Set.disjoint_left.mpr (fun _ hi hj => hij (Option.some.inj (hi.symm.trans hj)))
   · intro u v h

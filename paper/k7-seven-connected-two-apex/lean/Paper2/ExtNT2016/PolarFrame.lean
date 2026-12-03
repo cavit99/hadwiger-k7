@@ -13,7 +13,7 @@ import GraphMinor.GM16.GraphIsoUnion
 
 namespace Paper2.ExtNT2016
 
-open Set Graph Topology GraphMinor GM09 Surface SimpleGraph OrdinaryPinwheel
+open Set Graph Topology Metric GraphMinor GM09 Surface SimpleGraph OrdinaryPinwheel
 
 private noncomputable def polarBranch (v : LadderVertex) : OnePoint EuclideanPlane :=
   ladderPolarBranch v.1 v.2
@@ -81,17 +81,21 @@ private theorem polarBranch_injective : Function.Injective polarBranch := by
   have hs : s = t := Fin.ext (by exact_mod_cast add_left_cancel hr')
   exact Prod.ext hs (angle_eq_of_branch_periodic hp)
 
-private theorem polar_at_rim_finish (s : Fin 2) (i : Fin 104) :
-    ladderPolar ⟨ladderAngle (i.val + 1), 1 + s.val⟩ = polarBranch (s, i + 1) := by
-  change ladderPolar ⟨ladderAngle (i.val + 1), 1 + s.val⟩ =
-    ladderPolar ⟨ladderAngle ((i.val + 1) % 104), 1 + s.val⟩
+private theorem polar_at_next_rung (i : Fin 104) (r : ℝ) :
+    ladderPolar ⟨ladderAngle (i.val + 1), r⟩ = ladderPolar ⟨ladderAngle (i + 1 : Fin 104).val, r⟩ := by
+  change ladderPolar ⟨ladderAngle (i.val + 1), r⟩ =
+    ladderPolar ⟨ladderAngle ((i.val + 1) % 104), r⟩
   by_cases hi : i.val + 1 < 104
   · rw [Nat.mod_eq_of_lt hi]
   · have hlast : i.val + 1 = 104 := by have := i.isLt; omega
     rw [hlast, Nat.mod_self, angle_one, angle_zero]
     have he : ee 1 = ee 0 := ee_eq_iff.mpr ⟨1, by norm_num⟩
-    change sph (((1 : ℝ) + s.val) • (ee 1 : ℂ)) = sph (((1 : ℝ) + s.val) • (ee 0 : ℂ))
+    change sph (r • (ee 1 : ℂ)) = sph (r • (ee 0 : ℂ))
     rw [he]
+
+private theorem polar_at_rim_finish (s : Fin 2) (i : Fin 104) :
+    ladderPolar ⟨ladderAngle (i.val + 1), 1 + s.val⟩ = polarBranch (s, i + 1) :=
+  polar_at_next_rung i _
 
 private theorem branch_on_polarLine {e : LadderEdge} {v : LadderVertex} (h : polarBranch v ∈ polarLine e) :
     v = e.start ∨ v = e.finish := by
@@ -248,8 +252,10 @@ theorem exists_polar_ladder_drawing {V : Type} [Finite V] {G : SimpleGraph V}
       Γ.drawing.U = ⋃ e, polarLine e ∧
       (∀ e (x : V((ladderFrameSociety S).G)), x.1 ∈ segmentVerts S e →
         (Γ.iso.vertexEquiv x).1 ∈ polarLine e) ∧
-      ∀ v (x : V((ladderFrameSociety S).G)), x.1 = S.vertex v →
-        (Γ.iso.vertexEquiv x).1 = ladderPolarBranch v.1 v.2 := by
+      (∀ v (x : V((ladderFrameSociety S).G)), x.1 = S.vertex v →
+        (Γ.iso.vertexEquiv x).1 = ladderPolarBranch v.1 v.2) ∧
+      ∀ e (a : E((ladderFrameSociety S).G)), a.1 ∈ (S.path e).edgeSet →
+        closure (Γ.iso.edgeEquiv a).1 ⊆ polarLine e := by
   classical
   let H := (ladderFrameSociety S).G
   let P (e : LadderEdge) := walkSubgraph (carrierWalk (S.path e))
@@ -354,13 +360,13 @@ theorem exists_polar_ladder_drawing {V : Type} [Finite V] {G : SimpleGraph V}
       rfl
     have h := GM16.drawing_family_edges_disjoint (fun e => (D e).drawing) (range polarBranch) hBase hTarget hij
     exact ((disjoint_left.mp h) hi hj).elim
-  obtain ⟨φ, hφV, _⟩ := GM16.exists_iso_of_subgraph_unions P (fun e => (D e).drawing.toGraph)
+  obtain ⟨φ, hφV, hφE⟩ := GM16.exists_iso_of_subgraph_unions P (fun e => (D e).drawing.toGraph)
     hP hQ (fun e => (D e).iso) hHV hHE hJV' hJE hvF hvB heF heB
   have hJU' : J.U = ⋃ e, polarLine e := by
     rw [hJU, show (⋃ e, (D e).drawing.U) = ⋃ e, polarLine e by simp only [hDU]]
     apply union_eq_self_of_subset_left
     exact hcover.trans (iUnion_mono fun e => hDU e ▸ (D e).drawing.V_subset_U)
-  refine ⟨⟨J, φ⟩, hJU', ?_, ?_⟩
+  refine ⟨⟨J, φ⟩, hJU', ?_, ?_, ?_⟩
   · intro e x hx
     let y : V(P e) := ⟨x.1, (hPverts e).symm ▸ hx⟩
     change (φ.vertexEquiv ⟨y.1, (hP e).vertexSet_mono y.2⟩).1 ∈ polarLine e
@@ -371,11 +377,86 @@ theorem exists_polar_ladder_drawing {V : Type} [Finite V] {G : SimpleGraph V}
     have hv : x.1 ∈ V(P e) := hx.symm ▸ ((hPverts e).symm ▸ (S.path e).start_mem_support)
     let y : V(P e) := ⟨x.1, hv⟩
     exact (hφV e y).trans (hCentre e v y hx)
+  · intro e a ha
+    have haP : a.1 ∈ E(P e) := by
+      rw [hPedges, Walk.edgeSet_toSubgraph]
+      exact ha
+    let b : E(P e) := ⟨a.1, haP⟩
+    change closure (φ.edgeEquiv ⟨b.1, (hP e).edgeSet_mono b.2⟩).1 ⊆ _
+    rw [hφE e b, ← hDU e]
+    exact (D e).drawing.closure_subset_U ((D e).iso.edgeEquiv b).2
 
 /-- The disc of a ladder face in the polar model. -/
 noncomputable def polarFaceDisc : LadderFace → Set (OnePoint EuclideanPlane)
   | .rim s => if s = 0 then ladderPolarInnerCap else ladderPolarOuterCap
   | .cell i => ladderPolarCell i
+
+theorem polarFaceDisc_closed (F : LadderFace) : IsClosedDisc (polarFaceDisc F) := by
+  cases F with
+  | rim s =>
+    fin_cases s
+    · exact ladderPolarInnerCap_closed.1
+    · exact ladderPolarOuterCap_closed.1
+  | cell i => exact (ladderPolarCell_closed i).1
+
+private theorem polarLine_subset_disc {F : LadderFace} {e : LadderEdge} (huse : F.uses e) :
+    polarLine e ⊆ polarFaceDisc F := by
+  cases F with
+  | rim s =>
+    cases e with
+    | rung i => exact huse.elim
+    | rim t i =>
+      change s = t at huse
+      subst t
+      rintro _ ⟨a, _, rfl⟩
+      fin_cases s
+      · change ladderPolar ⟨a, (1 : ℝ) + ((0 : Fin 2).val : ℝ)⟩ ∈ ladderPolarInnerCap
+        have hr : (1 : ℝ) + ((0 : Fin 2).val : ℝ) = 1 := by norm_num
+        rw [hr]
+        exact ⟨(1 : ℝ) • (ee a : ℂ), by simp [mem_closedBall, dist_eq_norm], rfl⟩
+      · change ladderPolar ⟨a, (1 : ℝ) + ((1 : Fin 2).val : ℝ)⟩ ∈ ladderPolarOuterCap
+        have hr : (1 : ℝ) + ((1 : Fin 2).val : ℝ) = 2 := by norm_num
+        rw [hr]
+        let z : ℂ := (2 : ℝ) • (ee a : ℂ)
+        have hz : ‖z‖ = 2 := by simp [z]
+        have hne : z ≠ 0 := fun h => by simp [h] at hz
+        refine ⟨z⁻¹, ?_, ?_⟩
+        · rw [mem_closedBall, dist_eq_norm, sub_zero, norm_inv, hz]
+          norm_num
+        · change rsph z⁻¹ = sph z
+          rw [rsph_of_ne (inv_ne_zero hne), inv_inv]
+  | cell i =>
+    cases e with
+    | rim s j =>
+      change i = j at huse
+      subst j
+      rintro _ ⟨a, ha, rfl⟩
+      have hs : (1 : ℝ) + s.val ∈ Icc (1 : ℝ) 2 := by
+        fin_cases s <;> norm_num
+      exact ⟨⟨a, 1 + s.val⟩, ⟨ha, hs⟩, rfl⟩
+    | rung j =>
+      rintro _ ⟨r, hr, rfl⟩
+      change j = i ∨ j = i + 1 at huse
+      have hle := angle_mono.monotone (Nat.le_succ i.val)
+      rcases huse with h | h
+      · subst j
+        exact ⟨⟨ladderAngle i.val, r⟩, ⟨⟨le_rfl, hle⟩, hr⟩, rfl⟩
+      · subst j
+        exact ⟨⟨ladderAngle (i.val + 1), r⟩, ⟨⟨hle, le_rfl⟩, hr⟩, polar_at_next_rung i r⟩
+
+theorem polarFaceDisc_frame_meet (F : LadderFace) :
+    ladderPolarFrame ∩ polarFaceDisc F ⊆ discBd (polarFaceDisc F) := by
+  cases F with
+  | rim s =>
+    fin_cases s
+    · exact ladderPolarFrame_inter_caps.1
+    · exact ladderPolarFrame_inter_caps.2
+  | cell i => exact ladderPolarFrame_inter_cell i
+
+/-- A replacement segment used by a face lies on that face's boundary. -/
+theorem polarLine_subset_face_boundary {F : LadderFace} {e : LadderEdge} (huse : F.uses e) :
+    polarLine e ⊆ discBd (polarFaceDisc F) :=
+  fun _ h => polarFaceDisc_frame_meet F ⟨polarLine_subset_frame e h, polarLine_subset_disc huse h⟩
 
 /-- A polar carrier drawing with its boundary orders gives a face
 drawing with all the topological separation properties required for gluing. -/
@@ -385,17 +466,9 @@ noncomputable def polarLadderFaceDrawing {V : Type} [Finite V] {G : SimpleGraph 
     (order : ∀ F : LadderFace, ∃ φ : Circle ≃ₜ discBd (polarFaceDisc F),
       AgreesWithOArcHomeo (faceFramePoint Γ) (F.order S) (discBd (polarFaceDisc F)) φ) :
     LadderFaceDrawing S (OnePoint EuclideanPlane) := by
-  refine ⟨Γ, polarFaceDisc, ?_, order, ?_, ?_⟩
-  · rintro (s | i)
-    · fin_cases s
-      · exact ladderPolarInnerCap_closed.1
-      · exact ladderPolarOuterCap_closed.1
-    · exact (ladderPolarCell_closed i).1
-  · rintro (s | i) z ⟨hz, hd⟩
-    · fin_cases s
-      · exact ladderPolarFrame_inter_caps.1 ⟨hU hz, hd⟩
-      · exact ladderPolarFrame_inter_caps.2 ⟨hU hz, hd⟩
-    · exact ladderPolarFrame_inter_cell i ⟨hU hz, hd⟩
+  refine ⟨Γ, polarFaceDisc, polarFaceDisc_closed, order, ?_, ?_⟩
+  · intro F z hz
+    exact polarFaceDisc_frame_meet F ⟨hU hz.1, hz.2⟩
   · intro F J h
     have hrim (s : Fin 2) (i : Fin 104) :
         polarFaceDisc (.cell i) ∩ polarFaceDisc (.rim s) ⊆

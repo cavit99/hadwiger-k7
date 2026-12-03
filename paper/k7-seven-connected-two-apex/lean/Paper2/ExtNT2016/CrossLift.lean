@@ -16,14 +16,14 @@ open Set SimpleGraph OrdinaryPinwheel
 
 variable {V : Type} {G : SimpleGraph V}
 
-private def interior {u v : V} (p : G.Walk u v) : Set V :=
+def walkInterior {u v : V} (p : G.Walk u v) : Set V :=
   {x | x ∈ p.support ∧ x ≠ u ∧ x ≠ v}
 
 private def walkPrefix {u v : V} (p : G.Walk u v) : Set V :=
   {x | x ∈ p.dropLast.support}
 
-private theorem prefix_eq {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hn : ¬ p.Nil) :
-    walkPrefix p = {u} ∪ interior p := by
+theorem walkPrefix_eq {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hn : ¬ p.Nil) :
+    {x | x ∈ p.dropLast.support} = {u} ∪ walkInterior p := by
   have h := p.support_dropLast_concat hn
   have hd := hp.support_nodup
   rw [← h] at hd
@@ -37,9 +37,9 @@ private theorem prefix_eq {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hn : ¬ p.
     exact ⟨fun hm => ⟨Or.inl hm, hu, fun he => hv (he ▸ hm)⟩,
       fun hm => hm.1.resolve_right hm.2.2⟩
 
-private theorem interior_connected {u v : V} (p : G.Walk u v) (hp : p.IsPath)
-    (hn : ¬ p.Nil) (hne : (interior p).Nonempty) : (G.induce (interior p)).Connected := by
-  have he := prefix_eq p hp hn
+theorem walk_interior_connected {u v : V} (p : G.Walk u v) (hp : p.IsPath)
+    (hn : ¬ p.Nil) (hne : (walkInterior p).Nonempty) : (G.induce (walkInterior p)).Connected := by
+  have he := walkPrefix_eq p hp hn
   have htail : ¬ p.dropLast.Nil := by
     obtain ⟨x, hx⟩ := hne
     have hm : x ∈ walkPrefix p := (Set.ext_iff.mp he x).mpr (Or.inr hx)
@@ -47,32 +47,28 @@ private theorem interior_connected {u v : V} (p : G.Walk u v) (hp : p.IsPath)
     exact fun h => hx.2.1 (by simpa [Walk.nil_iff_support_eq.mp h] using hm)
   have hd := hp.dropLast.support_nodup
   rw [← p.dropLast.cons_support_tail htail, List.nodup_cons] at hd
-  have hEq : interior p = {x | x ∈ p.dropLast.tail.support} := by
+  have hEq : walkInterior p = {x | x ∈ p.dropLast.tail.support} := by
     ext x
-    have hb : x ∈ p.dropLast.support ↔ x = u ∨ x ∈ interior p := Set.ext_iff.mp he x
+    have hb : x ∈ p.dropLast.support ↔ x = u ∨ x ∈ walkInterior p := Set.ext_iff.mp he x
     rw [← p.dropLast.cons_support_tail htail, List.mem_cons] at hb
     exact ⟨fun hx => (hb.mpr (Or.inr hx)).resolve_left hx.2.1,
       fun hx => (hb.mp (Or.inr hx)).resolve_left (fun he => hd.1 (he ▸ hx))⟩
   rw [hEq]
   exact p.dropLast.tail.connected_induce_support
 
-private theorem hasK7Minor_of_cell_bags {kept : Set (Fin 52)} (N : MinorModel (pinwheel kept) G)
-    (hkept : keptᶜ.ncard ≤ 3) (c : Fin 104) {x y : Fin 2 → V}
+/-- Two disjoint paths with their feet in prescribed bags and their
+interiors outside the model can be absorbed as two extra minor edges. -/
+theorem exists_minorModel_with_two_path_edges {W : Type} {H : SimpleGraph W} (N : MinorModel H G)
+    (u v : Fin 2 → W) (hu : u 0 ≠ u 1) (huv : ∀ s t, u s ≠ v t) {x y : Fin 2 → V}
     (P : ∀ s, G.Walk (x s) (y s)) (hp : ∀ s, (P s).IsPath)
     (hpair : Disjoint {z | z ∈ (P 0).support} {z | z ∈ (P 1).support})
-    (hx : ∀ s, x s ∈ N.bag (.inl (s, c))) (hy : ∀ s, y s ∈ N.bag (.inl (1 - s, c + 1)))
-    (havoid : ∀ s w, Disjoint (interior (P s)) (N.bag w)) : HasK7Minor G := by
-  have hcols : c ≠ c + 1 := by
-    intro h
-    exact LadderEdge.ends_ne (.rim 0 c) (congrArg (fun j => (0, j)) h)
-  let u (s : Fin 2) : PinwheelVertex kept := .inl (s, c)
-  let v (s : Fin 2) : PinwheelVertex kept := .inl (1 - s, c + 1)
-  have huv (s t : Fin 2) : u s ≠ v t :=
-    fun h => hcols (congrArg Prod.snd (Sum.inl.inj h))
+    (hx : ∀ s, x s ∈ N.bag (u s)) (hy : ∀ s, y s ∈ N.bag (v s))
+    (havoid : ∀ s w, Disjoint (walkInterior (P s)) (N.bag w)) :
+    IsMinor (H ⊔ fromEdgeSet {s(u 0, v 0)} ⊔ fromEdgeSet {s(u 1, v 1)}) G := by
   have hnil (s : Fin 2) : ¬ (P s).Nil := fun h =>
     Set.disjoint_left.mp (N.disjoint (huv s s)) (hx s) (h.eq.symm ▸ hy s)
   let D (s : Fin 2) := walkPrefix (P s)
-  have hEq (s : Fin 2) : D s = {x s} ∪ interior (P s) := prefix_eq (P s) (hp s) (hnil s)
+  have hEq (s : Fin 2) : D s = {x s} ∪ walkInterior (P s) := walkPrefix_eq (P s) (hp s) (hnil s)
   have hD (s : Fin 2) : D s ⊆ {x | x ∈ (P s).support} := by
     rw [hEq]
     rintro z (hz | hz)
@@ -81,7 +77,7 @@ private theorem hasK7Minor_of_cell_bags {kept : Set (Fin 52)} (N : MinorModel (p
       exact (P s).start_mem_support
     · exact hz.1
   have hdisj : Disjoint (D 0) (D 1) := hpair.mono (hD 0) (hD 1)
-  have hav (s : Fin 2) (w : PinwheelVertex kept) (hw : w ≠ u s) :
+  have hav (s : Fin 2) (w : W) (hw : w ≠ u s) :
       Disjoint (D s) (N.bag w) := by
     apply Set.disjoint_left.mpr
     intro z hz hz'
@@ -95,33 +91,48 @@ private theorem hasK7Minor_of_cell_bags {kept : Set (Fin 52)} (N : MinorModel (p
   have hcontact (s : Fin 2) : ∃ z ∈ D s, ∃ w ∈ N.bag (v s), G.Adj z w :=
     ⟨(P s).penultimate, (P s).dropLast.end_mem_support, _, hy s,
       (P s).adj_penultimate (hnil s)⟩
-  let J₀ := pinwheel kept ⊔ fromEdgeSet {s(u 0, v 0)}
   obtain ⟨N₀, hN₀, hN₀'⟩ := exists_minorModel_with_edge N (u 0) (v 0)
     (P 0).dropLast.connected_induce_support (hmeet 0) (fun w h => hav 0 w h) (hcontact 0)
-  let J := J₀ ⊔ fromEdgeSet {s(u 1, v 1)}
-  have hu01 : u 0 ≠ u 1 := by simp [u]
   have hv10 : v 1 ≠ u 0 := (huv 0 1).symm
-  have hav₁ {w : PinwheelVertex kept} (hw : w ≠ u 1) : Disjoint (D 1) (N₀.bag w) := by
+  have hav₁ {w : W} (hw : w ≠ u 1) : Disjoint (D 1) (N₀.bag w) := by
     by_cases he : w = u 0
     · subst w
       rw [hN₀, disjoint_union_right]
-      exact ⟨hav 1 _ hu01, hdisj.symm⟩
+      exact ⟨hav 1 _ hu, hdisj.symm⟩
     · rw [hN₀' w he]
       exact hav 1 _ hw
   have hmeet₁ : (N₀.bag (u 1) ∩ D 1).Nonempty := by
-    rw [hN₀' _ hu01.symm]
+    rw [hN₀' _ hu.symm]
     exact hmeet 1
   have hcontact₁ : ∃ z ∈ D 1, ∃ w ∈ N₀.bag (v 1), G.Adj z w := by
     rw [hN₀' _ hv10]
     exact hcontact 1
   obtain ⟨NJ, _, _⟩ := exists_minorModel_with_edge N₀ (u 1) (v 1)
     (P 1).dropLast.connected_induce_support hmeet₁ (fun _ h => hav₁ h) hcontact₁
+  exact ⟨NJ⟩
+
+private theorem hasK7Minor_of_cell_bags {kept : Set (Fin 52)} (N : MinorModel (pinwheel kept) G)
+    (hkept : keptᶜ.ncard ≤ 3) (c : Fin 104) {x y : Fin 2 → V}
+    (P : ∀ s, G.Walk (x s) (y s)) (hp : ∀ s, (P s).IsPath)
+    (hpair : Disjoint {z | z ∈ (P 0).support} {z | z ∈ (P 1).support})
+    (hx : ∀ s, x s ∈ N.bag (.inl (s, c))) (hy : ∀ s, y s ∈ N.bag (.inl (1 - s, c + 1)))
+    (havoid : ∀ s w, Disjoint (walkInterior (P s)) (N.bag w)) : HasK7Minor G := by
+  have hcols : c ≠ c + 1 := by
+    intro h
+    exact LadderEdge.ends_ne (.rim 0 c) (congrArg (fun j => (0, j)) h)
+  let u (s : Fin 2) : PinwheelVertex kept := .inl (s, c)
+  let v (s : Fin 2) : PinwheelVertex kept := .inl (1 - s, c + 1)
+  have huv (s t : Fin 2) : u s ≠ v t :=
+    fun h => hcols (congrArg Prod.snd (Sum.inl.inj h))
+  let J := pinwheel kept ⊔ fromEdgeSet {s(u 0, v 0)} ⊔ fromEdgeSet {s(u 1, v 1)}
+  have hminor : IsMinor J G :=
+    exists_minorModel_with_two_path_edges N u v (by simp [u]) huv P hp hpair hx hy havoid
   have hJ : pinwheel kept ≤ J := le_sup_left.trans le_sup_left
   have hcross (s : Fin 2) : J.Adj (u s) (v s) := by
     fin_cases s
     · exact Or.inl (Or.inr ⟨rfl, huv 0 0⟩)
     · exact Or.inr ⟨rfl, huv 1 1⟩
-  exact (hasK7Minor_of_crossedCell hJ hkept (CrossedCell.ofDiagonals c hcross)).trans ⟨NJ⟩
+  exact (hasK7Minor_of_crossedCell hJ hkept (CrossedCell.ofDiagonals c hcross)).trans hminor
 
 /-- Two disjoint paths between opposite branch vertices of one cell,
 with interiors outside the ladder and the hubs, give a (K_7) minor
@@ -138,11 +149,11 @@ theorem hasK7Minor_of_cell_diagonal_paths {S : LadderSubdivision G} {hubs : Fin 
     LadderEdge.ends_ne (.rim 0 c) (congrArg (fun j => (0, j)) h)
   have hnil (s : Fin 2) : ¬ (P s).Nil := fun h =>
     hcols (congrArg Prod.snd (S.vertex.injective h.eq))
-  let C (s : Fin 2) := interior (P s)
+  let C (s : Fin 2) := walkInterior (P s)
   have hC (s : Fin 2) : C s ⊆ (S.carrier.verts ∪ range hubs)ᶜ :=
     fun x ⟨hx, h₁, h₂⟩ => hout s x hx h₁ h₂
   obtain ⟨omitted, hcount, havoids⟩ := exists_omitted_vanes M hn C hC
-    (fun s => interior_connected (P s) (hp s) (hnil s))
+    (fun s => walk_interior_connected (P s) (hp s) (hnil s))
   let kept : Set (Fin 52) := (↑omitted : Set (Fin 52))ᶜ
   have hkept : keptᶜ.ncard ≤ 3 := by
     rw [show keptᶜ = (↑omitted : Set (Fin 52)) from compl_compl _, ncard_coe_finset]
@@ -168,11 +179,11 @@ theorem hasK7Minor_of_cell_paths_with_cuts {S : LadderSubdivision G} {hubs : Fin
       ∃ C : SegmentCuts S kept, ∀ s,
         x s ∈ cutRailBag C (s, c) ∧ y s ∈ cutRailBag C (1 - s, c + 1)) : HasK7Minor G := by
   classical
-  let D (s : Fin 2) := interior (P s)
+  let D (s : Fin 2) := walkInterior (P s)
   have hD (s : Fin 2) : D s ⊆ (S.carrier.verts ∪ range hubs)ᶜ :=
     fun z ⟨hz, hu, hv⟩ => hout s z hz hu hv
   obtain ⟨omitted, hcount, hav⟩ := exists_omitted_vanes M hn D hD
-    (fun s => interior_connected (P s) (hp s) (hnil s))
+    (fun s => walk_interior_connected (P s) (hp s) (hnil s))
   let kept : Set (Fin 52) := (↑(omitted ∪ excluded) : Set (Fin 52))ᶜ
   have hkept : keptᶜ.ncard ≤ 3 := by
     rw [show keptᶜ = (↑(omitted ∪ excluded) : Set (Fin 52)) from compl_compl _, ncard_coe_finset]
