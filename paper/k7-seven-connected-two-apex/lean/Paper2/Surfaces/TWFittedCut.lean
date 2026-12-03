@@ -1,6 +1,7 @@
 module
 
 public import Paper2.Surfaces.TWPatchDrawing
+public import Paper2.Surfaces.TWCropTightness
 import Paper2.Surfaces.DrawingRelabel
 import GraphMinor.GM09.Restriction
 import GraphMinor.GM09.Basic
@@ -110,5 +111,52 @@ theorem TWVortexFreeSide.exists_fitted_cut {V : Type} [Finite V]
     exact congrArg point he'
   · intro e
     exact hQedges (iso.symm.mapEdgeSet e)
+
+/-- Apply vortex removal in the cropped graph, then draw the retained
+nodes in the original disc. The inside graph uses the crop's edges and
+the rim uses the ambient labels. -/
+theorem TWLemma31.exists_fitted_crop_cut (h31 : TWLemma31) (ext : SurfaceExternalInputs) :
+    ∃ c : ℕ, 0 < c ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V} {s : SurfaceKind}
+      [T2Space s.Space] {hS : IsClosedSurface s.Space} {D : TWDecomposition s.Space G}
+      {n θ : ℕ} (L : TWCroppedNest hS D n),
+      ¬ HasK7Minor G → 18 ≤ θ → 12 * 18 ^ 2 + c ≤ n → L.cylindrical.IsTight θ →
+      L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ →
+      ∃ (C : LocalVortexCut G) (P : SimpleDrawing s ((D.cropGraph L.disk).induce C.nodes).coe),
+        C.inside = D.cropGraph L.disk ∧ C.rim = D.boundary L.disk ∧
+        (C.keep ∩ C.drop).ncard ≤ 12 * θ * 17 ∧
+        Nonempty (VortexEdgePartition.SmallCellCover C) ∧
+        (∀ v, (P.vertex v).val ∈ L.disk) ∧
+        (∀ v, (P.vertex v).val ∈ discBd L.disk ↔ v.val ∈ C.rim) ∧
+        (∀ v, v.val ∈ C.rim → (P.vertex v).val = D.drawing.point v.val) ∧
+        ∀ e, (P.edge e).val ⊆ discInt L.disk := by
+  obtain ⟨c,hc,hCut⟩ := h31.exists_vortexFreeSide ext
+  refine ⟨c,hc,?_⟩
+  intro V _ G s _ hS D n θ L hFree hθ hn hTight hDepth
+  let F := D.cropGraph L.disk
+  have hSide := hCut F L.cylindrical L.nest hFree hθ hn L.rim hTight hDepth
+  have hPoint (x : F.verts) : L.cylindrical.point x = D.drawing.point x.val := by
+    unfold TWCylindricalRendition.point
+    rw [L.decomposition]
+    rfl
+  have hRim (x : F.verts) : x ∈ L.order.bar ↔ x.val ∈ D.boundary L.disk := by
+    rw [L.cylindrical.rendition.rim,L.outer,L.decomposition]
+    rfl
+  have hImage : Subtype.val '' L.order.bar = D.boundary L.disk := by
+    ext x
+    constructor
+    · rintro ⟨v,hv,rfl⟩
+      exact (hRim v).mp hv
+    · intro hx
+      let v : F.verts := ⟨x,discBd_subset L.disk hx⟩
+      exact ⟨v,(hRim v).mpr hx,rfl⟩
+  have hOrder : GM14.IsNaturalOrderFrom L.cylindrical.point L.order (discBd L.disk) :=
+    congrArg discBd L.outer ▸ L.cylindrical.rendition.order
+  obtain ⟨C,P,hInside,hB,hSize,hCover,hV,hBd,hRimP,hE⟩ :=
+    hSide.exists_fitted_cut hS F L.closed L.cylindrical.point
+      L.cylindrical.point.injective.injOn hOrder
+  refine ⟨C,P,hInside,hB.trans hImage,hSize,hCover,hV,hBd,?_,hE⟩
+  intro v hv
+  obtain ⟨x,hx,he⟩ := hB ▸ hv
+  exact (hRimP v x he.symm hx).trans ((hPoint x).trans (congrArg D.drawing.point he))
 
 end Paper2.Surfaces

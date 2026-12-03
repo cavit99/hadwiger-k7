@@ -619,3 +619,16 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.lift_torso_separation
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.exists_rooted_torso_minor
 #check_surface_axioms Paper2.Surfaces.TWVortexFreeSide.exists_fitted_cut
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.crop_boundary_card
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.crop_vortexDepthAtMost
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.crop
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.fitsCrop_of_cells
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.mem_edges_iff
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.vertices_eq_boundary_of_single_edges
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.restrictWalk
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.restrictWalk_map
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.cropGroundedCycle
+#check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.exists_prepared_crop
+#check_surface_axioms Paper2.Surfaces.TWLemma31.exists_fitted_crop_cut
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.cropExterior
+#check_surface_axioms Paper2.Surfaces.TWDecomposition.edgePartition_of_crops

@@ -99,3 +99,5 @@ public import Paper2.Surfaces.ArrangementMajor
 public import Paper2.Surfaces.ArrangementTorso
 public import Paper2.Surfaces.ArrangementTorsoModel
 public import Paper2.Surfaces.TWFittedCut
+public import Paper2.Surfaces.TWCropPreparation
+public import Paper2.Surfaces.TWCropOwnership
