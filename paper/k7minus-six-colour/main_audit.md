@@ -2,6 +2,22 @@
 
 **Verdict: GREEN.** The revised manuscript proves C21, the sharp `4n−7` bound in the 4-bilight class, and the five-connected `4n−8` theorem with its unique exception. Separate internal reconstructions of the changed global proof and the entire equality proof found no unresolved inference under the stated literature inputs.
 
+## Provenance and simultaneous-work update, 3 December 2026
+
+Editorial-only update preparing arXiv v2 / Zenodo v3: updated `\date` to 3 December 2026, added one-sentence *Note on independent work* in Section 1 citing Kawarabayashi–Simon (`KS2026`, `arXiv:2612.03262v1`) and recording the 21 September 2026 preprint and 1 December 2026 Zenodo deposit (`10.5281/zenodo.24720654`), and added `KS2026` to `references.bib`. All six mathematical proof files (`preliminaries.tex`, `rooted.tex`, `global.tex`, `fiveconnected.tex`, `finite.tex`, `deg5_figure.tex`) are byte-identical to the 1 December 2026 audited revision. Rebuilt cleanly to 16 A4 pages with zero warnings and zero overfull/underfull boxes; page 2 was visually inspected.
+
+| File | SHA-256 |
+|---|---|
+| [main.tex](main.tex) | `980db0c33ea718f6c0f740cf722102f7b056afee58b77e3fcc8e5d439b8ac0ef` |
+| [preliminaries.tex](preliminaries.tex) | `9c377ac4f38320866530c488ee042e345cc344793637a3b4dc6e11ab1a744f0c` |
+| [rooted.tex](rooted.tex) | `28e5e000c0c733e8c52aeb7563d245bf716251ceb1f17d096fabf173d361af2c` |
+| [global.tex](global.tex) | `2790207d02c579500e9b191bc563bd8d12b0f60bd00981f06c76ca17c54f0fde` |
+| [fiveconnected.tex](fiveconnected.tex) | `dbbb35a9921cfd5f6993269e2b316105c075a9c2735d47095318df861ea4629e` |
+| [finite.tex](finite.tex) | `51ddb23ddf33e6e6b942d55860f4e6578831b82e01affc9488b05d4fc4818faf` |
+| [deg5_figure.tex](deg5_figure.tex) | `6bd3067d3f1e95a3884dbaeac0dd345d66b8953d8666bc72282c62fa804204ee` |
+| [references.bib](references.bib) | `69ae2ae65b0fed57e4e58d561e9165bdcebc4d80aa686a41c41b6bf288605f59` |
+| [main.pdf](main.pdf) | `f58f4c9779b5f705c622fb15b0a1468abd7840ec86dd56217688d5a371b79047` |
+
 ## Exact revision, 1 December 2026
 
 | File | SHA-256 |
