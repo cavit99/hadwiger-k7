@@ -347,4 +347,60 @@ theorem three_crossed_paths_configuration_minor :
     (fun i => hcomp.2.1.symm ▸ (hω i).2.2.2) (fun i => (hω i).2.1)
     (hcomp.2.1.symm ▸ three_crossings_of_clockwise hcw') ⟨P, fun i => (hω i).1, hd⟩
 
+/-- A gridlet whose two adjacent attachments coincide gives three crossed
+paths. The joined path runs through the shared attachment, which need not
+be retained among the six marked feet. -/
+theorem shared_terminal_gridlet_minor_of_deep_nest :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V : Type} [Finite V] {G : SimpleGraph V}
+      {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)} {s : ℕ}
+      (u v : Fin 4 → V) (P : Fin 4 → Graph V (Sym2 V)),
+      L ≤ s → S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.HasBreadthGe s →
+      S.Ω.IsClockwiseSeq [u 0, u 1, u 2, v 1, v 0, v 3, v 2] →
+      v 1 = u 3 → (∀ i, S.IsOmegaPathWithEnds (P i) (u i) (v i)) →
+      (∀ i j, i ≠ j → ∀ w ∈ V(P i) ∩ V(P j),
+        w = v 1 ∧ w = u 3 ∧ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1))) →
+      IsMinor (clique 6) G := by
+  obtain ⟨L, hL, hm⟩ := three_crossed_paths_minor_of_deep_nest
+  refine ⟨L, hL, ?_⟩
+  intro V _ G S S₀ N s u v P hs hSG hcomp hnest hcw he hP ht
+  let Q := subgraphUnion S.G (P 1) (P 3)
+  have hjoin : V(P 1) ∩ V(P 3) = {v 1} :=
+    subset_antisymm (fun w hw => (ht 1 3 (by decide) w hw).1)
+      (singleton_subset_iff.mpr ⟨(hP 1).1.right_mem, he.symm ▸ (hP 3).1.left_mem⟩)
+  have hQ : IsGraphPathWithEnds S.G Q (u 1) (v 3) :=
+    (hP 1).1.subgraphUnion (he.symm ▸ (hP 3).1) hjoin
+  have hsep {i j : Fin 4} (hne : i ≠ j)
+      (hallow : ¬ ((i = 1 ∧ j = 3) ∨ (i = 3 ∧ j = 1))) : Disjoint V(P i) V(P j) :=
+    Set.disjoint_left.mpr fun w hi hj => hallow (ht i j hne w ⟨hi, hj⟩).2.2
+  have h02 : Disjoint V(P 0) V(P 2) := hsep (by decide) (by decide)
+  have h0Q : Disjoint V(P 0) V(Q) := by
+    rw [show V(Q) = V(P 1) ∪ V(P 3) from vertexSet_subgraphUnion _ _ _]
+    exact disjoint_union_right.mpr ⟨hsep (by decide) (by decide), hsep (by decide) (by decide)⟩
+  have h2Q : Disjoint V(P 2) V(Q) := by
+    rw [show V(Q) = V(P 1) ∪ V(P 3) from vertexSet_subgraphUnion _ _ _]
+    exact disjoint_union_right.mpr ⟨hsep (by decide) (by decide), hsep (by decide) (by decide)⟩
+  let a : Fin 3 → V := ![u 0, u 1, u 2]
+  let b : Fin 3 → V := ![v 0, v 3, v 2]
+  let F : Fin 3 → Graph V (Sym2 V) := ![P 0, Q, P 2]
+  have hcw' : S.Ω.IsClockwiseSeq [a 0, a 1, a 2, b 0, b 1, b 2] := by
+    apply hcw.sublist
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil
+  have hω (i : Fin 3) : S.IsOmegaPathWithEnds (F i) (a i) (b i) := by
+    fin_cases i
+    · exact hP 0
+    · refine ⟨hQ, ?_, (hP 1).2.2.1, (hP 3).2.2.2⟩
+      intro e
+      change u 1 = v 3 at e
+      have hw := (ht 1 3 (by decide) (u 1) ⟨(hP 1).1.left_mem, e.symm ▸ (hP 3).1.right_mem⟩).1
+      exact (hP 1).2.1 hw
+    · exact hP 2
+  have hd : Pairwise fun i j => Disjoint V(F i) V(F j) := by
+    intro i j hne
+    fin_cases i <;> fin_cases j <;>
+      first | exact (hne rfl).elim | exact h02 | exact h02.symm | exact h0Q |
+        exact h0Q.symm | exact h2Q | exact h2Q.symm
+  exact hm a b hs hSG hcomp hnest (fun i => hcomp.2.1.symm ▸ (hω i).2.2.1)
+    (fun i => hcomp.2.1.symm ▸ (hω i).2.2.2) (fun i => (hω i).2.1)
+    (hcomp.2.1.symm ▸ three_crossings_of_clockwise hcw') ⟨F, fun i => (hω i).1, hd⟩
+
 end Paper2.ExtLinkages
