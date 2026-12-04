@@ -61,3 +61,29 @@ public import Paper2.ExtLinkages.DoublecrossCases
 public import Paper2.ExtLinkages.TurtleForkExtraction
 public import Paper2.ExtLinkages.OrientedDoublecross
 public import Paper2.ExtLinkages.BufferedFork
+public import Paper2.ExtLinkages.TurtleMinor
+
+@[expose] public section
+
+namespace Paper2.ExtLinkages
+
+open GraphMinor.GM09
+
+/-- The four oriented society obstructions force a six-clique minor
+in a sufficiently deeply nested society. -/
+theorem kntwlarge_11_1_11_2_oriented :
+    ∃ L : ℕ, 1 ≤ L ∧ ∀ {V E : Type} (S : Society V E),
+      IsNestedSociety S L → HasSocietyObstructionOriented S →
+      IsMinor (clique 6) S.G.toSimpleGraph := by
+  obtain ⟨t, ht, htmin⟩ := turtle_minor_of_nested_society
+  obtain ⟨m, _, hmmin⟩ := crossed_paths_or_gridlet_minor_of_nested_society
+  obtain ⟨d, _, hdmin⟩ := separated_doublecross_minor_of_nested_society
+  refine ⟨max t (max m d), ht.trans (le_max_left _ _), ?_⟩
+  intro V E S hn h
+  rcases h with h | h | h | h
+  · exact htmin S (hn.of_le (le_max_left _ _)) h
+  · exact hmmin S (hn.of_le ((le_max_left _ _).trans (le_max_right _ _))) (Or.inl h)
+  · exact hmmin S (hn.of_le ((le_max_left _ _).trans (le_max_right _ _))) (Or.inr h)
+  · exact hdmin S (hn.of_le ((le_max_right _ _).trans (le_max_right _ _))) h
+
+end Paper2.ExtLinkages

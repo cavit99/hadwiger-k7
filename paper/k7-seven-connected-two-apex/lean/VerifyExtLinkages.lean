@@ -15,6 +15,7 @@ elab "#audit_ext_linkages" : command => do
   if theorems.isEmpty then
     throwError "No public external input proofs found"
   let required := [
+    `Paper2.ExtLinkages.kntwlarge_11_1_11_2_oriented,
     `Paper2.ExtLinkages.oriented_obstruction_minor_transfer,
     `Paper2.ExtLinkages.turtle_minor_transfer,
     `Paper2.ExtLinkages.crossed_paths_or_gridlet_minor_of_nested_society,
@@ -25,6 +26,13 @@ elab "#audit_ext_linkages" : command => do
     `Paper2.ExtLinkages.turtle_neck_path_or_disjoint_split,
     `Paper2.ExtLinkages.turtle_disjoint_bodies_neck_path_minor_of_deep_nest,
     `Paper2.ExtLinkages.turtle_disjoint_bodies_minor_of_nested_society,
+    `Paper2.ExtLinkages.turtle_minor_of_nested_society,
+    `Paper2.ExtLinkages.turtle_clockwise_target_cases,
+    `Paper2.ExtLinkages.opposite_leg_fork_minor_of_nested_labelled_society,
+    `Paper2.ExtLinkages.opposite_leg_fork_template_outer_dichotomy,
+    `Paper2.ExtLinkages.opposite_leg_fork_cylinder_certificate,
+    `Paper2.ExtLinkages.target_special_return_of_no_exterior_leaf_path,
+    `Paper2.ExtLinkages.target_minor_of_deep_nest_without_exterior_leaf_paths,
     `Paper2.ExtLinkages.turtle_fork_with_path_neck_of_intersection,
     `Paper2.ExtLinkages.turtle_middle_attachment_minor_of_deep_nest,
     `Paper2.ExtLinkages.turtle_fork_chord_minor_of_nested_society,

@@ -457,31 +457,4 @@ theorem opposite_leg_fork_cylinder_certificate :
     [18, 19, 20, 6, 14, 7, 0], [8, 22, 1], [21, 2], [4, 3],
     [13, 23, 12, 5], [15, 11, 16, 17, 10, 9]]) ?_ ?_ ?_ <;> decide
 
-/-- The free far end is before the four leg toes when `freeOnLeft` is
-true. Otherwise it is between the last leg toe and the neck start. -/
-def oneLegForkCap (freeOnLeft : Bool) : List (Fin (8 + 2) × Fin (8 + 2)) :=
-  if freeOnLeft then [(1, 3), (2, 8), (8, 4), (5, 7), (6, 9), (9, 8), (9, 0)]
-  else [(0, 8), (8, 2), (1, 3), (5, 7), (6, 9), (9, 8), (9, 4)]
-
-theorem one_leg_fork_cylinder_certificate (freeOnLeft : Bool) :
-    IsMinor (clique 6) (cappedCylinder (rails := 8) (junctions := 2) (oneLegForkCap freeOnLeft)) := by
-  cases freeOnLeft
-  · refine minor_of_lists _ (numberedBags [
-      [18, 10, 2, 24, 0], [16, 17, 11, 4, 3, 9, 1], [12, 7, 13, 5], [14, 25, 6],
-      [15, 8], [23, 22, 21, 20, 19]]) ?_ ?_ ?_ <;> decide
-  · refine minor_of_lists _ (numberedBags [
-      [14, 6, 25, 0], [3, 1], [24, 10, 2], [23, 15, 7, 5, 4], [9, 8],
-      [16, 17, 18, 20, 22, 21, 13, 19, 12, 11]]) ?_ ?_ ?_ <;> decide
-
-/-- The two far body ends flank the four leg toes. The three remaining
-rim vertices are the neck start, the body start, and the neck end. -/
-def boundaryEndsForkCap : List (Fin (9 + 1) × Fin (9 + 1)) :=
-  [(1, 3), (2, 4), (6, 8), (7, 9), (9, 0), (9, 5)]
-
-theorem boundary_ends_fork_cylinder_certificate :
-    IsMinor (clique 6) (cappedCylinder (rails := 9) (junctions := 1) boundaryEndsForkCap) := by
-  refine minor_of_lists _ (numberedBags [
-    [22, 21, 12, 3, 1, 9, 0], [5, 4, 11, 2], [8, 6], [16, 27, 7],
-    [23, 24, 17, 25, 26, 18, 20, 19, 10], [15, 14, 13]]) ?_ ?_ ?_ <;> decide
-
 end Paper2.ExtLinkages
