@@ -390,22 +390,19 @@ theorem nearlyRural_or_obstruction_of_windmill_in_linked_truncation {m : ℕ} {x
   obtain ⟨_, _, _, _, _, hW⟩ := hlink.lift_windmill htr h
   exact nearlyRural_or_obstruction_of_large_windmill hW hc hm
 
-/-- There is a smallest planar truncation among those with an ordered
-linkage of their full boundary. Any further planar truncation carrying
-such a linkage has at least as many vertices. -/
-theorem exists_minimum_ordered_linked_planarTruncation {k : ℕ}
-    (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) :
+private theorem exists_minimum_ordered_linked_planarTruncation_satisfying {k : ℕ}
+    (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) (P : Society V E → Prop) (hP : P S) :
     ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
-      ∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+      P U ∧ ∀ (W : Society V E) (I : Neighborhood V E), P W → IsPlanarTruncation U W I →
         HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard := by
   classical
   let candidate (v : ℕ) := ∃ U : Society V E, ∃ N,
-    IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧ V(U.G).ncard = v
+    IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧ P U ∧ V(U.G).ncard = v
   have hex : ∃ v, candidate v := by
     obtain ⟨N, hN⟩ := exists_reflexive_planarTruncation S
-    exact ⟨_, S, N, hN, HasOrderedTruncationLinkage.refl S, rfl⟩
-  obtain ⟨U, N, hN, hlink, he⟩ := Nat.find_spec hex
-  refine ⟨U, N, hN, hlink, fun W I hI hlink' => ?_⟩
+    exact ⟨_, S, N, hN, HasOrderedTruncationLinkage.refl S, hP, rfl⟩
+  obtain ⟨U, N, hN, hlink, hPU, he⟩ := Nat.find_spec hex
+  refine ⟨U, N, hN, hlink, hPU, fun W I hPW hI hlink' => ?_⟩
   have hne : U.Ω.bar.Nonempty := by
     rcases U.Ω.bar.eq_empty_or_nonempty with hbar | hbar
     · have hh := hcos U N hN
@@ -414,6 +411,28 @@ theorem exists_minimum_ordered_linked_planarTruncation {k : ℕ}
     · exact hbar
   obtain ⟨J, hJ⟩ := hN.trans hI hne
   rw [he]
-  exact Nat.find_min' hex ⟨W, J, hJ, hlink.trans hlink' hN hI.1, rfl⟩
+  exact Nat.find_min' hex ⟨W, J, hJ, hlink.trans hlink' hN hI.1, hPW, rfl⟩
+
+/-- There is a smallest planar truncation among those with an ordered
+linkage of their full boundary. Any further planar truncation carrying
+such a linkage has at least as many vertices. -/
+theorem exists_minimum_ordered_linked_planarTruncation {k : ℕ}
+    (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) :
+    ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
+      ∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard := by
+  obtain ⟨U, N, hN, hlink, _, hmin⟩ :=
+    exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun _ => True) trivial
+  exact ⟨U, N, hN, hlink, fun W I => hmin W I trivial⟩
+
+/-- Minimising among ordered linked truncations of fixed nest depth
+permits descent by any further truncation that retains that depth. -/
+theorem exists_minimum_nested_ordered_linked_planarTruncation {k s : ℕ}
+    (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) (hn : IsNestedSociety S s) :
+    ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
+      IsNestedSociety U s ∧ ∀ (W : Society V E) (I : Neighborhood V E), IsNestedSociety W s →
+        IsPlanarTruncation U W I → HasOrderedTruncationLinkage U W →
+        V(U.G).ncard ≤ V(W.G).ncard :=
+  exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun U => IsNestedSociety U s) hn
 
 end Paper2.ExtKNTW18
