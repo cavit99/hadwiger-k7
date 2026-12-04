@@ -3,6 +3,10 @@ module
 public import Paper2.ExtKNTW18Nest.RingReplacement
 import Paper2.ExtKNTW18Leaps.BandContacts
 import Paper2.ExtKNTW18Nest.EarSchedule
+import GraphMinor.GM07.CuffLayers
+import GraphMinor.GM07.Section8
+import GraphMinor.GM03.Section2a
+import GraphMinor.GM19.Sides
 import GraphMinor.GM16.ProperBridgeIntersections
 import Mathlib.Algebra.Group.Fin.Basic
 
@@ -14,6 +18,91 @@ open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
 open Paper2.ExtKNTW18 Paper2.ExtKNTW18Leaps
 
 variable {V E : Type}
+
+private theorem slit_in_path_connected_set {T : Type} [TopologicalSpace T] [T2Space T]
+    (hS : IsClosedSurface T) {D E X : Set T} (hD : IsClosedDisc D) (hE : IsClosedDisc E)
+    (hDE : Disjoint D E) (hX : IsPathConnected X) {p a : T}
+    (hp : p ∈ X) (hpD : p ∈ D) (ha : a ∈ X) (haE : a ∈ E) :
+    ∃ L ⊆ X, ∃ x y, IsLineWithEnds L x y ∧ x ∈ discBd D ∧ y ∈ discBd E ∧
+      L ∩ D = {x} ∧ L ∩ E = {y} := by
+  obtain ⟨γ, hγ⟩ := hX.joinedIn p hp a ha
+  let Y := range γ
+  have hY : Y ⊆ X := range_subset_iff.mpr hγ
+  have hYc : IsClosed Y := (isCompact_range γ.continuous).isClosed
+  have hpY : p ∈ Y := ⟨0, γ.source⟩
+  have haY : a ∈ Y := ⟨1, γ.target⟩
+  obtain ⟨L, x, y, hLY, hx, hy, hL, hLD, hLE⟩ :=
+    GM07.exists_connecting_line_between_disjoint_closed
+      (GM07.IsPathConnected.isArcConnected (isPathConnected_range γ.continuous))
+      (inter_subset_left : Y ∩ D ⊆ Y) (inter_subset_left : Y ∩ E ⊆ Y)
+      (hYc.inter hD.isClosed) (hYc.inter hE.isClosed)
+      ⟨p, hpY, hpD⟩ ⟨a, haY, haE⟩ (hDE.mono inter_subset_right inter_subset_right)
+  have heq (A : Set T) : L ∩ A = L ∩ (Y ∩ A) :=
+    subset_antisymm (fun _ h => ⟨h.1, hLY h.1, h.2⟩) (fun _ h => ⟨h.1, h.2.2⟩)
+  rw [← heq D] at hLD
+  rw [← heq E] at hLE
+  have hdense := GM11.closure_sdiff_pair hL
+  have hbd {A : Set T} (hA : IsClosedDisc A) {z : T} (hzL : z ∈ L)
+      (hz : z = x ∨ z = y) (hzA : z ∈ A) (he : L ∩ A = {z}) : z ∈ discBd A := by
+    rw [← GM11.IsClosedDisc.frontier_eq_discBd hS hA, hA.isClosed.frontier_eq]
+    refine ⟨hzA, fun hi => ?_⟩
+    obtain ⟨w, hwA, hwL⟩ := mem_closure_iff.mp (hdense.symm ▸ hzL) _ isOpen_interior hi
+    have hw : w = z := mem_singleton_iff.mp
+      (he ▸ (show w ∈ L ∩ A from ⟨hwL.1, interior_subset hwA⟩))
+    exact hwL.2 (hw ▸ hz)
+  exact ⟨L, hLY.trans hY, x, y, hL,
+    hbd hD hL.left_mem (Or.inl rfl) hx.2 hLD, hbd hE hL.right_mem (Or.inr rfl) hy.2 hLE, hLD, hLE⟩
+
+/-- The slit of an annular drawing can avoid the drawing except for
+its inner end if every circuit bounding the outer region and
+separating the caps has a vertex on the inner cap. -/
+theorem exists_annular_slit {T : Type} [TopologicalSpace T] [T2Space T]
+    (hS : IsClosedSurface T) (hSphere : IsSphere T) (M : Drawing T)
+    {D E : Set T} (hD : IsClosedDisc D) (hE : IsClosedDisc E) (hDE : Disjoint D E)
+    (hDoff : Disjoint (discInt D) M.U) (hEoff : Disjoint (discInt E) M.U)
+    (hfoot : ∀ p ∈ discInt D, ∀ a ∈ discInt E, ∀ (J : Drawing T) (F : Set T),
+      J.IsCircuit → J.IsSubdrawing M →
+      IsClosedDisc F → discBd F = J.U → a ∈ F → p ∉ F → (J.V ∩ discBd D).Nonempty) :
+    ∃ L x y, IsLineWithEnds L x y ∧ x ∈ discBd D ∧ y ∈ discBd E ∧
+      L ∩ D = {x} ∧ L ∩ E = {y} ∧ L ∩ M.U ⊆ M.V ∩ {x} := by
+  have : ConnectedSpace T := (GM11.IsSphere.isClosedSurface hSphere).2
+  have : LocallyConnectedSpace T := GM11.IsClosedSurface.locallyConnectedSpace hS
+  obtain ⟨p, hp⟩ := hD.nonempty_discInt
+  obtain ⟨a, ha⟩ := hE.nonempty_discInt
+  obtain ⟨P, hP, hpP⟩ := GM11.exists_region_of_notMem (Set.disjoint_left.mp hDoff hp)
+  obtain ⟨A, hA, haA⟩ := GM11.exists_region_of_notMem (Set.disjoint_left.mp hEoff ha)
+  by_cases he : P = A
+  · rw [← he] at haA
+    have hpath := GM11.isPathConnected_of_isOpen hS (GM11.region_isOpen hP)
+      (GM11.region_isPreconnected hP) ⟨p, hpP⟩
+    obtain ⟨L, hLP, x, y, hL, hx, hy, hLD, hLE⟩ :=
+      slit_in_path_connected_set hS hD hE hDE hpath hpP (discInt_subset _ hp) haA (discInt_subset _ ha)
+    exact ⟨L, x, y, hL, hx, hy, hLD, hLE,
+      fun v hv => (GM11.region_subset hP (hLP hv.1) hv.2).elim⟩
+  have hfar : P ∉ GM07.regLayer M A 0 := he
+  obtain ⟨J, F, hJ, hJB, hF, hFbd, haF, hpF⟩ :=
+    GM07.exists_layer_circuit hS hSphere hA hP haA hpP hfar
+  have hJM : J.IsSubdrawing M := hJB.trans (Drawing.span_isSubdrawing M _ _)
+  obtain ⟨v, hvJ, hvD⟩ := hfoot p hp a ha J F hJ hJM hF hFbd haF hpF
+  have hvM : v ∈ M.V := hJM.1 hvJ
+  have hvA : v ∈ closure A := by
+    have h := GM07.boundary_subset_regions hS (hJB.U_subset (J.V_subset_U hvJ))
+    simpa [GM07.regLayer] using h
+  have hDP : discInt D ⊆ P := GM11.subset_region hP hD.isPreconnected_discInt hDoff hp hpP
+  have hvP := closure_mono hDP (hD.subset_closure_discInt (discBd_subset _ hvD))
+  have hpath : IsPathConnected (insert v P ∪ insert v A) :=
+    (GM07.isPathConnected_insert_region_surface hS hP hvM hvP).union
+      (GM07.isPathConnected_insert_region_surface hS hA hvM hvA) ⟨v, mem_insert _ _, mem_insert _ _⟩
+  obtain ⟨L, hLX, x, y, hL, hx, hy, hLD, hLE⟩ :=
+    slit_in_path_connected_set hS hD hE hDE hpath
+      (Or.inl (mem_insert_of_mem _ hpP)) (discInt_subset _ hp)
+      (Or.inr (mem_insert_of_mem _ haA)) (discInt_subset _ ha)
+  refine ⟨L, x, y, hL, hx, hy, hLD, hLE, ?_⟩
+  rintro z ⟨hzL, hzM⟩
+  have hz : z = v := ((hLX hzL).elim
+    (fun h => h.resolve_right (fun h => GM11.region_subset hP h hzM))
+    (fun h => h.resolve_right (fun h => GM11.region_subset hA h hzM)))
+  exact ⟨hz ▸ hvM, hLD ▸ ⟨hzL, hz ▸ discBd_subset _ hvD⟩⟩
 
 private theorem annular_block_adjoint {p q : ℕ} {b : Fin (q + 1) → Fin (p + 1)}
     (hb : Monotone b) (hLast : b (Fin.last q) = Fin.last p) :
@@ -461,6 +550,168 @@ theorem separating_annular_circuit_meets_old_frontier
     have hG : graphInDisc P.Γ W.disc ≤ coreInDisc S U P W.disc :=
       le_subgraphUnion_right hcomp.1.1.1 ((graphInDisc_le P.Γ _).trans hcomp.1.1.2.1)
     exact (Set.disjoint_left.mp hedges he (hG.edgeSet_mono heG)).elim
+
+private theorem onePoint_exterior_cap {R : Set EuclideanPlane} (hR : IsClosedDisc R) :
+    ∃ K : Set (OnePoint EuclideanPlane), IsClosedDisc K ∧
+      discBd K = OnePoint.some '' discBd R ∧
+      OnePoint.some '' R ∪ K = univ ∧ OnePoint.some '' R ∩ K = discBd K := by
+  let ι : EuclideanPlane → OnePoint EuclideanPlane := OnePoint.some
+  have hι := OnePoint.isOpenEmbedding_coe (X := EuclideanPlane)
+  have hs : IsSphere (OnePoint EuclideanPlane) := ⟨Homeomorph.refl _⟩
+  obtain ⟨hR', hbR'⟩ := isClosedDisc_image_injOn hR hR.isCompact
+    hι.continuous.continuousOn hι.injective.injOn
+  obtain ⟨A, B, _, hA, hB, hAb, hBb, hcover, hmeet, _, hu⟩ :=
+    sphere_disc (OnePoint EuclideanPlane) hs (discBd (ι '' R)) hR'.isOArc_discBd
+  rcases hu _ hR' rfl with h | h
+  · exact ⟨B, hB, hBb.trans hbR', h ▸ hcover, by rw [h, hmeet, hBb]⟩
+  · exact ⟨A, hA, hAb.trans hbR', h ▸ (union_comm B A ▸ hcover),
+      by rw [h, inter_comm, hmeet, hAb]⟩
+
+/-- In a strictly nested annulus, delete the old core edges and the
+ring edges from the shell. The remaining drawing has a slit between
+the banks meeting it only, possibly, at its inner end vertex. -/
+theorem exists_strict_annular_shell_slit
+    (hcomp : S.IsComposition U N) (P : Presentation N)
+    {s d : ℕ} {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) {i : Fin s}
+    (hprior : ∀ j < i, R j ⊆ W.disc)
+    (hR : IsClosedDisc (R i)) (hW : W.disc ⊆ interior (R i))
+    (hC : IsGraphCircuit N.G (C i)) (hCbd : discBd (R i) = graphDrawingSubgraphU P.Γ (C i))
+    (hmin : ∀ (J : Graph V E) (F : Set EuclideanPlane), IsGraphCircuit N.G J →
+      IsClosedDisc F → discBd F = graphDrawingSubgraphU P.Γ J →
+      P.Δ₀ ⊆ F → F ⊆ R i → (∀ j < i, R j ⊆ interior F) → F = R i)
+    {B : Graph V E} (hB : B ≤ N.G)
+    (hband : graphDrawingSubgraphU P.Γ B ⊆ R i \ interior W.disc)
+    (hBold : Disjoint E(B) E(coreInDisc S U P W.disc)) (hBring : Disjoint E(B) E(C i)) :
+    ∃ (K L : Set (OnePoint EuclideanPlane)) (x y : OnePoint EuclideanPlane),
+      IsClosedDisc K ∧ discBd K = OnePoint.some '' discBd (R i) ∧
+      OnePoint.some '' (R i) ∪ K = univ ∧ OnePoint.some '' (R i) ∩ K = discBd K ∧
+      IsLineWithEnds L x y ∧ x ∈ OnePoint.some '' discBd W.disc ∧ y ∈ discBd K ∧
+      L ∩ (OnePoint.some '' W.disc) = {x} ∧ L ∩ K = {y} ∧
+      ∀ z ∈ L ∩ (OnePoint.some '' graphDrawingSubgraphU P.Γ B),
+        z = x ∧ ∃ v ∈ V(B), z = OnePoint.some (vertexPt P.Γ v) := by
+  classical
+  let ι : EuclideanPlane → OnePoint EuclideanPlane := OnePoint.some
+  have hι := OnePoint.isOpenEmbedding_coe (X := EuclideanPlane)
+  have hs : IsSphere (OnePoint EuclideanPlane) := ⟨Homeomorph.refl _⟩
+  have hS := (GM11.IsSphere.isClosedSurface hs).1
+  obtain ⟨K, hK, hbK, hcov, hcap⟩ := onePoint_exterior_cap hR
+  obtain ⟨hD, hbD⟩ := isClosedDisc_image_injOn W.closedDisc W.closedDisc.isCompact
+    hι.continuous.continuousOn hι.injective.injOn
+  obtain ⟨Γ₀, hΓ₀, _, _, hΓ₀v, _, _, hΓ₀sub⟩ := GraphDrawing.ofSubgraph P.Γ hB
+  have hcompact := hR.isCompact.of_isClosed_subset Γ₀.drawing.isClosed_U
+    (hΓ₀.symm ▸ hband.trans sdiff_subset)
+  obtain ⟨Γ₁, hΓ₁, _, hΓ₁v, _, _, hΓ₁sub⟩ := GraphDrawing.transportOn Γ₀ hcompact
+    (f := ι) hι.continuous.continuousOn hι.injective.injOn
+  have hΓband : Γ₁.drawing.U ⊆ ι '' (R i \ interior W.disc) := by
+    rw [hΓ₁, hΓ₀]
+    exact image_mono hband
+  have hDK : Disjoint (ι '' W.disc) K := Set.disjoint_left.mpr (by
+    rintro _ ⟨z, hzD, rfl⟩ hzK
+    have hzB := hbK ▸ (hcap ▸ (show ι z ∈ (ι '' R i) ∩ K from
+      ⟨mem_image_of_mem _ (interior_subset (hW hzD)), hzK⟩) : ι z ∈ discBd K)
+    obtain ⟨q, hq, heq⟩ := hzB
+    have : z ∈ frontier (R i) := frontier_eq_discBd_plane hR ▸ (hι.injective heq ▸ hq)
+    exact this.2 (hW hzD))
+  have hDoff : Disjoint (discInt (ι '' W.disc)) Γ₁.drawing.U := Set.disjoint_left.mpr (by
+    rintro _ hz hU
+    obtain ⟨z, hzR, rfl⟩ := hΓband hU
+    have hzD : z ∈ W.disc := by
+      obtain ⟨q, hq, heq⟩ := hz.1
+      exact hι.injective heq ▸ hq
+    exact hz.2 (hbD.symm ▸ mem_image_of_mem ι
+      (frontier_eq_discBd_plane W.closedDisc ▸ ⟨subset_closure hzD, hzR.2⟩)))
+  have hKoff : Disjoint (discInt K) Γ₁.drawing.U := Set.disjoint_left.mpr (by
+    intro z hz hU
+    exact hz.2 (hcap ▸ ⟨image_mono sdiff_subset (hΓband hU), hz.1⟩))
+  obtain ⟨Ainf, hAinf, _⟩ := GM11.exists_region_of_notMem
+    (Γ := Γ₁.drawing) (x := OnePoint.infty) (by rw [hΓ₁]; simp [ι])
+  let M : GM03.PlanarDrawing B := ⟨OnePoint EuclideanPlane, hS, hs, Γ₁, Ainf, hAinf⟩
+  have hfoot : ∀ p ∈ discInt (ι '' W.disc), ∀ a ∈ discInt K,
+      ∀ (J' : Drawing (OnePoint EuclideanPlane)) (F' : Set (OnePoint EuclideanPlane)),
+        J'.IsCircuit → J'.IsSubdrawing Γ₁.drawing → IsClosedDisc F' → discBd F' = J'.U →
+        a ∈ F' → p ∉ F' → (J'.V ∩ discBd (ι '' W.disc)).Nonempty := by
+    intro p hp a ha J' F' hJ' hJ'Γ hF' hbF' haF' hpF'
+    have htypes := GM03.nonempty_of_circuit_subdrawing M hJ' hJ'Γ
+    let : Nonempty V := htypes.1
+    let : Nonempty E := htypes.2
+    let m := GM03.gmap_of_planarDrawing M
+    let J := m.sub J'.toGraph
+    have hC' := GM14.isGraphCircuit_of_isCircuit hJ' hJ'Γ
+    have hJB := m.circuit hC'
+    have hJN : IsGraphCircuit N.G J := ⟨hJB.1.trans hB, hJB.2⟩
+    have hJU' : graphDrawingSubgraphU Γ₁ J = J'.U :=
+      GM03.graphDrawingSubgraphU_gmap_sub M hJ'Γ hC'.1
+    rw [hΓ₁sub, hΓ₀sub J hJB.1] at hJU'
+    have hJO : IsOArc (graphDrawingSubgraphU P.Γ J) := by
+      obtain ⟨φ⟩ := GM11.IsCircuit.isOArc_U hJ'
+      exact ⟨(φ.trans (Homeomorph.setCongr hJU'.symm)).trans
+        (hι.isEmbedding.homeomorphImage _).symm⟩
+    have hShell := (graphDrawingSubgraphU_mono P.Γ hJB.1).trans hband
+    obtain ⟨F, ⟨hFR, hF, hbF, -⟩, -⟩ :=
+      disc_oArc (R i) (graphDrawingSubgraphU P.Γ J) hR (hShell.trans sdiff_subset) hJO
+    obtain ⟨hFs, hbFs⟩ := isClosedDisc_image_injOn hF hF.isCompact
+      hι.continuous.continuousOn hι.injective.injOn
+    have hbFs' : discBd (ι '' F) = J'.U := hbFs.trans ((congrArg (image ι) hbF).trans hJU')
+    have haFs : a ∉ ι '' F := fun h => ha.2
+      (hcap ▸ ⟨image_mono hFR h, ha.1⟩)
+    obtain ⟨F₁, F₂, _, _, _, _, _, hcover, _, _, huniq⟩ :=
+      sphere_disc (OnePoint EuclideanPlane) hs J'.U (GM11.IsCircuit.isOArc_U hJ')
+    have hpFs : p ∈ ι '' F := by
+      have hne : ι '' F ≠ F' := fun h => haFs (h.symm ▸ haF')
+      have hp12 : p ∈ F₁ ∪ F₂ := hcover ▸ mem_univ _
+      rcases huniq _ hFs hbFs' with hf | hf <;> rcases huniq _ hF' hbF' with hg | hg
+      · exact (hne (hf.trans hg.symm)).elim
+      · exact hf.symm ▸ hp12.resolve_right (fun h => hpF' (hg.symm ▸ h))
+      · exact hf.symm ▸ hp12.resolve_left (fun h => hpF' (hg.symm ▸ h))
+      · exact (hne (hf.trans hg.symm)).elim
+    have hne : F ≠ R i := by
+      intro h
+      obtain ⟨e, he⟩ := hC.edgeSet_nonempty
+      have heN := hC.1.edgeSet_mono he
+      obtain ⟨z, hz⟩ := (graphDrawingEdgeSet_mem P.Γ heN).2.2.1.isConnected.nonempty
+      have hzC : z ∈ graphDrawingSubgraphU P.Γ (C i) :=
+        Or.inr (mem_iUnion₂.mpr ⟨e, he, subset_closure hz⟩)
+      have hzJ : z ∈ graphDrawingSubgraphU P.Γ J := hbF ▸ (h.symm ▸ (hCbd.symm ▸ hzC))
+      rcases mem_subgraphU_cases P.Γ hJN.1 hzJ with ⟨u, hu, rfl⟩ | ⟨f, hf, hzf, _⟩
+      · exact edgeSet_disjoint_V P.Γ heN hz (vertexPt_mem_V P.Γ (hJN.1.vertexSet_mono hu))
+      · have hef := eq_of_mem_edgeSet P.Γ heN (hJN.1.edgeSet_mono hf) hz hzf
+        exact Set.disjoint_left.mp hBring (hJB.1.edgeSet_mono (hef.symm ▸ hf)) he
+    have hsep : Disjoint (interior W.disc) (discBd F) := Set.disjoint_left.mpr
+      fun z hz hz' => (hShell (hbF ▸ hz')).2 hz
+    have hinside : (interior W.disc ∩ F).Nonempty := by
+      obtain ⟨z, hzF, rfl⟩ := hpFs
+      obtain ⟨w, hwD, heq⟩ := hp.1
+      refine ⟨z, ?_, hzF⟩
+      have hzD : z ∈ W.disc := hι.injective heq ▸ hwD
+      rw [interior_eq_discInt_plane W.closedDisc]
+      exact ⟨hzD, fun hz => hp.2 (hbD.symm ▸ mem_image_of_mem ι hz)⟩
+    obtain ⟨v, hv, hvΩ⟩ := separating_annular_circuit_meets_old_frontier hcomp P W
+      hprior hmin hJN hF hbF hFR hne hsep hinside (hBold.mono_left hJB.1.edgeSet_mono)
+    have hvB := hJB.1.vertexSet_mono hv
+    obtain ⟨z, hz, hzv⟩ : ∃ z ∈ J'.V, GM03.drawingInvV M z = v := hv
+    have hzM : z ∈ V(M.drawing.toGraph) := hJ'Γ.1 hz
+    have hvz : (Γ₁.iso.vertexEquiv ⟨v, hvB⟩).1 = z := by
+      have heq : (⟨v, hvB⟩ : V(B)) = Γ₁.iso.vertexEquiv.symm ⟨z, hzM⟩ := by
+        apply Subtype.ext
+        simpa [GM03.drawingInvV, hzM, M] using hzv.symm
+      rw [heq, Equiv.apply_symm_apply]
+    have hdraw (v : V(B)) : (Γ₁.iso.vertexEquiv v).1 = ι (vertexPt P.Γ v.1) := by
+      rw [hΓ₁v, hΓ₀v, vertexEquiv_eq_vertexPt]
+    refine ⟨z, hz, hbD.symm ▸ ?_⟩
+    refine ⟨vertexPt P.Γ v, ?_, (hdraw ⟨v, hvB⟩).symm.trans hvz⟩
+    exact frontier_eq_discBd_plane W.closedDisc ▸
+      (W.boundary ▸ hvΩ).2 ((mem_vertexSet_iff P.Γ (hB.vertexSet_mono hvB)).mpr rfl)
+  obtain ⟨L, x, y, hL, hx, hy, hLD, hLK, hLΓ⟩ :=
+    exists_annular_slit hS hs Γ₁.drawing hD hK hDK hDoff hKoff hfoot
+  refine ⟨K, L, x, y, hK, hbK, hcov, hcap, hL, hbD ▸ hx, hy, hLD, hLK, ?_⟩
+  intro z hz
+  have hz' := hLΓ ⟨hz.1, (hΓ₁.trans (congrArg (image ι) hΓ₀)).symm ▸ hz.2⟩
+  obtain ⟨v, hv⟩ := Γ₁.iso.vertexEquiv.surjective ⟨z, hz'.1⟩
+  refine ⟨hz'.2, v.1, v.2, ?_⟩
+  change z = ι (vertexPt P.Γ v.1)
+  calc z = (Γ₁.iso.vertexEquiv v).1 := (congrArg Subtype.val hv).symm
+    _ = ι (vertexPt P.Γ v.1) := by rw [hΓ₁v, hΓ₀v, vertexEquiv_eq_vertexPt]
 
 /-- Replacing a cut by a ring that has no edge in the cut strictly
 improves the score if the annular transfer adds at most two vertices
