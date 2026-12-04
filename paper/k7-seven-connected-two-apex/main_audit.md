@@ -2,37 +2,37 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (unconditional Four Colour integration)
+## Exact revision, 4 December 2026 (Norin–Thomas wording)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `810c5760669678639c67f5f7c83240d2b345c28c2a612db7d9f438734f7ba86c` |
+| [main.tex](main.tex) | `1015a9eabf8351f87881e2f18a20b220f07629f6a314834fd7ff6775c098496a` |
 | [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
 | [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
 | [high_tangle.tex](high_tangle.tex) | `f64f5a9ae94930bc54b571e139b6b1b1e36e11e2e7aefeca9d5b7b09b0d0810d` |
 | [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
 | [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
-| [main.pdf](main.pdf) | `eff6fea574da66122ec17582c2d58f81a455f4a61e5eeb98f3d34b119f12254f` |
+| [main.pdf](main.pdf) | `14a68446270d3313329c25cd7cd9343e65cbcd387fe29dda30ab599d809f32b7` |
 | [Lean referee guide](lean/README.md) | `9d9d792c279ab4aa681d5bc95f65eefd74cd3bf5c6db24103cddb56a796d9a45` |
 
-This reseal updates the abstract, formal verification section and referee guide
-for the Four Colour integration. The mathematical audit below records the
-review at `71a67cf0`. The subsequent prose and figure polish is recorded at
-`d7a14418`.
+This reseal clarifies the structural announcement and the attribution of the
+two-pinwheel theorems in the introduction. The Four Colour integration is
+recorded at `4847f296`. The mathematical audit below records the review at
+`71a67cf0`. The subsequent prose and figure polish is recorded at `d7a14418`.
 
 The PDF has 44 A4 pages and six figures. The final Tectonic and BibTeX logs
 show zero errors, undefined references or citations, multiply defined labels,
-hyperref warnings or overfull horizontal or vertical boxes. Four underfull
-vertical boxes remain. All 44 pages were rendered. Pages 1 and 42–44 changed
-relative to the preceding seal and were inspected. The other 40 rendered pages
-were identical. All 26 entries in the referee guide's verification map match
-the final `main.aux`.
+hyperref warnings or overfull horizontal or vertical boxes. The four underfull
+vertical box diagnostics match the preceding build. All 44 pages were
+rendered. Pages 2 and 3 changed relative to the preceding seal and were
+inspected. The other 42 rendered pages were identical. The referee guide's
+26 verification map entries were checked at `4847f296`.
 
 The local Zenodo/arXiv bundle contains a byte-identical PDF and seven files
 at the archive root, including the generated `main.bbl`. A standalone build
 from the extracted archive produced 44 pages with matching extracted text,
 auxiliary file and bibliography. The source archive's SHA-256 is
-`45661962819120bb82c2e25285bc773758eb41f1c7ae1899e87bc42e0ce18ecb`.
+`1fffa56913a3313655cf0ecf8d1c64cbb6ed3d9ad9ae4cef230330c15219951e`.
 
 ### Phase 1–3 manuscript polish and cold re-audits
 
