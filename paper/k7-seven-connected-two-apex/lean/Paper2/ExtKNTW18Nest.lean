@@ -30,6 +30,7 @@ public import Paper2.ExtKNTW18Nest.AnnularRootSlots
 public import Paper2.ExtKNTW18Nest.AnnularSplice
 public import Paper2.ExtKNTW18Nest.AnnularMaximisation
 public import Paper2.ExtKNTW18Nest.AnnularCompatible
+public import Paper2.ExtKNTW18Nest.AnnularPinchedFinish
 public import Paper2.ExtKNTW18Nest.AnnularFootMerge
 public import Paper2.ExtKNTW18Nest.CapDeletion
 public import Paper2.ExtKNTW18Nest.RetainedEarWeights

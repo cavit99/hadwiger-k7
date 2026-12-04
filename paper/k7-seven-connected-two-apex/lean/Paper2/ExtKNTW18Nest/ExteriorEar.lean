@@ -141,7 +141,7 @@ theorem WeightedCut.improve_at_retained_ear (hcomp : S.IsComposition U N)
     hfirst ▸ hlast ▸ hH.line
   have hnew := consecutive_ring_edges_of_bank_order P.Γ (hC i) (hR i) (hbd i)
     hc w hw hwV q hq hline hwc' hr hadj
-  obtain ⟨Qbank, f, aL, hQbank, hcQ, _, hf, hfLast, hcover, hroot, hport, hbudget, hzero, hreach⟩ :=
+  obtain ⟨Qbank, f, aL, hQbank, hcQ, _, hf, hfLast, hcover, hroot, hport, hbudget, hzero, hreach, _⟩ :=
     schedule_retained_ear_from_banks P.Γ N.finite_V N.finite_E F W.closedDisc (hR i) W.normal
       hRc hcs hj (hC i) (hbd i) hfeet
       (fun hQ hne hV hE hR hD => hconv hQ hne hV hE hR (hD.mono_right sdiff_subset))

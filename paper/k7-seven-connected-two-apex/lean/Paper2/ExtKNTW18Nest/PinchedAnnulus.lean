@@ -761,30 +761,8 @@ theorem exists_opened_pinched_annulus {T : Type} [TopologicalSpace T] [T2Space T
     open_annular_shell_drawing hS hs M hD hK hDK hDoff hKoff hnD hnK hL hxD hyK hLD hLK hLM
   let := tY
   have : T2Space Y := hY.2.1
-  have hxy : x ≠ y := fun h => hyU (h ▸ M.V_subset_U hxM)
   have hAY : A ⊆ bd Y := fun z hz =>
     hbd.symm ▸ Or.inr (hAB ▸ Or.inl hz : z ∈ f ⁻¹' L)
-  have hBY : B ⊆ bd Y := fun z hz =>
-    hbd.symm ▸ Or.inr (hAB ▸ Or.inr hz : z ∈ f ⁻¹' L)
-  obtain ⟨a, b, ha, hb, hax, hby, hAl, H', hH'V, hH'E, hHH', hab⟩ :=
-    add_slit_edge_of_projection M H hf hHp hHV hA hAY hL hxy hAf hxM (hLM.trans inter_subset_right)
-  obtain ⟨c, d, hc, _, hcx, hdy, hBl⟩ := lift_slit_line_with_ends hf hB hL hBf
-  obtain ⟨eI, heI⟩ := hhome D x (Or.inl ⟨rfl, rfl⟩)
-  obtain ⟨eO, heO⟩ := hhome K y (Or.inr ⟨rfl, rfl⟩)
-  let I := f ⁻¹' (discBd D \ {x})
-  let O := f ⁻¹' (discBd K \ {y})
-  have hparts : bd Y \ (A ∪ B) = I ∪ O := by
-    rw [hAB, hbd]
-    ext z
-    change (f z ∈ (discBd D ∪ discBd K ∪ L) ∧ f z ∉ L) ↔ f z ∈ (discBd D \ {x}) ∪ (discBd K \ {y})
-    constructor
-    · rintro ⟨(hz | hz) | hz, hn⟩
-      · exact Or.inl ⟨hz, fun h => hn (h.symm ▸ hL.left_mem)⟩
-      · exact Or.inr ⟨hz, fun h => hn (h.symm ▸ hL.right_mem)⟩
-      · exact (hn hz).elim
-    · rintro (⟨hz, hn⟩ | ⟨hz, hn⟩)
-      · exact ⟨Or.inl (Or.inl hz), fun hl => hn (hLD ▸ ⟨hl, discBd_subset D hz⟩)⟩
-      · exact ⟨Or.inl (Or.inr hz), fun hl => hn (hLK ▸ ⟨hl, discBd_subset K hz⟩)⟩
   have hP' : IsOArc (bd Y) := by
     have heq : discBd (univ : Set Y) = bd Y := by
       ext z
@@ -794,32 +772,20 @@ theorem exists_opened_pinched_annulus {T : Type} [TopologicalSpace T] [T2Space T
       · intro hz
         exact ⟨⟨z, mem_univ _⟩, (mem_bd_sub isOpen_univ).mpr hz, rfl⟩
     exact heq ▸ hdisc.isOArc_discBd
-  have hxK : x ∉ discBd K := fun h => disjoint_left.mp hDK (discBd_subset D hxD) (discBd_subset K h)
-  have hyD : y ∉ discBd D := fun h => disjoint_left.mp hDK (discBd_subset D h) (discBd_subset K hyK)
-  have hI : MapsTo f I (discBd D) := fun _ hz => hz.1
-  have hO : MapsTo f O (discBd K) := fun _ hz => hz.1
-  have haI : a ∈ closure I := slit_end_mem_cuff_closure hf hP' hAl hAY hBl.isCompact.isClosed
-    hdis hparts hK.isOArc_discBd.isCompact.isClosed hO (hax.symm ▸ hxK)
-  have hbO : b ∈ closure O := slit_end_mem_cuff_closure hf hP' hAl.symm hAY hBl.isCompact.isClosed
-    hdis (hparts.trans (union_comm I O)) hD.isOArc_discBd.isCompact.isClosed hI (hby.symm ▸ hyD)
-  have hcI : c ∈ closure I := slit_end_mem_cuff_closure hf hP' hBl hBY hAl.isCompact.isClosed
-    hdis.symm ((congrArg (fun Z => bd Y \ Z) (union_comm B A)).trans hparts)
-    hK.isOArc_discBd.isCompact.isClosed hO (hcx.symm ▸ hxK)
-  have hdO : d ∈ closure O := slit_end_mem_cuff_closure hf hP' hBl.symm hBY hAl.isCompact.isClosed
-    hdis.symm ((congrArg (fun Z => bd Y \ Z) (union_comm B A)).trans (hparts.trans (union_comm I O)))
-    hD.isOArc_discBd.isCompact.isClosed hI (hdy.symm ▸ hyD)
-  have hfiber : f ⁻¹' {x} = {a, c} := by
-    ext z
-    constructor
-    · intro hz
-      have hzx : f z = x := hz
-      have hzL : f z ∈ L := hzx.symm ▸ hL.left_mem
-      rcases (hAB.symm ▸ (show z ∈ f ⁻¹' L from hzL) : z ∈ A ∪ B) with h | h
-      · exact Or.inl (hAf.injOn h ha (hzx.trans hax.symm))
-      · exact Or.inr (hBf.injOn h hc (hzx.trans hcx.symm))
-    · rintro (rfl | rfl)
-      · exact hax
-      · exact hcx
+  obtain ⟨a, b, c, d, hAl, hBl, hax, hby, hcx, hdy, hfiber, _, haI, hcI, hbO, hdO⟩ :=
+    opened_annular_slit_endpoints hf hP' hD hK hDK hL hxD hyK hLD hLK hbd hAB hdis hA hB hAf hBf
+  have hxy : x ≠ y := fun h => hyU (h ▸ M.V_subset_U hxM)
+  have habne : a ≠ b := fun h => hxy (hax.symm.trans (h ▸ hby))
+  have haV : a ∈ H.V := hHV.symm ▸ (show a ∈ f ⁻¹' M.V from show f a ∈ M.V from hax.symm ▸ hxM)
+  have hcap : A ∩ H.U ⊆ {a} := by
+    rintro z ⟨hz, hzU⟩
+    have hzV := (hHV ▸ hHp ⟨hAY hz, hzU⟩ : z ∈ f ⁻¹' M.V)
+    have heq : f z = x := (hLM ⟨hAf.mapsTo hz, M.V_subset_U hzV⟩).2
+    exact hAf.injOn hz hAl.left_mem (heq.trans hax.symm)
+  obtain ⟨H', hH'V, hH'E, hHH', hab⟩ := add_slit_edge H hAl habne haV hcap
+  obtain ⟨eI, heI⟩ := hhome D x (Or.inl ⟨rfl, rfl⟩)
+  obtain ⟨eO, heO⟩ := hhome K y (Or.inr ⟨rfl, rfl⟩)
+  have hb := hAl.right_mem
   have hfresh : b ∉ H.V := fun hb' => hyU (hby ▸ M.V_subset_U (hHV ▸ hb' : b ∈ f ⁻¹' M.V))
   exact ⟨Y, tY, ⟨{
     surface := hY

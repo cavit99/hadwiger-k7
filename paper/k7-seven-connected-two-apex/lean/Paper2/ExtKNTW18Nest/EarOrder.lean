@@ -884,10 +884,12 @@ theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
       (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
       (∀ k, (a.traversers V(graphInDisc Γ (L i)) k).ncard ≤ 2) ∧
       a.traversers V(graphInDisc Γ (L i)) (Fin.last q) = ∅ ∧
-      ∀ k, k ≠ Fin.last q → b k = 0 ∨
+      (∀ k, k ≠ Fin.last q → b k = 0 ∨
         ∃ j Q, j ≠ 0 ∧ j ≠ Fin.last q ∧ j ≤ k ∧
           IsGraphPathWithEnds (graphInDisc Γ (L i)) Q (r j) (s (b k)) ∧
-          V(Q) ⊆ (V(graphInDisc Γ (L i)) \ Ω.bar) ∪ {r j, s (b k)} ∧ Disjoint E(Q) E(P) := by
+          V(Q) ⊆ (V(graphInDisc Γ (L i)) \ Ω.bar) ∪ {r j, s (b k)} ∧ Disjoint E(Q) E(P)) ∧
+      ∀ j, j ≠ j + 1 →
+        {v ∈ V(graphInDisc Γ (L i)) | j ∈ a.slots v ∧ j + 1 ∈ a.slots v}.ncard ≤ 2 := by
   obtain ⟨T, P, hTG, hTΩ, hT, hP, hcP, hRV, hcommon, hRE⟩ :=
     exists_ear_bank_graphs Γ hV hE (F.ear i hi) hR hC hbd (hc i hi) hfeet
       s r hs hr hfirst hlast hends hsA hrc hadj hΩ hag
@@ -897,7 +899,8 @@ theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
       (fun i₀ i₁ j₀ j₁ hij hkl _ => hTΩ.symm ▸ hcross₁ i₀ i₁ j₀ j₁ hij hkl)
       (fun i₀ i₁ hjk hkl _ => hTΩ.symm ▸ hcross₂ i₀ i₁ hjk hkl) hRV hends hRE
   exact ⟨P, b, a, hP, hcP, hRV, hb, hbLast, hTG ▸ hcover, hroot, hport,
-    hTG ▸ hload, hTG ▸ hzero, hTG ▸ hTΩ ▸ hreach⟩
+    hTG ▸ hload, hTG ▸ hzero, hTG ▸ hTΩ ▸ hreach,
+    hTG ▸ adjacent_bag_intersections_le a T.finite_V hzero hload⟩
 
 /-- When the new bank follows a ring, every consecutive pair on the
 enumerated bank is joined by an edge drawn along that bank. -/
