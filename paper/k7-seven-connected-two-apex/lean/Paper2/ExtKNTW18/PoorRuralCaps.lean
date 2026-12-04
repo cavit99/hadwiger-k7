@@ -5,6 +5,7 @@ public import Paper2.ExtKNTW18.PoorRuralRings
 public import Paper2.ExtKNTW18.RegionConnectivity
 import Paper2.ExtKNTW18.RuralLift
 import Paper2.ExtKNTW18.BoundaryAlignment
+import Paper2.ExtKNTW18.WindmillPlacement
 import GraphMinor.GM07.Section8
 import GraphMinor.GM09.RuralClean
 import GraphMinor.GM09.Restriction
@@ -665,6 +666,41 @@ theorem not_crosses_retained_roots_of_cap_bump {S W : Society V E} {N : Neighbor
       (fun h => (S.Ω.crosses_iff_interval.mp hcross).elim
         (fun hi => hi.2.1.2 (by simpa only [mem_insert_iff, mem_singleton_iff, or_comm] using h))
         (fun hi => hi.1.1.2 h))
+
+/-- The restored cap has no retained outer root between the ends of a
+strict interior bump, along the linear interval of the cap. A root in
+that interval would give a cross before restoring the deletion. -/
+theorem OrderedMinimumBumpRegions.no_retained_root_between_interior_bump_ends
+    {S T : Society V E} {Z : Set V} {k r n : ℕ} (R : OrderedMinimumBumpRegions T k r) (i : Fin r)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    {t : Fin n → V} (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (htbar : range t = S.Ω.bar)
+    {l u a b : Fin n} (hroots : R.roots i = t '' Icc l u) (hab : a < b)
+    (ha : a ∈ Icc l u) (hb : b ∈ Icc l u) (hout : (T.Ω.bar \ R.roots i).Nonempty)
+    {P : Graph V E} (hP : IsBump T P (t a) (t b)) (hPR : Disjoint V(P) V(R.right i)) :
+    Disjoint (S.Ω.interval (t a) (t b)) (V(S.G) \ (V(R.left i) \ V(R.right i))) := by
+  refine Set.disjoint_left.mpr fun c hc hcW => ?_
+  obtain ⟨j, rfl⟩ := (htbar.symm ▸ hc.1.1 : c ∈ range t)
+  have hj := (mem_interval_iff_indices ht hab).mp hc
+  have hjroot : t j ∈ R.roots i := hroots.symm ▸ ⟨j, ⟨ha.1.trans hj.1.le, hj.2.le.trans hb.2⟩, rfl⟩
+  have hjbar := R.roots_boundary i hjroot
+  have hjR : t j ∈ V(R.right i) := by
+    by_contra hn
+    exact hcW.2 ⟨R.roots_left i hjroot, hn⟩
+  obtain ⟨d, hd, hdout⟩ := hout
+  have hda : d ≠ t a := fun h => hdout (h.symm ▸ (hroots.symm ▸ ⟨a, ha, rfl⟩))
+  have hdb : d ≠ t b := fun h => hdout (h.symm ▸ (hroots.symm ▸ ⟨b, hb, rfl⟩))
+  have hdaway : d ∉ S.Ω.interval (t a) (t b) := by
+    intro h
+    obtain ⟨p, rfl⟩ := (htbar.symm ▸ h.1.1 : d ∈ range t)
+    have hp := (mem_interval_iff_indices ht hab).mp h
+    exact hdout (hroots.symm ▸ ⟨p, ⟨ha.1.trans hp.1.le, hp.2.le.trans hb.2⟩, rfl⟩)
+  have hds : d ∈ S.Ω.interval (t b) (t a) :=
+    (S.Ω.mem_interval_or_interval_swap (hΩ.bar_subset hP.1.2.2.1) (hΩ.bar_subset hP.1.2.2.2)
+      (hΩ.bar_subset hd) hP.1.2.1 hda hdb).resolve_left hdaway
+  have hcT := hΩ.crosses_iff.mpr ⟨hP.1.2.2.1, hP.1.2.2.2, hjbar, hd,
+    S.Ω.crosses_iff_interval.mpr (Or.inl ⟨hc, hds⟩)⟩
+  exact R.not_crosses_right_roots_of_interior_bump i hnc hP hPR
+    ⟨hjbar, hjR⟩ ⟨hd, R.complement_right i ⟨hd, hdout⟩⟩ hcT
 
 /-- In the cross-free deletion, an unattached minimum region with empty
 interface gives a strict linked truncation if its roots are a boundary

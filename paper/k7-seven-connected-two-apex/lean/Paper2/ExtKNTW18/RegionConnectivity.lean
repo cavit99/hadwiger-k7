@@ -653,6 +653,78 @@ structure OrderedMinimumBumpRegions (S : Society V E) (k r : ℕ) where
     G ≤ left i → G = left i
   disjoint_interiors : Pairwise fun i j => Disjoint (V(left i) \ V(right i)) (V(left j) \ V(right j))
   interior_bump : ∀ i, ∃ P a b, IsBump S P a b ∧ P ≤ left i ∧ Disjoint V(P) V(right i)
+  roots_fence : ∀ i, S.Ω.IsFence (roots i) (S.Ω.bar \ roots i)
+
+/-- In the cross-free society, a bump in the strict interior of an
+interval region cannot alternate with two retained boundary vertices.
+The minimum separation links retained roots of the region to the
+complementary interval. -/
+theorem OrderedMinimumBumpRegions.not_crosses_right_roots_of_interior_bump
+    {k r : ℕ} (R : OrderedMinimumBumpRegions S k r) (i : Fin r)
+    (hnc : ¬ ∃ P Q, S.IsCross P Q) {P : Graph V E} {a b c d : V}
+    (hP : IsBump S P a b) (hdis : Disjoint V(P) V(R.right i))
+    (hc : c ∈ S.Ω.bar ∩ V(R.right i)) (hd : d ∈ S.Ω.bar ∩ V(R.right i)) :
+    ¬ S.Ω.Crosses a b c d := by
+  classical
+  let Y := S.Ω.bar \ R.roots i
+  let Ω := S.Ω.restrict Y sdiff_subset
+  let U : Society V E := ⟨S.G, Ω, S.finite_V, S.finite_E,
+    (S.Ω.restrict_bar sdiff_subset).symm ▸ sdiff_subset.trans S.bar_subset⟩
+  have hU : U.Ω.bar = Y := S.Ω.restrict_bar sdiff_subset
+  obtain ⟨f, L, hL, _⟩ := exterior_linkage_of_minimum_separation (U := U) (R.separation i)
+    (R.roots_left i) (R.complement_right i) hU.symm.subset (R.minimum i)
+  have hPA : V(P) ⊆ V(R.left i) := fun v hv =>
+    ((R.separation i).2.2.1.symm ▸ hP.1.1.le.vertexSet_mono hv :
+      v ∈ V(R.left i) ∪ V(R.right i)).resolve_right (Set.disjoint_left.mp hdis hv)
+  have ha : a ∈ R.roots i := by
+    by_contra ha
+    exact Set.disjoint_left.mp hdis hP.1.1.left_mem (R.complement_right i ⟨hP.1.2.2.1, ha⟩)
+  have hb : b ∈ R.roots i := by
+    by_contra hb
+    exact Set.disjoint_left.mp hdis hP.1.1.right_mem (R.complement_right i ⟨hP.1.2.2.2, hb⟩)
+  have reach {v : V} (hv : v ∈ S.Ω.bar ∩ V(R.right i)) :
+      ∃ w ∈ Y, ∃ Q, IsGraphPathWithEnds S.G Q v w ∧ Disjoint V(P) V(Q) := by
+    by_cases hvY : v ∈ Y
+    · refine ⟨v, hvY, walkSubgraph (GraphWalk.nil (S.bar_subset hv.1)),
+        isGraphPathWithEnds_walkSubgraph (List.nodup_singleton _), ?_⟩
+      simpa [vertexSet_walkSubgraph, GraphWalk.support] using hdis.mono_right
+        (singleton_subset_iff.mpr hv.2)
+    have hvX : v ∈ R.roots i := by by_contra hn; exact hvY ⟨hv.1, hn⟩
+    have hi : v ∈ V(R.left i) ∩ (V(R.right i) ∪ U.Ω.bar) :=
+      ⟨R.roots_left i hvX, Or.inl hv.2⟩
+    refine ⟨_, hU ▸ (hL v hi).1, _, (hL v hi).2.1, Set.disjoint_left.mpr fun u hu hQ => ?_⟩
+    have he : u = v := mem_singleton_iff.mp ((hL v hi).2.2 ▸ ⟨hQ, hPA hu⟩)
+    exact Set.disjoint_left.mp hdis hu (he.symm ▸ hv.2)
+  have stays {u v w : V} (hu : u ∈ R.roots i) (hv : v ∈ R.roots i) (huv : u ≠ v)
+      (ho : w ∈ S.Ω.interval u v) (hw : w ∈ S.Ω.bar ∩ V(R.right i))
+      (hdir : ∀ {p q}, S.Ω.Crosses u v p q → S.Ω.Crosses a b p q) :
+      ∃ z ∈ Y, z ∈ S.Ω.interval u v := by
+    obtain ⟨z, hz, Q, hQ, hPQ⟩ := reach hw
+    refine ⟨z, hz, ?_⟩
+    have hzu : z ≠ u := fun h => hz.2 (h.symm ▸ hu)
+    have hzv : z ≠ v := fun h => hz.2 (h.symm ▸ hv)
+    rcases S.Ω.mem_interval_or_interval_swap (R.roots_boundary i hu) (R.roots_boundary i hv)
+        hz.1 huv hzu hzv with h | h
+    · exact h
+    · exact (hnc ⟨P, Q, hPQ, a, b, w, z, hP.1,
+        ⟨hQ, fun he => Set.disjoint_left.mp (S.Ω.disjoint_interval_swap u v) ho (he.symm ▸ h),
+          hw.1, hz.1⟩, hdir (S.Ω.crosses_iff_interval.mpr (Or.inl ⟨ho, h⟩))⟩).elim
+  intro hcross
+  have flip {w z : V} (h : S.Ω.Crosses b a w z) : S.Ω.Crosses a b w z := by
+    rcases S.Ω.crosses_iff_interval.mp h with h | h
+    · exact S.Ω.crosses_iff_interval.mpr (Or.inr ⟨h.2, h.1⟩)
+    · exact S.Ω.crosses_iff_interval.mpr (Or.inl ⟨h.2, h.1⟩)
+  have impossible {w z : V} (hw : w ∈ S.Ω.bar ∩ V(R.right i))
+      (hz : z ∈ S.Ω.bar ∩ V(R.right i)) (h₁ : w ∈ S.Ω.interval a b)
+      (h₂ : z ∈ S.Ω.interval b a) : False := by
+    obtain ⟨p, hp, hp'⟩ := stays ha hb hP.1.2.1 h₁ hw (fun h => h)
+    obtain ⟨q, hq, hq'⟩ := stays hb ha hP.1.2.1.symm h₂ hz flip
+    have hpq : p ≠ q :=
+      fun h => Set.disjoint_left.mp (S.Ω.disjoint_interval_swap a b) hp' (h.symm ▸ hq')
+    exact (R.roots_fence i).2.2.2.2 a ha b hb hP.1.2.1 p hp q hq hpq
+      (S.Ω.crosses_iff_interval.mpr (Or.inl ⟨hp', hq'⟩))
+  exact (S.Ω.crosses_iff_interval.mp hcross).elim (fun h => impossible hc hd h.1 h.2)
+    (fun h => impossible hd hc h.1 h.2)
 
 private theorem bump_retained_at_minimum_cut {G H : Graph V E} {X : Set V} {k : ℕ}
     (hsep : IsGraphSeparation S.G G H) (hX : X ⊆ V(G)) (hk : (V(G) ∩ V(H)).ncard ≤ k)
@@ -691,32 +763,33 @@ theorem ordered_minimum_bump_regions_of_packing {k r : ℕ}
     ∃ W ⊆ V(S.G), W.ncard ≤ k ∧ ∃ T : Society V E,
       T.G = deleteVertices S.G W ∧ S.Ω.IsRestriction Wᶜ T.Ω ∧
       Nonempty (OrderedMinimumBumpRegions T k r) := by
-  obtain ⟨W, hW, hcard, A, B, hAB, hdis, horder⟩ := h
+  obtain ⟨W, hW, hcard, A, B, C, hAB, hC, hdis, horder⟩ := h
   let T : Society V E := ⟨deleteVertices S.G W, S.Ω.restrict (S.Ω.bar \ W) sdiff_subset,
     S.finite_V.subset sdiff_subset, S.finite_E.subset (deleteVertices_le _ _).edgeSet_mono,
     by rw [S.Ω.restrict_bar]; exact fun v hv => ⟨S.bar_subset hv.1, hv.2⟩⟩
   have hbar : T.Ω.bar = S.Ω.bar \ W := S.Ω.restrict_bar sdiff_subset
   have hΩ : S.Ω.IsRestriction Wᶜ T.Ω :=
     ⟨hbar, (S.Ω.isRestriction_restrict (sdiff_subset : S.Ω.bar \ W ⊆ S.Ω.bar)).2⟩
-  let X (i : Fin r) := T.Ω.bar ∩ V(A i)
-  have hX (i : Fin r) : X i ⊆ T.Ω.bar := inter_subset_left
+  let X (i : Fin r) := C i \ W
+  have hX (i : Fin r) : X i ⊆ T.Ω.bar :=
+    fun v hv => hbar.symm ▸ ⟨(hC i).1.1 hv.1, hv.2⟩
+  have hY (i : Fin r) : T.Ω.bar \ X i ⊆ (S.Ω.bar \ C i) \ W := by
+    rintro v ⟨hv, hn⟩
+    have hv' : v ∈ S.Ω.bar \ W := hbar ▸ hv
+    exact ⟨⟨hv'.1, fun h => hn ⟨h, hv'.2⟩⟩, hv'.2⟩
   have hXd : Pairwise fun i j => Disjoint (X i) (X j) := fun _ _ hij =>
-    (hdis hij).mono inter_subset_right inter_subset_right
+    (hdis hij).mono (hC _).2.1 (hC _).2.1
   have hsep (i : Fin r) : ∃ G H, IsGraphSeparation T.G G H ∧ X i ⊆ V(G) ∧
       T.Ω.bar \ X i ⊆ V(H) ∧ (V(G) ∩ V(H)).ncard ≤ k := by
-    refine ⟨A i, B i, (hAB i).1, inter_subset_right, ?_, (hAB i).2.1⟩
-    intro v hv
-    have hvT := T.bar_subset hv.1
-    rw [← (hAB i).1.2.2.1] at hvT
-    exact hvT.resolve_left fun h => hv.2 ⟨hv.1, h⟩
+    exact ⟨A i, B i, (hAB i).1, (hC i).2.1, (hY i).trans (hC i).2.2, (hAB i).2.1⟩
   obtain ⟨G, H, hGH, hmeet⟩ := exists_minimum_regions_of_disjoint_boundary_blocks X hX hXd hsep
-  refine ⟨W, hW, hcard, T, rfl, hΩ, ⟨⟨X, G, H, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
+  refine ⟨W, hW, hcard, T, rfl, hΩ, ⟨⟨X, G, H, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
   · intro f hf
     apply (hΩ.isClockwiseSeq_iff).mpr
-    refine ⟨?_, horder f (fun i => ⟨(hbar ▸ (hf i).1).1, (hf i).2⟩)⟩
+    refine ⟨?_, horder f (fun i => ⟨(hC i).1.1 (hf i).1, (hC i).2.1 (hf i)⟩)⟩
     intro x hx
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-    exact (hf i).1
+    exact hX i (hf i)
   · exact fun i => (hGH i).1
   · exact fun i => (hGH i).2.1
   · exact fun i => (hGH i).2.2.1
@@ -730,13 +803,21 @@ theorem ordered_minimum_bump_regions_of_packing {k r : ℕ}
     obtain ⟨P, hPd, hP⟩ := (hAB i).2.2
     apply bump_retained_at_minimum_cut (hGH i).1 (hGH i).2.1 (hGH i).2.2.2.1 P hPd
     intro j
-    obtain ⟨a, b, hb, hle, _⟩ := hP j
+    obtain ⟨a, b, hb, hle, hdis⟩ := hP j
     have hPT : P j ≤ T.G := hle.trans (hAB i).1.1
     have ha : a ∈ T.Ω.bar := hbar.symm ▸
       And.intro hb.1.2.2.1 (hPT.vertexSet_mono hb.1.1.left_mem).2
     have hbb : b ∈ T.Ω.bar := hbar.symm ▸
       And.intro hb.1.2.2.2 (hPT.vertexSet_mono hb.1.1.right_mem).2
-    exact ⟨a, ⟨ha, hle.vertexSet_mono hb.1.1.left_mem⟩, b,
+    have haX : a ∈ X i := by
+      by_contra hn
+      exact Set.disjoint_left.mp hdis hb.1.1.left_mem ((hC i).2.2 (hY i ⟨ha, hn⟩))
+    exact ⟨a, haX, b,
       ⟨⟨hb.1.1.of_le hPT, hb.1.2.1, ha, hbb⟩, fun v hv => hb.2 ⟨hv.1, (hbar ▸ hv.2).1⟩⟩⟩
+  · intro i
+    refine ⟨hX i, sdiff_subset, disjoint_sdiff_right, union_sdiff_cancel (hX i), ?_⟩
+    intro a ha b hb hab c hc e he hce hcross
+    exact (hC i).1.2.2.2.2 a ha.1 b hb.1 hab c (hY i hc).1 e (hY i he).1 hce
+      ((hΩ.crosses_iff.mp hcross).2.2.2.2)
 
 end Paper2.ExtKNTW18

@@ -230,7 +230,8 @@ theorem OrderedMinimumBumpRegions.fan_of_two_attachments {k r m : ℕ}
   exact fan_in_many_disjoint_rooted_regions hm A (S.finite_V.subset hZ) hmany hA hreach hav
     R.disjoint_interiors hbar horder hpick
 
-private noncomputable def OrderedMinimumBumpRegions.select {k n r : ℕ}
+/-- Restrict a family of minimum regions to an ordered subfamily. -/
+noncomputable def OrderedMinimumBumpRegions.select {k n r : ℕ}
     (R : OrderedMinimumBumpRegions U k r) (e : Fin n ↪o Fin r) : OrderedMinimumBumpRegions U k n where
   roots := R.roots ∘ e
   left := R.left ∘ e
@@ -264,6 +265,7 @@ private noncomputable def OrderedMinimumBumpRegions.select {k n r : ℕ}
   minimal_left i := R.minimal_left (e i)
   disjoint_interiors _ _ h := R.disjoint_interiors (e.injective.ne h)
   interior_bump i := R.interior_bump (e i)
+  roots_fence i := R.roots_fence (e i)
 
 /-- A common pair of attachments to many minimum regions gives a turtle or
 a fan with a boundary hub or a rural two-hub deletion. Otherwise many

@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18.CrossCover
 public import Paper2.ExtKNTW18.SetPacking
+import Paper2.ExtKNTW18.WindmillPlacement
 import GraphMinor.GM09.Section10e
 import GraphMinor.GM16.SeparationLiftDeletion
 
@@ -165,6 +166,7 @@ theorem disjoint_ordered_regions_of_bag_intervals {d r N : ℕ}
       (∀ i, IsGraphSeparation (deleteVertices S.G Z) (A i) (B i) ∧
         (V(A i) ∩ V(B i)).ncard ≤ 2 * d) ∧
       (∀ i v, v ∈ V(A i) ↔ v ∉ Z ∧ ∃ j ∈ Icc (l (e i)) (u (e i)), v ∈ V(X j)) ∧
+      (∀ i j, j ∉ Icc (l (e i)) (u (e i)) → V(X j) \ Z ⊆ V(B i)) ∧
       Pairwise (fun i j => Disjoint V(A i) V(A j)) ∧
       ∀ f : Fin r → V, (∀ i, f i ∈ S.Ω.bar ∩ V(A i)) → S.Ω.IsClockwiseSeq (List.ofFn f) := by
   classical
@@ -217,7 +219,7 @@ theorem disjoint_ordered_regions_of_bag_intervals {d r N : ℕ}
     change 2 * i.val < 2 * j.val
     exact Nat.mul_lt_mul_of_pos_left hij (by decide)
   let e' := (OrderEmbedding.ofStrictMono pick hpick).trans e
-  refine ⟨Z, inter_subset_right, hZ, e', P ∘ pick, Q ∘ pick, ?_, ?_, ?_, ?_⟩
+  refine ⟨Z, inter_subset_right, hZ, e', P ∘ pick, Q ∘ pick, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     refine ⟨delete_separation (hsep (e (pick i))) Z, ?_⟩
     exact (ncard_le_ncard
@@ -228,6 +230,8 @@ theorem disjoint_ordered_regions_of_bag_intervals {d r N : ℕ}
     change v ∈ V(L (e (pick i))) \ Z ↔ v ∉ Z ∧ _
     exact ⟨fun hv => ⟨hv.2, bagUnion_vertices.mp hv.1⟩,
       fun hv => ⟨bagUnion_vertices.mpr hv.2, hv.1⟩⟩
+  · rintro i j hj v hv
+    exact ⟨bagUnion_vertices.mpr ⟨j, hj, hv.1⟩, hv.2⟩
   · exact fun i j hij => hdis (hpick.injective.ne hij)
   · intro f hfbar
     have hid (i : Fin r) : ∃ j : Fin n, t j = f i := by
@@ -282,23 +286,59 @@ def HasDisjointBumpRegions (S : Society V E) (k r : ℕ) : Prop :=
       ∀ f : Fin r → V, (∀ i, f i ∈ S.Ω.bar ∩ V(A i)) → S.Ω.IsClockwiseSeq (List.ofFn f)
 
 /-- Ordered disjoint regions with `p` pairwise disjoint strict-interior
-bumps in each region. -/
+bumps in each region. Each region has a designated boundary interval and
+contains its surviving roots. -/
 def HasDisjointBumpRegionsPacking (S : Society V E) (k r p : ℕ) : Prop :=
-    ∃ Z ⊆ V(S.G), Z.ncard ≤ k ∧ ∃ A B : Fin r → Graph V E,
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ k ∧ ∃ (A B : Fin r → Graph V E) (C : Fin r → Set V),
       (∀ i, IsGraphSeparation (deleteVertices S.G Z) (A i) (B i) ∧
         (V(A i) ∩ V(B i)).ncard ≤ k ∧
         ∃ P : Fin p → Graph V E, (Pairwise fun j l => Disjoint V(P j) V(P l)) ∧
           ∀ j, ∃ a b, IsBump S (P j) a b ∧ P j ≤ A i ∧ Disjoint V(P j) V(B i)) ∧
+      (∀ i, S.Ω.IsFence (C i) (S.Ω.bar \ C i) ∧ C i \ Z ⊆ V(A i) ∧
+        (S.Ω.bar \ C i) \ Z ⊆ V(B i)) ∧
       Pairwise (fun i j => Disjoint V(A i) V(A j)) ∧
       ∀ f : Fin r → V, (∀ i, f i ∈ S.Ω.bar ∩ V(A i)) → S.Ω.IsClockwiseSeq (List.ofFn f)
 
 theorem HasDisjointBumpRegionsPacking.one {k r : ℕ} (hR : HasDisjointBumpRegionsPacking S k r 1) :
     HasDisjointBumpRegions S k r := by
-  obtain ⟨Z, hZ, hcard, A, B, hAB, hdis, horder⟩ := hR
+  obtain ⟨Z, hZ, hcard, A, B, _, hAB, _, hdis, horder⟩ := hR
   refine ⟨Z, hZ, hcard, A, B, fun i => ?_, hdis, horder⟩
   obtain ⟨hs, hk, P, _, hP⟩ := hAB i
   obtain ⟨a, b, hb, hle, hd⟩ := hP 0
   exact ⟨hs, hk, P 0, a, b, hb, hle, hd⟩
+
+private theorem bag_interval_isFence (h : S.IsLinearDecomposition t X)
+    {l u : Fin n} (hlu : l ≤ u) :
+    S.Ω.IsFence (t '' Icc l u) (S.Ω.bar \ (t '' Icc l u)) := by
+  let C := t '' Icc l u
+  have hC : C ⊆ S.Ω.bar := h.range_t ▸ image_subset_range _ _
+  refine ⟨hC, sdiff_subset, disjoint_sdiff_right, union_sdiff_cancel hC, ?_⟩
+  intro a ha b hb hab c hc e he hce hcross
+  rcases hlu.lt_or_eq with hlu | rfl
+  · have hCu : C = {t l, t u} ∪ S.Ω.interval (t l) (t u) := by
+      ext v
+      constructor
+      · rintro ⟨i, ⟨hli, hiu⟩, rfl⟩
+        rcases hli.lt_or_eq with hl | rfl
+        · rcases hiu.lt_or_eq with hu | rfl
+          · exact Or.inr ((mem_interval_iff_indices h.clockwise_t hlu).mpr ⟨hl, hu⟩)
+          · exact Or.inl (Or.inr rfl)
+        · exact Or.inl (Or.inl rfl)
+      · rintro ((rfl | rfl) | hv)
+        · exact ⟨l, ⟨le_rfl, hlu.le⟩, rfl⟩
+        · exact ⟨u, ⟨hlu.le, le_rfl⟩, rfl⟩
+        · obtain ⟨j, rfl⟩ := (h.range_t.symm ▸ hv.1.1 : v ∈ range t)
+          have hh := (mem_interval_iff_indices h.clockwise_t hlu).mp hv
+          exact ⟨j, ⟨hh.1.le, hh.2.le⟩, rfl⟩
+    have hh := S.Ω.isFence_interval_compl
+      (hC ⟨l, ⟨le_rfl, hlu.le⟩, rfl⟩) (hC ⟨u, ⟨hlu.le, le_rfl⟩, rfl⟩) (h.injective_t.ne hlu.ne)
+    have outside {v : V} (hv : v ∈ S.Ω.bar \ C) : v ∈ S.Ω.interval (t u) (t l) :=
+      (show v ∈ ({t l, t u} ∪ S.Ω.interval (t l) (t u)) ∪ S.Ω.interval (t u) (t l)
+        from hh.2.2.2.1.symm ▸ hv.1).resolve_left (hCu ▸ hv.2)
+    exact hh.2.2.2.2 a (hCu ▸ ha) b (hCu ▸ hb) hab c (outside hc) e (outside he) hce hcross
+  · obtain ⟨i, hi, rfl⟩ := ha
+    obtain ⟨j, hj, hb⟩ := hb
+    exact hab ((congrArg t ((le_antisymm hi.2 hi.1).trans (le_antisymm hj.2 hj.1).symm)).trans hb)
 
 /-- Allow `p` bumps to survive the vertex deletion and the adhesion of
 each bag interval. -/
@@ -348,9 +388,18 @@ theorem disjoint_ordered_bump_regions_packing_or_small_transversal {d r N q p : 
     have hlu (i : Fin N) : l i ≤ u i := (belongs i first (hlo _)).2
     have hbefore (i j : Fin N) (hij : i < j) : u i < l j :=
       horder _ _ (idx_lt i j hij) _ _ (hhi _) (hlo _)
-    obtain ⟨Z, hZ, hZcard, e, A, B, hsep, hVA, hAB, hclock⟩ :=
+    obtain ⟨Z, hZ, hZcard, e, A, B, hsep, hVA, hVB, hAB, hclock⟩ :=
       disjoint_ordered_regions_of_bag_intervals h hd l u hlu hbefore hN
-    refine ⟨Z, hZ, hZcard, A, B, ?_, hAB, hclock⟩
+    let D (i : Fin r) := t '' Icc (l (e i)) (u (e i))
+    have hfence (i : Fin r) : S.Ω.IsFence (D i) (S.Ω.bar \ D i) := bag_interval_isFence h (hlu _)
+    have hleft (i : Fin r) : D i \ Z ⊆ V(A i) := by
+      rintro _ ⟨⟨j, hj, rfl⟩, hv⟩
+      exact (hVA i _).mpr ⟨hv, j, hj, h.mem_vertexSet j⟩
+    have hright (i : Fin r) : (S.Ω.bar \ D i) \ Z ⊆ V(B i) := by
+      rintro v ⟨⟨hv, hD⟩, hvZ⟩
+      obtain ⟨j, rfl⟩ := (h.range_t.symm ▸ hv : v ∈ range t)
+      exact hVB i j (fun hj => hD ⟨j, hj, rfl⟩) ⟨h.mem_vertexSet j, hvZ⟩
+    refine ⟨Z, hZ, hZcard, A, B, D, ?_, fun i => ⟨hfence i, hleft i, hright i⟩, hAB, hclock⟩
     intro i
     obtain ⟨hsep, hcard⟩ := hsep i
     refine ⟨hsep, hcard, ?_⟩
