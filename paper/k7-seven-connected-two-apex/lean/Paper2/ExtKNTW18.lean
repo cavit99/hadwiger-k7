@@ -30,3 +30,6 @@ public import Paper2.ExtKNTW18.BoundaryFanExample
 public import Paper2.ExtKNTW18.CrossReroute
 public import Paper2.ExtKNTW18.Windmills
 public import Paper2.ExtKNTW18.WindmillPlacement
+public import Paper2.ExtKNTW18.PoorRuralCaps
+public import Paper2.ExtKNTW18.PoorRuralRegions
+public import Paper2.ExtKNTW18.PoorRuralWindmills

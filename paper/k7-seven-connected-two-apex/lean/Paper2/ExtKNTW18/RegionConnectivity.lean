@@ -317,10 +317,11 @@ theorem exterior_linkage_of_minimum_separation {U : Society V E} {G H : Graph V 
   intro he
   exact hne ((hidx v hvK).symm.trans ((congrArg z he).trans (hidx w hwK)))
 
-private theorem exists_boundary_pullback (Ω : CyclicPerm V) {D : Set V} (hf : D.Finite)
+/-- A finite set linked injectively to a cyclic boundary inherits its clockwise order. -/
+theorem exists_boundary_pullback (Ω : CyclicPerm V) {D : Set V} (hf : D.Finite)
     (f : V → V) (hfinj : InjOn f D) (hmap : MapsTo f D Ω.bar) :
     ∃ Ω' : CyclicPerm V, Ω'.bar = D ∧
-      ∀ L, Ω'.IsClockwiseSeq L → Ω.IsClockwiseSeq (L.map f) := by
+      ∀ L, (∀ x ∈ L, x ∈ D) → (Ω'.IsClockwiseSeq L ↔ Ω.IsClockwiseSeq (L.map f)) := by
   classical
   let Y := f '' D
   have hY : Y ⊆ Ω.bar := image_subset_iff.mpr hmap
@@ -357,25 +358,38 @@ private theorem exists_boundary_pullback (Ω : CyclicPerm V) {D : Set V} (hf : D
     ⟨D, next, hf, hnextbij, fun x hx y hy => by
       obtain ⟨n, hn⟩ := Ψ.single_orbit _ (hbij.mapsTo hx) _ (hbij.mapsTo hy)
       exact ⟨n, hfinj (hiter n hx).1 hy ((hiter n hx).2.trans hn)⟩⟩
-  refine ⟨Ω', rfl, fun L hL => (Ω.isRestriction_restrict hY).isClockwiseSeq_iff.mp ?_ |>.2⟩
-  have hLbar {x : V} (hx : x ∈ L) : x ∈ D := hL.2.1 _ hx
-  refine ⟨?_, ?_, ?_⟩
-  · apply List.pairwise_map.mpr
-    exact hL.1.imp_of_mem fun hx hy hne he => hne (hfinj (hLbar hx) (hLbar hy) he)
-  · intro x hx
+  refine ⟨Ω', rfl, fun L hLbar => ?_⟩
+  have hmapL (x : V) (hx : x ∈ L.map f) : x ∈ Ψ.bar := by
     obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hx
-    exact hbij.mapsTo (hLbar hv)
-  · intro i hi
+    exact hbij.mapsTo (hLbar _ hv)
+  refine Iff.trans ?_ ((Ω.isRestriction_restrict hY).isClockwiseSeq_iff.trans (and_iff_right hmapL))
+  constructor
+  · intro hL
+    refine ⟨List.pairwise_map.mpr
+      (hL.1.imp_of_mem fun hx hy hne he => hne (hfinj (hLbar _ hx) (hLbar _ hy) he)), hmapL, ?_⟩
+    intro i hi
     simp only [List.length_map] at hi
-    have hxi := hLbar (List.getElem_mem hi)
+    have hxi := hLbar _ (List.getElem_mem hi)
     obtain ⟨n, hn, hval, hmem, hav⟩ := hL.2.2 i hi
     simp only [List.length_map, List.getElem_map]
     refine ⟨n, hn, (hiter n hxi).2.symm.trans (congrArg f hval), List.mem_map_of_mem hmem, ?_⟩
     intro j hj hjn hhit
     obtain ⟨v, hv, he⟩ := List.mem_map.mp hhit
     have he' : v = (next^[j]) L[i] :=
-      hfinj (hLbar hv) (hiter j hxi).1 (he.trans (hiter j hxi).2.symm)
+      hfinj (hLbar _ hv) (hiter j hxi).1 (he.trans (hiter j hxi).2.symm)
     exact hav j hj hjn (he' ▸ hv)
+  · intro hL
+    refine ⟨(List.pairwise_map.mp hL.1).imp (fun hne he => hne (congrArg f he)), hLbar, ?_⟩
+    intro i hi
+    have hi' : i < (L.map f).length := by simpa using hi
+    have hxi := hLbar _ (List.getElem_mem hi)
+    obtain ⟨n, hn, hval, hmem, hav⟩ := hL.2.2 i hi'
+    simp only [List.length_map, List.getElem_map] at hval hmem
+    refine ⟨n, hn, ?_, List.getElem_mem _, fun j hj hjn hhit => ?_⟩
+    · exact hfinj (hiter n hxi).1 (hLbar _ (List.getElem_mem _)) ((hiter n hxi).2.trans hval)
+    · apply hav j hj hjn
+      rw [List.getElem_map, ← (hiter j hxi).2]
+      exact List.mem_map_of_mem hhit
 
 /-- A region behind a minimum-order separation of a cross-free society
 has a rural drawing when at most two deleted vertices attach to its
@@ -414,7 +428,8 @@ theorem rural_region_of_minimum_separation_and_two_attachments {U : Society V E}
     (fun v hv => (hR _ (hloc hv)).2.1)
     (fun v hv => (hR _ (hloc hv)).2.2.subset) (hlocalBar.symm ▸ hdis)⟩
   intro a b c d h
-  exact h.elim (fun h => Or.inl (hord _ h)) (fun h => Or.inr (hord _ h))
+  exact h.elim (fun h => Or.inl ((hord _ (fun v hv => hloc (h.2.1 v hv))).mp h))
+    (fun h => Or.inr ((hord _ (fun v hv => hloc (h.2.1 v hv))).mp h))
 
 /-- With one attachment the minimum region is rural by the same linkage. -/
 theorem rural_region_of_minimum_separation_and_one_attachment {U : Society V E}

@@ -92,9 +92,30 @@ theorem OrderedMinimumBumpRegions.disjoint_poor_regions_meet_circuit_at_most_onc
     ⟨hv, fun hw => (h ▸ ⟨hv, hw⟩ : v ∈ (∅ : Set V)).elim⟩
   exact Set.disjoint_left.mp (R.disjoint_interiors hn) (left hKi hvi) (left hKj hvj)
 
+/-- The strict side of a minimum region lies outside the core if it misses
+a displayed ring. Its paths to the outer boundary avoid the interface. -/
+theorem OrderedMinimumBumpRegions.strict_interior_outside_core_of_misses_ring
+    {k r s : ℕ} (R : OrderedMinimumBumpRegions T k r) (i : Fin r)
+    (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    {U : Society V E} {N : Neighborhood V E} (hc : S.IsComposition U N)
+    {D : Presentation N} {C : Fin s → Graph V E} (hN : N.IsNest D C)
+    {j : Fin s} (hd : Disjoint (V(R.left i) \ V(R.right i)) V(C j)) :
+    Disjoint (V(R.left i) \ V(R.right i)) V(U.G) := by
+  have hAS : R.left i ≤ S.G := (R.separation i).1.trans (hTG ▸ deleteVertices_le _ _)
+  refine Set.disjoint_left.mpr fun v hv hvU => ?_
+  obtain ⟨u, hu, ⟨W⟩⟩ := R.reaches_root i v hv
+  have hsub := (induce_le (sdiff_subset : V(R.left i) \ V(R.right i) ⊆ V(R.left i))).trans hAS
+  obtain ⟨W', hsupp, _⟩ := exists_walk_up_of_le hsub W.reverse
+  obtain ⟨a, _, b, _, P, _, hP, hends⟩ := exists_isFromToPathWithEnds_of_walk W'
+    (hΩ.bar_subset (R.roots_boundary i hu)) hvU
+  obtain ⟨a', haP, haC⟩ :=
+    nonempty_inter_circuit_of_isFromToPath_comp hc Subset.rfl hN j ⟨a, b, hends⟩
+  have hm := hP haP
+  rw [hsupp] at hm
+  exact Set.disjoint_left.mp hd (W.reverse.mem_vertexSet_of_mem_support hm) haC
+
 /-- A minimum region with empty interface belongs to the rural
-neighbourhood whenever it misses a displayed ring. Its strict vertices
-have paths to the outer boundary inside the region. -/
+neighbourhood whenever it misses a displayed ring. -/
 theorem OrderedMinimumBumpRegions.left_outside_core_of_misses_ring
     {k r s : ℕ} (R : OrderedMinimumBumpRegions T k r) (i : Fin r)
     (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
@@ -104,19 +125,9 @@ theorem OrderedMinimumBumpRegions.left_outside_core_of_misses_ring
     {j : Fin s} (hd : Disjoint V(R.left i) V(C j)) :
     R.left i ≤ N.G ∧ Disjoint V(R.left i) V(U.G) := by
   have hAS : R.left i ≤ S.G := (R.separation i).1.trans (hTG ▸ deleteVertices_le _ _)
-  have hU : Disjoint V(R.left i) V(U.G) := by
-    refine Set.disjoint_left.mpr fun v hv hvU => ?_
-    obtain ⟨u, hu, ⟨W⟩⟩ := R.reaches_root i v
-      ⟨hv, fun h => (hK ▸ ⟨hv, h⟩ : v ∈ (∅ : Set V)).elim⟩
-    have hsub := (induce_le (sdiff_subset : V(R.left i) \ V(R.right i) ⊆ V(R.left i))).trans hAS
-    obtain ⟨W', hsupp, _⟩ := exists_walk_up_of_le hsub W.reverse
-    obtain ⟨a, _, b, _, P, _, hP, hends⟩ := exists_isFromToPathWithEnds_of_walk W'
-      (hΩ.bar_subset (R.roots_boundary i hu)) hvU
-    obtain ⟨a', haP, haC⟩ :=
-      nonempty_inter_circuit_of_isFromToPath_comp hc Subset.rfl hN j ⟨a, b, hends⟩
-    have hm := hP haP
-    rw [hsupp] at hm
-    exact Set.disjoint_left.mp hd (W.reverse.mem_vertexSet_of_mem_support hm).1 haC
+  have he := sdiff_eq_left.mpr (Set.disjoint_iff_inter_eq_empty.mpr hK)
+  have hU := R.strict_interior_outside_core_of_misses_ring i hTG hΩ hc hN (j := j) (he.symm ▸ hd)
+  rw [he] at hU
   exact ⟨IsGraphSeparation.le_left_of_disjoint (IsGraphSeparation.symm hc.1.1) hAS hU, hU⟩
 
 /-- A deletion outside the core and all displayed rings retains those
