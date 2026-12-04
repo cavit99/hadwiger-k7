@@ -833,17 +833,17 @@ theorem Leap.clockwise_turtle_legs_from_middle_foot {k : ℕ} (L : Leap S k)
       S.Ω.IsClockwiseSeq [L.right r, L.left 0, L.left r, z, L.left s, L.right s]) := by
   have hc := L.clockwise_crossing_and_two_bumps hr hrs
   have h₁ : L.left s ∈ S.Ω.interval (L.left r) (L.right 0) :=
-    hc.mem_interval_of_lt (i₁ := 1) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 1) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
   have h₂ : L.right 0 ∈ S.Ω.interval (L.left r) (L.right s) :=
-    hc.mem_interval_of_lt (i₁ := 1) (i₂ := 3) (i₃ := 4) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 1) (i₂ := 3) (i₃ := 4) (by decide) (by decide) (by simp)
   have h₃ : L.right s ∈ S.Ω.interval (L.left r) (L.right r) :=
-    hc.mem_interval_of_lt (i₁ := 1) (i₂ := 4) (i₃ := 5) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 1) (i₂ := 4) (i₃ := 5) (by decide) (by decide) (by simp)
   have h₄ : L.left r ∈ S.Ω.interval (L.left 0) (L.left s) :=
-    hc.mem_interval_of_lt (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp)
   have h₅ : L.left s ∈ S.Ω.interval (L.left 0) (L.right s) :=
-    hc.mem_interval_of_lt (i₁ := 0) (i₂ := 2) (i₃ := 4) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 2) (i₃ := 4) (by decide) (by decide) (by simp)
   have h₆ : L.right s ∈ S.Ω.interval (L.left 0) (L.right r) :=
-    hc.mem_interval_of_lt (i₁ := 0) (i₂ := 4) (i₃ := 5) (by decide) (by decide) (by decide)
+    S.Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 4) (i₃ := 5) (by decide) (by decide) (by simp)
   rcases hz with hz | hz
   · have hleft := clockwise_six_of_prefix_intervals hz h₁ h₂ h₃
     have hright := clockwise_six_of_prefix_intervals
@@ -857,5 +857,228 @@ theorem Leap.clockwise_turtle_legs_from_middle_foot {k : ℕ} (L : Leap S k)
       (S.Ω.mem_interval_left_of_mem_interval_right h₆ hz) (S.Ω.interval_subset_interval_right h₆ hz)
     exact ⟨Or.inr (hleft.append_comm (L₁ := [L.left r])),
       Or.inl (hright.append_comm (L₂ := [z, L.right r]))⟩
+
+/-- Boundary vertices in the two gaps between ordinary bumps. -/
+def Leap.middleBoundary {k : ℕ} (L : Leap S k) (r s : Fin (k + 1)) : Set V :=
+  S.Ω.interval (L.left r) (L.left s) ∪ S.Ω.interval (L.right s) (L.right r)
+
+/-- The attachment region between two ordinary bumps, including the
+bumps whose indices lie strictly between them. -/
+def Leap.MiddleContact {k : ℕ} (L : Leap S k) (r s : Fin (k + 1)) (w : V) : Prop :=
+  w ∈ L.middleBoundary r s ∨ ∃ i, r < i ∧ i < s ∧ w ∈ V(L.path i)
+
+private theorem Leap.turtle_frame_subset {k : ℕ} (L : Leap S k) (r s : Fin (k + 1)) :
+    V(L.path 0) ∪ V(L.path r) ∪ V(L.path s) ∪ S.Ω.bar ⊆ L.frame := by
+  rintro w (((h | h) | h) | h)
+  · exact Or.inr (mem_iUnion.mpr ⟨0, h⟩)
+  · exact Or.inr (mem_iUnion.mpr ⟨r, h⟩)
+  · exact Or.inr (mem_iUnion.mpr ⟨s, h⟩)
+  · exact Or.inl h
+
+private theorem Leap.middle_boundary_not_mem_extremes {k : ℕ} (L : Leap S k)
+    {r s : Fin (k + 1)} (hr : 0 < r) (hrs : r < s) {z : V} (hz : z ∈ L.middleBoundary r s) :
+    z ∈ S.Ω.bar ∧ z ∉ V(L.path 0) ∧ z ∉ V(L.path r) ∧ z ∉ V(L.path s) := by
+  have hzbar := hz.elim (fun h => h.1.1) (fun h => h.1.1)
+  have hc := L.clockwise_turtle_legs_from_middle_foot hr hrs hz
+  have ne_l0 : z ≠ L.left 0 := by
+    intro he
+    rcases hc.2 with h | h <;> simpa [he] using h.1
+  have ne_r0 : z ≠ L.right 0 := by
+    intro he
+    rcases hc.1 with h | h <;> simpa [he] using h.1
+  have ne_lr : z ≠ L.left r := by
+    intro he
+    rcases hc.1 with h | h <;> simpa [he] using h.1
+  have ne_rr : z ≠ L.right r := by
+    intro he
+    rcases hc.1 with h | h <;> simpa [he] using h.1
+  have ne_ls : z ≠ L.left s := by
+    intro he
+    rcases hc.1 with h | h <;> simpa [he] using h.1
+  have ne_rs : z ≠ L.right s := by
+    intro he
+    rcases hc.1 with h | h <;> simpa [he] using h.1
+  exact ⟨hzbar,
+    fun hm => ((L.bump 0).2 ⟨hm, hzbar⟩).elim ne_l0 ne_r0,
+    fun hm => ((L.bump r).2 ⟨hm, hzbar⟩).elim ne_lr ne_rr,
+    fun hm => ((L.bump s).2 ⟨hm, hzbar⟩).elim ne_ls ne_rs⟩
+
+private theorem Leap.exists_middle_foot_extension {k : ℕ} (L : Leap S k)
+    {r s : Fin (k + 1)} (hr : 0 < r) {R H : Graph V E} {x t b w : V}
+    (hH : IsGraphPathWithEnds S.G H t w) (hRH : Disjoint V(R) V(H))
+    (hx : x ∈ V(L.path 0)) (hb : b ∈ V(L.path r) ∪ V(L.path s))
+    (hRi : Disjoint (V(R) \ {x, b}) L.frame) (hHi : Disjoint (V(H) \ {t, w}) L.frame)
+    (hw : L.MiddleContact r s w) :
+    ∃ Q z, IsGraphPathWithEnds S.G Q t z ∧ Disjoint V(R) V(Q) ∧
+      z ∈ L.middleBoundary r s ∧
+      Disjoint (V(Q) \ {t, z}) (V(L.path 0) ∪ V(L.path r) ∪ V(L.path s) ∪ S.Ω.bar) := by
+  rcases hw with hw | ⟨i, hri, his, hwi⟩
+  · exact ⟨H, w, hH, hRH, hw, hHi.mono_right (L.turtle_frame_subset r s)⟩
+  have hi := hr.trans hri
+  have hs := hi.trans his
+  have hc : S.Ω.IsClockwiseSeq [L.left r, L.left i, L.left s, L.right s, L.right i, L.right r] :=
+    clockwise_map_of_increasing L.clockwise
+      (I := [leapLeft r, leapLeft i, leapLeft s, leapRight s, leapRight i, leapRight r])
+      (List.isChain_iff_pairwise.mp (by
+        simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
+        have hsk := s.isLt
+        simp only [Fin.lt_def, Leap.left_val, Leap.right_val hr.ne', Leap.right_val hi.ne',
+          Leap.right_val hs.ne', Fin.val_zero] at *
+        omega))
+  obtain ⟨J, z, hJ, hJi, hfoot⟩ := L.exists_jump_stub hwi
+  have hz : z ∈ L.middleBoundary r s := by
+    rcases hfoot with rfl | rfl
+    · exact Or.inl (S.Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 1) (i₃ := 2)
+        (by decide) (by decide) (by simp))
+    · exact Or.inr (S.Ω.mem_interval_of_lt hc (i₁ := 3) (i₂ := 4) (i₃ := 5)
+        (by decide) (by decide) (by simp))
+  have hd₀ := (L.disjoint hi.ne').mono_left hJi.vertexSet_mono
+  have hdr := (L.disjoint hri.ne.symm).mono_left hJi.vertexSet_mono
+  have hds := (L.disjoint his.ne).mono_left hJi.vertexSet_mono
+  have hRJ : Disjoint V(R) V(J) := Set.disjoint_left.mpr fun v hvR hvJ => by
+    have hvF : v ∈ L.frame := Or.inr (mem_iUnion.mpr ⟨i, hJi.vertexSet_mono hvJ⟩)
+    by_cases he : v ∈ ({x, b} : Set V)
+    · rcases he with rfl | rfl
+      · exact Set.disjoint_left.mp hd₀ hvJ hx
+      · exact hb.elim (Set.disjoint_left.mp hdr hvJ) (Set.disjoint_left.mp hds hvJ)
+    · exact Set.disjoint_left.mp hRi ⟨hvR, he⟩ hvF
+  obtain ⟨Q, hQ, hQs⟩ := Society.exists_path_subset_union_of_paths hH hJ.path
+  refine ⟨Q, z, hQ, (hRH.union_right hRJ).mono_right hQs, hz, ?_⟩
+  have avoids {v : V} (hv : v ∈ V(J)) (hn : v ≠ z)
+      (hm : v ∈ V(L.path 0) ∪ V(L.path r) ∪ V(L.path s) ∪ S.Ω.bar) : False := by
+    rcases hm with (((h | h) | h) | h)
+    · exact Set.disjoint_left.mp hd₀ hv h
+    · exact Set.disjoint_left.mp hdr hv h
+    · exact Set.disjoint_left.mp hds hv h
+    · exact hn (hJ.clean ⟨hv, h⟩)
+  refine Set.disjoint_left.mpr fun v hv hvF => ?_
+  rcases hQs hv.1 with hvH | hvJ
+  · by_cases he : v ∈ ({t, w} : Set V)
+    · rcases he with rfl | rfl
+      · exact hv.2 (Or.inl rfl)
+      · exact avoids hJ.path.left_mem (fun e => hv.2 (Or.inr e)) hvF
+    · exact Set.disjoint_left.mp hHi ⟨hvH, he⟩ (L.turtle_frame_subset r s hvF)
+  · exact avoids hvJ (fun e => hv.2 (Or.inr e)) hvF
+
+/-- An attachment on the left part of the crossing bump to an inside
+ordinary bump cannot coexist with an ordered attachment to the middle
+region from the right part, unless there is a turtle. -/
+theorem Leap.obstruction_of_inside_and_middle_attachments {k : ℕ} (L : Leap S k)
+    {r s : Fin (k + 1)} (hr : 0 < r) (hrs : r < s)
+    {X Y R H : Graph V E} {x t b w : V}
+    (hX : IsGraphPathWithEnds (L.path 0) X (L.left 0) x)
+    (hY : IsGraphPathWithEnds (L.path 0) Y (L.right 0) t) (hXY : Disjoint V(X) V(Y))
+    (hR : IsGraphPathWithEnds S.G R x b) (hH : IsGraphPathWithEnds S.G H t w)
+    (hRH : Disjoint V(R) V(H)) (hb : b ∈ V(L.path s)) (hw : L.MiddleContact r s w)
+    (hRi : Disjoint (V(R) \ {x, b}) L.frame) (hHi : Disjoint (V(H) \ {t, w}) L.frame) :
+    HasSocietyObstruction S := by
+  have hs := hr.trans hrs
+  obtain ⟨Q, z, hQ, hRQ, hz, hQi⟩ := L.exists_middle_foot_extension hr hH hRH
+    (hX.le.vertexSet_mono hX.right_mem) (Or.inr hb) hRi hHi hw
+  obtain ⟨hzbar, hzC, hzN, hzP⟩ := L.middle_boundary_not_mem_extremes hr hrs hz
+  have hclock := L.clockwise_crossing_and_two_bumps hr hrs
+  have ha : L.left 0 ∈ S.Ω.interval (L.right r) (L.left r) := S.Ω.mem_interval_rotate_right
+    (S.Ω.mem_interval_of_lt hclock (i₁ := 0) (i₂ := 1) (i₃ := 5) (by decide) (by decide) (by simp))
+  have horder := (L.clockwise_turtle_legs_from_middle_foot hr hrs hz).1
+  exact obstruction_of_ordered_attachments_with_turtle_order (L.bump 0) (L.bump s)
+    (reverse_bump (L.bump r)) (L.disjoint hs.ne'.symm) (L.disjoint hr.ne'.symm)
+    (L.disjoint hrs.ne.symm) hX hY hXY hR hQ hRQ hb hzbar hzC hzP hzN
+    (by simpa only [union_comm V(L.path s) V(L.path r), union_assoc] using
+      hRi.mono_right (L.turtle_frame_subset r s))
+    (by simpa only [union_comm V(L.path s) V(L.path r), union_assoc] using hQi) ha
+    (horder.elim Or.inl (fun h => Or.inr (Or.inl h)))
+
+/-- An attachment on the right part of the crossing bump to an outside
+ordinary bump cannot coexist with an ordered attachment to the middle
+region from the left part, unless there is a turtle. -/
+theorem Leap.obstruction_of_outside_and_middle_attachments {k : ℕ} (L : Leap S k)
+    {r s : Fin (k + 1)} (hr : 0 < r) (hrs : r < s)
+    {X Y R H : Graph V E} {x t b w : V}
+    (hX : IsGraphPathWithEnds (L.path 0) X (L.right 0) x)
+    (hY : IsGraphPathWithEnds (L.path 0) Y (L.left 0) t) (hXY : Disjoint V(X) V(Y))
+    (hR : IsGraphPathWithEnds S.G R x b) (hH : IsGraphPathWithEnds S.G H t w)
+    (hRH : Disjoint V(R) V(H)) (hb : b ∈ V(L.path r)) (hw : L.MiddleContact r s w)
+    (hRi : Disjoint (V(R) \ {x, b}) L.frame) (hHi : Disjoint (V(H) \ {t, w}) L.frame) :
+    HasSocietyObstruction S := by
+  have hs := hr.trans hrs
+  obtain ⟨Q, z, hQ, hRQ, hz, hQi⟩ := L.exists_middle_foot_extension hr hH hRH
+    (hX.le.vertexSet_mono hX.right_mem) (Or.inl hb) hRi hHi hw
+  obtain ⟨hzbar, hzC, hzP, hzN⟩ := L.middle_boundary_not_mem_extremes hr hrs hz
+  have hclock := L.clockwise_crossing_and_two_bumps hr hrs
+  have ha : L.right 0 ∈ S.Ω.interval (L.left s) (L.right s) :=
+    S.Ω.mem_interval_of_lt hclock (i₁ := 2) (i₂ := 3) (i₃ := 4) (by decide) (by decide) (by simp)
+  have horder := (L.clockwise_turtle_legs_from_middle_foot hr hrs hz).2
+  exact obstruction_of_ordered_attachments_with_turtle_order (reverse_bump (L.bump 0))
+    (reverse_bump (L.bump r)) (L.bump s) (L.disjoint hr.ne'.symm) (L.disjoint hs.ne'.symm)
+    (L.disjoint hrs.ne) hX hY hXY hR hQ hRQ hb hzbar hzC hzP hzN
+    (hRi.mono_right (L.turtle_frame_subset r s)) hQi ha
+    (horder.elim Or.inl (fun h => Or.inr (Or.inl h)))
+
+/-- The third-spoke placement in KNTW Lemma 4.16, Claim (10). The
+forward paths start on the inside ordinary bump or on a crossing
+spoke, respectively. The two complementary cycle paths attach the
+crossing spokes to the middle region. -/
+theorem Leap.first_forward_meets_third_spoke {k : ℕ} (L : Leap S k) (hk : 3 ≤ k)
+    (hobs : ¬ HasSocietyObstruction S)
+    {R₁ R₂ R₃ H₁ H₂ Q₁ : Graph V E} {c₁ c₂ w a₁ b₁ : V}
+    (hR₁ : IsGraphPathWithEnds (L.path 0) R₁ (L.left 0) c₁)
+    (hR₂ : IsGraphPathWithEnds (L.path 0) R₂ (L.right 0) c₂)
+    (hR₁₂ : Disjoint V(R₁) V(R₂))
+    (hH₁ : IsGraphPathWithEnds S.G H₁ c₁ w) (hH₂ : IsGraphPathWithEnds S.G H₂ c₂ w)
+    (hw : L.MiddleContact 1 (Fin.last k) w)
+    (hH₁i : Disjoint (V(H₁) \ {c₁, w}) L.frame)
+    (hH₂i : Disjoint (V(H₂) \ {c₂, w}) L.frame)
+    (hQ₁ : IsGraphPathWithEnds S.G Q₁ a₁ b₁) (ha₁ : a₁ ∈ V(L.path (Fin.last k)))
+    (hQ₁i : Disjoint (V(Q₁) \ {a₁, b₁}) L.frame)
+    (hQ₁H₂ : Disjoint (V(Q₁) \ {a₁, b₁}) V(H₂))
+    (hb₁ : b₁ ∈ V(L.path 1) ∪ V(R₁) ∪ V(R₂) ∪ V(R₃))
+    (hnext : b₁ ∈ V(R₂) → ∃ (Q₂ : Graph V E) (a₂ b₂ : V),
+      IsGraphPathWithEnds S.G Q₂ a₂ b₂ ∧ a₂ ∈ V(R₂) ∧ b₂ ∈ V(L.path 1) ∧
+      Disjoint (V(Q₂) \ {a₂, b₂}) L.frame ∧ Disjoint (V(Q₂) \ {a₂, b₂}) V(H₁)) :
+    b₁ ∈ V(R₃) := by
+  classical
+  obtain ⟨h₁, h₁k⟩ := first_ordinary_index hk
+  have hk₀ := h₁.trans h₁k
+  have hw_out : w ∉ V(L.path 0) ∧ w ∉ V(L.path 1) ∧ w ∉ V(L.path (Fin.last k)) := by
+    rcases hw with hw' | ⟨i, h₁i, hik, hwi⟩
+    · exact (L.middle_boundary_not_mem_extremes h₁ h₁k hw').2
+    · exact ⟨Set.disjoint_left.mp (L.disjoint (h₁.trans h₁i).ne') hwi,
+        Set.disjoint_left.mp (L.disjoint h₁i.ne.symm) hwi,
+        Set.disjoint_left.mp (L.disjoint hik.ne) hwi⟩
+  have independent {D C X Y : Graph V E} {a b c : V} (hX : X ≤ L.path 0) (hY : Y ≤ L.path 0)
+      (hXY : Disjoint V(X) V(Y)) (ha : a ∈ V(X)) (hc : c ∈ V(Y))
+      (hb : b ∈ V(L.path 1) ∪ V(L.path (Fin.last k)))
+      (hDi : Disjoint (V(D) \ {a, b}) V(C)) (hCi : Disjoint (V(C) \ {c, w}) L.frame) :
+      Disjoint V(D) V(C) := by
+    have hit {v : V} (hv : v ∈ V(C)) (hvF : v ∈ L.frame) : v = c ∨ v = w := by
+      by_contra hn
+      exact Set.disjoint_left.mp hCi ⟨hv, hn⟩ hvF
+    refine Set.disjoint_left.mpr fun v hvD hvC => ?_
+    by_cases hv : v ∈ ({a, b} : Set V)
+    · rcases hv with rfl | rfl
+      · have ha₀ := hX.vertexSet_mono ha
+        rcases hit hvC (Or.inr (mem_iUnion.mpr ⟨0, ha₀⟩)) with rfl | rfl
+        · exact Set.disjoint_left.mp hXY ha hc
+        · exact hw_out.1 ha₀
+      · have hbF : v ∈ L.frame := Or.inr (hb.elim
+          (fun h => mem_iUnion.mpr ⟨1, h⟩) (fun h => mem_iUnion.mpr ⟨Fin.last k, h⟩))
+        rcases hit hvC hbF with rfl | rfl
+        · exact hb.elim (Set.disjoint_left.mp (L.disjoint h₁.ne'.symm) (hY.vertexSet_mono hc))
+            (Set.disjoint_left.mp (L.disjoint hk₀.ne'.symm) (hY.vertexSet_mono hc))
+        · exact hb.elim hw_out.2.1 hw_out.2.2
+    · exact Set.disjoint_left.mp hDi ⟨hvD, hv⟩ hvC
+  rcases hb₁ with ((hb₁ | hb₁) | hb₁) | hb₁
+  · exact (hobs (L.obstruction_of_bridge_between_extreme_bumps hk ha₁ hb₁ hQ₁ hQ₁i)).elim
+  · obtain ⟨X, hXR, _, hX⟩ := hR₁.exists_subpath hR₁.left_mem hb₁
+    rw [pair_comm] at hQ₁i hQ₁H₂
+    have hQH := independent hR₁.le hR₂.le hR₁₂ hb₁ hR₂.right_mem (Or.inr ha₁) hQ₁H₂ hH₂i
+    exact (hobs (L.obstruction_of_inside_and_middle_attachments h₁ h₁k hX hR₂
+      (hR₁₂.mono_left hXR.vertexSet_mono) hQ₁.symm hH₂ hQH ha₁ hw hQ₁i hH₂i)).elim
+  · obtain ⟨Q₂, a₂, b₂, hQ₂, ha₂, hb₂, hQ₂i, hQ₂H₁⟩ := hnext hb₁
+    obtain ⟨X, hXR, _, hX⟩ := hR₂.exists_subpath hR₂.left_mem ha₂
+    have hQH := independent hR₂.le hR₁.le hR₁₂.symm ha₂ hR₁.right_mem (Or.inl hb₂) hQ₂H₁ hH₁i
+    exact (hobs (L.obstruction_of_outside_and_middle_attachments h₁ h₁k hX hR₁
+      (hR₁₂.symm.mono_left hXR.vertexSet_mono) hQ₂ hH₁ hQH hb₂ hw hQ₂i hH₁i)).elim
+  · exact hb₁
 
 end Paper2.ExtKNTW18Leaps

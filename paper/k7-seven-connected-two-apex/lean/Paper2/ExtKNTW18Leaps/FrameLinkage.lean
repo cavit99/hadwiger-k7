@@ -2,11 +2,14 @@ module
 
 public import Paper2.ExtKNTW18
 import Paper2.ExtKNTW18Leaps.ExposureContacts
+import GraphMinor.GM09.Section11b
 import GraphMinor.GM09.Section2c
 import GraphMinor.GM09.Section2d
 import GraphMinor.GM09.NestUncrossing
 import GraphMinor.GM09.Section3c
 import GraphMinor.GM09.Section9
+import GraphMinor.GM16.Section5Degree
+import Mathlib.Combinatorics.Graph.Simple
 
 @[expose] public section
 
@@ -49,6 +52,18 @@ theorem extend_linkage_to_frame {X F X₀ F₀ : Set V} {k c : ℕ}
       hred.1 hred.2.1 hred.2.2.1 hsmall hred
   exact ⟨X₁, F₁, hX₁, hF₁, hXc, hFc, hR⟩
 
+private theorem link_of_two_vertex_path {G P : Graph V E} {x y : V}
+    (hP : IsGraphPathWithEnds G P x y) (hxy : x ≠ y) (hV : V(P) ⊆ {x, y}) :
+    ∃ e, P.IsLink e x y := by
+  obtain ⟨_, W, hs, _, _⟩ := hP
+  cases W with
+  | nil => exact (hxy rfl).elim
+  | @cons _ z _ e he W =>
+    have hzx : z ≠ x := fun eq => (List.nodup_cons.mp hs).1 (eq ▸ W.start_mem_support)
+    rcases hV he.right_mem with h | h
+    · exact (hzx h).elim
+    · exact ⟨e, h ▸ he⟩
+
 /-- The circuit and third spoke in KNTW Lemma 4.9. The first meeting of
 the two exposure paths determines the branch point of the third spoke. -/
 theorem circuit_of_intersecting_exposure_paths {G P J K : Graph V E}
@@ -60,7 +75,9 @@ theorem circuit_of_intersecting_exposure_paths {G P J K : Graph V E}
       V(C) ∩ V(P) = V(T) ∧ R ≤ J ∧ IsGraphPathWithEnds G R w a ∧
       V(R) ∩ V(C) = {w} ∧ Disjoint V(R) V(P) ∧
       V(C) ⊆ V(P) ∪ V(J) ∪ V(K) ∧
-      V(C) ⊆ V(P) ∪ (V(J) \ {a}) ∪ (V(K) \ {b}) ∪ {w} := by
+      V(C) ⊆ V(P) ∪ (V(J) \ {a}) ∪ (V(K) \ {b}) ∪ {w} ∧
+      (IsTriangle G C → ∃ e f g, J.IsLink e x w ∧ K.IsLink f y w ∧ T.IsLink g x y ∧
+        e ∈ E(C) ∧ f ∈ E(C) ∧ g ∈ E(C)) := by
   have hJP' := hJP.subset
   have hKP' := hKP.subset
   have hxP : x ∈ V(P) := ((hJP.symm ▸ mem_singleton x : x ∈ V(J) ∩ V(P))).2
@@ -112,7 +129,7 @@ theorem circuit_of_intersecting_exposure_paths {G P J K : Graph V E}
     have hzx : z = x := hJP' ⟨hRJ.vertexSet_mono hzR, hzP⟩
     subst z
     exact hxw (hAR ▸ ⟨hA.left_mem, hzR⟩ : x ∈ ({w} : Set V))
-  refine ⟨C, R, T, w, hC, hTP, hT, ?_, hRJ, hR, ?_, hRP, ?_, ?_⟩
+  refine ⟨C, R, T, w, hC, hTP, hT, ?_, hRJ, hR, ?_, hRP, ?_, ?_, ?_⟩
   · rw [vertexSet_subgraphUnion, union_inter_distrib_right, hLP, inter_eq_left.mpr hTP.vertexSet_mono]
     apply union_eq_right.mpr
     rintro z (rfl | rfl)
@@ -136,6 +153,47 @@ theorem circuit_of_intersecting_exposure_paths {G P J K : Graph V E}
       · exact Or.inr (hDF ▸ ⟨hz, hb.symm ▸ hF'.right_mem⟩ : z ∈ ({w} : Set V))
       · exact Or.inl (Or.inr ⟨hDK.vertexSet_mono hz, hb⟩)
     · exact Or.inl (Or.inl (Or.inl (hTP.vertexSet_mono hz)))
+  · intro htriangle
+    have hyw : y ≠ w := fun e => Set.disjoint_left.mp hRP hR.left_mem (e ▸ hyP)
+    have hTC : T ≤ C := le_subgraphUnion_right hL.le hT.le
+    have hCA : A ≤ C := (le_subgraphUnion_left hA.le hD.le).trans
+      (le_subgraphUnion_left hL.le hT.le)
+    have hCD : D ≤ C := (le_subgraphUnion_right hA.le hD.le).trans
+      (le_subgraphUnion_left hL.le hT.le)
+    obtain ⟨i, j, k, _, _, _, _, _, _, _, _, _, hverts, _, _⟩ :=
+      htriangle.exists_verts_and_edges
+    have hcard : V(C).ncard ≤ 3 := by
+      rw [hverts]
+      exact (ncard_insert_le _ _).trans ((Nat.add_le_add_right (ncard_insert_le _ _) 1).trans (by simp))
+    have hsub : ({x, y, w} : Set V) ⊆ V(C) := by
+      rintro z (rfl | rfl | rfl)
+      · exact hCA.vertexSet_mono hA.left_mem
+      · exact hCD.vertexSet_mono hD.left_mem
+      · exact hCA.vertexSet_mono hA.right_mem
+    have hVC : V(C) = {x, y, w} := by
+      symm
+      refine eq_of_subset_of_ncard_le hsub ?_ (hverts.symm ▸ ((finite_singleton k).insert j).insert i)
+      rwa [ncard_insert_of_notMem (by simp [hxy, hxw]), ncard_pair hyw]
+    obtain ⟨e, he⟩ := link_of_two_vertex_path hA hxw (by
+      intro z hz
+      rcases (hVC ▸ hCA.vertexSet_mono hz : z ∈ ({x, y, w} : Set V)) with rfl | rfl | rfl
+      · exact Or.inl rfl
+      · exact (hxy (hJP' ⟨hAJ.vertexSet_mono hz, hyP⟩).symm).elim
+      · exact Or.inr rfl)
+    obtain ⟨f, hf⟩ := link_of_two_vertex_path hD hyw (by
+      intro z hz
+      rcases (hVC ▸ hCD.vertexSet_mono hz : z ∈ ({x, y, w} : Set V)) with rfl | rfl | rfl
+      · exact (hxy (hKP' ⟨hDK.vertexSet_mono hz, hxP⟩)).elim
+      · exact Or.inl rfl
+      · exact Or.inr rfl)
+    obtain ⟨g, hg⟩ := link_of_two_vertex_path hT hxy (by
+      intro z hz
+      rcases (hVC ▸ hTC.vertexSet_mono hz : z ∈ ({x, y, w} : Set V)) with rfl | rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      · exact (Set.disjoint_left.mp hRP hR.left_mem (hTP.vertexSet_mono hz)).elim)
+    exact ⟨e, f, g, he.mono hAJ, hf.mono hDK, hg, hCA.edgeSet_mono he.edge_mem,
+      hCD.edgeSet_mono hf.edge_mem, hTC.edgeSet_mono hg.edge_mem⟩
 
 /-- Intersecting exposures at two distinct vertices give the circuit and
 three frame spokes of KNTW Lemma 4.9. The first two spokes are pieces of
@@ -154,13 +212,15 @@ theorem three_spokes_of_intersecting_exposures {G P J K : Graph V E}
       x ≠ w ∧ y ≠ w ∧ V(C) ∩ F ⊆ {x, y, w} ∧ X ≤ P ∧ Y ≤ P ∧
       IsFromToPathWithEnds G X F V(C) f x ∧ IsFromToPathWithEnds G Y F V(C) g y ∧
       IsFromToPathWithEnds G R F V(C) a w ∧
-      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
-  obtain ⟨C, R, T, w, hC, hTP, hT, hCT, hRJ, hR, hRC, hRP, _, hCsub⟩ :=
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) ∧
+      (IsTriangle G C → ∃ e f g, J.IsLink e x w ∧ K.IsLink f y w ∧ M.IsLink g x y ∧
+        e ∈ E(C) ∧ f ∈ E(C) ∧ g ∈ E(C)) := by
+  obtain ⟨C, R, T, w, hC, hTP, hT, hCT, hRJ, hR, hRC, hRP, _, hCsub, hCedges⟩ :=
     circuit_of_intersecting_exposure_paths hP hJ.1 hK.1 hJ.2.1 hK.2.1 hxy hmeet
   obtain ⟨X, Y, M, f, g, hfg, hX, hY, hM, hd, hMX, hMY⟩ :=
     path_sections_at_distinct_vertices hP hJ.left_mem_X hK.left_mem_X hxy
   have he := eq_of_isGraphPathWithEnds_le hP hT hTP (hM.mono hP.le) hM.le
-  rw [he] at hCT
+  rw [he] at hCT hCedges
   have x_in_C : x ∈ V(C) := (show x ∈ V(C) ∩ V(P) from hCT.symm ▸ hM.left_mem).1
   have y_in_C : y ∈ V(C) := (show y ∈ V(C) ∩ V(P) from hCT.symm ▸ hM.right_mem).1
   have fw : w ∉ V(P) := Set.disjoint_left.mp hRP hR.left_mem
@@ -195,7 +255,7 @@ theorem three_spokes_of_intersecting_exposures {G P J K : Graph V E}
     fun e => fw (e ▸ hJ.left_mem_X), fun e => fw (e ▸ hK.left_mem_X),
     ?_, hX.le, hY.le, ⟨hX.symm.mono hP.le, hXF, hXC⟩,
     ⟨hY.symm.mono hP.le, hYF, hYC⟩, ⟨hR.symm, hRF, hRC⟩, hd,
-    hRP.symm.mono_left hX.le.vertexSet_mono, hRP.symm.mono_left hY.le.vertexSet_mono⟩
+    hRP.symm.mono_left hX.le.vertexSet_mono, hRP.symm.mono_left hY.le.vertexSet_mono, hCedges⟩
   intro z hz
   rcases hCsub hz.1 with ((hzP | hzJ) | hzK) | hzW
   · rcases (fg_eq ▸ hF ⟨hzP, hz.2⟩ : z ∈ ({f, g} : Set V)) with rfl | rfl
@@ -208,5 +268,32 @@ theorem three_spokes_of_intersecting_exposures {G P J K : Graph V E}
   · exact (hzJ.2 (hJ.2.2 ▸ ⟨hzJ.1, hz.2⟩)).elim
   · exact (hzK.2 (hK.2.2 ▸ ⟨hzK.1, hz.2⟩)).elim
   · exact Or.inr (Or.inr hzW)
+
+/-- If the original exposures form a triangle, remove its edge from the
+second contact to the branch point. A replacement second exposure that
+still meets the first one yields a nontriangular circuit and three spokes.
+Simplicity ensures that the replacement cannot use a parallel edge. -/
+theorem nontriangle_frame_of_replacement_exposure {G P J K : Graph V E}
+    {F : Set V} {u v x y w a b : V} {e f : E}
+    (hG : G.Simple) (hP : IsGraphPathWithEnds G P u v)
+    (hu : u ∈ F) (hv : v ∈ F) (hF : V(P) ∩ F ⊆ {u, v})
+    (hJ : IsFromToPathWithEnds G J V(P) F x a)
+    (hK : IsFromToPathWithEnds G K V(P) F y b)
+    (hJedge : J.IsLink e x w) (hKedge : G.IsLink f y w) (hdelete : f ∉ E(K))
+    (hxy : x ≠ y) (hmeet : (V(K) ∩ V(J)).Nonempty) :
+    ∃ (C X Y R : Graph V E) (w' p q : V),
+      ((p = u ∧ q = v) ∨ (p = v ∧ q = u)) ∧ IsGraphCircuit G C ∧ ¬ IsTriangle G C ∧
+      V(C) ∩ F ⊆ {x, y, w'} ∧ IsFromToPathWithEnds G X F V(C) p x ∧
+      IsFromToPathWithEnds G Y F V(C) q y ∧ IsFromToPathWithEnds G R F V(C) a w' ∧
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
+  obtain ⟨C, X, Y, R, _, w', p, q, hpq, hC, _, _, _, _, hCF,
+    _, _, hX, hY, hR, hXY, hXR, hYR, htriangle⟩ :=
+    three_spokes_of_intersecting_exposures hP hu hv hF hJ hK hxy hmeet
+  refine ⟨C, X, Y, R, w', p, q, hpq, hC, ?_, hCF, hX, hY, hR, hXY, hXR, hYR⟩
+  intro ht
+  obtain ⟨e', f', _, he, hf, _, _, _, _⟩ := htriangle ht
+  have heq : w' = w :=
+    GraphMinor.GM16.path_start_neighbors_subsingleton hJ.1 ⟨e', he⟩ ⟨e, hJedge⟩
+  exact hdelete ((hG.eq_of_isLink (heq ▸ hf.mono hK.1.le) hKedge) ▸ hf.edge_mem)
 
 end Paper2.ExtKNTW18Leaps

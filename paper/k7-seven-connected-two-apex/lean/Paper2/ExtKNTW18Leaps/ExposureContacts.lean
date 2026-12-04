@@ -1,9 +1,11 @@
 module
 
 public import Paper2.ExtKNTW18Leaps.Exposure
+import GraphMinor.GM09.Section3a
 import GraphMinor.GM09.Section3c
 import GraphMinor.GM09.Section4b
 import GraphMinor.GM09.Section10e
+import GraphMinor.GM14.AnnulusRural
 
 @[expose] public section
 
@@ -801,5 +803,246 @@ theorem Leap.obstruction_of_middle_bump_contacts {k : ℕ} (L : Leap S k)
     · exact Or.inr (Or.inr (Or.inr (L.separated_doublecross_of_opposite_middle_contacts hi hij hjl hit htl hjt
         hX hY hXY hR hQ hRQ hy hy' hRint hQint h)))
     · exact L.obstruction_of_same_side_middle_feet hi hij hjl hit htl hjt hX hY hXY hR hQ hRQ hy hy' hRint hQint h
+
+/-- A boundary point strictly between two consecutive terms of a clockwise
+list can be inserted between those terms. -/
+theorem clockwise_insert_in_gap (Ω : CyclicPerm V) {p q z : V} {L : List V}
+    (h : Ω.IsClockwiseSeq (p :: q :: L)) (hz : z ∈ Ω.interval p q) :
+    Ω.IsClockwiseSeq (p :: z :: q :: L) := by
+  let O : Set V := {w | w ∈ p :: q :: L}
+  let M : Set V := insert z O
+  have hp : p ∈ O := by simp [O]
+  have hq : q ∈ O := by simp [O]
+  have hO : O ⊆ Ω.bar := h.2.1
+  have hzB := hz.1.1
+  have hM : M ⊆ Ω.bar := fun w hw => (mem_insert_iff.mp hw).elim (fun e => e.symm ▸ hzB) (fun hw => hO hw)
+  have hZ : z ∈ M := mem_insert _ _
+  have hOM : O ⊆ M := subset_insert _ _
+  have hpq : p ≠ q := fun e => (List.nodup_cons.mp h.1).1 (e.symm ▸ List.mem_cons_self)
+  have hpq0 : Ω.FirstHitIn O p q := by
+    have hmod : (0 + 1) % (p :: q :: L).length = 1 := Nat.mod_eq_of_lt (by simp)
+    have hfirst := h.2.2 0 (by simp)
+    simp only [hmod] at hfirst
+    exact hfirst
+  have hpq' := (Ω.firstHitIn_iff_disjoint_interval hO hp hq hpq).mp hpq0
+  have hzO : z ∉ O := fun hw => Set.disjoint_left.mp hpq' hz hw
+  have hpz : Ω.FirstHitIn M p z := by
+    have hne : p ≠ z := fun e => Ω.not_mem_interval_left p q (e.symm ▸ hz)
+    apply (Ω.firstHitIn_iff_disjoint_interval hM (hOM hp) hZ hne).mpr
+    exact disjoint_insert_right.mpr ⟨Ω.not_mem_interval_right p z,
+      hpq'.mono_left (Ω.interval_subset_interval_left hz)⟩
+  have hzq : Ω.FirstHitIn M z q := by
+    have hne : z ≠ q := fun e => Ω.not_mem_interval_right p q (e ▸ hz)
+    apply (Ω.firstHitIn_iff_disjoint_interval hM hZ (hOM hq) hne).mpr
+    exact disjoint_insert_right.mpr ⟨Ω.not_mem_interval_left z q,
+      hpq'.mono_left (Ω.interval_subset_interval_right hz)⟩
+  have ho {u v : V} (hu : u ∈ O) (hv : v ∈ O) (huv : u ≠ v) (hup : u ≠ p)
+      (hf : Ω.FirstHitIn O u v) : Ω.FirstHitIn M u v := by
+    have hd := (Ω.firstHitIn_iff_disjoint_interval hO hu hv huv).mp hf
+    apply (Ω.firstHitIn_iff_disjoint_interval hM (hOM hu) (hOM hv) huv).mpr
+    refine disjoint_insert_right.mpr ⟨fun hzi => hup ?_, hd⟩
+    have huz : u ≠ z := fun e => Ω.not_mem_interval_left u v (e.symm ▸ hzi)
+    have hhit := (Ω.firstHitIn_iff_disjoint_interval hM (hOM hu) hZ huz).mpr
+      (disjoint_insert_right.mpr ⟨Ω.not_mem_interval_right u z,
+        hd.mono_left (Ω.interval_subset_interval_left hzi)⟩)
+    exact hhit.inj_left (hO hu) (hO hp) (hOM hu) (hOM hp) hpz
+  have hNew : {w | w ∈ p :: z :: q :: L} = M := by
+    ext w
+    simp only [M, O, mem_ofPred_eq, mem_insert_iff, List.mem_cons]
+    tauto
+  refine ⟨List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨fun hw => hzO (List.mem_cons_of_mem _ hw),
+    (List.nodup_cons.mp h.1).2⟩⟩, fun w hw => hM (hNew ▸ hw), ?_⟩
+  · intro hpZ
+    rcases List.mem_cons.mp hpZ with e | hqL
+    · exact hzO (e ▸ hp)
+    · exact (List.nodup_cons.mp h.1).1 hqL
+  intro i hi
+  rw [hNew]
+  cases i with
+  | zero =>
+    have hm : (0 + 1) % (p :: z :: q :: L).length = 1 := Nat.mod_eq_of_lt (by simp)
+    simpa only [hm, List.getElem_cons_zero, List.getElem_cons_succ] using hpz
+  | succ m =>
+    cases m with
+    | zero =>
+      have hm : (0 + 1 + 1) % (p :: z :: q :: L).length = 2 := Nat.mod_eq_of_lt (by simp)
+      simpa only [hm, List.getElem_cons_zero, List.getElem_cons_succ] using hzq
+    | succ n =>
+      have hn : n + 1 < (p :: q :: L).length := by simp only [List.length_cons] at *; omega
+      let n' := (n + 1 + 1) % (p :: q :: L).length
+      have hn' : n' < (p :: q :: L).length := Nat.mod_lt _ (by simp)
+      have hne : n + 1 ≠ n' := by
+        by_cases hlt : n + 1 + 1 < (p :: q :: L).length
+        · dsimp [n']
+          simp only [List.length_cons] at hlt
+          rw [Nat.mod_eq_of_lt hlt]
+          omega
+        · have he : n + 1 + 1 = (p :: q :: L).length := by omega
+          simpa only [n', he, Nat.mod_self] using (Nat.succ_ne_zero n)
+      have htail := ho (List.getElem_mem hn) (List.getElem_mem hn')
+        (fun e => hne ((List.Nodup.getElem_inj_iff h.1).mp e))
+        (fun e => Nat.succ_ne_zero n ((List.Nodup.getElem_inj_iff h.1).mp
+          (show (p :: q :: L)[n + 1] = (p :: q :: L)[0] from e)))
+        (h.2.2 (n + 1) hn)
+      by_cases hlt : n + 1 + 1 < (p :: q :: L).length
+      · have hlt' : n + 1 + 1 + 1 < (p :: z :: q :: L).length := by
+          simp only [List.length_cons] at *
+          omega
+        dsimp [n'] at htail
+        simp only [List.length_cons] at hlt hlt'
+        simpa only [List.length_cons, Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt hlt',
+          List.getElem_cons_succ] using htail
+      · have he : n + 1 + 1 = (p :: q :: L).length := by omega
+        have he' : n + 1 + 1 + 1 = (p :: z :: q :: L).length := by
+          simp only [List.length_cons] at *
+          omega
+        dsimp [n'] at htail
+        have hm : (n + 1 + 1) % (p :: q :: L).length = 0 := by simpa only [he] using Nat.mod_self _
+        have hm' : (n + 1 + 1 + 1) % (p :: z :: q :: L).length = 0 := by
+          simpa only [he'] using Nat.mod_self _
+        simp only [List.length_cons] at hm hm'
+        simpa only [List.length_cons, hm, hm', List.getElem_cons_succ, List.getElem_cons_zero] using htail
+
+theorem clockwise_insert_between (Ω : CyclicPerm V) {p q z : V} {L M : List V}
+    (h : Ω.IsClockwiseSeq (L ++ p :: q :: M)) (hz : z ∈ Ω.interval p q) :
+    Ω.IsClockwiseSeq (L ++ p :: z :: q :: M) := by
+  have hrot : Ω.IsClockwiseSeq (p :: q :: (M ++ L)) := by simpa only [List.cons_append] using h.append_comm
+  exact (show Ω.IsClockwiseSeq ((p :: z :: q :: M) ++ L) from (clockwise_insert_in_gap Ω hrot hz)).append_comm
+
+private theorem exposure_reverse_interval (Ω : CyclicPerm V) (a b : V) :
+    Ω.reverse.interval a b = Ω.interval b a :=
+  GraphMinor.GM14.interval_reverse Ω a b
+
+private theorem neq_of_disjoint_vertices {A B : Graph V E} {x y : V}
+    (h : Disjoint V(A) V(B)) (hx : x ∈ V(A)) (hy : y ∈ V(B)) : x ≠ y :=
+  fun e => Set.disjoint_left.mp h hx (e.symm ▸ hy)
+
+private theorem doublecross_of_opposite_boundary_bumps
+    {Ω : CyclicPerm V} (hΩ : Ω = S.Ω ∨ Ω = S.Ω.reverse)
+    {A B I J K : Graph V E} {a b c d e f g h x y : V}
+    (hclock : Ω.IsClockwiseSeq [a, b, c, d, e, f, g, h])
+    (hA : IsBump S A a x) (hB : IsBump S B e y)
+    (hI : IsBump S I b h) (hJ : IsBump S J c g) (hK : IsBump S K d f)
+    (hAB : Disjoint V(A) V(B)) (hAI : Disjoint V(A) V(I)) (hAJ : Disjoint V(A) V(J))
+    (hAK : Disjoint V(A) V(K)) (hBI : Disjoint V(B) V(I)) (hBJ : Disjoint V(B) V(J))
+    (hBK : Disjoint V(B) V(K)) (hIJ : Disjoint V(I) V(J)) (hIK : Disjoint V(I) V(K))
+    (hJK : Disjoint V(J) V(K))
+    (hx : x ∈ Ω.interval f h) (hy : y ∈ Ω.interval b d) : HasSeparatedDoublecross S := by
+  have hbc : c ∈ Ω.interval b d := Ω.mem_interval_of_lt hclock
+    (i₁ := 1) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
+  have hfg : g ∈ Ω.interval f h := Ω.mem_interval_of_lt hclock
+    (i₁ := 5) (i₂ := 6) (i₃ := 7) (by decide) (by decide) (by simp)
+  have hcyc : Ω.IsClockwiseSeq [a, b, d, e, f, h] := hclock.sublist (by
+    repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+  have hcyc := clockwise_insert_between Ω (L := [a]) (M := [e, f, h]) hcyc hy
+  have hcyc := clockwise_insert_between Ω (L := [a, b, y, d, e]) (M := []) hcyc hx
+  have hcyc := hcyc.append_comm (L₁ := [a, b, y, d, e, f]) (L₂ := [x, h])
+  refine separated_doublecross_of_free_connector hΩ hcyc (swap_bump hA) (swap_bump hI) (swap_bump hB) hK
+    hAI hAB hAK hBI.symm hIK hBK hJ.1.1.symm ⟨Or.inr (Or.inr hfg), ?_⟩ ⟨Or.inr (Or.inr hbc), ?_⟩
+    (hAJ.symm.mono_left sdiff_subset) (hIJ.symm.mono_left sdiff_subset)
+    (hBJ.symm.mono_left sdiff_subset) (hJK.mono_left sdiff_subset)
+  · rintro (eq | eq | eq)
+    · exact neq_of_disjoint_vertices hIJ.symm hJ.1.1.right_mem hI.1.1.right_mem eq
+    · exact neq_of_disjoint_vertices hAJ.symm hJ.1.1.right_mem hA.1.1.left_mem eq
+    · exact neq_of_disjoint_vertices hJK hJ.1.1.right_mem hK.1.1.right_mem eq
+  · rintro (eq | eq | eq)
+    · exact neq_of_disjoint_vertices hIJ.symm hJ.1.1.left_mem hI.1.1.left_mem eq
+    · exact neq_of_disjoint_vertices hBJ.symm hJ.1.1.left_mem hB.1.1.left_mem eq
+    · exact neq_of_disjoint_vertices hJK hJ.1.1.left_mem hK.1.1.left_mem eq
+
+private theorem obstruction_of_same_boundary_side_bumps
+    {A B I J K : Graph V E} {a b c d e f g h x y : V}
+    (hclock : S.Ω.IsClockwiseSeq [a, b, c, d, e, f, g, h])
+    (hA : IsBump S A a x) (hB : IsBump S B e y)
+    (hI : IsBump S I b h) (hJ : IsBump S J c g) (hK : IsBump S K d f)
+    (hAB : Disjoint V(A) V(B)) (hAI : Disjoint V(A) V(I)) (hAJ : Disjoint V(A) V(J))
+    (hAK : Disjoint V(A) V(K)) (hBI : Disjoint V(B) V(I)) (hBJ : Disjoint V(B) V(J))
+    (hBK : Disjoint V(B) V(K)) (hIJ : Disjoint V(I) V(J)) (hIK : Disjoint V(I) V(K))
+    (hJK : Disjoint V(J) V(K))
+    (hx : x ∈ S.Ω.interval b d) (hy : y ∈ S.Ω.interval b d) : HasSocietyObstruction S := by
+  have hbase : S.Ω.IsClockwiseSeq [a, b, d, e, f, h] := hclock.sublist (by
+    repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+  have hbase := clockwise_insert_between S.Ω (L := [a]) (M := [e, f, h]) hbase hx
+  have hyx := neq_of_disjoint_vertices hAB.symm hB.1.1.right_mem hA.1.1.right_mem
+  rw [S.Ω.interval_eq_union_of_mem hx] at hy
+  rcases hy with (hy | he) | hy
+  · have hcyc := clockwise_insert_between S.Ω (L := [a]) (M := [d, e, f, h]) hbase hy
+    have hcyc := hcyc.append_comm (L₁ := [a, b, y]) (L₂ := [x, d, e, f, h])
+    exact Or.inr (Or.inr (Or.inl (gridlet_of_four_bumps hcyc (swap_bump hA) hK hB (swap_bump hI)
+      hAK hAB hAI hBK.symm hIK.symm hBI)))
+  · exact (hyx he).elim
+  · have hcyc := clockwise_insert_between S.Ω (L := [a, b]) (M := [e, f, h]) hbase hy
+    have hc : c ∈ S.Ω.interval b d := S.Ω.mem_interval_of_lt hclock
+      (i₁ := 1) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
+    rw [S.Ω.interval_eq_union_of_mem hx] at hc
+    rcases hc with (hc | he) | hc
+    · have hrev := clockwise_reverse _ hcyc
+      change S.Ω.reverse.IsClockwiseSeq ([h, f, e, d, y] ++ [x, b, a]) at hrev
+      have hx_b_y : x ∈ S.Ω.interval b y := S.Ω.mem_interval_of_lt hcyc
+        (i₁ := 1) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
+      have hc' : c ∈ S.Ω.reverse.interval y b := by
+        rw [exposure_reverse_interval]
+        exact S.Ω.interval_subset_interval_left hx_b_y hc
+      have hg' : g ∈ S.Ω.reverse.interval h e := by
+        rw [exposure_reverse_interval]
+        exact S.Ω.mem_interval_of_lt hclock (i₁ := 4) (i₂ := 6) (i₃ := 7)
+          (by decide) (by decide) (by simp)
+      refine Or.inr (Or.inr (Or.inr (separated_doublecross_of_free_connector (Or.inr rfl) hrev.append_comm
+        (swap_bump hA) hI (swap_bump hK) hB hAI hAK hAB hIK hBI.symm hBK.symm hJ.1.1
+        ⟨Or.inr (Or.inr hc'), ?_⟩ ⟨Or.inr (Or.inr hg'), ?_⟩
+        (hAJ.symm.mono_left sdiff_subset) (hIJ.symm.mono_left sdiff_subset)
+        (hJK.mono_left sdiff_subset) (hBJ.symm.mono_left sdiff_subset))))
+      · rintro (eq | eq | eq)
+        · exact neq_of_disjoint_vertices hIJ.symm hJ.1.1.left_mem hI.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hAJ.symm hJ.1.1.left_mem hA.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hBJ.symm hJ.1.1.left_mem hB.1.1.right_mem eq
+      · rintro (eq | eq | eq)
+        · exact neq_of_disjoint_vertices hIJ.symm hJ.1.1.right_mem hI.1.1.right_mem eq
+        · exact neq_of_disjoint_vertices hJK hJ.1.1.right_mem hK.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hBJ.symm hJ.1.1.right_mem hB.1.1.left_mem eq
+    · exact (neq_of_disjoint_vertices hAJ.symm hJ.1.1.left_mem hA.1.1.right_mem he).elim
+    · have hcyc := hcyc.append_comm (L₁ := [a, b, x, y, d, e, f]) (L₂ := [h])
+      have hr := hclock.append_comm (L₁ := [a, b, c, d, e]) (L₂ := [f, g, h])
+      have hg : g ∈ S.Ω.interval f a := S.Ω.mem_interval_of_lt hr
+        (i₁ := 0) (i₂ := 1) (i₃ := 3) (by decide) (by decide) (by simp)
+      refine Or.inr (Or.inr (Or.inr (separated_doublecross_of_free_connector (Or.inl rfl) hcyc
+        (swap_bump hI) hA (swap_bump hB) hK hAI.symm hBI.symm hIK hAB hAK hBK hJ.1.1.symm
+        ⟨Or.inr (Or.inr hg), ?_⟩ ⟨Or.inr (Or.inr hc), ?_⟩
+        (hIJ.symm.mono_left sdiff_subset) (hAJ.symm.mono_left sdiff_subset)
+        (hBJ.symm.mono_left sdiff_subset) (hJK.mono_left sdiff_subset))))
+      · rintro (eq | eq | eq)
+        · exact neq_of_disjoint_vertices hAJ.symm hJ.1.1.right_mem hA.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hIJ.symm hJ.1.1.right_mem hI.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hJK hJ.1.1.right_mem hK.1.1.right_mem eq
+      · rintro (eq | eq | eq)
+        · exact neq_of_disjoint_vertices hAJ.symm hJ.1.1.left_mem hA.1.1.right_mem eq
+        · exact neq_of_disjoint_vertices hBJ.symm hJ.1.1.left_mem hB.1.1.left_mem eq
+        · exact neq_of_disjoint_vertices hJK hJ.1.1.left_mem hK.1.1.left_mem eq
+
+private theorem obstruction_of_central_boundary_bumps
+    {A B I J K : Graph V E} {a b c d e f g h x y : V}
+    (hclock : S.Ω.IsClockwiseSeq [a, b, c, d, e, f, g, h])
+    (hA : IsBump S A a x) (hB : IsBump S B e y)
+    (hI : IsBump S I b h) (hJ : IsBump S J c g) (hK : IsBump S K d f)
+    (hAB : Disjoint V(A) V(B)) (hAI : Disjoint V(A) V(I)) (hAJ : Disjoint V(A) V(J))
+    (hAK : Disjoint V(A) V(K)) (hBI : Disjoint V(B) V(I)) (hBJ : Disjoint V(B) V(J))
+    (hBK : Disjoint V(B) V(K)) (hIJ : Disjoint V(I) V(J)) (hIK : Disjoint V(I) V(K))
+    (hJK : Disjoint V(J) V(K))
+    (hx : x ∈ S.Ω.interval b d ∨ x ∈ S.Ω.interval f h)
+    (hy : y ∈ S.Ω.interval b d ∨ y ∈ S.Ω.interval f h) : HasSocietyObstruction S := by
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · exact obstruction_of_same_boundary_side_bumps hclock hA hB hI hJ hK
+      hAB hAI hAJ hAK hBI hBJ hBK hIJ hIK hJK hx hy
+  · have hr := clockwise_reverse _ hclock
+    change S.Ω.reverse.IsClockwiseSeq ([h, g, f, e, d, c, b] ++ [a]) at hr
+    apply Or.inr (Or.inr (Or.inr (doublecross_of_opposite_boundary_bumps (Or.inr rfl) hr.append_comm
+      hA hB (swap_bump hI) (swap_bump hJ) (swap_bump hK) hAB hAI hAJ hAK hBI hBJ hBK hIJ hIK hJK ?_ ?_)))
+    · simpa only [exposure_reverse_interval] using hx
+    · simpa only [exposure_reverse_interval] using hy
+  · exact Or.inr (Or.inr (Or.inr (doublecross_of_opposite_boundary_bumps (Or.inl rfl) hclock
+      hA hB hI hJ hK hAB hAI hAJ hAK hBI hBJ hBK hIJ hIK hJK hx hy)))
+  · have hr := hclock.append_comm (L₁ := [a, b, c, d]) (L₂ := [e, f, g, h])
+    exact obstruction_of_same_boundary_side_bumps hr hB hA (swap_bump hK) (swap_bump hJ) (swap_bump hI)
+      hAB.symm hBK hBJ hBI hAK hAJ hAI hJK.symm hIK.symm hIJ.symm hy hx
 
 end Paper2.ExtKNTW18Leaps

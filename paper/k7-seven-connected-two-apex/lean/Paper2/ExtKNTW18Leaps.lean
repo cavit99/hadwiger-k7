@@ -25,6 +25,7 @@ public import Paper2.ExtKNTW18Leaps.SimpleUpgrade
 public import Paper2.ExtKNTW18Leaps.JumpContacts
 public import Paper2.ExtKNTW18Leaps.ExposureContacts
 public import Paper2.ExtKNTW18Leaps.StableTransaction
+public import Paper2.ExtKNTW18Leaps.FirstBridge
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section
