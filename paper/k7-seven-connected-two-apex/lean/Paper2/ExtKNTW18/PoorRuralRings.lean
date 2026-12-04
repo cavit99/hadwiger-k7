@@ -16,60 +16,98 @@ open Set Graph GraphMinor.GM06 GraphMinor.GM09 GraphMinor.GM11 GraphMinor.Surfac
 
 variable {V E : Type} {S T : Society V E} {Z : Set V} {A B : Graph V E}
 
-private theorem escape_from_disjoint_region (hTG : T.G = deleteVertices S.G Z)
-    (hsep : IsGraphSeparation T.G A B) (hdis : Disjoint V(A) V(B))
-    {a b : V} (W : GraphWalk S.G a b) (ha : a ∈ V(A)) (hb : b ∉ V(A)) :
-    ∃ v, v ∈ W.support ∧ v ∈ regionInteriorAttachments S A B Z := by
+private theorem walk_meets_region_interface_or_attachment (hTG : T.G = deleteVertices S.G Z)
+    (hsep : IsGraphSeparation T.G A B) {a b : V} (W : GraphWalk S.G a b)
+    (ha : a ∈ V(A) \ V(B)) (hb : b ∉ V(A) \ V(B)) :
+    ∃ v ∈ W.support, v ∈ (V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z := by
   induction W with
   | nil => exact (hb ha).elim
   | @cons u v _ e he W ih =>
-    by_cases hv : v ∈ V(A)
+    by_cases hv : v ∈ V(A) \ V(B)
     · obtain ⟨w, hw, hwA⟩ := ih hv hb
       exact ⟨w, List.mem_cons_of_mem u hw, hwA⟩
-    · have hvZ : v ∈ Z := by
-        by_contra hn
-        have huZ := (show u ∈ V(deleteVertices S.G Z) from hTG ▸ hsep.1.vertexSet_mono ha).2
-        have heT : T.G.IsLink e u v := hTG.symm ▸ (deleteVertices_isLink _ _).mpr ⟨he, huZ, hn⟩
-        rcases (hsep.2.2.2.1.symm ▸ heT.edge_mem : e ∈ E(A) ∪ E(B)) with h | h
-        · exact hv ((hsep.1.isLink_iff h).mpr heT).right_mem
-        · exact Set.disjoint_left.mp hdis ha ((hsep.2.1.isLink_iff h).mpr heT).left_mem
-      exact ⟨v, List.mem_cons_of_mem _ W.start_mem_support,
-        ⟨hvZ, u, ⟨ha, fun h => Set.disjoint_left.mp hdis ha h⟩, e, he⟩⟩
+    · refine ⟨v, List.mem_cons_of_mem _ W.start_mem_support, ?_⟩
+      by_cases hvZ : v ∈ Z
+      · exact Or.inr ⟨hvZ, u, ha, e, he⟩
+      have huZ := (show u ∈ V(deleteVertices S.G Z) from hTG ▸ hsep.1.vertexSet_mono ha.1).2
+      have heT : T.G.IsLink e u v := hTG.symm ▸ (deleteVertices_isLink _ _).mpr ⟨he, huZ, hvZ⟩
+      rcases (hsep.2.2.2.1.symm ▸ heT.edge_mem : e ∈ E(A) ∪ E(B)) with heA | heB
+      · have hvA := ((hsep.1.isLink_iff heA).mpr heT).right_mem
+        by_cases hvB : v ∈ V(B)
+        · exact Or.inl ⟨hvA, hvB⟩
+        · exact (hv ⟨hvA, hvB⟩).elim
+      · exact (ha.2 ((hsep.2.1.isLink_iff heB).mpr heT).left_mem).elim
 
-/-- A circuit through a region with empty interface and at most one
-strict attachment stays inside the region away from the deletion set.
-Otherwise both arcs of the circuit would use its only attachment. -/
-theorem circuit_off_deletion_stays_in_disjoint_region
+/-- A ring through the strict interior and the exterior outside the
+deletion set uses at least two distinct interface or attachment vertices. -/
+theorem circuit_two_gate_vertices_of_meets_both_sides
     (hTG : T.G = deleteVertices S.G Z) (hsep : IsGraphSeparation T.G A B)
-    (hdis : Disjoint V(A) V(B))
-    (hattach : (regionInteriorAttachments S A B Z).ncard ≤ 1)
-    {C : Graph V E} (hC : IsGraphCircuit S.G C) (hmeet : (V(C) ∩ V(A)).Nonempty) :
-    V(C) \ Z ⊆ V(A) := by
-  obtain ⟨a, haC, haA⟩ := hmeet
-  intro b hb
-  by_contra hbA
-  obtain ⟨P, Q, _, _, hP, hQ, _, _, heq, _, _⟩ := hC.exists_two_paths haC hb.1
-    (fun h => hbA (h ▸ haA))
+    {C : Graph V E} (hC : IsGraphCircuit S.G C) {a b : V}
+    (ha : a ∈ V(C) ∩ (V(A) \ V(B))) (hb : b ∈ V(C) \ (V(A) ∪ Z)) :
+    2 ≤ (V(C) ∩ ((V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z)).ncard := by
+  have hbA : b ∉ V(A) := fun h => hb.2 (Or.inl h)
+  obtain ⟨P, Q, hPC, hQC, hP, hQ, _, _, heq, _, _⟩ := hC.exists_two_paths ha.1 hb.1
+    (fun h => hbA (h ▸ ha.2.1))
   have escape {P : Graph V E} (hP : IsGraphPathWithEnds S.G P a b) :
-      ∃ z ∈ V(P), z ∈ regionInteriorAttachments S A B Z := by
+      ∃ z ∈ V(P), z ∈ (V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z := by
     obtain ⟨W, _, hV, _⟩ := hP.2
     obtain ⟨W', hsupp, _⟩ := exists_walk_up_of_le hP.le W
-    obtain ⟨v, hv, hvA⟩ := escape_from_disjoint_region hTG hsep hdis W' haA hbA
+    obtain ⟨v, hv, hvA⟩ := walk_meets_region_interface_or_attachment hTG hsep W' ha.2
+      (fun h => hbA h.1)
     exact ⟨v, hV.symm ▸ hsupp ▸ hv, hvA⟩
   obtain ⟨u, huP, hu⟩ := escape hP
   obtain ⟨v, hvQ, hv⟩ := escape hQ
   have hne : u ≠ v := by
     intro he
     rcases (heq ▸ ⟨huP, he.symm ▸ hvQ⟩ : u ∈ ({a, b} : Set V)) with ha' | hb'
-    · exact (show a ∈ V(deleteVertices S.G Z) from hTG ▸ hsep.1.vertexSet_mono haA).2 (ha' ▸ hu.1)
-    · exact hb.2 (hb' ▸ hu.1)
-  have hfin : (regionInteriorAttachments S A B Z).Finite :=
-    S.finite_V.subset fun v hv => by
-      obtain ⟨_, _, _, e, he⟩ := hv
-      exact he.right_mem
-  have hm := ncard_le_ncard (pair_subset hu hv) hfin
-  rw [ncard_pair hne] at hm
+    · rcases hu with h | h
+      · exact ha.2.2 (ha' ▸ h.2)
+      · exact (show a ∈ V(deleteVertices S.G Z) from hTG ▸ hsep.1.vertexSet_mono ha.2.1).2
+          (ha' ▸ h.1)
+    · rcases hu with h | h
+      · exact hbA (hb' ▸ h.1)
+      · exact hb.2 (Or.inr (hb' ▸ h.1))
+  have hfin := (S.finite_V.subset hC.1.vertexSet_mono).inter_of_left
+    ((V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z)
+  have hu' : u ∈ V(C) ∩ ((V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z) :=
+    ⟨hPC.vertexSet_mono huP, hu⟩
+  have hv' : v ∈ V(C) ∩ ((V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z) :=
+    ⟨hQC.vertexSet_mono hvQ, hv⟩
+  have hsub := ncard_le_ncard (pair_subset hu' hv') hfin
+  rwa [ncard_pair hne] at hsub
+
+/-- A ring through a strict interior stays in its cap away from the
+deletion set when the interface and strict attachments have total size at most one. -/
+theorem circuit_off_deletion_stays_in_cap_of_small_interface
+    (hTG : T.G = deleteVertices S.G Z) (hsep : IsGraphSeparation T.G A B)
+    (hbudget : (V(A) ∩ V(B)).ncard + (regionInteriorAttachments S A B Z).ncard ≤ 1)
+    {C : Graph V E} (hC : IsGraphCircuit S.G C) (hmeet : (V(C) ∩ (V(A) \ V(B))).Nonempty) :
+    V(C) \ Z ⊆ V(A) := by
+  obtain ⟨a, ha⟩ := hmeet
+  intro b hb
+  by_contra hbA
+  have hfin : ((V(A) ∩ V(B)) ∪ regionInteriorAttachments S A B Z).Finite := by
+    apply S.finite_V.subset
+    rintro v (h | h)
+    · exact (hsep.1.trans (hTG ▸ deleteVertices_le _ _)).vertexSet_mono h.1
+    · obtain ⟨_, _, _, _, hv⟩ := h
+      exact hv.right_mem
+  have hcount := circuit_two_gate_vertices_of_meets_both_sides hTG hsep hC ha
+    ⟨hb.1, fun h => h.elim hbA hb.2⟩
+  have hle := (ncard_inter_le_ncard_right V(C) _ hfin).trans (ncard_union_le _ _)
   omega
+
+/-- A circuit through a region with empty interface and at most one
+strict attachment stays inside the region away from the deletion set. -/
+theorem circuit_off_deletion_stays_in_disjoint_region
+    (hTG : T.G = deleteVertices S.G Z) (hsep : IsGraphSeparation T.G A B)
+    (hdis : Disjoint V(A) V(B))
+    (hattach : (regionInteriorAttachments S A B Z).ncard ≤ 1)
+    {C : Graph V E} (hC : IsGraphCircuit S.G C) (hmeet : (V(C) ∩ V(A)).Nonempty) :
+    V(C) \ Z ⊆ V(A) := by
+  refine circuit_off_deletion_stays_in_cap_of_small_interface hTG hsep ?_ hC ?_
+  · simpa only [hdis.inter_eq, ncard_empty, zero_add] using hattach
+  · rwa [sdiff_eq_left.mpr hdis]
 
 /-- A ring can meet at most one member of the family of poor minimum
 regions whose interfaces are empty. -/
