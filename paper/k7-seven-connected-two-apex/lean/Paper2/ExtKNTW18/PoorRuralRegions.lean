@@ -1,8 +1,10 @@
 module
 
 public import Paper2.ExtKNTW18.OrderedRegionClassification
+import Paper2.ExtKNTW18.WindmillPlacement
 import GraphMinor.GM09.Section2c
 import GraphMinor.GM09.Section2d
+import Mathlib.Combinatorics.Pigeonhole
 
 @[expose] public section
 
@@ -293,5 +295,122 @@ theorem OrderedMinimumBumpRegions.exiting_bumps_and_spokes {k r : ℕ}
     exact ext_apply P T.G ⟨i, hi⟩ ▸ hd ⟨i, hi⟩ j hj
   · intro i hi j hj hne
     exact (R.disjoint_interiors hne).mono (hloc i hi) (hloc j hj)
+
+private theorem OrderedMinimumBumpRegions.clockwise_selected_roots {k r m : ℕ}
+    (R : OrderedMinimumBumpRegions T k r) (e : Fin m ↪o Fin r)
+    (f : Fin m → V) (hf : ∀ i, f i ∈ R.roots (e i)) :
+    T.Ω.IsClockwiseSeq (List.ofFn f) := by
+  classical
+  choose g hg using R.roots_nonempty
+  let a := Function.extend e f g
+  have ha (i : Fin m) : a (e i) = f i := e.injective.extend_apply f g i
+  have hab (j : Fin r) : a j ∈ R.roots j := by
+    by_cases hj : ∃ i, e i = j
+    · obtain ⟨i, rfl⟩ := hj
+      rw [ha]
+      exact hf i
+    · rw [show a j = g j from Function.extend_apply' f g j hj]
+      exact hg j
+  have hcw := clockwise_sublist_of_strictMono (R.clockwise a hab) e.strictMono
+  rwa [show a ∘ e = f from funext ha] at hcw
+
+/-- A large ordered family of the poor rural regions either contains many
+regions without an attachment or without an interface, or gives a common
+hub with simultaneous spokes and exiting bumps. The two feet chosen in
+each source region retain the order of the original boundary blocks. -/
+theorem OrderedMinimumBumpRegions.poor_regions_or_exiting_bumps_and_spokes {d r n m : ℕ}
+    (R : OrderedMinimumBumpRegions T (4 * d) r) {Z : Set V}
+    (hZ : Z ⊆ V(S.G)) (hZcard : Z.ncard ≤ 8 * d)
+    (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (hm : (m - 1) * (8 * d + 1) < n)
+    (hpoor : ∃ e : Fin n ↪o Fin r, ∀ i,
+      (regionInteriorAttachments S (R.left (e i)) (R.right (e i)) Z).ncard ≤ 1 ∧
+      ∃ A : Society V E, A.G = R.left (e i) ∧
+        A.Ω.bar = V(R.left (e i)) ∩ (V(R.right (e i)) ∪ T.Ω.bar) ∧ A.IsRuralSociety) :
+    ∃ e : Fin m ↪o Fin r,
+      (∀ i, (regionInteriorAttachments S (R.left (e i)) (R.right (e i)) Z = ∅ ∨
+          V(R.left (e i)) ∩ V(R.right (e i)) = ∅) ∧
+        ∃ A : Society V E, A.G = R.left (e i) ∧
+          A.Ω.bar = V(R.left (e i)) ∩ (V(R.right (e i)) ∪ T.Ω.bar) ∧ A.IsRuralSociety) ∨
+      ∃ z ∈ Z, ∃ (a b c : Fin m → V) (P Q : Fin m → Graph V E),
+        (∀ i, a i ∈ R.roots (e i) ∧ b i ∉ R.roots (e i) ∧ c i ∈ R.roots (e i) ∧
+          IsBump S (P i) (a i) (b i) ∧ P i ≤ T.G ∧ IsGraphPathWithEnds S.G (Q i) z (c i) ∧
+          V(Q i) ∩ S.Ω.bar ⊆ {z, c i} ∧
+          V(Q i) \ {z} ⊆ V(R.left (e i)) \ V(R.right (e i))) ∧
+        (∀ f : Fin m → V, (∀ i, f i = a i ∨ f i = c i) → S.Ω.IsClockwiseSeq (List.ofFn f)) ∧
+        (∀ i j, Disjoint V(P i) V(Q j)) ∧
+        (Pairwise fun i j => Disjoint (V(Q i) \ {z}) (V(Q j) \ {z})) := by
+  classical
+  obtain ⟨e, he⟩ := hpoor
+  let A (i : Fin n) := regionInteriorAttachments S (R.left (e i)) (R.right (e i)) Z
+  let K (i : Fin n) := V(R.left (e i)) ∩ V(R.right (e i))
+  let key (i : Fin n) : Option V :=
+    if h : (A i).Nonempty ∧ (K i).Nonempty then some h.1.choose else none
+  let hfin := S.finite_V.subset hZ
+  let keys := insert none (hfin.toFinset.image some)
+  have hkeys (i : Fin n) (_ : i ∈ (Finset.univ : Finset (Fin n))) : key i ∈ keys := by
+    unfold key
+    split
+    · rename_i h
+      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
+        ⟨_, hfin.mem_toFinset.mpr h.1.choose_spec.1, rfl⟩)
+    · exact Finset.mem_insert_self _ _
+  have hc : keys.card ≤ 8 * d + 1 := by
+    refine (Finset.card_insert_le _ _).trans ?_
+    rw [Finset.card_image_of_injective _ (Option.some_injective V), ← ncard_coe_finset, Finite.coe_toFinset]
+    exact Nat.add_le_add_right hZcard 1
+  have hcount : keys.card * (m - 1) < (Finset.univ : Finset (Fin n)).card := by
+    rw [Finset.card_univ, Fintype.card_fin]
+    exact (Nat.mul_le_mul_right _ hc).trans_lt (by simpa only [mul_comm] using hm)
+  obtain ⟨p, hp, hpcard⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to hkeys hcount
+  let I := (Finset.univ : Finset (Fin n)).filter fun i => key i = p
+  have hmI : m ≤ I.card := by change m - 1 < I.card at hpcard; omega
+  let f := I.orderEmbOfCardLe hmI
+  have hf (i : Fin m) : key (f i) = p :=
+    (Finset.mem_filter.mp (I.orderEmbOfCardLe_mem hmI i)).2
+  refine ⟨f.trans e, ?_⟩
+  cases p with
+  | none =>
+    left
+    intro i
+    have hnone : ¬ ((A (f i)).Nonempty ∧ (K (f i)).Nonempty) := by
+      intro h
+      have hh := hf i
+      rw [show key (f i) = some h.1.choose from dite_eq_left h] at hh
+      cases hh
+    refine ⟨?_, (he (f i)).2⟩
+    exact (eq_empty_or_nonempty (A (f i))).elim Or.inl (fun ha =>
+      Or.inr ((eq_empty_or_nonempty (K (f i))).resolve_right fun hk => hnone ⟨ha, hk⟩))
+  | some z =>
+    right
+    have hz : z ∈ Z := by
+      rcases Finset.mem_insert.mp hp with h | h
+      · cases h
+      · obtain ⟨w, hw, h⟩ := Finset.mem_image.mp h
+        exact Option.some.inj h ▸ hfin.mem_toFinset.mp hw
+    have hdata (i : Fin m) : z ∈ A (f i) ∧ (K (f i)).Nonempty := by
+      have h : (A (f i)).Nonempty ∧ (K (f i)).Nonempty := by
+        by_contra hn
+        have hh := hf i
+        rw [show key (f i) = none from dite_eq_right hn] at hh
+        cases hh
+      have hh := hf i
+      rw [show key (f i) = some h.1.choose from dite_eq_left h] at hh
+      exact ⟨Option.some.inj hh ▸ h.1.choose_spec, h.2⟩
+    let J := range (e ∘ f)
+    have hmem (i : Fin m) : e (f i) ∈ J := mem_range_self i
+    obtain ⟨a, b, c, P, Q, hloc, hdis, hd⟩ := R.exiting_bumps_and_spokes hTG hΩ hz J
+      (by rintro _ ⟨i, rfl⟩; exact (hdata i).1)
+      (by rintro _ ⟨i, rfl⟩; exact (hdata i).2)
+    refine ⟨z, hz, a ∘ e ∘ f, b ∘ e ∘ f, c ∘ e ∘ f, P ∘ e ∘ f, Q ∘ e ∘ f,
+      fun i => hloc _ (hmem i), ?_, fun i j => hdis _ (hmem i) _ (hmem j), ?_⟩
+    · intro g hg
+      apply (hΩ.isClockwiseSeq_iff.mp (R.clockwise_selected_roots (f.trans e) g ?_)).2
+      intro i
+      rcases hg i with hi | hi
+      · exact hi.symm ▸ (hloc _ (hmem i)).1
+      · exact hi.symm ▸ (hloc _ (hmem i)).2.2.1
+    · intro i j hij
+      exact hd (hmem i) (hmem j) ((e.injective.comp f.injective).ne hij)
 
 end Paper2.ExtKNTW18

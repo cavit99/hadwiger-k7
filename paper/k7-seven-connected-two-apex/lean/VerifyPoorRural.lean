@@ -1,4 +1,5 @@
 import Paper2.ExtKNTW18.PoorRuralRegions
+import Paper2.ExtKNTW18.PoorRuralTruncations
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -16,3 +17,11 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural OrderedMinimumBumpRegions.left_vertices_in_other_right
 #audit_poor_rural OrderedMinimumBumpRegions.exiting_bump_avoiding_spokes
 #audit_poor_rural OrderedMinimumBumpRegions.exiting_bumps_and_spokes
+#audit_poor_rural OrderedMinimumBumpRegions.poor_regions_or_exiting_bumps_and_spokes
+#audit_poor_rural HasOrderedTruncationLinkage.refl
+#audit_poor_rural HasOrderedTruncationLinkage.trans
+#audit_poor_rural HasOrderedTruncationLinkage.lift_transaction
+#audit_poor_rural HasOrderedTruncationLinkage.depth
+#audit_poor_rural HasOrderedTruncationLinkage.lift_windmill
+#audit_poor_rural nearlyRural_or_obstruction_of_windmill_in_linked_truncation
+#audit_poor_rural exists_minimum_ordered_linked_planarTruncation
