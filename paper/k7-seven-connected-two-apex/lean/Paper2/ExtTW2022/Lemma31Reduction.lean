@@ -36,8 +36,9 @@ theorem vortexFreeSide_or_rim_cross_packing_of_drawn_noose {S V : Type}
       (∀ i, (twWalkVertices (K.path (Fin.castAdd (r + 1) i)) ∪
         twWalkVertices (K.path (Fin.natAdd (r + 1) i))) ∩ R.rendition.dec.discVertices Δ =
         Subtype.val '' (C i).vertices) ∧
-      ∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
-        y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y := by
+      (∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
+        y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y) ∧
+      PreservesCrossPackingOrder K C := by
   rcases tight_inner_crosses_or_small_deletion hS R hClean N hΔ hSub hVor hBd L
     Subset.rfl hBar hOrder hDepth hθ r with ⟨Z,hZ,hNo⟩ | hK
   · exact Or.inl (vortexFreeSide_of_crossFree_drawn_inner_cut hS R hClean hΔ hSub hVor
@@ -66,8 +67,9 @@ theorem twLemma31_drawn_reduction {S V : Type} [TopologicalSpace S] [T2Space S]
         (∀ i, (twWalkVertices (K.path (Fin.castAdd t i)) ∪
           twWalkVertices (K.path (Fin.natAdd t i))) ∩ R.rendition.dec.discVertices Δ =
           Subtype.val '' (C i).vertices) ∧
-        ∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
-          y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y := by
+        (∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
+          y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y) ∧
+        PreservesCrossPackingOrder K C := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero ht.ne'
   cases r with
   | zero =>

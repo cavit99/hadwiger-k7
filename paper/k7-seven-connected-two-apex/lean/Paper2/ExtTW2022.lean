@@ -42,3 +42,15 @@ public import Paper2.ExtTW2022.Lemma28Drawn
 public import Paper2.ExtTW2022.LinkageConsensus
 public import Paper2.ExtTW2022.ContractionWidth
 public import Paper2.ExtTW2022.NestedReturnBound
+public import Paper2.ExtTW2022.AnnularGrid
+public import Paper2.ExtTW2022.VortexArms
+public import Paper2.ExtTW2022.VortexTransaction
+public import Paper2.ExtTW2022.ExteriorTransaction
+public import Paper2.ExtTW2022.ReturnGeometry
+public import Paper2.ExtTW2022.ReturnPockets
+public import Paper2.ExtTW2022.ReturnDepth
+public import Paper2.ExtTW2022.AnnulusPresentation
+public import Paper2.ExtTW2022.GraphLinkageWidth
+public import Paper2.ExtTW2022.CrossReturns
+public import Paper2.ExtTW2022.CrossPackingOrder
+public import Paper2.ExtTW2022.Lemma31Drawn

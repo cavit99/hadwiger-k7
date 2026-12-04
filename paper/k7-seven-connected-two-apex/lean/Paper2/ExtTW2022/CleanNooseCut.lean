@@ -99,7 +99,7 @@ private theorem cross_pulls_back_to_inner_vertices {S V : Type} [TopologicalSpac
   classical
   let D := R.rendition.dec
   let X := W ∩ D.boundary Δ
-  obtain ⟨A,B,Y,hSep,hAW,hBW,hEdge,hY,hVtx,_,_⟩ :=
+  obtain ⟨A,B,Y,hSep,hAW,hBW,hEdge,hY,hVtx,_,_,_⟩ :=
     exists_noose_separation_with_drawing hS R hClean hΔ hV hBd W
   have hAB : A.vertexSet ∩ B.vertexSet = X := by
     rw [hAW,hBW]

@@ -22,14 +22,11 @@ structure RimLinearOrder {V : Type} (Ω : CyclicPerm V) where
       (rank a < rank b ∧ rank b < rank c ∧ rank c < rank d) ∨
       (rank b < rank a ∧ rank a < rank d ∧ rank d < rank c))
 
-/-- Enumerate the successor orbit and use its list indices as ranks. -/
-theorem exists_rim_linear_order {V : Type} (Ω : CyclicPerm V) : Nonempty (RimLinearOrder Ω) := by
+/-- Enumerate the successor orbit starting at a specified rim vertex. -/
+theorem exists_rim_linear_order_starting_at {V : Type} (Ω : CyclicPerm V) {v : V}
+    (hv : v ∈ Ω.bar) : ∃ O : RimLinearOrder Ω, O.rank v = 0 := by
   classical
-  by_cases h : Ω.bar.Nonempty
-  swap
-  · exact ⟨fun _ => 0, fun _ hx => (h ⟨_, hx⟩).elim, fun _ _ _ _ ha => (h ⟨_, ha⟩).elim⟩
-  obtain ⟨v, hv⟩ := h
-  obtain ⟨L, hNd, hNe, hBar, hNext⟩ := Ω.exists_isOrbitList_of_mem hv
+  obtain ⟨L, ⟨hNd, hNe, hBar, hNext⟩, hHead⟩ := Ω.exists_isOrbitList_starting_at hv
   let Ψ := CyclicPerm.ofNodupList L hNd hNe
   have hB : Ψ.bar = Ω.bar := hBar
   have hR : Ω.IsRestriction univ Ψ := by
@@ -43,7 +40,7 @@ theorem exists_rim_linear_order {V : Type} (Ω : CyclicPerm V) : Nonempty (RimLi
   have hGet {x : V} (hx : x ∈ L) : ∃ hi : rank x < L.length, L[rank x]'hi = x := by
     rw [hRank hx]
     exact ⟨CyclicPerm.indexOfMem_lt L hx, CyclicPerm.getElem_indexOfMem L hx⟩
-  refine ⟨rank, ?_, ?_⟩
+  refine ⟨⟨rank, ?_, ?_⟩, ?_⟩
   · intro x hx y hy he
     obtain ⟨hi, hx'⟩ := hGet (hBar.symm ▸ hx)
     obtain ⟨_, hy'⟩ := hGet (hBar.symm ▸ hy)
@@ -56,6 +53,17 @@ theorem exists_rim_linear_order {V : Type} (Ω : CyclicPerm V) : Nonempty (RimLi
     have h := CyclicPerm.ofNodupList_crosses_iff L hNd hNe hac hc' hbd hd'
     rw [hA, hC, hB', hD, hR.crosses_iff, hB] at h
     simpa only [ha, hc, hb, hd, true_and] using h
+  · have hZero : 0 < L.length := List.length_pos_iff.mpr hNe
+    obtain ⟨_, he⟩ := hGet (hBar.symm ▸ hv)
+    exact hNd.getElem_inj_iff.mp (he.trans (hHead hZero).symm)
+
+/-- Enumerate the successor orbit and use its list indices as ranks. -/
+theorem exists_rim_linear_order {V : Type} (Ω : CyclicPerm V) : Nonempty (RimLinearOrder Ω) := by
+  by_cases h : Ω.bar.Nonempty
+  · obtain ⟨v, hv⟩ := h
+    obtain ⟨O, _⟩ := exists_rim_linear_order_starting_at Ω hv
+    exact ⟨O⟩
+  · exact ⟨fun _ => 0, fun _ hx => (h ⟨_, hx⟩).elim, fun _ _ _ _ ha => (h ⟨_, ha⟩).elim⟩
 
 private theorem sorted_prefix_is_segment {V : Type} {Ω : CyclicPerm V}
     (O : RimLinearOrder Ω) (k : ℕ) : twSegment Ω {v ∈ Ω.bar | O.rank v < k} := by

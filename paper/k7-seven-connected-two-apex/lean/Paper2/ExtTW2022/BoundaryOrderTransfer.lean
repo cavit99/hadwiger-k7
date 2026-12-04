@@ -6,6 +6,7 @@ public import Paper2.ExtTW2022.RimCycleDrawing
 import GraphMinor.GM06.Section2Dual
 import GraphMinor.GM09.Section3a
 import GraphMinor.GM09.Section9
+import GraphMinor.Compute.Bridge13
 
 public section
 
@@ -57,6 +58,73 @@ theorem cyclic_crossing_pairing {V : Type} {Ω : CyclicPerm V}
     crosses_iff_min_max O ha hb hc hd hab hcd, crosses_iff_min_max O ha hd hb hc had hcb.symm]
   simp only [min_def, max_def]
   split_ifs <;> omega
+
+/-- Two sets of terminals with no alternating pairs can be separated by a
+closed rim interval whose extreme points are terminals of the first set. -/
+theorem exists_segment_between_separated_terminals {V : Type} [Finite V]
+    {Ω : CyclicPerm V} {A B : Set V} (hA : A ⊆ Ω.bar) (hB : B ⊆ Ω.bar)
+    (hAB : Disjoint A B) (hTwo : ∃ a ∈ A, ∃ c ∈ A, a ≠ c) (hNonempty : B.Nonempty)
+    (hNo : ∀ a ∈ A, ∀ c ∈ A, ∀ b ∈ B, ∀ d ∈ B, ¬ Ω.Crosses a c b d) :
+    ∃ (a c : V) (X : Set V), a ∈ A ∧ c ∈ A ∧ a ≠ c ∧ twSegment Ω X ∧
+      A ⊆ X ∧ B ⊆ Ω.bar \ X ∧
+      (∀ ⦃b d⦄, b ∈ X \ {a, c} → d ∈ Ω.bar \ X → Ω.Crosses a c b d) ∧
+      ∃ O : RimLinearOrder Ω, X = {v ∈ Ω.bar | O.rank v ∈ Icc (O.rank a) (O.rank c)} := by
+  obtain ⟨b₀, hb₀⟩ := hNonempty
+  obtain ⟨O, hZero⟩ := exists_rim_linear_order_starting_at Ω (hB hb₀)
+  obtain ⟨x, hx, y, hy, hxy⟩ := hTwo
+  obtain ⟨a, ha, hMin⟩ := A.exists_min_image O.rank (Set.toFinite A) ⟨x, hx⟩
+  obtain ⟨c, hc, hMax⟩ := A.exists_max_image O.rank (Set.toFinite A) ⟨x, hx⟩
+  have hac : O.rank a < O.rank c := by
+    have hne := O.injective.ne (hA hx) (hA hy) hxy
+    have := hMin x hx
+    have := hMin y hy
+    have := hMax x hx
+    have := hMax y hy
+    omega
+  let X := {v ∈ Ω.bar | O.rank v ∈ Icc (O.rank a) (O.rank c)}
+  have hZa : 0 < O.rank a := by
+    have hne := O.injective.ne (hA ha) (hB hb₀) (fun h => Set.disjoint_left.mp hAB ha (h.symm ▸ hb₀))
+    omega
+  have hX : twSegment Ω X := by
+    refine ⟨inter_subset_left, ?_⟩
+    intro u v w z hu hw hv hz hClock
+    have hCross : Ω.Crosses u w v z := Or.inl hClock
+    obtain ⟨_, _, hvBd, hzBd, hne₁, hne₂⟩ := Compute.crosses_mem_and_ne hCross
+    have hv' : O.rank v < O.rank a ∨ O.rank c < O.rank v := by
+      have hNot (h : O.rank v ∈ Icc (O.rank a) (O.rank c)) : False := hv ⟨hvBd, h⟩
+      change ¬ (_ ≤ _ ∧ _ ≤ _) at hNot
+      omega
+    have hz' : O.rank z < O.rank a ∨ O.rank c < O.rank z := by
+      have hNot (h : O.rank z ∈ Icc (O.rank a) (O.rank c)) : False := hz ⟨hzBd, h⟩
+      change ¬ (_ ≤ _ ∧ _ ≤ _) at hNot
+      omega
+    have hAlt := (crosses_iff_min_max O hu.1 hw.1 hvBd hzBd hne₁ hne₂).mp hCross
+    have hu' : O.rank a ≤ O.rank u ∧ O.rank u ≤ O.rank c := hu.2
+    have hw' : O.rank a ≤ O.rank w ∧ O.rank w ≤ O.rank c := hw.2
+    simp only [min_def, max_def] at hAlt
+    split_ifs at hAlt <;> omega
+  refine ⟨a, c, X, ha, hc, fun he => hac.ne (congrArg O.rank he), hX,
+    fun v hv => ⟨hA hv, hMin _ hv, hMax _ hv⟩, ?_, ?_, O, rfl⟩
+  · intro b hb
+    refine ⟨hB hb, fun hxB => ?_⟩
+    have hBne (z : V) (hz : z ∈ A) : O.rank b ≠ O.rank z :=
+      O.injective.ne (hB hb) (hA hz) (fun he => Set.disjoint_left.mp hAB hz (he ▸ hb))
+    have hRange : O.rank a ≤ O.rank b ∧ O.rank b ≤ O.rank c := hxB.2
+    have hCross := (O.crosses_iff (hA ha) (hA hc) (hB hb₀) (hB hb) hac (by omega)).mpr
+      (Or.inr ⟨by omega, by have := hBne a ha; omega, by have := hBne c hc; omega⟩)
+    exact hNo a ha c hc b₀ hb₀ b hb hCross
+  · intro b d hb hd
+    have hb' : O.rank a < O.rank b ∧ O.rank b < O.rank c := by
+      have ha' := O.injective.ne hb.1.1 (hA ha) (fun h => hb.2 (Or.inl h))
+      have hc' := O.injective.ne hb.1.1 (hA hc) (fun h => hb.2 (Or.inr h))
+      have hRange : O.rank a ≤ O.rank b ∧ O.rank b ≤ O.rank c := hb.1.2
+      omega
+    have hNot : ¬ (O.rank a ≤ O.rank d ∧ O.rank d ≤ O.rank c) := fun h => hd.2 ⟨hd.1, h⟩
+    rcases (show O.rank d < O.rank a ∨ O.rank c < O.rank d by omega) with h | h
+    · exact ((O.crosses_iff (hA ha) (hA hc) hd.1 hb.1.1 hac (by omega)).mpr
+        (Or.inr ⟨h, hb'.1, hb'.2⟩)).swap_right
+    · exact (O.crosses_iff (hA ha) (hA hc) hb.1.1 hd.1 hac (by omega)).mpr
+        (Or.inl ⟨hb'.1, hb'.2, h⟩)
 
 private theorem circle_middle_of_crossing {a c b d : Circle}
     (h : GM06.CrossesOn (univ : Set Circle) a c b d) :
@@ -188,7 +256,7 @@ theorem tight_boundary_linkage_preserves_crosses {S V : Type} [TopologicalSpace 
   let innerEmb : Fin 4 ↪ U := ⟨inner, fun x y h => i.injective (lastInj
     ((hInner x).symm.trans ((congrArg Subtype.val h).trans (hInner y))))⟩
   let point : U ↪ S := ⟨R.point ∘ Subtype.val, R.point.injective.comp Subtype.val_injective⟩
-  obtain ⟨A, hA, hDis⟩ := exists_clean_exterior_arms hS R hClean hΔ hVor
+  obtain ⟨A, hA, hDis, _⟩ := exists_clean_exterior_arms hS R hClean hΔ hVor
     (hBd.trans (image_subset_range _ _)) P hOut
   refine exterior_arms_preserve_crosses R.rendition.isDisc hΔ hSub R.rendition.order
     (g := point) hNat outer innerEmb (fun j => P.first_mem (i j)) hIn (fun j => A (i j))

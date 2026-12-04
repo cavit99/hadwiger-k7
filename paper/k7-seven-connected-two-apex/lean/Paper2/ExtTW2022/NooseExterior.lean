@@ -27,7 +27,9 @@ theorem exists_noose_separation_with_drawing {S V : Type} [TopologicalSpace S] [
         ((R.rendition.dec.drawing.line f \ range R.point) ∩ Δ).Nonempty) ∧
       Y.drawing.U ⊆ R.rendition.disk \ discInt Δ ∧
       (∀ v : B.vertexSet, (Y.iso.vertexEquiv v).val = R.point v.val) ∧
-      (W = univ → R.support \ discInt Δ ⊆ Y.drawing.U) ∧ Y.drawing.U ⊆ R.support := by
+      (W = univ → R.support \ discInt Δ ⊆ Y.drawing.U) ∧ Y.drawing.U ⊆ R.support ∧
+      ∀ (e : B.edgeSet) (f : G.edgeSet), f.val = e.val →
+        closure (Y.iso.edgeEquiv e).val = R.rendition.dec.drawing.line f := by
   classical
   let D := R.rendition.dec.drawing
   let H := Graph.ofSimpleGraph G
@@ -129,7 +131,7 @@ theorem exists_noose_separation_with_drawing {S V : Type} [TopologicalSpace S] [
       exact (he.2 ⟨⟨e,hGe he⟩,rfl,z,⟨hz.1,hPt⟩,hV (hCross.1 hz.1)⟩).elim
   obtain ⟨Y, hYV, hVtx, hYEdge⟩ := GM16.exists_graphDrawing_of_finite_lines B (Set.toFinite _)
     (Set.toFinite _) D.point D.point.injective.injOn line hNoLoop hLine hInc hMeet
-  refine ⟨A,B,Y,hSep,rfl,rfl,fun _ he => he.2,?_,hVtx,?_,?_⟩
+  refine ⟨A,B,Y,hSep,rfl,rfl,fun _ he => he.2,?_,hVtx,?_,?_,?_⟩
   · rw [Y.drawing.U_eq, hYV]
     apply union_subset
     · rintro z ⟨v,hv,rfl⟩
@@ -168,5 +170,8 @@ theorem exists_noose_separation_with_drawing {S V : Type} [TopologicalSpace S] [
     have heq : (Y.iso.edgeEquiv a).val = e := congrArg Subtype.val ha
     rw [← heq,hYEdge a,heLine (hGe a.property)]
     exact fun z hz => Or.inr (mem_iUnion.mpr ⟨_,hz⟩)
+  · intro e f h
+    rw [hYEdge e, heLine (hGe e.property), show (⟨e.val, hGe e.property⟩ : G.edgeSet) = f from
+      Subtype.ext h.symm]
 
 end Paper2.ExtTW2022

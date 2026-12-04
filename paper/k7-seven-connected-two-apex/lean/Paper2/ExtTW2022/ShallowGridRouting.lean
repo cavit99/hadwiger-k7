@@ -10,29 +10,83 @@ namespace Paper2.ExtTW2022
 
 open Paper2.Surfaces Set SimpleGraph
 
-/-- Assemble a shallow vortex grid from ordered contacts along disjoint columns.
+/-- The cylindrical grid underlying the shallow vortex grid. -/
+@[expose] def shallowVortexCylinder (t : ℕ) : SimpleGraph (Fin t × Fin (4 * t)) :=
+  fromRel fun u v => (u.2 = v.2 ∧ u.1.val + 1 = v.1.val) ∨
+    (u.1 = v.1 ∧ (u.2.val + 1) % (4 * t) = v.2.val)
+
+/-- The column of one of the two diagonals in a block of four columns. -/
+@[expose] def shallowVortexDiagonalColumn {t : ℕ} (i : Fin t × Fin 2) (e : Bool) : Fin (4 * t) :=
+  ⟨4 * i.1.val + i.2.val + if e then 2 else 0, by
+    have hi := i.1.isLt
+    have hj := i.2.isLt
+    cases e <;> simp <;> omega⟩
+
+/-- Add the two diagonals in each block of four to a rooted minor model
+of the cylindrical grid. The added paths are disjoint and may meet the
+model at their assigned roots on the inner ring. -/
+theorem isMinor_shallowVortexGrid_of_rooted_cylinder {V : Type} {G : SimpleGraph V}
+    {t : ℕ} (ht : 0 < t) (B : MinorModel (shallowVortexCylinder t) G)
+    {root : Fin (4 * t) → V} (hRoot : ∀ j, root j ∈ B.bag (⟨0, ht⟩, j))
+    (Q : ∀ i : Fin t × Fin 2, G.Walk (root (shallowVortexDiagonalColumn i false))
+      (root (shallowVortexDiagonalColumn i true)))
+    (hQ : ∀ i, (Q i).IsPath)
+    (hDis : Pairwise fun i j => Disjoint (twWalkVertices (Q i)) (twWalkVertices (Q j)))
+    (hTouch : ∀ i u, twWalkVertices (Q i) ∩ B.bag u ⊆
+      {root (shallowVortexDiagonalColumn i false), root (shallowVortexDiagonalColumn i true)}) :
+    IsMinor (shallowVortexGrid t) G := by
+  let a (i : Fin t × Fin 2) : Fin t × Fin (4 * t) := (⟨0, ht⟩, shallowVortexDiagonalColumn i false)
+  let b (i : Fin t × Fin 2) : Fin t × Fin (4 * t) := (⟨0, ht⟩, shallowVortexDiagonalColumn i true)
+  refine isMinor_of_model_and_disjoint_added_paths B (a := a) (b := b) Q hQ
+    (fun i => ⟨hRoot _, hRoot _⟩) (fun i h => ?_) hDis hTouch ?_
+  · have he := congrArg (fun z : Fin t × Fin (4 * t) => z.2.val) h
+    simp [a, b, shallowVortexDiagonalColumn] at he
+  have hForward {u v : Fin t × Fin (4 * t)} (h : u.1.val = 0 ∧ v.1.val = 0 ∧
+      u.2.val % 4 < 2 ∧ u.2.val + 2 = v.2.val) : ∃ i, s(u, v) = s(a i, b i) := by
+    have hu := u.2.isLt
+    let i : Fin t × Fin 2 := (⟨u.2.val / 4, by omega⟩, ⟨u.2.val % 4, h.2.2.1⟩)
+    have hA : u = a i := Prod.ext (Fin.ext h.1) (Fin.ext (by simp [a, shallowVortexDiagonalColumn, i]; omega))
+    have hB : v = b i := Prod.ext (Fin.ext h.2.1) (Fin.ext (by simp [b, shallowVortexDiagonalColumn, i]; omega))
+    exact ⟨i, by rw [hA, hB]⟩
+  intro u v e
+  rcases e with ⟨hNe, h | h⟩
+  · rcases h with h | h | h
+    · exact Or.inl ⟨hNe, Or.inl (Or.inl h)⟩
+    · exact Or.inl ⟨hNe, Or.inl (Or.inr h)⟩
+    · exact Or.inr (hForward h)
+  · rcases h with h | h | h
+    · exact Or.inl ⟨hNe, Or.inr (Or.inl h)⟩
+    · exact Or.inl ⟨hNe, Or.inr (Or.inr h)⟩
+    · obtain ⟨i, hi⟩ := hForward h
+      exact Or.inr ⟨i, (Sym2.eq_swap).trans hi⟩
+
+/-- Assemble a subgraph of the shallow vortex grid from ordered contacts along disjoint columns.
 The row and diagonal routes may attach at different vertices of the same contact
 interval. Their interiors avoid all the columns and all other route interiors. -/
-theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGraph V}
-    {t : ℕ} {a b : Fin (4 * t) → V} (P : ∀ j, G.Walk (a j) (b j))
+theorem exists_shallow_grid_model_of_column_intervals {V : Type} {G : SimpleGraph V}
+    {t : ℕ} {H : SimpleGraph (Fin t × Fin (4 * t))} (hH : H ≤ shallowVortexGrid t)
+    {a b : Fin (4 * t) → V} (P : ∀ j, G.Walk (a j) (b j))
     (hPath : ∀ j, (P j).IsPath)
     (hDis : Pairwise fun j k => Disjoint (twWalkVertices (P j)) (twWalkVertices (P k)))
     (lo hi : Fin t × Fin (4 * t) → ℕ)
     (hInterval : ∀ u, lo u ≤ hi u ∧ hi u ≤ (P u.2).length)
     (hOrder : ∀ {i k : Fin t}, i < k → ∀ j, hi (i, j) < lo (k, j))
     (first last : (Fin t × Fin (4 * t)) → (Fin t × Fin (4 * t)) → ℕ)
-    (Q : ∀ u v, u.1 = v.1 → (shallowVortexGrid t).Adj u v →
+    (Q : ∀ u v, u.1 = v.1 → H.Adj u v →
       G.Walk ((P u.2).getVert (first u v)) ((P v.2).getVert (last u v)))
-    (hEnds : ∀ u v, u.1 = v.1 → (shallowVortexGrid t).Adj u v →
+    (hEnds : ∀ u v, u.1 = v.1 → H.Adj u v →
       first u v ∈ Icc (lo u) (hi u) ∧ last u v ∈ Icc (lo v) (hi v))
-    (hAvoid : ∀ u v (huv : u.1 = v.1) (e : (shallowVortexGrid t).Adj u v) j,
+    (hAvoid : ∀ u v (huv : u.1 = v.1) (e : H.Adj u v) j,
       twWalkVertices (Q u v huv e) ∩ twWalkVertices (P j) ⊆
         {(P u.2).getVert (first u v), (P v.2).getVert (last u v)})
-    (hRoutes : ∀ u v (huv : u.1 = v.1) (e : (shallowVortexGrid t).Adj u v)
-      x y (hxy : x.1 = y.1) (f : (shallowVortexGrid t).Adj x y), s(u, v) ≠ s(x, y) →
+    (hRoutes : ∀ u v (huv : u.1 = v.1) (e : H.Adj u v)
+      x y (hxy : x.1 = y.1) (f : H.Adj x y), s(u, v) ≠ s(x, y) →
       twWalkVertices (Q u v huv e) ∩ twWalkVertices (Q x y hxy f) ⊆
-        {(P u.2).getVert (first u v), (P v.2).getVert (last u v)}) :
-    IsMinor (shallowVortexGrid t) G := by
+        {(P u.2).getVert (first u v), (P v.2).getVert (last u v)})
+    (U : Set V) (hPU : ∀ j, twWalkVertices (P j) ⊆ U)
+    (hQU : ∀ u v (h : u.1 = v.1) (e : H.Adj u v), twWalkVertices (Q u v h e) ⊆ U) :
+    ∃ B : MinorModel H G, (∀ u k, k ∈ Icc (lo u) (hi u) → (P u.2).getVert k ∈ B.bag u) ∧
+      ∀ u, B.bag u ⊆ U := by
   classical
   let W := Fin t × Fin (4 * t)
   let order : LinearOrder W := LinearOrder.lift' (toLex : W → Lex W) toLex.injective
@@ -88,7 +142,7 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
       · exact (hBelow h j).not_ge (hr.1.trans (he'.symm ▸ hl.2))
       · exact (hBelow h j).not_ge (hl.1.trans (he' ▸ hr.2))
     · exact (hDis hColEq).mono (hCol u) (hCol v)
-  have hVertical {u v : W} (e : (shallowVortexGrid t).Adj u v) (h : u.1 ≠ v.1) :
+  have hVertical {u v : W} (e : H.Adj u v) (h : u.1 ≠ v.1) :
       ∃ x ∈ branch u, ∃ y ∈ branch v, G.Adj x y := by
     have hContact (i k : Fin t) (j : Fin (4 * t)) (h : i.val + 1 = k.val) :
         ∃ x ∈ branch (i, j), ∃ y ∈ branch (k, j), G.Adj x y := by
@@ -103,8 +157,9 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
       rw [show endOf (i, j) + 1 = lo (k, j) by omega] at hAdj
       exact ⟨_, mem_image_of_mem _ ⟨(hInterval (i, j)).1.trans (hEnd (i, j)).1, le_rfl⟩,
         _, hMember (k, j) ⟨le_rfl, (hInterval (k, j)).1⟩, hAdj⟩
-    change _ ∧ (_ ∨ _) at e
-    rcases e.2 with he | he
+    have e' := hH e
+    change _ ∧ (_ ∨ _) at e'
+    rcases e'.2 with he | he
     · rcases he with ⟨hc, hs⟩ | ⟨hr, _⟩ | ⟨hu, hv, _⟩
       · obtain ⟨i, j⟩ := u
         obtain ⟨k, l⟩ := v
@@ -122,7 +177,7 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
         exact ⟨x, hx, y, hy, hxy.symm⟩
       · exact (h hr.symm).elim
       · exact (h (Fin.ext (hu.trans hv.symm))).elim
-  have hRoute (u v : W) (e : (shallowVortexGrid t).Adj u v) :
+  have hRoute (u v : W) (e : H.Adj u v) :
       ∃ x ∈ branch u, ∃ y ∈ branch v, ∃ w : G.Walk x y, w.IsPath ∧
         (∀ j, twWalkVertices w ∩ twWalkVertices (P j) ⊆ {x, y}) ∧
         (u.1 ≠ v.1 → twWalkVertices w ⊆ {x, y}) ∧
@@ -140,11 +195,11 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
         simpa [Adj.toWalk] using hz
       exact ⟨x, hx, y, hy, hxy.toWalk, hxy.isPath_toWalk, fun _ => inter_subset_left.trans hw,
         fun _ => hw, fun he => (h he).elim⟩
-  let x (u v : W) : V := if e : (shallowVortexGrid t).Adj u v then (hRoute u v e).choose
+  let x (u v : W) : V := if e : H.Adj u v then (hRoute u v e).choose
     else (P u.2).getVert (lo u)
-  let y (u v : W) : V := if e : (shallowVortexGrid t).Adj u v then (hRoute u v e).choose_spec.2.choose
+  let y (u v : W) : V := if e : H.Adj u v then (hRoute u v e).choose_spec.2.choose
     else (P v.2).getVert (lo v)
-  have hPick (u v : W) (e : (shallowVortexGrid t).Adj u v) :
+  have hPick (u v : W) (e : H.Adj u v) :
       x u v ∈ branch u ∧ y u v ∈ branch v ∧ ∃ w : G.Walk (x u v) (y u v), w.IsPath ∧
         (∀ j, twWalkVertices w ∩ twWalkVertices (P j) ⊆ {x u v, y u v}) ∧
         (u.1 ≠ v.1 → twWalkVertices w ⊆ {x u v, y u v}) ∧
@@ -153,16 +208,13 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
       show y u v = (hRoute u v e).choose_spec.2.choose from dite_eq_left e]
     exact ⟨(hRoute u v e).choose_spec.1, (hRoute u v e).choose_spec.2.choose_spec⟩
   choose w hw hOff hRad hLat using fun u v e => (hPick u v e).2.2
-  have hOwn {u v : W} (e : (shallowVortexGrid t).Adj u v) :
+  have hOwn {u v : W} (e : H.Adj u v) :
       {x u v, y u v} ⊆ ⋃ u, branch u := by
     rw [pair_subset_iff]
     exact ⟨mem_iUnion.mpr ⟨u, (hPick u v e).1⟩, mem_iUnion.mpr ⟨v, (hPick u v e).2.1⟩⟩
-  apply @isMinor_of_connected_sets_and_paths V W order G (shallowVortexGrid t)
-    branch hConn hBranchDis x y (fun u v _ e => w u v e)
-    (fun u v _ e => hw u v e) (fun u v _ e => ⟨(hPick u v e).1, (hPick u v e).2.1⟩)
-  · intro u v _ e z
-    exact (inter_subset_inter_right _ (hCol z)).trans (hOff u v e z.2)
-  · intro u v huv e z z' hzz' f hn
+  have hApart (u v : W) (huv : @LT.lt W order.toLT u v) (e : H.Adj u v)
+      (z z' : W) (hzz' : @LT.lt W order.toLT z z') (f : H.Adj z z') (hn : (u, v) ≠ (z, z')) :
+      twWalkVertices (w u v e) ∩ twWalkVertices (w z z' f) ⊆ ⋃ k, branch k := by
     by_cases h : u.1 = v.1
     · by_cases h' : z.1 = z'.1
       · have he : s(u, v) ≠ s(z, z') := by
@@ -178,5 +230,43 @@ theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGrap
         · exact hOwn e (hOff u v e v.2 ⟨hp.1, hCol v (hp'.symm ▸ hMember v hs.2)⟩)
       · exact inter_subset_right.trans ((hRad z z' f h').trans (hOwn f))
     · exact inter_subset_left.trans ((hRad u v e h).trans (hOwn e))
+  have hBranchU (u : W) : branch u ⊆ U := (hCol u).trans (hPU u.2)
+  have hRouteU (u v : W) (e : H.Adj u v) : twWalkVertices (w u v e) ⊆ U := by
+    by_cases h : u.1 = v.1
+    · exact (hLat u v e h).trans (hQU u v h e)
+    · exact (hRad u v e h).trans (pair_subset_iff.mpr
+        ⟨hBranchU u (hPick u v e).1, hBranchU v (hPick u v e).2.1⟩)
+  obtain ⟨B, hB, hBU⟩ := @exists_model_of_connected_sets_and_paths V W order G H
+    branch hConn hBranchDis x y (fun u v _ e => w u v e)
+    (fun u v _ e => hw u v e) (fun u v _ e => ⟨(hPick u v e).1, (hPick u v e).2.1⟩)
+    (fun u v _ e z => (inter_subset_inter_right _ (hCol z)).trans (hOff u v e z.2))
+    hApart U hBranchU (fun u v _ e => hRouteU u v e)
+  exact ⟨B, fun u _ hk => hB u (hMember u hk), hBU⟩
+
+/-- Assemble a shallow vortex grid from ordered contacts along disjoint columns. -/
+theorem isMinor_shallowVortexGrid_of_column_intervals {V : Type} {G : SimpleGraph V}
+    {t : ℕ} {a b : Fin (4 * t) → V} (P : ∀ j, G.Walk (a j) (b j))
+    (hPath : ∀ j, (P j).IsPath)
+    (hDis : Pairwise fun j k => Disjoint (twWalkVertices (P j)) (twWalkVertices (P k)))
+    (lo hi : Fin t × Fin (4 * t) → ℕ)
+    (hInterval : ∀ u, lo u ≤ hi u ∧ hi u ≤ (P u.2).length)
+    (hOrder : ∀ {i k : Fin t}, i < k → ∀ j, hi (i, j) < lo (k, j))
+    (first last : (Fin t × Fin (4 * t)) → (Fin t × Fin (4 * t)) → ℕ)
+    (Q : ∀ u v, u.1 = v.1 → (shallowVortexGrid t).Adj u v →
+      G.Walk ((P u.2).getVert (first u v)) ((P v.2).getVert (last u v)))
+    (hEnds : ∀ u v, u.1 = v.1 → (shallowVortexGrid t).Adj u v →
+      first u v ∈ Icc (lo u) (hi u) ∧ last u v ∈ Icc (lo v) (hi v))
+    (hAvoid : ∀ u v (huv : u.1 = v.1) (e : (shallowVortexGrid t).Adj u v) j,
+      twWalkVertices (Q u v huv e) ∩ twWalkVertices (P j) ⊆
+        {(P u.2).getVert (first u v), (P v.2).getVert (last u v)})
+    (hRoutes : ∀ u v (huv : u.1 = v.1) (e : (shallowVortexGrid t).Adj u v)
+      x y (hxy : x.1 = y.1) (f : (shallowVortexGrid t).Adj x y), s(u, v) ≠ s(x, y) →
+      twWalkVertices (Q u v huv e) ∩ twWalkVertices (Q x y hxy f) ⊆
+        {(P u.2).getVert (first u v), (P v.2).getVert (last u v)}) :
+    IsMinor (shallowVortexGrid t) G := by
+  obtain ⟨B, _, _⟩ := exists_shallow_grid_model_of_column_intervals le_rfl P hPath hDis lo hi
+    hInterval hOrder first last Q hEnds hAvoid hRoutes univ (fun _ => subset_univ _)
+    (fun _ _ _ _ => subset_univ _)
+  exact ⟨B⟩
 
 end Paper2.ExtTW2022

@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtTW2022.CrossSplice
+import Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -94,6 +95,19 @@ private theorem crossLinkage_ends_disjoint {V : Type} {G : SimpleGraph V} {B : S
     subst j
     exact (ne_of_lt ((C i).bc.trans (C i).cd)) (congrArg rank h).symm
 
+/-- All four-terminal alternations of the lifted linkage agree with the
+ordered crosses from which it came. -/
+@[expose] def PreservesCrossPackingOrder {V U : Type} {G : SimpleGraph V} {H : SimpleGraph U}
+    {Ω : CyclicPerm V} {Ψ : CyclicPerm U} {rank : U → ℕ} {k : ℕ}
+    (K : TWLinkage G Ω.bar Ω.bar (k + k)) (C : Fin k → OrderedCross H Ψ.bar rank) : Prop :=
+  let terminal : Fin (k + k) ⊕ Fin (k + k) → U := Sum.elim
+    (Sum.elim (fun j => (C j).a) (fun j => (C j).b) ∘ finSumFinEquiv.symm)
+    (Sum.elim (fun j => (C j).c) (fun j => (C j).d) ∘ finSumFinEquiv.symm)
+  Function.Injective (linkageTerminal K) ∧ ∀ J : Fin 4 ↪ Fin (k + k) ⊕ Fin (k + k),
+    Ω.Crosses (linkageTerminal K (J 0)) (linkageTerminal K (J 2))
+      (linkageTerminal K (J 1)) (linkageTerminal K (J 3)) ↔
+    Ψ.Crosses (terminal (J 0)) (terminal (J 2)) (terminal (J 1)) (terminal (J 3))
+
 /-- A depth-bound cut in the tight inner graph, or disjoint rim crosses
 whose paths all meet every cycle of the nest. The inner pieces use
 successive disjoint intervals of the inner rim. -/
@@ -115,22 +129,37 @@ theorem tight_inner_crosses_or_small_deletion {S V : Type} [TopologicalSpace S] 
       (∀ j i, (twWalkVertices (K.path j) ∩ (N.cycle i).vertices).Nonempty) ∧
       (∀ i, (twWalkVertices (K.path (Fin.castAdd (r + 1) i)) ∪ twWalkVertices (K.path (Fin.natAdd (r + 1) i))) ∩ U =
         Subtype.val '' (C i).vertices) ∧
-      ∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
-        y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y := by
+      (∀ ⦃i j⦄, i < j → ∀ ⦃x y⦄, x ∈ (C i).vertices → x ∈ Ψ.bar →
+        y ∈ (C j).vertices → y ∈ Ψ.bar → O.rank x < O.rank y) ∧
+      PreservesCrossPackingOrder K C := by
   rcases consecutive_crosses_or_small_deletion hDepth r univ with h | ⟨O,C,_,hC,hRank⟩
   · obtain ⟨Z,hZ,hNo⟩ := h
     exact Or.inl ⟨Z,hZ.trans (Nat.mul_le_mul_right r (by omega)),hNo⟩
   let Q := crossLinkage C hC
-  obtain ⟨K, hK, hCross⟩ := exists_rim_linkage_preserving_crosses hS R hClean hΔ hSub hVor hBd
+  obtain ⟨K, hK, hInj, hCross⟩ := exists_rim_linkage_preserving_terminal_order hS R hClean hΔ hSub hVor hBd
     L hU hBar hOrder Q (crossLinkage_ends_disjoint C hC)
     (union_subset (range_subset_iff.mpr fun i => (C i).a_mem)
       (range_subset_iff.mpr fun i => (C i).b_mem))
     (union_subset (range_subset_iff.mpr fun i => (C i).c_mem)
       (range_subset_iff.mpr fun i => (C i).d_mem))
-  have hX (i : Fin (r + 1)) := (hCross (path_indices_ne i i)).mpr (by
+  have hX (i : Fin (r + 1)) : Ω.Crosses (K.first (Fin.castAdd (r + 1) i))
+      (K.last (Fin.castAdd (r + 1) i)) (K.first (Fin.natAdd (r + 1) i))
+      (K.last (Fin.natAdd (r + 1) i)) := by
+    let J : Fin 4 → Fin ((r + 1) + (r + 1)) ⊕ Fin ((r + 1) + (r + 1)) :=
+      ![Sum.inl (Fin.castAdd (r + 1) i), Sum.inl (Fin.natAdd (r + 1) i),
+        Sum.inr (Fin.castAdd (r + 1) i), Sum.inr (Fin.natAdd (r + 1) i)]
+    have hJ : Function.Injective J := by
+      intro x y he
+      fin_cases x <;> fin_cases y <;> simp [J] at he ⊢
+      all_goals
+        have hval := congrArg Fin.val he
+        simp at hval
+    apply (hCross ⟨J, hJ⟩).mpr
+    change Ψ.Crosses (Q.first (Fin.castAdd (r + 1) i)) (Q.last (Fin.castAdd (r + 1) i))
+      (Q.first (Fin.natAdd (r + 1) i)) (Q.last (Fin.natAdd (r + 1) i))
     simpa only [Q, crossLinkage, finSumFinEquiv_symm_apply_castAdd,
-      finSumFinEquiv_symm_apply_natAdd, Sum.elim_inl, Sum.elim_inr] using OrderedCross.crosses O (C i))
-  refine Or.inr ⟨K, O, C, hX, ?_, ?_, hRank⟩
+      finSumFinEquiv_symm_apply_natAdd, Sum.elim_inl, Sum.elim_inr] using OrderedCross.crosses O (C i)
+  refine Or.inr ⟨K, O, C, hX, ?_, ?_, hRank, hInj, hCross⟩
   · intro j i
     obtain ⟨a,rfl⟩ := finSumFinEquiv.surjective j
     rcases a with j | j

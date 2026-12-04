@@ -221,7 +221,7 @@ theorem exists_noose_of_node_separator {S V : Type} [TopologicalSpace S] [T2Spac
   have hVF : R.vortex ⊆ F := hStrict.trans (discInt_subset _)
   have hBd := (D.boundary_vertices R.vortex R.vortex_mem :
     discBd R.vortex ∩ R.support ⊆ range R.point)
-  obtain ⟨_,B,Y,hSep,_,hBW,_,hY,hYp,hCover,hYS⟩ :=
+  obtain ⟨_,B,Y,hSep,_,hBW,_,hY,hYp,hCover,hYS,_⟩ :=
     exists_noose_separation_with_drawing hS R hClean hV Subset.rfl hBd univ
   have hZB : Z ⊆ B.vertexSet := fun v hv =>
     hBW.symm ▸ ⟨mem_univ _, hZ hv R.vortex R.vortex_mem⟩

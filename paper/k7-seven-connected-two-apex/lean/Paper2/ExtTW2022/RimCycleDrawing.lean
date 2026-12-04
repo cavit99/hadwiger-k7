@@ -66,12 +66,14 @@ theorem rim_cycle_edge_arcs_disjoint {S V : Type} [TopologicalSpace S] [Finite V
   exact R.rendition.rim_nodes (hRim (hv.elim (Walk.mem_support_of_mem_edges he)
     (Walk.mem_support_of_mem_edges hf)))
 
-private def walkDrawing {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+/-- The union of a walk's edge arcs, or its vertex point for the nil walk. -/
+@[expose] def walkDrawing {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
     (D : TWCrossingDrawing S G) : {a b : V} → G.Walk a b → Set S
   | a, _, .nil => {D.point a}
   | _, _, .cons h p => D.line ⟨_, G.mem_edgeSet.mpr h⟩ ∪ walkDrawing D p
 
-private theorem walkDrawing_properties {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+/-- A walk draws a compact connected set containing both endpoints. -/
+theorem walkDrawing_properties {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
     (D : TWCrossingDrawing S G) {a b : V} (p : G.Walk a b) :
     D.point a ∈ walkDrawing D p ∧ D.point b ∈ walkDrawing D p ∧
     IsCompact (walkDrawing D p) ∧ IsConnected (walkDrawing D p) ∧
@@ -94,7 +96,8 @@ private theorem walkDrawing_properties {S V : Type} [TopologicalSpace S] {G : Si
     exact ⟨⟨_, Or.inl hLine.left_mem⟩, IsPreconnected.union'
       ⟨_, hLine.right_mem, ih.1⟩ hPre ih.2.2.2.1.isPreconnected⟩
 
-private theorem mem_walkDrawing {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+/-- A point of the walk drawing belongs to a vertex or edge of the walk. -/
+theorem mem_walkDrawing {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
     (D : TWCrossingDrawing S G) {a b : V} (p : G.Walk a b) {z : S}
     (hz : z ∈ walkDrawing D p) :
     (∃ v ∈ p.support, D.point v = z) ∨ ∃ e : G.edgeSet, e.val ∈ p.edges ∧ z ∈ D.line e := by
@@ -254,6 +257,70 @@ private theorem junction_mem_cycle {S V : Type} [TopologicalSpace S] {G : Simple
     (C.path j).start_mem_support
   exact Walk.mem_support_of_mem_edges ((C.mem_edges_iff e).mpr ⟨j, he⟩) hEnd
 
+/-- A block cell has a junction on the trace of its grounded cycle. -/
+private theorem junction_mem_block_cell {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+    {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω} (C : R.GroundedCycle)
+    (j : Fin C.blocks) : R.point (C.junction j) ∈ C.cell j := by
+  have hNil : ¬ (C.path j).Nil := fun h => (C.path_nonempty j).ne' h.length_eq_zero
+  obtain ⟨e, he, hj⟩ := ((C.path j).mem_support_iff_exists_mem_edges_of_not_nil hNil).mp
+    (C.path j).start_mem_support
+  let f : G.edgeSet := ⟨e, (C.path j).edges_subset_edgeSet he⟩
+  exact C.path_in_cell j f he ((R.rendition.dec.drawing.line_vertices f _).mpr hj)
+
+/-- Every edge of a grounded nest cycle lies strictly inside all later
+nooses and avoids all earlier closed noose discs. -/
+theorem nest_cycle_edge_between_nooses {S V : Type} [TopologicalSpace S] [T2Space S]
+    {G : SimpleGraph V} {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω}
+    (hS : IsClosedSurface S) {n : ℕ} (N : R.Nest n) {i j : Fin n} (hij : i < j) :
+    (∀ e : G.edgeSet, e.val ∈ (N.cycle i).cycle.edges →
+      R.rendition.dec.drawing.line e ⊆ discInt (N.disk j)) ∧
+    (∀ e : G.edgeSet, e.val ∈ (N.cycle j).cycle.edges →
+      Disjoint (R.rendition.dec.drawing.line e) (N.disk i)) := by
+  let D := R.rendition.dec
+  have hMan (z : S) := (hS.2.2 z).isManifoldPoint
+  have hSub := (N.nested hij).le
+  have hDis {s t : Fin n} (hst : s ≠ t) {v : V} (hv : v ∈ (N.cycle s).vertices) :
+      R.point v ∉ discBd (N.disk t) := by
+    intro hb
+    obtain ⟨k, hk⟩ := (grounded_trace_vertex_mem_iff (N.cycle t) v).mp (N.trace t ▸ hb)
+    exact Set.disjoint_left.mp (N.disjoint hst) hv (hk ▸ junction_mem_cycle (N.cycle t) k)
+  have hJ (s : Fin n) (k : Fin (N.cycle s).blocks) :
+      R.point ((N.cycle s).junction k) ∈ discBd (N.disk s) := by
+    rw [N.trace]
+    exact (grounded_trace_vertex_mem_iff (N.cycle s) _).mpr ⟨k, rfl⟩
+  have hOff {s t : Fin n} (hst : s ≠ t) {e : G.edgeSet}
+      (he : e.val ∈ (N.cycle s).cycle.edges) :
+      Disjoint (D.drawing.line e) (discBd (N.disk t)) := by
+    refine Set.disjoint_left.mpr ?_
+    intro z hz hb
+    obtain ⟨v, _, rfl⟩ := (N.cycle t).trace_drawn_nodes
+      ⟨N.trace t ▸ hb, Or.inr (mem_iUnion.mpr ⟨e, hz⟩)⟩
+    exact hDis hst (Walk.mem_support_of_mem_edges he ((D.drawing.line_vertices e v).mp hz)) hb
+  have hCell {s t : Fin n} (k : Fin (N.cycle s).blocks) :
+      (N.cycle s).cell k ⊆ N.disk t ∨ (N.cycle s).cell k ⊆ (discInt (N.disk t))ᶜ := by
+    rcases D.cell_in_crop_or_int_disjoint hS (N.disk_closed t) ((N.cycle s).cell_mem k)
+        (N.trace t ▸ (N.cycle t).trace_off_cell_interior ((N.cycle s).cell_mem k)) with h | h
+    · exact Or.inl h
+    · exact Or.inr (((D.closedDisc _ ((N.cycle s).cell_mem k)).subset_closure_discInt).trans
+        (closure_minimal (fun _ hz hi => Set.disjoint_left.mp h hz hi.1)
+          ((N.disk_closed t).isOpen_discInt hMan).isClosed_compl))
+  constructor
+  · intro e he
+    obtain ⟨k, hk⟩ := ((N.cycle i).mem_edges_iff e.val).mp he
+    have hIn := (hCell (t := j) k).resolve_right fun h =>
+      h (junction_mem_block_cell (N.cycle i) k)
+        ⟨hSub (discBd_subset _ (hJ i k)), hDis hij.ne (junction_mem_cycle (N.cycle i) k)⟩
+    exact fun _ hz => ⟨hIn ((N.cycle i).path_in_cell k e hk hz),
+      fun hb => Set.disjoint_left.mp (hOff hij.ne he) hz hb⟩
+  · intro e he
+    obtain ⟨k, hk⟩ := ((N.cycle j).mem_edges_iff e.val).mp he
+    have hOut := (hCell (t := i) k).resolve_left fun h =>
+      (discInt_mono hMan (N.disk_closed i) hSub
+        ⟨h (junction_mem_block_cell (N.cycle j) k),
+          hDis hij.ne' (junction_mem_cycle (N.cycle j) k)⟩).2 (hJ j k)
+    exact Set.disjoint_left.mpr fun _ hz hD => hOut ((N.cycle j).path_in_cell k e hk hz)
+      ⟨hD, fun hb => Set.disjoint_left.mp (hOff hij.ne' he) hz hb⟩
+
 /-- With two cycles the vortex misses the outside boundary. A contact
 there would be a junction of both cycles. -/
 theorem vortex_strictly_inside_of_two_cycles {S V : Type} [TopologicalSpace S]
@@ -280,6 +347,27 @@ theorem vortex_strictly_inside_of_two_cycles {S V : Type} [TopologicalSpace S]
   have hne : i ≠ j := fun h => Nat.zero_ne_one (congrArg Fin.val h)
   exact Set.disjoint_left.mp (N.disjoint hne) hv (hvw.symm ▸ hw)
 
+/-- A walk from the rendition rim to a vertex in the vortex meets every
+cycle of the nest at a trace junction. -/
+theorem rim_walk_to_vortex_meets_nest {S V : Type} [TopologicalSpace S]
+    {G : SimpleGraph V} {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω}
+    (hS : IsClosedSurface S) {n : ℕ} (C : R.Nest n) {a c : V} (p : G.Walk a c)
+    (ha : a ∈ Ω.bar) (hc : R.point c ∈ R.vortex) (i : Fin n) :
+    (twWalkVertices p ∩ (C.cycle i).vertices).Nonempty := by
+  let D := R.rendition.dec.drawing
+  have haBd : a ∈ R.rendition.dec.boundary R.rendition.disk := R.rendition.rim ▸ ha
+  by_contra hNo
+  have hAvoid (v : V) (hv : v ∈ p.support) : R.point v ∉ discBd (C.disk i) := by
+    intro hvBd
+    obtain ⟨j, hj⟩ := (grounded_trace_vertex_mem_iff (C.cycle i) v).mp (C.trace i ▸ hvBd)
+    exact hNo ⟨v, hv, hj ▸ junction_mem_cycle (C.cycle i) j⟩
+  have hBd : discBd (C.disk i) ∩ D.support ⊆ range D.point :=
+    (C.trace i ▸ (C.cycle i).trace_drawn_nodes).trans (image_subset_range _ _)
+  have haDisk := walk_start_mem_disc_of_avoids_boundary hS D (C.disk_closed i) hBd p
+    (C.surrounds i hc) hAvoid
+  exact (discInt_mono (fun z => (hS.2.2 z).isManifoldPoint) (C.disk_closed i) (C.disk_le i)
+    ⟨haDisk, hAvoid a p.start_mem_support⟩).2 haBd
+
 /-- Every walk from the rendition rim using a vortex edge meets every
 cycle of the nest at a trace junction. -/
 theorem rim_walk_using_vortex_meets_nest {S V : Type} [TopologicalSpace S]
@@ -288,27 +376,60 @@ theorem rim_walk_using_vortex_meets_nest {S V : Type} [TopologicalSpace S]
     (ha : a ∈ Ω.bar) {e : G.edgeSet} (heV : e ∈ R.rendition.dec.cellEdges R.vortex)
     (he : e.val ∈ p.edges) (i : Fin n) :
     (twWalkVertices p ∩ (C.cycle i).vertices).Nonempty := by
-  let D := R.rendition.dec.drawing
-  obtain ⟨u, hu⟩ := Sym2.mk_surjective e.val
-  have hv : u.1 ∈ e.val := hu ▸ Sym2.mem_iff.mpr (Or.inl rfl)
-  have huV : R.point u.1 ∈ R.vortex := heV ((D.line_vertices e u.1).mpr hv)
-  have huP := Walk.mem_support_of_mem_edges he hv
-  have haBd : a ∈ R.rendition.dec.boundary R.rendition.disk := R.rendition.rim ▸ ha
-  by_contra hNo
-  have hAvoid (v : V) (hv : v ∈ p.support) : R.point v ∉ discBd (C.disk i) := by
-    intro hvBd
-    obtain ⟨j, hj⟩ := (grounded_trace_vertex_mem_iff (C.cycle i) v).mp (C.trace i ▸ hvBd)
-    exact hNo ⟨v, hv, hj ▸ junction_mem_cycle (C.cycle i) j⟩
   classical
-  let q := p.takeUntil u.1 huP
-  have hAvoidQ (v : V) (hv : v ∈ q.support) : R.point v ∉ discBd (C.disk i) :=
-    hAvoid v (p.support_takeUntil_subset_support huP hv)
-  have hBd : discBd (C.disk i) ∩ D.support ⊆ range D.point :=
-    (C.trace i ▸ (C.cycle i).trace_drawn_nodes).trans (image_subset_range _ _)
-  have haDisk := walk_start_mem_disc_of_avoids_boundary hS D (C.disk_closed i) hBd q
-    (C.surrounds i huV) hAvoidQ
-  exact (discInt_mono (fun z => (hS.2.2 z).isManifoldPoint) (C.disk_closed i) (C.disk_le i)
-    ⟨haDisk, hAvoid a p.start_mem_support⟩).2 haBd
+  let u := e.val.out.1
+  have hu := Sym2.out_fst_mem e.val
+  have huP := Walk.mem_support_of_mem_edges he hu
+  have huV : R.point u ∈ R.vortex := heV ((R.rendition.dec.drawing.line_vertices e u).mpr hu)
+  obtain ⟨v, hv, hi⟩ := rim_walk_to_vortex_meets_nest hS C (p.takeUntil u huP) ha huV i
+  exact ⟨v, p.support_takeUntil_subset_support huP hv, hi⟩
+
+/-- A path with both ends outside a tight noose and an edge inside it has
+distinct first and last contacts, both on the boundary. The index bounds
+also retain the ownership of the entire section between the contacts. -/
+theorem exists_first_last_noose_contacts {S V : Type} [TopologicalSpace S]
+    {G : SimpleGraph V} (hS : IsClosedSurface S) (D : TWCrossingDrawing S G)
+    {Δ : Set S} (hΔ : IsClosedDisc Δ) (hBd : discBd Δ ∩ D.support ⊆ range D.point)
+    {a b : V} (p : G.Walk a b) (ha : D.point a ∉ Δ) (hb : D.point b ∉ Δ)
+    {e : G.edgeSet} (he : e.val ∈ p.edges) (hIn : D.line e ⊆ Δ) :
+    ∃ l r : ℕ, 0 < l ∧ l < r ∧ r < p.length ∧
+      D.point (p.getVert l) ∈ discBd Δ ∧ D.point (p.getVert r) ∈ discBd Δ ∧
+      ∀ i ≤ p.length, D.point (p.getVert i) ∈ Δ → i ∈ Icc l r := by
+  classical
+  let P (i : ℕ) := D.point (p.getVert i) ∈ Δ
+  obtain ⟨⟨u, v⟩, huv⟩ := Sym2.mk_surjective e.val
+  obtain ⟨k, hk, hEdge⟩ := (p.mk_mem_edges_iff_exists).mp (huv.symm ▸ he)
+  have heq : s(p.getVert k, p.getVert (k + 1)) = e.val := hEdge.trans huv
+  have hkIn : P k := hIn ((D.line_vertices e _).mpr (heq ▸ Sym2.mem_iff.mpr (Or.inl rfl)))
+  have hkNext : P (k + 1) :=
+    hIn ((D.line_vertices e _).mpr (heq ▸ Sym2.mem_iff.mpr (Or.inr rfl)))
+  have hExists : ∃ i, P i := ⟨k, hkIn⟩
+  let l := Nat.find hExists
+  let r := Nat.findGreatest P p.length
+  have hl : P l := Nat.find_spec hExists
+  have hr : P r := Nat.findGreatest_spec hk.le hkIn
+  have hlk : l ≤ k := Nat.find_min' hExists hkIn
+  have hkr : k + 1 ≤ r := Nat.le_findGreatest hk hkNext
+  have hrLe : r ≤ p.length := Nat.findGreatest_le _
+  have hlPos : 0 < l := Nat.pos_of_ne_zero fun h => ha (by simpa [P, h] using hl)
+  have hrLt : r < p.length := hrLe.lt_of_ne fun h => hb (by simpa [P, h] using hr)
+  have hContact {x y : V} (hxy : G.Adj x y) (hx : D.point x ∉ Δ) (hy : D.point y ∈ Δ) :
+      D.point y ∈ discBd Δ := by
+    by_contra hyBd
+    refine hx (walk_start_mem_disc_of_avoids_boundary hS D hΔ hBd (Walk.cons hxy Walk.nil) hy ?_)
+    intro v hv
+    simp only [Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl
+    · exact fun h => hx (discBd_subset _ h)
+    · exact hyBd
+  have hlOut : ¬ P (l - 1) := Nat.find_min hExists (by omega)
+  have hrOut : ¬ P (r + 1) := Nat.findGreatest_is_greatest r.lt_succ_self hrLt
+  have hlEq : l - 1 + 1 = l := by omega
+  have hAdj := p.adj_getVert_succ (i := l - 1) (by omega)
+  rw [hlEq] at hAdj
+  exact ⟨l, r, hlPos, by omega, hrLt, hContact hAdj hlOut hl,
+    hContact (p.adj_getVert_succ hrLt).symm hrOut hr,
+    fun i hi h => ⟨Nat.find_min' hExists h, Nat.le_findGreatest hi h⟩⟩
 
 /-- An edge meeting the interior of a noose disc away from the nodes
 has both ends in the noose disc. -/
@@ -370,12 +491,13 @@ theorem exists_clean_exterior_arms {S V : Type} [TopologicalSpace S] [T2Space S]
     ∃ A : Fin m → Set S,
       (∀ i, IsCompact (A i) ∧ IsConnected (A i) ∧ A i ⊆ R.rendition.disk ∧
         R.point (L.first i) ∈ A i ∧ R.point (L.last i) ∈ A i ∧
-        A i ∩ Δ ⊆ {R.point (L.last i)}) ∧ Pairwise fun i j => Disjoint (A i) (A j) := by
+        A i ∩ Δ ⊆ {R.point (L.last i)}) ∧ (Pairwise fun i j => Disjoint (A i) (A j)) ∧
+      ∀ i, A i = walkDrawing R.rendition.dec.drawing (L.path i) := by
   let D := R.rendition.dec.drawing
   let A (i : Fin m) := walkDrawing D (L.path i)
   have hMeet (i : Fin m) : A i ∩ Δ ⊆ {R.point (L.last i)} :=
     walk_drawing_meets_disc_at_end hS D hΔ hBd (L.path i) (hOut i)
-  refine ⟨A, fun i => ?_, fun i j hij => ?_⟩
+  refine ⟨A, fun i => ?_, (fun i j hij => ?_), fun _ => rfl⟩
   · obtain ⟨hF,hL,hC,hCon,hSub⟩ := walkDrawing_properties D (L.path i)
     exact ⟨hC,hCon,hSub.trans R.rendition.drawing_le,hF,hL,hMeet i⟩
   · refine Set.disjoint_left.mpr fun z hz₁ hz₂ => ?_

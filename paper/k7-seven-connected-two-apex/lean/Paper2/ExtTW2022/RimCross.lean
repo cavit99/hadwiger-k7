@@ -38,16 +38,17 @@ theorem exists_cross_walks {V : Type} [Finite V] {G : SimpleGraph V} {Ω : Cycli
   rw [q'.support_toSimpleGraphWalk, hq'] at hxQ
   exact Set.disjoint_left.mp hdisj (by rw [hVP]; exact hxP) (by rw [hVQ]; exact hxQ)
 
-/-- The section between two positions of a walk has precisely the vertices
-at the intervening positions and uses only edges of the walk. -/
-theorem exists_walk_section {V : Type} {G : SimpleGraph V} {u v : V}
+private theorem exists_walk_section_aux {V : Type} {G : SimpleGraph V} {u v : V}
     (p : G.Walk u v) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ p.length) :
-    ∃ q : G.Walk (p.getVert i) (p.getVert j), (∀ e ∈ q.edges, e ∈ p.edges) ∧
+    ∃ q : G.Walk (p.getVert i) (p.getVert j), (p.IsPath → q.IsPath) ∧
+      (∀ e ∈ q.edges, e ∈ p.edges) ∧
       ∀ x, x ∈ q.support ↔ ∃ k, i ≤ k ∧ k ≤ j ∧ p.getVert k = x := by
   let r := (p.drop i).take (j - i)
   have hEq : (p.drop i).getVert (j - i) = p.getVert j := by
     rw [Walk.drop_getVert, Nat.add_sub_of_le hij]
-  refine ⟨r.copy rfl hEq, ?_, fun x => ?_⟩
+  refine ⟨r.copy rfl hEq, ?_, ?_, fun x => ?_⟩
+  · rw [Walk.isPath_copy]
+    exact fun hp => (hp.drop i).take (j - i)
   · intro e he
     rw [Walk.edges_copy, Walk.edges_take, Walk.edges_drop] at he
     exact List.mem_of_mem_drop (List.mem_of_mem_take he)
@@ -65,6 +66,23 @@ theorem exists_walk_section {V : Type} {G : SimpleGraph V} {u v : V}
         exact hk
       · change k - i ≤ r.length
         omega
+
+/-- The section between two positions of a walk has precisely the vertices
+at the intervening positions and uses only edges of the walk. -/
+theorem exists_walk_section {V : Type} {G : SimpleGraph V} {u v : V}
+    (p : G.Walk u v) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ p.length) :
+    ∃ q : G.Walk (p.getVert i) (p.getVert j), (∀ e ∈ q.edges, e ∈ p.edges) ∧
+      ∀ x, x ∈ q.support ↔ ∃ k, i ≤ k ∧ k ≤ j ∧ p.getVert k = x := by
+  obtain ⟨q, _, hq, hSupport⟩ := exists_walk_section_aux p hij hj
+  exact ⟨q, hq, hSupport⟩
+
+/-- The section of a path between two positions is also a path. -/
+theorem exists_path_section {V : Type} {G : SimpleGraph V} {u v : V}
+    {p : G.Walk u v} (hp : p.IsPath) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ p.length) :
+    ∃ q : G.Walk (p.getVert i) (p.getVert j), q.IsPath ∧ (∀ e ∈ q.edges, e ∈ p.edges) ∧
+      ∀ x, x ∈ q.support ↔ ∃ k, i ≤ k ∧ k ≤ j ∧ p.getVert k = x := by
+  obtain ⟨q, hPath, hq, hSupport⟩ := exists_walk_section_aux p hij hj
+  exact ⟨q, hPath hp, hq, hSupport⟩
 
 /-- Index the rim cycle from the first endpoint of a society cross.
 Exactly one endpoint of the other path precedes its opposite endpoint. -/
