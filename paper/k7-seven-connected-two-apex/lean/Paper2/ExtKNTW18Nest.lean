@@ -16,4 +16,5 @@ public import Paper2.ExtKNTW18Nest.WeightedEar
 public import Paper2.ExtKNTW18Nest.EarBoundary
 public import Paper2.ExtKNTW18Nest.EarOrder
 public import Paper2.ExtKNTW18Nest.RingReplacement
+public import Paper2.ExtKNTW18Nest.AnnularTransfer
 public import Paper2.ExtKNTW18Nest.CapDeletion
