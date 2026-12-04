@@ -1376,6 +1376,113 @@ theorem rural_of_neighbours_in_disc_gap (hc : C.IsKConnected 4) (hz : z ∈ C.Ω
 
 end
 
+private theorem pair_sublist_of_idxOf_lt [DecidableEq V] {L : List V} {x y : V}
+    (hx : x ∈ L) (hy : y ∈ L) (h : L.idxOf x < L.idxOf y) : [x, y].Sublist L := by
+  let a : Fin L.length := ⟨L.idxOf x, List.idxOf_lt_length_iff.mpr hx⟩
+  let b : Fin L.length := ⟨L.idxOf y, List.idxOf_lt_length_iff.mpr hy⟩
+  let e : Fin 2 → Fin L.length := ![a, b]
+  have he : StrictMono e := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [e, a, b]
+  rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+  exact ⟨OrderEmbedding.ofStrictMono e he, fun i => by fin_cases i <;> simp [e, a, b]⟩
+
+/-- Inside a drawn cap, disjoint paths from the inner interface to the
+outer marks induce the same order on the inner and outer intervals. -/
+theorem interface_linkage_sublist_of_rural_cap {A : Society V E} (hr : A.IsRuralSociety)
+    {C₀ L C₁ K : List V} (hcap : A.Ω.IsClockwiseSeq (C₀ ++ (L ++ (C₁ ++ K.reverse))))
+    {f : V → V} {P : V → Graph V E}
+    (hP : ∀ v ∈ K, f v ∈ L ∧ IsGraphPathWithEnds A.G (P v) v (f v))
+    (hdis : ∀ u ∈ K, ∀ v ∈ K, u ≠ v → Disjoint V(P u) V(P v)) : (K.map f).Sublist L := by
+  classical
+  have hnK := List.nodup_reverse.mp
+    (List.nodup_append.mp (List.nodup_append.mp (List.nodup_append.mp hcap.1).2.1).2.1).2.1
+  have hmk (i : Fin (K.map f).length) : (K.map f)[i.val] ∈ L := by
+    obtain ⟨v, hv, he⟩ := List.mem_map.mp (List.getElem_mem i.isLt : (K.map f)[i.val] ∈ _)
+    exact he ▸ (hP v hv).1
+  let e (i : Fin (K.map f).length) : Fin L.length :=
+    ⟨L.idxOf (K.map f)[i.val], List.idxOf_lt_length_iff.mpr (hmk i)⟩
+  refine List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
+    ⟨OrderEmbedding.ofStrictMono e ?_, fun i => (List.getElem_idxOf (List.idxOf_lt_length_iff.mpr (hmk i))).symm⟩
+  intro i j hij
+  let x := K[i.val]'(by simpa using i.isLt)
+  let y := K[j.val]'(by simpa using j.isLt)
+  have hx : x ∈ K := List.getElem_mem _
+  have hy : y ∈ K := List.getElem_mem _
+  have hne : x ≠ y := List.Nodup.getElem_inj_iff hnK |>.not.mpr (ne_of_lt hij)
+  have hfne : f x ≠ f y := fun h =>
+    Set.disjoint_left.mp (hdis x hx y hy hne) (hP x hx).2.right_mem (h.symm ▸ (hP y hy).2.right_mem)
+  change L.idxOf (K.map f)[i.val] < L.idxOf (K.map f)[j.val]
+  simp only [List.getElem_map]
+  change L.idxOf (f x) < L.idxOf (f y)
+  by_contra! hn
+  have hidx : L.idxOf (f y) < L.idxOf (f x) := by
+    refine lt_of_le_of_ne hn fun he => hfne ?_
+    have h₁ := List.getElem_idxOf (xs := L) (x := f x) (List.idxOf_lt_length_iff.mpr (hP x hx).1)
+    have h₂ := List.getElem_idxOf (xs := L) (x := f y) (List.idxOf_lt_length_iff.mpr (hP y hy).1)
+    have he' : L[List.idxOf (f x) L]'(List.idxOf_lt_length_iff.mpr (hP x hx).1) =
+        L[List.idxOf (f y) L]'(List.idxOf_lt_length_iff.mpr (hP y hy).1) :=
+      congrArg L.get (Fin.ext he.symm)
+    exact h₁.symm.trans (he'.trans h₂)
+  have hfx : [f y, f x].Sublist L := pair_sublist_of_idxOf_lt (hP y hy).1 (hP x hx).1 hidx
+  have hyx : [y, x].Sublist K.reverse := by
+    have ht : [x, y].Sublist K := by
+      apply pair_sublist_of_idxOf_lt hx hy
+      change K.idxOf (K[i.val]'_) < K.idxOf (K[j.val]'_)
+      rw [hnK.idxOf_getElem, hnK.idxOf_getElem]
+      exact hij
+    simpa using ht.reverse
+  have ho : A.Ω.IsClockwiseSeq [f y, f x, y, x] := by
+    have hsub := (List.nil_sublist C₀).append (hfx.append ((List.nil_sublist C₁).append hyx))
+    simpa using hcap.sublist hsub
+  obtain ⟨I, _, _, hr⟩ := hr
+  exact not_omegaPathsCross_of_isRural hr
+    ⟨(hdis x hx y hy hne).symm, f y, y, f x, x,
+      ⟨(hP y hy).2.symm, fun h => (List.nodup_cons.mp ho.1).1 (h.symm ▸ (by simp : y ∈ [f x, y, x])),
+        ho.2.1 _ (by simp), ho.2.1 _ (by simp)⟩,
+      ⟨(hP x hx).2.symm, fun h => (List.nodup_cons.mp (List.nodup_cons.mp ho.1).2).1
+        (h.symm ▸ (by simp : x ∈ [y, x])), ho.2.1 _ (by simp), ho.2.1 _ (by simp)⟩, Or.inl ho⟩
+
+/-- A sole attachment can be restored in a gap of the cap drawing.
+The disjoint paths through the cap determine the order used for descent. -/
+theorem exists_strictly_smaller_ordered_truncation_of_disc_gap
+    {S A : Society V E} {B : Graph V E} {z : V} (hsep : IsGraphSeparation S.G A.G B)
+    (hproper : (V(A.G) \ V(B)).Nonempty) (hc : A.IsKConnected 4) (hz : z ∈ A.Ω.bar)
+    {D : Set EuclideanPlane} {φ : Circle ≃ₜ subBd D}
+    (Γ : GraphDrawing (A.deleteBarVertex z).G EuclideanPlane) (hD : IsClosedDisc D)
+    (hU : Γ.drawing.U ⊆ D)
+    (hagrees : DrawingAgreesWithOArcHomeo Γ (A.deleteBarVertex z).Ω (subBd D) φ)
+    (θ : V → ℝ)
+    (hangle : ∀ v ∈ A.Ω.bar \ {z}, 0 ≤ θ v ∧ θ v < 2 * Real.pi ∧
+      (φ (Circle.exp (θ v))).val ∈ graphDrawingVertexSet Γ v)
+    (horder : ∀ {a b}, A.Ω.IsClockwise3 z a b → θ a < θ b)
+    (hgap : ∀ y, A.G.Adj z y → (φ (Circle.exp (θ y))).val ∈ graphDrawingVertexSet Γ y ∧
+      ((0 ≤ θ y ∧ ∀ v ∈ A.Ω.bar \ {z}, θ y ≤ θ v) ∨
+        (θ y < 2 * Real.pi ∧ ∀ v ∈ A.Ω.bar \ {z}, θ v ≤ θ y)))
+    {L K M : List V} (houter : S.Ω.IsClockwiseSeq (L ++ M))
+    (houterBar : {v | v ∈ L ++ M} = S.Ω.bar)
+    (hcap : A.Ω.IsClockwiseSeq (L ++ K.reverse)) (hcapBar : {v | v ∈ L ++ K.reverse} = A.Ω.bar)
+    (hK : {v | v ∈ K} = V(A.G) ∩ V(B)) (hM : {v | v ∈ M} = S.Ω.bar ∩ V(B))
+    (hdisM : Disjoint V(A.G) {v | v ∈ M})
+    {f : V → V} {P : V → Graph V E}
+    (hP : ∀ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar),
+      f v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P v) v (f v) ∧
+        V(P v) ∩ V(B) = {v} ∧ V(P v) ∩ S.Ω.bar = {f v})
+    (hinside : ∀ v ∈ K, f v ∈ L ∧ (P v) ≤ A.G)
+    (hdis : (V(B) ∩ (V(A.G) ∪ S.Ω.bar)).Pairwise (fun v w => Disjoint V(P v) V(P w))) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      W.G = B ∧ V(W.G).ncard < V(S.G).ncard := by
+  have hr := rural_of_neighbours_in_disc_gap hc hz Γ hD hU hagrees θ hangle horder hgap
+  have hgate (v : V) (hv : v ∈ K) : v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar) := by
+    have h : v ∈ V(A.G) ∩ V(B) := hK ▸ (show v ∈ {w | w ∈ K} from hv)
+    exact ⟨h.2, Or.inl h.1⟩
+  have hmap := interface_linkage_sublist_of_rural_cap hr (C₀ := []) (C₁ := [])
+    (by simpa using hcap) (f := f)
+    (fun v hv => ⟨(hinside v hv).1, (hP v (hgate v hv)).2.1.of_le (hinside v hv).2⟩)
+    (fun u hu v hv => hdis (hgate u hu) (hgate v hv))
+  exact exists_strictly_smaller_ordered_truncation_of_split_rural_cap hsep hr hproper houter houterBar
+    hcap hcapBar hK hM hdisM hP hdis hmap
+
 private theorem clean_paths_out_of_minimum_cap {T : Society V E} {A B : Graph V E}
     {X Y : Set V} (hs : IsGraphSeparation T.G A B) (hX : X ⊆ V(A)) (hY : Y ⊆ V(B))
     (hYΩ : Y ⊆ T.Ω.bar) (hXY : X ∪ Y = T.Ω.bar)
