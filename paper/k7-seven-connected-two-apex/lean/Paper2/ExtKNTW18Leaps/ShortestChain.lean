@@ -7,6 +7,8 @@ public import Paper2.ExtKNTW18Leaps.FourCycleCut
 public import Paper2.ExtKNTW18Leaps.FirstBridge
 public import Paper2.ExtKNTW18Leaps.GapSlide
 public import Paper2.ExtKNTW18Leaps.OuterSource
+public import Paper2.ExtKNTW18Leaps.AlternateOuterSource
+import GraphMinor.GM14.AnnulusRural
 
 @[expose] public section
 
@@ -1534,6 +1536,69 @@ theorem root_in_right_gap_after_middle_source_at_minimum (D : Augmentation S k)
     · exact hno (D.rays.inner_gap_bridge_obstruction_of_arrival_off_right_section A hzero hk hno
         D.vertices hx D.start_unused hb hs hRoot (hc.paths (D.start,b) List.mem_cons_self))
 
+/-- Claim (8) in the right adjacent gap. If the third root follows the
+source in that gap, either the first bridge gives a gridlet or the
+alternate leap gives a shorter admissible augmentation. -/
+theorem no_right_adjacent_gap_source_at_minimum (D : Augmentation S k)
+    (hD : D.Admissible) (A : D.frame.Arcs) (hzero : D.leap.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S)
+    (hmin : ∀ (j : ℕ) (T : Augmentation S j), T.Admissible → D.bridges.length ≤ T.bridges.length)
+    (hy : D.finish ∈ V(D.leap.path 1))
+    (hx : D.start ∈ S.Ω.interval (D.leap.right 2) (D.leap.right 1)) : False := by
+  have hRoot := D.root_in_right_gap_after_middle_source_at_minimum hD A hzero hno hmin hy hx
+  have hk : 3 ≤ k := by rcases hD.1 with e | e <;> omega
+  have h₁ : (1 : Fin (k + 1)).val = 1 := by
+    change 1 % (k + 1) = 1
+    exact Nat.mod_eq_of_lt (by omega)
+  have h₂ : (2 : Fin (k + 1)).val = 2 := by
+    change 2 % (k + 1) = 2
+    exact Nat.mod_eq_of_lt (by omega)
+  have h₀₁ : (0 : Fin (k + 1)) < 1 := by simp only [Fin.lt_def, Fin.val_zero, h₁]; decide
+  have h₀₂ : (0 : Fin (k + 1)) < 2 := by simp only [Fin.lt_def, Fin.val_zero, h₂]; decide
+  have h₀k : (0 : Fin (k + 1)) < Fin.last k := by simp only [Fin.lt_def, Fin.val_zero, Fin.val_last]; omega
+  have clock : S.Ω.IsClockwiseSeq [D.leap.right (Fin.last k), D.leap.right 2, D.leap.right 1] := by
+    apply clockwise_map_of_increasing D.leap.clockwise
+      (I := [leapRight (Fin.last k), leapRight 2, leapRight 1])
+    apply List.isChain_iff_pairwise.mp
+    simp only [List.isChain_cons_cons, List.isChain_singleton, and_true, Fin.lt_def,
+      Leap.right_val h₀₁.ne', Leap.right_val h₀₂.ne', Leap.right_val h₀k.ne', Fin.val_last, h₁, h₂]
+    omega
+  have hi : D.leap.right 2 ∈ S.Ω.interval (D.leap.right (Fin.last k)) (D.leap.right 1) :=
+    S.Ω.mem_interval_of_lt clock (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp)
+  have hm : D.leap.MiddleContact 1 (Fin.last k) D.start := by
+    refine Or.inl (Or.inr ?_)
+    rw [S.Ω.interval_eq_union_of_mem hi]
+    exact Or.inr hx
+  cases he : D.bridges with
+  | nil => simpa [he] using D.chain.first
+  | cons p l =>
+    obtain ⟨a, b⟩ := p
+    have ha : a = D.start := by simpa [he] using D.chain.first
+    subst a
+    have hb := D.middle_source_first_arrival_at_minimum hD A hzero hno hmin hy hm he
+    by_cases hbL : b ∈ V(D.rays.leftSection)
+    · have localMin (l) (hl : D.linkage.BridgeChain D.start D.finish l) :
+          D.bridges.length ≤ l.length := hmin _ { D with bridges := l, chain := hl } hD
+      choose W _ hW using D.ordered_host_walks hk
+      obtain ⟨M, F, R, Λ, c, m, hshort, hpaths, hC, hR, hsrc, ht, hΛ, hchain, hxf, hyf, hw⟩ :=
+        D.rays.shorter_chain_in_alternate_outer_leap A hk D.vertices W hW D.walks D.injective
+          hx hRoot (D.start_off_targets hk) D.finish_target hbL D.start_unused D.finish_unused
+          (he ▸ D.chain) (fun _ _ _ _ _ e => D.no_shortcuts localMin (he.trans e))
+      let T : Augmentation S k := ⟨M, F, R, Λ, hC.symm ▸ D.large, hΛ, hw,
+        ordered_injective R hk Λ hΛ hw, D.leap.left 1, D.finish, hsrc, ht, hxf, hyf, (D.leap.left 1,c) :: m, hchain⟩
+      apply (not_lt_of_ge (hmin _ T ?_)) (he.symm ▸ hshort)
+      refine ⟨hD.1, fun hthree => ?_⟩
+      subst k
+      have hx' : D.leap.left 1 ∉ V(M.path 2) := by
+        rw [hpaths 2 (by decide)]
+        exact disjoint_left.mp (D.leap.disjoint (by decide : (1 : Fin 4) ≠ 2)) (D.leap.bump 1).1.1.left_mem
+      have hr : F.root 2 ∉ V(M.path 2) := by
+        rw [hR, hpaths 2 (by decide)]
+        exact disjoint_left.mp (D.leap.disjoint (by decide : (0 : Fin 4) ≠ 2)) (D.leap.bump 0).1.1.left_mem
+      exact ⟨hx', hr, middle_boundary_of_contact_off_second F.root_two hr⟩
+    · exact hno (Or.inr (Or.inr (Or.inl (D.rays.alternate_outer_bridge_gridlet A hzero hk hno
+        D.vertices hx hRoot hb hbL ((he ▸ D.chain).paths (D.start,b) List.mem_cons_self)))))
+
 /-- There is a minimum admissible augmentation whose first bridge
 avoids the second bump, and its crossing bump can be put on the circuit. -/
 theorem exists_minimum_avoiding_second (h : Nonempty (Augmentation S 4))
@@ -1578,28 +1643,106 @@ theorem exists_minimum_avoiding_second (h : Nonempty (Augmentation S 4))
   simpa only [Leap.middleBoundary, Leap.left, Leap.right, hfeet, hroot] using hrootM
 
 /-- In an obstruction-free society the diverse case gives a normalised
-minimum whose source is in a gap immediately between the first two bumps. -/
-theorem exists_minimum_with_source_in_first_gaps {L : Leap S 4}
+minimum whose source is in the left gap between the first two bumps. -/
+theorem exists_minimum_with_source_in_left_adjacent_gap {L : Leap S 4}
     (hs : S.G.Simple) (hc : S.IsKConnected 6) (hno : ¬ HasSocietyObstruction S) (hdiv : L.IsDiverse) :
     ∃ (k : ℕ) (D : Augmentation S k) (A : D.frame.Arcs),
       D.Admissible ∧ D.start ∉ V(D.leap.path 2) ∧ D.leap.path 0 = A.crossingBump ∧
       (∀ (j : ℕ) (T : Augmentation S j), T.Admissible → D.bridges.length ≤ T.bridges.length) ∧
       D.finish ∈ V(D.leap.path 1) ∧
-      (D.start ∈ S.Ω.interval (D.leap.left 1) (D.leap.left 2) ∨
-        D.start ∈ S.Ω.interval (D.leap.right 2) (D.leap.right 1)) := by
+      D.start ∈ S.Ω.interval (D.leap.left 1) (D.leap.left 2) := by
   obtain ⟨k, D, A, hD, havoid, hzero, hmin⟩ :=
     exists_minimum_avoiding_second (exists_of_diverse (by decide) hs hc hno hdiv) hno
   obtain ⟨hy, hlast, _, _⟩ := D.terminal_and_spoke_restrictions_at_minimum hD A hzero hs hno hmin
   refine ⟨k, D, A, hD, havoid, hzero, hmin, hy, ?_⟩
   have hk : 3 ≤ k := by rcases hD.1 with e | e <;> omega
   by_cases hm : D.leap.MiddleContact 1 (Fin.last k) D.start
-  · exact D.middle_source_in_adjacent_gap_at_minimum hD A hzero hno hmin hy hm havoid
+  · exact (D.middle_source_in_adjacent_gap_at_minimum hD A hzero hno hmin hy hm havoid).resolve_right
+      (D.no_right_adjacent_gap_source_at_minimum hD A hzero hno hmin hy)
   · obtain ⟨hx, h₁⟩ := D.start_in_frame_off_first_bump hk
     rcases D.leap.extreme_or_boundary_vertex_of_no_middle hk hx hm with h | h | h | h
     · exact (h₁ h).elim
     · exact (hlast h).elim
     · exact (D.no_outer_gap_source_at_minimum hD A hzero hno hmin hy h).elim
     · exact (D.no_inner_gap_source_at_minimum hD A hno hmin hy h).elim
+
+/-- Reflection of the boundary reverses the ordinary feet while
+preserving the chain, including the avoidance conditions. -/
+private theorem reflect_augmentation_between {U : Society V E}
+    (D : Augmentation S k) (hD : D.Admissible) (A : D.frame.Arcs)
+    (hG : U.G = S.G) (hbar : U.Ω.bar = S.Ω.bar)
+    (hI : ∀ a b, U.Ω.interval a b = S.Ω.interval b a)
+    (hclock : ∀ {K}, S.Ω.IsClockwiseSeq K → U.Ω.IsClockwiseSeq K.reverse) :
+    ∃ (T : Augmentation U k) (C : T.frame.Arcs),
+      T.Admissible ∧ T.start = D.start ∧ T.finish = D.finish ∧
+      T.leap.path = D.leap.path ∧ T.bridges = D.bridges ∧
+      (∀ i, i ≠ 0 → T.leap.left i = D.leap.right i ∧ T.leap.right i = D.leap.left i) ∧
+      C.crossingBump = A.crossingBump := by
+  have hk : 3 ≤ k := by rcases hD.1 with e | e <;> omega
+  obtain ⟨M, hp, hL, hR, hf, hO, hS⟩ := D.leap.reflect_between hG hbar hclock
+  obtain ⟨F, R, hC, hSp, hRoots, hTip, _, _, _, _, hB, hpaths, hroots, htips⟩ :=
+    reflect_ray_pair D.rays hk hG hI hp hO hL hR hf
+  obtain ⟨T, hT, _, hxf, hyf, _, _, hchain, hinj, hW⟩ :=
+    reflect_ordered_linkage hG hS hB hpaths D.vertices (D.ordered_host_walks hk)
+      D.start_unused D.finish_unused
+  let C := reflect_arcs (F' := F) A hC hTip
+  have hCross : C.crossingBump = A.crossingBump := by
+    change subgraphUnion U.G (subgraphUnion U.G (F.spoke 0) A.crossing) (F.spoke 1) =
+      subgraphUnion S.G (subgraphUnion S.G (D.frame.spoke 0) A.crossing) (D.frame.spoke 1)
+    rw [hG, hSp]
+  refine ⟨⟨M, F, R, T, hC.symm ▸ D.large, hT, hW hroots htips D.walks, hinj D.injective,
+    D.start, D.finish, hS.symm ▸ D.start_source, hB.symm ▸ D.finish_target, hxf, hyf,
+    D.bridges, (hchain _ _ _).mpr D.chain⟩, C, ⟨hD.1, ?_⟩, rfl, rfl, hp, rfl, hf, hCross⟩
+  intro h
+  subst k
+  obtain ⟨hs, hr, hm⟩ := hD.2 rfl
+  refine ⟨by rwa [hp], by rwa [hRoots, hp], ?_⟩
+  simp only [Leap.middleBoundary, hRoots, (hf 1 (by decide)).1, (hf 1 (by decide)).2,
+    (hf (Fin.last 3) (by decide)).1, (hf (Fin.last 3) (by decide)).2, hI]
+  exact hm.elim Or.inr Or.inl
+
+/-- The reversal of the remaining adjacent gap reduces it to the
+right-gap exclusion. -/
+theorem no_diverse_leap_of_four_of_reversed_obstruction_free {L : Leap S 4}
+    (hs : S.G.Simple) (hc : S.IsKConnected 6) (hno : ¬ HasSocietyObstruction S)
+    (hReverse : ¬ HasSocietyObstruction (reverseBoundary S)) : ¬ L.IsDiverse := by
+  intro hdiv
+  obtain ⟨k, D, A, hD, _, hZero, hmin, hy, hx⟩ :=
+    exists_minimum_with_source_in_left_adjacent_gap hs hc hno hdiv
+  let U := reverseBoundary S
+  have hG : U.G = S.G := rfl
+  have hI (a b : V) : U.Ω.interval a b = S.Ω.interval b a :=
+    GraphMinor.GM14.interval_reverse S.Ω a b
+  obtain ⟨T, C, hT, hstart, hfinish, hpaths, hbridges, hfeet, hCross⟩ :=
+    D.reflect_augmentation_between hD A hG rfl hI (clockwise_reverse S.Ω)
+  have minimises (j : ℕ) (B : Augmentation U j) (hB : B.Admissible) :
+      T.bridges.length ≤ B.bridges.length := by
+    obtain ⟨B₀⟩ := B.frame.exists_arcs
+    obtain ⟨X, _, hX, _, _, _, he, _, _⟩ := B.reflect_augmentation_between hB B₀
+      hG.symm rfl (fun a b => (hI b a).symm) (clockwise_unreverse S.Ω)
+    rw [hbridges, ← he]
+    exact hmin j X hX
+  have hk : 3 ≤ k := by rcases hD.1 with e | e <;> omega
+  have hi (i : Fin (k + 1)) (h : i.val ≠ 0) : i ≠ 0 :=
+    fun e => h (congrArg Fin.val e)
+  have h₁ : (1 : Fin (k + 1)).val ≠ 0 := by
+    change 1 % (k + 1) ≠ 0
+    rw [Nat.mod_eq_of_lt (by omega)]
+    decide
+  have h₂ : (2 : Fin (k + 1)).val ≠ 0 := by
+    change 2 % (k + 1) ≠ 0
+    rw [Nat.mod_eq_of_lt (by omega)]
+    decide
+  exact T.no_right_adjacent_gap_source_at_minimum hT C
+    (by rwa [hpaths, hCross]) hReverse minimises (by rwa [hpaths, hfinish])
+    (by rwa [(hfeet 2 (hi 2 h₂)).2, (hfeet 1 (hi 1 h₁)).2, hI, hstart])
+
+/-- The shortest-augmentation argument excludes a diverse leap of
+length four in a simple 6-connected society without an obstruction. -/
+theorem no_diverse_leap_of_four {L : Leap S 4}
+    (hs : S.G.Simple) (hc : S.IsKConnected 6) (hno : ¬ HasSocietyObstruction S) : ¬ L.IsDiverse :=
+  no_diverse_leap_of_four_of_reversed_obstruction_free hs hc hno
+    (fun h => hno (obstruction_of_reverseBoundary h))
 
 end Augmentation
 

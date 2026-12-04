@@ -1762,7 +1762,7 @@ open Set Graph GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E} {k : ℕ}
 
-private noncomputable def reverseBoundary (S : Society V E) : Society V E :=
+noncomputable def reverseBoundary (S : Society V E) : Society V E :=
   { S with Ω := S.Ω.reverse }
 
 private theorem clockwise_double_reverse (Ω : CyclicPerm V) {L : List V}
@@ -1783,7 +1783,7 @@ private theorem clockwise_double_reverse (Ω : CyclicPerm V) {L : List V}
   have hx := h.2.1 _ (List.getElem_mem hi)
   exact ⟨n,hn,(hiter hx n).symm.trans hr,hmem,fun j hj hjn => hiter hx j ▸ hmin j hj hjn⟩
 
-private theorem clockwise_unreverse (Ω : CyclicPerm V) {L : List V}
+theorem clockwise_unreverse (Ω : CyclicPerm V) {L : List V}
     (h : Ω.reverse.IsClockwiseSeq L) : Ω.IsClockwiseSeq L.reverse :=
   clockwise_double_reverse Ω (clockwise_reverse Ω.reverse h)
 
@@ -1835,7 +1835,7 @@ private theorem ofFn_reflectFoot (t : Fin (2 * (k + 1)) → V) :
       simp only [List.length_ofFn,List.length_cons,List.length_reverse,List.length_tail] at hi hi'
       omega
 
-private theorem Leap.reflect_between {U : Society V E} (L : Leap S k)
+theorem Leap.reflect_between {U : Society V E} (L : Leap S k)
     (hG : U.G = S.G) (hbar : U.Ω.bar = S.Ω.bar)
     (hc : ∀ {K}, S.Ω.IsClockwiseSeq K → U.Ω.IsClockwiseSeq K.reverse) :
     ∃ M : Leap U k, M.path = L.path ∧
@@ -1871,11 +1871,11 @@ private theorem Leap.reflect_between {U : Society V E} (L : Leap S k)
     rw [hbar]
   · rw [M.augmentationSources_eq,L.augmentationSources_eq,hbar]
 
-private def reflectIndex : Fin 5 ≃ Fin 5 := Equiv.swap 3 4
+def reflectIndex : Fin 5 ≃ Fin 5 := Equiv.swap 3 4
 
 private theorem reflectIndex_involutive : Function.Involutive reflectIndex := Equiv.swap_apply_self _ _
 
-private theorem reflect_ray_pair {U : Society V E} {L : Leap S k} {M : Leap U k}
+theorem reflect_ray_pair {U : Society V E} {L : Leap S k} {M : Leap U k}
     {F : L.CircuitFrame} (R : F.RayPair) (hk : 3 ≤ k)
     (hG : U.G = S.G)
     (hinterval : ∀ a b, U.Ω.interval a b = S.Ω.interval b a)
@@ -2003,7 +2003,7 @@ private theorem reflectLinkage_chain {G : Graph V E} {A B : Set V} (Λ : Ordered
     exact ⟨h.first,h.last,fun _ hp => (reflectLinkage_bridge Λ).mpr (h.paths _ hp),
       h.backwards.imp (fun _ _ => (reflectLinkage_back Λ).mpr)⟩
 
-private theorem reflect_ordered_linkage {U : Society V E} {L : Leap S k} {M : Leap U k}
+theorem reflect_ordered_linkage {U : Society V E} {L : Leap S k} {M : Leap U k}
     {F : L.CircuitFrame} {F' : M.CircuitFrame} {R : F.RayPair} {R' : F'.RayPair}
     {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
     (hG : U.G = S.G) (hA : M.augmentationSources = L.augmentationSources)
@@ -2045,7 +2045,7 @@ private theorem reflect_ordered_linkage {U : Society V E} {L : Leap S k} {M : Le
     rw [hp,hr,ht]
     exact hw (reflectIndex i)
 
-private def reflect_arcs {U : Society V E} {L : Leap S k} {M : Leap U k} {F : L.CircuitFrame}
+def reflect_arcs {U : Society V E} {L : Leap S k} {M : Leap U k} {F : L.CircuitFrame}
     {F' : M.CircuitFrame} (A : F.Arcs) (hC : F'.cycle = F.cycle) (ht : F'.tip = F.tip) : F'.Arcs where
   crossing := A.crossing
   left := A.left
@@ -2316,3 +2316,112 @@ theorem shorter_chain_of_outer_gap_source
         (L.bump 0).1.1.left_mem (by change L.left 0 ∈ V(L.path i); rw [← F.root_zero]; exact hf)
 
 end Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
+
+namespace Paper2.ExtKNTW18Leaps
+
+open Set Graph GraphMinor.GM09 Paper2.ExtKNTW18
+
+variable {V E : Type} {S : Society V E}
+
+private theorem reverse_interval (Ω : CyclicPerm V) (x y : V) :
+    Ω.reverse.interval x y = Ω.interval y x :=
+  GraphMinor.GM14.interval_reverse Ω x y
+
+private theorem reverse_closed_interval (Ω : CyclicPerm V) (x y : V) :
+    closedSocietyInterval Ω.reverse x y = closedSocietyInterval Ω y x := by
+  unfold closedSocietyInterval
+  rw [reverse_interval,pair_comm x y]
+
+private theorem reverse_three_crossed (h : HasThreeCrossedPaths (reverseBoundary S)) :
+    HasThreeCrossedPaths S := by
+  obtain ⟨u,v,P,hc,hP,hD⟩ := h
+  let r : Fin 3 ≃ Fin 3 := Equiv.swap 0 2
+  refine ⟨v ∘ r,u ∘ r,P ∘ r,?_,fun i => reverse_bump (hP (r i)),?_⟩
+  · exact clockwise_unreverse S.Ω hc
+  · exact fun _ _ h => hD (r.injective.ne h)
+
+private theorem reverse_gridlet (h : HasGridlet (reverseBoundary S)) : HasGridlet S := by
+  obtain ⟨u,v,P,hc,hP,hD⟩ := h
+  let r : Fin 4 ≃ Fin 4 := (Equiv.swap 0 2).trans (Equiv.swap 1 3)
+  refine ⟨v ∘ r,u ∘ r,P ∘ r,?_,fun i => reverse_bump (hP (r i)),?_⟩
+  · rcases hc with hc | hc | ⟨he,hc⟩
+    · exact Or.inl (clockwise_unreverse S.Ω hc)
+    · exact Or.inr (Or.inl (clockwise_unreverse S.Ω hc))
+    · refine Or.inr (Or.inr ⟨he.symm,?_⟩)
+      change S.Ω.IsClockwiseSeq [v 2,v 3,v 0,u 3,u 2,u 1,u 0]
+      rw [← he]
+      exact clockwise_unreverse S.Ω hc
+  · intro i j hij z hz
+    obtain ⟨h₁,h₃,hor⟩ := hD (r i) (r j) (r.injective.ne hij) z hz
+    refine ⟨h₃,h₁,?_⟩
+    rcases hor with ⟨hi,hj⟩ | ⟨hi,hj⟩
+    · exact Or.inr ⟨r.injective hi,r.injective hj⟩
+    · exact Or.inl ⟨r.injective hi,r.injective hj⟩
+
+private theorem reverse_neck {u v : V} {L : Graph V E} {Z : Set V}
+    (h : IsTurtleNeck (reverseBoundary S) u v L Z) : IsTurtleNeck S v u L Z := by
+  classical
+  rcases h with ⟨hL,hZ⟩ | ⟨x,y,P,Q,hx,hy,hP,hQ,hI,hL,hZ⟩
+  · exact Or.inl ⟨reverse_bump hL,hZ⟩
+  · have hx' : x ∈ closedSocietyInterval S.Ω v u := reverse_closed_interval S.Ω u v ▸ hx
+    have hy' : y ∈ closedSocietyInterval S.Ω v u := reverse_closed_interval S.Ω u v ▸ hy
+    have hu : x ≠ u := hP.1.2.1.symm
+    have hv : y ≠ v := hQ.1.2.1.symm
+    have hc : S.Ω.reverse.IsClockwise3 u x y ↔ S.Ω.IsClockwise3 v y x := by
+      constructor
+      · intro h
+        have hxy := S.Ω.reverse.mem_interval_of_lt h
+          (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp)
+        have hyu : y ≠ u := (S.Ω.reverse.isClockwise3_iff.mp h).2.1.symm
+        have ht : y ∈ S.Ω.interval v u :=
+          hy'.resolve_left (fun e => e.elim hv hyu)
+        exact (S.Ω.mem_interval_left_of_mem_interval_right ht
+          (reverse_interval S.Ω u y ▸ hxy)).2
+      · intro h
+        have hyx := S.Ω.mem_interval_of_lt h (i₁ := 0) (i₂ := 1) (i₃ := 2)
+          (by decide) (by decide) (by simp)
+        have hxv : x ≠ v := (S.Ω.isClockwise3_iff.mp h).2.1.symm
+        have ht : x ∈ S.Ω.interval v u :=
+          hx'.resolve_left (fun e => e.elim hxv hu)
+        exact (show x ∈ S.Ω.reverse.interval u y from (reverse_interval S.Ω u y).symm ▸
+          S.Ω.mem_interval_right_of_mem_interval_left ht hyx).2
+    have hP' : IsBump S P u x := hP
+    have hQ' : IsBump S Q v y := hQ
+    refine Or.inr ⟨y,x,Q,P,hy',hx',hQ',hP',fun _ hz => (hI ⟨hz.2,hz.1⟩).symm,
+      hL.trans (subgraphUnion_comm hP.1.1.le hQ.1.1.le),?_⟩
+    dsimp only [reverseBoundary] at hZ
+    rw [hZ]
+    by_cases he : x = y
+    · simp [he]
+    · simp only [he,Ne.symm he,hu,hv,or_false,ite_false,reverse_closed_interval,hc]
+
+private theorem reverse_turtle (h : HasTurtle (reverseBoundary S)) : HasTurtle S := by
+  obtain ⟨u,v,P,L,Z,a,b,Q,hc,hP,hR,hneck,hD,hPL,hRL,hb,hfoot,hb₀,hb₁,hbody⟩ := h
+  have hor : S.Ω.IsClockwiseSeq [v 1,v 0,u 1,u 0,v 2,u 2] := by
+    have h : S.Ω.IsClockwiseSeq ([v 2,u 2] ++ [v 1,v 0,u 1,u 0]) :=
+      clockwise_unreverse S.Ω hc
+    exact h.append_comm
+  refine ⟨![v 1,v 0,v 2],![u 1,u 0,u 2],![P 1,P 0],L,Z,a,b,Q,hor,
+    reverse_bump hR,reverse_bump hP,reverse_neck hneck,hD.symm,hRL,hPL,hb,?_,?_,?_,?_⟩
+  · intro j
+    change b j ∈ (V(P 1) ∪ V(P 0) ∪ closedSocietyInterval S.Ω (u 2) (v 2)) \ {v 2,u 2}
+    simpa only [reverseBoundary,reverse_closed_interval,union_comm V(P 0) V(P 1),
+      pair_comm (u 2) (v 2)] using hfoot j
+  · change ¬ ({b 0,b 1} : Set V) ⊆ V(P 1) ∪ closedSocietyInterval S.Ω (u 2) (v 1)
+    simpa only [reverseBoundary,reverse_closed_interval] using hb₁
+  · change ¬ ({b 0,b 1} : Set V) ⊆ V(P 0) ∪ closedSocietyInterval S.Ω (u 0) (v 2)
+    simpa only [reverseBoundary,reverse_closed_interval] using hb₀
+  · intro i
+    change a i ∈ S.Ω.interval (v 2) (u 2) \ Z ∧ IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
+      Disjoint (V(Q i) \ {a i,b i}) (V(P 1) ∪ V(P 0) ∪ V(L) ∪ S.Ω.bar)
+    have hbar : S.Ω.reverse.bar = S.Ω.bar := rfl
+    simpa only [reverseBoundary,reverse_interval,hbar,union_comm V(P 0) V(P 1)] using hbody i
+
+/-- Reversing the boundary order preserves the four obstructions in
+the leap theorem. -/
+theorem obstruction_of_reverseBoundary (h : HasSocietyObstruction (reverseBoundary S)) :
+    HasSocietyObstruction S :=
+  h.imp reverse_turtle (fun h => h.imp reverse_three_crossed
+    (fun h => h.imp reverse_gridlet separated_of_reverseBoundary))
+
+end Paper2.ExtKNTW18Leaps
