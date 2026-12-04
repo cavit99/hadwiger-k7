@@ -6,12 +6,15 @@ open Lean Elab Command
 
 elab "#audit_starting_cut" : command => do
   let env ← getEnv
-  let some moduleIdx := env.getModuleIdx? `Paper2.ExtKNTW18Nest.StartingCut
-    | throwError "Missing StartingCut module"
+  let modules := #[`Paper2.ExtKNTW18Nest.StartingCut,
+    `Paper2.ExtKNTW18Nest.StartingCutGluing, `Paper2.ExtKNTW18Nest.StartingCutLinkage]
+  let moduleIndices ← modules.mapM fun name => do
+    let some idx := env.getModuleIdx? name | throwError "Missing module {name}"
+    pure idx
   let trusted := [`propext, `Classical.choice, `Quot.sound]
   let mut count := 0
   for (name, constant) in env.constants.toList do
-    if env.getModuleIdxFor? name == some moduleIdx then
+    if (env.getModuleIdxFor? name).any moduleIndices.contains then
       match constant with
       | .axiomInfo _ => throwError "Unexpected axiom in StartingCut: {name}"
       | .thmInfo _ =>

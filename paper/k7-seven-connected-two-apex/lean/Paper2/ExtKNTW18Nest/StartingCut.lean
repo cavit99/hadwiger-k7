@@ -2,8 +2,12 @@ module
 
 public import Paper2.ExtKNTW18Nest.TightNest
 public import Paper2.ExtKNTW18Nest.WeightedCut
+public import Paper2.ExtKNTW18Nest.StartingCutGluing
+public import Paper2.ExtKNTW18Nest.StartingCutLinkage
 import Paper2.ExtKNTW18Nest.EarBoundary
+import Paper2.ExtLinkages.NestedSocieties
 import GraphMinor.GM09.DiscDrawing
+import GraphMinor.GM09.Section6c
 import GraphMinor.GM09.Section8
 
 @[expose] public section
@@ -100,6 +104,141 @@ theorem exists_compatible_start_of_bounded_nested_composition {s d : ℕ}
     exists_nest_without_internal_chords Q hdisc hnest
   exact ⟨Q, J, R, hdisc, hJ, hR, hcontain, horder, hchord,
     WeightedCut.exists_on_clean_cuff hcomp hdisc (hΓ.symm ▸ hclean) hne hd⟩
+
+private theorem nested_composition_of_inner_composition {I : Neighborhood V E} {s : ℕ}
+    (hS : S.IsComposition U N) (hU : U.IsComposition T I) (hI : I.IsRural)
+    (P : Presentation N) {C : Fin s → Graph V E} (hC : N.IsNest P C)
+    (hneU : U.Ω.bar.Nonempty) (hneT : T.Ω.bar.Nonempty) :
+    ∃ M : Neighborhood V E, S.IsComposition T M ∧
+      ∃ Q : Presentation M, IsClosedDisc Q.Δ₀ ∧ M.IsNest Q C := by
+  have hN := hS.1.1.2.1
+  have hIₛ := hU.1.1.2.1.trans hS.1.1.1
+  have hT := hU.1.1.1.trans hS.1.1.1
+  let G := subgraphUnion S.G N.G I.G
+  have hG : G ≤ S.G := subgraphUnion_le hN hIₛ
+  have hNM : N.G ≤ G := le_subgraphUnion_left hN hIₛ
+  have hIM : I.G ≤ G := le_subgraphUnion_right hN hIₛ
+  let M : Neighborhood V E := ⟨G, N.Ω, I.Ω₀, S.finite_V.subset hG.vertexSet_mono,
+    S.finite_E.subset hG.edgeSet_mono, N.bar_subset.trans hNM.vertexSet_mono,
+    I.bar₀_subset.trans hIM.vertexSet_mono⟩
+  have hsep : GM06.IsGraphSeparation M.G N.G I.G :=
+    ⟨hNM, hIM, rfl, (edgeSet_subgraphUnion hN hIₛ).symm,
+      hS.1.1.2.2.2.2.symm.mono_right hU.1.1.2.1.edgeSet_mono⟩
+  have hmid := hS.2.2.1.trans hU.2.1.symm
+  have hmeet : V(N.G) ∩ V(I.G) = I.Ω.bar := by
+    rw [hU.2.1]
+    refine subset_antisymm ?_ (subset_inter (hS.2.2.1 ▸ N.bar₀_subset) hU.1.2)
+    intro v hv
+    exact hS.2.2.2.symm ▸ ⟨hU.1.1.2.1.vertexSet_mono hv.2, hv.1⟩
+  have hc : S.IsComposition T M := by
+    refine ⟨⟨⟨hT, hG, ?_, ?_, ?_⟩, hS.1.2.trans hNM.vertexSet_mono⟩,
+      hS.2.1, hU.2.2.1, ?_⟩
+    · change V(T.G) ∪ (V(N.G) ∪ V(I.G)) = V(S.G)
+      rw [union_left_comm, hU.1.1.2.2.1, union_comm, hS.1.1.2.2.1]
+    · change E(T.G) ∪ E(G) = E(S.G)
+      rw [edgeSet_subgraphUnion hN hIₛ, union_left_comm, hU.1.1.2.2.2.1,
+        union_comm, hS.1.1.2.2.2.1]
+    · change Disjoint E(T.G) E(G)
+      rw [edgeSet_subgraphUnion hN hIₛ, disjoint_union_right]
+      exact ⟨hS.1.1.2.2.2.2.mono_left hU.1.1.1.edgeSet_mono, hU.1.1.2.2.2.2⟩
+    · change T.Ω.bar = V(T.G) ∩ (V(N.G) ∪ V(I.G))
+      rw [hU.2.2.2, inter_union_distrib_left]
+      symm
+      apply union_eq_right.mpr
+      rintro v ⟨hv, ho⟩
+      exact ⟨hv, hU.1.2 (hS.2.2.2.symm ▸ ⟨hU.1.1.1.vertexSet_mono hv, ho⟩)⟩
+  obtain ⟨Q, hQ, hnest, _⟩ := exists_nested_presentation_of_rural_union P hI hsep rfl rfl hmid hmeet
+    (hU.2.1.symm ▸ hneU) (hU.2.2.1.symm ▸ hneT) hC
+  exact ⟨M, hc, Q, hQ, hnest⟩
+
+/-- Apply GM09 (6.1) inside the original cuff and glue its rural
+neighbourhood into the same drawing, retaining all the original rings. -/
+theorem exists_bounded_nested_composition_of_no_crooked_in_core {s : ℕ}
+    (hc : S.IsKConnected 4) (hnr : ¬ S.IsRuralSociety)
+    (hcomp : S.IsComposition U N) (P : Presentation N) {C : Fin s → Graph V E}
+    (hC : N.IsNest P C)
+    (hno : ∀ F : Set (Graph V E), U.IsCrookedTransaction F → F.ncard ≠ 24) :
+    ∃ (T : Society V E) (M : Neighborhood V E) (Q : Presentation M),
+      S.IsComposition T M ∧ IsClosedDisc Q.Δ₀ ∧ M.IsNest Q C ∧
+      T.Ω.bar.Nonempty ∧ T.HasLinearDecompositionOfDepthLE 79 := by
+  have hr : N.IsRural :=
+    ⟨P.Γ, P.Δ, P.Δ₀, P.isClosedDisc_Δ, P.Δ₀_subset_Δ, P.U_subset,
+      P.mem_bd_Δ_iff, P.mem_bd_Δ₀_iff, P.agrees_Δ, P.agrees_Δ₀⟩
+  have htr := isPlanarTruncation_of_composition hcomp hr
+  have hneU : U.Ω.bar.Nonempty := by
+    by_contra h
+    exact hnr (rural_of_empty_truncation_boundary (by decide) hc htr
+      (Set.not_nonempty_iff_eq_empty.mp h))
+  have hcU := htr.connected hc
+  obtain ⟨T, I, hTI, hI, hdT⟩ :=
+    (U.theorem_6_1_proof (p := 24) (by decide) (by decide) (fun j hj => hcU j (by omega))
+      (fun j hj A B hab => hcU j hj A B hab.1) hno).1
+  have hneT : T.Ω.bar.Nonempty := by
+    by_contra h
+    have hU := rural_of_empty_truncation_boundary (by decide) hcU
+      (isPlanarTruncation_of_composition hTI hI) (Set.not_nonempty_iff_eq_empty.mp h)
+    exact hnr (Paper2.ExtLinkages.rural_of_rural_core hc hcomp hr hU)
+  obtain ⟨M, hM, Q, hQ, hnest⟩ := nested_composition_of_inner_composition hcomp hTI hI P hC hneU hneT
+  exact ⟨T, M, Q, hM, hQ, hnest, hneT, T.theorem_8_1_proof (Or.inl hneT) 79 hdT⟩
+
+/-- If the whole original inner cuff is linked to the outer boundary,
+apply the absence of a crooked transaction inside the cuff. Its bounded
+core and the original rings then lie in a common presentation. -/
+theorem exists_start_of_no_crooked_with_linked_cuff {s : ℕ}
+    (hc : S.IsKConnected 4) (hnr : ¬ S.IsRuralSociety)
+    (hcomp : S.IsComposition U N) (P : Presentation N) {C : Fin s → Graph V E}
+    (hC : N.IsNest P C)
+    (a : U.Ω.bar → V) (L : U.Ω.bar → Graph V E)
+    (ha : ∀ x, a x ∈ N.Ω.bar)
+    (hL : ∀ x, IsFromToPathWithEnds N.G (L x) N.Ω.bar U.Ω.bar (a x) x.val)
+    (hdisj : Pairwise fun x y => Disjoint V(L x) V(L y))
+    (hno : ¬ ∃ F : Set (Graph V E), S.IsCrookedTransaction F ∧ F.ncard = 24) :
+    ∃ (T : Society V E) (M : Neighborhood V E) (Q : Presentation M)
+      (J : Fin s → Graph V E) (R : Fin s → Set EuclideanPlane),
+      S.IsComposition T M ∧ IsClosedDisc Q.Δ₀ ∧ M.IsNest Q J ∧
+      (∀ i, IsClosedDisc (R i) ∧ discBd (R i) = graphDrawingSubgraphU Q.Γ (J i)) ∧
+      (∀ i, Q.Δ₀ ⊆ R i ∧ R i ⊆ Q.Δ) ∧ (∀ i j, i < j → R i ⊆ interior (R j)) ∧
+      (∀ (i : Fin s) {A : Graph V E} {u v : V}, IsGraphPathWithEnds M.G A u v →
+        u ≠ v → V(A) ∩ V(J i) = {u, v} → Disjoint E(A) E(J i) →
+        graphDrawingSubgraphU Q.Γ A ⊆ R i → Disjoint Q.Δ₀ (graphDrawingSubgraphU Q.Γ A) →
+        (∀ j < i, Disjoint (R j) (graphDrawingSubgraphU Q.Γ A)) → False) ∧
+      Nonempty (WeightedCut S T Q J R 79) := by
+  have hr : N.IsRural :=
+    ⟨P.Γ, P.Δ, P.Δ₀, P.isClosedDisc_Δ, P.Δ₀_subset_Δ, P.U_subset,
+      P.mem_bd_Δ_iff, P.mem_bd_Δ₀_iff, P.agrees_Δ, P.agrees_Δ₀⟩
+  have hnoU (F : Set (Graph V E)) (hF : U.IsCrookedTransaction F) : F.ncard ≠ 24 := by
+    intro he
+    obtain ⟨F', hF', hcard⟩ := crooked_transaction_of_linked_ends hcomp hr hF Subset.rfl
+      (fun _ _ => inter_subset_right) a L ha hL hdisj
+    exact hno ⟨F', hF', hcard.trans he⟩
+  obtain ⟨T, M, Q, hM, hQ, hnest, hneT, hd⟩ :=
+    exists_bounded_nested_composition_of_no_crooked_in_core hc hnr hcomp P hC hnoU
+  obtain ⟨Q', J, R, hQ', hJ, hR, hcontain, horder, hchord, W, _⟩ :=
+    exists_compatible_start_of_bounded_nested_composition hM Q hQ hnest hneT hd
+  exact ⟨T, M, Q', J, R, hM, hQ', hJ, hR, hcontain, horder, hchord, ⟨W⟩⟩
+
+/-
+Adjacency of the promoted vertex does not by itself justify the slit in a
+fixed drawing. If the interior of a drawn edge `a r` already meets the
+frontier, normality and closedness put the endpoint `r` on the frontier
+as well. If `a r` belongs to the undrawn core, a slit following that edge
+requires an extension of the drawing. Even a drawn edge strictly inside
+the cut away from `a` need not be reachable from the relevant boundary gap.
+For the local configuration, take a crosscut from `a` to a
+third outer vertex `c` that touches the inner cuff at a vertex `z`. Put `b`
+on the short outer arc from `a` to `c`, with no foot between `a` and `b`.
+Put the edge `a r` on the other side of the crosscut. The peripheral path
+can follow that edge to the inner cuff, pass through the undrawn core and
+leave the inner cuff on the side containing `b`. Its ends are consecutive
+and it can avoid the crosscut except at `a`. With just these two paths the
+peripheral path is induced, and deleting it leaves the crosscut's remaining
+vertices connected to `c`. A slit from the open `a`–`b`
+gap to `r` in the drawn annulus must cross the crosscut. Meeting an edge
+interior transversely violates normality, and passing through `z` or `c`
+introduces or passes another boundary vertex. Thus a relative form of
+GM09 (6.1) needs control of the facial sector, or a replacement of the
+peripheral path or drawing. This is a local obstruction to the slit move.
+-/
 
 /-- Restrict the outer boundary of a presented neighbourhood while retaining
 the circuits and their inclusion order. The inner cuff and all ring discs
