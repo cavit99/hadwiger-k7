@@ -10,7 +10,7 @@ import GraphMinor.GM09.Section11b
 
 namespace Paper2.ExtKNTW18Leaps
 
-open Set Graph GraphMinor.GM09 Paper2.ExtKNTW18
+open Set Graph GraphMinor.GM09 GraphMinor.Surface Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E} {k : ℕ} {L : Leap S k}
 
@@ -28,14 +28,14 @@ theorem Leap.CircuitFrame.isDiverse (F : L.CircuitFrame) (hC : 4 ≤ V(F.cycle).
 arcs enable a crossing-bump rerouting and a bridge between the extreme
 ordinary bumps. Only the section of the third spoke from the circuit
 to the bridge is used, so its middle-region root is avoided. -/
-theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
-    {F : L.CircuitFrame} (A : F.Arcs) {j : Fin (k + 1)}
-    (h₁ : (0 : Fin (k + 1)) < 1) (hj : 1 < j) (hjk : j < Fin.last k)
+theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke_at_inner_bump
+    {F : L.CircuitFrame} (A : F.Arcs) {j l : Fin (k + 1)}
+    (h₁ : (0 : Fin (k + 1)) < 1) (hj : 1 < j) (hjl : j < l)
     {B D Q : Graph V E} {c x a b : V}
     (hB : IsGraphPathWithEnds F.cycle B c (F.tip 2))
     (hAB : Disjoint V(A.crossing) V(B)) (hD : F.Ray D c x)
-    (hQ : IsGraphPathWithEnds S.G Q a b) (ha : a ∈ V(L.path (Fin.last k)))
-    (hb : b ∈ V(F.spoke 2)) (hb₀ : b ≠ F.root 2)
+    (hQ : IsGraphPathWithEnds S.G Q a b) (ha : a ∈ V(L.path l))
+    (hb : b ∈ V(F.spoke 2)) (hb₀ : b = F.root 2 → b = a)
     (hQi : Disjoint (V(Q) \ {a, b}) (L.ordinaryFrame ∪ V(F.cycle) ∪ ⋃ i, V(F.spoke i))) :
     HasSocietyObstruction S := by
   obtain ⟨M, _, hP₀, hpaths⟩ := A.exists_crossing_reroute
@@ -45,18 +45,20 @@ theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
   have hOrd {i : Fin (k + 1)} (hi : i ≠ 0) : V(L.path i) ⊆ L.ordinaryFrame :=
     fun _ hv => Or.inr (mem_iUnion.mpr ⟨⟨i, hi⟩, hv⟩)
   obtain ⟨U, T, _, hTS, hU, hT, _, hUT, _⟩ := (F.path 2).1.exists_split_at hb
-  have hTF : Disjoint V(T) L.ordinaryFrame := by
-    refine Set.disjoint_left.mpr fun z hz hf => ?_
+
+  have hTF : V(T) ∩ L.ordinaryFrame ⊆ {a} := by
+    rintro z ⟨hz, hf⟩
     have he := (F.path 2).eq_left_of_mem_X (hTS.vertexSet_mono hz) hf
     have hed : z ∈ ({b} : Set V) := hUT ▸ ⟨he.symm ▸ hU.left_mem, hz⟩
-    exact hb₀ (hed.symm.trans he)
-  have hBF : Disjoint V(B) L.ordinaryFrame := by
-    refine Set.disjoint_left.mpr fun z hz hf => ?_
+    exact hed.trans (hb₀ (hed.symm.trans he))
+
+  have hBF : V(B) ∩ L.ordinaryFrame ⊆ {a} := by
+    rintro z ⟨hz, hf⟩
     obtain ⟨i, rfl⟩ := F.cycle_contact ⟨hB.le.vertexSet_mono hz, hf⟩
     fin_cases i
-    · exact Set.disjoint_left.mp hAB hA.left_mem hz
-    · exact Set.disjoint_left.mp hAB hA.right_mem hz
-    · exact Set.disjoint_left.mp hTF hT.right_mem hf
+    · exact (Set.disjoint_left.mp hAB hA.left_mem hz).elim
+    · exact (Set.disjoint_left.mp hAB hA.right_mem hz).elim
+    · exact hTF ⟨hT.right_mem, hf⟩
   have hDW : Disjoint V(D) W := by
     refine (hD.disjoint 0 |>.union_right ?_).union_right (hD.disjoint 1)
     exact Set.disjoint_left.mpr fun z hz hv => Set.disjoint_left.mp hAB hv
@@ -75,7 +77,7 @@ theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
     refine Set.disjoint_left.mpr fun z hz hw => ?_
     by_cases he : z ∈ ({a, b} : Set V)
     · rcases he with rfl | rfl
-      · have hne := (h₁.trans (hj.trans hjk)).ne
+      · have hne := (h₁.trans (hj.trans hjl)).ne
         exact Set.disjoint_left.mp (M.disjoint hne) (hPW.symm ▸ hw) (hpaths _ hne.symm ▸ ha)
       · exact Set.disjoint_left.mp hTW hT.left_mem hw
     · apply Set.disjoint_left.mp hQi ⟨hz, he⟩
@@ -90,17 +92,17 @@ theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
     by_contra hn
     have hnot : z ≠ b := by
       rintro rfl
-      exact Set.disjoint_left.mp hTF hT.left_mem hz.2
+      exact hn (hTF ⟨hT.left_mem, hz.2⟩)
     exact Set.disjoint_left.mp hQi ⟨hz.1, fun h => h.elim hn hnot⟩ (Or.inl (Or.inl hz.2))
   have hit : (V(D) ∪ V(B) ∪ V(T) ∪ V(Q)) ∩ L.ordinaryFrame ⊆ {x, a} := by
     rintro z ⟨((hz | hz) | hz) | hz, hf⟩
     · exact Or.inl (hDhit ⟨hz, hf⟩)
-    · exact (Set.disjoint_left.mp hBF hz hf).elim
-    · exact (Set.disjoint_left.mp hTF hz hf).elim
+    · exact Or.inr (hBF ⟨hz, hf⟩)
+    · exact Or.inr (hTF ⟨hz, hf⟩)
     · exact Or.inr (hQhit ⟨hz, hf⟩)
-  have h₁ₖ := hj.trans hjk
+  have h₁ₖ := hj.trans hjl
   have hx := hD.outside
-  refine M.obstruction_of_circuit_exit h₁ hj hjk hD.path.1.symm (hB.mono F.circuit.1)
+  refine M.obstruction_of_circuit_exit h₁ hj hjl hD.path.1.symm (hB.mono F.circuit.1)
     (hT.symm.mono (F.path 2).1.le) hQ.symm (hpaths _ h₁.ne' ▸ hx)
     (hpaths _ (h₁.trans h₁ₖ).ne' ▸ ha) ?_ ?_ ?_
     (fun _ hz => hit ⟨hz.1, Or.inl hz.2⟩)
@@ -109,7 +111,7 @@ theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
     refine Set.disjoint_left.mpr fun z hz hv => ?_
     rcases hit ⟨hz, hOrd (h₁.trans hj).ne' hv⟩ with rfl | rfl
     · exact Set.disjoint_left.mp (L.disjoint hj.ne) hx hv
-    · exact Set.disjoint_left.mp (L.disjoint hjk.ne.symm) ha hv
+    · exact Set.disjoint_left.mp (L.disjoint hjl.ne.symm) ha hv
   · rw [hpaths _ h₁.ne']
     intro z hz
     exact (hit ⟨hz.1, hOrd h₁.ne' hz.2⟩).resolve_right
@@ -118,6 +120,46 @@ theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
     intro z hz
     exact (hit ⟨hz.1, hOrd (h₁.trans h₁ₖ).ne' hz.2⟩).resolve_left
       (fun e => Set.disjoint_left.mp (L.disjoint h₁ₖ.ne.symm) hz.2 (e.symm ▸ hx))
+
+/-- The final construction of KNTW Lemma 4.16 when the first bridge
+starts on the innermost bump and reaches the third spoke above its root. -/
+theorem Leap.CircuitFrame.Arcs.obstruction_of_bridge_to_third_spoke
+    {F : L.CircuitFrame} (A : F.Arcs) {j : Fin (k + 1)}
+    (h₁ : (0 : Fin (k + 1)) < 1) (hj : 1 < j) (hjk : j < Fin.last k)
+    {B D Q : Graph V E} {c x a b : V}
+    (hB : IsGraphPathWithEnds F.cycle B c (F.tip 2))
+    (hAB : Disjoint V(A.crossing) V(B)) (hD : F.Ray D c x)
+    (hQ : IsGraphPathWithEnds S.G Q a b) (ha : a ∈ V(L.path (Fin.last k)))
+    (hb : b ∈ V(F.spoke 2)) (hb₀ : b ≠ F.root 2)
+    (hQi : Disjoint (V(Q) \ {a, b}) (L.ordinaryFrame ∪ V(F.cycle) ∪ ⋃ i, V(F.spoke i))) :
+    HasSocietyObstruction S :=
+  A.obstruction_of_bridge_to_third_spoke_at_inner_bump h₁ hj hjk hB hAB hD hQ ha hb
+    (fun h => (hb₀ h).elim) hQi
+
+/-- An exterior ray and the third spoke cannot join two ordinary bumps
+that are separated by a retained bump. -/
+theorem Leap.CircuitFrame.third_root_avoids_later_bumps
+    {F : L.CircuitFrame} (hk : 3 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    {j l : Fin (k + 1)} (hj : 1 < j) (hjl : j < l)
+    {D : Graph V E} {c x : V} (hD : F.Ray D c x) :
+    F.root 2 ∉ V(L.path l) := by
+  intro hr
+  obtain ⟨A⟩ := F.exists_arcs
+  obtain ⟨B, hB, hAB⟩ := A.outside_ray_to_third_tip hk hno hD
+  let W : GraphWalk S.G (F.root 2) (F.root 2) :=
+    .nil ((F.path 2).1.le.vertexSet_mono (F.path 2).1.left_mem)
+  have hW : W.IsSimple := List.nodup_singleton _
+  have hV : V(walkSubgraph W) = {F.root 2} := by
+    rw [vertexSet_walkSubgraph]
+    exact Set.ext (by simp [W])
+  have h₁ : (0 : Fin (k + 1)) < 1 := by
+    change 0 < 1 % (k + 1)
+    rw [Nat.mod_eq_of_lt (by omega)]
+    decide
+  exact hno (A.obstruction_of_bridge_to_third_spoke_at_inner_bump h₁ hj hjl hB hAB.symm hD
+    (isGraphPathWithEnds_walkSubgraph hW) hr (F.path 2).1.left_mem (fun h => h) (by
+      rw [hV]
+      simp))
 
 /-- Claims (10) and the final contradiction of KNTW Lemma 4.16.
 The first bridge starts on the innermost bump. If it ends on the second
