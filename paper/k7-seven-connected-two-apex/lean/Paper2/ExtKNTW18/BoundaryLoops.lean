@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18.Cosmopolitan
 import GraphMinor.GM09.RuralClean
+import GraphMinor.GM09.RuralExtend
 import GraphMinor.Surface.PolyMoves
 
 @[expose] public section
@@ -231,6 +232,47 @@ theorem boundary_loop_deletion_is_planarTruncation (S : Society V E) {e : E} {v 
   · change Disjoint (E(S.G) \ {e}) E(H)
     rw [hE]
     exact disjoint_sdiff_left
+
+/-- A link joining consecutive marks can be drawn in the exterior without
+altering the marks or the vertex set of the core. -/
+theorem consecutive_boundary_edge_deletion_is_planarTruncation (S : Society V E)
+    {a b : V} {e : E} (he : S.G.IsLink e a b) (ha : a ∈ S.Ω.bar) (hb : b ∈ S.Ω.bar)
+    (hab : a ≠ b) (hgap : S.Ω.interval a b = ∅) :
+    ∃ U N, IsPlanarTruncation S U N ∧
+      U.G = S.G.deleteEdges {e} ∧ V(U.G) = V(S.G) ∧ U.Ω = S.Ω ∧ E(U.G).ncard < E(S.G).ncard := by
+  classical
+  obtain ⟨N₀, h₀⟩ := exists_reflexive_planarTruncation S
+  obtain ⟨R, hR, hr⟩ := h₀.exists_composition_with_same_core
+  have hvR : V(R.G) = S.Ω.bar := by
+    rw [hR.2.2.2, inter_eq_right.mpr hR.1.1.2.1.vertexSet_mono]
+  have heR : E(R.G) = ∅ := by
+    have hdis := hR.1.1.2.2.2.2
+    rwa [disjoint_iff_inter_eq_empty, inter_eq_right.mpr hR.1.1.2.1.edgeSet_mono] at hdis
+  let H := (S.G.induce S.Ω.bar).restrict {e}
+  have hH : H ≤ S.G := restrict_le.trans (induce_le S.bar_subset)
+  have hl : H.IsLink e a b := ⟨mem_singleton e, ⟨he,ha,hb⟩⟩
+  have hEH : E(H) = {e} :=
+    (inter_subset_right : E(H) ⊆ {e}).antisymm (singleton_subset_iff.mpr hl.edge_mem)
+  let N : Neighborhood V E := ⟨H,S.Ω,S.Ω,S.Ω.finite_bar,S.finite_E.subset hH.edgeSet_mono,Subset.rfl,Subset.rfl⟩
+  have hRH : R.G ≤ H := by
+    have hle := (Compatible.of_le_le hR.1.1.2.1 hH).le_iff.mpr
+    exact hle ⟨hvR.subset,by rw [heR]; exact empty_subset _⟩
+  have hrN : N.IsRural := hr.add_boundary_edge hR.2.1.symm hR.2.2.1.symm hRH hvR.symm
+    (by rw [show E(N.G) = E(H) from rfl,hEH,heR]; simp)
+    (by rw [heR]; exact notMem_empty _) hl (hR.2.1 ▸ ha) (hR.2.1 ▸ hb) hab (hR.2.1 ▸ hgap)
+  let U : Society V E := ⟨S.G.deleteEdges {e}, S.Ω, S.finite_V,
+    S.finite_E.subset (Graph.deleteEdges_le (G := S.G)).edgeSet_mono, S.bar_subset⟩
+  have hcomp : S.IsComposition U N := by
+    refine ⟨⟨⟨deleteEdges_le,hH,union_eq_left.mpr S.bar_subset,?_,?_⟩,Subset.rfl⟩,
+      rfl,rfl,(inter_eq_right.mpr S.bar_subset).symm⟩
+    · change (E(S.G) \ {e}) ∪ E(H) = E(S.G)
+      rw [hEH,sdiff_union_self]
+      exact union_eq_left.mpr (singleton_subset_iff.mpr he.edge_mem)
+    · change Disjoint (E(S.G) \ {e}) E(H)
+      rw [hEH]
+      exact disjoint_sdiff_left
+  exact ⟨U,N,isPlanarTruncation_of_composition hcomp hrN,rfl,rfl,rfl,
+    ncard_sdiff_singleton_lt_of_mem he.edge_mem S.finite_E⟩
 
 /-- Every finite society has a planar truncation preserving all vertices
 and the boundary permutation, with no loops at its boundary vertices. -/
