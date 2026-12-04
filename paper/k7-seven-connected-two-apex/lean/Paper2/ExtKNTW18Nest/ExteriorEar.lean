@@ -36,7 +36,7 @@ private theorem two_foot_arcs_of_length (G : Graph V E) {n : ℕ} (hn : n = 1)
 the weighted budget and strictly increases the set of drawn ring edges
 inside the cut. -/
 theorem WeightedCut.improve_at_retained_ear (hcomp : S.IsComposition U N)
-    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀) (hsimple : IsSimpleGraph N.G)
+    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀)
     {s d : ℕ} {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
     (hC : ∀ j, IsGraphCircuit N.G (C j)) (hR : ∀ j, IsClosedDisc (R j))
     (hbd : ∀ j, discBd (R j) = graphDrawingSubgraphU P.Γ (C j))
@@ -139,10 +139,10 @@ theorem WeightedCut.improve_at_retained_ear (hcomp : S.IsComposition U N)
     rw [← hfirst, ← hlast]
   have hline : IsLineWithEnds c (vertexPt P.Γ (w 0)) (vertexPt P.Γ (w q)) :=
     hfirst ▸ hlast ▸ hH.line
-  have hnew := consecutive_ring_edges_of_bank_order P.Γ hsimple (hC i) (hR i) (hbd i)
+  have hnew := consecutive_ring_edges_of_bank_order P.Γ (hC i) (hR i) (hbd i)
     hc w hw hwV q hq hline hwc' hr hadj
   obtain ⟨Qbank, f, aL, hQbank, hcQ, _, hf, hfLast, hcover, hroot, hport, hbudget, hzero, hreach⟩ :=
-    schedule_retained_ear_from_banks P.Γ N.finite_V N.finite_E hsimple F W.closedDisc (hR i) W.normal
+    schedule_retained_ear_from_banks P.Γ N.finite_V N.finite_E F W.closedDisc (hR i) W.normal
       hRc hcs hj (hC i) (hbd i) hfeet
       (fun hQ hne hV hE hR hD => hconv hQ hne hV hE hR (hD.mono_right sdiff_subset))
       (t ∘ Fin.castLE (Nat.succ_le_of_lt p.isLt)) (w ∘ Fin.castLE (Nat.succ_le_of_lt q.isLt))
@@ -219,7 +219,7 @@ theorem WeightedCut.improve_at_retained_ear (hcomp : S.IsComposition U N)
         fun _ k _ => (hbudgetOld k).trans (hd.trans (Nat.le_add_right _ _)),
         fun _ k _ _ => (hbudgetOld k).trans (hd.trans (Nat.le_add_right _ _))⟩
   obtain ⟨arc, hcoverOld, hrootOld, hselected, hunchanged⟩ := hArc
-  exact weighted_splice_of_retained_ear hcomp P hinner hsimple (fun j => (hC j).1) hdisj
+  exact weighted_splice_of_retained_ear hcomp P hinner (fun j => (hC j).1) hdisj
     hH W.inner (union_subset W.outer hLout) W.normal (hR i) (hbd i) hc hfeet' hLocal
     (show 0 < p.val from hp) (show 0 < q.val from hq) t' w' hrangeA htCore htail'
     hAnchors hEdges hψ hΩ' hag' (hw.comp hb.1) hwr' hwc'' arc hcoverOld hrootOld

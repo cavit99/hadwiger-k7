@@ -713,11 +713,10 @@ theorem exists_strict_annular_shell_slit
   calc z = (Γ₁.iso.vertexEquiv v).1 := (congrArg Subtype.val hv).symm
     _ = ι (vertexPt P.Γ v.1) := by rw [hΓ₁v, hΓ₀v, vertexEquiv_eq_vertexPt]
 
-/-- Replacing a cut by a ring that has no edge in the cut strictly
-improves the score if the annular transfer adds at most two vertices
-to each old gap budget. -/
-theorem improve_at_circuit_of_annular_budget (P : Presentation N)
-    (hinner : IsClosedDisc P.Δ₀) (hsimple : IsSimpleGraph N.G)
+/-- At a ring with no edge inside the old cut, an annular transfer
+with at most two extra traversers per gap gives a weighted cut at the
+ring disc. -/
+theorem weighted_cut_at_circuit_of_annular_budget (P : Presentation N)
     {s d : ℕ} {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
     (hC : ∀ j, IsGraphCircuit N.G (C j)) (hR : ∀ j, IsClosedDisc (R j))
     (hbd : ∀ j, discBd (R j) = graphDrawingSubgraphU P.Γ (C j))
@@ -728,16 +727,14 @@ theorem improve_at_circuit_of_annular_budget (P : Presentation N)
     {φ : Circle ≃ₜ subBd (R i)} {Ω : CyclicPerm V} (hφ : IsClockwiseDiscHomeo (R i) φ)
     (hΩ : Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier (R i)})
     (hag : DrawingAgreesWithOArcHomeo P.Γ Ω (subBd (R i)) φ)
-    {q : ℕ} (r : Fin (q + 1) → V) (hr : Function.Injective r)
+    {q : ℕ} (hq : 0 < q) (r : Fin (q + 1) → V) (hr : Function.Injective r)
     (hrange : range r = Ω.bar) (hclock : Ω.IsClockwiseSeq (List.ofFn r))
     (hlinks : ∀ j, ∃ e, (C i).IsLink e (r j) (r (j + 1)))
     (a : BoundaryArcs V q) (ha : a.CoversEdges (coreInDisc S U P (R i)))
     (har : ∀ j, j ∈ a.slots (r j))
     (hload : ∀ j, ∃ k : Fin (W.n + 1), (a.traversers V(coreInDisc S U P (R i)) j).ncard ≤
       (W.arcs.traversers V(coreInDisc S U P W.disc) k).ncard + 2) :
-    ∃ W' : WeightedCut S U P C R d, W'.disc = R i ∧
-      toColex (fun j : Fin s => (ringBoundaryPairs P W.disc (R j) (C j)).ncard) <
-        toColex (fun j : Fin s => (ringBoundaryPairs P W'.disc (R j) (C j)).ncard) := by
+    ∃ W' : WeightedCut S U P C R d, W'.disc = R i := by
   have hweight (z : Sym2 V) : ringWeight P C R W.disc z ≤ i.val := by
     classical
     unfold ringWeight
@@ -759,7 +756,13 @@ theorem improve_at_circuit_of_annular_budget (P : Presentation N)
     exact hki
   have hpair (j : Fin (q + 1)) : s(r j, r (j + 1)) ∈ ringBoundaryPairs P (R i) (R i) (C i) := by
     obtain ⟨e, he⟩ := hlinks j
-    refine ⟨r j, r (j + 1), e, hsimple.ne_of_isLink (he.mono (hC i).1), rfl, he, ?_,
+    have hne : j ≠ j + 1 := by
+      intro h
+      have h' := congrArg (· - j) h
+      rw [sub_self, add_sub_cancel_left] at h'
+      have h'' := congrArg Fin.val h'
+      simp [Nat.mod_eq_of_lt (show 1 < q + 1 by omega)] at h''
+    refine ⟨r j, r (j + 1), e, hr.ne hne, rfl, he, ?_,
       fun x _ => ⟨univ, isOpen_univ, mem_univ _, rfl⟩⟩
     rw [frontier_eq_discBd_plane (hR i), hbd i]
     exact graphDrawingEdgeSet_subset_subgraphU_of_mem P.Γ he.edge_mem
@@ -772,11 +775,6 @@ theorem improve_at_circuit_of_annular_budget (P : Presentation N)
       have hg := W.gap k
       have hw := hweight s(W.t k, W.t (k + 1))
       omega⟩
-  obtain ⟨z, hz⟩ := hinner.nonempty_discInt
-  rw [← interior_eq_discInt_plane hinner] at hz
-  obtain ⟨e, he⟩ := hlinks 0
-  exact ⟨W', rfl, circuit_improves_score_of_no_edge P C R hC hR hbd hnest W.closedDisc W.normal
-    ⟨z, interior_mono W.inner hz, interior_mono (W.inner.trans hDR) hz⟩ hno
-    (hsimple.ne_of_isLink (he.mono (hC i).1)) he⟩
+  exact ⟨W', rfl⟩
 
 end Paper2.ExtKNTW18Nest

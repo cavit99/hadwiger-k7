@@ -220,7 +220,9 @@ theorem arcs_for_ring_with_one_through_foot
       rw [hslots, mem_singleton_iff, mem_singleton_iff] at hx
       exact (hi (hx.1.trans hx.2.symm)).elim
 
-private theorem weighted_cut_at_short_circuit (hcomp : S.IsComposition U N) (P : Presentation N)
+/-- A short circuit directly bounds the number of disjoint transactions
+in the cut at its ring disc. -/
+theorem weighted_cut_at_short_circuit (hcomp : S.IsComposition U N) (P : Presentation N)
     (hinner : IsClosedDisc P.Δ₀) {s d : ℕ} {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
     {i : Fin s} (hC : IsGraphCircuit N.G (C i)) (hR : IsClosedDisc (R i))
     (hbd : discBd (R i) = graphDrawingSubgraphU P.Γ (C i))

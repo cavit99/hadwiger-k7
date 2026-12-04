@@ -1,6 +1,7 @@
 module
 
 public import Paper2.ExtKNTW18Nest.EarBoundary
+import Paper2.ExtKNTW18Nest.CircuitExpansion
 import Paper2.ExtKNTW18Nest.EarSchedule
 import Paper2.ExtKNTW18Nest.RotateArcs
 import GraphMinor.GM09.Section8
@@ -735,7 +736,7 @@ theorem exists_aligned_ear_enumerations (Γ : GraphDrawing G EuclideanPlane) (hV
     ΩL, ζ, hΩL, hagL, hbL, hcross₁, hcross₂⟩
 
 private theorem exists_ear_bank_graphs (Γ : GraphDrawing G EuclideanPlane)
-    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    (hV : V(G).Finite) (hE : E(G).Finite)
     {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
     (hR : IsClosedDisc R)
     {C : Graph V E} (hC : IsGraphCircuit G C) (hbd : discBd R = graphDrawingSubgraphU Γ C)
@@ -789,7 +790,9 @@ private theorem exists_ear_bank_graphs (Γ : GraphDrawing G EuclideanPlane)
       hcP ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he
     have hinc (w : V) (hw : T.G.Inc e w) : w = r i ∨ w = r j :=
       (isLink_iff_inc.mp hg).2.2 w (hw.mono hTG')
-    rcases lt_or_gt_of_ne (fun h => hsimple.ne_of_isLink hg (congrArg r h)) with hij | hji
+    have hne : i ≠ j := fun h => hP.not_isLoopAt he (r i)
+      (by simpa only [← h] using hg)
+    rcases lt_or_gt_of_ne hne with hij | hji
     · refine ⟨j, fun w hw => ?_⟩
       rcases hinc w hw with rfl | rfl
       · exact ⟨i, rfl, Or.inr (hadj e i j hij hg hec)⟩
@@ -804,7 +807,7 @@ private theorem exists_ear_bank_graphs (Γ : GraphDrawing G EuclideanPlane)
 drawn graph, with a two-vertex bound on literal neighbouring bag
 intersections. The chart can have either orientation. -/
 theorem schedule_contained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
-    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    (hV : V(G).Finite) (hE : E(G).Finite)
     {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
     (hR : IsClosedDisc R) (hLR : L ⊆ R) (hn : IsNormal Γ D)
     {C : Graph V E} (hC : IsGraphCircuit G C) (hbd : discBd R = graphDrawingSubgraphU Γ C)
@@ -836,7 +839,7 @@ theorem schedule_contained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
       ∀ j, j ≠ j + 1 →
         {v ∈ V(graphInDisc Γ L) | j ∈ a.slots v ∧ j + 1 ∈ a.slots v}.ncard ≤ 2 := by
   obtain ⟨T, P, hTG, hTΩ, hT, hP, hcP, hRV, hcommon, hRE⟩ :=
-    exists_ear_bank_graphs Γ hV hE hsimple H hR hC hbd hc hfeet s r hs hr hfirst hlast hends
+    exists_ear_bank_graphs Γ hV hE H hR hC hbd hc hfeet s r hs hr hfirst hlast hends
       hsA hrc hadj hΩ hag
   obtain ⟨b, a, hb, hbLast, hcover, hroot, hport, hload, hzero, _⟩ :=
     schedule_contained_ear Γ H hR hLR hn hC.1 hP hbd hc hcP hconv hT hTG
@@ -849,7 +852,7 @@ theorem schedule_contained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
 /-- The schedule of a retained exterior ear charges each selected old
 port either at the initial slot or through a path from the new bank. -/
 theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
-    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    (hV : V(G).Finite) (hE : E(G).Finite)
     {ι : Type*} {D R : Set EuclideanPlane} {I : Set ι}
     {c L A B : ι → Set EuclideanPlane} {x y : ι → EuclideanPlane}
     (F : EarFamily D I c L A B x y) (hD : IsClosedDisc D) (hR : IsClosedDisc R)
@@ -886,7 +889,7 @@ theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
           IsGraphPathWithEnds (graphInDisc Γ (L i)) Q (r j) (s (b k)) ∧
           V(Q) ⊆ (V(graphInDisc Γ (L i)) \ Ω.bar) ∪ {r j, s (b k)} ∧ Disjoint E(Q) E(P) := by
   obtain ⟨T, P, hTG, hTΩ, hT, hP, hcP, hRV, hcommon, hRE⟩ :=
-    exists_ear_bank_graphs Γ hV hE hsimple (F.ear i hi) hR hC hbd (hc i hi) hfeet
+    exists_ear_bank_graphs Γ hV hE (F.ear i hi) hR hC hbd (hc i hi) hfeet
       s r hs hr hfirst hlast hends hsA hrc hadj hΩ hag
   obtain ⟨b, a, hb, hbLast, hcover, hroot, hport, hload, hzero, hreach⟩ :=
     schedule_retained_ear Γ F hD hR hn hRc hc hi hC.1 hP hbd hcP hconv hT hTG
@@ -899,7 +902,7 @@ theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
 /-- When the new bank follows a ring, every consecutive pair on the
 enumerated bank is joined by an edge drawn along that bank. -/
 theorem consecutive_ring_edges_of_bank_order (Γ : GraphDrawing G EuclideanPlane)
-    (hsimple : IsSimpleGraph G) {C : Graph V E} (hC : IsGraphCircuit G C)
+    {C : Graph V E} (hC : IsGraphCircuit G C)
     {R c : Set EuclideanPlane} (hR : IsClosedDisc R)
     (hRbd : discBd R = graphDrawingSubgraphU Γ C) (hc : c ⊆ discBd R)
     {n : ℕ} (w : Fin (n + 1) → V) (hw : Function.Injective w)
@@ -941,7 +944,8 @@ theorem consecutive_ring_edges_of_bank_order (Γ : GraphDrawing G EuclideanPlane
     obtain ⟨u, v, huv⟩ := Q.exists_isLink_of_mem_edgeSet he
     obtain ⟨j, rfl⟩ := hV ▸ huv.left_mem
     obtain ⟨k, rfl⟩ := hV ▸ huv.right_mem
-    have hne : j ≠ k := fun h => hsimple.ne_of_isLink (huv.mono hQG) (congrArg r h)
+    have hne : j ≠ k := fun h =>
+      hQ.not_isLoopAt he (r j) (by simpa only [← h] using huv.mono hQG)
     have hec := hdraw.symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he
     rcases lt_or_gt_of_ne hne with h | h
     · have hjk := hadj e (ι j) (ι k) h (huv.mono hQG) hec
@@ -1049,5 +1053,103 @@ theorem frontier_link_consecutive (Γ : GraphDrawing G EuclideanPlane)
   rcases lt_or_gt_of_ne hne with hij | hji
   · exact hforward hij he
   · exact (hforward hji he.symm).symm
+
+/-- The next foot in the clockwise enumeration of a circuit frontier is
+joined to the current foot by a circuit edge. This includes the cyclic
+gap from the last slot back to the first. -/
+theorem consecutive_ring_links (Γ : GraphDrawing G EuclideanPlane)
+    {C : Graph V E} (hC : IsGraphCircuit G C)
+    {R : Set EuclideanPlane} (hR : IsClosedDisc R) (hbd : discBd R = graphDrawingSubgraphU Γ C)
+    {Ω : CyclicPerm V} {φ : Circle ≃ₜ subBd R}
+    (hΩ : Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier R})
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω (subBd R) φ)
+    {n : ℕ} (hn : 0 < n) (r : Fin (n + 1) → V) (hr : Function.Injective r)
+    (hrange : range r = Ω.bar) (hclock : Ω.IsClockwiseSeq (List.ofFn r)) :
+    ∀ j, ∃ e, C.IsLink e (r j) (r (j + 1)) := by
+  intro j
+  have hs (v : V) (hv : v ∈ Ω.bar) : v ∈ V(G) := (hΩ ▸ hv).1
+  have hjne : j ≠ j + 1 := by
+    intro he
+    have he' := congrArg (· - j) he
+    rw [sub_self, add_sub_cancel_left] at he'
+    have he'' := congrArg Fin.val he'
+    simp [Nat.mod_eq_of_lt (show 1 < n + 1 by omega)] at he''
+  have hsucc : Ω (r j) = r (j + 1) := by
+    have hset : {v | v ∈ List.ofFn r} = Ω.bar := by rw [← hrange]; ext v; exact List.mem_ofFn
+    have hhit := hclock.2.2 j.val (by simpa using j.isLt)
+    have hnext : (⟨(j.val + 1) % (n + 1), Nat.mod_lt _ (by omega)⟩ : Fin (n + 1)) =
+        j + 1 := by
+      apply Fin.ext
+      simp only [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (show 1 < n + 1 by omega)]
+    simp only [List.length_ofFn, List.getElem_ofFn] at hhit
+    rw [hnext, hset] at hhit
+    exact (hhit.unique ⟨1, le_rfl, by rw [Function.iterate_one],
+      Ω.toFun_mem (hrange ▸ mem_range_self j), fun _ h₁ h₂ => (h₁.not_gt h₂).elim⟩).symm
+  have hφR : subBd R = discBd R := subBd_eq_discBd_plane hR
+  let z (v : V) (hv : v ∈ Ω.bar) := φ.symm ⟨vertexPt Γ v, hag.1 v hv
+    ((mem_vertexSet_iff Γ (hs v hv)).mpr rfl)⟩
+  have hz (v : V) (hv : v ∈ Ω.bar) : (φ (z v hv)).val = vertexPt Γ v :=
+    congrArg Subtype.val (φ.apply_symm_apply _)
+  let a := z (r j) (hrange ▸ mem_range_self j)
+  let b := z (r (j + 1)) (hrange ▸ mem_range_self (j + 1))
+  have ha : (φ a).val = vertexPt Γ (r j) := hz _ (hrange ▸ mem_range_self j)
+  have hb : (φ b).val = vertexPt Γ (r (j + 1)) := hz _ (hrange ▸ mem_range_self (j + 1))
+  have hab : a ≠ b := fun h =>
+    hjne (hr (vertexPt_injOn Γ (hs _ (hrange ▸ mem_range_self j))
+      (hs _ (hrange ▸ mem_range_self (j + 1))) (ha.symm.trans (h ▸ hb))))
+  let c := (fun z => (φ z).val) '' (circleOpenArc a b ∪ {a, b})
+  have hc : c ⊆ discBd R := by
+    rintro _ ⟨z, _, rfl⟩
+    exact hφR ▸ (φ z).property
+  have hline : IsLineWithEnds c (vertexPt Γ (r j)) (vertexPt Γ (r (j + 1))) := by
+    rw [← ha, ← hb]
+    simpa only [c, image_union, image_pair, Function.comp_apply] using
+      isLineWithEnds_image_circle_arc (continuous_subtype_val.comp φ.continuous)
+        (fun _ _ h => φ.injective (Subtype.ext h)) hab
+  have hfeet : {vertexPt Γ (r j), vertexPt Γ (r (j + 1))} ⊆ Γ.drawing.V :=
+    pair_subset (vertexPt_mem_V Γ (hs _ (hrange ▸ mem_range_self j)))
+      (vertexPt_mem_V Γ (hs _ (hrange ▸ mem_range_self (j + 1))))
+  have hbank {v : V} (hv : v ∈ V(G)) (hvc : vertexPt Γ v ∈ c) :
+      v = r j ∨ v = r (j + 1) := by
+    obtain ⟨u, hu, huv⟩ := hvc
+    have hbar : v ∈ Ω.bar := hΩ.symm ▸ ⟨hv, fun _ h => (mem_vertexSet_iff Γ hv).mp h ▸
+      (frontier_eq_discBd_plane hR).symm ▸ hc ⟨u, hu, huv⟩⟩
+    rcases hu with hu | (rfl | rfl)
+    · exfalso
+      obtain ⟨hpos, hlt⟩ := (mem_circleOpenArc_iff_angleDiff hab).mp hu
+      have hcw := clockwise_triple_of_angles Γ hag (hrange ▸ mem_range_self j) hbar
+        (hrange ▸ mem_range_self (j + 1))
+        ((mem_vertexSet_iff Γ (hs _ (hrange ▸ mem_range_self j))).mpr ha)
+        ((mem_vertexSet_iff Γ hv).mpr huv)
+        ((mem_vertexSet_iff Γ (hs _ (hrange ▸ mem_range_self (j + 1)))).mpr hb)
+        (by rwa [show a.angleDiff a = 0 from circleCoordFrom_self a]) hlt
+      have hfirst := (Ω.isClockwise3_iff.mp hcw).2.2.2.2.2.2.1
+      have hv' := hfirst.unique ⟨1, le_rfl, by rw [Function.iterate_one, hsucc],
+        by simp, fun _ h₁ h₂ => (h₁.not_gt h₂).elim⟩
+      exact (Ω.isClockwise3_iff.mp hcw).2.2.1 hv'
+    · exact Or.inl (vertexPt_injOn Γ hv (hs _ (hrange ▸ mem_range_self j)) (huv.symm.trans ha))
+    · exact Or.inr (vertexPt_injOn Γ hv (hs _ (hrange ▸ mem_range_self (j + 1))) (huv.symm.trans hb))
+  obtain ⟨u, v, Q, hQC, hQ, hu, hv, hdraw⟩ := ring_subpath_of_bank Γ hC hR hbd hc
+    (fun h => hjne (hr (vertexPt_injOn Γ (hs _ (hrange ▸ mem_range_self j))
+      (hs _ (hrange ▸ mem_range_self (j + 1))) h))) hline hfeet
+  obtain rfl := vertexPt_injOn Γ (hQ.le.vertexSet_mono hQ.left_mem)
+    (hs _ (hrange ▸ mem_range_self j)) hu
+  obtain rfl := vertexPt_injOn Γ (hQ.le.vertexSet_mono hQ.right_mem)
+    (hs _ (hrange ▸ mem_range_self (j + 1))) hv
+  have hnoLoop {e : E} (he : e ∈ E(Q)) (v : V) : ¬ G.IsLoopAt e v :=
+    hQ.not_isLoopAt he v
+  obtain ⟨_, path, _, _, _⟩ := hQ
+  have first_link {u v : V} (P : GraphWalk Q u v) (hne : u ≠ v) :
+      ∃ e w, Q.IsLink e u w := by
+    cases P with
+    | nil => exact (hne rfl).elim
+    | cons he P => exact ⟨_, _, he⟩
+  obtain ⟨e, w, he⟩ := first_link path (hr.ne hjne)
+  rcases hbank (hQC.trans hC.1 |>.vertexSet_mono he.right_mem)
+    (hdraw ▸ vertexPt_mem_subgraphU Γ he.right_mem (hQC.trans hC.1)) with hz | hz
+  · apply (hnoLoop he.edge_mem (r j)).elim
+    change G.IsLink e (r j) (r j)
+    simpa only [hz] using he.mono (hQC.trans hC.1)
+  · exact ⟨e, hz ▸ he.mono hQC⟩
 
 end Paper2.ExtKNTW18Nest

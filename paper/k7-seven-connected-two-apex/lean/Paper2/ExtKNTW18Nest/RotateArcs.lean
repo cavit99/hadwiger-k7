@@ -118,4 +118,51 @@ theorem rotate_arc_assignment (a : BoundaryArcs V n) (k : Fin (n + 1)) :
     simp only [BoundaryArcs.traversers, BoundaryArcs.gaps, mem_ofPred_eq, mem_gaps_iff, b, hshift,
       sub_add_cancel]
 
+private theorem sub_le_self_iff {x y : Fin (n + 1)} : y - x ≤ y ↔ x ≤ y := by
+  rw [Fin.le_def, sub_val]
+  split_ifs with h
+  · exact ⟨fun _ => h, fun _ => Nat.sub_le _ _⟩
+  · have := x.isLt
+    exact ⟨fun h' => False.elim (by omega), fun h' => (h h').elim⟩
+
+private theorem sub_sub_one_lt_iff {x y : Fin (n + 1)} : y - x - 1 < y ↔ x < y := by
+  rw [sub_sub]
+  by_cases hx : x = Fin.last n
+  · subst x
+    rw [Fin.last_add_one, sub_zero]
+    exact ⟨fun h => (lt_irrefl _ h).elim, fun h => ((Fin.le_last y).not_gt h).elim⟩
+  · have hx' : x.val + 1 < n + 1 := by
+      have hne := Fin.val_ne_of_ne hx
+      rw [Fin.val_last] at hne
+      have := x.isLt
+      omega
+    rw [Fin.lt_def, sub_val]
+    split_ifs with h
+    · rw [Fin.le_def, Fin.val_add_one_of_lt' hx'] at h
+      rw [Fin.val_add_one_of_lt' hx', Fin.lt_def]
+      omega
+    · rw [Fin.le_def, Fin.val_add_one_of_lt' hx'] at h
+      rw [Fin.val_add_one_of_lt' hx', Fin.lt_def]
+      omega
+
+/-- Reversing both the order of the feet and the direction of each
+occurrence arc preserves its slots, with each gap charged in reverse. -/
+theorem reverse_arc_assignment (a : BoundaryArcs V n) :
+    ∃ b : BoundaryArcs V n,
+      (∀ v i, i ∈ b.slots v ↔ -i ∈ a.slots v) ∧
+      ∀ X i, b.traversers X i = a.traversers X (-i - 1) := by
+  let b : BoundaryArcs V n := ⟨fun v => -a.last v, fun v => -a.first v⟩
+  refine ⟨b, ?_, ?_⟩
+  · intro v i
+    simp only [BoundaryArcs.slots, mem_slots_iff, b]
+    rw [show -a.first v - -a.last v = a.last v - a.first v by abel,
+      show -i - a.first v = (a.last v - a.first v) - (i - -a.last v) by abel]
+    exact sub_le_self_iff.symm
+  · intro X i
+    ext v
+    simp only [BoundaryArcs.traversers, BoundaryArcs.gaps, mem_ofPred_eq, mem_gaps_iff, b]
+    rw [show -a.first v - -a.last v = a.last v - a.first v by abel,
+      show -i - 1 - a.first v = (a.last v - a.first v) - (i - -a.last v) - 1 by abel]
+    exact and_congr_right fun _ => sub_sub_one_lt_iff.symm
+
 end Paper2.ExtKNTW18Nest

@@ -258,7 +258,7 @@ theorem retained_ear_unchanged_budget (P : Presentation N)
 selected old gaps have spare budget. All other old-bank gaps may have
 higher weight, since the new cut does not inherit their loads. -/
 theorem weighted_splice_of_retained_ear (hcomp : S.IsComposition U N)
-    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀) (hsimple : IsSimpleGraph N.G)
+    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀)
     {s d : ℕ} {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
     (hC : ∀ j, C j ≤ N.G) (hdisj : Pairwise fun j k => Disjoint V(C j) V(C k))
     {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
@@ -325,7 +325,12 @@ theorem weighted_splice_of_retained_ear (hcomp : S.IsComposition U N)
   have hnewPair j (hj : j.val < q) :
       s(w j, w (j + 1)) ∈ ringBoundaryPairs P (D ∪ L) (R i) (C i) := by
     obtain ⟨e, he, hec⟩ := hnew j hj
-    refine ⟨w j, w (j + 1), e, hsimple.ne_of_isLink (he.mono (hC i)), rfl, he, ?_, ?_⟩
+    have hstep : j < j + 1 := by
+      have hval : j.val + 1 < q + tail + 1 := by omega
+      change j.val < (j + 1).val
+      rw [Fin.val_add_one_of_lt' hval]
+      exact Nat.lt_succ_self _
+    refine ⟨w j, w (j + 1), e, hw.ne hstep.ne, rfl, he, ?_, ?_⟩
     · rw [frontier_eq_discBd_plane H.discW, H.bdW]
       exact hec.trans subset_union_right
     · intro z hz

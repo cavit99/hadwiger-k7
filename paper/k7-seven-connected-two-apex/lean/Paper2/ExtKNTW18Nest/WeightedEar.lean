@@ -147,6 +147,29 @@ theorem WeightedCut.adjacent_bag_intersection_le {P : Presentation N} {s d : ℕ
   rw [adjacent_slots_eq_traversers_of_empty_gap W.arcs hk hempty]
   exact W.gap j
 
+/-- An opened bank can enumerate the old feet in either direction.
+Reading the old cut in reverse preserves edge coverage and charges
+each reversed gap to the same unordered pair of feet. -/
+theorem WeightedCut.exists_reversed_arcs {P : Presentation N} {s d : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) (k : Fin (W.n + 1))
+    (t : Fin (W.n + 1) → V) (ht : ∀ i, t i = W.t (k - i)) :
+    ∃ a : BoundaryArcs V W.n, a.CoversEdges (coreInDisc S U P W.disc) ∧
+      (∀ i, i ∈ a.slots (t i)) ∧
+      ∀ i, a.traversers V(coreInDisc S U P W.disc) i =
+        W.arcs.traversers V(coreInDisc S U P W.disc) (k - i - 1) := by
+  obtain ⟨a, ha, hg⟩ := rotate_arc_assignment W.arcs k
+  obtain ⟨b, hb, hbGap⟩ := reverse_arc_assignment a
+  have hslots (v : V) (i : Fin (W.n + 1)) :
+      i ∈ b.slots v ↔ k - i ∈ W.arcs.slots v := by
+    rw [hb, ha, show -i + k = k - i by abel]
+  refine ⟨b, ?_, fun i => (hslots _ i).mpr (ht i ▸ W.root (k - i)), ?_⟩
+  · intro e he
+    obtain ⟨i, hi⟩ := W.covers e he
+    exact ⟨k - i, fun v hv => (hslots v (k - i)).mpr (by simpa only [sub_sub_cancel] using hi v hv)⟩
+  · intro i
+    rw [hbGap, hg, show -i - 1 + k = k - i - 1 by abel]
+
 private theorem edge_on_bank (Γ : GraphDrawing G EuclideanPlane)
     {A B : Set EuclideanPlane} {x y : EuclideanPlane}
     (hA : IsClosed A) (hB : IsLineWithEnds B x y) (hAB : A ∩ B = {x, y})

@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18Nest.ExteriorEar
 import Paper2.ExtKNTW18Nest.CircuitExpansion
+import Paper2.ExtKNTW18Nest.RingReplacement
 import Paper2.ExtKNTW18Nest.TightNest
 
 @[expose] public section
@@ -18,7 +19,7 @@ missing ring with no ring edge and at most one contact. With two or more
 contacts, a retained exterior ear strictly improves the retained-edge
 score even when its cap extends outside the ring. -/
 theorem restore_compatible_start_of_annular_transfer (hcomp : S.IsComposition U N)
-    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀) (hsimple : IsSimpleGraph N.G)
+    (P : Presentation N) (hinner : IsClosedDisc P.Δ₀)
     {s d : ℕ} (hd : 1 ≤ d) {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
     (hC : N.IsNest P C)
     (hR : ∀ j, IsClosedDisc (R j))
@@ -33,6 +34,7 @@ theorem restore_compatible_start_of_annular_transfer (hcomp : S.IsComposition U 
       (∀ j < i, R j ⊆ W.disc) → W.disc ⊆ R i →
       (W.disc ∩ discBd (R i)).Subsingleton →
       (∀ e ∈ E(C i), ¬ graphDrawingEdgeSet P.Γ e ⊆ W.disc) →
+      2 * d + 1 < V(C i).ncard →
       ∃ W' : WeightedCut S U P C R d, W'.disc = R i) :
     ∃ T O, IsPlanarTruncation S T O ∧ IsNestedSociety T s ∧
       T.HasLinearDecompositionOfDepthLE (2 * (d + 2 * s)) := by
@@ -58,7 +60,7 @@ theorem restore_compatible_start_of_annular_transfer (hcomp : S.IsComposition U 
     obtain ⟨z, hz, hzW⟩ := not_subset.mp hmiss
     have hzR : z ∈ R i := discBd_subset _ (hbd i ▸ hz)
     obtain ⟨j, hj, _⟩ := mem_iUnion₂.mp ((hcover hzR).resolve_left hzW)
-    obtain ⟨W', _, _, hlt⟩ := WeightedCut.improve_at_retained_ear hcomp P hinner hsimple
+    obtain ⟨W', _, _, hlt⟩ := WeightedCut.improve_at_retained_ear hcomp P hinner
       hC.1 hR hbd hC.2.1 hnest W hd F hj hcover (fun j hj => (hbanks j hj).1)
       (fun _ h => houter (EarFamily.L_subset_union hj h))
       (hbanks j hj).2 hconv
@@ -77,7 +79,11 @@ theorem restore_compatible_start_of_annular_transfer (hcomp : S.IsComposition U 
       intro u hu v hv
       by_contra hne
       exact hcontact ⟨u, v, hne, ⟨hu.2, hWbd hu⟩, ⟨hv.2, hWbd hv⟩⟩
-    obtain ⟨W', hW'⟩ := hannular W i hcontains hWR hsingle hno
+    obtain ⟨W', hW'⟩ : ∃ W' : WeightedCut S U P C R d, W'.disc = R i := by
+      by_cases hshort : V(C i).ncard ≤ 2 * d + 1
+      · exact weighted_cut_at_short_circuit hcomp P hinner (hC.1 i) (hR i) (hbd i)
+          (hcontain i).1 (hcontain i).2 hshort
+      · exact hannular W i hcontains hWR hsingle hno (Nat.lt_of_not_ge hshort)
     refine ⟨W', hW' ▸ retainedRingScore_lt_of_new_edge P (fun j => (hC.1 j).1) hWR he heout ?_⟩
     exact (graphDrawingEdgeSet_subset_subgraphU_of_mem P.Γ he).trans
       ((hbd i) ▸ discBd_subset (R i))
