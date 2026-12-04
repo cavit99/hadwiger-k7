@@ -13,6 +13,12 @@ open Set Graph GraphMinor.GM06 GraphMinor.GM09
 
 variable {V E : Type} {S U W : Society V E} {O I : Neighborhood V E}
 
+/-- The boundary degree count is at least the cosmopolitan bound. -/
+theorem IsCosmopolitan.boundary_degree_count {k : ℕ} (h : IsCosmopolitan S k) :
+    k ≤ {v ∈ S.Ω.bar | 2 ≤ {w | S.G.Adj v w}.ncard}.ncard := by
+  obtain ⟨N, hN⟩ := exists_reflexive_planarTruncation S
+  exact h S N hN
+
 /-- Assign shared edges to the truncation, preserving its graph and degree counts. -/
 theorem IsPlanarTruncation.exists_composition_with_same_core (h : IsPlanarTruncation S U O) :
     ∃ O', S.IsComposition U O' ∧ O'.IsRural := by

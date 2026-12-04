@@ -124,7 +124,8 @@ theorem isCross_deleteBarVertex_iff {v : V} {P Q : Graph V E} :
     · exact ⟨hp, hP.1.2⟩
     · exact ⟨hq, hQ.1.2⟩
 
-private theorem rural_of_no_cross (hc : S.IsKConnected 4)
+/-- A cross-free 4-connected society is rural. -/
+theorem rural_of_no_cross (hc : S.IsKConnected 4)
     (hcross : ¬ ∃ P Q : Graph V E, S.IsCross P Q) : S.IsRuralSociety := by
   apply S.theorem_2_4_proof (fun j hj => hc j (by omega)) hcross
   rintro ⟨P, Q, T, htripod⟩

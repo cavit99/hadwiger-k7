@@ -1,7 +1,11 @@
 module
 
 public import Paper2.ExtKNTW18.CrossCover
+public import Paper2.ExtKNTW18.BumpRegions
+public import GraphMinor.GM02.BranchRegions
 import Paper2.ExtKNTW18.ConsecutiveCrosses
+import Paper2.ExtKNTW18.Cosmopolitan
+import Paper2.ExtKNTW18.BoundaryLoops
 import GraphMinor.GM01.GraphSeparators
 import GraphMinor.GM01.SubdivisionConnected
 import GraphMinor.GM02.DeletedComponents
@@ -178,12 +182,17 @@ private theorem distinct_boundary_components {Z : Set V}
 def boundaryWithTwoNeighbours (S : Society V E) : Set V :=
   {v ∈ S.Ω.bar | 2 ≤ {w | S.G.Adj v w ∧ w ≠ v}.ncard}
 
-private theorem fan_of_bump_transversal {m : ℕ} (hm : 1 ≤ m)
+/-- The fan extracted from a bump transversal has a common foot in each
+blade. Its arms, apart from the hubs, lie in distinct deleted components. -/
+theorem component_fan_of_bump_transversal {m : ℕ} (hm : 1 ≤ m)
     {n : ℕ} {t : Fin n → V} {X : Fin n → Graph V E} (h : S.IsLinearDecomposition t X)
     {Z : Set V} (hZS : Z ⊆ V(S.G)) (hc : S.IsKConnected 3)
     (hhit : ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty)
     (hmany : Z.ncard + (m - 1) * (Z.ncard * Z.ncard) < (boundaryWithTwoNeighbours S).ncard) :
-    HasFan S m := by
+    ∃ (x y : V) (a : Fin m → V) (P Q : Fin m → Graph V E), IsFan S x y a a P Q ∧
+      (∀ i, (V(P i) ∪ V(Q i)) \ {x, y} ⊆ GM02.deletedComponent S.G Z (a i)) ∧
+      Pairwise (fun i j => Disjoint (GM02.deletedComponent S.G Z (a i))
+        (GM02.deletedComponent S.G Z (a j))) := by
   classical
   let A := boundaryWithTwoNeighbours S
   change Z.ncard + (m - 1) * (Z.ncard * Z.ncard) < A.ncard at hmany
@@ -250,7 +259,16 @@ private theorem fan_of_bump_transversal {m : ℕ} (hm : 1 ≤ m)
     hub_path ⟨S.bar_subset (ha i).1, (ha i).2⟩ hz
   choose P hP hPs using fun i => arm (hx i)
   choose Q hQ hQs using fun i => arm (hy i)
-  refine ⟨xy.1, xy.2, a, a, P, Q, hxy, ?_, ?_, ?_⟩
+  have hsub (i : Fin m) : (V(P i) ∪ V(Q i)) \ {xy.1, xy.2} ⊆
+      GM02.deletedComponent S.G Z (a i) := by
+    rintro w ⟨hw | hw, hz⟩
+    · exact hPs i ⟨hw, fun he => hz (Or.inl he)⟩
+    · exact hQs i ⟨hw, fun he => hz (Or.inr he)⟩
+  have hdis : Pairwise (fun i j => Disjoint (GM02.deletedComponent S.G Z (a i))
+      (GM02.deletedComponent S.G Z (a j))) := fun i j hij =>
+    distinct_boundary_components hhit (ha i) (ha j) ((h.injective_t.comp e.injective).ne hij)
+  refine ⟨xy.1, xy.2, a, P, Q, ⟨hxy, ?_, ?_, fun _ _ hij => (hdis hij).mono (hsub _) (hsub _)⟩,
+    hsub, hdis⟩
   · intro b hb
     have he : b = a := funext fun i => (hb i).elim id id
     rw [he]
@@ -274,14 +292,15 @@ private theorem fan_of_bump_transversal {m : ℕ} (hm : 1 ≤ m)
       (hloc ⟨⟨S.bar_subset (ha i).1, (ha i).2⟩, .refl⟩).2
     exact ⟨hP i, hQ i, (hPs i).trans hloc, (hQs i).trans hloc,
       hbar (hPs i), hbar (hQs i), ha', ha'⟩
-  · have hsub (i : Fin m) : (V(P i) ∪ V(Q i)) \ {xy.1, xy.2} ⊆
-        GM02.deletedComponent S.G Z (a i) := by
-      rintro w ⟨hw | hw, hz⟩
-      · exact hPs i ⟨hw, fun he => hz (Or.inl he)⟩
-      · exact hQs i ⟨hw, fun he => hz (Or.inr he)⟩
-    intro i j hij
-    have hne : a i ≠ a j := (h.injective_t.comp e.injective).ne hij
-    exact (distinct_boundary_components hhit (ha i) (ha j) hne).mono (hsub i) (hsub j)
+
+private theorem fan_of_bump_transversal {m : ℕ} (hm : 1 ≤ m)
+    {n : ℕ} {t : Fin n → V} {X : Fin n → Graph V E} (h : S.IsLinearDecomposition t X)
+    {Z : Set V} (hZS : Z ⊆ V(S.G)) (hc : S.IsKConnected 3)
+    (hhit : ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty)
+    (hmany : Z.ncard + (m - 1) * (Z.ncard * Z.ncard) < (boundaryWithTwoNeighbours S).ncard) :
+    HasFan S m := by
+  obtain ⟨x, y, a, P, Q, hf, _, _⟩ := component_fan_of_bump_transversal hm h hZS hc hhit hmany
+  exact ⟨x, y, a, a, P, Q, hf⟩
 
 /-- Many boundary vertices with two distinct neighbours other than
 themselves force a fan or a goose bump. This is the bounded-depth
@@ -298,7 +317,170 @@ theorem fan_or_goose_bump {b m d : ℕ} (hm : 1 ≤ m) (hc : S.IsKConnected 3)
       (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hcard hcard))
     exact Or.inl (fan_of_bump_transversal hm h hZ hc hhit (hle.trans_lt hmany))
 
-private theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V}
+/-- A packing in the cross-free vertex deletion either succeeds there or
+lifts its transversal to a bump transversal of the original society. -/
+theorem turtle_or_transversal_or_cross_free_from_bumps {d c : ℕ} {J : Society V E → Prop}
+    (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hmany : 4 * d < (boundaryWithTwoNeighbours S).ncard)
+    (hpack : ∀ U : Society V E, U.HasLinearDecompositionOfDepthLE (2 * d) →
+      J U ∨ ∃ Z ⊆ V(U.G), Z.ncard ≤ c ∧ ∀ P a b, IsBump U P a b → (V(P) ∩ Z).Nonempty) :
+    HasTurtle S ∨
+      (∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d + c ∧ ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty) ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ J U := by
+  rcases turtle_or_cross_transversal hd with ht | ⟨Z, hZG, hZcard, hZ⟩
+  · exact Or.inl ht
+  let U : Society V E := ⟨deleteVertices S.G Z, S.Ω.restrict (S.Ω.bar \ Z) sdiff_subset,
+    S.finite_V.subset sdiff_subset,
+    S.finite_E.subset (deleteVertices_le S.G Z).edgeSet_mono, by
+      rw [S.Ω.restrict_bar]
+      exact fun v hv => ⟨S.bar_subset hv.1, hv.2⟩⟩
+  have hbar : U.Ω.bar = S.Ω.bar \ Z := S.Ω.restrict_bar sdiff_subset
+  have hsub : U.Ω.bar ⊆ S.Ω.bar := fun _ h => (hbar ▸ h).1
+  have hΩ : S.Ω.IsRestriction Zᶜ U.Ω :=
+    ⟨hbar, (S.Ω.isRestriction_restrict (sdiff_subset : S.Ω.bar \ Z ⊆ S.Ω.bar)).2⟩
+  have hne : U.Ω.bar.Nonempty := by
+    rw [hbar]
+    by_contra! he
+    have hsubZ : S.Ω.bar ⊆ Z := by
+      intro v hv
+      by_contra hvZ
+      exact (he ▸ (show v ∈ S.Ω.bar \ Z from ⟨hv, hvZ⟩) : v ∈ (∅ : Set V)).elim
+    have hle := ncard_le_ncard
+      (show boundaryWithTwoNeighbours S ⊆ Z from fun _ h => hsubZ h.1)
+      (S.finite_V.subset hZG)
+    omega
+  have hdepth : U.HasLinearDecompositionOfDepthLE (2 * d) :=
+    depth_of_subgraph_with_restricted_boundary hd (deleteVertices_le _ _)
+      ⟨(inter_eq_right.mpr hsub).symm, hΩ.2⟩ (Or.inl hne)
+  have hcross : ¬ ∃ P Q, U.IsCross P Q := by
+    rintro ⟨P, Q, hdis, a, b, c, d, hP, hQ, hC⟩
+    have lift {R : Graph V E} {x y : V} (hR : U.IsOmegaPathWithEnds R x y) :
+        S.IsOmegaPathWithEnds R x y :=
+      ⟨hR.1.mono (deleteVertices_le _ _), hR.2.1, hsub hR.2.2.1, hsub hR.2.2.2⟩
+    obtain ⟨v, hv, hvZ⟩ := hZ P Q
+      ⟨hdis, a, b, c, d, lift hP, lift hQ, (hΩ.crosses_iff.mp hC).2.2.2.2⟩
+    exact hv.elim (fun hp => (hP.1.le.vertexSet_mono hp).2 hvZ)
+      (fun hq => (hQ.1.le.vertexSet_mono hq).2 hvZ)
+  rcases hpack U hdepth with hg | ⟨W, hWU, hWcard, hW⟩
+  · exact Or.inr (Or.inr ⟨Z, hZG, hZcard, U, rfl, hΩ, hdepth, hcross, hg⟩)
+  have hhit (P : Graph V E) (a b : V) (hP : IsBump S P a b) :
+      (V(P) ∩ (Z ∪ W)).Nonempty := by
+    by_contra hnone
+    have avoid {v : V} (hv : v ∈ V(P)) : v ∉ Z ∪ W := fun he => hnone ⟨v, hv, he⟩
+    have hp : P ≤ U.G := by
+      refine ⟨fun v hv => ⟨hP.1.1.le.vertexSet_mono hv, fun he => avoid hv (Or.inl he)⟩, ?_⟩
+      intro e x y hxy
+      exact (deleteVertices_isLink _ _).mpr ⟨hxy.mono hP.1.1.le,
+        fun he => avoid hxy.left_mem (Or.inl he), fun he => avoid hxy.right_mem (Or.inl he)⟩
+    have hpU : IsBump U P a b := ⟨⟨⟨hp, hP.1.1.2⟩, hP.1.2.1,
+      hbar.symm ▸ And.intro hP.1.2.2.1 (fun he => avoid hP.1.1.left_mem (Or.inl he)),
+      hbar.symm ▸ And.intro hP.1.2.2.2 (fun he => avoid hP.1.1.right_mem (Or.inl he))⟩,
+      fun _ h => hP.2 ⟨h.1, hsub h.2⟩⟩
+    obtain ⟨v, hv, hvW⟩ := hW P a b hpU
+    exact avoid hv (Or.inr hvW)
+  have hZG' : Z ∪ W ⊆ V(S.G) := union_subset hZG (hWU.trans sdiff_subset)
+  have hZW : (Z ∪ W).ncard ≤ 4 * d + c :=
+    (ncard_union_le _ _).trans (Nat.add_le_add hZcard hWcard)
+  exact Or.inr (Or.inl ⟨Z ∪ W, hZG', hZW, hhit⟩)
+
+private theorem turtle_or_fan_or_cross_free_from_bumps {m d c : ℕ} {J : Society V E → Prop}
+    (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hmany : let q := 4 * d + c; q + (m - 1) * (q * q) < (boundaryWithTwoNeighbours S).ncard)
+    (hpack : ∀ U : Society V E, U.HasLinearDecompositionOfDepthLE (2 * d) →
+      J U ∨ ∃ Z ⊆ V(U.G), Z.ncard ≤ c ∧ ∀ P a b, IsBump U P a b → (V(P) ∩ Z).Nonempty) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ J U := by
+  dsimp only at hmany
+  rcases turtle_or_transversal_or_cross_free_from_bumps hd (by omega) hpack with hT | hZ | hU
+  · exact Or.inl hT
+  · obtain ⟨Z, hZG, hZcard, hhit⟩ := hZ
+    obtain ⟨n, t, X, hlin, _⟩ := hd
+    exact Or.inr (Or.inl (fan_of_bump_transversal hm hlin hZG hc hhit
+      ((Nat.add_le_add hZcard (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hZcard hZcard))).trans_lt hmany)))
+  · exact Or.inr (Or.inr hU)
+
+/-- The bounded-depth packing reduces configuration production to the
+cross-free society left by a small vertex deletion. If that society
+has too few consecutive bumps, the original society already has a fan. -/
+theorem turtle_or_fan_or_cross_free_goose_bump {b m d : ℕ} (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hmany : let q := 4 * d + (b - 1) * (4 * d)
+      q + (m - 1) * (q * q) < (boundaryWithTwoNeighbours S).ncard) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasGooseBump U b := by
+  apply turtle_or_fan_or_cross_free_from_bumps hm hc hd hmany
+  intro U hU
+  simpa only [show 2 * (2 * d) = 4 * d by omega] using goose_bump_or_small_transversal (m := b) hU
+
+/-- A sufficiently large degree count gives a turtle, a fan, or a
+cross-free vertex deletion with ordered disjoint bump regions. -/
+theorem turtle_or_fan_or_cross_free_bump_regions {m d r N q : ℕ} (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hq : 8 * d < q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
+    (hmany : let s := 4 * d + (N * q - 1) * (4 * d)
+      s + (m - 1) * (s * s) < (boundaryWithTwoNeighbours S).ncard) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasDisjointBumpRegions U (4 * d) r := by
+  apply turtle_or_fan_or_cross_free_from_bumps hm hc hd hmany
+  intro U hU
+  have hN' : intersectionSelectionBound (2 * (2 * d)) (2 * r) ≤ N := by
+    rwa [show 2 * (2 * d) = 4 * d by omega]
+  simpa only [show 2 * (2 * d) = 4 * d by omega] using
+    disjoint_ordered_bump_regions_or_small_transversal hU (by omega : 4 * (2 * d) < q) hN'
+
+private theorem cosmopolitan_degree_count_of_boundary_loopless {k : ℕ} (hcos : IsCosmopolitan S k)
+    (hloop : ∀ v ∈ S.Ω.bar, ¬ S.G.Adj v v) : k ≤ (boundaryWithTwoNeighbours S).ncard := by
+  have hdegree := hcos.boundary_degree_count
+  have he : {v ∈ S.Ω.bar | 2 ≤ {w | S.G.Adj v w}.ncard} = boundaryWithTwoNeighbours S := by
+    ext v
+    refine and_congr_right fun hv => ?_
+    have he' : {w | S.G.Adj v w} = {w | S.G.Adj v w ∧ w ≠ v} := by
+      ext w
+      exact ⟨fun hw => ⟨hw, fun he => hloop v hv (he ▸ hw)⟩, And.left⟩
+    rw [he']
+  exact he ▸ hdegree
+
+/-- Cosmopolitanity bounds the number of boundary vertices with two distinct
+other neighbours. Measure degrees in the loopless truncation and lift the
+count to the original boundary. -/
+theorem IsCosmopolitan.le_boundaryWithTwoNeighbours {k : ℕ} (hcos : IsCosmopolitan S k)
+    (hk : 1 ≤ k) : k ≤ (boundaryWithTwoNeighbours S).ncard := by
+  obtain ⟨U, N, htr, _, hΩ, hloop⟩ := exists_boundary_loopless_truncation S
+  apply (cosmopolitan_degree_count_of_boundary_loopless (hcos.truncation hk htr) hloop).trans
+  apply ncard_le_ncard _ (S.Ω.finite_bar.subset (fun _ h => h.1))
+  rintro v ⟨hv, hdeg⟩
+  refine ⟨hΩ ▸ hv, hdeg.trans (ncard_le_ncard (fun w hw => ⟨hw.1.mono htr.1, hw.2⟩) ?_)⟩
+  exact S.finite_V.subset (fun _ hw => hw.1.right_mem)
+
+/-- For a society with no boundary loops, cosmopolitanity supplies the
+degree bound in the initial reduction to a fan or a cross-free goose bump. -/
+theorem cosmopolitan_turtle_or_fan_or_cross_free_goose_bump {b m d k : ℕ} (hm : 1 ≤ m)
+    (hc : S.IsKConnected 3) (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hcos : IsCosmopolitan S k) (hloop : ∀ v ∈ S.Ω.bar, ¬ S.G.Adj v v)
+    (hk : let q := 4 * d + (b - 1) * (4 * d); q + (m - 1) * (q * q) < k) :
+    HasTurtle S ∨ HasFan S m ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasGooseBump U b :=
+  turtle_or_fan_or_cross_free_goose_bump hm hc hd
+    (hk.trans_le (cosmopolitan_degree_count_of_boundary_loopless hcos hloop))
+
+/-- Arms from the same hub in different blades meet exactly at their hub. -/
+theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V}
     {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) {i j : Fin m} (hij : i ≠ j) :
     V(P i) ∩ V(P j) = {x} ∧ V(Q i) ∩ V(Q j) = {y} := by
   have prove {z : V} {R : Fin m → Graph V E} {f : Fin m → V}
@@ -315,6 +497,19 @@ private theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V
       (fun i => (h.2.2.1 i).2.2.1),
     prove (fun i => (h.2.2.1 i).2.1) (fun _ => subset_union_right)
       (fun i => (h.2.2.1 i).2.2.2.1)⟩
+
+/-- Arms from opposite hubs in different blades are disjoint. -/
+theorem fan_arms_disjoint {m : ℕ} {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) {i j : Fin m} (hij : i ≠ j) :
+    Disjoint V(P i) V(Q j) := by
+  apply Set.disjoint_left.mpr
+  intro w hwP hwQ
+  have hny : w ≠ y := fun he => (h.2.2.1 i).2.2.1
+    ⟨hwP, fun h' => h.1 (h'.symm.trans he)⟩ |>.2 (Or.inr he)
+  have hnx : w ≠ x := fun he => (h.2.2.1 j).2.2.2.1
+    ⟨hwQ, fun h' => h.1 (he.symm.trans h')⟩ |>.2 (Or.inl he)
+  have hn : w ∉ ({x, y} : Set V) := fun hw => hw.elim hnx hny
+  exact Set.disjoint_left.mp (h.2.2.2 hij) ⟨Or.inl hwP, hn⟩ ⟨Or.inr hwQ, hn⟩
 
 /-- A fan with five blades, interior hubs, and an exterior clean cross
 contains a turtle. The middle blade supplies both starts of the body. -/
@@ -339,21 +534,13 @@ theorem hasTurtle_of_fan_with_clean_cross {x y : V} {u v : Fin 5 → V} {P Q : F
       Disjoint (V(R j) \ {v 2, v j}) (V(A) ∪ V(B) ∪ V(L) ∪ S.Ω.bar) := by
     refine ⟨(h.2.2.1 2).2.1.symm.subgraphUnion (h.2.2.1 j).2.1
       (fan_arms_intersect_at_hub h hj₂.symm).2, ?_⟩
-    have disj_limb {i k : Fin 5} (hik : i ≠ k) : Disjoint V(Q i) V(P k) := by
-      apply Set.disjoint_left.mpr
-      intro w hwq hwp
-      have hnx : w ≠ x := fun he => (h.2.2.1 i).2.2.2.1
-        ⟨hwq, fun he' => h.1 (he.symm.trans he')⟩ |>.2 (Or.inl he)
-      have hny : w ≠ y := fun he => (h.2.2.1 k).2.2.1
-        ⟨hwp, fun he' => h.1 (he'.symm.trans he)⟩ |>.2 (Or.inr he)
-      have hw : w ∉ ({x, y} : Set V) := fun hw => hw.elim hnx hny
-      exact Set.disjoint_left.mp (h.2.2.2 hik) ⟨Or.inr hwq, hw⟩ ⟨Or.inl hwp, hw⟩
     have limb {i : Fin 5} (hi₁ : i ≠ 1) (hi₃ : i ≠ 3) :
         Disjoint V(Q i) (V(A) ∪ V(B) ∪ V(L)) := by
       refine disjoint_union_right.mpr ⟨(hcross i).symm.mono_left subset_union_right, ?_⟩
       change Disjoint V(Q i) V(subgraphUnion S.G (P 1) (P 3))
       rw [vertexSet_subgraphUnion]
-      exact disjoint_union_right.mpr ⟨disj_limb hi₁, disj_limb hi₃⟩
+      exact disjoint_union_right.mpr ⟨(fan_arms_disjoint h hi₁.symm).symm,
+        (fan_arms_disjoint h hi₃.symm).symm⟩
     apply Set.disjoint_left.mpr
     rintro w ⟨hwR, hwind⟩ (hw | hwbar)
     change w ∈ V(Q 2) ∪ V(Q j) at hwR

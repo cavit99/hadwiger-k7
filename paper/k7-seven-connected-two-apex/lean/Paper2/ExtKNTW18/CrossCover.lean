@@ -186,13 +186,15 @@ private theorem cross_stays_on_one_side (h : S.IsLinearDecomposition t X) (C : O
   · exact (hmixed' hP hQ).elim
   · exact Or.inr (union_subset hP hQ)
 
-private theorem some_bag_contains (h : S.IsLinearDecomposition t X) {v : V} (hv : v ∈ V(S.G)) :
+/-- Every vertex occurs in a bag of a linear decomposition. -/
+theorem some_bag_contains (h : S.IsLinearDecomposition t X) {v : V} (hv : v ∈ V(S.G)) :
     ∃ i, v ∈ V(X i) := by
   rw [← h.union_eq, vertexSet_subgraphSUnion] at hv
   obtain ⟨_, ⟨i, rfl⟩, hi⟩ := mem_iUnion₂.mp hv
   exact ⟨i, hi⟩
 
-private theorem exists_support_span (h : S.IsLinearDecomposition t X)
+/-- A nonempty vertex set has a first and a last bag that meet it. -/
+theorem exists_support_span (h : S.IsLinearDecomposition t X)
     {A : Set V} (hA : A ⊆ V(S.G)) (hne : A.Nonempty) :
     ∃ a b : Fin n, a ≤ b ∧ (A ∩ V(X a)).Nonempty ∧ (A ∩ V(X b)).Nonempty ∧
       ∀ i, (A ∩ V(X i)).Nonempty → a ≤ i ∧ i ≤ b := by
@@ -208,6 +210,126 @@ private theorem exists_support_span (h : S.IsLinearDecomposition t X)
   exact ⟨a, b, B.min'_le _ (B.max'_mem hB), (hBmem _).mp (B.min'_mem hB),
     (hBmem _).mp (B.max'_mem hB),
     fun i hi => ⟨B.min'_le _ ((hBmem _).mpr hi), B.le_max' _ ((hBmem _).mpr hi)⟩⟩
+
+/-- A family of rooted supports has mutually separated bag spans, or a
+small vertex transversal outside a bounded exceptional family. At each
+transversal index, the only exception owns the root interval there. -/
+theorem separated_rooted_supports_or_small_transversal {r d m : ℕ}
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (F : Fin r → Set V) (hF : ∀ i, F i ⊆ V(S.G)) (hne : ∀ i, (F i).Nonempty)
+    (l u : Fin r → Fin n) (hrd : Pairwise fun i j => Disjoint (Icc (l i) (u i)) (Icc (l j) (u j)))
+    (hpath : ∀ i v, v ∈ F i → ∃ j ∈ Icc (l i) (u i), ∃ P,
+      IsGraphPathWithEnds S.G P v (t j) ∧ V(P) ⊆ F i) :
+    (∃ e : Fin m → Fin r, Function.Injective e ∧ ∀ i j, i < j → ∀ a b : Fin n,
+      (F (e i) ∩ V(X a)).Nonempty → (F (e j) ∩ V(X b)).Nonempty → a < b) ∨
+    ∃ (J : Finset (Fin r)) (Z : Set V), J.card ≤ m - 1 ∧ Z ⊆ V(S.G) ∧
+      Z.ncard ≤ (m - 1) * (2 * d) ∧ ∀ i, i ∉ J → (F i ∩ Z).Nonempty := by
+  classical
+  have spans (i : Fin r) := exists_support_span ht (hF i) (hne i)
+  choose lo hi hle hlo hhi hbnd using spans
+  rcases interval_packing_or_transversal m (fun i => (lo i).val) (fun i => (hi i).val) hle with
+    ⟨e, he⟩ | ⟨J, hJ, hhit⟩
+  · refine Or.inl ⟨e, ?_, fun i j hij a b ha hb => ?_⟩
+    · intro i j hij
+      by_contra hn
+      rcases lt_or_gt_of_ne hn with h | h
+      · exact (not_lt_of_ge (hle (e i))) (hij ▸ he i j h)
+      · exact (not_lt_of_ge (hle (e j))) (hij.symm ▸ he j i h)
+    · exact (hbnd _ _ ha).2.trans_lt ((show hi (e i) < lo (e j) from he _ _ hij).trans_le
+        (hbnd _ _ hb).1)
+  · right
+    have cut (p : ℕ) := exists_bag_separation_at_linear_gap ht hd p
+    choose A B hsep hA hB hsize using cut
+    let C (p : ℕ) := (V(A p) ∩ V(B p)) ∪ (V(A (p + 1)) ∩ V(B (p + 1)))
+    have hCS (p : ℕ) : C p ⊆ V(S.G) :=
+      union_subset (inter_subset_left.trans (hsep p).1.vertexSet_mono)
+        (inter_subset_left.trans (hsep (p + 1)).1.vertexSet_mono)
+    have hC (p : ℕ) : (C p).ncard ≤ 2 * d := (ncard_union_le _ _).trans
+      (by simpa only [two_mul] using Nat.add_le_add (hsize p) (hsize (p + 1)))
+    let fin (p : ℕ) := (S.finite_V.subset (hCS p)).toFinset
+    let Q := J.biUnion fin
+    have hQ : ∀ p ∈ J, C p ⊆ (↑Q : Set V) := by
+      intro p hp x hx
+      exact Finset.mem_biUnion.mpr ⟨p, hp, (Finite.mem_toFinset _).mpr hx⟩
+    have hQS : (↑Q : Set V) ⊆ V(S.G) := by
+      intro v hv
+      obtain ⟨p, _, hp⟩ := Finset.mem_biUnion.mp hv
+      exact hCS p ((Finite.mem_toFinset _).mp hp)
+    have hQc : Q.card ≤ J.card * (2 * d) := Finset.card_biUnion_le_card_mul _ _ _ fun p _ => by
+      rw [← ncard_coe_finset, Finite.coe_toFinset]
+      exact hC p
+    let D (p : ℕ) := Finset.univ.filter fun i : Fin r => (l i).val ≤ p ∧ p ≤ (u i).val
+    let K := J.biUnion D
+    have hD (p : ℕ) : (D p).card ≤ 1 := Finset.card_le_one.mpr fun i hi j hj => by
+      obtain ⟨hil, hiu⟩ := (Finset.mem_filter.mp hi).2
+      obtain ⟨hjl, hju⟩ := (Finset.mem_filter.mp hj).2
+      by_contra h
+      let b : Fin n := ⟨p, hiu.trans_lt (u i).isLt⟩
+      exact Set.disjoint_left.mp (hrd h) (show b ∈ Icc (l i) (u i) from ⟨hil, hiu⟩)
+        (show b ∈ Icc (l j) (u j) from ⟨hjl, hju⟩)
+    have hKJ : K.card ≤ J.card := by
+      simpa using Finset.card_biUnion_le_card_mul J D 1 (fun p _ => hD p)
+    have hJ' : J.card ≤ m - 1 := by omega
+    refine ⟨K, Q, hKJ.trans hJ', hQS, (ncard_coe_finset Q).trans_le
+      (hQc.trans (Nat.mul_le_mul_right _ hJ')), ?_⟩
+    intro i hiK
+    obtain ⟨p, hp, hp₀, hp₁⟩ := hhit i
+    have hit_cut {p : ℕ} {a b : V} {P : Graph V E}
+        (hp : IsGraphPathWithEnds S.G P a b) (hP : V(P) ⊆ F i)
+        (ha : a ∈ V(A p)) (hb : b ∈ V(B p)) :
+        (F i ∩ (V(A p) ∩ V(B p))).Nonempty := by
+      obtain ⟨v, hv, hv'⟩ := exists_mem_inter_of_isGraphPathWithEnds (hsep p) hp ha hb
+      exact ⟨v, hP hv, hv'⟩
+    by_cases hu : (u i).val < p
+    · obtain ⟨v, hv, hvX⟩ := hhi i
+      obtain ⟨j, hj, P, hP, hPF⟩ := hpath i v hv
+      exact (hit_cut hP.symm hPF
+        ((hA p j ((show j.val ≤ (u i).val from hj.2).trans_lt hu)).vertexSet_mono (ht.mem_vertexSet j))
+        ((hB p _ hp₁).vertexSet_mono hvX)).mono (inter_subset_inter_right _ (subset_union_left.trans (hQ p hp)))
+    · have hl : p < (l i).val := by
+        by_contra! h
+        exact hiK (Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, h, le_of_not_gt hu⟩⟩)
+      obtain ⟨v, hv, hvX⟩ := hlo i
+      obtain ⟨j, hj, P, hP, hPF⟩ := hpath i v hv
+      exact (hit_cut hP hPF ((hA (p + 1) _ (by omega)).vertexSet_mono hvX)
+        ((hB (p + 1) j (Nat.succ_le_of_lt (hl.trans_le hj.1))).vertexSet_mono (ht.mem_vertexSet j))).mono
+        (inter_subset_inter_right _ (subset_union_right.trans (hQ p hp)))
+
+/-- Disjoint caps admit a large subfamily with separated full bag supports.
+Otherwise each nonexceptional cap uses a distinct transversal vertex. -/
+theorem select_separated_rooted_supports {r d m : ℕ}
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (F : Fin r → Set V) (hF : ∀ i, F i ⊆ V(S.G)) (hne : ∀ i, (F i).Nonempty)
+    (hdis : Pairwise fun i j => Disjoint (F i) (F j))
+    (l u : Fin r → Fin n) (hrd : Pairwise fun i j => Disjoint (Icc (l i) (u i)) (Icc (l j) (u j)))
+    (hpath : ∀ i v, v ∈ F i → ∃ j ∈ Icc (l i) (u i), ∃ P,
+      IsGraphPathWithEnds S.G P v (t j) ∧ V(P) ⊆ F i)
+    (hcount : (m - 1) * (2 * d + 1) < r) :
+    ∃ e : Fin m → Fin r, Function.Injective e ∧ ∀ i j, i < j → ∀ a b : Fin n,
+      (F (e i) ∩ V(X a)).Nonempty → (F (e j) ∩ V(X b)).Nonempty → a < b := by
+  classical
+  rcases separated_rooted_supports_or_small_transversal ht hd F hF hne l u hrd hpath with
+    h | ⟨J, Z, hJ, hZ, hZc, hh⟩
+  · exact h
+  · exfalso
+    let I := Jᶜ
+    have choose_x (i : I) := hh i.val (Finset.mem_compl.mp i.property)
+    choose x hx using choose_x
+    have hinj : Function.Injective x := by
+      intro i j he
+      by_contra hij
+      exact Set.disjoint_left.mp (hdis (fun h => hij (Subtype.ext h))) (hx i).1 (he ▸ (hx j).1)
+    have h := ncard_le_ncard (show range x ⊆ Z from range_subset_iff.mpr fun i => (hx i).2)
+      (S.finite_V.subset hZ)
+    rw [ncard_range_of_injective hinj, Nat.card_eq_fintype_card] at h
+    rw [Fintype.card_coe, show I.card = r - J.card by
+      change Jᶜ.card = _
+      rw [Finset.card_compl, Fintype.card_fin]] at h
+    rw [Nat.mul_add, Nat.mul_one] at hcount
+    omega
 
 private theorem support_packing_or_transversal (m : ℕ) {d : ℕ} {ι : Type}
     (h : S.IsLinearDecomposition t X)
@@ -377,7 +499,8 @@ def HasGooseBump (S : Society V E) (m : ℕ) : Prop :=
     (∀ i : Fin m, IsBump S (P i) (f ⟨2 * i.val, by omega⟩) (f ⟨2 * i.val + 1, by omega⟩)) ∧
     Pairwise fun i j => Disjoint V(P i) V(P j)
 
-private structure OrderedBump (S : Society V E) (t : Fin n → V) where
+/-- A bump whose feet are indexed in a fixed linear enumeration of the boundary. -/
+structure OrderedBump (S : Society V E) (t : Fin n → V) where
   path : Graph V E
   left : Fin n
   right : Fin n
@@ -395,12 +518,16 @@ private theorem exists_ordered_bump (h : S.IsLinearDecomposition t X)
   · exact ⟨⟨P, j, i, hlt, Society.IsOmegaPathWithEnds.symm S hp.1,
       (pair_comm _ _) ▸ hp.2⟩, rfl⟩
 
-/-- The goose-bump alternative of KNTW Lemma 6.1 with the two cuts
-adjacent to each selected bag charged to the transversal. -/
-theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositionOfDepthLE d) :
-    HasGooseBump S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
+/-- The interval packing of bumps retains all bags that a selected
+bump meets. In the transversal outcome each selected index costs two
+adjacent cuts. -/
+theorem ordered_bumps_or_small_transversal {m d : ℕ} (h : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d) :
+    (∃ C : Fin m → OrderedBump S t, (∀ i j : Fin m, i < j → ∀ a b : Fin n,
+      (V((C i).path) ∩ V(X a)).Nonempty → (V((C j).path) ∩ V(X b)).Nonempty → a < b) ∧
+      Pairwise fun i j => Disjoint V((C i).path) V((C j).path)) ∨
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
       ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
-  obtain ⟨n, t, X, h, hd⟩ := h
   have markLeft (C : OrderedBump S t) : (V(C.path) ∩ V(X C.left)).Nonempty :=
     ⟨_, C.bump.1.1.left_mem, h.mem_vertexSet _⟩
   have markRight (C : OrderedBump S t) : (V(C.path) ∩ V(X C.right)).Nonempty :=
@@ -409,7 +536,22 @@ theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositio
     (fun C => C.bump.1.1.le.vertexSet_mono)
     (fun C => ⟨C.left, C.right, C.order, markLeft C, markRight C⟩)
     (fun C {_L _R} hs {_q} _ _ => path_stays_on_one_side hs C.bump.1.1) with
-    ⟨C, horder, hdis⟩ | ⟨Z, hZ, hsize, hhit⟩
+    hpack | ⟨Z, hZ, hsize, hhit⟩
+  · exact Or.inl hpack
+  · refine Or.inr ⟨Z, hZ, hsize, fun P a b hp => ?_⟩
+    obtain ⟨C, rfl⟩ := exists_ordered_bump h hp
+    exact hhit C
+
+/-- The goose-bump alternative of KNTW Lemma 6.1. -/
+theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositionOfDepthLE d) :
+    HasGooseBump S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧
+      ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
+  obtain ⟨n, t, X, h, hd⟩ := h
+  have markLeft (C : OrderedBump S t) : (V(C.path) ∩ V(X C.left)).Nonempty :=
+    ⟨_, C.bump.1.1.left_mem, h.mem_vertexSet _⟩
+  have markRight (C : OrderedBump S t) : (V(C.path) ∩ V(X C.right)).Nonempty :=
+    ⟨_, C.bump.1.1.right_mem, h.mem_vertexSet _⟩
+  rcases ordered_bumps_or_small_transversal (m := m) h hd with ⟨C, horder, hdis⟩ | hhit
   · let block (i : Fin (2 * m)) : Fin m := ⟨i.val / 2, by omega⟩
     let u (i : Fin (2 * m)) : Fin n :=
       if i.val % 2 = 0 then (C (block i)).left else (C (block i)).right
@@ -448,8 +590,6 @@ theorem goose_bump_or_small_transversal {m d : ℕ} (h : S.HasLinearDecompositio
       have hm₀ : (2 * i.val) % 2 = 0 := by omega
       have hm₁ : (2 * i.val + 1) % 2 ≠ 0 := by omega
       simpa only [Function.comp_apply, u, ite_eq_left hm₀, ite_eq_right hm₁, h₀, h₁] using (C i).bump
-  · refine Or.inr ⟨Z, hZ, hsize, fun P a b hp => ?_⟩
-    obtain ⟨C, rfl⟩ := exists_ordered_bump h hp
-    exact hhit C
+  · exact Or.inr hhit
 
 end Paper2.ExtKNTW18

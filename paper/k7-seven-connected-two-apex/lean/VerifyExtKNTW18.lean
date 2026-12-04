@@ -22,4 +22,7 @@ elab "#audit_ext_kntw18" : command => do
     elabCommand (← `(command| #print axioms $(mkIdent name)))
   logInfo m!"Audited {theorems.length} public KNTW 1.8 development proofs"
 
+#check (Paper2.ExtKNTW18.not_bounded_depth_classification :
+  ¬ Paper2.ExtKNTW18.UnnestedBoundedDepthCosmopolitanClassification)
+
 #audit_ext_kntw18

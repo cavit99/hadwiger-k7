@@ -158,4 +158,41 @@ theorem exists_cross_meeting_only_pieces_at_feet {ι : Type} (F : ι → Graph V
     rw [hcomm Q P] at hlt
     exact (not_lt_of_ge (Nat.find_min' hex ⟨Q', P, hq', rfl⟩)) (hmin ▸ hlt)
 
+/-- A cross can be chosen disjoint from all but four of the
+pairwise disjoint pieces with paths to the boundary. -/
+theorem exists_cross_avoiding_most_pieces {m : ℕ} (F : Fin m → Graph V E)
+    (hF : ∀ i, F i ≤ S.G) (hdis : Pairwise fun i j => Disjoint V(F i) V(F j))
+    (hroots : ∀ i x, x ∈ V(F i) → ∃ w ∈ S.Ω.bar, Nonempty (GraphWalk (F i) w x))
+    (hcross : ∃ P Q, S.IsCross P Q) :
+    ∃ (P Q : Graph V E) (I : Finset (Fin m)), S.IsCross P Q ∧ I.card ≤ 4 ∧
+      ∀ i ∉ I, Disjoint (V(P) ∪ V(Q)) V(F i) := by
+  classical
+  obtain ⟨P, Q, a, b, c, d, hP, hQ, hPQ, hcr, hhits⟩ :=
+    exists_cross_meeting_only_pieces_at_feet F hF hdis hroots hcross
+  let I := Finset.univ.filter fun i => ((V(P) ∪ V(Q)) ∩ V(F i)).Nonempty
+  have select (i : I) : ∃ y ∈ V(F i), y ∈ ({a, b, c, d} : Set V) := by
+    rcases hhits i (Finset.mem_filter.mp i.property).2 with h | h | h | h
+    · exact ⟨a, h, Or.inl rfl⟩
+    · exact ⟨b, h, Or.inr (Or.inl rfl)⟩
+    · exact ⟨c, h, Or.inr (Or.inr (Or.inl rfl))⟩
+    · exact ⟨d, h, Or.inr (Or.inr (Or.inr rfl))⟩
+  choose f hf hfeet using select
+  have hinj : Function.Injective f := by
+    intro i j he
+    apply Subtype.ext
+    by_contra hne
+    exact Set.disjoint_left.mp (hdis hne) (hf i) (he.symm ▸ hf j)
+  have hcard : I.card ≤ 4 := by
+    rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card, ← ncard_range_of_injective hinj]
+    refine (ncard_le_ncard (range_subset_iff.mpr hfeet) (by simp)).trans ?_
+    have h₁ := ncard_insert_le a ({b, c, d} : Set V)
+    have h₂ := ncard_insert_le b ({c, d} : Set V)
+    have h₃ := ncard_insert_le c ({d} : Set V)
+    rw [ncard_singleton] at h₃
+    omega
+  refine ⟨P, Q, I, ⟨hPQ, a, b, c, d, hP, hQ, hcr⟩, hcard, ?_⟩
+  intro i hi
+  exact Set.disjoint_left.mpr fun w hw hwF =>
+    hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, w, hw, hwF⟩)
+
 end Paper2.ExtKNTW18
