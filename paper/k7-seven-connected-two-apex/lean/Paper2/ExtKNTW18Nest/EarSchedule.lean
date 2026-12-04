@@ -78,7 +78,9 @@ theorem path_has_edge_across_each_gap {Q : Graph V E} {q : ℕ} (r : Fin (q + 1)
   have hbj : b = j.succ := Fin.ext (by simpa using (show b.val = j.val + 1 by omega))
   exact ⟨e, haj ▸ hbj ▸ he⟩
 
-private theorem le_graphInDisc_of_drawing (Γ : GraphDrawing G EuclideanPlane)
+/-- A subgraph whose drawing is contained in a closed disc belongs to
+the graph assigned to that disc. -/
+theorem le_graphInDisc_of_drawing (Γ : GraphDrawing G EuclideanPlane)
     {D : Set EuclideanPlane} (hD : IsClosed D) {P : Graph V E} (hP : P ≤ G)
     (hPD : graphDrawingSubgraphU Γ P ⊆ D) : P ≤ graphInDisc Γ D := by
   refine (Compatible.of_le_le hP (graphInDisc_le Γ D)).le_iff.mpr ⟨?_, ?_⟩

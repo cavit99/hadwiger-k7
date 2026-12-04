@@ -326,6 +326,7 @@ theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s →
     {i : Fin s} (hc : c ⊆ discBd (R i)) (hout : interior L ⊆ (R i)ᶜ)
     (hfeet : {x, y} ⊆ P.Γ.drawing.V)
     (hprotect : ∀ j > i, ∀ e ∈ E(C j), graphDrawingEdgeSet P.Γ e ⊆ frontier (K ∪ L) →
+      (∀ z ∈ graphDrawingEdgeSet P.Γ e, ∃ O, IsOpen O ∧ z ∈ O ∧ O ∩ (K ∪ L) = O ∩ R j) →
       Disjoint (graphDrawingEdgeSet P.Γ e) L)
     {u v : V} {e : E} (he : (C i).IsLink e u v) (hec : graphDrawingEdgeSet P.Γ e ⊆ c) :
     toColex (fun j : Fin s => (ringBoundaryPairs P (K ∪ L) (R j) (C j)).ncard) <
@@ -335,7 +336,7 @@ theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s →
     rintro _ ⟨a, b, f, hab, rfl, hf, hfD, hside⟩
     have hm {z} (hz : z ∈ graphDrawingEdgeSet P.Γ f) : z ∉ L := by
       rcases lt_or_eq_of_le hij with h | rfl
-      · exact Set.disjoint_left.mp (hprotect j h f hf.edge_mem hfD) hz
+      · exact Set.disjoint_left.mp (hprotect j h f hf.edge_mem hfD hside) hz
       · intro hzL
         obtain ⟨W, hW, hzW, heq⟩ := hside z hz
         obtain ⟨w, hwW, hwL⟩ := mem_closure_iff.mp

@@ -134,22 +134,12 @@ theorem exists_boundary_param_after_ear {D L A B c : Set EuclideanPlane} {x y : 
   have he' : (φ z).val ∈ A ∩ B := H.inter.symm ▸ hBc ▸ he
   exact hn he'.1
 
-/-- One of the two closed circular arcs between the ear ends maps
-exactly to the old bank. This identifies the clockwise end order that
-places the old bank before its complement. -/
-theorem exists_circle_arc_of_ear_bank {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane}
-    (H : EarData D c L A B x y) (φ : Circle ≃ₜ subBd D) :
-    ∃ a b : Circle, a ≠ b ∧ ({(φ a).val, (φ b).val} : Set EuclideanPlane) = {x, y} ∧
-      ∀ z, (φ z).val ∈ A ↔ z ∈ circleOpenArc a b ∪ {a, b} := by
-  let f (z : Circle) := (φ z).val
-  have hfi : Function.Injective f := fun _ _ h => φ.injective (Subtype.ext h)
-  have hfc : Continuous f := continuous_subtype_val.comp φ.continuous
-  have hF : subBd D = discBd D := subBd_eq_discBd_plane H.disc₀
-  let a := φ.symm ⟨x, hF.symm ▸ H.left_mem⟩
-  let b := φ.symm ⟨y, hF.symm ▸ H.right_mem⟩
-  have ha : f a = x := congrArg Subtype.val (φ.apply_symm_apply _)
-  have hb : f b = y := congrArg Subtype.val (φ.apply_symm_apply _)
-  have hab : a ≠ b := fun h => H.ne (ha.symm.trans ((congrArg f h).trans hb))
+/-- A line on a parametrised circle is the image of one of the two
+closed arcs between its endpoints. -/
+theorem boundary_line_eq_image_arc {f : Circle → EuclideanPlane} (hfc : Continuous f)
+    (hfi : Function.Injective f) {a b : Circle} (hab : a ≠ b) {A : Set EuclideanPlane}
+    (hA : IsLineWithEnds A (f a) (f b)) (hsub : A ⊆ range f) :
+    A = f '' (circleOpenArc a b ∪ {a, b}) ∨ A = f '' (circleOpenArc b a ∪ {b, a}) := by
   let I (a b : Circle) := circleOpenArc a b ∪ {a, b}
   have hsplit : ({a, b} : Set Circle)ᶜ = circleOpenArc a b ∪ circleOpenArc b a :=
     compl_pair_eq_union_circleOpenArc hab
@@ -167,19 +157,41 @@ theorem exists_circle_arc_of_ear_bank {D L A B c : Set EuclideanPlane} {x y : Eu
       (hw.resolve_right (fun h => hz' (pair_comm b a ▸ h)))
   have hIm (a b : Circle) : f '' I a b = f '' circleOpenArc a b ∪ {f a, f b} := by
     simp only [I, image_union, image_pair]
-  have h₁ : IsLineWithEnds (f '' I a b) x y := by
-    simpa only [hIm, ha, hb] using isLineWithEnds_image_circle_arc hfc hfi hab
-  have h₂ : IsLineWithEnds (f '' I b a) x y := by
-    simpa only [hIm, ha, hb] using (isLineWithEnds_image_circle_arc hfc hfi hab.symm).symm
-  have hMeet : (f '' I a b) ∩ (f '' I b a) = {x, y} := by
-    rw [← image_inter hfi, hInter, image_pair, ha, hb]
-  have hcover : (f '' I a b) ∪ (f '' I b a) = discBd D := by
-    rw [← image_union, hUnion, image_univ, ← hF]
+  have h₁ : IsLineWithEnds (f '' I a b) (f a) (f b) := by
+    simpa only [hIm] using isLineWithEnds_image_circle_arc hfc hfi hab
+  have h₂ : IsLineWithEnds (f '' I b a) (f a) (f b) := by
+    simpa only [hIm] using (isLineWithEnds_image_circle_arc hfc hfi hab.symm).symm
+  have hMeet : (f '' I a b) ∩ (f '' I b a) = {f a, f b} := by
+    rw [← image_inter hfi, hInter, image_pair]
+  have hcover : (f '' I a b) ∪ (f '' I b a) = range f := by
+    rw [← image_union, hUnion, image_univ]
+  exact line_eq_or_eq_of_subset_union hA h₁ h₂ hMeet (hcover.symm ▸ hsub)
+
+/-- One of the two closed circular arcs between the ear ends maps
+exactly to the old bank. This identifies the clockwise end order that
+places the old bank before its complement. -/
+theorem exists_circle_arc_of_ear_bank {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane}
+    (H : EarData D c L A B x y) (φ : Circle ≃ₜ subBd D) :
+    ∃ a b : Circle, a ≠ b ∧ ({(φ a).val, (φ b).val} : Set EuclideanPlane) = {x, y} ∧
+      ∀ z, (φ z).val ∈ A ↔ z ∈ circleOpenArc a b ∪ {a, b} := by
+  let f (z : Circle) := (φ z).val
+  have hfi : Function.Injective f := fun _ _ h => φ.injective (Subtype.ext h)
+  have hfc : Continuous f := continuous_subtype_val.comp φ.continuous
+  have hF : subBd D = discBd D := subBd_eq_discBd_plane H.disc₀
+  let a := φ.symm ⟨x, hF.symm ▸ H.left_mem⟩
+  let b := φ.symm ⟨y, hF.symm ▸ H.right_mem⟩
+  have ha : f a = x := congrArg Subtype.val (φ.apply_symm_apply _)
+  have hb : f b = y := congrArg Subtype.val (φ.apply_symm_apply _)
+  have hab : a ≠ b := fun h => H.ne (ha.symm.trans ((congrArg f h).trans hb))
+  have hfr : range f = discBd D := by
+    rw [← hF]
     exact (φ.surjective.range_comp _).trans Subtype.range_coe
+  have hA : IsLineWithEnds A (f a) (f b) := ha.symm ▸ hb.symm ▸ H.lineA
+  let I (a b : Circle) := circleOpenArc a b ∪ {a, b}
   have hmem {a b : Circle} (h : A = f '' I a b) (z : Circle) : f z ∈ A ↔ z ∈ I a b := by
     rw [h]
     exact ⟨fun ⟨w, hw, he⟩ => hfi he ▸ hw, fun hz => ⟨z, hz, rfl⟩⟩
-  rcases line_eq_or_eq_of_subset_union H.lineA h₁ h₂ hMeet (hcover.symm ▸ H.A_subset) with h | h
+  rcases boundary_line_eq_image_arc hfc hfi hab hA (hfr.symm ▸ H.A_subset) with h | h
   · exact ⟨a, b, hab, by change {f a, f b} = _; rw [ha, hb], hmem h⟩
   · exact ⟨b, a, hab.symm, by change {f b, f a} = _; rw [ha, hb, pair_comm], hmem h⟩
 

@@ -211,7 +211,8 @@ private theorem matching_suffixes {n m : ℕ} (t : Fin (n + 1) → V) (w : Fin (
   rw [← hi, ← hj]
   exact hf k
 
-private theorem exists_clockwise_enumeration_from (Ω : CyclicPerm V) {u : V} (hu : u ∈ Ω.bar) :
+/-- A nonempty cyclic boundary can be enumerated clockwise from any foot. -/
+theorem exists_clockwise_enumeration_from (Ω : CyclicPerm V) {u : V} (hu : u ∈ Ω.bar) :
     ∃ (n : ℕ) (t : Fin (n + 1) → V), t 0 = u ∧ Function.Injective t ∧
       range t = Ω.bar ∧ Ω.IsClockwiseSeq (List.ofFn t) := by
   obtain ⟨L, _, hset, hhead, hclock⟩ := Ω.exists_isClockwiseSeq_of_subset_bar Subset.rfl hu
@@ -462,5 +463,91 @@ theorem consecutive_ring_edges_of_bank_order (Γ : GraphDrawing G EuclideanPlane
   have he' := he.mono hQC
   rw [show r k.castSucc = w j from congrArg w hcur, show r k.succ = w (j + 1) from congrArg w hnext] at he'
   exact ⟨e, he', hdraw.symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he.edge_mem⟩
+
+/-- Edges drawn in the frontier of a disc join consecutive feet in
+either orientation of a clockwise enumeration of those feet. -/
+theorem frontier_link_consecutive (Γ : GraphDrawing G EuclideanPlane)
+    {F : Set EuclideanPlane} (hF : IsClosed F) {Ω : CyclicPerm V} {φ : Circle ≃ₜ F}
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω F φ) {n : ℕ} (r : Fin (n + 1) → V)
+    (hr : Function.Injective r) (hrV : ∀ j, r j ∈ V(G)) (hbar : range r = Ω.bar)
+    (hclock : Ω.IsClockwiseSeq (List.ofFn r)) {e : E} {i j : Fin (n + 1)}
+    (hne : i ≠ j) (he : G.IsLink e (r i) (r j)) (heF : graphDrawingEdgeSet Γ e ⊆ F) :
+    i + 1 = j ∨ j + 1 = i := by
+  let f (z : Circle) := (φ z).val
+  have hfi : Function.Injective f := fun _ _ h => φ.injective (Subtype.ext h)
+  have hf : Continuous f := continuous_subtype_val.comp φ.continuous
+  let z (k : Fin (n + 1)) := φ.symm ⟨vertexPt Γ (r k),
+    hag.1 _ (hbar ▸ mem_range_self k) ((mem_vertexSet_iff Γ (hrV k)).mpr rfl)⟩
+  have hz (k : Fin (n + 1)) : f (z k) = vertexPt Γ (r k) :=
+    congrArg Subtype.val (φ.apply_symm_apply _)
+  have hzi : Function.Injective z := fun a b h => hr (vertexPt_injOn Γ (hrV a) (hrV b)
+    ((hz a).symm.trans ((congrArg f h).trans (hz b))))
+  have harc {a b c : Fin (n + 1)} (hc : Ω.IsClockwise3 (r a) (r b) (r c)) :
+      z b ∈ circleOpenArc (z a) (z c) := by
+    obtain ⟨x, y, w, hxy, hyw, hwx, hx, hy, hw⟩ := hag.2 _ _ _ hc
+    have hpt (k : Fin (n + 1)) {α : ℝ}
+        (h : f (Circle.exp α) ∈ graphDrawingVertexSet Γ (r k)) : z k = Circle.exp α :=
+      hfi ((hz k).trans ((mem_vertexSet_iff Γ (hrV k)).mp h).symm)
+    have hangle (t : ℝ) (ht : x < t) (ht' : t < x + 2 * Real.pi) :
+        (Circle.exp x).angleDiff (Circle.exp t) = t - x := by
+      have h : Circle.exp t = Circle.exp (t - x) * Circle.exp x := by
+        rw [← Circle.exp_add]
+        congr 1
+        ring
+      conv_lhs => rw [h]
+      exact angleDiff_exp_mul (by linarith) (by linarith)
+    have hne' : z a ≠ z c := by
+      rw [hpt a hx, hpt c hw]
+      intro h
+      have hl := hangle w (hxy.trans hyw) hwx
+      rw [← h, show (Circle.exp x).angleDiff (Circle.exp x) = 0 from circleCoordFrom_self _] at hl
+      linarith
+    apply (mem_circleOpenArc_iff_angleDiff hne').mpr
+    rw [hpt a hx, hpt b hy, hpt c hw, hangle y hxy (hyw.trans hwx), hangle w (hxy.trans hyw) hwx]
+    exact ⟨by linarith, by linarith⟩
+  have hsorted {a b c : Fin (n + 1)} (hab : a < b) (hbc : b < c) :
+      Ω.IsClockwise3 (r a) (r b) (r c) :=
+    clockwise_of_increasing_slots hclock (I := [a, b, c]) (by simp [hab, hbc, hab.trans hbc])
+  have hforward {a b : Fin (n + 1)} (hab : a < b) (hel : G.IsLink e (r a) (r b)) :
+      a + 1 = b ∨ b + 1 = a := by
+    by_contra! hn
+    have ha : a.val + 1 < n + 1 := (Nat.succ_le_of_lt hab).trans_lt b.isLt
+    have hnext := Fin.val_add_one_of_lt' ha
+    have hab' : a + 1 < b := lt_of_le_of_ne (by rw [Fin.le_def, hnext]; exact Nat.succ_le_of_lt hab) hn.1
+    have hback : ∃ k, Ω.IsClockwise3 (r b) (r k) (r a) := by
+      by_cases ha₀ : a = 0
+      · have hb : b < Fin.last n := by
+          exact lt_of_le_of_ne (Fin.le_last _) fun h => hn.2 (h.symm ▸ ha₀.symm ▸ Fin.last_add_one n)
+        exact ⟨Fin.last n, Ω.isClockwise3_rotate (hsorted hab hb)⟩
+      · have ha' : 0 < a := Fin.pos_iff_ne_zero.mpr ha₀
+        exact ⟨0, Ω.isClockwise3_rotate (Ω.isClockwise3_rotate (hsorted ha' hab))⟩
+    obtain ⟨k, hk⟩ := hback
+    have hline := isLine_closure_of_isLink Γ hel (hr.ne hab.ne)
+    rw [← hz a, ← hz b] at hline
+    have hfr : range f = F := (φ.surjective.range_comp _).trans Subtype.range_coe
+    have hsub := closure_minimal heF hF
+    have havoid {c d l : Fin (n + 1)}
+        (h : closure (graphDrawingEdgeSet Γ e) = f '' (circleOpenArc (z c) (z d) ∪ {z c, z d}))
+        (hc : Ω.IsClockwise3 (r c) (r l) (r d))
+        (hend : ({r c, r d} : Set V) = {r a, r b}) : False := by
+      have hp : vertexPt Γ (r l) ∈ closure (graphDrawingEdgeSet Γ e) :=
+        h.symm ▸ ⟨z l, Or.inl (harc hc), hz l⟩
+      have hv := (closure_inter_V_of_isLink Γ hel).2 ▸
+        (show vertexPt Γ (r l) ∈ closure (graphDrawingEdgeSet Γ e) ∩ Γ.drawing.V from
+          ⟨hp, vertexPt_mem_V Γ (hrV l)⟩)
+      have hv' : r l ∈ ({r c, r d} : Set V) := by
+        rw [hend]
+        rcases hv with h | h
+        · exact Or.inl (vertexPt_injOn Γ (hrV l) (hrV a) h)
+        · exact Or.inr (vertexPt_injOn Γ (hrV l) (hrV b) h)
+      have hd := CyclicPerm.isClockwise3_iff.mp hc
+      exact hv'.elim (fun h => hd.1 h.symm) hd.2.2.1
+    rcases boundary_line_eq_image_arc hf hfi (hzi.ne hab.ne) hline (hfr.symm ▸ hsub) with h | h
+    · exact havoid h (hsorted (lt_of_le_of_ne (by rw [Fin.le_def, hnext]; omega)
+        (fun heq => by have := congrArg Fin.val heq; rw [hnext] at this; omega)) hab') rfl
+    · exact havoid h hk (pair_comm _ _)
+  rcases lt_or_gt_of_ne hne with hij | hji
+  · exact hforward hij he
+  · exact (hforward hji he.symm).symm
 
 end Paper2.ExtKNTW18Nest
