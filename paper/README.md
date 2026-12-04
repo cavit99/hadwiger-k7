@@ -29,11 +29,18 @@ and its two internal audits remain unchanged.
 
 [Large seven-connected graphs with no K7 minor are two-apex](k7-seven-connected-two-apex/main.pdf),
 by Cavit Erginsoy, with [source](k7-seven-connected-two-apex/main.tex),
-[separate manuscript audit](k7-seven-connected-two-apex/main_audit.md) and
-[build and verification instructions](k7-seven-connected-two-apex/README.md).
-It proves the large-order Norin–Thomas theorem for K7 and gives structural
-corollaries on minimum degree, the order of minimal counterexamples to
-Hadwiger's conjecture for t=7, and the extremal edge count.
+[separate manuscript audit](k7-seven-connected-two-apex/main_audit.md),
+[build and verification instructions](k7-seven-connected-two-apex/README.md),
+and [Lean 4 referee verification guide](k7-seven-connected-two-apex/lean/README.md).
+Its 44 pages and six figures establish the $t=7$ case of the large-graph
+structural theorem announced by Norin and Thomas (settling Conjecture 8.12 of
+Kawarabayashi and Mohar without well-quasi-ordering) and give structural
+corollaries on degree-seven vertices and $\delta \ge 8$ finiteness, a
+WQO-free order bound for minor-minimal counterexamples to Hadwiger's conjecture
+at $t=7$, and the sharp asymptotic $5n-15$ extremal family. The Lean 4.35
+formalisation proves Theorem 1.1 and all three corollaries unconditionally
+with zero external theorem premises (34,945 audited first-party declarations
+under `--trust=0`, including the Four Colour Theorem via `FourColorPlanarity`).
 
 ## Independent specialist papers
 
