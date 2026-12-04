@@ -3,12 +3,16 @@ module
 public import Paper2.ExtKNTW18.Society
 import Paper2.ExtKNTW18.RuralLift
 import GraphMinor.GM09.Basic
+import GraphMinor.GM09.Section2c
+import GraphMinor.GM09.Section2d
+import GraphMinor.GM09.Section8
+import GraphMinor.GM09.Section9
 
 @[expose] public section
 
 namespace Paper2.ExtKNTW18
 
-open Set Graph GraphMinor.GM06 GraphMinor.GM09
+open Set Graph GraphMinor.Surface GraphMinor.GM06 GraphMinor.GM09
 
 variable {V E : Type} {S A : Society V E} {B : Graph V E} {Z : Set V}
 
@@ -201,5 +205,332 @@ theorem rural_region_of_one_attachment_and_boundary_linkage {U : Society V E}
   apply rural_of_no_cross (fun j hj => hlocal j (by omega))
   rintro ⟨P, Q, hPQ⟩
   exact hnc (cross_lifts_along_disjoint_boundary_paths hregion.1 f R hbar horder hR hmeet hdis hPQ)
+
+/-- An order-minimum separation between (X) and (Y) links every
+interface vertex to (Y). Original boundary vertices in the region can
+be kept as singleton paths in the same disjoint linkage. -/
+theorem exterior_linkage_of_minimum_separation {U : Society V E} {G H : Graph V E}
+    {X Y : Set V} (hsep : IsGraphSeparation U.G G H)
+    (hX : X ⊆ V(G)) (hY : Y ⊆ V(H)) (hYbar : Y ⊆ U.Ω.bar)
+    (hmin : ∀ G' H', IsGraphSeparation U.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G) ∩ V(H)).ncard ≤ (V(G') ∩ V(H')).ncard) :
+    ∃ (f : V → V) (R : V → Graph V E),
+      (∀ v ∈ V(G) ∩ (V(H) ∪ U.Ω.bar), f v ∈ U.Ω.bar ∧
+        IsGraphPathWithEnds U.G (R v) v (f v) ∧ V(R v) ∩ V(G) = {v}) ∧
+      (V(G) ∩ (V(H) ∪ U.Ω.bar)).Pairwise (fun i j => Disjoint V(R i) V(R j)) := by
+  classical
+  let K := V(G) ∩ V(H)
+  let k := K.ncard
+  let : Finite V(U.G) := U.finite_V.to_subtype
+  have hKG : K ⊆ V(U.G) := inter_subset_left.trans hsep.1.vertexSet_mono
+  obtain ⟨P, hPdis, hP⟩ : ∃ P : Fin k → Graph V E,
+      Pairwise (fun i j => Disjoint V(P i) V(P j)) ∧
+      ∀ i, IsFromToPath U.G (P i) X Y := by
+    rcases exists_fromToPaths_or_graphSeparation (hX.trans hsep.1.vertexSet_mono)
+      (hY.trans hsep.2.1.vertexSet_mono) k with hp | ⟨G', H', hs, _, hg, hh, hlt⟩
+    · exact hp
+    · exact (not_lt_of_ge (hmin _ _ hs hg hh) hlt).elim
+  have suffix (i : Fin k) : ∃ z ∈ K, ∃ y ∈ Y, ∃ Q,
+      Q ≤ P i ∧ IsGraphPathWithEnds U.G Q z y ∧ V(Q) ∩ V(G) = {z} := by
+    obtain ⟨x, y, hxy⟩ := hP i
+    obtain ⟨z, hz, Q, hQP, hQ, hcut, _⟩ :=
+      hxy.1.exists_last_hit ⟨x, hxy.1.left_mem, hX hxy.left_mem_X⟩
+    have hQU : IsGraphPathWithEnds U.G Q z y := hQ.mono hxy.1.le
+    obtain ⟨w, hw, hwK⟩ :=
+      exists_mem_inter_of_isGraphPathWithEnds hsep hQU hz.2 (hY hxy.right_mem_Y)
+    have he : w = z := mem_singleton_iff.mp (hcut ▸ And.intro hw hwK.1)
+    exact ⟨z, he ▸ hwK, y, hxy.right_mem_Y, Q, hQP, hQU, hcut⟩
+  choose z hz y hy Q hQP hQ hcut using suffix
+  have hzInj : Function.Injective z := by
+    intro i j he
+    by_contra hn
+    exact Set.disjoint_left.mp (hPdis hn) (hQP i |>.vertexSet_mono (hQ i).left_mem)
+      (he.symm ▸ (hQP j).vertexSet_mono (hQ j).left_mem)
+  have hrange : range z = K := by
+    apply eq_of_subset_of_ncard_le (range_subset_iff.mpr hz) _ (U.finite_V.subset hKG)
+    rw [ncard_range_of_injective hzInj, Nat.card_fin]
+  let idx (v : V) (hv : v ∈ K) := (show v ∈ range z from hrange.symm ▸ hv).choose
+  have hidx (v : V) (hv : v ∈ K) : z (idx v hv) = v :=
+    (show v ∈ range z from hrange.symm ▸ hv).choose_spec
+  let D := V(G) ∩ (V(H) ∪ U.Ω.bar)
+  let R (v : V) := if hv : v ∈ D ∧ v ∈ U.Ω.bar then
+      walkSubgraph (GraphWalk.nil (U.bar_subset hv.2))
+    else if hv : v ∈ K then Q (idx v hv) else G
+  let f (v : V) := if v ∈ U.Ω.bar then v
+    else if hv : v ∈ K then y (idx v hv) else v
+  have hsingle {v : V} (hv : v ∈ D) (hvb : v ∈ U.Ω.bar) : V(R v) = {v} := by
+    simp [R, hv, hvb, vertexSet_walkSubgraph, GraphWalk.support]
+  have hlong {v : V} (hvb : v ∉ U.Ω.bar) (hv : v ∈ K) : R v = Q (idx v hv) := by
+    simp [R, hvb, hv]
+  have hinfo {v : V} (hv : v ∈ D) :
+      f v ∈ U.Ω.bar ∧ IsGraphPathWithEnds U.G (R v) v (f v) ∧ V(R v) ∩ V(G) = {v} := by
+    by_cases hvb : v ∈ U.Ω.bar
+    · have hf : f v = v := ite_eq_left hvb
+      refine ⟨hf.symm ▸ hvb, ?_, ?_⟩
+      · rw [hf]
+        simpa only [R, dite_eq_left (And.intro hv hvb)] using
+          (isGraphPathWithEnds_walkSubgraph (W := GraphWalk.nil (U.bar_subset hvb))
+            (List.nodup_singleton v))
+      · rw [hsingle hv hvb]
+        exact inter_eq_left.mpr (singleton_subset_iff.mpr hv.1)
+    · have hvK : v ∈ K := ⟨hv.1, hv.2.resolve_right hvb⟩
+      have hf : f v = y (idx v hvK) := by simp [f, hvb, hvK]
+      rw [hf, hlong hvb hvK]
+      refine ⟨hYbar (hy _), ?_, (hcut _).trans (congrArg singleton (hidx v hvK))⟩
+      let i := idx v hvK
+      exact (congrArg (fun p => IsGraphPathWithEnds U.G (Q i) p (y i)) (hidx v hvK)).mp (hQ i)
+  refine ⟨f, R, fun _ hv => hinfo hv, ?_⟩
+  intro v hv w hw hne
+  have singleton_disj {v w : V} (hv : v ∈ D) (hw : w ∈ D) (hvb : v ∈ U.Ω.bar)
+      (hne : v ≠ w) : Disjoint V(R v) V(R w) := by
+    rw [hsingle hv hvb, disjoint_singleton_left]
+    intro hin
+    exact hne (mem_singleton_iff.mp ((hinfo hw).2.2 ▸ And.intro hin hv.1))
+  by_cases hvb : v ∈ U.Ω.bar
+  · exact singleton_disj hv hw hvb hne
+  by_cases hwb : w ∈ U.Ω.bar
+  · exact (singleton_disj hw hv hwb hne.symm).symm
+  have hvK : v ∈ K := ⟨hv.1, hv.2.resolve_right hvb⟩
+  have hwK : w ∈ K := ⟨hw.1, hw.2.resolve_right hwb⟩
+  rw [hlong hvb hvK, hlong hwb hwK]
+  apply (hPdis (show idx v hvK ≠ idx w hwK from ?_)).mono
+    (hQP _).vertexSet_mono (hQP _).vertexSet_mono
+  intro he
+  exact hne ((hidx v hvK).symm.trans ((congrArg z he).trans (hidx w hwK)))
+
+private theorem exists_boundary_pullback (Ω : CyclicPerm V) {D : Set V} (hf : D.Finite)
+    (f : V → V) (hfinj : InjOn f D) (hmap : MapsTo f D Ω.bar) :
+    ∃ Ω' : CyclicPerm V, Ω'.bar = D ∧
+      ∀ L, Ω'.IsClockwiseSeq L → Ω.IsClockwiseSeq (L.map f) := by
+  classical
+  let Y := f '' D
+  have hY : Y ⊆ Ω.bar := image_subset_iff.mpr hmap
+  let Ψ := Ω.restrict Y hY
+  have hΨ : Ψ.bar = Y := Ω.restrict_bar hY
+  have hbij : BijOn f D Ψ.bar := hΨ.symm ▸ ⟨mapsTo_image _ _, hfinj, surjOn_image _ _⟩
+  let e := hbij.equiv
+  let next (x : V) := if hx : x ∈ D then
+    (e.symm ⟨Ψ (f x), Ψ.bijOn.mapsTo (hbij.mapsTo hx)⟩).val else x
+  have hnext {x : V} (hx : x ∈ D) : next x ∈ D := by
+    rw [show next x = _ from dite_eq_left hx]
+    exact Subtype.property _
+  have hcomm {x : V} (hx : x ∈ D) : f (next x) = Ψ (f x) := by
+    rw [show next x = _ from dite_eq_left hx]
+    exact congrArg Subtype.val (e.apply_symm_apply ⟨Ψ (f x), Ψ.bijOn.mapsTo (hbij.mapsTo hx)⟩)
+  have hiter (n : ℕ) {x : V} (hx : x ∈ D) :
+      (next^[n]) x ∈ D ∧ f ((next^[n]) x) = (Ψ.toFun^[n]) (f x) := by
+    induction n with
+    | zero => exact ⟨hx, rfl⟩
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', hcomm ih.1, ih.2]
+      exact ⟨hnext ih.1, rfl⟩
+  have hnextbij : BijOn next D D := by
+    refine ⟨fun _ hx => hnext hx, ?_, ?_⟩
+    · intro x hx y hy hxy
+      apply hfinj hx hy
+      apply Ψ.bijOn.injOn (hbij.mapsTo hx) (hbij.mapsTo hy)
+      rw [← hcomm hx, ← hcomm hy, hxy]
+    · intro y hy
+      obtain ⟨q, hq, he⟩ := Ψ.bijOn.surjOn (hbij.mapsTo hy)
+      obtain ⟨x, hx, hxq⟩ := hbij.surjOn hq
+      exact ⟨x, hx, hfinj (hnext hx) hy ((hcomm hx).trans (hxq ▸ he))⟩
+  let Ω' : CyclicPerm V :=
+    ⟨D, next, hf, hnextbij, fun x hx y hy => by
+      obtain ⟨n, hn⟩ := Ψ.single_orbit _ (hbij.mapsTo hx) _ (hbij.mapsTo hy)
+      exact ⟨n, hfinj (hiter n hx).1 hy ((hiter n hx).2.trans hn)⟩⟩
+  refine ⟨Ω', rfl, fun L hL => (Ω.isRestriction_restrict hY).isClockwiseSeq_iff.mp ?_ |>.2⟩
+  have hLbar {x : V} (hx : x ∈ L) : x ∈ D := hL.2.1 _ hx
+  refine ⟨?_, ?_, ?_⟩
+  · apply List.pairwise_map.mpr
+    exact hL.1.imp_of_mem fun hx hy hne he => hne (hfinj (hLbar hx) (hLbar hy) he)
+  · intro x hx
+    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hx
+    exact hbij.mapsTo (hLbar hv)
+  · intro i hi
+    simp only [List.length_map] at hi
+    have hxi := hLbar (List.getElem_mem hi)
+    obtain ⟨n, hn, hval, hmem, hav⟩ := hL.2.2 i hi
+    simp only [List.length_map, List.getElem_map]
+    refine ⟨n, hn, (hiter n hxi).2.symm.trans (congrArg f hval), List.mem_map_of_mem hmem, ?_⟩
+    intro j hj hjn hhit
+    obtain ⟨v, hv, he⟩ := List.mem_map.mp hhit
+    have he' : v = (next^[j]) L[i] :=
+      hfinj (hLbar hv) (hiter j hxi).1 (he.trans (hiter j hxi).2.symm)
+    exact hav j hj hjn (he' ▸ hv)
+
+/-- A region behind a minimum-order separation of a cross-free society
+has a rural drawing when at most one deleted vertex attaches to its
+strict interior. The drawing includes the full interface on its boundary. -/
+theorem rural_region_of_minimum_separation_and_one_attachment {U : Society V E}
+    {G H : Graph V E} {X Y : Set V} (hc : S.IsKConnected 6)
+    (hZ : Z ⊆ V(S.G)) (hU : U.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.bar \ Z = U.Ω.bar) (hsep : IsGraphSeparation U.G G H)
+    (hX : X ⊆ V(G)) (hY : Y ⊆ V(H)) (hYbar : Y ⊆ U.Ω.bar)
+    (hmin : ∀ G' H', IsGraphSeparation U.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G) ∩ V(H)).ncard ≤ (V(G') ∩ V(H')).ncard)
+    (hattach : (regionInteriorAttachments S G H Z).ncard ≤ 1)
+    (hnc : ¬ ∃ P Q, U.IsCross P Q) :
+    ∃ A : Society V E, A.G = G ∧ A.Ω.bar = V(G) ∩ (V(H) ∪ U.Ω.bar) ∧ A.IsRuralSociety := by
+  let D := V(G) ∩ (V(H) ∪ U.Ω.bar)
+  obtain ⟨f, R, hR, hdis⟩ := exterior_linkage_of_minimum_separation hsep hX hY hYbar hmin
+  have hinj : InjOn f D := by
+    intro x hx y hy he
+    by_contra hn
+    exact Set.disjoint_left.mp (hdis hx hy hn) (hR _ hx).2.1.right_mem
+      (he.symm ▸ (hR _ hy).2.1.right_mem)
+  obtain ⟨Ω', hΩ', hord⟩ := exists_boundary_pullback U.Ω
+    (U.finite_V.subset (inter_subset_left.trans hsep.1.vertexSet_mono)) f hinj (fun v hv => (hR v hv).1)
+  let A : Society V E := ⟨G, Ω', U.finite_V.subset hsep.1.vertexSet_mono,
+    U.finite_E.subset hsep.1.edgeSet_mono, hΩ'.symm ▸ inter_subset_left⟩
+  have hlocalBar : A.Ω.bar = D := hΩ'
+  have hloc {v : V} (hv : v ∈ A.Ω.bar) : v ∈ D := hlocalBar ▸ hv
+  have hfront : V(A.G) ∩ (V(H) ∪ S.Ω.bar) ⊆ A.Ω.bar := by
+    rw [hlocalBar]
+    rintro v ⟨hv, hvH | hvbar⟩
+    · exact ⟨hv, Or.inl hvH⟩
+    · have hvZ : v ∉ Z := (hU ▸ hsep.1.vertexSet_mono hv : v ∈ V(deleteVertices S.G Z)).2
+      exact ⟨hv, Or.inr (hΩ ▸ And.intro hvbar hvZ)⟩
+  refine ⟨A, rfl, hlocalBar, rural_region_of_one_attachment_and_boundary_linkage hc hZ hU
+    hsep hfront hattach hnc f R (fun v hv => (hR _ (hloc hv)).1) ?_
+    (fun v hv => (hR _ (hloc hv)).2.1)
+    (fun v hv => (hR _ (hloc hv)).2.2.subset) (hlocalBar.symm ▸ hdis)⟩
+  intro a b c d h
+  exact h.elim (fun h => Or.inl (hord _ h)) (fun h => Or.inr (hord _ h))
+
+/-- Every strict-interior vertex of a minimum region reaches a root
+without using the interface. Otherwise its root-free component could
+be moved to the other side at the same separation order. -/
+theorem interior_reaches_roots_of_minimal_region {G H : Graph V E} {X Y : Set V}
+    (hsep : IsGraphSeparation S.G G H) (hX : X ⊆ V(G)) (hY : Y ⊆ V(H))
+    (hminimal : ∀ G' H', IsGraphSeparation S.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G') ∩ V(H')).ncard = (V(G) ∩ V(H)).ncard → G' ≤ G → G' = G)
+    {v : V} (hv : v ∈ V(G) \ V(H)) :
+    ∃ x ∈ X, Nonempty (GraphWalk (G.induce (V(G) \ V(H))) v x) := by
+  classical
+  let I := V(G) \ V(H)
+  let P := G.induce I
+  let C : Set V := { w ∈ I | ¬ ∃ x ∈ X, Nonempty (GraphWalk P w x) }
+  have hCG : C ⊆ V(G) := fun _ hw => hw.1.1
+  have hCH : Disjoint C V(H) := Set.disjoint_left.mpr fun _ hw hh => hw.1.2 hh
+  have hCX : Disjoint C X := by
+    apply Set.disjoint_left.mpr
+    intro w hw hx
+    exact hw.2 ⟨w, hx, ⟨GraphWalk.nil hw.1⟩⟩
+  by_contra hn
+  have hvC : v ∈ C := ⟨hv, hn⟩
+  let G' := deleteVertices G C
+  let H₀ := S.G.induce (V(H) ∪ C)
+  let H' := H₀.deleteEdges E(G')
+  have hG' : G' ≤ G := deleteVertices_le _ _
+  have hH₀ : H₀ ≤ S.G := induce_le (union_subset hsep.2.1.vertexSet_mono (hCG.trans hsep.1.vertexSet_mono))
+  have hreaches {e : E} {u w : V} (he : G.IsLink e u w)
+      (hu : u ∈ C) (hw : w ∉ V(H)) : w ∈ C := by
+    have hwI : w ∈ I := ⟨he.right_mem, hw⟩
+    refine ⟨hwI, ?_⟩
+    rintro ⟨x, hx, ⟨W⟩⟩
+    have hl : P.IsLink e u w := ⟨he, hu.1, hwI⟩
+    exact hu.2 ⟨x, hx, ⟨GraphWalk.cons hl W⟩⟩
+  have hside {e : E} {u w : V} (he : G.IsLink e u w) (hu : u ∈ C) : w ∈ V(H) ∪ C := by
+    by_cases hw : w ∈ V(H)
+    · exact Or.inl hw
+    · exact Or.inr (hreaches he hu hw)
+  have hE : E(G') ∪ E(H₀) = E(S.G) := by
+    refine (union_subset (hG'.trans hsep.1).edgeSet_mono hH₀.edgeSet_mono).antisymm ?_
+    intro e he
+    obtain ⟨u, w, hlink⟩ := S.G.exists_isLink_of_mem_edgeSet he
+    rcases (show e ∈ E(G) ∪ E(H) from hsep.2.2.2.1.symm ▸ he) with hge | hhe
+    · have hg := (hsep.1.isLink_iff hge).mpr hlink
+      by_cases hu : u ∈ C
+      · exact Or.inr ⟨u, w, hlink, Or.inr hu, hside hg hu⟩
+      by_cases hw : w ∈ C
+      · exact Or.inr ⟨u, w, hlink, hside hg.symm hw, Or.inr hw⟩
+      exact Or.inl ((deleteVertices_isLink _ _).mpr ⟨hg, hu, hw⟩).edge_mem
+    · have hh := (hsep.2.1.isLink_iff hhe).mpr hlink
+      exact Or.inr ⟨u, w, hlink, Or.inl hh.left_mem, Or.inl hh.right_mem⟩
+  have hvUnion : V(G') ∪ V(H') = V(S.G) := by
+    change (V(G) \ C) ∪ (V(H) ∪ C) = _
+    rw [union_left_comm, sdiff_union_self, union_eq_left.mpr hCG, union_comm, hsep.2.2.1]
+  have hnew : IsGraphSeparation S.G G' H' :=
+    ⟨hG'.trans hsep.1, deleteEdges_le.trans hH₀, hvUnion, by
+      change E(G') ∪ (E(H₀) \ E(G')) = _
+      rwa [union_sdiff_self], disjoint_sdiff_right⟩
+  have hsame : V(G') ∩ V(H') = V(G) ∩ V(H) := by
+    change (V(G) \ C) ∩ (V(H) ∪ C) = _
+    ext w
+    constructor
+    · rintro ⟨⟨hw, hwn⟩, hw' | hw'⟩
+      · exact ⟨hw, hw'⟩
+      · exact (hwn hw').elim
+    · rintro ⟨hw, hw'⟩
+      exact ⟨⟨hw, fun h => Set.disjoint_left.mp hCH h hw'⟩, Or.inl hw'⟩
+  have hX' : X ⊆ V(G') := fun w hw => ⟨hX hw, fun he => Set.disjoint_left.mp hCX he hw⟩
+  have hY' : Y ⊆ V(H') := hY.trans subset_union_left
+  have heq := hminimal _ _ hnew hX' hY' (congrArg Set.ncard hsame) hG'
+  exact (show v ∉ V(G') from fun hv' => hv'.2 hvC) (heq.symm ▸ hv.1)
+
+/-- Minimum-order regions based on disjoint boundary blocks can be
+chosen so that they meet only along their separating boundaries. -/
+theorem exists_minimum_regions_of_disjoint_boundary_blocks {r k : ℕ}
+    (X : Fin r → Set V) (hX : ∀ i, X i ⊆ S.Ω.bar)
+    (hdis : Pairwise (fun i j => Disjoint (X i) (X j)))
+    (hsep : ∀ i, ∃ G H, IsGraphSeparation S.G G H ∧ X i ⊆ V(G) ∧
+      S.Ω.bar \ X i ⊆ V(H) ∧ (V(G) ∩ V(H)).ncard ≤ k) :
+    ∃ G H : Fin r → Graph V E,
+      (∀ i, IsGraphSeparation S.G (G i) (H i) ∧ X i ⊆ V(G i) ∧
+        S.Ω.bar \ X i ⊆ V(H i) ∧ (V(G i) ∩ V(H i)).ncard ≤ k ∧
+        (∀ G' H', IsGraphSeparation S.G G' H' → X i ⊆ V(G') →
+          S.Ω.bar \ X i ⊆ V(H') → (V(G i) ∩ V(H i)).ncard ≤ (V(G') ∩ V(H')).ncard) ∧
+        (∀ v ∈ V(G i) \ V(H i), ∃ x ∈ X i,
+          Nonempty (GraphWalk ((G i).induce (V(G i) \ V(H i))) v x))) ∧
+      Pairwise (fun i j => V(G i) ∩ V(G j) ⊆ V(H i) ∩ V(H j)) := by
+  classical
+  let : Finite V(S.G) := S.finite_V.to_subtype
+  let Y (i : Fin r) := S.Ω.bar \ X i
+  have hmax (i : Fin r) (m : ℕ) (P : Fin m → Graph V E)
+      (hPdis : Pairwise fun i j => Disjoint V(P i) V(P j))
+      (hP : ∀ j, IsFromToPath S.G (P j) (X i) (Y i)) : m ≤ k := by
+    obtain ⟨G, H, hs, hG, hH, hk⟩ := hsep i
+    choose a b hab using hP
+    exact (ncard_inter_ge_of_disjoint_paths hs hG hH hPdis
+      (fun j => ⟨(hab j).1, (hab j).left_mem_X, (hab j).right_mem_Y⟩)).trans hk
+  have least (i : Fin r) :=
+    S.exists_minimal_menger_separation ((hX i).trans S.bar_subset)
+      (sdiff_subset.trans S.bar_subset : Y i ⊆ V(S.G)) (hmax i)
+  choose j G H hj hs hG hH hcard hmin hminimal using least
+  refine ⟨G, H, fun i => ⟨hs i, hG i, hH i, (hcard i).le.trans (hj i), ?_, ?_⟩, ?_⟩
+  · intro G' H' hs' hg hh
+    exact (hcard i).le.trans (hmin i _ _ hs' hg hh)
+  · intro v hv
+    exact interior_reaches_roots_of_minimal_region (hs i) (hG i) (hH i)
+      (fun G' H' h1 h2 h3 he => hminimal i G' H' h1 h2 h3 (he.trans (hcard i))) hv
+  · have intersect {a b : Fin r} (hne : a ≠ b) : V(G a) ∩ V(G b) ⊆ V(H b) := by
+      let G₁ := subgraphInter S.G (G a) (H b)
+      let H₁ := subgraphUnion S.G (H a) (G b)
+      let G₂ := subgraphInter S.G (H a) (G b)
+      let H₂ := subgraphUnion S.G (G a) (H b)
+      have h1 : IsGraphSeparation S.G G₁ H₁ :=
+        Society.isGraphSeparation_inter_union (hs a) (IsGraphSeparation.symm (hs b))
+      have h2 : IsGraphSeparation S.G G₂ H₂ :=
+        IsGraphSeparation.symm (Society.isGraphSeparation_union_inter (hs a) (IsGraphSeparation.symm (hs b)))
+      have hXY {a b : Fin r} (hne : a ≠ b) : X a ⊆ Y b :=
+        fun v hv => ⟨hX a hv, fun hw => Set.disjoint_left.mp (hdis hne) hv hw⟩
+      have hG₁ : X a ⊆ V(G₁) := subset_inter (hG a) ((hXY hne).trans (hH b))
+      have hH₁ : Y a ⊆ V(H₁) := (hH a).trans subset_union_left
+      have hG₂ : X b ⊆ V(G₂) := subset_inter ((hXY hne.symm).trans (hH a)) (hG b)
+      have hH₂ : Y b ⊆ V(H₂) := (hH b).trans subset_union_right
+      have hlo := hmin a _ _ h1 hG₁ hH₁
+      have hlo' := hmin b _ _ h2 hG₂ hH₂
+      have hsum := Society.ncard_separator_inter_union_add_le S.finite_V (hs a) (IsGraphSeparation.symm (hs b))
+      change (V(G₁) ∩ V(H₁)).ncard + (V(H₂) ∩ V(G₂)).ncard ≤
+        (V(G a) ∩ V(H a)).ncard + (V(H b) ∩ V(G b)).ncard at hsum
+      rw [inter_comm V(H₂), inter_comm V(H b), hcard a, hcard b] at hsum
+      have heq : (V(G₁) ∩ V(H₁)).ncard = j a := by omega
+      have hgEq : G₁ = G a := hminimal a _ _ h1 hG₁ hH₁ heq
+        (subgraphInter_le_left (hs a).1 (hs b).2.1)
+      intro v hv
+      have hv' : v ∈ V(G₁) := hgEq.symm ▸ hv.1
+      exact hv'.2
+    intro a b hne v hv
+    exact ⟨intersect hne.symm ⟨hv.2, hv.1⟩, intersect hne hv⟩
 
 end Paper2.ExtKNTW18

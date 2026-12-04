@@ -17,7 +17,7 @@ open Set Graph GraphMinor.GM09
 
 variable {V E : Type} {S : Society V E}
 
-private theorem clockwise_sublist_of_strictMono {Ω : CyclicPerm V} {n m : ℕ}
+theorem clockwise_sublist_of_strictMono {Ω : CyclicPerm V} {n m : ℕ}
     {t : Fin n → V} (hc : Ω.IsClockwiseSeq (List.ofFn t))
     {f : Fin m → Fin n} (hf : StrictMono f) :
     Ω.IsClockwiseSeq (List.ofFn (t ∘ f)) := by
@@ -52,7 +52,7 @@ private theorem windmill_vane_order {m : ℕ} {x : V} {u z v : Fin m → V}
     List.singleton_sublist.mpr (List.mem_ofFn.mpr ⟨i, rfl⟩)
   exact hs.flatten
 
-private theorem clockwise_enum_from {Ω : CyclicPerm V} {a : V} (ha : a ∈ Ω.bar) :
+theorem clockwise_enum_from {Ω : CyclicPerm V} {a : V} (ha : a ∈ Ω.bar) :
     ∃ (n : ℕ) (t : Fin (n + 1) → V), Ω.IsClockwiseSeq (List.ofFn t) ∧
       range t = Ω.bar ∧ t 0 = a := by
   obtain ⟨L, _, hLset, hhead, hcw⟩ := Ω.exists_isClockwiseSeq_of_subset_bar Subset.rfl ha
@@ -67,7 +67,7 @@ private theorem clockwise_enum_from {Ω : CyclicPerm V} {a : V} (ha : a ∈ Ω.b
       exact ⟨fun ⟨i, hi⟩ => List.mem_ofFn.mpr ⟨i, hi⟩, List.mem_ofFn.mp⟩
     · simpa [t] using hhead
 
-private theorem mem_interval_iff_indices {Ω : CyclicPerm V} {n : ℕ} {t : Fin n → V}
+theorem mem_interval_iff_indices {Ω : CyclicPerm V} {n : ℕ} {t : Fin n → V}
     (hc : Ω.IsClockwiseSeq (List.ofFn t)) {i j k : Fin n} (hik : i < k) :
     t j ∈ Ω.interval (t i) (t k) ↔ i < j ∧ j < k := by
   have gap {a b c : Fin n} (hab : a < b) (hbc : b < c) : t b ∈ Ω.interval (t a) (t c) := by
@@ -85,7 +85,7 @@ private theorem mem_interval_iff_indices {Ω : CyclicPerm V} {n : ℕ} {t : Fin 
         (Ω.mem_interval_rotate_left (gap hik hj))
     · exact hv.1.2 (Or.inr rfl)
 
-private theorem zero_index_clockwise_lt {Ω : CyclicPerm V} {n : ℕ} {t : Fin (n + 1) → V}
+theorem zero_index_clockwise_lt {Ω : CyclicPerm V} {n : ℕ} {t : Fin (n + 1) → V}
     (hc : Ω.IsClockwiseSeq (List.ofFn t)) {i j : Fin (n + 1)}
     (h : Ω.IsClockwise3 (t 0) (t i) (t j)) : i < j := by
   have hi : 0 < i := by
