@@ -29,6 +29,8 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural HasOrderedTruncationLinkage.trans
 #audit_poor_rural HasOrderedTruncationLinkage.lift_transaction
 #audit_poor_rural HasOrderedTruncationLinkage.depth
+#audit_poor_rural HasOrderedTruncationLinkage.lift_fan
+#audit_poor_rural HasOrderedTruncationLinkage.lift_turtle
 #audit_poor_rural HasOrderedTruncationLinkage.lift_windmill
 #audit_poor_rural nearlyRural_or_obstruction_of_windmill_in_linked_truncation
 #audit_poor_rural exists_minimum_ordered_linked_planarTruncation
