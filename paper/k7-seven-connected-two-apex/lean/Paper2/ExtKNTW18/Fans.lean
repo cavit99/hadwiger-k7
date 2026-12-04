@@ -426,7 +426,8 @@ theorem cosmopolitan_turtle_or_fan_or_cross_free_goose_bump {b m d k : ℕ} (hm 
     rw [he']
   exact turtle_or_fan_or_cross_free_goose_bump hm hc hd (hk.trans_le (he ▸ hdegree))
 
-private theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V}
+/-- Arms from the same hub in different blades meet exactly at their hub. -/
+theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V}
     {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) {i j : Fin m} (hij : i ≠ j) :
     V(P i) ∩ V(P j) = {x} ∧ V(Q i) ∩ V(Q j) = {y} := by
   have prove {z : V} {R : Fin m → Graph V E} {f : Fin m → V}
@@ -443,6 +444,19 @@ private theorem fan_arms_intersect_at_hub {m : ℕ} {x y : V} {u v : Fin m → V
       (fun i => (h.2.2.1 i).2.2.1),
     prove (fun i => (h.2.2.1 i).2.1) (fun _ => subset_union_right)
       (fun i => (h.2.2.1 i).2.2.2.1)⟩
+
+/-- Arms from opposite hubs in different blades are disjoint. -/
+theorem fan_arms_disjoint {m : ℕ} {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) {i j : Fin m} (hij : i ≠ j) :
+    Disjoint V(P i) V(Q j) := by
+  apply Set.disjoint_left.mpr
+  intro w hwP hwQ
+  have hny : w ≠ y := fun he => (h.2.2.1 i).2.2.1
+    ⟨hwP, fun h' => h.1 (h'.symm.trans he)⟩ |>.2 (Or.inr he)
+  have hnx : w ≠ x := fun he => (h.2.2.1 j).2.2.2.1
+    ⟨hwQ, fun h' => h.1 (he.symm.trans h')⟩ |>.2 (Or.inl he)
+  have hn : w ∉ ({x, y} : Set V) := fun hw => hw.elim hnx hny
+  exact Set.disjoint_left.mp (h.2.2.2 hij) ⟨Or.inl hwP, hn⟩ ⟨Or.inr hwQ, hn⟩
 
 /-- A fan with five blades, interior hubs, and an exterior clean cross
 contains a turtle. The middle blade supplies both starts of the body. -/
@@ -467,21 +481,13 @@ theorem hasTurtle_of_fan_with_clean_cross {x y : V} {u v : Fin 5 → V} {P Q : F
       Disjoint (V(R j) \ {v 2, v j}) (V(A) ∪ V(B) ∪ V(L) ∪ S.Ω.bar) := by
     refine ⟨(h.2.2.1 2).2.1.symm.subgraphUnion (h.2.2.1 j).2.1
       (fan_arms_intersect_at_hub h hj₂.symm).2, ?_⟩
-    have disj_limb {i k : Fin 5} (hik : i ≠ k) : Disjoint V(Q i) V(P k) := by
-      apply Set.disjoint_left.mpr
-      intro w hwq hwp
-      have hnx : w ≠ x := fun he => (h.2.2.1 i).2.2.2.1
-        ⟨hwq, fun he' => h.1 (he.symm.trans he')⟩ |>.2 (Or.inl he)
-      have hny : w ≠ y := fun he => (h.2.2.1 k).2.2.1
-        ⟨hwp, fun he' => h.1 (he'.symm.trans he)⟩ |>.2 (Or.inr he)
-      have hw : w ∉ ({x, y} : Set V) := fun hw => hw.elim hnx hny
-      exact Set.disjoint_left.mp (h.2.2.2 hik) ⟨Or.inr hwq, hw⟩ ⟨Or.inl hwp, hw⟩
     have limb {i : Fin 5} (hi₁ : i ≠ 1) (hi₃ : i ≠ 3) :
         Disjoint V(Q i) (V(A) ∪ V(B) ∪ V(L)) := by
       refine disjoint_union_right.mpr ⟨(hcross i).symm.mono_left subset_union_right, ?_⟩
       change Disjoint V(Q i) V(subgraphUnion S.G (P 1) (P 3))
       rw [vertexSet_subgraphUnion]
-      exact disjoint_union_right.mpr ⟨disj_limb hi₁, disj_limb hi₃⟩
+      exact disjoint_union_right.mpr ⟨(fan_arms_disjoint h hi₁.symm).symm,
+        (fan_arms_disjoint h hi₃.symm).symm⟩
     apply Set.disjoint_left.mpr
     rintro w ⟨hwR, hwind⟩ (hw | hwbar)
     change w ∈ V(Q 2) ∪ V(Q j) at hwR
