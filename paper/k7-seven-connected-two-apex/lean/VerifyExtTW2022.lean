@@ -109,3 +109,8 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.exterior_walk_cannot_cross_radial_walks
 #check_tw_axioms Paper2.ExtTW2022.isVitalPLinkage_of_minimum_disagreement
 #check_tw_axioms Paper2.ExtTW2022.treeWidthPlusOne_le_of_spanning_minimum_disagreement
+#check_tw_axioms Paper2.ExtTW2022.contract_preserves_minimum_disagreement
+#check_tw_axioms Paper2.ExtTW2022.treeWidthPlusOne_le_max_contract_at_degree_two
+#check_tw_axioms Paper2.ExtTW2022.treeWidthPlusOne_le_of_minimum_disagreement_on_path_family
+#check_tw_axioms Paper2.ExtTW2022.twice_treeWidthPlusOne_ge_of_nested_returns
+#check_tw_axioms Paper2.ExtTW2022.bounded_nested_returns_of_minimum_disagreement
