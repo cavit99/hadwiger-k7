@@ -1,12 +1,9 @@
-module
-
-public import Paper2.Integration.BoundedTwUnconditional
-public import Paper2.Integration.HighTangleInputs
-public import Paper2.Integration.KNTW18Bridge
-public import Paper2.Integration.SectionThreeAssembly
+import Paper2.ExtBridges.FourColorGraphBridge
+import Paper2.Integration.BoundedTwUnconditional
+import Paper2.Integration.HighTangleInputs
+import Paper2.Integration.KNTW18Bridge
+import Paper2.Integration.SectionThreeAssembly
 import Paper2.HighTangle.ReceiverOneDispersed
-
-@[expose] public section
 
 namespace Paper2.Integration
 
@@ -66,11 +63,10 @@ theorem corollary_1_2_strong :
     ⟨not_one_apex_of_sevenConnected ExtBridges.euler hc,
       twelve_deg_seven_of_twoApex ExtBridges.euler hc (main G hc hf hn)⟩⟩
 
-theorem corollary_1_3
-    (h4CT : ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) :
+theorem corollary_1_3 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇ :=
-  corollary_1_3_of_kntw18 kntwlarge_1_8_unconditional h4CT
+  corollary_1_3_of_kntw18 kntwlarge_1_8_unconditional fourColor_of_isPlanar
 
 theorem corollary_1_4 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),

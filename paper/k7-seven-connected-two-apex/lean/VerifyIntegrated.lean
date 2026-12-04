@@ -1,5 +1,8 @@
 import Paper2
 import Paper2.ExtHT2018
+import Paper2.ExtKNTW18Nest
+import Paper2.ExtKNTW18Nest.StartingCutAnnulus
+import Paper2.ExtTW2022
 import Paper2.HighTangle
 import Paper2.Integration.FullPaperAssembly
 import Paper2.Integration.Verify
@@ -29,9 +32,14 @@ open Paper2 SimpleGraph
   PlanarEulerBound → ∀ {n} {G : SimpleGraph (Fin n)}, IsSevenConnected G → ¬ IsKApex 1 G)
 
 #check (Integration.corollary_1_3 :
-  (∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) →
-    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
-      ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇)
+  ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+    ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇)
+
+#check (fourColor_of_isPlanar : ∀ {V : Type} [Finite V] (G : SimpleGraph V),
+  IsPlanar G → G.Colorable 4)
+
+#check (FourColor.RealPlane.four_color : ∀ m : FourColor.RealPlane.Map,
+  FourColor.RealPlane.SimpleMap m → FourColor.RealPlane.ColorableWith 4 m)
 
 #check (Integration.corollary_1_4 :
   ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
@@ -58,6 +66,8 @@ open Lean Elab Command in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let env ← getEnv
+  if env.header.moduleNames.contains `Challenge then
+    throwError "Unexpected import of the upstream Challenge module"
   let mut count : Nat := 0
   for (name, info) in env.constants.toList do
     let inPaper2Mod := match env.getModuleIdxFor? name with
@@ -73,8 +83,12 @@ run_cmd do
       count := count + 1
   for name in [``Paper2.Integration.theorem_1_1, ``Paper2.Integration.corollary_1_2,
       ``Paper2.Integration.corollary_1_2_strong,
-      ``Paper2.Integration.corollary_1_3, ``Paper2.Integration.corollary_1_4] do
+      ``Paper2.Integration.corollary_1_3, ``Paper2.Integration.corollary_1_4,
+      ``Paper2.fourColor_of_isPlanar, ``FourColor.RealPlane.four_color] do
     let axioms ← collectAxioms name
+    for axiomName in axioms do
+      unless allowed.contains axiomName do
+        throwError "{name} depends on unexpected axiom {axiomName}"
     for axiomName in allowed do
       unless axioms.contains axiomName do
         throwError "{name} is missing expected axiom {axiomName}"
@@ -114,6 +128,8 @@ run_cmd do
 #print axioms Paper2.not_one_apex_of_sevenConnected
 #print axioms Paper2.Integration.corollary_1_3
 #print axioms Paper2.Integration.corollary_1_4
+#print axioms Paper2.fourColor_of_isPlanar
+#print axioms FourColor.RealPlane.four_color
 
 #print axioms Paper2.sanity_join_icosahedron
 #print axioms Paper2.sanity_K8
