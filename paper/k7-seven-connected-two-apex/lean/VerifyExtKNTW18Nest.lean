@@ -6,7 +6,13 @@ open Lean Elab Command
 
 elab "#audit_ext_kntw18_nest" : command => do
   let env ← getEnv
-  let proofs := env.constants.toList.filterMap fun (name, constant) =>
+  let constants := env.constants.toList
+  for (name, constant) in constants do
+    if name.toString.startsWith "Paper2.ExtKNTW18Nest." ||
+        name.toString.startsWith "_private.Paper2.ExtKNTW18Nest." then
+      if let .axiomInfo _ := constant then
+        throwError "Unexpected axiom declared in KNTW nest files: {name}"
+  let proofs := constants.filterMap fun (name, constant) =>
     if !name.toString.startsWith "Paper2.ExtKNTW18Nest." || isPrivateName name ||
         name.isInternal then none
     else match constant with

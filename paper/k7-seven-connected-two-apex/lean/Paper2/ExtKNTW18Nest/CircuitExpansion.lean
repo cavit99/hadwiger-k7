@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18Nest.EarExpansion
 import GraphMinor.GM09.Lawns
+import GraphMinor.GM08.Section6
 import GraphMinor.Surface.Circle
 
 @[expose] public section
@@ -11,6 +12,78 @@ namespace Paper2.ExtKNTW18Nest
 open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
 
 variable {V E : Type} {G : Graph V E}
+
+/-- A circuit disc is normal in the full drawing. -/
+theorem normal_of_circuit_boundary (Γ : GraphDrawing G EuclideanPlane)
+    {C : Graph V E} (hC : C ≤ G) {R : Set EuclideanPlane} (hR : IsClosedDisc R)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) : IsNormal Γ R := by
+  rintro e he ⟨z, hze, hz⟩
+  rw [frontier_eq_discBd_plane hR, hbd] at hz ⊢
+  rcases mem_subgraphU_cases Γ hC hz with ⟨v, hv, rfl⟩ | ⟨f, hf, hzf, _⟩
+  · exact (edgeSet_disjoint_V Γ he hze (vertexPt_mem_V Γ (hC.vertexSet_mono hv))).elim
+  · exact graphDrawingEdgeSet_subset_subgraphU_of_mem Γ
+      ((eq_of_mem_edgeSet Γ he (hC.edgeSet_mono hf) hze hzf).symm ▸ hf)
+
+/-- If a cut with a common interior point contains no edge of the ring,
+the entire cut is inside the ring and all contacts are drawn vertices. -/
+theorem disc_inside_circuit_of_no_edge (Γ : GraphDrawing G EuclideanPlane)
+    {C : Graph V E} (hC : IsGraphCircuit G C) {D R : Set EuclideanPlane}
+    (hD : IsClosedDisc D) (hR : IsClosedDisc R) (hn : IsNormal Γ D)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hmeet : (interior D ∩ interior R).Nonempty)
+    (hno : ∀ e ∈ E(C), ¬ graphDrawingEdgeSet Γ e ⊆ D) :
+    D ⊆ R ∧ D ∩ discBd R ⊆ frontier D ∩ Γ.drawing.V := by
+  have hcontact : D ∩ discBd R ⊆ Γ.drawing.V := by
+    rintro z ⟨hzD, hzR⟩
+    rcases mem_subgraphU_cases Γ hC.1 (hbd ▸ hzR) with ⟨v, hv, rfl⟩ | ⟨e, he, hze, _⟩
+    · exact vertexPt_mem_V Γ (hC.1.vertexSet_mono hv)
+    · have heD : Disjoint (graphDrawingEdgeSet Γ e) (discBd D) := by
+        rw [Set.disjoint_iff_inter_eq_empty, ← frontier_eq_discBd_plane hD]
+        exact not_nonempty_iff_eq_empty.mp fun h => hno e he
+          ((hn e (hC.1.edgeSet_mono he) h).trans (hD.isCompact.isClosed.frontier_subset))
+      rcases subset_interior_or_compl hD
+          (graphDrawingEdgeSet_mem Γ (hC.1.edgeSet_mono he)).2.2.1.isConnected.isPreconnected heD with h | h
+      · exact (hno e he (h.trans interior_subset)).elim
+      · exact (h hze hzD).elim
+  have hmiss : Disjoint (interior D) (discBd R) := by
+    rw [Set.disjoint_left]
+    intro z hzD hzR
+    rcases mem_subgraphU_cases Γ hC.1 (hbd ▸ hzR) with ⟨v, hv, rfl⟩ | ⟨_, _, _, heV⟩
+    · have hInc {a b : V} (W : GraphWalk C a b) (hW : 0 < W.length) (hvW : v ∈ W.support) :
+          ∃ e, C.Inc e v := by
+        induction W with
+        | nil => simp at hW
+        | @cons a w b e he W ih =>
+          rw [GraphWalk.support_cons, List.mem_cons] at hvW
+          rcases hvW with rfl | hvW
+          · exact ⟨e, he.inc_left⟩
+          cases W with
+          | nil =>
+            simp only [GraphWalk.support_nil, List.mem_singleton] at hvW
+            exact ⟨e, hvW.symm ▸ he.inc_right⟩
+          | cons hf U => exact ih (by simp) hvW
+      obtain ⟨hCG, a, W, _, hW, hV, _⟩ := hC
+      have hvW : v ∈ W.support := show v ∈ {x | x ∈ W.support} from hV ▸ hv
+      obtain ⟨e, _, hel⟩ := hInc W hW hvW
+      have hl := hel.mono hCG
+      have hcl : vertexPt Γ v ∈ closure (graphDrawingEdgeSet Γ e) :=
+        graphDrawingVertexSet_subset_closure_edge Γ hl ((mem_vertexSet_iff Γ hl.left_mem).mpr rfl)
+      obtain ⟨p, hpD, hp⟩ := mem_closure_iff.mp hcl _ isOpen_interior hzD
+      exact edgeSet_disjoint_V Γ hl.edge_mem hp (hcontact ⟨interior_subset hpD,
+        hbd.symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ hel.edge_mem hp⟩)
+    · exact heV (hcontact ⟨interior_subset hzD, hzR⟩)
+  have hconn : IsPreconnected (interior D) := by
+    rw [interior_eq_discInt_plane hD]
+    exact hD.isPreconnected_discInt
+  have hinside : interior D ⊆ interior R := by
+    rcases subset_interior_or_compl hR hconn hmiss with h | h
+    · exact h
+    · obtain ⟨z, hzD, hzR⟩ := hmeet
+      exact (h hzD (interior_subset hzR)).elim
+  refine ⟨?_, fun z hz => ⟨?_, hcontact hz⟩⟩
+  · rw [← closure_interior_of_isClosedDisc hD]
+    exact closure_minimal (hinside.trans interior_subset) hR.isCompact.isClosed
+  · rw [hD.isCompact.isClosed.frontier_eq]
+    exact ⟨hz.1, fun hzD => Set.disjoint_left.mp hmiss hzD hz.2⟩
 
 private theorem closure_outside_cut (Γ : GraphDrawing G EuclideanPlane)
     {D : Set EuclideanPlane} (hD : IsClosedDisc D) (hn : IsNormal Γ D) :
@@ -55,6 +128,44 @@ private theorem closure_outside_cut (Γ : GraphDrawing G EuclideanPlane)
   obtain ⟨A, hA, hzA⟩ := mem_iUnion₂.mp h
   by_contra hnV
   exact hside hA ((Γ.drawing.closure_diff_V hA.1).subset ⟨hzA, hnV⟩) hzD
+
+/-- If a normal disc contains a ring edge but misses part of another,
+there are two distinct vertex contacts. In particular the exterior-arc
+construction does not need transversality at the contacts. -/
+theorem two_contacts_of_mixed_circuit (Γ : GraphDrawing G EuclideanPlane)
+    {C : Graph V E} (hC : C ≤ G) {D R : Set EuclideanPlane}
+    (hD : IsClosedDisc D) (hR : IsClosedDisc R) (hn : IsNormal Γ D)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C)
+    (hin : ∃ e ∈ E(C), graphDrawingEdgeSet Γ e ⊆ D)
+    (hout : ∃ e ∈ E(C), ¬ graphDrawingEdgeSet Γ e ⊆ D) :
+    ∃ x y, x ≠ y ∧
+      x ∈ discBd R ∩ (frontier D ∩ Γ.drawing.V) ∧
+      y ∈ discBd R ∩ (frontier D ∩ Γ.drawing.V) := by
+  let T := frontier D ∩ Γ.drawing.V
+  have hf : (discBd R ∩ T).Finite := Γ.drawing.finite_V.subset fun _ hz => hz.2.2
+  by_contra! h
+  have hsmall : (discBd R ∩ T).ncard ≤ 1 :=
+    ncard_le_one hf |>.mpr fun x hx y hy => by
+      by_contra hne
+      exact h x y hne hx hy
+  have hconn := GM08.isPreconnected_oArc_sdiff_of_ncard_le_one hR.isOArc_discBd hf hsmall
+  have hdraw : discBd R ⊆ Γ.drawing.U := hbd.symm ▸ subgraphU_subset_U Γ hC
+  have hcover : discBd R \ T ⊆ D ∪ closure (Γ.drawing.U \ D) := by
+    rintro z ⟨hz, _⟩
+    by_cases hzD : z ∈ D
+    · exact Or.inl hzD
+    · exact Or.inr (subset_closure ⟨hdraw hz, hzD⟩)
+  obtain ⟨e, he, heD⟩ := hin
+  obtain ⟨x, hx⟩ := (graphDrawingEdgeSet_mem Γ (hC.edgeSet_mono he)).2.2.1.isConnected.nonempty
+  obtain ⟨f, hfC, hfD⟩ := hout
+  obtain ⟨y, hy, hyD⟩ := not_subset.mp hfD
+  have hpoint {w : E} (hw : w ∈ E(C)) {z : EuclideanPlane} (hz : z ∈ graphDrawingEdgeSet Γ w) :
+      z ∈ discBd R \ T := ⟨hbd.symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ hw hz,
+        fun hzT => edgeSet_disjoint_V Γ (hC.edgeSet_mono hw) hz hzT.2⟩
+  obtain ⟨z, hz, hzD, hzOut⟩ := (isPreconnected_closed_iff.mp hconn)
+    D (closure (Γ.drawing.U \ D)) hD.isCompact.isClosed isClosed_closure hcover
+    ⟨x, hpoint he hx, heD hx⟩ ⟨y, hpoint hfC hy, subset_closure ⟨hdraw (hpoint hfC hy).1, hyD⟩⟩
+  exact hz.2 (closure_outside_cut Γ hD hn ⟨hzOut, hzD⟩)
 
 private theorem circle_arc_line {f : Circle → EuclideanPlane}
     (hf : Continuous f) (hi : Function.Injective f) {a b : Circle} (hab : a ≠ b) :

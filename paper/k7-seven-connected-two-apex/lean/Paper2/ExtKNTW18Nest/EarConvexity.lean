@@ -85,6 +85,39 @@ theorem ear_agrees_with_ring_near_bank {ι : Type*} {D R : Set EuclideanPlane}
     have hz' : z ∈ c i ∪ M := hcover ▸ hz
     exact F.c_subset_discBd hD hi (hz'.resolve_right hzW.2)
 
+/-- For an exterior ear contained in a ring disc, the new cut has the
+ring's local side along the open new bank. -/
+theorem ear_inside_ring_agrees_near_bank {D R L A B c : Set EuclideanPlane}
+    {x y : EuclideanPlane} (H : EarData D c L A B x y) (hR : IsClosedDisc R)
+    (hLR : L ⊆ R) (hcR : c ⊆ discBd R) {p : EuclideanPlane} (hp : p ∈ c \ {x, y}) :
+    ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ (D ∪ L) = U ∩ R := by
+  obtain ⟨M, hM, hmeet, hcover⟩ := exists_complement_line hR.isOArc_discBd H.line H.ne hcR
+  let W := Dᶜ ∩ Mᶜ
+  have hpW : p ∈ W := ⟨Set.disjoint_left.mp H.disjoint_open hp,
+    fun h => hp.2 (hmeet ▸ ⟨hp.1, h⟩)⟩
+  obtain ⟨U, hU, hpU, heq⟩ := locally_inside_of_shared_boundary hR H.disc hLR
+    (H.disc₀.isCompact.isClosed.isOpen_compl.inter hM.isCompact.isClosed.isOpen_compl)
+    (W := W) (fun z hz => H.bdL ▸ Or.inr ((hcover ▸ hz.2 : z ∈ c ∪ M).resolve_right hz.1.2))
+    (fun z hz => hcR ((H.bdL ▸ hz.2 : z ∈ A ∪ c).resolve_left
+      (fun h => hz.1.1 (discBd_subset _ (H.A_subset h))))) hpW (H.bdL ▸ Or.inr hp.1)
+  refine ⟨U ∩ W, hU.inter (H.disc₀.isCompact.isClosed.isOpen_compl.inter
+    hM.isCompact.isClosed.isOpen_compl), ⟨hpU, hpW⟩, ?_⟩
+  ext z
+  exact ⟨fun ⟨hz, hz'⟩ => ⟨hz, (heq.symm ▸ ⟨hz.1, hz'.resolve_left hz.2.1⟩ : z ∈ U ∩ R).2⟩,
+    fun ⟨hz, hz'⟩ => ⟨hz, Or.inr (heq ▸ ⟨hz.1, hz'⟩ : z ∈ U ∩ L).2⟩⟩
+
+/-- Removing the interior of a cap contained in the ring disc leaves
+the opposite local side along the exposed bank. -/
+theorem no_side_agreement_after_removing_inner_cap {K R L : Set EuclideanPlane}
+    (hL : IsClosedDisc L) (hLR : L ⊆ R) (hdisj : Disjoint (interior L) K)
+    {p : EuclideanPlane} (hp : p ∈ L) :
+    ¬ ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ K = U ∩ R := by
+  rintro ⟨U, hU, hpU, heq⟩
+  obtain ⟨x, hxU, hxL⟩ := mem_closure_iff.mp
+    ((closure_interior_of_isClosedDisc hL).symm ▸ hp) U hU hpU
+  exact Set.disjoint_left.mp hdisj hxL
+    (heq.symm ▸ (show x ∈ U ∩ R from ⟨hxU, hLR (interior_subset hxL)⟩)).2
+
 variable {V E : Type} {G : Graph V E}
 
 private theorem edge_mem_bank_of_inc_interior (Γ : GraphDrawing G EuclideanPlane)
