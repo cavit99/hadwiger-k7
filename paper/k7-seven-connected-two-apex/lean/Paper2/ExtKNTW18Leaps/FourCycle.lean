@@ -42,7 +42,7 @@ private theorem no_tip_has_ordinary_contact {i : Fin 3} {u : V}
 /-- Replacing one of the two circuit sections by the ear followed by
 the spoke tail gives a circuit. The simple host supplies looplessness
 for the edge-disjointness check. -/
-private theorem circuit_of_spoke_ear {P B T : Graph V E} {c u : V} {i : Fin 3}
+theorem circuit_of_spoke_ear {P B T : Graph V E} {c u : V} {i : Fin 3}
     (hs : S.G.Simple) (hP : F.Ear P c u)
     (hB : IsGraphPathWithEnds F.cycle B c (F.tip i))
     (hT : IsGraphPathWithEnds (F.spoke i) T u (F.tip i))
@@ -100,7 +100,7 @@ private theorem four_cycle_vertices {c : V} (h₄ : V(F.cycle).ncard = 4)
   rw [ncard_insert_of_notMem hne, ncard_range_of_injective F.tip_injective, Nat.card_fin, h₄]
 
 
-private theorem keep_spoke_at_replacement {P B T : Graph V E} {c u : V} {i j : Fin 3}
+theorem keep_spoke_at_replacement {P B T : Graph V E} {c u : V} {i j : Fin 3}
     (hP : F.Ear P c u)
     (hB : IsGraphPathWithEnds F.cycle B c (F.tip i))
     (hT : IsGraphPathWithEnds (F.spoke i) T u (F.tip i))
@@ -115,7 +115,7 @@ private theorem keep_spoke_at_replacement {P B T : Graph V E} {c u : V} {i j : F
     exact (Set.disjoint_left.mp (F.disjoint hji) hz (e.symm ▸ hu)).elim
   · exact (Set.disjoint_left.mp (F.disjoint hji) hz (hT.le.vertexSet_mono hTz)).elim
 
-private theorem prefix_to_replacement {P B T R : Graph V E} {c u : V} {i : Fin 3}
+theorem prefix_to_replacement {P B T R : Graph V E} {c u : V} {i : Fin 3}
     (hP : F.Ear P c u)
     (hB : IsGraphPathWithEnds F.cycle B c (F.tip i))
     (hT : IsGraphPathWithEnds (F.spoke i) T u (F.tip i))
@@ -133,7 +133,7 @@ private theorem prefix_to_replacement {P B T R : Graph V E} {c u : V} {i : Fin 3
   · exact hP.spoke_contact i ⟨hf, hR.le.vertexSet_mono hz⟩
   · exact hRT ▸ ⟨hz, hf⟩
 
-private theorem replacement_contact {P B T R : Graph V E} {c u : V} {i : Fin 3}
+theorem replacement_contact {P B T R : Graph V E} {c u : V} {i : Fin 3}
     (hP : F.Ear P c u)
     (hB : IsGraphPathWithEnds F.cycle B c (F.tip i))
     (hT : IsGraphPathWithEnds (F.spoke i) T u (F.tip i))

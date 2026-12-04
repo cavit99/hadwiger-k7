@@ -32,6 +32,7 @@ public import Paper2.ExtKNTW18Leaps.FrameShortening
 public import Paper2.ExtKNTW18Leaps.TerminalExchange
 public import Paper2.ExtKNTW18Leaps.FourCycleCut
 public import Paper2.ExtKNTW18Leaps.FinalOuterExchange
+public import Paper2.ExtKNTW18Leaps.CircuitExchange
 public import Paper2.ExtKNTW18Leaps.GapSlide
 public import Paper2.ExtKNTW18Leaps.TriangleCrossElimination
 import Paper2.ExtKNTW18Leaps.EndpointExample
