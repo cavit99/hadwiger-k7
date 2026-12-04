@@ -73,6 +73,95 @@ theorem clockwise_map_of_increasing {n : ℕ} {t : Fin n → V}
   intro i
   simp [e, f]
 
+/-- Deleting ordinary bumps from a leap preserves the clockwise order
+and the actual paths of the retained bumps. -/
+theorem Leap.restrict {k m : ℕ} (L : Leap S k) (f : Fin (m + 1) → Fin (k + 1))
+    (hf : StrictMono f) (hzero : f 0 = 0) :
+    ∃ M : Leap S m, ∀ i, M.path i = L.path (f i) ∧
+      M.left i = L.left (f i) ∧ M.right i = L.right (f i) := by
+  let g (p : Fin (2 * (m + 1))) : Fin (2 * (k + 1)) :=
+    if h : p.val < m + 1 then leapLeft (f ⟨p.val, h⟩)
+    else if h' : p.val = m + 1 then leapRight 0
+    else leapRight (f ⟨2 * (m + 1) - p.val, by have := p.isLt; omega⟩)
+  have gl (i : Fin (m + 1)) : g (leapLeft i) = leapLeft (f i) := by
+    have hi : (leapLeft i).val < m + 1 := i.isLt
+    simp only [g, dite_eq_left hi]
+    rfl
+  have gr (i : Fin (m + 1)) : g (leapRight i) = leapRight (f i) := by
+    by_cases hi : i = 0
+    · subst i
+      simp [g, Leap.right_zero, hzero]
+    have hval := Leap.right_val hi
+    have hpos : 0 < i.val := Nat.pos_of_ne_zero fun e => hi (Fin.ext e)
+    have hsmall := i.isLt
+    have hi₁ : ¬ (leapRight i).val < m + 1 := by omega
+    have hi₂ : (leapRight i).val ≠ m + 1 := by omega
+    simp only [g, dite_eq_right hi₁, dite_eq_right hi₂]
+    congr 2
+    apply Fin.ext
+    change 2 * (m + 1) - (leapRight i).val = i.val
+    omega
+  have classify (p : Fin (2 * (m + 1))) :
+      (∃ i, p = leapLeft i) ∨ ∃ i, p = leapRight i := by
+    by_cases hp : p.val < m + 1
+    · exact Or.inl ⟨⟨p.val, hp⟩, rfl⟩
+    by_cases h : p.val = m + 1
+    · exact Or.inr ⟨0, Fin.ext (h.trans Leap.right_zero.symm)⟩
+    let i : Fin (m + 1) := ⟨2 * (m + 1) - p.val, by omega⟩
+    have hi : i ≠ 0 := by
+      intro e
+      have hv := congrArg Fin.val e
+      change 2 * (m + 1) - p.val = 0 at hv
+      have := p.isLt
+      omega
+    exact Or.inr ⟨i, Fin.ext (by rw [Leap.right_val hi]; dsimp [i]; omega)⟩
+  have ltr {d : ℕ} (i j : Fin (d + 1)) : leapLeft i < leapRight j := by
+    change i.val < (leapRight j).val
+    have hi := i.isLt
+    have hj := j.isLt
+    rcases eq_or_ne j 0 with rfl | h
+    · simpa only [Leap.right_zero] using hi
+    · rw [Leap.right_val h]
+      omega
+  have rightOrder {d : ℕ} {i j : Fin (d + 1)} (hi : i ≠ 0) (hj : j ≠ 0) :
+      leapRight i < leapRight j ↔ j < i := by
+    have hb := i.isLt
+    have hb' := j.isLt
+    simp only [Fin.lt_def, Leap.right_val hi, Leap.right_val hj]
+    omega
+  have rightFirst {d : ℕ} {i : Fin (d + 1)} (hi : i ≠ 0) : leapRight 0 < leapRight i := by
+    have := i.isLt
+    simp only [Fin.lt_def, Leap.right_zero, Leap.right_val hi]
+    omega
+  have hg : StrictMono g := by
+    intro p q hpq
+    rcases classify p with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> rcases classify q with ⟨j, rfl⟩ | ⟨j, rfl⟩
+    · rw [gl, gl]
+      exact hf hpq
+    · rw [gl, gr]
+      exact ltr _ _
+    · exact ((ltr j i).not_gt hpq).elim
+    · rw [gr, gr]
+      have hj : j ≠ 0 := by
+        rintro rfl
+        by_cases hi : i = 0
+        · exact hpq.ne (congrArg leapRight hi)
+        · exact (rightFirst hi).not_gt hpq
+      have hfne {i} (hi : i ≠ 0) : f i ≠ 0 := hzero ▸ hf.injective.ne hi
+      by_cases hi : i = 0
+      · subst i
+        rw [hzero]
+        exact rightFirst (hfne hj)
+      · exact (rightOrder (hfne hi) (hfne hj)).mpr (hf ((rightOrder hi hj).mp hpq))
+  have hclock : S.Ω.IsClockwiseSeq (List.ofFn (L.feet ∘ g)) := by
+    rw [← List.map_ofFn]
+    exact clockwise_map_of_increasing L.clockwise (List.pairwise_ofFn.mpr hg)
+  refine ⟨⟨L.feet ∘ g, L.path ∘ f, hclock, ?_, fun _ _ h => L.disjoint (hf.injective.ne h)⟩, ?_⟩
+  · intro i
+    simpa only [Function.comp_apply, gl, gr] using L.bump (f i)
+  · intro i
+    exact ⟨rfl, congrArg L.feet (gl i), congrArg L.feet (gr i)⟩
+
 private theorem clockwise_triple_of_increasing {n : ℕ} {t : Fin n → V}
     (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) {a b c : Fin n} (hab : a < b) (hbc : b < c) :
     S.Ω.IsClockwise3 (t a) (t b) (t c) := by
