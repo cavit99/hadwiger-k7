@@ -108,6 +108,22 @@ theorem coreInDisc_le (hcomp : S.IsComposition U N) (P : Presentation N) (D : Se
     coreInDisc S U P D ≤ S.G := subgraphUnion_le hcomp.1.1.1
     ((graphInDisc_le P.Γ D).trans hcomp.1.1.2.1)
 
+/-- Shrinking the cut only removes vertices and edges from its core. -/
+theorem coreInDisc_mono (hcomp : S.IsComposition U N) (P : Presentation N)
+    {K D : Set EuclideanPlane} (hK : IsClosed K) (hD : IsClosed D) (hKD : K ⊆ D) :
+    coreInDisc S U P K ≤ coreInDisc S U P D := by
+  have hKN := graphInDisc_le P.Γ K
+  have hDN := graphInDisc_le P.Γ D
+  have hle : graphInDisc P.Γ K ≤ graphInDisc P.Γ D := by
+    refine (Compatible.of_le_le hKN hDN).le_iff.mpr ⟨fun _ hv => ⟨hv.1, hv.2.trans hKD⟩, ?_⟩
+    rw [edgeSet_graphInDisc P.Γ hK, edgeSet_graphInDisc P.Γ hD]
+    exact fun _ he => ⟨he.1, he.2.trans hKD⟩
+  have hU := hcomp.1.1.1
+  have hKS := hKN.trans hcomp.1.1.2.1
+  have hDS := hDN.trans hcomp.1.1.2.1
+  exact (subgraphUnion_le_iff hU hKS (coreInDisc_le hcomp P D)).mpr
+    ⟨le_subgraphUnion_left hU hDS, hle.trans (le_subgraphUnion_right hU hDS)⟩
+
 theorem coreInDisc_union (hcomp : S.IsComposition U N) (P : Presentation N)
     {D L : Set EuclideanPlane} (hD : IsClosedDisc D) (hn : IsNormal P.Γ D) (hL : IsClosed L) :
     coreInDisc S U P (D ∪ L) = subgraphUnion S.G (coreInDisc S U P D) (graphInDisc P.Γ L) := by

@@ -115,6 +115,29 @@ theorem ringWeight_le_of_disjoint_edges (P : Presentation N) {s : ℕ}
     fun p hp => (frontier_union_iff_of_notMem hL (hoff hp)).mpr (hfront hp),
     fun p hp => (agrees_locally_union_iff hL (hoff hp)).mp (hside p hp)⟩
 
+/-- A positively weighted frontier edge disjoint from the removed disc
+retains its weight after deletion. -/
+theorem ringWeight_le_after_deletion (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ i, C i ≤ N.G) {K L : Set EuclideanPlane} (hL : IsClosed L) {u v : V}
+    (havoid : ∀ e, N.G.IsLink e u v → graphDrawingEdgeSet P.Γ e ⊆ frontier (K ∪ L) →
+      Disjoint (graphDrawingEdgeSet P.Γ e) L) :
+    ringWeight P C R (K ∪ L) s(u, v) ≤ ringWeight P C R K s(u, v) := by
+  classical
+  unfold ringWeight
+  apply Finset.sup_mono
+  intro i hi
+  obtain ⟨a, b, e, hab, heq, he, hfront, hside⟩ := (Finset.mem_filter.mp hi).2
+  have hlink : N.G.IsLink e u v := by
+    rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact he.mono (hC i)
+    · exact he.symm.mono (hC i)
+  have hoff {z} (hz : z ∈ graphDrawingEdgeSet P.Γ e) : z ∉ L :=
+    Set.disjoint_left.mp (havoid e hlink hfront) hz
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, a, b, e, hab, heq, he,
+    fun z hz => (frontier_union_iff_of_notMem hL (hoff hz)).mp (hfront hz),
+    fun z hz => (agrees_locally_union_iff hL (hoff hz)).mpr (hside z hz)⟩
+
 /-- An edge on the old bank of a contained ear has smaller weight than
 the new bank. This also applies to a pair without a boundary edge. -/
 theorem ringWeight_lt_of_old_bank (P : Presentation N) {s : ℕ}
@@ -315,6 +338,41 @@ private theorem disjoint_of_outside_bank {N : Neighborhood V E} (P : Presentatio
   rw [interior_eq_discInt_plane (hR j)] at hzInt
   exact hzInt.2 hzR
 
+/-- An old frontier edge meets the deleted cap precisely when it runs
+along the deleted bank. A contact at a bank end does not meet the open edge. -/
+theorem old_frontier_edge_meets_cap_iff (P : Presentation N)
+    {K L c A B : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData K A L c B x y)
+    (hfeet : {x, y} ⊆ P.Γ.drawing.V) {e : E} (he : e ∈ E(N.G))
+    (hfront : graphDrawingEdgeSet P.Γ e ⊆ frontier (K ∪ L)) :
+    (graphDrawingEdgeSet P.Γ e ∩ L).Nonempty ↔ graphDrawingEdgeSet P.Γ e ⊆ A := by
+  have hbd : graphDrawingEdgeSet P.Γ e ⊆ discBd (K ∪ L) :=
+    (frontier_eq_discBd_plane H.discW ▸ hfront)
+  constructor
+  · rintro ⟨z, hze, hzL⟩
+    have hzA : z ∈ A := by
+      rcases H.bdW ▸ hbd hze with hzB | hzA
+      · have hzc : z ∈ c := H.L_inter ▸ ⟨hzL, discBd_subset _ (H.B_subset hzB)⟩
+        exact (edgeSet_disjoint_V P.Γ he hze (hfeet (H.inter ▸ ⟨hzc, hzB⟩))).elim
+      · exact hzA
+    exact edge_in_bank P.Γ H.discW H.line H.ne
+      (H.bdW.symm ▸ subset_union_right) hfeet he hbd ⟨z, hze, hzA⟩
+  · intro h
+    obtain ⟨z, hz⟩ := (graphDrawingEdgeSet_mem P.Γ he).2.2.1.isConnected.nonempty
+    exact ⟨z, hz, H.c_subset_L (h hz)⟩
+
+/-- The exposed ring edge counts on the frontier after deleting the
+outside cap. -/
+theorem outside_cap_pair_mem (P : Presentation N)
+    {C : Graph V E} (hC : C ≤ N.G)
+    {K R L c A B : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData K A L c B x y)
+    (hR : IsClosedDisc R) (hc : c ⊆ discBd R) (hout : interior L ⊆ Rᶜ)
+    (hfeet : {x, y} ⊆ P.Γ.drawing.V) {u v : V} {e : E}
+    (hne : u ≠ v) (he : C.IsLink e u v) (hec : graphDrawingEdgeSet P.Γ e ⊆ c) :
+    s(u, v) ∈ ringBoundaryPairs P K R C :=
+  ⟨u, v, e, hne, rfl, he, hec.trans ((frontier_eq_discBd_plane H.disc₀).symm ▸ H.A_subset),
+    fun _ hz => outside_cap_agrees_near_bank H hR hc hout
+      ⟨hec hz, fun h => edgeSet_disjoint_V P.Γ (he.mono hC).edge_mem hz (hfeet h)⟩⟩
+
 /-- Deleting an outside cap improves the ring score when the deletion
 preserves every higher ring edge counted on the old frontier. -/
 theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s → Graph V E}
@@ -350,8 +408,7 @@ theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s →
   have hopen {z} (hz : z ∈ graphDrawingEdgeSet P.Γ e) : z ∈ c \ {x, y} :=
     ⟨hec hz, fun h => edgeSet_disjoint_V P.Γ heL.edge_mem hz (hfeet h)⟩
   have hpair : s(u, v) ∈ ringBoundaryPairs P K (R i) (C i) :=
-    ⟨u, v, e, hne, rfl, he, hec.trans ((frontier_eq_discBd_plane H.disc₀).symm ▸ H.A_subset),
-      fun _ hz => outside_cap_agrees_near_bank H (hR i) hc hout (hopen hz)⟩
+    outside_cap_pair_mem P (hC i) H (hR i) hc hout hfeet hne he hec
   have hnew : s(u, v) ∉ ringBoundaryPairs P (K ∪ L) (R i) (C i) := by
     rintro ⟨a, b, f, _, hab, hf, hfD, _⟩
     have hfG : N.G.IsLink f u v := by
@@ -372,6 +429,27 @@ theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s →
       H.disc₀.isCompact.isClosed
   · exact ncard_lt_ncard (ssubset_iff_subset_ne.mpr ⟨hkeep le_rfl, fun h => hnew (h.symm ▸ hpair)⟩)
       (((N.finite_V.prod N.finite_V).image _).subset (ringBoundaryPairs_subset P _ _ (hC i)))
+
+/-- For an outside-cap deletion, higher scores are protected as soon as
+the deleted bank has no counted edge of a higher ring. -/
+theorem outside_cap_improves_score_of_no_higher_bank_edge (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ j, C j ≤ N.G) (hR : ∀ j, IsClosedDisc (R j))
+    (hbd : ∀ j, discBd (R j) = graphDrawingSubgraphU P.Γ (C j))
+    (hnest : ∀ j k, j < k → R j ⊆ interior (R k)) (hsimple : IsSimpleGraph N.G)
+    {K L c A B : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData K A L c B x y)
+    {i : Fin s} (hc : c ⊆ discBd (R i)) (hout : interior L ⊆ (R i)ᶜ)
+    (hfeet : {x, y} ⊆ P.Γ.drawing.V)
+    (hbank : ∀ j > i, ∀ e ∈ E(C j), graphDrawingEdgeSet P.Γ e ⊆ A →
+      ¬ ∀ z ∈ graphDrawingEdgeSet P.Γ e, ∃ O, IsOpen O ∧ z ∈ O ∧ O ∩ (K ∪ L) = O ∩ R j)
+    {u v : V} {e : E} (he : (C i).IsLink e u v) (hec : graphDrawingEdgeSet P.Γ e ⊆ c) :
+    toColex (fun j : Fin s => (ringBoundaryPairs P (K ∪ L) (R j) (C j)).ncard) <
+      toColex (fun j : Fin s => (ringBoundaryPairs P K (R j) (C j)).ncard) := by
+  apply outside_cap_improves_score P hC hR hbd hnest hsimple H hc hout hfeet _ he hec
+  intro j hj f hf hfront hside
+  rw [Set.disjoint_iff_inter_eq_empty, ← not_nonempty_iff_eq_empty,
+    old_frontier_edge_meets_cap_iff P H hfeet ((hC j).edgeSet_mono hf) hfront]
+  exact fun h => hbank j hj f hf h hside
 
 /-- A normal disc with a clockwise boundary enumeration and occurrence
 arcs that obey the ring-dependent budget at every cyclic gap. -/

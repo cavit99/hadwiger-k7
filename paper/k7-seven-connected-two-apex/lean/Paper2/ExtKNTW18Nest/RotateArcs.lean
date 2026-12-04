@@ -34,6 +34,76 @@ private theorem mem_gaps_iff {a b i : Fin (n + 1)} : i ∈ arcGaps a b ↔ i - a
   all_goals simp only [mem_Ico, mem_Ici, mem_Iio, mem_union, Fin.le_def, Fin.lt_def] at *
   all_goals have := a.isLt; have := b.isLt; have := i.isLt; omega
 
+/-- An occurrence arc meets both bags at a cyclic gap if it traverses
+the gap or traverses every other gap. -/
+theorem adjacent_slots_iff {a b j : Fin (n + 1)} :
+    j ∈ arcSlots a b ∧ j + 1 ∈ arcSlots a b ↔
+      j ∈ arcGaps a b ∨ ∀ k ≠ j, k ∈ arcGaps a b := by
+  have hadd : j + 1 - a = j - a + 1 := by abel
+  rw [mem_slots_iff, mem_slots_iff, hadd, mem_gaps_iff]
+  constructor
+  · rintro ⟨hle, hnext⟩
+    rcases hle.lt_or_eq with hlt | he
+    · exact Or.inl hlt
+    · right
+      have hlast : j - a = Fin.last n := by
+        by_contra h
+        have hval : (j - a).val + 1 < n + 1 := by
+          have hle := Fin.le_last (j - a)
+          have hne := Fin.val_ne_of_ne h
+          simp only [Fin.le_def, Fin.val_last] at hle hne
+          omega
+        rw [← he, Fin.le_def, Fin.val_add_one_of_lt' hval] at hnext
+        omega
+      intro k hk
+      rw [mem_gaps_iff, ← he, hlast]
+      exact lt_of_le_of_ne (Fin.le_last _) fun hk' => hk
+        (by simpa only [sub_add_cancel] using congrArg (· + a) (hk'.trans hlast.symm))
+  · rintro (h | h)
+    · exact ⟨h.le, Fin.add_one_le_of_lt h⟩
+    · have hlast : Fin.last n = j - a := by
+        by_contra hn
+        have hbad := mem_gaps_iff.mp (h (Fin.last n + a) (by
+          intro he
+          exact hn (by rw [← he, add_sub_cancel_right])))
+        rw [add_sub_cancel_right] at hbad
+        exact hbad.not_ge (Fin.le_last _)
+      have hb : b - a = Fin.last n := by
+        by_contra hn
+        exact (lt_irrefl (b - a)) (mem_gaps_iff.mp (h b (fun he => hn (he ▸ hlast.symm))))
+      rw [← hlast, hb, Fin.last_add_one]
+      exact ⟨le_rfl, Fin.zero_le _⟩
+
+/-- An empty gap removes the second possibility at every other gap.
+Here the bag intersection is exactly the set charged by the arc budget. -/
+theorem adjacent_slots_eq_traversers_of_empty_gap (a : BoundaryArcs V n)
+    {X : Set V} {j k : Fin (n + 1)} (hk : k ≠ j)
+    (hempty : a.traversers X k = ∅) :
+    {v ∈ X | j ∈ a.slots v ∧ j + 1 ∈ a.slots v} = a.traversers X j := by
+  ext v
+  simp only [mem_ofPred_eq, BoundaryArcs.slots, BoundaryArcs.traversers, BoundaryArcs.gaps,
+    adjacent_slots_iff]
+  exact ⟨fun ⟨hv, h⟩ => ⟨hv, h.resolve_right fun hb =>
+    (hempty ▸ (show v ∈ a.traversers X k from ⟨hv, hb k hk⟩) : v ∈ (∅ : Set V)).elim⟩,
+    fun ⟨hv, h⟩ => ⟨hv, Or.inl h⟩⟩
+
+/-- With an empty gap, a uniform bound on the traversers is also a
+uniform bound on literal intersections of distinct adjacent bags. -/
+theorem adjacent_bag_intersections_le (a : BoundaryArcs V n) {X : Set V} (hX : X.Finite)
+    {d : ℕ} {k : Fin (n + 1)} (hempty : a.traversers X k = ∅)
+    (hbound : ∀ j, (a.traversers X j).ncard ≤ d)
+    (j : Fin (n + 1)) (hj : j ≠ j + 1) :
+    {v ∈ X | j ∈ a.slots v ∧ j + 1 ∈ a.slots v}.ncard ≤ d := by
+  by_cases h : k = j
+  · subst k
+    refine (ncard_le_ncard ?_ (hX.subset (fun _ hv => hv.1))).trans (hbound (j + 1))
+    rintro v ⟨hv, hslots⟩
+    have hgap : j ∉ a.gaps v := fun hg =>
+      (hempty ▸ (show v ∈ a.traversers X j from ⟨hv, hg⟩) : v ∈ (∅ : Set V)).elim
+    exact ⟨hv, ((adjacent_slots_iff.mp hslots).resolve_left hgap) (j + 1) hj.symm⟩
+  · rw [adjacent_slots_eq_traversers_of_empty_gap a h hempty]
+    exact hbound j
+
 /-- Change which slot is first, to place the old bank of a band at the
 start of the enumeration. Every gap retains exactly its old traversers. -/
 theorem rotate_arc_assignment (a : BoundaryArcs V n) (k : Fin (n + 1)) :

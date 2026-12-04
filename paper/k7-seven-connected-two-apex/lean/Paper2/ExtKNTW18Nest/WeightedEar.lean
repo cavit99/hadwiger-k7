@@ -135,6 +135,18 @@ theorem WeightedCut.exists_arcs_for_enumeration {P : Presentation N} {s d : ℕ}
   rw [← hzt, ← hd]
   exact ⟨Z.arcs, Z.covers, Z.root, Z.gap⟩
 
+/-- The pointwise weighted bound is a literal intersection bound at
+each gap other than an empty gap of the same assignment. -/
+theorem WeightedCut.adjacent_bag_intersection_le {P : Presentation N} {s d : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) {j k : Fin (W.n + 1)} (hk : k ≠ j)
+    (hempty : W.arcs.traversers V(coreInDisc S U P W.disc) k = ∅) :
+    {v ∈ V(coreInDisc S U P W.disc) |
+      j ∈ W.arcs.slots v ∧ j + 1 ∈ W.arcs.slots v}.ncard ≤
+      d + 2 * ringWeight P C R W.disc s(W.t j, W.t (j + 1)) := by
+  rw [adjacent_slots_eq_traversers_of_empty_gap W.arcs hk hempty]
+  exact W.gap j
+
 private theorem edge_on_bank (Γ : GraphDrawing G EuclideanPlane)
     {A B : Set EuclideanPlane} {x y : EuclideanPlane}
     (hA : IsClosed A) (hB : IsLineWithEnds B x y) (hAB : A ∩ B = {x, y})
@@ -182,8 +194,12 @@ private theorem val_next_of_lt {n : ℕ} (j : Fin (n + 1)) (hj : j.val < n) :
     (j + 1).val = j.val + 1 := by
   exact Fin.val_add_one_of_lt' (by omega)
 
-private theorem old_bank_edge (Γ : GraphDrawing G EuclideanPlane)
-    {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+/-- A frontier edge between consecutive feet lies in the bank that
+contains the corresponding gap, provided there are at least three feet. -/
+theorem frontier_edge_of_bank_gap (Γ : GraphDrawing G EuclideanPlane)
+    {D A B : Set EuclideanPlane} (hD : IsClosedDisc D) {x y : EuclideanPlane}
+    (hlineA : IsLineWithEnds A x y) (hlineB : IsLineWithEnds B x y)
+    (hunion : A ∪ B = discBd D) (hinter : A ∩ B = {x, y})
     (hfeet : {x, y} ⊆ Γ.drawing.V) {p tail : ℕ} (hsize : 2 ≤ p + tail)
     (t : Fin (p + tail + 1) → V) (ht : Function.Injective t)
     (htV : ∀ j, t j ∈ V(G)) (htbd : ∀ j, vertexPt Γ (t j) ∈ discBd D)
@@ -205,16 +221,16 @@ private theorem old_bank_edge (Γ : GraphDrawing G EuclideanPlane)
     · by_cases h : k.val = p
       · have heq : k = bankIndex tail (Fin.last p) := Fin.ext h
         rw [heq, show a (bankIndex tail (Fin.last p)) = y from hy]
-        exact H.lineB.right_mem
-      · exact (show a k ∈ A ∪ B from H.union.symm ▸ htbd k).resolve_left
+        exact hlineB.right_mem
+      · exact (show a k ∈ A ∪ B from hunion.symm ▸ htbd k).resolve_left
           (fun heq => h (le_antisymm ((hA k).mp heq) hk))
     · rw [show a 0 = x from hx]
-      exact H.lineB.left_mem
+      exact hlineB.left_mem
   have hnA {k : Fin (p + tail + 1)} (hk : p < k.val) : a k ∉ A :=
     fun hz => hk.not_ge ((hA k).mp hz)
   have hnB {k : Fin (p + tail + 1)} (hk : 0 < k.val) (hk' : k.val < p) : a k ∉ B := by
     intro heq
-    exact (hxy (H.inter ▸ ⟨(hA k).mpr hk'.le, heq⟩)).elim hk.ne' hk'.ne
+    exact (hxy (hinter ▸ ⟨(hA k).mpr hk'.le, heq⟩)).elim hk.ne' hk'.ne
   have hne : t j ≠ t (j + 1) := by
     intro heq
     have hj := ht heq
@@ -228,11 +244,11 @@ private theorem old_bank_edge (Γ : GraphDrawing G EuclideanPlane)
       rw [val_next_of_lt j h'] at he
       omega
   have he' : graphDrawingEdgeSet Γ e ⊆ A ∪ B :=
-    H.union.symm ▸ (frontier_eq_discBd_plane H.disc₀ ▸ hebd)
+    hunion.symm ▸ (frontier_eq_discBd_plane hD ▸ hebd)
   constructor
   · intro hj
     have hnext := val_next_of_lt j (by omega)
-    apply edge_on_bank Γ H.lineA.isCompact.isClosed H.lineB H.inter hfeet he hne he'
+    apply edge_on_bank Γ hlineA.isCompact.isClosed hlineB hinter hfeet he hne he'
       ((hA j).mpr hj.le) ((hA (j + 1)).mpr (by omega))
     by_cases hj0 : j.val = 0
     · by_cases hp1 : p = 1
@@ -248,7 +264,7 @@ private theorem old_bank_edge (Γ : GraphDrawing G EuclideanPlane)
       · exact Or.inr (h ▸ Fin.last_add_one _)
       · have h' : j.val < p + tail := lt_of_le_of_ne (Nat.le_of_lt_succ j.isLt) (Fin.val_ne_of_ne h)
         exact Or.inl (by rw [val_next_of_lt j h']; omega)
-    apply edge_on_bank Γ H.lineB.isCompact.isClosed H.lineA (inter_comm A B ▸ H.inter) hfeet he hne
+    apply edge_on_bank Γ hlineB.isCompact.isClosed hlineA (inter_comm A B ▸ hinter) hfeet he hne
       (union_comm A B ▸ he') (hB j (Or.inl hj)) (hB (j + 1) hnext)
     by_cases htail : tail = 0
     · let k : Fin (p + tail + 1) := ⟨1, by omega⟩
@@ -259,7 +275,9 @@ private theorem old_bank_edge (Γ : GraphDrawing G EuclideanPlane)
       · exact Or.inr (Or.inl (hnA (by rw [val_next_of_lt j (by omega)]; omega)))
       · exact Or.inl (hnA (by omega))
 
-private theorem matching_tail_pairs {p q tail : ℕ} (t : Fin (p + tail + 1) → V)
+/-- Matched complementary banks have the same pairs at their gaps,
+including the gap that returns to the first slot. -/
+theorem matching_tail_pairs {p q tail : ℕ} (t : Fin (p + tail + 1) → V)
     (w : Fin (q + tail + 1) → V) (hfirst : t 0 = w 0)
     (hout : ∀ (i : Fin (p + tail + 1)) (j : Fin (q + tail + 1)),
       p ≤ i.val → j.val = q + (i.val - p) → t i = w j)
@@ -349,7 +367,8 @@ theorem weighted_splice_of_contained_ear (hcomp : S.IsComposition U N)
       have ha : t j ∈ {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ A} :=
         hold ▸ ⟨k, congrArg t he⟩
       exact ha.2 ((mem_vertexSet_iff P.Γ (htV j)).mpr rfl)
-  have hol := old_bank_edge P.Γ H hfeet hsize t ht htV htbd hbank hx hy
+  have hol := frontier_edge_of_bank_gap P.Γ H.disc₀ H.lineA H.lineB H.union H.inter
+    hfeet hsize t ht htV htbd hbank hx hy
   have hu j (hj : j.val < p) : ringWeight P C R D s(t j, t (j + 1)) ≤ i.val :=
     ringWeight_lt_of_old_bank P hC hR hbd hnest H hL (fun _ he hf => (hol j he hf).1 hj)
   have hstay j (hj : p ≤ j.val) :

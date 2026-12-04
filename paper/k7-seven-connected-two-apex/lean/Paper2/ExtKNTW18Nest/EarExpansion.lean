@@ -17,7 +17,9 @@ def IsNormal (Γ : GraphDrawing G EuclideanPlane) (D : Set EuclideanPlane) : Pro
   ∀ e ∈ E(G), (graphDrawingEdgeSet Γ e ∩ frontier D).Nonempty →
     graphDrawingEdgeSet Γ e ⊆ frontier D
 
-private theorem edge_in_bank (Γ : GraphDrawing G EuclideanPlane)
+/-- An open edge on a disc frontier stays on one bank when the bank ends
+are drawn vertices. -/
+theorem edge_in_bank (Γ : GraphDrawing G EuclideanPlane)
     {D L : Set EuclideanPlane} (hD : IsClosedDisc D) {x y : EuclideanPlane}
     (hL : IsLineWithEnds L x y) (hne : x ≠ y) (hLD : L ⊆ discBd D)
     (hfeet : {x, y} ⊆ Γ.drawing.V) {e : E} (he : e ∈ E(G))
