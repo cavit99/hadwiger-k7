@@ -245,7 +245,7 @@ theorem cross_walks_use_vortex {S V : Type} [TopologicalSpace S] [T2Space S] {G 
   obtain ⟨heV, hfV⟩ := crossing_edges_mem_vortex hClean hne hzE hzF hz
   exact ⟨⟨e, heV, he⟩, ⟨f, hfV, hf⟩⟩
 
-private theorem junction_mem_cycle {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+theorem junction_mem_cycle {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
     {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω} (C : R.GroundedCycle)
     (j : Fin C.blocks) : C.junction j ∈ C.vertices := by
   have hNil : ¬ (C.path j).Nil := by

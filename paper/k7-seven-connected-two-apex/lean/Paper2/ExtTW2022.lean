@@ -54,3 +54,8 @@ public import Paper2.ExtTW2022.GraphLinkageWidth
 public import Paper2.ExtTW2022.CrossReturns
 public import Paper2.ExtTW2022.CrossPackingOrder
 public import Paper2.ExtTW2022.Lemma31Drawn
+public import Paper2.ExtTW2022.GroundedRerouting
+public import Paper2.ExtTW2022.GroundedMixedDrawing
+public import Paper2.ExtTW2022.GroundedNestReplacement
+public import Paper2.ExtTW2022.CellPathSections
+public import Paper2.ExtTW2022.TransactionDisc

@@ -281,7 +281,7 @@ theorem PresentedCylindricalExterior.exists_presented_nest_of_spaced_cycles {S V
       ∀ j, K j ⊆ A.presentation.Δ := by
   classical
   choose C hC hCV hCE hCU using fun j => A.exists_circuit_of_groundedCycle (N.cycle (pick j))
-  choose D hD hDE hDU hDV using fun j => exists_disc_of_drawn_grounded_cycle hS hClean
+  choose D hD hDE hDU hDV _ using fun j => exists_disc_of_drawn_grounded_cycle hS hClean
     (N.cycle (pick j)) (N.disk_closed (pick j)) (N.disk_le (pick j)) (N.surrounds (pick j)) (N.trace (pick j))
   have hBand (i : Fin s) := realized_disc_between_nooses hS N (pick i) (hD i) (hDE i) (hDV i) (hDU i)
   have hVIn (i : Fin s) : R.vortex ⊆ discInt (D i) :=

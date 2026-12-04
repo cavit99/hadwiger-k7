@@ -210,7 +210,8 @@ theorem exists_disc_surrounding_vortex_of_grounded_arcs {S V : Type}
     (hMeet : ∀ ⦃i j⦄, i ≠ j → (C.arc i ∪ M i) ∩ (C.arc j ∪ M j) ⊆
       {R.point (C.junction i), R.point (C.junction (C.next i))}) :
     ∃ D' : Set S, IsClosedDisc D' ∧ D' ⊆ R.rendition.disk ∧
-      discBd D' = ⋃ i, M i ∧ R.vortex ⊆ D' := by
+      discBd D' = (⋃ i, M i) ∧ R.vortex ⊆ D' ∧
+      ((discInt D' ∩ R.support) \ D) ⊆ (⋃ i, discInt (C.cell i)) := by
   let a (i : Fin C.blocks) := R.point (C.junction i)
   let b (i : Fin C.blocks) := R.point (C.junction (C.next i))
   have hne (i : Fin C.blocks) : a i ≠ b i := by
@@ -224,7 +225,8 @@ theorem exists_disc_surrounding_vortex_of_grounded_arcs {S V : Type}
     · exact ⟨(C.arc_ends i).left_mem, (hM i).left_mem⟩
     · exact ⟨(C.arc_ends i).right_mem, (hM i).right_mem⟩
   have hLens (i : Fin C.blocks) : ∃ F : Set S, IsClosedDisc F ∧ F ⊆ R.rendition.disk ∧
-      discBd F = C.arc i ∪ M i ∧ Disjoint (discInt R.vortex) F := by
+      discBd F = C.arc i ∪ M i ∧ Disjoint (discInt R.vortex) F ∧
+      discInt F ∩ R.support ⊆ discInt (C.cell i) := by
     let B := C.cell i
     let A := closure (C.side i)
     have hB := R.rendition.dec.closedDisc B (C.cell_mem i)
@@ -234,7 +236,7 @@ theorem exists_disc_surrounding_vortex_of_grounded_arcs {S V : Type}
       rw [hx]
       exact (connectedComponentIn_subset _ _).trans sdiff_subset
     have hAB := hABd.trans (discBd_subset B)
-    obtain ⟨T, hT, hTE, hBdT, hOther, _⟩ := C.shift i
+    obtain ⟨T, hT, hTE, hBdT, hOther, hPoints⟩ := C.shift i
     have hAT : A ⊆ T := subset_union_left.trans (hBdT ▸ discBd_subset T)
     have hBT : B ∩ T = A := by
       refine Subset.antisymm ?_ (subset_inter hAB hAT)
@@ -244,7 +246,7 @@ theorem exists_disc_surrounding_vortex_of_grounded_arcs {S V : Type}
       isLineWithEnds_of_circle_complement isClosed_closure (C.arc_ends i) (hne i)
         (hBdT ▸ hT.isOArc_discBd)
         ((inter_subset_inter_right _ hAB).trans (C.arc_off_cells i B (C.cell_mem i)))
-    obtain ⟨hBTDisc, _⟩ := disc_union B T A (a i) (b i) hB hT hALine hBT hABd
+    obtain ⟨hBTDisc, hBTBd⟩ := disc_union B T A (a i) (b i) hB hT hALine hBT hABd
       (hBdT.symm ▸ subset_union_left)
     have hArc : C.arc i ⊆ T := fun _ hz => discBd_subset T (hBdT.symm ▸ Or.inr hz)
     obtain ⟨F, ⟨hFin, hF, hBdF, _⟩, _⟩ := disc_oArc (B ∪ T) (C.arc i ∪ M i) hBTDisc
@@ -263,19 +265,46 @@ theorem exists_disc_surrounding_vortex_of_grounded_arcs {S V : Type}
         ⟨hzV.1, hzB⟩ _ R.vortex_mem hzV
     have hOffT : Disjoint (discInt R.vortex) T := disjoint_left.mpr fun _ hzV hzT =>
       disjoint_left.mp hOff hzV (hAB (hOther R.vortex R.vortex_mem ⟨hzT, hzV.1⟩))
-    exact ⟨F, hF, hFin.trans (union_subset (R.rendition.cells_le B (C.cell_mem i)) hTE),
-      hBdF, (hOff.union_right hOffT).mono_right hFin⟩
-  choose F hF hFE hBF hOff using hLens
+    refine ⟨F, hF, hFin.trans (union_subset (R.rendition.cells_le B (C.cell_mem i)) hTE),
+      hBdF, (hOff.union_right hOffT).mono_right hFin, ?_⟩
+    rintro z ⟨hzF, hzS⟩
+    have hzU : z ∈ discInt (B ∪ T) :=
+      discInt_mono (fun p => (hS.2.2 p).isManifoldPoint) hF hFin hzF
+    have hzT : z ∉ T := by
+      intro hz
+      have hzPt : z ∈ range R.point := by
+        by_contra hn
+        obtain ⟨e, hzE⟩ := mem_iUnion.mp ((show z ∈ range R.point ∪ ⋃ e, R.rendition.dec.drawing.line e from hzS).resolve_left hn)
+        obtain ⟨K, hK, he⟩ := R.rendition.dec.edges_in_cells e
+        exact hn (R.rendition.dec.boundary_vertices _ (C.cell_mem i)
+          ⟨hABd (hOther K hK ⟨hz, (he ⟨hzE, hn⟩).1⟩), hzS⟩)
+      rcases hPoints ⟨hz, hzPt⟩ with h | h
+      · exact hzF.2 (hBdF.symm ▸ Or.inl (h.symm ▸ (C.arc_ends i).left_mem))
+      · exact hzF.2 (hBdF.symm ▸ Or.inl (h.symm ▸ (C.arc_ends i).right_mem))
+    refine ⟨hzU.1.resolve_right hzT, ?_⟩
+    intro hzBd
+    apply hzU.2
+    rw [hBTBd]
+    exact ⟨Or.inl hzBd, fun h => hzT (hAT h.1)⟩
+  choose F hF hFE hBF hOff hInterior using hLens
   obtain ⟨D', hD', hD'E, hBdD', hAgree⟩ := exists_closed_disc_of_arc_replacements hS
     R.rendition.isDisc hD hDE C.arc M F a b hne C.arc_ends hM hSelf hMeet hF hFE hBF hBd
-  refine ⟨D', hD', hD'E, hBdD', ?_⟩
-  classical
-  apply (R.rendition.dec.closedDisc _ R.vortex_mem).subset_closure_discInt.trans
-  refine closure_minimal ?_ hD'.isCompact.isClosed
-  intro z hz
-  have hNo : z ∉ ⋃ i, F i := fun h =>
-    (mem_iUnion.mp h).elim fun i hi => disjoint_left.mp (hOff i) hz hi
-  exact (hAgree z hNo).mpr (hVD hz.1)
+  refine ⟨D', hD', hD'E, hBdD', ?_, ?_⟩
+  · apply (R.rendition.dec.closedDisc _ R.vortex_mem).subset_closure_discInt.trans
+    refine closure_minimal ?_ hD'.isCompact.isClosed
+    intro z hz
+    have hNo : z ∉ ⋃ i, F i := fun h =>
+      (mem_iUnion.mp h).elim fun i hi => disjoint_left.mp (hOff i) hz hi
+    exact (hAgree z hNo).mpr (hVD hz.1)
+  · rintro z ⟨⟨hzD', hzS⟩, hzD⟩
+    have hzF : z ∈ ⋃ i, F i := Classical.byContradiction fun hn => hzD ((hAgree z hn).mp hzD'.1)
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hzF
+    have hInt : z ∈ discInt (F i) := ⟨hi, fun h => by
+      rw [hBF i] at h
+      rcases h with h | h
+      · exact hzD (discBd_subset _ (hBd.symm ▸ mem_iUnion.mpr ⟨i, h⟩))
+      · exact hzD'.2 (hBdD'.symm ▸ mem_iUnion.mpr ⟨i, h⟩)⟩
+    exact mem_iUnion.mpr ⟨i, hInterior i ⟨hInt, hzS⟩⟩
 
 private theorem edge_arc_subset_walkDrawing {S V : Type} [TopologicalSpace S]
     {G : SimpleGraph V} (D : TWCrossingDrawing S G) {a b : V} (p : G.Walk a b)
@@ -348,7 +377,8 @@ theorem exists_disc_of_drawn_grounded_cycle {S V : Type} [TopologicalSpace S] [T
     (C : R.GroundedCycle) {Δ : Set S} (hΔ : IsClosedDisc Δ) (hΔE : Δ ⊆ R.rendition.disk)
     (hVΔ : R.vortex ⊆ Δ) (hBd : discBd Δ = C.trace) :
     ∃ Δ' : Set S, IsClosedDisc Δ' ∧ Δ' ⊆ R.rendition.disk ∧
-      discBd Δ' = walkDrawing R.rendition.dec.drawing C.cycle ∧ R.vortex ⊆ Δ' := by
+      discBd Δ' = walkDrawing R.rendition.dec.drawing C.cycle ∧ R.vortex ⊆ Δ' ∧
+      ((discInt Δ' ∩ R.support) \ Δ) ⊆ (⋃ i, discInt (C.cell i)) := by
   let D := R.rendition.dec.drawing
   let M (i : Fin C.blocks) := walkDrawing D (C.path i)
   have hNot (i : Fin C.blocks) : ¬ (C.path i).Nil := fun h => (C.path_nonempty i).ne' h.length_eq_zero
@@ -392,10 +422,10 @@ theorem exists_disc_of_drawn_grounded_cycle {S V : Type} [TopologicalSpace S] [T
           exact List.disjoint_left.mp (hEdgeDis hij)
             ((C.path i).edges_eq_map_darts ▸ he) ((C.path j).edges_eq_map_darts ▸ hf)
         exact (hOff i e he (crossing_edges_mem_vortex hClean hef hp hq hv).1).elim
-  obtain ⟨Δ', hΔ', hΔ'E, hBd', hVΔ'⟩ := exists_disc_surrounding_vortex_of_grounded_arcs hS C
+  obtain ⟨Δ', hΔ', hΔ'E, hBd', hVΔ', hInterior⟩ := exists_disc_surrounding_vortex_of_grounded_arcs hS C
     hΔ hΔE hVΔ hBd M (fun i => isLineWithEnds_of_exterior_path hClean (C.path i) (hPath i)
       (hNot i) (fun e hV he => hOff i e he hV)) hIn (fun {_ _} h => hMeet h)
-  refine ⟨Δ', hΔ', hΔ'E, hBd'.trans ?_, hVΔ'⟩
+  refine ⟨Δ', hΔ', hΔ'E, hBd'.trans ?_, hVΔ', hInterior⟩
   ext p
   constructor
   · intro hp
@@ -423,6 +453,101 @@ private theorem meets_discBd_between_caps {S : Type} [TopologicalSpace S] [T2Spa
     exact hNo hzO (hin hz)
   · obtain ⟨z, hz, hzI⟩ := hAI
     exact disjoint_left.mp hout hz (hI hzI)
+
+private theorem line_avoids_discInt_of_subsingleton_contacts {S : Type} [TopologicalSpace S]
+    [T2Space S] (hman : ∀ x : S, IsManifoldPoint x) {D L : Set S} (hD : IsClosedDisc D)
+    {a b : S} (hL : IsLineWithEnds L a b) (ha : a ∉ discInt D) (hb : b ∉ discInt D)
+    (hContacts : (L ∩ discBd D).Subsingleton) : Disjoint L (discInt D) := by
+  have hSide {X : Set S} {x : S} (hx : x ∈ X) (hxD : x ∉ discInt D) (hX : IsPreconnected X)
+      (hOff : Disjoint X (discBd D)) : Disjoint X D :=
+    (hD.side hman hX hOff).resolve_left (fun h => hxD (h hx))
+  by_cases hMeet : (L ∩ discBd D).Nonempty
+  · obtain ⟨q, hqL, hqBd⟩ := hMeet
+    have hOff : Disjoint (L \ {q}) (discBd D) := disjoint_left.mpr fun x hx hxBd =>
+      hx.2 (hContacts ⟨hx.1, hxBd⟩ ⟨hqL, hqBd⟩)
+    have hne : a ≠ b := by
+      obtain ⟨f, hf₀, hf₁⟩ := hL
+      exact fun h => zero_ne_one (f.injective (Subtype.ext (hf₀.trans (h.trans hf₁.symm))))
+    have hMain : Disjoint (L \ {q}) D := by
+      rcases eq_or_ne q a with rfl | hqa
+      · exact hSide ⟨hL.right_mem, hne.symm⟩ hb hL.isPreconnected_diff_left hOff
+      rcases eq_or_ne q b with rfl | hqb
+      · exact hSide ⟨hL.left_mem, hne⟩ ha hL.isPreconnected_diff_right hOff
+      obtain ⟨L₁, L₂, h₁, h₂, hUnion, _⟩ := hL.split hqL hqa hqb
+      have hOff₁ : L₁ \ {q} ⊆ L \ {q} := fun _ hx => ⟨hUnion ▸ Or.inl hx.1, hx.2⟩
+      have hOff₂ : L₂ \ {q} ⊆ L \ {q} := fun _ hx => ⟨hUnion ▸ Or.inr hx.1, hx.2⟩
+      have hd₁ := hSide (show a ∈ L₁ \ {q} from ⟨h₁.left_mem, hqa.symm⟩) ha
+        h₁.isPreconnected_diff_right (hOff.mono_left hOff₁)
+      have hd₂ := hSide (show b ∈ L₂ \ {q} from ⟨h₂.right_mem, hqb.symm⟩) hb
+        h₂.isPreconnected_diff_left (hOff.mono_left hOff₂)
+      rw [← hUnion, union_sdiff_distrib]
+      exact hd₁.union_left hd₂
+    refine disjoint_left.mpr fun z hz hzd => ?_
+    rcases eq_or_ne z q with rfl | hzq
+    · exact hzd.2 hqBd
+    · exact disjoint_left.mp hMain ⟨hz, hzq⟩ hzd.1
+  · have hOff := disjoint_iff_inter_eq_empty.mpr (not_nonempty_iff_eq_empty.mp hMeet)
+    exact (hSide hL.left_mem ha hL.isPreconnected_self hOff).mono_right (discInt_subset _)
+
+/-- A proper exterior line in the drawing that misses the virtual
+trace of a grounded cycle misses the interior of its realised disc.
+Each small cell of the cycle has at most one other contact available
+to the line after the two block junctions are excluded. -/
+theorem disjoint_realized_disc_interior_of_avoids_grounded_trace {S V : Type}
+    [TopologicalSpace S] [T2Space S] [Finite V] {G : SimpleGraph V} {Ω : GM09.CyclicPerm V}
+    (hS : IsClosedSurface S) {R : TWCylindricalRendition (S := S) G Ω}
+    (C : R.GroundedCycle) {D E A : Set S} (hD : IsClosedDisc D) (hDE : D ⊆ R.rendition.disk)
+    (hBd : discBd D = C.trace) (hExtra : ((discInt E ∩ R.support) \ D) ⊆ ⋃ i, discInt (C.cell i))
+    {a b : S} (hA : IsLineWithEnds A a b) (hAS : A ⊆ R.support)
+    (ha : a ∈ discBd R.rendition.disk) (hb : b ∈ discBd R.rendition.disk)
+    (hOff : Disjoint A C.trace) : Disjoint A (discInt E) := by
+  have hman (p : S) : IsManifoldPoint p := (hS.2.2 p).isManifoldPoint
+  have hOut : Disjoint A D := (hD.side hman hA.isPreconnected_self (hBd.symm ▸ hOff)).resolve_left
+    (fun h => (discInt_mono hman hD hDE (h hA.left_mem)).2 ha)
+  have hCell (i : Fin C.blocks) : Disjoint A (discInt (C.cell i)) := by
+    let B := C.cell i
+    let u := C.junction i
+    let v := C.junction (C.next i)
+    have hB := R.rendition.dec.closedDisc B (C.cell_mem i)
+    have hBSub := R.rendition.cells_le B (C.cell_mem i)
+    have hu := (C.arc_ends i).left_mem
+    have hv := (C.arc_ends i).right_mem
+    have huT : R.point u ∈ C.trace := mem_iUnion.mpr ⟨i, hu⟩
+    have hvT : R.point v ∈ C.trace := mem_iUnion.mpr ⟨i, hv⟩
+    have huNot : R.point u ∉ A := fun h => disjoint_left.mp hOff h huT
+    have hvNot : R.point v ∉ A := fun h => disjoint_left.mp hOff h hvT
+    have huv : u ≠ v := by
+      obtain ⟨f, hf₀, hf₁⟩ := C.arc_ends i
+      exact fun h => zero_ne_one (f.injective (Subtype.ext (hf₀.trans ((congrArg R.point h).trans hf₁.symm))))
+    have huB : u ∈ R.rendition.dec.boundary B := grounded_block_ends_in_cell_boundary C i (Or.inl rfl)
+    have hvB : v ∈ R.rendition.dec.boundary B := grounded_block_ends_in_cell_boundary C i (Or.inr rfl)
+    refine line_avoids_discInt_of_subsingleton_contacts hman hB hA
+      (fun h => (discInt_mono hman hB hBSub h).2 ha)
+      (fun h => (discInt_mono hman hB hBSub h).2 hb) ?_
+    rintro x ⟨hx, hxb⟩ y ⟨hy, hyb⟩
+    obtain ⟨p, rfl⟩ := R.rendition.dec.boundary_vertices _ (C.cell_mem i) ⟨hxb, hAS hx⟩
+    obtain ⟨q, rfl⟩ := R.rendition.dec.boundary_vertices _ (C.cell_mem i) ⟨hyb, hAS hy⟩
+    by_contra hpq
+    have hpu : p ≠ u := fun h => huNot (h ▸ hx)
+    have hpv : p ≠ v := fun h => hvNot (h ▸ hx)
+    have hqu : q ≠ u := fun h => huNot (h ▸ hy)
+    have hqv : q ≠ v := fun h => hvNot (h ▸ hy)
+    have hneq : p ≠ q := fun h => hpq (congrArg R.point h)
+    have hs : ({p, q, u, v} : Set V) ⊆ R.rendition.dec.boundary B := by
+      rintro _ (rfl | rfl | rfl | rfl)
+      · exact hxb
+      · exact hyb
+      · exact huB
+      · exact hvB
+    have hn : ({p, q, u, v} : Set V).ncard = 4 := by
+      simp [Set.ncard_insert_of_notMem, hpu, hpv, hqu, hqv, hneq, huv]
+    apply C.cell_small i
+    change 4 ≤ (R.rendition.dec.boundary B).ncard
+    rw [← hn]
+    exact ncard_le_ncard hs (Set.toFinite _)
+  refine disjoint_left.mpr fun z hzA hzE => ?_
+  obtain ⟨i, hi⟩ := mem_iUnion.mp (hExtra ⟨⟨hzE, hAS hzA⟩, fun h => disjoint_left.mp hOut hzA h⟩)
+  exact disjoint_left.mp (hCell i) hzA hi
 
 private theorem ncard_ge_of_disjoint_geometric_hits {S : Type} {r : ℕ} {A : Set S}
     (hA : A.Finite) (P : Fin r → Set S) (hDis : Pairwise fun i j => Disjoint (P i) (P j))

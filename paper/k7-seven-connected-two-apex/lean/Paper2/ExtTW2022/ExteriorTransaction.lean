@@ -174,10 +174,10 @@ the rendition rim. Its two sets of ends are separated in cyclic order. -/
 theorem isTightDrawn_or_exterior_transaction {S V : Type} [TopologicalSpace S] [T2Space S]
     [Finite V] {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
     (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
-    {n θ : ℕ} (N : R.Nest n) (hn : 2 ≤ n) (hθ : 2 ≤ θ)
+    {n θ : ℕ} (N : R.Nest n) (hn : 2 ≤ n) (_hθ : 2 ≤ θ)
     (hDepth : R.rendition.dec.VortexDepthAtMost R.vortex θ) :
     R.IsTightDrawn θ ∨
-    ∃ m : ℕ, θ + 1 ≤ m ∧ ∃ K : TWLinkage G Ω.bar Ω.bar m,
+    ∃ m : ℕ, 2 * θ ≤ m + 1 ∧ ∃ K : TWLinkage G Ω.bar Ω.bar m,
       Disjoint (range K.first) (range K.last) ∧
       (∀ i j k l, ¬ Ω.Crosses (K.first i) (K.first j) (K.last k) (K.last l)) ∧
       ∀ i e, e ∈ R.rendition.dec.cellEdges R.vortex → e.val ∉ (K.path i).edges := by
