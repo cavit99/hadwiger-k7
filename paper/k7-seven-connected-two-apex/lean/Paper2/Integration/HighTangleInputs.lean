@@ -106,18 +106,28 @@ theorem ds2003_disc : HighTangle.DS2003_disc := by
 theorem fmw2013_9 : HighTangle.FMW2013_9 :=
   fun D x h => ExtBridges.FMW2013_9 h D x
 
+theorem kntwlarge_11_1_11_2 : HighTangle.KNTWlarge_11_1_11_2 := by
+  obtain ⟨L, hL, hminor⟩ := ExtLinkages.kntwlarge_11_1_11_2_oriented
+  refine ⟨L, hL, ?_⟩
+  intro V E S hn ho
+  refine hminor S hn ?_
+  rcases ho with h | h | h | ⟨u, v, P, Q, a, b, Ω, h⟩
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr ⟨Ω, u, v, P, Q, a, b, h⟩))
+
 /-- The high-tangle literature bundle assembled from the checked bridges
-and the two large-treewidth inputs. -/
+and the remaining large-treewidth input. -/
 theorem highTangleExternalInputs {D : ArrangementProjection} (dt : DT2014_28_projection D)
-    (large : KNTWlarge_1_8) (largeMinor : KNTWlarge_11_1_11_2) :
-    HighTangleExternalInputs D where
+    (hKNTW18 : KNTWlarge_1_8) : HighTangleExternalInputs D where
   DT2014 := dt
   DT2014_rooted := dt2014_27
   DT2014_far := dt2014_26
   DT2014_zones := dt2014_33
   DT2014_clearing := dt2014_34
-  KNTWlarge := large
-  KNTWlarge_minor := largeMinor
+  KNTWlarge := hKNTW18
+  KNTWlarge_minor := kntwlarge_11_1_11_2
   GST2022 := ExtGST.gst2022_middleFive
   LT2019 := lt2019_3_5
   NT2016 := ExtNT2016.nt2016_10_2
@@ -129,9 +139,8 @@ theorem highTangleExternalInputs {D : ArrangementProjection} (dt : DT2014_28_pro
   Euler := ExtBridges.euler
   Wagner1937 := ExtBridges.wagner1937
 
-theorem cappedHighTangleExternalInputs
-    (large : KNTWlarge_1_8) (largeMinor : KNTWlarge_11_1_11_2) :
+theorem cappedHighTangleExternalInputs (hKNTW18 : KNTWlarge_1_8) :
     HighTangleExternalInputs cappedArrangementProjection :=
-  highTangleExternalInputs dt2014_28_projection large largeMinor
+  highTangleExternalInputs dt2014_28_projection hKNTW18
 
 end Paper2.Integration

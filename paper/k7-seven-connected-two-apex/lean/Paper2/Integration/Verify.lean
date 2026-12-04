@@ -57,6 +57,7 @@ run_cmd do
     ``Paper2.Integration.exists_cappedArrangement,
     ``Paper2.Integration.CappedArrangement.edgeEnds,
     ``Paper2.Integration.CappedArrangement.minorAfterDeletingApices,
+    ``Paper2.Integration.kntwlarge_11_1_11_2,
     ``Paper2.Integration.cappedHighTangleExternalInputs]
   for name in declarations do
     for axiomName in ← collectAxioms name do
