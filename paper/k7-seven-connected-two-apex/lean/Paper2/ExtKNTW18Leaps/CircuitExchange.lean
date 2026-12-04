@@ -617,7 +617,8 @@ theorem shorten_at_exchange (hk : 3 ≤ k) (hs : S.G.Simple)
     (hskip : ∀ l m r e f, pre ++ d :: (Λ.vertex (firstThree i) p, Λ.vertex (firstThree j) q) :: post =
       l ++ (e :: m) ++ (f :: r) → ¬ Λ.Bridge e.1 f.2) :
     ∃ (F' : L.CircuitFrame) (R' : F'.RayPair) (Λ' : OrderedLinkage S.G L.augmentationSources R'.targets 5),
-      4 ≤ V(F'.cycle).ncard ∧ (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
+      4 ≤ V(F'.cycle).ncard ∧ F'.root 2 = F.root 2 ∧
+      (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
       (∀ t, ∃ W : GraphWalk (R'.paths t) (R'.roots t) (R'.tips t),
         W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex t)) ∧
       Function.Injective (fun p : (t : Fin 5) × Fin (Λ'.length t + 1) => Λ'.vertex p.1 p.2) ∧
@@ -789,7 +790,8 @@ theorem shorten_at_exchange (hk : 3 ≤ k) (hs : S.G.Simple)
   have hps : cut (firstThree i) < s := hp.symm ▸ hrs
   obtain ⟨z, m, hz, hzf, hm, hlen, hprefix⟩ := Λ.chain_after_truncating_spokes cut meet_new lost hinj
     hps prefixChain keep
-  refine ⟨F', R', Λ', hcard, ?_, new_walk, new_inj, hxB', noNewSpoke, z, hz, hzf, m, hm, hprefix, ?_, ?_⟩
+  refine ⟨F', R', Λ', hcard, congrFun hroots 2, ?_, new_walk, new_inj,
+    hxB', noNewSpoke, z, hz, hzf, m, hm, hprefix, ?_, ?_⟩
   · intro t
     exact (Λ.truncateSpokes_range cut meet_new t).trans (newRange t)
   · intro f hf Q hQ hQi
@@ -976,7 +978,9 @@ theorem RayPair.ear_of_final_bridge (R : F.RayPair)
     (hbfree : ∀ t r, Λ.vertex t r ≠ b)
     (hP : IsGraphPathWithEnds S.G P a b)
     (hPc : ∀ z ∈ V(P), z ≠ a → z ≠ b → z ∉ Λ.frame) :
-    ∃ (J : Graph V E) (c : V), c ∉ range F.tip ∧ F.Ear J c a ∧ V(J) ⊆ V(P) ∪ R.targets := by
+    ∃ (J : Graph V E) (c : V), c ∈ V(F.cycle) ∧ c ∉ range F.tip ∧
+      F.Ear J c a ∧ V(J) ⊆ V(P) ∪ R.targets ∧
+      ((c = b ∧ J = P) ∨ ∃ H v, F.Ray H c v) := by
   let firstThree := Fin.castLE (by decide : 3 ≤ 5)
   have hthree (t : Fin 3) : R.paths (firstThree t) = F.spoke t := by fin_cases t <;> rfl
   have hbSp (t : Fin 3) : b ∉ V(F.spoke t) := by
@@ -1012,7 +1016,9 @@ theorem RayPair.ear_of_final_bridge (R : F.RayPair)
     (meet hz (R.covers_circuit_frame hΛ (Or.inl (Or.inl hf)))).resolve_right fun e => hbF (e ▸ hf)
   have from_ray {H : Graph V E} {c v : V} (hH : F.Ray H c v) (hbH : b ∈ V(H)) (hbv : b ≠ v)
       (hHtarget : V(H) ⊆ R.targets) :
-      ∃ (J : Graph V E) (c : V), c ∉ range F.tip ∧ F.Ear J c a ∧ V(J) ⊆ V(P) ∪ R.targets := by
+      ∃ (J : Graph V E) (c : V), c ∈ V(F.cycle) ∧ c ∉ range F.tip ∧
+        F.Ear J c a ∧ V(J) ⊆ V(P) ∪ R.targets ∧
+        ∃ H v, F.Ray H c v := by
     obtain ⟨U, W, hUH, _, hU, hW, _, hUW, _⟩ := hH.path.1.exists_split_at hbH
     have hUv : v ∉ V(U) := fun h =>
       hbv ((show v ∈ ({b} : Set V) from hUW ▸ ⟨h, hW.right_mem⟩).symm)
@@ -1023,9 +1029,9 @@ theorem RayPair.ear_of_final_bridge (R : F.RayPair)
     have hcn : c ∉ range F.tip := by
       rintro ⟨j, rfl⟩
       exact Set.disjoint_left.mp (hH.disjoint j) hH.path.1.left_mem (F.path j).1.right_mem
-    refine ⟨J, c, hcn, ⟨hJ, ?_, ?_, ?_⟩,
+    refine ⟨J, c, hH.path.left_mem_X, hcn, ⟨hJ, ?_, ?_, ?_⟩,
       hJs.trans (union_subset_union (hUH.vertexSet_mono.trans hHtarget) Subset.rfl)
-        |>.trans (union_comm _ _).subset⟩
+        |>.trans (union_comm _ _).subset, H, v, hH⟩
     · rintro z ⟨hz, hf⟩
       rcases hJs hz with hz | hz
       · exact hH.path.eq_left_of_mem_X (hUH.vertexSet_mono hz) hf
@@ -1039,12 +1045,16 @@ theorem RayPair.ear_of_final_bridge (R : F.RayPair)
       · exact (Set.disjoint_left.mp hUF hz hf).elim
       · exact onOrd hz hf
   rcases hb with (hb | hb) | hb
-  · refine ⟨P, b, ?_, ⟨hP.symm, fun _ hz => circ hz.1 hz.2,
-      fun _ _ hz => spoke hz.1 hz.2, fun _ hz => onOrd hz.1 hz.2⟩, subset_union_left⟩
+  · refine ⟨P, b, hb, ?_, ⟨hP.symm, fun _ hz => circ hz.1 hz.2,
+      fun _ _ hz => spoke hz.1 hz.2, fun _ hz => onOrd hz.1 hz.2⟩, subset_union_left, Or.inl ⟨rfl, rfl⟩⟩
     rintro ⟨j, rfl⟩
     exact hbSp _ (F.path j).1.right_mem
-  · exact from_ray R.left_ray hb hbleft (fun _ hz => Or.inl (Or.inl (Or.inr hz)))
-  · exact from_ray R.right_ray hb hbright (fun _ hz => Or.inl (Or.inr hz))
+  · obtain ⟨J, c, hcC, hc, hJ, hsub, hr⟩ := from_ray R.left_ray hb hbleft
+      (fun _ hz => Or.inl (Or.inl (Or.inr hz)))
+    exact ⟨J, c, hcC, hc, hJ, hsub, Or.inr hr⟩
+  · obtain ⟨J, c, hcC, hc, hJ, hsub, hr⟩ := from_ray R.right_ray hb hbright
+      (fun _ hz => Or.inl (Or.inr hz))
+    exact ⟨J, c, hcC, hc, hJ, hsub, Or.inr hr⟩
 
 
 namespace RayPair
@@ -1077,7 +1087,8 @@ theorem shorten_final_ear_with_retained_tips (R : F.RayPair)
     (hKD : V(K) ∩ V(D) = {c, F.tip i}) (hcover : V(F.cycle) = V(K) ∪ V(D))
     (hkeep : ∀ j, j ≠ i → F.tip j ∈ V(K)) :
     ∃ (F' : L.CircuitFrame) (R' : F'.RayPair) (Λ' : OrderedLinkage S.G L.augmentationSources R'.targets 5),
-      4 ≤ V(F'.cycle).ncard ∧ (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
+      4 ≤ V(F'.cycle).ncard ∧ F'.root 2 = F.root 2 ∧
+      (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
       (∀ t, ∃ W : GraphWalk (R'.paths t) (R'.roots t) (R'.tips t),
         W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex t)) ∧
       Function.Injective (fun p : (t : Fin 5) × Fin (Λ'.length t + 1) => Λ'.vertex p.1 p.2) ∧
@@ -1175,7 +1186,8 @@ theorem shorten_final_ear_with_retained_tips (R : F.RayPair)
   obtain ⟨z, m, hz, hzf, hm, hlen, hprefix⟩ :=
     Λ.shorter_chain_after_truncating cut meet_new lost hinj hP hPc target_bound hchain hskip
       ⟨firstThree i, by rw [hp]⟩
-  refine ⟨F', R', Λ', hcard, fun t => (Λ.truncateSpokes_range cut meet_new t).trans (newRange t),
+  refine ⟨F', R', Λ', hcard, congrFun hroots 2,
+    fun t => (Λ.truncateSpokes_range cut meet_new t).trans (newRange t),
     R.truncated_walks R' hk cut meet_new hW hroots path_le endCut, R.truncation_injective cut meet_new hinj,
     hx', fun t r => hxfree t _, z, hz, hzf, m, hm, hprefix, ?_, hlen⟩
   have hFrame : Λ'.frame ⊆ Λ.frame ∪ V(P) := by
@@ -2104,7 +2116,8 @@ theorem shorten_final_ear_with_tip_move (R : F.RayPair) (C₀ : F.Arcs)
     (hopp : c ∈ (![V(C₀.right), V(C₀.left), V(C₀.crossing)] : Fin 3 → Set V) i)
     (hJL : Disjoint V(R.leftRay) V(J)) (hJR : Disjoint V(R.rightRay) V(J)) :
     ∃ (F' : L.CircuitFrame) (R' : F'.RayPair) (Λ' : OrderedLinkage S.G L.augmentationSources R'.targets 5),
-      4 ≤ V(F'.cycle).ncard ∧ (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
+      4 ≤ V(F'.cycle).ncard ∧ F'.root 2 = F.root 2 ∧
+      (∀ t, range (Λ'.vertex t) = V(R'.paths t)) ∧
       (∀ t, ∃ W : GraphWalk (R'.paths t) (R'.roots t) (R'.tips t),
         W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex t)) ∧
       Function.Injective (fun p : (t : Fin 5) × Fin (Λ'.length t + 1) => Λ'.vertex p.1 p.2) ∧
@@ -2267,7 +2280,8 @@ theorem shorten_final_ear_with_tip_move (R : F.RayPair) (C₀ : F.Arcs)
     obtain ⟨Q, hQ, hQc⟩ := hpre.paths f hf
     exact ⟨Q, hQ, lift hf hQ hQc⟩
   obtain ⟨z, m, hz, hzf, hm, hlen, hprefix⟩ := OrderedLinkage.transfer_until hpre keep step (hd.symm ▸ unused s hrs)
-  refine ⟨F', R', Λ', hcard, hNew, hW', hInj, hxB', hxf, z, hz, hzf, m, hm, hprefix, ?_, ?_⟩
+  refine ⟨F', R', Λ', hcard, congrFun hroots 2,
+    hNew, hW', hInj, hxB', hxf, z, hz, hzf, m, hm, hprefix, ?_, ?_⟩
   · intro f hf Q hQ hQi
     exact lift (hprefix.sublist.subset hf) hQ hQi
   · simp only [List.length_append, List.length_cons, List.length_nil] at hlen ⊢

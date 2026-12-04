@@ -14,20 +14,16 @@ variable {V E : Type} {S : Society V E} {k : ℕ} {L : Leap S k}
 variable {F : L.CircuitFrame} (R : F.RayPair)
 variable {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
 
-private theorem ray_of_last_bridge (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+/-- Extend a bridge arriving at an unused circuit or ray vertex back
+to the circuit, keeping its only ordinary-frame contact at its start. -/
+theorem circuit_path_of_last_bridge (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
     {Q : Graph V E} {a b : V} (hQ : IsGraphPathWithEnds S.G Q a b)
-    (ha : a ∈ V(L.path 1)) (hb : b ∈ V(F.cycle) ∪ V(R.leftRay) ∪ V(R.rightRay))
+    (haF : a ∈ L.ordinaryFrame) (haC : a ∉ V(F.cycle)) (haS : ∀ i, a ∉ V(F.spoke i))
+    (hb : b ∈ V(F.cycle) ∪ V(R.leftRay) ∪ V(R.rightRay))
     (hfree : ∀ i j, Λ.vertex i j ≠ b)
     (hQi : ∀ z ∈ V(Q), z ≠ a → z ≠ b → z ∉ Λ.frame) :
-    ∃ P c, F.Ray P c a ∧ V(P) ⊆ Λ.frame ∪ V(Q) := by
-  have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
-    intro e
-    have he := congrArg (fun i : Fin (k + 1) => i.val) e
-    change 1 % (k + 1) = 0 at he
-    rw [Nat.mod_eq_of_lt (by omega)] at he
-    omega
-  have hdO := F.cycle_disjoint_outside hk
-  have haC : a ∉ V(F.cycle) := Set.disjoint_left.mp hdO.symm ha
+    ∃ P c, IsFromToPathWithEnds S.G P V(F.cycle) L.ordinaryFrame c a ∧
+      (∀ i, Disjoint V(P) V(F.spoke i)) ∧ V(P) ⊆ Λ.frame ∪ V(Q) := by
   have frame := R.covers_circuit_frame hΛ
   have unused {i : Fin 5} (h : b ∈ V(R.paths i)) : False := by
     obtain ⟨j, h⟩ := (hΛ i).symm ▸ h
@@ -59,19 +55,19 @@ private theorem ray_of_last_bridge (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex
   have hQS (i : Fin 3) : Disjoint V(Q) V(F.spoke i) := by
     refine Set.disjoint_left.mpr fun z hz hf => ?_
     rcases meet hz (Or.inr (mem_iUnion.mpr ⟨i, hf⟩)) with rfl | rfl
-    · exact Set.disjoint_left.mp (F.spoke_disjoint_outside hk i) hf ha
+    · exact haS i hf
     · exact hbS i hf
   by_cases hbC : b ∈ V(F.cycle)
-  · refine ⟨Q, b, ⟨⟨hQ.symm, subset_antisymm hQC (singleton_subset_iff.mpr ⟨hQ.right_mem, hbC⟩),
-      subset_antisymm hQF (singleton_subset_iff.mpr ⟨hQ.left_mem, ?_⟩)⟩, hQS, ha⟩, subset_union_right⟩
-    exact Or.inr (mem_iUnion.mpr ⟨⟨1, h₁⟩, ha⟩)
+  · exact ⟨Q, b, ⟨hQ.symm, subset_antisymm hQC (singleton_subset_iff.mpr ⟨hQ.right_mem, hbC⟩),
+      subset_antisymm hQF (singleton_subset_iff.mpr ⟨hQ.left_mem, haF⟩)⟩, hQS, subset_union_right⟩
   have extend {D : Graph V E} {c d : V} (hD : F.Ray D c d) (hbD : b ∈ V(D)) (hd : b ≠ d)
       (hDt : V(D) ⊆ R.targets) :
-      ∃ P c, F.Ray P c a ∧ V(P) ⊆ Λ.frame ∪ V(Q) := by
+      ∃ P c, IsFromToPathWithEnds S.G P V(F.cycle) L.ordinaryFrame c a ∧
+        (∀ i, Disjoint V(P) V(F.spoke i)) ∧ V(P) ⊆ Λ.frame ∪ V(Q) := by
     obtain ⟨I, J, hID, _, hI, hJ, _, hIJ, _⟩ := hD.path.1.exists_split_at hbD
     obtain ⟨P, hP, hPs⟩ := Society.exists_path_subset_union_of_paths (hI.mono hD.path.1.le) hQ.symm
-    refine ⟨P, c, ⟨⟨hP, subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hP.left_mem, hD.path.left_mem_X⟩),
-      subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hP.right_mem, ?_⟩)⟩, ?_, ha⟩, ?_⟩
+    refine ⟨P, c, ⟨hP, subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hP.left_mem, hD.path.left_mem_X⟩),
+      subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hP.right_mem, haF⟩)⟩, ?_, ?_⟩
     · rintro z ⟨hz, hc⟩
       rcases hPs hz with hz | hz
       · exact hD.path.eq_left_of_mem_X (hID.vertexSet_mono hz) hc
@@ -82,7 +78,6 @@ private theorem ray_of_last_bridge (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex
         have eb : z ∈ ({b} : Set V) := hIJ ▸ ⟨hz, e.symm ▸ hJ.right_mem⟩
         exact (hd (eb.symm.trans e)).elim
       · exact hQF ⟨hz, hf⟩
-    · exact Or.inr (mem_iUnion.mpr ⟨⟨1, h₁⟩, ha⟩)
     · exact fun i =>
         ((hD.disjoint i).mono_left hID.vertexSet_mono |>.union_left (hQS i)).mono_left hPs
     · exact hPs.trans (union_subset (fun _ h => Or.inl (Or.inl (Or.inr (hDt (hID.vertexSet_mono h)))))
@@ -91,6 +86,24 @@ private theorem ray_of_last_bridge (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex
   · exact (hbC h).elim
   · exact extend R.left_ray h hnL (fun _ h => Or.inl (Or.inl (Or.inr h)))
   · exact extend R.right_ray h hnR (fun _ h => Or.inl (Or.inr h))
+
+private theorem ray_of_last_bridge (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    {Q : Graph V E} {a b : V} (hQ : IsGraphPathWithEnds S.G Q a b)
+    (ha : a ∈ V(L.path 1)) (hb : b ∈ V(F.cycle) ∪ V(R.leftRay) ∪ V(R.rightRay))
+    (hfree : ∀ i j, Λ.vertex i j ≠ b)
+    (hQi : ∀ z ∈ V(Q), z ≠ a → z ≠ b → z ∉ Λ.frame) :
+    ∃ P c, F.Ray P c a ∧ V(P) ⊆ Λ.frame ∪ V(Q) := by
+  have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
+    intro e
+    have he := congrArg Fin.val e
+    change 1 % (k + 1) = 0 at he
+    rw [Nat.mod_eq_of_lt (by omega)] at he
+    omega
+  have haF : a ∈ L.ordinaryFrame := Or.inr (mem_iUnion.mpr ⟨⟨1, h₁⟩, ha⟩)
+  obtain ⟨P, c, hP, hd, hV⟩ := R.circuit_path_of_last_bridge hΛ hQ haF
+    (disjoint_left.mp (F.cycle_disjoint_outside hk).symm ha)
+    (fun i => disjoint_left.mp (F.spoke_disjoint_outside hk i).symm ha) hb hfree hQi
+  exact ⟨P, c, ⟨hP, hd, ha⟩, hV⟩
 
 private theorem slide_ray_section {U D M : Graph V E} {s a b : V} {i : Fin 5}
     (hU : IsGraphPathWithEnds (L.path 1) U s a)

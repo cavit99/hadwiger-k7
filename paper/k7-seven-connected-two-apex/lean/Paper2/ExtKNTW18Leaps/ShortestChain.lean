@@ -204,13 +204,80 @@ private theorem spoke_vertices (i : Fin 3) :
     range (D.linkage.vertex (spokeIndex i)) = V(D.frame.spoke i) := by
   fin_cases i <;> exact D.vertices _
 
+private theorem start_in_frame_off_first_bump (hk : 3 ≤ k) :
+    D.start ∈ D.leap.ordinaryFrame \ V(D.leap.path 1) := by
+  rcases D.start_source with h | h | h
+  · exact h
+  · exact (D.start_unused 3 0 ((D.ordered_ends hk 3).1.trans h.symm)).elim
+  · exact (D.start_unused 4 0 ((D.ordered_ends hk 4).1.trans h.symm)).elim
+
+private theorem start_off_spokes (i : Fin 3) : D.start ∉ V(D.frame.spoke i) := by
+  intro h
+  obtain ⟨p, hp⟩ := (D.spoke_vertices i).symm ▸ h
+  exact D.start_unused _ p hp
+
+private theorem start_off_cycle (hk : 3 ≤ k) : D.start ∉ V(D.frame.cycle) := by
+  intro h
+  obtain ⟨i, hi⟩ := D.frame.cycle_contact ⟨h, (D.start_in_frame_off_first_bump hk).1⟩
+  exact D.start_off_spokes i (hi ▸ (D.frame.path i).1.right_mem)
+
+theorem start_off_targets (hk : 3 ≤ k) : D.start ∉ D.rays.targets := by
+  rintro (((h | h) | h) | h)
+  · exact D.start_off_cycle hk h
+  · exact (D.start_in_frame_off_first_bump hk).2
+      ((D.rays.left_ray.path.eq_right_of_mem_Y h (D.start_in_frame_off_first_bump hk).1).symm ▸
+        D.rays.left_ray.outside)
+  · exact (D.start_in_frame_off_first_bump hk).2
+      ((D.rays.right_ray.path.eq_right_of_mem_Y h (D.start_in_frame_off_first_bump hk).1).symm ▸
+        D.rays.right_ray.outside)
+  · exact (D.start_in_frame_off_first_bump hk).2 (D.rays.middle_path.le.vertexSet_mono h)
+
+/-- An augmentation in a normalised crossing frame shortens whenever
+a forward path has both endpoints on one linkage path. The shortening
+preserves the unused source and the third root. -/
+theorem shorter_of_same_spoke (hk : 3 ≤ k)
+    (A : D.frame.Arcs) (hzero : D.leap.path 0 = A.crossingBump)
+    (hmin : ∀ l, D.linkage.BridgeChain D.start D.finish l → D.bridges.length ≤ l.length)
+    {i : Fin 5} {p q : Fin (D.linkage.length i + 1)}
+    (hp : (D.linkage.vertex i p, D.linkage.vertex i q) ∈ D.bridges) :
+    ∃ T : Augmentation S k, T.leap.feet = D.leap.feet ∧
+      (∀ j, j ≠ 1 → T.leap.path j = D.leap.path j) ∧
+      T.frame.root 2 = D.frame.root 2 ∧ T.start = D.start ∧
+      T.bridges.length < D.bridges.length := by
+  choose W _ hW using D.ordered_host_walks hk
+  obtain ⟨Λ, l, hl, hshort, _, _, hI, hxf, hyf, M, F, R, hfeet, hpaths,
+    hsource, hC, htargets, hroots, _, hΛ, hW'⟩ :=
+    D.rays.shorter_chain_of_same_spoke hk A hzero D.vertices (D.ordered_ends hk)
+      W hW D.walks D.injective D.start_source D.finish_target D.start_unused D.finish_unused
+      D.chain (fun _ _ _ _ _ => D.no_shortcuts hmin) hp
+  have hRoot : F.root 2 = D.frame.root 2 := congrFun hroots 2
+  have lift {U B : Set V} (hU : U = M.augmentationSources) (hB : B = R.targets)
+      (T : OrderedLinkage S.G U B 5)
+      (hs : D.start ∈ U) (ht : D.finish ∈ B)
+      (hT : ∀ j, range (T.vertex j) = V(R.paths j))
+      (hWalk : ∀ j, ∃ P : GraphWalk (R.paths j) (R.roots j) (R.tips j),
+        P.IsSimple ∧ P.support = List.ofFn (T.vertex j))
+      (hinj : Function.Injective (fun p : (j : Fin 5) × Fin (T.length j + 1) =>
+        T.vertex p.1 p.2))
+      (hxf : ∀ j p, T.vertex j p ≠ D.start) (hyf : ∀ j p, T.vertex j p ≠ D.finish)
+      (hchain : T.BridgeChain D.start D.finish l) :
+      ∃ C : Augmentation S k, C.leap.feet = D.leap.feet ∧
+        (∀ j, j ≠ 1 → C.leap.path j = D.leap.path j) ∧
+        C.frame.root 2 = D.frame.root 2 ∧ C.start = D.start ∧ C.bridges = l := by
+    subst U B
+    exact ⟨⟨M, F, R, T, hC.symm ▸ D.large, hT, hWalk, hinj, D.start, D.finish,
+      hs, ht, hxf, hyf, l, hchain⟩, hfeet, hpaths, hRoot, rfl, rfl⟩
+  obtain ⟨T, hTf, hTp, hTr, hTx, hTl⟩ :=
+    lift hsource.symm htargets.symm Λ D.start_source D.finish_target hΛ hW' hI hxf hyf hl
+  exact ⟨T, hTf, hTp, hTr, hTx, hTl.symm ▸ (by omega)⟩
+
 /-- A bridge between distinct circuit spokes yields a shorter augmentation
 with the same leap and the same unused source. -/
 theorem shorter_of_distinct_circuit_spokes (hk : 3 ≤ k) (hs : S.G.Simple)
     (hmin : ∀ l, D.linkage.BridgeChain D.start D.finish l → D.bridges.length ≤ l.length)
     {p : V × V} (hp : p ∈ D.bridges) {i j : Fin 3} (hij : i ≠ j)
     (hi : p.1 ∈ V(D.frame.spoke i)) (hj : p.2 ∈ V(D.frame.spoke j)) :
-    ∃ T : Augmentation S k, T.leap = D.leap ∧ T.start = D.start ∧
+    ∃ T : Augmentation S k, T.leap = D.leap ∧ T.frame.root 2 = D.frame.root 2 ∧ T.start = D.start ∧
       T.bridges.length < D.bridges.length := by
   obtain ⟨s, hs'⟩ := (D.spoke_vertices i).symm ▸ hi
   obtain ⟨t, ht⟩ := (D.spoke_vertices j).symm ▸ hj
@@ -220,24 +287,263 @@ theorem shorter_of_distinct_circuit_spokes (hk : 3 ≤ k) (hs : S.G.Simple)
   have hlist : D.bridges = pre ++ d ::
       (D.linkage.vertex (spokeIndex i) s, D.linkage.vertex (spokeIndex j) t) :: post := by
     rw [he, List.append_assoc, List.singleton_append, hs', ht]
-  obtain ⟨F, R, Λ, hC, hΛ, hW, hI, _, hxf, z, hz, hzf, l, hl, _, _, hshort⟩ :=
+  obtain ⟨F, R, Λ, hC, hr, hΛ, hW, hI, _, hxf, z, hz, hzf, l, hl, _, _, hshort⟩ :=
     D.rays.shorten_at_exchange hk hs D.vertices D.walks D.injective hij
       D.start_source D.start_unused (hlist ▸ D.chain)
       (fun _ _ _ _ _ e => (D.no_shortcuts hmin (hlist.trans e)).1)
   exact ⟨⟨D.leap, F, R, Λ, hC, hΛ, hW, hI, D.start, z, D.start_source, hz, hxf, hzf, l, hl⟩,
-    rfl, rfl, hlist.symm ▸ hshort⟩
+    rfl, hr, rfl, hlist.symm ▸ hshort⟩
 
-/-- An unused source on the second bump can be moved to one of its feet
-when the second bump is omitted. Here the third root is already on the
-boundary off that bump. The number of forward paths is unchanged, and
-every first forward path avoids the new second bump. -/
-theorem omit_second_bump (D : Augmentation S 4)
-    (hroot : D.frame.root 2 ∈ D.leap.middleBoundary 1 (Fin.last 4))
-    (hrootAvoid : D.frame.root 2 ∉ V(D.leap.path 2))
-    (hstart : D.start ∈ V(D.leap.path 2)) :
+/-- The circuit-spoke restriction in Claims (2) and (3) of Lemma 4.16.
+The minimisation needs only admit replacements with the same feet,
+the same source and third root, and the same bumps other than the
+outermost one. -/
+theorem no_circuit_spoke_bridge_at_minimum (hk : 3 ≤ k) (hs : S.G.Simple)
+    (A : D.frame.Arcs) (hzero : D.leap.path 0 = A.crossingBump)
+    (hmin : ∀ T : Augmentation S k, T.leap.feet = D.leap.feet →
+      (∀ j, j ≠ 1 → T.leap.path j = D.leap.path j) →
+      T.frame.root 2 = D.frame.root 2 → T.start = D.start →
+      D.bridges.length ≤ T.bridges.length)
+    {p : V × V} (hp : p ∈ D.bridges) (i j : Fin 3)
+    (hi : p.1 ∈ V(D.frame.spoke i)) (hj : p.2 ∈ V(D.frame.spoke j)) : False := by
+  have localMin (l) (hl : D.linkage.BridgeChain D.start D.finish l) :
+      D.bridges.length ≤ l.length :=
+    hmin { D with bridges := l, chain := hl } rfl (fun _ _ => rfl) rfl rfl
+  rcases eq_or_ne i j with rfl | hij
+  · obtain ⟨s, hs⟩ := (D.spoke_vertices i).symm ▸ hi
+    obtain ⟨t, ht⟩ := (D.spoke_vertices i).symm ▸ hj
+    have hpair : (D.linkage.vertex (spokeIndex i) s, D.linkage.vertex (spokeIndex i) t) = p :=
+      Prod.ext hs ht
+    obtain ⟨T, hTf, hTp, hTr, hTx, hlt⟩ := D.shorter_of_same_spoke hk A hzero localMin
+      (hpair.symm ▸ hp)
+    exact (not_lt_of_ge (hmin T hTf hTp hTr hTx)) hlt
+  · obtain ⟨T, hL, hR, hx, hl⟩ := D.shorter_of_distinct_circuit_spokes hk hs localMin hp hij hi hj
+    exact (not_lt_of_ge (hmin T (congrArg Leap.feet hL) (fun j _ => congrArg (fun L => L.path j) hL)
+      hR hx)) hl
+
+/-- With the source minimised over the same ordinary feet and third
+root, a bridge cannot connect the two side sections of the first bump. -/
+theorem no_outer_sections_bridge_at_minimum (hk : 3 ≤ k)
+    (A : D.frame.Arcs) (hzero : D.leap.path 0 = A.crossingBump)
+    (hmin : ∀ T : Augmentation S k, T.leap.feet = D.leap.feet →
+      (∀ j, j ≠ 1 → T.leap.path j = D.leap.path j) →
+      T.frame.root 2 = D.frame.root 2 → T.start = D.start →
+      D.bridges.length ≤ T.bridges.length)
+    {t : V × V} (ht : t ∈ D.bridges)
+    {p : Fin (D.linkage.length 3 + 1)} {q : Fin (D.linkage.length 4 + 1)}
+    (h : t = (D.linkage.vertex 3 p, D.linkage.vertex 4 q) ∨
+      t = (D.linkage.vertex 4 q, D.linkage.vertex 3 p)) : False := by
+  have localMin (l) (hl : D.linkage.BridgeChain D.start D.finish l) :
+      D.bridges.length ≤ l.length :=
+    hmin { D with bridges := l, chain := hl } rfl (fun _ _ => rfl) rfl rfl
+  obtain ⟨pre, post, he⟩ := List.append_of_mem ht
+  rcases pre.eq_nil_or_concat' with rfl | ⟨pre, u, rfl⟩
+  · have hstart : t.1 = D.start := by simpa [he] using D.chain.first
+    rcases h with rfl | rfl
+    · exact D.start_unused 3 p hstart
+    · exact D.start_unused 4 q hstart
+  have hlist : D.bridges = pre ++ u :: t :: post := by simpa [List.append_assoc] using he
+  choose W hs hW using D.walks
+  obtain ⟨M, F, R, Λ, z, l, hMf, hMs, hMp, hC, hRoot,
+    hΛ, hW', hI, hz, hxf, hzf, hchain, hlt, _⟩ :=
+    D.rays.shorter_chain_of_outer_bridge hk A hzero D.vertices (D.ordered_ends hk)
+      W hW hs D.injective p q D.start_unused (hlist ▸ D.chain)
+      (fun _ _ _ _ _ e => (D.no_shortcuts localMin (hlist.trans e)).1) h
+  have mk {U : Set V} (hU : U = M.augmentationSources)
+      (T : OrderedLinkage S.G U R.targets 5) (hx : D.start ∈ U)
+      (hT : ∀ j, range (T.vertex j) = V(R.paths j))
+      (hwalk : ∀ j, ∃ P : GraphWalk (R.paths j) (R.roots j) (R.tips j),
+        P.IsSimple ∧ P.support = List.ofFn (T.vertex j))
+      (hinj : Function.Injective (fun p : (j : Fin 5) × Fin (T.length j + 1) =>
+        T.vertex p.1 p.2))
+      (hxf : ∀ j p, T.vertex j p ≠ D.start) (hzf : ∀ j p, T.vertex j p ≠ z)
+      (hchain : T.BridgeChain D.start z l) :
+      ∃ C : Augmentation S k, C.leap.feet = D.leap.feet ∧
+        (∀ j, j ≠ 1 → C.leap.path j = D.leap.path j) ∧
+        C.frame.root 2 = D.frame.root 2 ∧ C.start = D.start ∧ C.bridges = l := by
+    subst U
+    exact ⟨⟨M, F, R, T, hC.symm ▸ D.large, hT, hwalk, hinj, D.start, z,
+      hx, hz, hxf, hzf, l, hchain⟩, hMf, hMp, hRoot, rfl, rfl⟩
+  obtain ⟨T, hTf, hTp, hTr, hTx, hTl⟩ :=
+    mk hMs.symm Λ D.start_source hΛ hW' hI hxf hzf hchain
+  exact (not_lt_of_ge (hmin T hTf hTp hTr hTx)) (hTl.symm ▸ hlist.symm ▸ hlt)
+
+/-- The final bridge of a minimum augmentation cannot run from a side
+section to the circuit or a ray. Its start and all three circuit roots
+survive the shortening. -/
+theorem no_final_bridge_from_side_section_at_minimum (hk : 3 ≤ k)
+    (hmin : ∀ T : Augmentation S k, T.leap = D.leap →
+      T.frame.root 2 = D.frame.root 2 → T.start = D.start →
+      D.bridges.length ≤ T.bridges.length)
+    {i : Fin 5} (hi : i = 3 ∨ i = 4) (p : Fin (D.linkage.length i + 1))
+    {pre : List (V × V)} {u : V × V}
+    (he : D.bridges = pre ++ [u, (D.linkage.vertex i p, D.finish)])
+    (hy : D.finish ∈ V(D.frame.cycle) ∪ V(D.rays.leftRay) ∪ V(D.rays.rightRay)) : False := by
+  have localMin (l) (hl : D.linkage.BridgeChain D.start D.finish l) :
+      D.bridges.length ≤ l.length :=
+    hmin { D with bridges := l, chain := hl } rfl rfl rfl
+  choose W hs hW using D.walks
+  obtain ⟨R, Λ, z, l, hΛ, hW', hI, hz, hxf, hzf, hl, hlt, _⟩ :=
+    D.rays.shorter_chain_after_final_outer_bridge hk D.vertices (D.ordered_ends hk)
+      W hW hs D.injective hi p D.start_unused D.finish_unused hy (he ▸ D.chain)
+      (fun _ _ _ _ _ e => (D.no_shortcuts localMin (he.trans e)).1)
+  let T : Augmentation S k :=
+    ⟨D.leap, D.frame, R, Λ, D.large, hΛ, hW', hI, D.start, z, D.start_source, hz, hxf, hzf, l, hl⟩
+  exact (not_lt_of_ge (hmin T rfl rfl rfl)) (he.symm ▸ hlt)
+
+/-- All circuit-spoke departures in the last bridge of Claim (1) are
+excluded at a minimum with the leap, source and third root fixed. -/
+theorem no_final_bridge_from_circuit_spoke_at_minimum (hk : 3 ≤ k) (hs : S.G.Simple)
+    (hno : ¬ HasSocietyObstruction S) (hB : D.start ∉ D.rays.targets)
+    (hmin : ∀ T : Augmentation S k, T.leap = D.leap →
+      T.frame.root 2 = D.frame.root 2 → T.start = D.start →
+      D.bridges.length ≤ T.bridges.length)
+    {i : Fin 3} {p : Fin (D.linkage.length (spokeIndex i) + 1)}
+    (hp : p < Fin.last (D.linkage.length (spokeIndex i)))
+    {pre : List (V × V)} {u : V × V}
+    (he : D.bridges = pre ++ [u, (D.linkage.vertex (spokeIndex i) p, D.finish)])
+    (hy : D.finish ∈ V(D.frame.cycle) ∪ V(D.rays.leftRay) ∪ V(D.rays.rightRay)) : False := by
+  have localMin (l) (hl : D.linkage.BridgeChain D.start D.finish l) :
+      D.bridges.length ≤ l.length :=
+    hmin { D with bridges := l, chain := hl } rfl rfl rfl
+  have hchain := he ▸ D.chain
+  have skip (l m r : List (V × V)) (a b : V × V)
+      (h : pre ++ [u, (D.linkage.vertex (spokeIndex i) p, D.finish)] =
+        l ++ (a :: m) ++ (b :: r)) : ¬ D.linkage.Bridge a.1 b.2 :=
+    (D.no_shortcuts localMin (he.trans h)).1
+  let a := D.linkage.vertex (spokeIndex i) p
+  have ha : a ∈ V(D.frame.spoke i) := D.spoke_vertices i ▸ mem_range_self p
+  have htip : D.rays.tips (spokeIndex i) = D.frame.tip i := by fin_cases i <;> rfl
+  have ha' : a ≠ D.frame.tip i := by
+    intro h
+    have e : D.linkage.vertex (spokeIndex i) p = D.linkage.vertex (spokeIndex i) (Fin.last _) :=
+      h.trans ((D.ordered_ends hk _).2.trans htip).symm
+    exact hp.ne (eq_of_heq (Sigma.mk.inj_iff.mp (D.injective e)).2)
+  obtain ⟨Q, hQ, hQi⟩ := hchain.paths (a, D.finish) (by simp [a])
+  obtain ⟨J, c, hcC, hc, hJ, hJsub, horigin⟩ :=
+    D.rays.ear_of_final_bridge D.vertices ha ha' hy D.finish_unused hQ hQi
+  obtain ⟨A⟩ := D.frame.exists_arcs
+  have hloc : c ∈ (![V(A.crossing) ∪ V(A.left), V(A.crossing) ∪ V(A.right),
+      V(A.left) ∪ V(A.right)] : Fin 3 → Set V) i ∨
+      c ∈ (![V(A.right), V(A.left), V(A.crossing)] : Fin 3 → Set V) i := by
+    rw [A.cover] at hcC
+    fin_cases i
+    · rcases hcC with h | h | h
+      · exact Or.inl (Or.inl h)
+      · exact Or.inl (Or.inr h)
+      · exact Or.inr h
+    · rcases hcC with h | h | h
+      · exact Or.inl (Or.inl h)
+      · exact Or.inr h
+      · exact Or.inl (Or.inr h)
+    · rcases hcC with h | h
+      · exact Or.inr h
+      · exact Or.inl h
+  rcases hloc with hadj | hopp
+  · obtain ⟨K, E', hK, hE', hKE, hcov, hkeep⟩ :=
+      A.retaining_arcs_of_adjacent_contact hc hadj
+    obtain ⟨F, R, Λ, hC, hroot, hΛ, hW, hI, _, hxf, z, hz, hzf, l, hl, _, _, hlt⟩ :=
+      D.rays.shorten_final_ear_with_retained_tips hk hs D.vertices D.walks D.injective
+        D.start_source D.start_unused hB D.finish_target hchain skip hQ hQi
+        hc hJ hJsub hK hE' hKE hcov hkeep
+    let T : Augmentation S k :=
+      ⟨D.leap, F, R, Λ, hC, hΛ, hW, hI, D.start, z, D.start_source, hz, hxf, hzf, l, hl⟩
+    exact (not_lt_of_ge (hmin T rfl hroot rfl)) (he.symm ▸ hlt)
+  · rcases eq_or_ne i 1 with rfl | hi
+    · obtain ⟨cut⟩ := D.frame.exists_spokeCut ha
+      exact D.rays.no_middle_spoke_left_ear A cut hk hs hno ha' hc hopp hJ
+    have hcLeft : c ∉ V(A.left) := by
+      intro h
+      fin_cases i
+      · exact hc ⟨2, (A.left_right ⟨h, hopp⟩).symm⟩
+      · exact hi rfl
+      · exact hc ⟨0, (A.crossing_left ⟨hopp, h⟩).symm⟩
+    obtain ⟨hcy, hJQ⟩ := horigin.resolve_right
+      (fun ⟨P, x, hP⟩ => hcLeft (A.outside_ray_on_left hk hno hP))
+    subst c J
+    have avoidRay {P : Graph V E} {c x : V} (hP : D.frame.Ray P c x)
+        (hsub : V(P) ⊆ D.rays.targets) : Disjoint V(P) V(Q) := by
+      refine disjoint_left.mpr fun w hwP hwQ => ?_
+      by_cases hw : w = a
+      · exact disjoint_left.mp (hP.disjoint i) hwP (hw.symm ▸ ha)
+      by_cases hwy : w = D.finish
+      · have hc' := hP.path.eq_left_of_mem_X hwP (hwy.symm ▸ hcC)
+        exact hcLeft (hwy ▸ hc'.symm ▸ A.outside_ray_on_left hk hno hP)
+      exact hQi w hwQ hw hwy (Or.inl (Or.inr (hsub hwP)))
+    obtain ⟨F, R, Λ, hC, hroot, hΛ, hW, hI, _, hxf, z, hz, hzf, l, hl, _, _, hlt⟩ :=
+      D.rays.shorten_final_ear_with_tip_move A hk hs hno D.vertices D.walks D.injective hi
+        D.start_source D.start_unused hB D.finish_target hchain skip hQ hQi hc hJ hJsub hopp
+        (avoidRay D.rays.left_ray (fun _ h => Or.inl (Or.inl (Or.inr h))))
+        (avoidRay D.rays.right_ray (fun _ h => Or.inl (Or.inr h)))
+    let T : Augmentation S k :=
+      ⟨D.leap, F, R, Λ, hC, hΛ, hW, hI, D.start, z, D.start_source, hz, hxf, hzf, l, hl⟩
+    exact (not_lt_of_ge (hmin T rfl hroot rfl)) (he.symm ▸ hlt)
+
+/-- With four ordinary bumps, a single bridge to a circuit or ray
+vertex gives a forbidden fourth path from the circuit to the frame. -/
+theorem no_single_bridge_to_circuit_or_ray (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    (he : D.bridges = [(D.start, D.finish)])
+    (hy : D.finish ∈ V(D.frame.cycle) ∪ V(D.rays.leftRay) ∪ V(D.rays.rightRay)) : False := by
+  have hk' : 3 ≤ k := by omega
+  obtain ⟨Q, hQ, hQi⟩ := (he ▸ D.chain).paths (D.start, D.finish) (by simp)
+  obtain ⟨P, c, hP, hD, _⟩ := D.rays.circuit_path_of_last_bridge D.vertices hQ
+    (D.start_in_frame_off_first_bump hk').1 (D.start_off_cycle hk') D.start_off_spokes
+    hy D.finish_unused hQi
+  obtain ⟨A⟩ := D.frame.exists_arcs
+  rcases D.frame.extreme_or_boundary_contact hk hno hP hD with hx | hx | hx | hx
+  · exact (D.start_in_frame_off_first_bump hk').2 hx
+  · exact A.no_opposite_rays hk hno D.rays.left_ray hP hD hx
+  · exact hno (A.obstruction_of_outer_boundary_ray hk' hP hD hx)
+  · exact hno (A.obstruction_of_inner_boundary_ray hk' hP hD hx)
+
+/-- A minimum augmentation of length at least two terminates on the
+first bump, as in Claim (1) of Lemma 4.16. At width four the conclusion
+also holds for a single bridge. -/
+theorem finish_on_first_bump_at_minimum (hk : 3 ≤ k) (hs : S.G.Simple)
+    (hno : ¬ HasSocietyObstruction S) (hmany : 2 ≤ D.bridges.length ∨ 4 ≤ k)
+    (hmin : ∀ T : Augmentation S k, T.leap = D.leap →
+      T.frame.root 2 = D.frame.root 2 → T.start = D.start →
+      D.bridges.length ≤ T.bridges.length) :
+    D.finish ∈ V(D.leap.path 1) := by
+  by_contra hn
+  have hy := D.finish_target.resolve_right (fun h => hn (D.rays.middle_path.le.vertexSet_mono h))
+  rcases D.bridges.eq_nil_or_concat' with hnil | ⟨pre, ⟨a, b⟩, h⟩
+  · simpa [hnil] using D.chain.first
+  have hb : b = D.finish := by
+    have hl := D.chain.last
+    rw [h, List.getLast?_append_of_ne_nil _ (by simp)] at hl
+    simpa using hl
+  subst b
+  rcases pre.eq_nil_or_concat' with rfl | ⟨pre, u, rfl⟩
+  · have ha : a = D.start := by simpa [h] using D.chain.first
+    subst a
+    exact D.no_single_bridge_to_circuit_or_ray (hmany.resolve_left (by simp [h])) hno h hy
+  have he : D.bridges = pre ++ [u, (a, D.finish)] := by simpa [List.append_assoc] using h
+  have hb := (List.isChain_cons_cons.mp (he ▸ D.chain).backwards.right_of_append).1
+  obtain ⟨i, p, q, hpq, _, rfl⟩ := hb
+  have hplast := hpq.trans_le (Fin.le_last q)
+  by_cases hi : i.val < 3
+  · have hj : ∃ j : Fin 3, spokeIndex j = i := ⟨⟨i.val, hi⟩, Fin.ext rfl⟩
+    obtain ⟨j, rfl⟩ := hj
+    exact D.no_final_bridge_from_circuit_spoke_at_minimum hk hs hno (D.start_off_targets hk)
+      hmin hplast he hy
+  · have hside : i = 3 ∨ i = 4 := by
+      have hv := i.isLt
+      exact (show i.val = 3 ∨ i.val = 4 by omega).imp Fin.ext Fin.ext
+    exact D.no_final_bridge_from_side_section_at_minimum hk hmin hside p he hy
+
+private theorem omit_second_bump_using_stubs (D : Augmentation S 4)
+    {P K : Graph V E} {x r : V}
+    (hP : D.leap.JumpStub P D.start x) (hsub : P ≤ D.leap.path 2)
+    (hroot : r ∈ D.leap.middleBoundary 1 (Fin.last 4))
+    (hK : IsGraphPathWithEnds S.G K r (D.frame.root 2))
+    (hKOrd : V(K) ⊆ D.leap.ordinaryFrame)
+    (hK₂ : V(K) ⊆ V(D.leap.path 2) ∪ {r})
+    (hKbar : V(K) ∩ S.Ω.bar ⊆ {r}) (hPK : Disjoint V(P) V(K)) :
     ∃ T : Augmentation S 3, T.bridges.length = D.bridges.length ∧
-      T.frame.root 2 = D.frame.root 2 ∧ T.start ∈ S.Ω.bar ∧
-      T.start ∉ V(T.leap.path 2) := by
+      T.frame.root 2 = r ∧ T.start ∈ S.Ω.bar ∧
+      T.start ∉ V(T.leap.path 2) ∧ T.leap.path 2 = D.leap.path 3 ∧
+      T.frame.root 2 ∈ T.leap.middleBoundary 1 (Fin.last 3) := by
   let f : Fin 4 → Fin 5 := ![0, 1, 3, 4]
   have hf : StrictMono f := by
     intro i j hij
@@ -250,6 +556,10 @@ theorem omit_second_bump (D : Augmentation S 4)
   have hP₂ : M.path 2 = D.leap.path 3 := (hM 2).1
   have hleft₁ : M.left 1 = D.leap.left 1 := (hM 1).2.1
   have hright₁ : M.right 1 = D.leap.right 1 := (hM 1).2.2
+  have hMid : r ∈ M.middleBoundary 1 (Fin.last 3) := by
+    have fe : f (Fin.last 3) = Fin.last 4 := rfl
+    simpa only [Leap.middleBoundary, hleft₁, hright₁, (hM (Fin.last 3)).2.1,
+      (hM (Fin.last 3)).2.2, fe] using hroot
   have hOrd : M.ordinaryFrame ⊆ D.leap.ordinaryFrame := by
     rintro z (h | h)
     · exact Or.inl h
@@ -264,30 +574,105 @@ theorem omit_second_bump (D : Augmentation S 4)
         change f i ≠ 2
         exact (by decide : ∀ j : Fin 4, f j ≠ 2) i
       exact (disjoint_left.mp (D.leap.disjoint hne.symm) hz ((hM _).1 ▸ hi)).elim
-  have hRoots (i : Fin 3) : D.frame.root i ∈ M.ordinaryFrame := by
-    apply Or.inl
-    fin_cases i
-    · exact D.frame.root_zero.symm ▸ (D.leap.bump 0).1.2.2.1
-    · exact D.frame.root_one.symm ▸ (D.leap.bump 0).1.2.2.2
-    · exact hroot.elim (fun h => h.1.1) (fun h => h.1.1)
+  have hrbar : r ∈ S.Ω.bar := hroot.elim (fun h => h.1.1) (fun h => h.1.1)
+  have hKnew : V(K) ∩ M.ordinaryFrame ⊆ {r} := by
+    intro z hz
+    rcases hK₂ hz.1 with hp | hr
+    · have hfoot := hOrd₂ ⟨hp, hz.2⟩
+      exact hKbar ⟨hz.1, hfoot.elim
+        (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.1)
+        (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.2)⟩
+    · exact hr
+  have hKold : V(K) ∩ V(D.frame.spoke 2) = {D.frame.root 2} :=
+    subset_antisymm (fun _ h => (D.frame.path 2).eq_left_of_mem_X h.2 (hKOrd h.1))
+      (singleton_subset_iff.mpr ⟨hK.right_mem, (D.frame.path 2).1.left_mem⟩)
+  let U := subgraphUnion S.G K (D.frame.spoke 2)
+  have hU := hK.subgraphUnion (D.frame.path 2).1 hKold
+  have hSideContact (i : Fin 3) (hi : i ≠ 2) : D.frame.root i ∉ V(K) := by
+    intro h
+    have hnot₀ : r ∉ V(D.leap.path 0) :=
+      (D.leap.middle_boundary_not_mem_extremes (by decide : (0 : Fin 5) < 1) (by decide) hroot).2.1
+    have hx : D.frame.root i ∈ V(D.leap.path 0) := by
+      fin_cases i
+      · exact D.frame.root_zero.symm ▸ (D.leap.bump 0).1.1.left_mem
+      · exact D.frame.root_one.symm ▸ (D.leap.bump 0).1.1.right_mem
+      · exact (hi rfl).elim
+    exact (hK₂ h).elim (disjoint_left.mp (D.leap.disjoint (by decide : (0 : Fin 5) ≠ 2)) hx)
+      (fun e => hnot₀ (e ▸ hx))
+  let roots := Function.update D.frame.root 2 r
+  let spokes := Function.update D.frame.spoke 2 U
+  have hspokes : Pairwise fun i j => Disjoint V(spokes i) V(spokes j) := by
+    have away {j : Fin 3} (hj : j ≠ 2) : Disjoint V(U) V(D.frame.spoke j) := by
+      refine (disjoint_left.mpr fun z hz hw => ?_).union_left (D.frame.disjoint hj.symm)
+      exact hSideContact j hj ((D.frame.path j).eq_left_of_mem_X hw (hKOrd hz) ▸ hz)
+    intro i j hij
+    rcases eq_or_ne i 2 with rfl | hi
+    · simpa only [spokes, Function.update_self, Function.update_of_ne hij.symm] using away hij.symm
+    rcases eq_or_ne j 2 with rfl | hj
+    · simpa only [spokes, Function.update_self, Function.update_of_ne hi] using (away hi).symm
+    simpa only [spokes, Function.update_of_ne hi, Function.update_of_ne hj] using D.frame.disjoint hij
   let F : M.CircuitFrame :=
     { D.frame with
-      path := fun i => ⟨(D.frame.path i).1, subset_antisymm
-        (fun _ h => (D.frame.path i).eq_left_of_mem_X h.1 (hOrd h.2))
-        (singleton_subset_iff.mpr ⟨(D.frame.path i).1.left_mem, hRoots i⟩), (D.frame.path i).2.2⟩
-      root_zero := D.frame.root_zero.trans (hM 0).2.1.symm
-      root_one := D.frame.root_one.trans (hM 0).2.2.symm
-      root_two := Or.inl (by
-        have fe : f (Fin.last 3) = Fin.last 4 := rfl
-        simpa only [Leap.middleBoundary, hleft₁, hright₁, (hM (Fin.last 3)).2.1,
-          (hM (Fin.last 3)).2.2, fe] using hroot)
+      root := roots
+      spoke := spokes
+      path := by
+        intro i
+        rcases eq_or_ne i 2 with rfl | hi
+        · simp only [spokes, roots, Function.update_self]
+          refine ⟨hU, subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hU.left_mem, Or.inl hrbar⟩),
+            subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hU.right_mem, (D.frame.path 2).right_mem_Y⟩)⟩
+          · rintro z ⟨hz | hz, h⟩
+            · exact hKnew ⟨hz, h⟩
+            · have e := (D.frame.path 2).eq_left_of_mem_X hz (hOrd h)
+              exact hKnew ⟨e.symm ▸ hK.right_mem, h⟩
+          · rintro z ⟨hz | hz, h⟩
+            · obtain ⟨j, rfl⟩ := D.frame.cycle_contact ⟨h, hKOrd hz⟩
+              by_cases hj : j = 2
+              · exact congrArg D.frame.tip hj
+              · have he := (D.frame.path j).eq_left_of_mem_X
+                  (D.frame.path j).1.right_mem (hKOrd hz)
+                exact (hSideContact j hj (he ▸ hz)).elim
+            · exact (D.frame.path 2).eq_right_of_mem_Y hz h
+        · simp only [spokes, roots, Function.update_of_ne hi]
+          refine ⟨(D.frame.path i).1, subset_antisymm
+            (fun _ h => (D.frame.path i).eq_left_of_mem_X h.1 (hOrd h.2))
+            (singleton_subset_iff.mpr ⟨(D.frame.path i).1.left_mem, Or.inl ?_⟩), (D.frame.path i).2.2⟩
+          fin_cases i
+          · exact D.frame.root_zero.symm ▸ (D.leap.bump 0).1.2.2.1
+          · exact D.frame.root_one.symm ▸ (D.leap.bump 0).1.2.2.2
+          · exact (hi rfl).elim
+      disjoint := hspokes
+      root_zero := by
+        change Function.update D.frame.root 2 r 0 = M.left 0
+        rw [Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2)]
+        exact D.frame.root_zero.trans (hM 0).2.1.symm
+      root_one := by
+        change Function.update D.frame.root 2 r 1 = M.right 0
+        rw [Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2)]
+        exact D.frame.root_one.trans (hM 0).2.2.symm
+      root_two := Or.inl (by simpa only [roots, Function.update_self] using hMid)
       cycle_contact := fun _ h => D.frame.cycle_contact ⟨h.1, hOrd h.2⟩ }
   have keepRay {P : Graph V E} {c x : V} (h : D.frame.Ray P c x) : F.Ray P c x := by
     have hx : x ∈ M.ordinaryFrame :=
       Or.inr (mem_iUnion.mpr ⟨⟨1, by decide⟩, hP₁.symm ▸ h.outside⟩)
-    exact ⟨⟨h.path.1, h.path.2.1, subset_antisymm
+    have hKd : Disjoint V(P) V(K) := disjoint_left.mpr fun z hz hk => by
+      have he := h.path.eq_right_of_mem_Y hz (hKOrd hk)
+      have hnot : x ∉ V(D.leap.path 2) :=
+        disjoint_left.mp (D.leap.disjoint (by decide : (1 : Fin 5) ≠ 2)) h.outside
+      exact (hK₂ hk).elim (fun hp => hnot (he ▸ hp)) (fun hr =>
+        (D.leap.middle_boundary_not_mem_extremes (by decide : (0 : Fin 5) < 1) (by decide)
+          hroot).2.2.1 ((he.symm.trans hr) ▸ h.outside))
+    refine ⟨⟨h.path.1, h.path.2.1, subset_antisymm
       (fun _ hw => h.path.eq_right_of_mem_Y hw.1 (hOrd hw.2))
-      (singleton_subset_iff.mpr ⟨h.path.1.right_mem, hx⟩)⟩, h.disjoint, hP₁.symm ▸ h.outside⟩
+      (singleton_subset_iff.mpr ⟨h.path.1.right_mem, hx⟩)⟩, ?_, hP₁.symm ▸ h.outside⟩
+    intro i
+    rcases eq_or_ne i 2 with rfl | hi
+    · change Disjoint V(P) V(Function.update D.frame.spoke 2 U 2)
+      rw [Function.update_self, vertexSet_subgraphUnion]
+      exact hKd.union_right (h.disjoint 2)
+    · change Disjoint V(P) V(Function.update D.frame.spoke 2 U i)
+      rw [Function.update_of_ne hi]
+      exact h.disjoint i
   let R : F.RayPair :=
     { D.rays with
       left_ray := keepRay D.rays.left_ray
@@ -295,48 +680,150 @@ theorem omit_second_bump (D : Augmentation S 4)
       left_path := by simpa only [hP₁, hleft₁] using D.rays.left_path
       right_path := by simpa only [hP₁, hright₁] using D.rays.right_path
       middle_path := hP₁.symm ▸ D.rays.middle_path }
-  have sameRoots (i : Fin 5) : R.roots i = D.rays.roots i := by
-    fin_cases i
-    · rfl
-    · rfl
-    · rfl
-    · exact hleft₁
-    · exact hright₁
   have hA : M.augmentationSources ⊆ D.leap.augmentationSources := by
     unfold Leap.augmentationSources
     rw [hP₁, hleft₁, hright₁]
     exact union_subset_union (sdiff_subset_sdiff_left hOrd) Subset.rfl
-  have source (i : Fin 5) : D.linkage.vertex i 0 ∈ M.augmentationSources := by
-    rw [(D.ordered_ends (by decide) i).1, ← sameRoots]
-    exact (R.fromTo (by decide) i).left_mem_X
-  let Λ := D.linkage.restrictSources hA source
+  choose W hsW hW using D.walks
+  have hKright := hK.right_mem
+  obtain ⟨hKle, A, hA', hAV, _⟩ := hK
+  let U₁ : GraphWalk U r (D.frame.root 2) :=
+    A.mono (le_subgraphUnion_left hKle (D.frame.path 2).1.le)
+  let U₂ : GraphWalk U (D.frame.root 2) (D.frame.tip 2) :=
+    (W 2).mono (le_subgraphUnion_right hKle (D.frame.path 2).1.le)
+  have hU₁V : V(K) = {z | z ∈ U₁.support} := by
+    rw [GraphWalk.support_mono]
+    exact hAV
+  have hU₂V : V(D.frame.spoke 2) = {z | z ∈ U₂.support} := by
+    have he : U₂.support = List.ofFn (D.linkage.vertex 2) :=
+      (GraphWalk.support_mono _ (W 2)).trans (hW 2)
+    rw [he]
+    exact (D.vertices 2).symm.trans (Set.ext fun _ => List.mem_ofFn.symm)
+  have hshape : (U₁.append U₂).support = U₁.support.dropLast ++ U₂.support := by
+    rw [GraphWalk.support_append]
+    have e := List.dropLast_concat_getLast U₁.support_ne_nil
+    rw [OrderedLinkage.last_support] at e
+    calc
+      U₁.support ++ U₂.support.tail = (U₁.support.dropLast ++ [D.frame.root 2]) ++ U₂.support.tail :=
+        congrArg (· ++ U₂.support.tail) e.symm
+      _ = _ := by
+        rw [List.append_assoc]
+        exact congrArg (U₁.support.dropLast ++ ·) U₂.support_eq_cons.symm
+  have hXnodup : U₁.support.Nodup := by rw [GraphWalk.support_mono]; exact hA'
+  have hYnodup : U₂.support.Nodup := by
+    have he : U₂.support = (W 2).support := GraphWalk.support_mono _ (W 2)
+    rw [he]
+    exact hsW 2
+  have hSimple : (U₁.append U₂).IsSimple := by
+    change (U₁.append U₂).support.Nodup
+    rw [GraphWalk.support_append]
+    refine List.nodup_append.mpr ⟨hXnodup, hYnodup.tail, ?_⟩
+    rintro z hz w hw hzw
+    subst w
+    have hwroot : z ∈ ({D.frame.root 2} : Set V) := hKold ▸
+      (show z ∈ V(K) ∩ V(D.frame.spoke 2) from
+        ⟨hU₁V.symm ▸ hz, hU₂V.symm ▸ List.mem_of_mem_tail hw⟩)
+    apply (List.nodup_cons.mp (U₂.support_eq_cons ▸ hYnodup)).1
+    exact hwroot ▸ hw
+  have hUwalkV : V(U) = {z | z ∈ (U₁.append U₂).support} := by
+    ext z
+    rw [vertexSet_subgraphUnion, GraphWalk.support_append, mem_ofPred_eq, List.mem_append, mem_union]
+    constructor
+    · rintro (hz | hz)
+      · rw [hU₁V] at hz
+        exact Or.inl hz
+      rw [hU₂V] at hz
+      have hmem : z ∈ U₂.support := hz
+      rw [U₂.support_eq_cons] at hmem
+      exact (List.mem_cons.mp hmem).elim
+        (fun e => Or.inl (e.symm ▸ U₁.end_mem_support)) Or.inr
+    · exact Or.imp (fun h => hU₁V.symm ▸ h) (fun h => hU₂V.symm ▸ List.mem_of_mem_tail h)
+  have hWalk (i : Fin 5) : ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      T.IsSimple ∧ V(R.paths i) = {z | z ∈ T.support} ∧
+      ∃ pre : List V, T.support = pre ++ List.ofFn (D.linkage.vertex i) := by
+    have keep (i : Fin 5) (hp : R.paths i = D.rays.paths i)
+        (hr : R.roots i = D.rays.roots i) (ht : R.tips i = D.rays.tips i) :
+        ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+          T.IsSimple ∧ V(R.paths i) = {z | z ∈ T.support} ∧
+          ∃ pre : List V, T.support = pre ++ List.ofFn (D.linkage.vertex i) := by
+      rw [hp, hr, ht]
+      exact ⟨W i, hsW i, by rw [← D.vertices i, hW i]; exact Set.ext fun _ => List.mem_ofFn.symm,
+        [], hW i⟩
+    fin_cases i
+    · apply keep 0 ?_ ?_ rfl
+      · change Function.update D.frame.spoke 2 U 0 = D.frame.spoke 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2) _ _
+      · change Function.update D.frame.root 2 r 0 = D.frame.root 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2) _ _
+    · apply keep 1 ?_ ?_ rfl
+      · change Function.update D.frame.spoke 2 U 1 = D.frame.spoke 1
+        exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2) _ _
+      · change Function.update D.frame.root 2 r 1 = D.frame.root 1
+        exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2) _ _
+    · have hp : R.paths 2 = U := by change Function.update D.frame.spoke 2 U 2 = U; simp
+      have hr : R.roots 2 = r := by change Function.update D.frame.root 2 r 2 = r; simp
+      have ht : R.tips 2 = D.frame.tip 2 := rfl
+      change ∃ T : GraphWalk (R.paths 2) (R.roots 2) (R.tips 2),
+        T.IsSimple ∧ V(R.paths 2) = {z | z ∈ T.support} ∧
+        ∃ pre : List V, T.support = pre ++ List.ofFn (D.linkage.vertex 2)
+      rw [hp, hr, ht]
+      refine ⟨U₁.append U₂, hSimple, hUwalkV, U₁.support.dropLast, ?_⟩
+      rw [hshape]
+      exact congrArg (U₁.support.dropLast ++ ·) ((GraphWalk.support_mono _ (W 2)).trans (hW 2))
+    · exact keep 3 rfl hleft₁ rfl
+    · exact keep 4 rfl hright₁ rfl
+  choose W' hsW' hWV' horder using hWalk
+  obtain ⟨Λ, hΛ, hWOrder, hI⟩ := OrderedLinkage.of_disjoint_walks W'
+    (R.fromTo (by decide)) hsW' hWV' (R.disjoint (by decide))
+  have new_paths {i : Fin 5} {z : V} (hz : z ∈ V(R.paths i)) :
+      z ∈ V(D.rays.paths i) ∨ z ∈ V(K) := by
+    fin_cases i
+    · change z ∈ V(Function.update D.frame.spoke 2 U 0) at hz
+      rw [Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2)] at hz
+      exact Or.inl hz
+    · exact Or.inl (by
+        change z ∈ V(Function.update D.frame.spoke 2 U 1) at hz
+        rwa [Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2)] at hz)
+    · change z ∈ V(Function.update D.frame.spoke 2 U 2) at hz
+      rw [Function.update_self, vertexSet_subgraphUnion] at hz
+      exact hz.symm
+    · exact Or.inl hz
+    · exact Or.inl hz
   have hframe : Λ.frame ⊆ D.linkage.frame :=
-    union_subset_union (union_subset_union hA Subset.rfl) Subset.rfl
-  have side (i : Fin 3) : Disjoint V(D.frame.spoke i) V(D.leap.path 2) := by
+    fun z h => by
+      rcases h with (h | h) | h
+      · exact Or.inl (Or.inl (hA h))
+      · exact Or.inl (Or.inr h)
+      · obtain ⟨i, hi⟩ := mem_iUnion.mp h
+        rcases new_paths (hΛ i ▸ hi) with h | h
+        · exact Or.inr (mem_iUnion.mpr ⟨i, (D.vertices i).symm ▸ h⟩)
+        · exact D.rays.covers_circuit_frame D.vertices (Or.inl (Or.inl (hKOrd h)))
+  have side (i : Fin 3) : Disjoint V(D.frame.spoke i) V(P) := by
     refine disjoint_left.mpr fun z hz hp => ?_
-    have he := (D.frame.path i).eq_left_of_mem_X hz (Or.inr (mem_iUnion.mpr ⟨⟨2, by decide⟩, hp⟩))
+    have h₂ := hsub.vertexSet_mono hp
+    have he := (D.frame.path i).eq_left_of_mem_X hz (Or.inr (mem_iUnion.mpr ⟨⟨2, by decide⟩, h₂⟩))
     fin_cases i
     · exact disjoint_left.mp (D.leap.disjoint (by decide : (0 : Fin 5) ≠ 2))
         (D.leap.bump 0).1.1.left_mem
-        (show D.leap.left 0 ∈ V(D.leap.path 2) from (he.trans D.frame.root_zero) ▸ hp)
+        (show D.leap.left 0 ∈ V(D.leap.path 2) from (he.trans D.frame.root_zero) ▸ h₂)
     · exact disjoint_left.mp (D.leap.disjoint (by decide : (0 : Fin 5) ≠ 2))
         (D.leap.bump 0).1.1.right_mem
-        (show D.leap.right 0 ∈ V(D.leap.path 2) from (he.trans D.frame.root_one) ▸ hp)
-    · exact hrootAvoid (he ▸ hp)
-  have hSection : Disjoint V(D.leap.path 1) V(D.leap.path 2) :=
-    D.leap.disjoint (by decide)
-  have hΛ₂ (i : Fin 5) : Disjoint (range (Λ.vertex i)) V(D.leap.path 2) := by
-    change Disjoint (range (D.linkage.vertex i)) _
-    rw [D.vertices i]
-    fin_cases i
-    · exact side 0
-    · exact side 1
-    · exact side 2
-    · exact hSection.mono_left D.rays.left_path.le.vertexSet_mono
-    · exact hSection.mono_left D.rays.right_path.le.vertexSet_mono
-  have hTarget₂ : Disjoint D.rays.targets V(D.leap.path 2) := by
+        (show D.leap.right 0 ∈ V(D.leap.path 2) from (he.trans D.frame.root_one) ▸ h₂)
+    · exact disjoint_left.mp hPK hp (he.symm ▸ hKright)
+  have hSection : Disjoint V(D.leap.path 1) V(P) :=
+    (D.leap.disjoint (by decide : (1 : Fin 5) ≠ 2)).mono_right hsub.vertexSet_mono
+  have hΛ₂ (i : Fin 5) : Disjoint (range (Λ.vertex i)) V(P) := by
     refine disjoint_left.mpr fun z hz hp => ?_
-    have ho : z ∈ D.leap.ordinaryFrame := Or.inr (mem_iUnion.mpr ⟨⟨2, by decide⟩, hp⟩)
+    apply (new_paths (hΛ i ▸ hz)).elim ?_ (disjoint_left.mp hPK hp)
+    fin_cases i
+    · exact fun h => disjoint_left.mp (side 0) h hp
+    · exact fun h => disjoint_left.mp (side 1) h hp
+    · exact fun h => disjoint_left.mp (side 2) h hp
+    · exact fun h => disjoint_left.mp hSection (D.rays.left_path.le.vertexSet_mono h) hp
+    · exact fun h => disjoint_left.mp hSection (D.rays.right_path.le.vertexSet_mono h) hp
+  have hTarget₂ : Disjoint D.rays.targets V(P) := by
+    refine disjoint_left.mpr fun z hz hp => ?_
+    have ho : z ∈ D.leap.ordinaryFrame := Or.inr (mem_iUnion.mpr ⟨⟨2, by decide⟩, hsub.vertexSet_mono hp⟩)
     rcases hz with ((hz | hz) | hz) | hz
     · obtain ⟨i, rfl⟩ := D.frame.cycle_contact ⟨hz, ho⟩
       exact disjoint_left.mp (side i) (D.frame.path i).1.right_mem hp
@@ -348,16 +835,23 @@ theorem omit_second_bump (D : Augmentation S 4)
   have hA₂ : M.augmentationSources ⊆ M.ordinaryFrame := by
     rw [M.ordinaryFrame_eq_sources_union (by decide : (1 : Fin 4) ≠ 0)]
     exact subset_union_left
-  have hframe₂ : V(D.leap.path 2) ∩ Λ.frame ⊆ {D.leap.left 2, D.leap.right 2} := by
+  have hframe₂ : V(P) ∩ Λ.frame ⊆ {x} := by
     rintro z ⟨hz, (h | h) | h⟩
-    · exact hOrd₂ ⟨hz, hA₂ h⟩
+    · have hfoot := hOrd₂ ⟨hsub.vertexSet_mono hz, hA₂ h⟩
+      exact hP.clean ⟨hz, hfoot.elim (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.1)
+        (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.2)⟩
     · exact (disjoint_left.mp hTarget₂ h hz).elim
     · obtain ⟨i, hi⟩ := mem_iUnion.mp h
       exact (disjoint_left.mp (hΛ₂ i) hi hz).elim
-  obtain ⟨P, x, hP, hsub, _⟩ := D.leap.exists_jump_stub hstart
   have hx₂ := hsub.vertexSet_mono hP.path.right_mem
   have hxf (i : Fin 5) (p : Fin (Λ.length i + 1)) : Λ.vertex i p ≠ x :=
-    fun e => disjoint_left.mp (hΛ₂ i) (show x ∈ range (Λ.vertex i) from ⟨p, e⟩) hx₂
+    fun e => disjoint_left.mp (hΛ₂ i) (show x ∈ range (Λ.vertex i) from ⟨p, e⟩) hP.path.right_mem
+  have hyf (i : Fin 5) (p : Fin (Λ.length i + 1)) : Λ.vertex i p ≠ D.finish := by
+    intro e
+    have hR := (R.fromTo (by decide) i).eq_right_of_mem_Y
+      (hΛ i ▸ (show D.finish ∈ range (Λ.vertex i) from ⟨p, e⟩)) D.finish_target
+    have ht : R.tips i = D.rays.tips i := by fin_cases i <;> rfl
+    exact D.finish_unused i (Fin.last _) ((D.ordered_ends (by decide) i).2.trans (hR.trans ht).symm)
   have hxA : x ∈ M.augmentationSources := by
     rw [M.augmentationSources_eq]
     exact Or.inl hP.foot
@@ -378,27 +872,132 @@ theorem omit_second_bump (D : Augmentation S 4)
     have hfirst : Λ.Bridge x b := by
       refine ⟨_, hJ, ?_⟩
       rintro z (h | h) hzx hzb hzF
-      · have hzfoot := hframe₂ ⟨hsub.vertexSet_mono h, hzF⟩
-        have hzbar : z ∈ S.Ω.bar := hzfoot.elim
-          (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.1) (fun e => e.symm ▸ (D.leap.bump 2).1.2.2.2)
-        exact hzx (hP.clean ⟨h, hzbar⟩)
+      · exact hzx (hframe₂ ⟨h, hzF⟩)
       · have hn : z ≠ D.start := by
           intro e
-          have hzfoot := hframe₂ ⟨e.symm ▸ hstart, hzF⟩
-          have hzbar : z ∈ S.Ω.bar := hzfoot.elim
-            (fun w => w.symm ▸ (D.leap.bump 2).1.2.2.1) (fun w => w.symm ▸ (D.leap.bump 2).1.2.2.2)
-          exact hzx (hP.clean ⟨e.symm ▸ hP.path.left_mem, hzbar⟩)
+          exact hzx (hframe₂ ⟨e.symm ▸ hP.path.left_mem, hzF⟩)
         exact hQi z h hn hzb (hframe hzF)
-    have hnew := hold.transfer_after_prefixing (T := Λ) (fun _ => ⟨[], rfl⟩) hframe hfirst
+    have hnew := hold.transfer_after_prefixing (T := Λ)
+      (fun i => (horder i).imp (fun _ e => (hWOrder i).trans e)) hframe hfirst
     have hW (i : Fin 5) : ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
         W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i) := by
-      rw [sameRoots]
-      exact D.walks i
-    refine ⟨⟨M, F, R, Λ, D.large, D.vertices, hW, D.injective, x, D.finish, hxA,
-      D.finish_target, hxf, D.finish_unused, (x, b) :: l, hnew⟩, ?_, rfl, hP.foot, ?_⟩
+      exact ⟨W' i, hsW' i, (hWOrder i).symm⟩
+    refine ⟨⟨M, F, R, Λ, D.large, hΛ, hW, hI, x, D.finish, hxA,
+      D.finish_target, hxf, hyf, (x, b) :: l, hnew⟩, ?_, ?_, hP.foot, ?_, hP₂, ?_⟩
     · rfl
+    · change Function.update D.frame.root 2 r 2 = r
+      simp
     · rw [hP₂]
       exact disjoint_left.mp (D.leap.disjoint (by decide : (2 : Fin 5) ≠ 3)) hx₂
+    · change Function.update D.frame.root 2 r 2 ∈ M.middleBoundary 1 (Fin.last 3)
+      simpa only [Function.update_self] using hMid
+
+/-- If the third root is already a boundary point off the omitted bump,
+only the unused source has to be extended to a foot. -/
+theorem omit_second_bump (D : Augmentation S 4)
+    (hroot : D.frame.root 2 ∈ D.leap.middleBoundary 1 (Fin.last 4))
+    (hrootAvoid : D.frame.root 2 ∉ V(D.leap.path 2))
+    (hstart : D.start ∈ V(D.leap.path 2)) :
+    ∃ T : Augmentation S 3, T.bridges.length = D.bridges.length ∧
+      T.frame.root 2 = D.frame.root 2 ∧ T.start ∈ S.Ω.bar ∧
+      T.start ∉ V(T.leap.path 2) ∧ T.leap.path 2 = D.leap.path 3 ∧
+      T.frame.root 2 ∈ T.leap.middleBoundary 1 (Fin.last 3) := by
+  obtain ⟨P, x, hP, hsub, _⟩ := D.leap.exists_jump_stub hstart
+  let W : GraphWalk S.G (D.frame.root 2) (D.frame.root 2) :=
+    .nil ((D.frame.path 2).1.le.vertexSet_mono (D.frame.path 2).1.left_mem)
+  have hV : V(walkSubgraph W) = {D.frame.root 2} := by
+    rw [vertexSet_walkSubgraph]
+    exact Set.ext (by simp [W])
+  refine D.omit_second_bump_using_stubs hP hsub hroot
+    (isGraphPathWithEnds_walkSubgraph (W := W) (List.nodup_singleton _)) ?_ ?_ ?_ ?_
+  · rw [hV, singleton_subset_iff]
+    exact (D.frame.path 2).left_mem_X
+  · rw [hV]
+    exact subset_union_right
+  · rw [hV]
+    exact inter_subset_left
+  · rw [hV, disjoint_singleton_right]
+    exact fun h => hrootAvoid (hsub.vertexSet_mono h)
+
+/-- A source on the second bump of a four-bump augmentation can be
+transferred to a three-bump leap without increasing the chain length.
+If the third root is on the same bump, extend its spoke and the first
+forward path to opposite feet along disjoint sections. -/
+theorem omit_second_bump_of_source_on_second (D : Augmentation S 4)
+    (hno : ¬ HasSocietyObstruction S) (hstart : D.start ∈ V(D.leap.path 2)) :
+    ∃ T : Augmentation S 3, T.bridges.length = D.bridges.length ∧
+      T.start ∉ V(T.leap.path 2) ∧ T.frame.root 2 ∉ V(T.leap.path 2) ∧
+      T.frame.root 2 ∈ T.leap.middleBoundary 1 (Fin.last 3) := by
+  have havoid₃ := D.frame.third_root_avoids_later_bumps (by decide) hno
+    (by decide : (1 : Fin 5) < 2) (by decide : (2 : Fin 5) < 3) D.rays.left_ray
+  by_cases hr : D.frame.root 2 ∈ V(D.leap.path 2)
+  · have hneq : D.start ≠ D.frame.root 2 :=
+      fun h => D.start_unused 2 0 ((D.ordered_ends (by decide) 2).1.trans h.symm)
+    obtain ⟨X, Y, _, a, b, hab, hX, hY, _, hXY, _, _⟩ :=
+      path_sections_at_distinct_vertices (D.leap.bump 2).1.1 hstart hr hneq
+    have clock : S.Ω.IsClockwiseSeq [D.leap.left 1, D.leap.left 2, D.leap.left (Fin.last 4),
+        D.leap.right (Fin.last 4), D.leap.right 2, D.leap.right 1] :=
+      clockwise_map_of_increasing D.leap.clockwise
+        (I := [1, 2, 4, 6, 8, 9]) (by decide)
+    have hleft : D.leap.left 2 ∈ D.leap.middleBoundary 1 (Fin.last 4) :=
+      Or.inl (S.Ω.mem_interval_of_lt clock (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp))
+    have hright : D.leap.right 2 ∈ D.leap.middleBoundary 1 (Fin.last 4) :=
+      Or.inr (S.Ω.mem_interval_of_lt clock (i₁ := 3) (i₂ := 4) (i₃ := 5) (by decide) (by decide) (by simp))
+    have route {P K : Graph V E} {x r : V}
+        (hP : IsGraphPathWithEnds (D.leap.path 2) P x D.start)
+        (hK : IsGraphPathWithEnds (D.leap.path 2) K r (D.frame.root 2))
+        (hd : Disjoint V(P) V(K))
+        (hf : (x = D.leap.left 2 ∧ r = D.leap.right 2) ∨
+          (x = D.leap.right 2 ∧ r = D.leap.left 2)) :
+        ∃ T : Augmentation S 3, T.bridges.length = D.bridges.length ∧
+          T.start ∉ V(T.leap.path 2) ∧ T.frame.root 2 ∉ V(T.leap.path 2) ∧
+          T.frame.root 2 ∈ T.leap.middleBoundary 1 (Fin.last 3) := by
+      have hfeet : ({x, r} : Set V) = {D.leap.left 2, D.leap.right 2} := by
+        rcases hf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · rfl
+        · exact pair_comm _ _
+      have hx : x ∈ S.Ω.bar := hf.elim
+        (fun e => e.1.symm ▸ (D.leap.bump 2).1.2.2.1) (fun e => e.1.symm ▸ (D.leap.bump 2).1.2.2.2)
+      have hz : r ∈ D.leap.middleBoundary 1 (Fin.last 4) :=
+        hf.elim (fun e => e.2.symm ▸ hright) (fun e => e.2.symm ▸ hleft)
+      have stub : D.leap.JumpStub P D.start x := by
+        refine ⟨hP.symm.mono (D.leap.bump 2).1.1.le, hx, ?_, ?_⟩
+        · intro z hz
+          have he : z ∈ ({x, r} : Set V) := hfeet.symm ▸ (D.leap.bump 2).2 ⟨hP.le.vertexSet_mono hz.1, hz.2⟩
+          exact he.resolve_right (fun e => disjoint_left.mp hd hz.1 (e.symm ▸ hK.left_mem))
+        · intro j hj
+          by_cases e : j = 2
+          · exact e.symm ▸ hP.le.vertexSet_mono hP.left_mem
+          · exact (hj ((D.leap.disjoint (Ne.symm e)).mono_left hP.le.vertexSet_mono)).elim
+      have hb : V(K) ∩ S.Ω.bar ⊆ {r} := by
+        intro z hz
+        have he : z ∈ ({x, r} : Set V) := hfeet.symm ▸ (D.leap.bump 2).2 ⟨hK.le.vertexSet_mono hz.1, hz.2⟩
+        exact he.resolve_left (fun e => disjoint_left.mp hd (e.symm ▸ hP.left_mem) hz.1)
+      obtain ⟨T, hl, hroot, _, hstart, hPath, hm⟩ := D.omit_second_bump_using_stubs
+        stub hP.le hz (hK.mono (D.leap.bump 2).1.1.le)
+        (fun _ h => Or.inr (mem_iUnion.mpr ⟨⟨2, by decide⟩, hK.le.vertexSet_mono h⟩))
+        (fun _ h => Or.inl (hK.le.vertexSet_mono h)) hb hd
+      refine ⟨T, hl, hstart, ?_, hm⟩
+      rw [hroot, hPath]
+      exact disjoint_left.mp (D.leap.disjoint (by decide : (2 : Fin 5) ≠ 3))
+        (hK.le.vertexSet_mono hK.left_mem)
+    rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact route hX.symm hY.symm hXY (Or.inl ⟨rfl, rfl⟩)
+    · exact route hX.symm hY.symm hXY (Or.inr ⟨rfl, rfl⟩)
+  · have hroot : D.frame.root 2 ∈ D.leap.middleBoundary 1 (Fin.last 4) := by
+      rcases D.frame.root_two with h | ⟨i, h₁, h₄, h⟩
+      · exact h
+      · have hi : i = 2 ∨ i = 3 := by
+          fin_cases i <;> first
+            | exact ((by decide : ¬ _ < _) h₁).elim
+            | exact ((by decide : ¬ _ < _) h₄).elim
+            | exact Or.inl rfl
+            | exact Or.inr rfl
+        rcases hi with rfl | rfl
+        · exact (hr h).elim
+        · exact (havoid₃ h).elim
+    obtain ⟨T, hl, hR, _, hstart, hP, hm⟩ := D.omit_second_bump hroot hr hstart
+    exact ⟨T, hl, hstart, by rwa [hR, hP], hm⟩
 
 /-- A first bridge into the third spoke can replace its prefix and
 shorten the chain. The remaining ordered paths and terminal data
@@ -440,8 +1039,58 @@ theorem shorter_from_middle_spoke_omitting_second (D : Augmentation S 4)
   have hmid : U.frame.root 2 ∈ U.leap.middleBoundary 1 (Fin.last 4) := by rwa [hroot, hL]
   have hnew : U.frame.root 2 ∉ V(U.leap.path 2) := by rwa [hroot, hL]
   have hold : U.start ∈ V(U.leap.path 2) := by rwa [hL, hstart]
-  obtain ⟨T, hlen, ht, hs, ha⟩ := U.omit_second_bump hmid hnew hold
+  obtain ⟨T, hlen, ht, hs, ha, _, _⟩ := U.omit_second_bump hmid hnew hold
   exact ⟨T, hlen ▸ hshort, ht.trans hroot, hs, ha⟩
+
+/-- Width-four augmentations may be replaced by width-three augmentations
+whose source and third root both miss the second bump. The third root of
+a width-three augmentation is required to lie on the boundary. -/
+def Admissible (D : Augmentation S k) : Prop :=
+  (k = 3 ∨ k = 4) ∧ (k = 3 → D.start ∉ V(D.leap.path 2) ∧
+    D.frame.root 2 ∉ V(D.leap.path 2) ∧ D.frame.root 2 ∈ D.leap.middleBoundary 1 (Fin.last k))
+
+/-- There is a minimum admissible augmentation whose first bridge
+avoids the second bump, and its crossing bump can be put on the circuit. -/
+theorem exists_minimum_avoiding_second (h : Nonempty (Augmentation S 4))
+    (hno : ¬ HasSocietyObstruction S) :
+    ∃ (j : ℕ) (D : Augmentation S j) (A : D.frame.Arcs),
+      D.Admissible ∧ D.start ∉ V(D.leap.path 2) ∧ D.leap.path 0 = A.crossingBump ∧
+      ∀ (k : ℕ) (T : Augmentation S k), T.Admissible → D.bridges.length ≤ T.bridges.length := by
+  classical
+  let feasible (n : ℕ) := ∃ (j : ℕ) (D : Augmentation S j), D.Admissible ∧ D.bridges.length = n
+  have hfeasible : ∃ n, feasible n := by
+    obtain ⟨D⟩ := h
+    exact ⟨D.bridges.length, 4, D, ⟨Or.inr rfl, fun h => (by decide : (4 : ℕ) ≠ 3) h |>.elim⟩, rfl⟩
+  obtain ⟨j, D, hD, hlen⟩ := Nat.find_spec hfeasible
+  have least (k : ℕ) (T : Augmentation S k) (hT : T.Admissible) :
+      Nat.find hfeasible ≤ T.bridges.length := Nat.find_min' hfeasible ⟨k, T, hT, rfl⟩
+  suffices finish : ∀ (m : ℕ) (M : Augmentation S m), M.Admissible →
+      M.start ∉ V(M.leap.path 2) → M.bridges.length = Nat.find hfeasible →
+      ∃ (j : ℕ) (D : Augmentation S j) (A : D.frame.Arcs),
+        D.Admissible ∧ D.start ∉ V(D.leap.path 2) ∧ D.leap.path 0 = A.crossingBump ∧
+        ∀ (k : ℕ) (T : Augmentation S k), T.Admissible → D.bridges.length ≤ T.bridges.length by
+    by_cases hx : D.start ∈ V(D.leap.path 2)
+    · rcases hD.1 with rfl | rfl
+      · exact ((hD.2 rfl).1 hx).elim
+      · obtain ⟨T, hl, hstart, hroot, hm⟩ := D.omit_second_bump_of_source_on_second hno hx
+        exact finish 3 T ⟨Or.inl rfl, fun _ => ⟨hstart, hroot, hm⟩⟩ hstart (hl.trans hlen)
+    · exact finish j D hD hx hlen
+  intro m M hM havoid hMlen
+  have hm : 3 ≤ m := by rcases hM.1 with e | e <;> omega
+  obtain ⟨T, A, hzero, hfeet, hpaths, hroots, hx, hchain⟩ := M.exists_with_crossing_on_circuit hm
+  have htwo := hpaths 2 (fun e => by
+    have he := congrArg Fin.val e
+    change 2 % (m + 1) = 0 at he
+    rw [Nat.mod_eq_of_lt (by omega)] at he
+    omega)
+  have hroot : T.frame.root 2 = M.frame.root 2 := congrFun hroots 2
+  have hstart : T.start ∉ V(T.leap.path 2) := by rwa [hx, htwo]
+  refine ⟨m, T, A, ⟨hM.1, ?_⟩, hstart, hzero, fun k D hD =>
+    ((congrArg List.length hchain).trans hMlen).trans_le (least k D hD)⟩
+  intro h
+  obtain ⟨_, hr, hrootM⟩ := hM.2 h
+  refine ⟨hstart, by rwa [hroot, htwo], ?_⟩
+  simpa only [Leap.middleBoundary, Leap.left, Leap.right, hfeet, hroot] using hrootM
 
 end Augmentation
 

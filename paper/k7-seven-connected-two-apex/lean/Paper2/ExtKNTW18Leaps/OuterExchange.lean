@@ -420,7 +420,7 @@ theorem shorter_chain_of_outer_bridge (hk : 3 ≤ k) (A : F.Arcs) (hcan : L.path
     ∃ (M : Leap S k) (F' : M.CircuitFrame) (R' : F'.RayPair)
       (T : OrderedLinkage S.G L.augmentationSources R'.targets 5) (z : V) (m : List (V × V)),
       M.feet = L.feet ∧ M.augmentationSources = L.augmentationSources ∧
-      (∀ i, i ≠ 1 → M.path i = L.path i) ∧ F'.cycle = F.cycle ∧
+      (∀ i, i ≠ 1 → M.path i = L.path i) ∧ F'.cycle = F.cycle ∧ F'.root 2 = F.root 2 ∧
       (∀ i, range (T.vertex i) = V(R'.paths i)) ∧
       (∀ i, ∃ W : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
         W.IsSimple ∧ W.support = List.ofFn (T.vertex i)) ∧
@@ -453,7 +453,7 @@ theorem shorter_chain_of_outer_bridge (hk : 3 ≤ k) (A : F.Arcs) (hcan : L.path
     · exact ⟨4, hq.symm ▸ rfl⟩
   obtain ⟨z, m, hz, hfree, hm, hlen, hprefix⟩ :=
     OrderedLinkage.shorter_chain_after_truncating cut hcB htail hinj hQ hQi htargets hl hskip htu
-  refine ⟨M, F', R', T, z, m, hf, hS, hM, hC, ?_,
+  refine ⟨M, F', R', T, z, m, hf, hS, hM, hC, congrFun hroots 2, ?_,
     R.walks_after_prefixes R' hk hroots hsub cut htips hcB hends W hW hs,
     Λ.truncateSpokes_injective cut hcB hinj, hz, ?_, hfree, hm, hlen, hprefix⟩
   · intro i

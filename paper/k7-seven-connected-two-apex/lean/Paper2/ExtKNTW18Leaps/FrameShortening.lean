@@ -61,6 +61,15 @@ private theorem ordered_range_disjoint {G : Graph V E} {U T : Set V}
   Set.disjoint_left.mpr fun _ ⟨p, hp⟩ ⟨q, hq⟩ =>
     hij (congrArg Sigma.fst (hinj (a₁ := ⟨i, p⟩) (a₂ := ⟨j, q⟩) (hp.trans hq.symm)))
 
+private theorem ordered_walk_on_walkSubgraph {a b a' b' : V} (W : GraphWalk S.G a b)
+    (hW : W.IsSimple) (ha : a = a') (hb : b = b') :
+    ∃ T : GraphWalk (walkSubgraph W) a' b', T.IsSimple ∧ T.support = W.support := by
+  subst a' b'
+  obtain ⟨T, hs, _⟩ := exists_walk_walkSubgraph W
+  refine ⟨T, ?_, hs⟩
+  change T.support.Nodup
+  rwa [hs]
+
 /-- An ordered rerouting of the three circuit spokes with their ends
 fixed is again a circuit frame. The rays and all three sections of the
 outer bump can be kept because their vertices are covered by the terminal
@@ -73,11 +82,15 @@ theorem exists_frame_of_rerouted_spokes
       W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun p : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex p.1 p.2)
     (hleft : range (Λ.vertex 3) = V(R.leftSection))
-    (hright : range (Λ.vertex 4) = V(R.rightSection)) :
+    (hright : range (Λ.vertex 4) = V(R.rightSection))
+    (hSideWalks : ∀ i : Fin 5, 3 ≤ i.val → ∃ U : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      U.IsSimple ∧ U.support = List.ofFn (Λ.vertex i)) :
     ∃ (F' : L.CircuitFrame) (R' : F'.RayPair),
       F'.cycle = F.cycle ∧ F'.root = F.root ∧ F'.tip = F.tip ∧
       R'.targets = R.targets ∧ R'.roots = R.roots ∧ R'.tips = R.tips ∧
-      ∀ i, range (Λ.vertex i) = V(R'.paths i) := by
+      (∀ i, range (Λ.vertex i) = V(R'.paths i)) ∧
+      (∀ i, ∃ U : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+        U.IsSimple ∧ U.support = List.ofFn (Λ.vertex i)) := by
   choose W hWs hW using hwalk
   let P (i : Fin 3) := walkSubgraph (W (firstThree i))
   have hPV (i : Fin 3) : V(P i) = range (Λ.vertex (firstThree i)) := by
@@ -149,14 +162,26 @@ theorem exists_frame_of_rerouted_spokes
       sections_disjoint := R.sections_disjoint
       left_inter := R.left_inter
       right_inter := R.right_inter }
-  refine ⟨F', R', rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
-  intro i
-  fin_cases i
-  · exact (hPV 0).symm
-  · exact (hPV 1).symm
-  · exact (hPV 2).symm
-  · exact hleft
-  · exact hright
+  refine ⟨F', R', rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
+  · intro i
+    fin_cases i
+    · exact (hPV 0).symm
+    · exact (hPV 1).symm
+    · exact (hPV 2).symm
+    · exact hleft
+    · exact hright
+  · have new (i : Fin 3) : ∃ U : GraphWalk (P i) (R.roots (firstThree i)) (R.tips (firstThree i)),
+        U.IsSimple ∧ U.support = List.ofFn (Λ.vertex (firstThree i)) := by
+      obtain ⟨U, hs, hw⟩ := ordered_walk_on_walkSubgraph (W (firstThree i))
+        (hWs _) (hends _).1 (hends _).2
+      exact ⟨U, hs, hw.trans (hW _)⟩
+    intro i
+    fin_cases i
+    · exact new 0
+    · exact new 1
+    · exact new 2
+    · exact hSideWalks 3 (by decide)
+    · exact hSideWalks 4 (by decide)
 
 /-- Rerouting the side sections changes the outermost bump by joining
 the new sections along the original middle section. For the crossing
@@ -168,12 +193,16 @@ theorem exists_frame_of_rerouted_outer_sections
     (hwalk : ∀ i, ∃ W : GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))),
       W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun p : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex p.1 p.2)
-    (hfixed : ∀ i : Fin 3, range (Λ.vertex (firstThree i)) = V(F.spoke i)) :
+    (hfixed : ∀ i : Fin 3, range (Λ.vertex (firstThree i)) = V(F.spoke i))
+    (hSpokeWalks : ∀ i : Fin 5, i.val < 3 → ∃ U : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      U.IsSimple ∧ U.support = List.ofFn (Λ.vertex i)) :
     ∃ (M : Leap S k) (F' : M.CircuitFrame) (R' : F'.RayPair),
       M.feet = L.feet ∧ (∀ i, i ≠ 1 → M.path i = L.path i) ∧
       M.augmentationSources = L.augmentationSources ∧ F'.cycle = F.cycle ∧
       R'.targets = R.targets ∧ R'.roots = R.roots ∧ R'.tips = R.tips ∧
-      ∀ i, range (Λ.vertex i) = V(R'.paths i) := by
+      (∀ i, range (Λ.vertex i) = V(R'.paths i)) ∧
+      (∀ i, ∃ U : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+        U.IsSimple ∧ U.support = List.ofFn (Λ.vertex i)) := by
   classical
   have h01 : (0 : Fin (k + 1)) < 1 := by
     change 0 < 1 % (k + 1)
@@ -377,14 +406,26 @@ theorem exists_frame_of_rerouted_outer_sections
       sections_disjoint := hd (by decide)
       left_inter := fun _ h => hPT h.2 (Or.inr h.1)
       right_inter := fun _ h => hPT h.2 (Or.inr h.1) }
-  refine ⟨M, F', R', rfl, fun _ => hMos, source_eq, rfl, rfl, rfl, rfl, ?_⟩
-  intro i
-  fin_cases i
-  · exact hfixed 0
-  · exact hfixed 1
-  · exact hfixed 2
-  · exact (hPV 3).symm
-  · exact (hPV 4).symm
+  refine ⟨M, F', R', rfl, fun _ => hMos, source_eq, rfl, rfl, rfl, rfl, ?_, ?_⟩
+  · intro i
+    fin_cases i
+    · exact hfixed 0
+    · exact hfixed 1
+    · exact hfixed 2
+    · exact (hPV 3).symm
+    · exact (hPV 4).symm
+  · have new (i : Fin 5) : ∃ U : GraphWalk (P i) (R.roots i) (R.tips i),
+        U.IsSimple ∧ U.support = List.ofFn (Λ.vertex i) := by
+      obtain ⟨U, hs, hw⟩ := ordered_walk_on_walkSubgraph (W i)
+        (hWs i) (hends i).1 (hends i).2
+      exact ⟨U, hs, hw.trans (hW i)⟩
+    intro i
+    fin_cases i
+    · exact hSpokeWalks 0 (by decide)
+    · exact hSpokeWalks 1 (by decide)
+    · exact hSpokeWalks 2 (by decide)
+    · exact new 3
+    · exact new 4
 
 /-- Claim (2) of KNTW Lemma 4.16 for a crossing bump through the
 circuit. Removing a same-spoke bridge shortens the chain by two while
@@ -395,6 +436,8 @@ theorem shorter_chain_of_same_spoke (hk : 3 ≤ k) (A : F.Arcs) (hcross : L.path
     (hends : ∀ i, Λ.vertex i 0 = R.roots i ∧ Λ.vertex i (Fin.last (Λ.length i)) = R.tips i)
     (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hOldWalk : ∀ i, ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun p : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex p.1 p.2)
     {x y : V} (hxS : x ∈ L.augmentationSources) (hyT : y ∈ R.targets)
     (hx : ∀ i j, Λ.vertex i j ≠ x) (hy : ∀ i j, Λ.vertex i j ≠ y)
@@ -413,7 +456,9 @@ theorem shorter_chain_of_same_spoke (hk : 3 ≤ k) (A : F.Arcs) (hcross : L.path
         M.feet = L.feet ∧ (∀ i, i ≠ 1 → M.path i = L.path i) ∧
         M.augmentationSources = L.augmentationSources ∧ F'.cycle = F.cycle ∧
         R'.targets = R.targets ∧ R'.roots = R.roots ∧ R'.tips = R.tips ∧
-        ∀ i, range (Λ'.vertex i) = V(R'.paths i) := by
+        (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
+        (∀ i, ∃ U : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          U.IsSimple ∧ U.support = List.ofFn (Λ'.vertex i)) := by
   obtain ⟨Λ', m, hm, hshort, hother, hends', hwalk, hinj'⟩ :=
     OrderedLinkage.shorter_chain_of_same_spoke_bridge W hW hinj hx hy hl hskip hmem
   have hend (j : Fin 5) := And.intro ((hends' j).1.trans (hends j).1) ((hends' j).2.trans (hends j).2)
@@ -421,6 +466,11 @@ theorem shorter_chain_of_same_spoke (hk : 3 ≤ k) (A : F.Arcs) (hcross : L.path
     rw [← hrange]
     ext z
     exact List.mem_ofFn.symm.trans (by rw [hother j hji]; exact List.mem_ofFn)
+  have sameWalk (j : Fin 5) (hji : j ≠ i) :
+      ∃ U : GraphWalk (R.paths j) (R.roots j) (R.tips j),
+        U.IsSimple ∧ U.support = List.ofFn (Λ'.vertex j) := by
+    rw [hother j hji]
+    exact hOldWalk j
   have hx' (i : Fin 5) (j : Fin (Λ'.length i + 1)) : Λ'.vertex i j ≠ x := by
     intro he
     have hj := (Λ'.mem_source i j).mp (he.symm ▸ hxS)
@@ -431,16 +481,18 @@ theorem shorter_chain_of_same_spoke (hk : 3 ≤ k) (A : F.Arcs) (hcross : L.path
     exact hy i (Fin.last (Λ.length i)) ((hends' i).2.symm.trans (hj ▸ he))
   refine ⟨Λ', m, hm, hshort, hend, hwalk, hinj', hx', hy', ?_⟩
   by_cases hi : i.val < 3
-  · obtain ⟨F', R', hC, _, _, hT, hR, hE, hP⟩ := R.exists_frame_of_rerouted_spokes hk hend hwalk hinj'
+  · obtain ⟨F', R', hC, _, _, hT, hR, hE, hP, hWalk⟩ := R.exists_frame_of_rerouted_spokes hk hend hwalk hinj'
       (same 3 (fun e => by rw [← e] at hi; omega)) (same 4 (fun e => by rw [← e] at hi; omega))
-    exact ⟨L, F', R', rfl, fun _ _ => rfl, rfl, hC, hT, hR, hE, hP⟩
+      (fun j hj => sameWalk j (fun e => by have := congrArg Fin.val e; omega))
+    exact ⟨L, F', R', rfl, fun _ _ => rfl, rfl, hC, hT, hR, hE, hP, hWalk⟩
   · apply R.exists_frame_of_rerouted_outer_sections hk A hcross hend hwalk hinj'
-    intro j
-    have hji : firstThree j ≠ i := by
-      intro e
-      exact hi (e ▸ j.isLt : _)
-    have h := same (firstThree j) hji
-    fin_cases j <;> exact h
+    · intro j
+      have hji : firstThree j ≠ i := by
+        intro e
+        exact hi (e ▸ j.isLt : _)
+      have h := same (firstThree j) hji
+      fin_cases j <;> exact h
+    · exact fun j hj => sameWalk j (fun e => hi ((congrArg Fin.val e) ▸ hj))
 
 end Leap.CircuitFrame.RayPair
 
