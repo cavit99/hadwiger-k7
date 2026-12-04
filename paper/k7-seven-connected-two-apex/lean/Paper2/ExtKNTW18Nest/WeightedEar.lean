@@ -63,6 +63,78 @@ theorem WeightedCut.exists_rotated {P : Presentation N} {s d : ℕ}
       simpa only [t, add_right_comm j 1 k] using W.gap (j + k) }
   exact ⟨W', rfl, rfl, rfl, fun _ => rfl⟩
 
+private theorem clockwise_step {Ω : CyclicPerm V} {n : ℕ} {t : Fin (n + 1) → V}
+    (htr : range t = Ω.bar) (htc : Ω.IsClockwiseSeq (List.ofFn t)) (i : Fin n) :
+    t i.succ = Ω (t i.castSucc) := by
+  have hset : {v | v ∈ List.ofFn t} = Ω.bar := by
+    rw [← htr]
+    ext
+    exact List.mem_ofFn
+  have h := htc.2.2 i.val (by simp)
+  simp only [List.length_ofFn, List.getElem_ofFn, Nat.mod_eq_of_lt (show i.val + 1 < n + 1 by omega)] at h
+  have h' : Ω.FirstHitIn Ω.bar (t i.castSucc) (t i.succ) := hset ▸ h
+  exact h'.unique ⟨1, le_rfl, by rw [Function.iterate_one], Ω.toFun_mem (htr ▸ mem_range_self _),
+    fun _ h₁ h₂ => (h₁.not_gt h₂).elim⟩
+
+private theorem clockwise_enum_eq_of_first {Ω : CyclicPerm V} {n : ℕ} {t w : Fin (n + 1) → V}
+    (htr : range t = Ω.bar) (hwr : range w = Ω.bar)
+    (htc : Ω.IsClockwiseSeq (List.ofFn t)) (hwc : Ω.IsClockwiseSeq (List.ofFn w))
+    (hfirst : t 0 = w 0) : t = w := by
+  funext i
+  suffices ∀ k (hk : k < n + 1), t ⟨k, hk⟩ = w ⟨k, hk⟩ from this i.val i.isLt
+  intro k
+  induction k with
+  | zero => exact fun _ => hfirst
+  | succ k ih =>
+    intro hk
+    let j : Fin n := ⟨k, by omega⟩
+    change t j.succ = w j.succ
+    rw [clockwise_step htr htc j, clockwise_step hwr hwc j]
+    exact congrArg Ω.toFun (ih (by omega))
+
+/-- A clockwise enumeration of the same frontier can be used for the
+arc assignment, with each budget still charged to its drawn gap. -/
+theorem WeightedCut.exists_arcs_for_enumeration {P : Presentation N} {s d : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) {m : ℕ} (t : Fin (m + 1) → V)
+    (htr : range t = W.Ω.bar) (htc : W.Ω.IsClockwiseSeq (List.ofFn t)) :
+    ∃ a : BoundaryArcs V m, a.CoversEdges (coreInDisc S U P W.disc) ∧
+      (∀ j, j ∈ a.slots (t j)) ∧
+      ∀ j, (a.traversers V(coreInDisc S U P W.disc) j).ncard ≤
+        d + 2 * ringWeight P C R W.disc s(t j, t (j + 1)) := by
+  obtain ⟨k, hk⟩ := W.range_t.symm ▸ htr ▸ mem_range_self (0 : Fin (m + 1))
+  obtain ⟨Z, hd, ho, hn, hz⟩ := W.exists_rotated k
+  have hZr := Z.range_t
+  have hZc := Z.clockwise
+  have hZn : Z.n + 1 = m + 1 := by
+    have h₁ := ncard_range_of_injective Z.injective
+    have h₂ := ncard_range_of_injective (List.nodup_ofFn.mp htc.1)
+    rw [Z.range_t, ho] at h₁
+    rw [htr] at h₂
+    simpa only [Nat.card_fin] using h₁.symm.trans h₂
+  have hlen : Z.n = m := by omega
+  let z (j : Fin (m + 1)) := Z.t (Fin.cast hZn.symm j)
+  have hzr : range z = W.Ω.bar := by
+    change range (Z.t ∘ Fin.cast hZn.symm) = W.Ω.bar
+    have hs : Function.Surjective (Fin.cast hZn.symm) := fun j => ⟨Fin.cast hZn j, by simp⟩
+    rw [range_comp, hs.range_eq, image_univ, hZr, ho]
+  have hzc : W.Ω.IsClockwiseSeq (List.ofFn z) := by
+    have he : List.ofFn z = List.ofFn Z.t := by
+      apply List.ext_getElem (by simp [hlen])
+      intro i hi hj
+      simp only [List.getElem_ofFn]
+      rfl
+    rw [he, ← ho]
+    exact hZc
+  have hfirst : z 0 = t 0 := by
+    rw [show z 0 = Z.t 0 from rfl, hz 0]
+    simpa using hk
+  have he := clockwise_enum_eq_of_first hzr htr hzc htc hfirst
+  cases hlen
+  have hzt : Z.t = t := he
+  rw [← hzt, ← hd]
+  exact ⟨Z.arcs, Z.covers, Z.root, Z.gap⟩
+
 private theorem edge_on_bank (Γ : GraphDrawing G EuclideanPlane)
     {A B : Set EuclideanPlane} {x y : EuclideanPlane}
     (hA : IsClosed A) (hB : IsLineWithEnds B x y) (hAB : A ∩ B = {x, y})

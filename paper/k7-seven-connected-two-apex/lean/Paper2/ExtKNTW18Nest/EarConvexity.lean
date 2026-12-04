@@ -12,16 +12,25 @@ namespace Paper2.ExtKNTW18Nest
 open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
 
 private theorem locally_inside_of_shared_boundary {K R W : Set EuclideanPlane}
-    (hK : IsClosedDisc K) (hR : IsClosedDisc R) (hRK : R ⊆ K) (hW : IsOpen W)
+    (hK : IsClosedDisc K) (hR : IsClosedDisc R) (hRK : W ∩ R ⊆ K) (hW : IsOpen W)
     (hKR : W ∩ discBd K ⊆ discBd R) (hRB : W ∩ discBd R ⊆ discBd K)
     {p : EuclideanPlane} (hpW : p ∈ W) (hpR : p ∈ discBd R) :
     ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ K = U ∩ R := by
   let e := Classical.choice hK
-  let p' : K := ⟨p, hRK (discBd_subset _ hpR)⟩
+  let p' : K := ⟨p, hRK ⟨hpW, discBd_subset _ hpR⟩⟩
   obtain ⟨A, hA, hpA, hAW, hAc⟩ := GM07.closed_disc_connected_approach e p'
     (Subtype.val ⁻¹' W) (hW.preimage continuous_subtype_val) hpW
-  obtain ⟨U, hU, rfl⟩ := isOpen_induced_iff.mp hA
-  have hUW : U ∩ K ⊆ W := fun z hz => hAW (show (⟨z, hz.2⟩ : K) ∈ Subtype.val ⁻¹' U from hz.1)
+  obtain ⟨U₀, hU₀, rfl⟩ := isOpen_induced_iff.mp hA
+  have hU₀W : U₀ ∩ K ⊆ W := fun z hz =>
+    hAW (show (⟨z, hz.2⟩ : K) ∈ Subtype.val ⁻¹' U₀ from hz.1)
+  let U := U₀ ∩ W
+  have hU : IsOpen U := hU₀.inter hW
+  have hpU : p ∈ U := ⟨hpA, hpW⟩
+  have hUW : U ⊆ W := inter_subset_right
+  have hA' : IsPreconnected ((Subtype.val ⁻¹' U : Set K) ∩ (bd K)ᶜ) := by
+    convert hAc using 1
+    ext z
+    exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, hU₀W ⟨h.1, z.property⟩⟩, h.2⟩⟩
   have hbd (z : K) : z.val ∈ discBd K ↔ z ∈ bd K := by
     constructor
     · rintro ⟨w, hw, he⟩
@@ -37,25 +46,27 @@ private theorem locally_inside_of_shared_boundary {K R W : Set EuclideanPlane}
     · rintro ⟨hz, hzK, hzb⟩
       exact ⟨⟨z, hzK⟩, ⟨hz, fun h => hzb ((hbd _).mpr h)⟩, rfl⟩
   have hUi : IsPreconnected (U ∩ interior K) := himg ▸
-    hAc.image Subtype.val continuous_subtype_val.continuousOn
+    hA'.image Subtype.val continuous_subtype_val.continuousOn
   have hmiss : Disjoint (U ∩ interior K) (discBd R) := by
     rw [Set.disjoint_left]
     intro z hz hzR
-    have := hRB ⟨hUW ⟨hz.1, interior_subset hz.2⟩, hzR⟩
+    have := hRB ⟨hUW hz.1, hzR⟩
     rw [interior_eq_discInt_plane hK] at hz
     exact hz.2.2 this
   have hcl : p ∈ closure (interior R) :=
     (closure_interior_of_isClosedDisc hR).symm ▸ discBd_subset _ hpR
-  obtain ⟨z, hzU, hzR⟩ := mem_closure_iff.mp hcl U hU hpA
+  obtain ⟨z, hzU, hzR⟩ := mem_closure_iff.mp hcl U hU hpU
+  have hzK : z ∈ interior K := mem_interior.mpr
+    ⟨U ∩ interior R, fun _ hw => hRK ⟨hUW hw.1, interior_subset hw.2⟩, hU.inter isOpen_interior, hzU, hzR⟩
   have hinside : U ∩ interior K ⊆ interior R := by
     rcases subset_interior_or_compl hR hUi hmiss with h | h
     · exact h
-    · exact (h ⟨hzU, interior_mono hRK hzR⟩ (interior_subset hzR)).elim
-  refine ⟨U, hU, hpA, subset_antisymm ?_ (inter_subset_inter_right _ hRK)⟩
+    · exact (h ⟨hzU, hzK⟩ (interior_subset hzR)).elim
+  refine ⟨U, hU, hpU, subset_antisymm ?_ (fun z hz => ⟨hz.1, hRK ⟨hUW hz.1, hz.2⟩⟩)⟩
   intro z hz
   refine ⟨hz.1, ?_⟩
   by_cases hb : z ∈ discBd K
-  · exact discBd_subset _ (hKR ⟨hUW hz, hb⟩)
+  · exact discBd_subset _ (hKR ⟨hUW hz.1, hb⟩)
   · exact interior_subset (hinside ⟨hz.1, (interior_eq_discInt_plane hK).symm ▸ ⟨hz.2, hb⟩⟩)
 
 /-- At an interior point of a retained ear's new bank, the enlarged disc
@@ -74,7 +85,7 @@ theorem ear_agrees_with_ring_near_bank {ι : Type*} {D R : Set EuclideanPlane}
   let W := Dᶜ ∩ Mᶜ
   have hpW : p ∈ W := ⟨Set.disjoint_left.mp H.disjoint_open hp,
     fun h => hp.2 (hmeet ▸ ⟨hp.1, h⟩)⟩
-  refine locally_inside_of_shared_boundary hK hR hRc
+  refine locally_inside_of_shared_boundary hK hR (fun _ h => hRc h.2)
     (hD.isCompact.isClosed.isOpen_compl.inter hM.isCompact.isClosed.isOpen_compl) ?_ ?_ hpW (hc i hi hp.1)
   · rintro z ⟨hzW, hz⟩
     rcases hbd hz with hzD | hzE
@@ -95,7 +106,7 @@ theorem ear_inside_ring_agrees_near_bank {D R L A B c : Set EuclideanPlane}
   let W := Dᶜ ∩ Mᶜ
   have hpW : p ∈ W := ⟨Set.disjoint_left.mp H.disjoint_open hp,
     fun h => hp.2 (hmeet ▸ ⟨hp.1, h⟩)⟩
-  obtain ⟨U, hU, hpU, heq⟩ := locally_inside_of_shared_boundary hR H.disc hLR
+  obtain ⟨U, hU, hpU, heq⟩ := locally_inside_of_shared_boundary hR H.disc (fun _ h => hLR h.2)
     (H.disc₀.isCompact.isClosed.isOpen_compl.inter hM.isCompact.isClosed.isOpen_compl)
     (W := W) (fun z hz => H.bdL ▸ Or.inr ((hcover ▸ hz.2 : z ∈ c ∪ M).resolve_right hz.1.2))
     (fun z hz => hcR ((H.bdL ▸ hz.2 : z ∈ A ∪ c).resolve_left
@@ -105,6 +116,61 @@ theorem ear_inside_ring_agrees_near_bank {D R L A B c : Set EuclideanPlane}
   ext z
   exact ⟨fun ⟨hz, hz'⟩ => ⟨hz, (heq.symm ▸ ⟨hz.1, hz'.resolve_left hz.2.1⟩ : z ∈ U ∩ R).2⟩,
     fun ⟨hz, hz'⟩ => ⟨hz, Or.inr (heq ▸ ⟨hz.1, hz'⟩ : z ∈ U ∩ L).2⟩⟩
+
+/-- If an ear lies on the outside of a ring, removing it exposes the
+common bank with the ring on the retained side. -/
+theorem outside_cap_agrees_near_bank {K R L c A B : Set EuclideanPlane} {x y : EuclideanPlane}
+    (H : EarData K A L c B x y) (hR : IsClosedDisc R)
+    (hc : c ⊆ discBd R) (hout : interior L ⊆ Rᶜ)
+    {p : EuclideanPlane} (hp : p ∈ c \ {x, y}) :
+    ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ K = U ∩ R := by
+  obtain ⟨M, hM, hmeet, hcover⟩ := exists_complement_line hR.isOArc_discBd H.lineA H.ne hc
+  have hpK : p ∈ K := discBd_subset _ (H.A_subset hp.1)
+  have hpD : p ∈ interior (K ∪ L) := by
+    rw [interior_eq_discInt_plane H.discW, discInt, H.bdW]
+    refine ⟨Or.inl hpK, ?_⟩
+    rintro (h | h)
+    · exact hp.2 (H.inter ▸ ⟨hp.1, h⟩)
+    · exact hp.2 (H.inter_c ⟨h, hpK⟩)
+  let W := interior (K ∪ L) ∩ Mᶜ
+  have hpW : p ∈ W := ⟨hpD, fun h => hp.2 (hmeet ▸ ⟨hp.1, h⟩)⟩
+  have hcut {z : EuclideanPlane} (hz : z ∈ W ∩ discBd K) : z ∈ c := by
+    have hz' : z ∈ c ∪ B := H.union.symm ▸ hz.2
+    refine hz'.resolve_right fun h => ?_
+    have h' := hz.1.1
+    rw [interior_eq_discInt_plane H.discW, discInt, H.bdW] at h'
+    exact h'.2 (Or.inl h)
+  refine locally_inside_of_shared_boundary H.disc₀ hR (W := W) ?_
+    (isOpen_interior.inter hM.isCompact.isClosed.isOpen_compl)
+    (fun z hz => hc (hcut hz)) (fun z hz => H.A_subset ((hcover ▸ hz.2 : z ∈ c ∪ M).resolve_right hz.1.2))
+    hpW (hc hp.1)
+  rintro z ⟨hzW, hzR⟩
+  rcases interior_subset hzW.1 with h | hzL
+  · exact h
+  have hzbd : z ∈ discBd L := by
+    rw [← frontier_eq_discBd_plane H.disc, H.disc.isCompact.isClosed.frontier_eq]
+    exact ⟨hzL, fun h => hout h hzR⟩
+  rcases (H.bdL ▸ hzbd : z ∈ c ∪ A) with h | h
+  · exact discBd_subset _ (H.A_subset h)
+  · have h' := hzW.1
+    rw [interior_eq_discInt_plane H.discW, discInt, H.bdW] at h'
+    exact (h'.2 (Or.inr h)).elim
+
+/-- The retained disc is the closure of the old disc minus the cap.
+Removing only the open cap keeps its old exterior bank. -/
+theorem ear_remainder_eq_closure {K L c A B : Set EuclideanPlane} {x y : EuclideanPlane}
+    (H : EarData K A L c B x y) : closure ((K ∪ L) \ L) = K := by
+  have hsub : (K ∪ L) \ L ⊆ K := fun _ h => h.1.resolve_right h.2
+  refine subset_antisymm (closure_minimal hsub H.disc₀.isCompact.isClosed) ?_
+  have hkeep : interior K ⊆ (K ∪ L) \ L := by
+    intro z hz
+    refine ⟨Or.inl (interior_subset hz), fun hzL => ?_⟩
+    have hzc : z ∈ c := H.L_inter ▸ ⟨hzL, interior_subset hz⟩
+    rw [interior_eq_discInt_plane H.disc₀] at hz
+    exact hz.2 (H.A_subset hzc)
+  calc
+    K = closure (interior K) := (closure_interior_of_isClosedDisc H.disc₀).symm
+    _ ⊆ closure ((K ∪ L) \ L) := closure_mono hkeep
 
 /-- Removing the interior of a cap contained in the ring disc leaves
 the opposite local side along the exposed bank. -/

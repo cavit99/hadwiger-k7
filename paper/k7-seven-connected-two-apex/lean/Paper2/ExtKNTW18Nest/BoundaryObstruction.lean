@@ -6,6 +6,7 @@ import GraphMinor.GM09.RuralClean
 import GraphMinor.GM09.RuralExtend
 import GraphMinor.GM09.Section6b
 import GraphMinor.GM09.Section8
+import GraphMinor.GM16.RectangularDisc
 
 @[expose] public section
 
@@ -218,5 +219,89 @@ theorem exists_nonisolated_interior_feet (hconn : S.IsKConnected 6)
     have hb := hfeet u ⟨hu, he.left_mem⟩ hpt
     rw [hD.isCompact.isClosed.frontier_eq] at hb
     exact hb.2 (interior_mono hRD hint)
+
+/-- A higher ring's boundary can miss the interior of an outside cap
+while agreeing with the old cut along the cap's exterior bank. This
+example uses closed rectangles in real coordinates. -/
+theorem outside_cap_can_meet_higher_ring_on_old_bank :
+    ∃ (K L R T : Set (ℝ × ℝ)), IsClosedDisc K ∧ IsClosedDisc L ∧
+      IsClosedDisc (K ∪ L) ∧ IsClosedDisc R ∧ IsClosedDisc T ∧
+      R ⊆ interior T ∧ K ∪ L ⊆ T ∧ interior L ⊆ Rᶜ ∧
+      K ∩ L ⊆ frontier R ∧ Disjoint (interior L) (frontier T) ∧
+      ∃ z ∈ (frontier (K ∪ L) ∩ frontier T) ∩ L,
+        ∃ O, IsOpen O ∧ z ∈ O ∧ O ∩ (K ∪ L) = O ∩ T := by
+  let K : Set (ℝ × ℝ) := Icc (-1) 0 ×ˢ Icc (-1) 1
+  let L : Set (ℝ × ℝ) := Icc 0 2 ×ˢ Icc (-1) 1
+  let D : Set (ℝ × ℝ) := Icc (-1) 2 ×ˢ Icc (-1) 1
+  let R : Set (ℝ × ℝ) := Icc (-2) 0 ×ˢ Icc (-2) 2
+  let T : Set (ℝ × ℝ) := Icc (-3) 2 ×ˢ Icc (-3) 3
+  have hD : K ∪ L = D := by
+    ext z
+    change ((-1 ≤ z.1 ∧ z.1 ≤ 0) ∧ (-1 ≤ z.2 ∧ z.2 ≤ 1) ∨
+      (0 ≤ z.1 ∧ z.1 ≤ 2) ∧ (-1 ≤ z.2 ∧ z.2 ≤ 1)) ↔
+      (-1 ≤ z.1 ∧ z.1 ≤ 2) ∧ (-1 ≤ z.2 ∧ z.2 ≤ 1)
+    constructor
+    · rintro (⟨hx, hy⟩ | ⟨hx, hy⟩)
+      · exact ⟨⟨hx.1, by linarith [hx.2]⟩, hy⟩
+      · exact ⟨⟨by linarith [hx.1], hx.2⟩, hy⟩
+    · rintro ⟨hx, hy⟩
+      by_cases h : z.1 ≤ 0
+      · exact Or.inl ⟨⟨hx.1, h⟩, hy⟩
+      · exact Or.inr ⟨⟨le_of_not_ge h, hx.2⟩, hy⟩
+  have rect_disc (a b c d : ℝ) (hab : a < b) (hcd : c < d) :
+      IsClosedDisc (Icc a b ×ˢ Icc c d) := GM16.isClosedDisc_real_rectangle hab hcd
+  have hTc : IsClosed T := isClosed_Icc.prod isClosed_Icc
+  have hDc : IsClosed D := isClosed_Icc.prod isClosed_Icc
+  have hRc : IsClosed R := isClosed_Icc.prod isClosed_Icc
+  have hTi : interior T = Ioo (-3 : ℝ) 2 ×ˢ Ioo (-3 : ℝ) 3 := by
+    dsimp only [T]
+    rw [interior_prod_eq, interior_Icc, interior_Icc]
+  have hDi : interior D = Ioo (-1 : ℝ) 2 ×ˢ Ioo (-1 : ℝ) 1 := by
+    dsimp only [D]
+    rw [interior_prod_eq, interior_Icc, interior_Icc]
+  have hLi : interior L = Ioo (0 : ℝ) 2 ×ˢ Ioo (-1 : ℝ) 1 := by
+    dsimp only [L]
+    rw [interior_prod_eq, interior_Icc, interior_Icc]
+  have hRi : interior R = Ioo (-2 : ℝ) 0 ×ˢ Ioo (-2 : ℝ) 2 := by
+    dsimp only [R]
+    rw [interior_prod_eq, interior_Icc, interior_Icc]
+  refine ⟨K, L, R, T, rect_disc _ _ _ _ (by norm_num) (by norm_num),
+    rect_disc _ _ _ _ (by norm_num) (by norm_num),
+    hD.symm ▸ rect_disc _ _ _ _ (by norm_num) (by norm_num),
+    rect_disc _ _ _ _ (by norm_num) (by norm_num), rect_disc _ _ _ _ (by norm_num) (by norm_num),
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hTi]
+    rintro z ⟨hx, hy⟩
+    exact ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ⟨by linarith [hy.1], by linarith [hy.2]⟩⟩
+  · rw [hD]
+    rintro z ⟨hx, hy⟩
+    exact ⟨⟨by linarith [hx.1], hx.2⟩, ⟨by linarith [hy.1], by linarith [hy.2]⟩⟩
+  · rw [hLi]
+    exact fun z hz h => hz.1.1.not_ge h.1.2
+  · rw [hRc.frontier_eq, hRi]
+    rintro z ⟨⟨hxK, hyK⟩, ⟨hxL, _⟩⟩
+    exact ⟨⟨⟨by linarith [hxK.1], hxK.2⟩, ⟨by linarith [hyK.1], by linarith [hyK.2]⟩⟩,
+      fun h => h.1.2.not_ge hxL.1⟩
+  · rw [hLi, hTc.frontier_eq, hTi, Set.disjoint_left]
+    rintro z ⟨hx, hy⟩ ⟨_, hz⟩
+    exact hz ⟨⟨by linarith [hx.1], hx.2⟩, ⟨by linarith [hy.1], by linarith [hy.2]⟩⟩
+  · rw [hD]
+    let p : ℝ × ℝ := (2, 0)
+    let O : Set (ℝ × ℝ) := Ioi 1 ×ˢ Ioo (-1) 1
+    have hpD : p ∈ frontier D := by
+      rw [hDc.frontier_eq, hDi]
+      exact ⟨by norm_num [p, D], fun h => (lt_irrefl _ h.1.2)⟩
+    have hpT : p ∈ frontier T := by
+      rw [hTc.frontier_eq, hTi]
+      exact ⟨by norm_num [p, T], fun h => (lt_irrefl _ h.1.2)⟩
+    refine ⟨p, ⟨⟨hpD, hpT⟩, by norm_num [p, L]⟩, O, isOpen_Ioi.prod isOpen_Ioo,
+      by norm_num [p, O], ?_⟩
+    ext z
+    constructor
+    · rintro ⟨hz, hx, hy⟩
+      exact ⟨hz, ⟨by linarith [hx.1], hx.2⟩, ⟨by linarith [hy.1], by linarith [hy.2]⟩⟩
+    · rintro ⟨hz, hx, _⟩
+      have hz₁ : 1 < z.1 := hz.1
+      exact ⟨hz, ⟨by linarith, hx.2⟩, ⟨hz.2.1.le, hz.2.2.le⟩⟩
 
 end Paper2.ExtKNTW18Nest

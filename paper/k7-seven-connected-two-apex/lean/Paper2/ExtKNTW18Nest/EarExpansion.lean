@@ -50,6 +50,24 @@ theorem normal_of_ear (Γ : GraphDrawing G EuclideanPlane)
     exact (edge_in_bank Γ hR H.line H.ne hcR hfeet he hE ⟨z, hze, hz⟩).trans
       subset_union_right
 
+/-- Cutting a cap from a normal disc along a bank on a normal ring
+leaves a normal disc, provided the two ends of the bank are vertices. -/
+theorem normal_of_ear_remainder (Γ : GraphDrawing G EuclideanPlane)
+    {K R L c A B : Set EuclideanPlane} {x y : EuclideanPlane}
+    (H : EarData K A L c B x y) (hR : IsClosedDisc R)
+    (hn : IsNormal Γ (K ∪ L)) (hnR : IsNormal Γ R)
+    (hc : c ⊆ discBd R) (hfeet : {x, y} ⊆ Γ.drawing.V) : IsNormal Γ K := by
+  rintro e he ⟨z, hze, hz⟩
+  rw [frontier_eq_discBd_plane H.disc₀, ← H.union] at hz ⊢
+  rcases hz with hz | hz
+  · have hd : graphDrawingEdgeSet Γ e ⊆ discBd R := (frontier_eq_discBd_plane hR) ▸
+      hnR e he ⟨z, hze, (frontier_eq_discBd_plane hR).symm ▸ hc hz⟩
+    exact (edge_in_bank Γ hR H.lineA H.ne hc hfeet he hd ⟨z, hze, hz⟩).trans subset_union_left
+  · have hb : B ⊆ discBd (K ∪ L) := H.bdW.symm ▸ subset_union_left
+    have hd : graphDrawingEdgeSet Γ e ⊆ discBd (K ∪ L) := (frontier_eq_discBd_plane H.discW) ▸
+      hn e he ⟨z, hze, (frontier_eq_discBd_plane H.discW).symm ▸ hb hz⟩
+    exact (edge_in_bank Γ H.discW H.lineB H.ne hb hfeet he hd ⟨z, hze, hz⟩).trans subset_union_right
+
 /-- Inclusion-maximal ear discs cover all ears and meet only at
 common endpoints. The starting family can contain nested ears. -/
 theorem exists_covering_ear_family {ι : Type*} {D : Set EuclideanPlane} {I : Set ι}

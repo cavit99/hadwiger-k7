@@ -289,6 +289,89 @@ theorem score_le_after_removing_inner_cap (P : Presentation N) {s : ℕ}
     fun z hz => (frontier_union_iff_of_notMem hL.isCompact.isClosed (hoff hz)).mpr (heK hz),
     fun z hz => (agrees_locally_union_iff hL.isCompact.isClosed (hoff hz)).mp (hside _ hz)⟩
 
+private theorem cap_retained_pairs_subset_old (P : Presentation N)
+    {C : Graph V E} {T K L : Set EuclideanPlane} (hL : IsClosed L)
+    (havoid : ∀ e ∈ E(C), Disjoint (graphDrawingEdgeSet P.Γ e) (K ∩ L))
+    (hK : IsClosed K) : ringBoundaryPairs P K T C ⊆ ringBoundaryPairs P (K ∪ L) T C := by
+  rintro _ ⟨u, v, e, huv, rfl, he, heK, hside⟩
+  have hoff {z} (hz : z ∈ graphDrawingEdgeSet P.Γ e) : z ∉ L :=
+    fun h => Set.disjoint_left.mp (havoid e he.edge_mem) hz ⟨hK.frontier_subset (heK hz), h⟩
+  exact ⟨u, v, e, huv, rfl, he,
+    fun z hz => (frontier_union_iff_of_notMem hL (hoff hz)).mpr (heK hz),
+    fun z hz => (agrees_locally_union_iff hL (hoff hz)).mp (hside _ hz)⟩
+
+private theorem disjoint_of_outside_bank {N : Neighborhood V E} (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hR : ∀ j, IsClosedDisc (R j))
+    (hbd : ∀ j, discBd (R j) = graphDrawingSubgraphU P.Γ (C j))
+    (hnest : ∀ j k, j < k → R j ⊆ interior (R k))
+    {K L c : Set EuclideanPlane} (hKL : K ∩ L = c) {i j : Fin s} (hij : i < j)
+    (hc : c ⊆ discBd (R i)) {e : E} (he : e ∈ E(C j)) :
+    Disjoint (graphDrawingEdgeSet P.Γ e) (K ∩ L) := by
+  refine Set.disjoint_left.mpr fun z hz hzKL => ?_
+  have hzR : z ∈ discBd (R j) :=
+    (hbd j).symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem P.Γ he hz
+  have hzInt : z ∈ interior (R j) := hnest i j hij (discBd_subset _ (hc (hKL ▸ hzKL)))
+  rw [interior_eq_discInt_plane (hR j)] at hzInt
+  exact hzInt.2 hzR
+
+/-- Deleting an outside cap improves the ring score when the deletion
+preserves every higher ring edge counted on the old frontier. -/
+theorem outside_cap_improves_score (P : Presentation N) {s : ℕ} {C : Fin s → Graph V E}
+    {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ j, C j ≤ N.G) (hR : ∀ j, IsClosedDisc (R j))
+    (hbd : ∀ j, discBd (R j) = graphDrawingSubgraphU P.Γ (C j))
+    (hnest : ∀ j k, j < k → R j ⊆ interior (R k)) (hsimple : IsSimpleGraph N.G)
+    {K L c A B : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData K A L c B x y)
+    {i : Fin s} (hc : c ⊆ discBd (R i)) (hout : interior L ⊆ (R i)ᶜ)
+    (hfeet : {x, y} ⊆ P.Γ.drawing.V)
+    (hprotect : ∀ j > i, ∀ e ∈ E(C j), graphDrawingEdgeSet P.Γ e ⊆ frontier (K ∪ L) →
+      Disjoint (graphDrawingEdgeSet P.Γ e) L)
+    {u v : V} {e : E} (he : (C i).IsLink e u v) (hec : graphDrawingEdgeSet P.Γ e ⊆ c) :
+    toColex (fun j : Fin s => (ringBoundaryPairs P (K ∪ L) (R j) (C j)).ncard) <
+      toColex (fun j : Fin s => (ringBoundaryPairs P K (R j) (C j)).ncard) := by
+  have hkeep {j : Fin s} (hij : i ≤ j) :
+      ringBoundaryPairs P (K ∪ L) (R j) (C j) ⊆ ringBoundaryPairs P K (R j) (C j) := by
+    rintro _ ⟨a, b, f, hab, rfl, hf, hfD, hside⟩
+    have hm {z} (hz : z ∈ graphDrawingEdgeSet P.Γ f) : z ∉ L := by
+      rcases lt_or_eq_of_le hij with h | rfl
+      · exact Set.disjoint_left.mp (hprotect j h f hf.edge_mem hfD) hz
+      · intro hzL
+        obtain ⟨W, hW, hzW, heq⟩ := hside z hz
+        obtain ⟨w, hwW, hwL⟩ := mem_closure_iff.mp
+          ((closure_interior_of_isClosedDisc H.disc).symm ▸ hzL) W hW hzW
+        exact hout hwL (heq ▸ (show w ∈ W ∩ (K ∪ L) from ⟨hwW, Or.inr (interior_subset hwL)⟩)).2
+    exact ⟨a, b, f, hab, rfl, hf,
+      fun z hz => (frontier_union_iff_of_notMem H.disc.isCompact.isClosed (hm hz)).mp (hfD hz),
+      fun z hz => (agrees_locally_union_iff H.disc.isCompact.isClosed (hm hz)).mpr (hside z hz)⟩
+  have heL := he.mono (hC i)
+  have hne := hsimple.ne_of_isLink heL
+  have hopen {z} (hz : z ∈ graphDrawingEdgeSet P.Γ e) : z ∈ c \ {x, y} :=
+    ⟨hec hz, fun h => edgeSet_disjoint_V P.Γ heL.edge_mem hz (hfeet h)⟩
+  have hpair : s(u, v) ∈ ringBoundaryPairs P K (R i) (C i) :=
+    ⟨u, v, e, hne, rfl, he, hec.trans ((frontier_eq_discBd_plane H.disc₀).symm ▸ H.A_subset),
+      fun _ hz => outside_cap_agrees_near_bank H (hR i) hc hout (hopen hz)⟩
+  have hnew : s(u, v) ∉ ringBoundaryPairs P (K ∪ L) (R i) (C i) := by
+    rintro ⟨a, b, f, _, hab, hf, hfD, _⟩
+    have hfG : N.G.IsLink f u v := by
+      rcases Sym2.eq_iff.mp hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hf.mono (hC i)
+      · exact hf.symm.mono (hC i)
+    have hfe := hsimple.2 f hfG.edge_mem e heL.edge_mem u v hfG heL
+    obtain ⟨z, hz⟩ := (graphDrawingEdgeSet_mem P.Γ heL.edge_mem).2.2.1.isConnected.nonempty
+    have hzK : z ∈ K := discBd_subset _ (H.A_subset (hec hz))
+    have hzD := hfD (hfe.symm ▸ hz)
+    rw [frontier_eq_discBd_plane H.discW, H.bdW] at hzD
+    rcases hzD with hzD | hzD
+    · exact (hopen hz).2 (H.inter ▸ ⟨hec hz, hzD⟩)
+    · exact (hopen hz).2 (H.inter_c ⟨hzD, hzK⟩)
+  refine ⟨i, fun j hj => congrArg Set.ncard ((hkeep hj.le).antisymm ?_), ?_⟩
+  · exact cap_retained_pairs_subset_old P H.disc.isCompact.isClosed
+      (fun _ he => disjoint_of_outside_bank P hR hbd hnest (inter_comm K L ▸ H.L_inter) hj hc he)
+      H.disc₀.isCompact.isClosed
+  · exact ncard_lt_ncard (ssubset_iff_subset_ne.mpr ⟨hkeep le_rfl, fun h => hnew (h.symm ▸ hpair)⟩)
+      (((N.finite_V.prod N.finite_V).image _).subset (ringBoundaryPairs_subset P _ _ (hC i)))
+
 /-- A normal disc with a clockwise boundary enumeration and occurrence
 arcs that obey the ring-dependent budget at every cyclic gap. -/
 structure WeightedCut (S U : Society V E) (P : Presentation N) {s : ℕ}
