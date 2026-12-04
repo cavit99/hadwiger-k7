@@ -14,43 +14,8 @@ namespace Paper2.Integration
 
 open SimpleGraph Surfaces
 
-theorem theorem_3_8_of_arrangements (hHT2018 : HT2018FixedMesh)
-    (hDT : DT2014_28Placed) (h32 : DT2014_32Statement)
-    (hTW28 : TWLemma28) (hTW31 : TWLemma31) (hAnnulus : AnnulusRerouting) :
-    ∃ θ : ℕ, 1 ≤ θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V)
-      (C : ArrangementSkeleton G), IsSevenConnected G → ¬ HasK7Minor G →
-      θ ≤ C.respectful.order → C.surface = .sphere :=
-  Surfaces.theorem_3_8 (surfaceExternalInputs_of_HT2018 hHT2018)
-    hDT h32 hTW28 hTW31 dt2014RootedMinor projectiveEuler hAnnulus
-
-theorem placedSphereOnly_of_arrangements (hHT2018 : HT2018FixedMesh)
-    (hDT : DT2014_28Placed) (h32 : DT2014_32Statement)
-    (hTW28 : TWLemma28) (hTW31 : TWLemma31) (hAnnulus : AnnulusRerouting) :
-    HighTangle.SphereOnlyTangle placedArrangementProjection :=
-  placedSphereOnly_of_theorem_3_8
-    (theorem_3_8_of_arrangements hHT2018 hDT h32 hTW28 hTW31 hAnnulus)
-
-/-- Theorem 3.8 with the enlargement, vortex and annulus inputs exposed. -/
-theorem theorem_3_8_of_pending (hHT2018 : HT2018FixedMesh)
-    (hTW28 : TWLemma28) (hTW31 : TWLemma31) (hAnnulus : AnnulusRerouting) :
-    ∃ θ : ℕ, 1 ≤ θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V)
-      (C : ArrangementSkeleton G), IsSevenConnected G → ¬ HasK7Minor G →
-      θ ≤ C.respectful.order → C.surface = .sphere :=
-  theorem_3_8_of_arrangements hHT2018 dt2014_28Placed dt2014_32Statement hTW28 hTW31 hAnnulus
-
 theorem placedDT2014_28_projection : HighTangle.DT2014_28_projection placedArrangementProjection :=
   placedProjection_of_DT2014 dt2014_28Placed
-
-theorem vortexSurgery_of_pending (hHT2018 : HT2018FixedMesh)
-    (hTW28 : TWLemma28) (hTW31 : TWLemma31) :
-    HighTangle.VortexSurgery placedArrangementProjection :=
-  placedVortexSurgery_of_inputs
-    (surfaceExternalInputs_of_HT2018 hHT2018) dt2014_32Statement hTW28 hTW31
-
-theorem sphereOnlyTangle_of_pending (hHT2018 : HT2018FixedMesh)
-    (hTW28 : TWLemma28) (hTW31 : TWLemma31) (hAnnulus : AnnulusRerouting) :
-    HighTangle.SphereOnlyTangle placedArrangementProjection :=
-  placedSphereOnly_of_theorem_3_8 (theorem_3_8_of_pending hHT2018 hTW28 hTW31 hAnnulus)
 
 /-- Lemma 2.2 for the six paths and six working rings in Section 3. -/
 theorem annulusRerouting : AnnulusRerouting := by
@@ -84,19 +49,19 @@ theorem corollary_3_3_unconditional :
       ¬ (FaceWidthAtLeast D.drawing r ∨ ∃ T : RespectfulTangle D.drawing, r ≤ T.order) :=
   cor_3_3_of_triangulation surfaceExternalInputs klein_triangulation_exclusion_unconditional
 
-theorem theorem_3_8_of_tw (hTW28 : TWLemma28) (hTW31 : TWLemma31) :
+theorem theorem_3_8_unconditional :
     ∃ θ : ℕ, 1 ≤ θ ∧ ∀ {V : Type} [Finite V] (G : SimpleGraph V)
       (C : ArrangementSkeleton G), IsSevenConnected G → ¬ HasK7Minor G →
       θ ≤ C.respectful.order → C.surface = .sphere :=
   Surfaces.theorem_3_8 surfaceExternalInputs dt2014_28Placed dt2014_32Statement
-    hTW28 hTW31 dt2014RootedMinor projectiveEuler annulusRerouting
+    dt2014RootedMinor projectiveEuler annulusRerouting
 
-theorem sphereOnlyTangle_of_tw (hTW28 : TWLemma28) (hTW31 : TWLemma31) :
+theorem sphereOnlyTangle_unconditional :
     HighTangle.SphereOnlyTangle placedArrangementProjection :=
-  placedSphereOnly_of_theorem_3_8 (theorem_3_8_of_tw hTW28 hTW31)
+  placedSphereOnly_of_theorem_3_8 theorem_3_8_unconditional
 
-theorem vortexSurgery_of_tw (hTW28 : TWLemma28) (hTW31 : TWLemma31) :
+theorem vortexSurgery_unconditional :
     HighTangle.VortexSurgery placedArrangementProjection :=
-  placedVortexSurgery_of_inputs surfaceExternalInputs dt2014_32Statement hTW28 hTW31
+  placedVortexSurgery_of_inputs surfaceExternalInputs dt2014_32Statement
 
 end Paper2.Integration

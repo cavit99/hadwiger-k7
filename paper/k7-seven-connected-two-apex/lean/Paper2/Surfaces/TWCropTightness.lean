@@ -4,9 +4,8 @@ public import Paper2.Surfaces.TWCrop
 import GraphMinor.GM07.NetSwapBoundary
 import GraphMinor.GM11.RadialChord
 import GraphMinor.Surface.SurfaceGraph
-import Mathlib.Data.DFinsupp.WellFounded
 
-/-! Lift trace discs from crops and apply the tight-nest descent. -/
+/-! Lift grounded nests and their traces from cylindrical crops. -/
 
 @[expose] public section
 
@@ -265,51 +264,5 @@ theorem TWCroppedNest.exists_nest_lift (N : L.cylindrical.Nest n)
   intro i j hij
   rw [hVertices,hVertices,disjoint_image_iff Subtype.val_injective]
   exact N.disjoint hij
-
-/-- Apply TW Lemma 28 after choosing an ambient nest of least closed
-node count. The prepared crop retains the node positions and uses the
-ambient tie-breakers. The ambient family is closed under replacing
-the nest in any prepared rendition. This permits moving rim edge
-cells to the inside before cropping. -/
-theorem exists_tight_crop_of_trace_lift [Finite V] (hS : IsClosedSurface S)
-    (h28 : TWLemma28) {Ω : CyclicPerm V} {n θ : ℕ}
-    (hθ : 2 ≤ θ) (hn : 0 < n) (hSize : n ≤ θ / 2)
-    (P : Set ((R : TWCylindricalRendition (S := S) G Ω) × R.Nest n)) (hP : P.Nonempty)
-    (hPrepare : ∀ C ∈ P, ∃ (A : TWCylindricalRendition (S := S) G Ω)
-        (E : A.GroundedCycle) (L : TWCroppedNest hS A.rendition.dec n),
-      A.rendition.dec.nodes = C.1.rendition.dec.nodes ∧
-      A.rendition.dec.drawing.point = C.1.rendition.dec.drawing.point ∧
-      (∀ i, L.nest.disk i = C.2.disk i) ∧
-      A.rendition.dec.cells.Finite ∧
-      L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ ∧
-      L.disk ⊆ A.rendition.disk ∧ L.cylindrical.vortex = A.vortex ∧
-      (∀ Δ ∈ A.rendition.dec.cells, Δ ⊆ L.disk → L.cylindrical.tieBreaker Δ = A.tieBreaker Δ) ∧
-      discBd L.disk = E.trace ∧ ∀ M : A.Nest n, ⟨A,M⟩ ∈ P) :
-    ∃ C ∈ P, ∃ (A : TWCylindricalRendition (S := S) G Ω) (L : TWCroppedNest hS A.rendition.dec n),
-      A.rendition.dec.nodes = C.1.rendition.dec.nodes ∧
-      A.rendition.dec.drawing.point = C.1.rendition.dec.drawing.point ∧
-      (∀ i, L.nest.disk i = C.2.disk i) ∧
-      L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ ∧
-      L.cylindrical.IsTight θ := by
-  let count : ((R : TWCylindricalRendition (S := S) G Ω) × R.Nest n) → Lex (Fin n → ℕ) :=
-    fun C => toLex C.2.nodeCount
-  obtain ⟨C,hC,hMin⟩ := (InvImage.wf count wellFounded_lt).has_min P hP
-  obtain ⟨A,E,L,hNodes,hPoints,hDisk,hFinite,hDepth,hSub,hVortex,hTie,hTrace,hNest⟩ := hPrepare C hC
-  have hSame (i : Fin n) : L.nest.nodeCount i = C.2.nodeCount i := by
-    rw [L.nodeCount_of_crop,hNodes,hDisk]
-    unfold TWCylindricalRendition.Nest.nodeCount TWDecomposition.discVertices
-    rw [hPoints]
-  refine ⟨C,hC,A,L,hNodes,hPoints,hDisk,hDepth,?_⟩
-  rcases h28 L.cylindrical L.nest (L.finite_cells hFinite) hθ hn hSize L.rim hDepth with hTight | ⟨N,hLess⟩
-  · exact hTight
-  · obtain ⟨M,hDisk'⟩ := L.exists_nest_lift A N hSub hVortex hTie E hTrace
-    have hSame' (i : Fin n) : N.nodeCount i = M.nodeCount i := by
-      rw [L.nodeCount_of_crop,← (hDisk' i).1]
-      rfl
-    obtain ⟨i,hi,heq⟩ := hLess
-    have hi' : M.nodeCount i < C.2.nodeCount i := by
-      rwa [← hSame' i,← hSame i]
-    exact (hMin ⟨A,M⟩ (hNest M) ⟨i,fun j hj => (hSame' j).symm.trans ((heq j hj).trans (hSame j)),
-      hi'⟩).elim
 
 end Paper2.Surfaces

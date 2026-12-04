@@ -37,8 +37,7 @@ private theorem zone_discInt {Λ : Set s.Space} (hS : IsClosedSurface s.Space) {
   exact ⟨fun hx => hx.1.resolve_right hx.2,
     fun hx => ⟨Or.inl hx,Set.disjoint_left.mp hDis hx⟩⟩
 
-theorem exists_zonal_patches (h28 : TWLemma28) (h31 : TWLemma31)
-    (ext : SurfaceExternalInputs) :
+theorem exists_zonal_patches (ext : SurfaceExternalInputs) :
     ∃ c > 0, ∀ {V I : Type} [Finite V] {G : SimpleGraph V} {A : Set V}
       {S : ApexSegregation G A I} {ordinary : Set I} {s : SurfaceKind}
       [T2Space s.Space] [ConnectedSpace s.Space] {P : S.Placed ordinary s},
@@ -65,7 +64,7 @@ theorem exists_zonal_patches (h28 : TWLemma28) (h31 : TWLemma31)
         (∀ i e, F.drawing.line e ⊆ disk i ∨ Disjoint (F.drawing.line e) (discInt (disk i))) ∧
         Nonempty (∀ i, LiteralFittedCrop F.drawing (disk i) (12 * θ * 17)) := by
   classical
-  obtain ⟨c,hc,hDeep⟩ := h31.exists_literal_deep_patch h28 ext
+  obtain ⟨c,hc,hDeep⟩ := TWVortexCollar.exists_literal_deep_patch ext
   refine ⟨c,hc,?_⟩
   intro V I _ G A S ordinary s _ _ P F hS J rep major hSeven hMajor hMajorA τ hOrder n θ Λ z r d
     hZone hNest hDisj hFitV hFit hDepth hFree hθ hn hnθ

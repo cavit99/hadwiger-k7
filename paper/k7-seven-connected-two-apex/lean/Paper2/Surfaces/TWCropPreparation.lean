@@ -464,41 +464,4 @@ theorem exists_prepared_crop_of_cells [Finite V] (hS : IsClosedSurface S)
 
 end TWCylindricalRendition
 
-/-- To use tight-nest descent in a literal collar, it suffices to fit
-the cells inside the selected last trace while keeping the node
-positions and the trace discs. The crop and the lift then follow. -/
-theorem exists_tight_crop_of_fitted_cells
-    {S V : Type} [TopologicalSpace S] [T2Space S] [Finite V] {G : SimpleGraph V}
-    (hS : IsClosedSurface S) (h28 : TWLemma28) {Ω : CyclicPerm V} {n θ : ℕ}
-    (hθ : 2 ≤ θ) (hSize : n+1 ≤ θ / 2)
-    (P : Set ((R : TWCylindricalRendition (S := S) G Ω) × R.Nest (n+1))) (hP : P.Nonempty)
-    (hFit : ∀ C ∈ P, ∃ (A : TWCylindricalRendition (S := S) G Ω) (N : A.Nest (n+1)),
-      A.rendition.dec.nodes = C.1.rendition.dec.nodes ∧
-      A.rendition.dec.drawing.point = C.1.rendition.dec.drawing.point ∧
-      (∀ i, N.disk i = C.2.disk i) ∧
-      N.disk (Fin.last n) ⊆ discInt A.rendition.disk ∧
-      (∀ i j, (N.cycle i).cell j ⊆ N.disk (Fin.last n)) ∧
-      (∀ j, ((N.cycle (Fin.last n)).path j).length = 1) ∧
-      A.rendition.dec.cells.Finite ∧
-      A.rendition.dec.VortexDepthAtMost A.vortex θ ∧
-      ∀ M : A.Nest (n+1), ⟨A,M⟩ ∈ P) :
-    ∃ C ∈ P, ∃ (A : TWCylindricalRendition (S := S) G Ω)
-        (L : TWCroppedNest hS A.rendition.dec (n+1)),
-      A.rendition.dec.nodes = C.1.rendition.dec.nodes ∧
-      A.rendition.dec.drawing.point = C.1.rendition.dec.drawing.point ∧
-      (∀ i, L.nest.disk i = C.2.disk i) ∧
-      L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ ∧
-      L.cylindrical.IsTight θ := by
-  apply exists_tight_crop_of_trace_lift hS h28 hθ (by omega) hSize P hP
-  intro C hC
-  obtain ⟨A,N,hNodes,hPlace,hDiscs,hInner,hCells,hOne,hFinite,hDepth,hFamily⟩ := hFit C hC
-  obtain ⟨L,hDisk,hSame,hVortex,hTie,hDepth'⟩ :=
-    A.exists_prepared_crop_of_cells hS N hInner hCells hOne hDepth
-  refine ⟨A,N.cycle (Fin.last n),L,hNodes,hPlace,fun i => (hSame i).trans (hDiscs i),
-    hFinite,hDepth',hDisk.symm ▸ N.disk_le _,hVortex,?_,?_,hFamily⟩
-  · intro Δ _ _
-    exact congrFun hTie Δ
-  · rw [hDisk,N.trace]
-
-
 end Paper2.Surfaces

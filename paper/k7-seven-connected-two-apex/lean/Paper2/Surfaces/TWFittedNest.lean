@@ -1,6 +1,7 @@
 module
 
 public import Paper2.Surfaces.TWLiteralNest
+public import Paper2.ExtTW2022.CleanCells
 import Mathlib.Data.DFinsupp.WellFounded
 
 /-! Fit the cells of each literal cycle on its own inside, then crop
@@ -10,7 +11,7 @@ along the final cycle of the nest. -/
 
 namespace Paper2.Surfaces.TWVortexCollar
 
-open GraphMinor Surface SimpleGraph Set Function
+open GraphMinor Surface SimpleGraph Set Function Paper2.ExtTW2022
 open TWCylindricalRendition
 
 variable {S V : Type} [TopologicalSpace S] [T2Space S] {G : SimpleGraph V}
@@ -232,50 +233,71 @@ theorem LiteralNest.exists_prepared [Finite V] (hS : IsClosedSurface S)
     F.cylindrical.exists_prepared_crop hS M hFitted hOuterRim (Refitted.depthAtMost B F hDepth)
   exact ⟨F,M,L,fun i => ⟨rfl,hDiscs i⟩,hDisk,hVortex,hTie,hDepth'⟩
 
-/-- A least literal nest gives a tight crop. A smaller shifted nest
-from Lemma 28 would normalise to a smaller literal nest in the fixed
-collar with exactly the same closed-node count vector. -/
-theorem exists_tight_crop [Finite V] (hS : IsClosedSurface S) (h28 : TWLemma28)
-    {n θ : ℕ} (hθ : 2 ≤ θ) (hSize : n+1 ≤ θ/2) (hDepth : B.DepthAtMost θ)
+omit [T2Space S] in
+/-- Every cell of the refitted collar outside its vortex carries a single edge. -/
+private theorem Refitted.hasCleanCells {cycleDisk : B.Edge → Option (Set S)}
+    (F : B.Refitted cycleDisk) : HasCleanCells F.cylindrical := by
+  intro C hC hV
+  rw [F.cells_eq] at hC
+  rcases hC with (rfl | ⟨e,rfl⟩)
+  · exact (hV F.vortex_eq.symm).elim
+  apply isCleanCell_of_subsingleton_edges
+  have hEdge (f : G.edgeSet)
+      (hf : f ∈ F.cylindrical.rendition.dec.cellEdges (F.edge e).cell) : f = e.val := by
+    apply Subtype.ext
+    have h : f.val ∈ (F.cylindrical.rendition.dec.cellSubgraph (F.edge e).cell).edgeSet := by
+      obtain ⟨⟨x,y⟩,hxy⟩ := f
+      exact Subgraph.mem_edgeSet.mpr ⟨⟨s(x,y),hxy⟩,hf,rfl⟩
+    rw [F.edge_cell_eq,B.edgeGraph_edges] at h
+    exact h
+  exact fun f hf g hg => (hEdge f hf).trans (hEdge g hg).symm
+
+/-- A least literal nest gives a clean crop with a minimal grounded nest.
+A smaller grounded nest would lift and normalise to a smaller literal
+nest in the fixed collar with the same closed-node counts. -/
+theorem exists_minimal_crop [Finite V] (hS : IsClosedSurface S)
+    {n θ : ℕ} (hDepth : B.DepthAtMost θ)
     (hNest : Nonempty (B.LiteralNest (n+1))) :
     ∃ (N : B.LiteralNest (n+1)) (F : B.Refitted N.cycleDisk)
       (L : TWCroppedNest hS F.cylindrical.rendition.dec (n+1)),
       L.disk = (N.cycle (Fin.last n)).disk ∧
+      HasCleanCells L.cylindrical ∧ L.cylindrical.rendition.dec.cells.Finite ∧
       L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ ∧
-      L.cylindrical.IsTight θ := by
+      ∀ Y : L.cylindrical.Nest (n+1), ¬ Y.Smaller L.nest := by
   let count (N : B.LiteralNest (n+1)) (i : Fin (n+1)) :=
     ({x | B.point x ∉ discInt B.vortex} ∩ B.point ⁻¹' (N.cycle i).disk).ncard
   have hWF : WellFounded (InvImage (· < ·) (fun N => toLex (count N))) :=
     InvImage.wf _ wellFounded_lt
   obtain ⟨N,_,hMin⟩ := hWF.has_min univ ⟨hNest.some,mem_univ _⟩
   obtain ⟨F,M,L,hDiscs,hDisk,hVortex,hTie,hDepth'⟩ := N.exists_prepared hS hDepth
-  refine ⟨N,F,L,hDisk,hDepth',?_⟩
   have hFinite : F.cylindrical.rendition.dec.cells.Finite := by
     rw [F.cells_eq]
     exact (Set.finite_range _).insert _
-  rcases h28 L.cylindrical L.nest (L.finite_cells hFinite) hθ (by omega) hSize L.rim hDepth' with
-    hTight | ⟨Y,hLess⟩
-  · exact hTight
-  · have hLe : L.disk ⊆ F.cylindrical.rendition.disk :=
-      hDisk.symm ▸ F.disk_eq.symm ▸ (N.cycle (Fin.last n)).disk_le
-    have hTrace : discBd L.disk = (M.cycle (Fin.last n)).trace := by
-      rw [hDisk,← (hDiscs (Fin.last n)).1,M.trace]
-    obtain ⟨Z,hZ⟩ :=
-      L.exists_nest_lift F.cylindrical Y hLe hVortex (fun Δ _ _ => congrFun hTie Δ) _ hTrace
-    obtain ⟨N',hN'⟩ := Refitted.exists_literal_nest B hS F Z
-    have hCount (i) : L.nest.nodeCount i = count N i := by
-      rw [L.nodeCount_of_crop,F.nodes_eq,(hDiscs i).2]
-      unfold count TWDecomposition.discVertices
-      rw [F.point_eq]
-    have hCount' (i) : Y.nodeCount i = count N' i := by
-      rw [L.nodeCount_of_crop,← (hZ i).1,F.nodes_eq]
-      unfold count
-      rw [hN' i]
-    obtain ⟨i,hi,heq⟩ := hLess
-    exfalso
-    apply hMin N' (mem_univ _)
-    change toLex (count N') < toLex (count N)
-    exact ⟨i,fun j hj => (hCount' j).symm.trans ((heq j hj).trans (hCount j)),
-      (hCount' i).symm.trans_lt (hi.trans_eq (hCount i))⟩
+  refine ⟨N,F,L,hDisk,?_,L.finite_cells hFinite,hDepth',?_⟩
+  · intro C hC hNe
+    rw [L.decomposition] at hC ⊢
+    exact isCleanCell_crop hS L.closed L.noose
+      (F.hasCleanCells C hC.1 (hVortex ▸ hNe))
+  intro Y hLess
+  have hLe : L.disk ⊆ F.cylindrical.rendition.disk :=
+    hDisk.symm ▸ F.disk_eq.symm ▸ (N.cycle (Fin.last n)).disk_le
+  have hTrace : discBd L.disk = (M.cycle (Fin.last n)).trace := by
+    rw [hDisk,← (hDiscs (Fin.last n)).1,M.trace]
+  obtain ⟨Z,hZ⟩ :=
+    L.exists_nest_lift F.cylindrical Y hLe hVortex (fun Δ _ _ => congrFun hTie Δ) _ hTrace
+  obtain ⟨N',hN'⟩ := Refitted.exists_literal_nest B hS F Z
+  have hCount (i) : L.nest.nodeCount i = count N i := by
+    rw [L.nodeCount_of_crop,F.nodes_eq,(hDiscs i).2]
+    unfold count TWDecomposition.discVertices
+    rw [F.point_eq]
+  have hCount' (i) : Y.nodeCount i = count N' i := by
+    rw [L.nodeCount_of_crop,← (hZ i).1,F.nodes_eq]
+    unfold count
+    rw [hN' i]
+  obtain ⟨i,hi,heq⟩ := hLess
+  apply hMin N' (mem_univ _)
+  change toLex (count N') < toLex (count N)
+  exact ⟨i,fun j hj => (hCount' j).symm.trans ((heq j hj).trans (hCount j)),
+    (hCount' i).symm.trans_lt (hi.trans_eq (hCount i))⟩
 
 end Paper2.Surfaces.TWVortexCollar

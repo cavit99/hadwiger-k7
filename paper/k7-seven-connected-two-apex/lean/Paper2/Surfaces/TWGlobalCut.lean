@@ -249,20 +249,14 @@ structure FittedVortexCrop {s : SurfaceKind} {V : Type} {G : SimpleGraph V}
   rim_position : ∀ x, x.val ∈ cut.rim → (drawing.vertex x).val = D.drawing.point x.val
   edges_inside : ∀ e, (drawing.edge e).val ⊆ discInt disk
 
-/-- The published local vortex-removal result produces a fitted patch
-whose inside graph is exactly the edge-owned crop. -/
-theorem TWLemma31.exists_fitted_patch (h31 : TWLemma31) (ext : SurfaceExternalInputs) :
-    ∃ c > 0, ∀ {V : Type} [Finite V] {G : SimpleGraph V} {s : SurfaceKind}
-      [T2Space s.Space] {hS : IsClosedSurface s.Space} {D : TWDecomposition s.Space G}
-      {n θ : ℕ} (L : TWCroppedNest hS D n),
-      ¬ HasK7Minor G → 18 ≤ θ → 12 * 18 ^ 2 + c ≤ n → L.cylindrical.IsTight θ →
-      L.cylindrical.rendition.dec.VortexDepthAtMost L.cylindrical.vortex θ →
-      Nonempty (FittedVortexCrop D L.disk (12 * θ * 17)) := by
-  obtain ⟨c,hc,hCut⟩ := h31.exists_fitted_crop_cut ext
-  refine ⟨c,hc,?_⟩
-  intro V _ G s _ hS D n θ L hFree hθ hn hTight hDepth
+/-- Restore the ambient labels of a vortex-free side in the crop. -/
+theorem TWCroppedNest.exists_fitted_patch {V : Type} [Finite V] {G : SimpleGraph V}
+    {s : SurfaceKind} [T2Space s.Space] {hS : IsClosedSurface s.Space}
+    {D : TWDecomposition s.Space G} {n k : ℕ} (L : TWCroppedNest hS D n)
+    (hSide : TWVortexFreeSide s.Space (D.cropGraph L.disk).coe L.order k) :
+    Nonempty (FittedVortexCrop D L.disk k) := by
   obtain ⟨C,P,hF,hB,hSize,⟨cells⟩,hDisk,hBd,hRim,hEdge⟩ :=
-    hCut L hFree hθ hn hTight hDepth
+    L.exists_fitted_cut hSide
   have transport (F : G.Subgraph) (hf : F = D.cropGraph L.disk) :
       ∃ R : SimpleDrawing s (F.induce C.nodes).coe,
         (∀ v, (R.vertex v).val ∈ L.disk) ∧
@@ -416,43 +410,5 @@ theorem TWDecomposition.cutResult_of_fitted_crops {V I : Type} [Finite V] [Finty
     rcases Sym2.mem_iff.mp hz with hz | hz
     · exact hp.2 ((congrArg D.drawing.point hz).trans (hCoreV x) ▸ (Q.drawing.vertex x).property)
     · exact hp.2 ((congrArg D.drawing.point hz).trans (hCoreV y) ▸ (Q.drawing.vertex y).property)
-
-/-- Apply vortex removal separately to finitely many tight crops and
-glue their retained shores in the common apex-deleted drawing. -/
-theorem TWLemma31.cutResult_of_tight_crops (h31 : TWLemma31) (ext : SurfaceExternalInputs) :
-    ∃ c > 0, ∀ {V I : Type} [Finite V] [Fintype I]
-      {s : SurfaceKind} [T2Space s.Space] {G : SimpleGraph V} {A₀ : Set V}
-      {T : HostTangle G} (D : TWDecomposition s.Space (delete G A₀))
-      (hS : IsClosedSurface s.Space) {n θ b h : ℕ}
-      (L : I → TWCroppedNest hS D n),
-      18 ≤ θ → 12 * 18 ^ 2 + c ≤ n →
-      (∀ i, (L i).cylindrical.IsTight θ) →
-      (∀ i, (L i).cylindrical.rendition.dec.VortexDepthAtMost (L i).cylindrical.vortex θ) →
-      (Pairwise fun i j => Disjoint (L i).disk (L j).disk) →
-      (∀ C ∈ D.cells, (∀ i, ¬ C ⊆ (L i).disk) → (D.cellEdges C).Subsingleton) →
-      IsSevenConnected G → ¬ HasK7Minor G → 4 ≤ h →
-      ∀ (Q : LiteralDrawing G s), D.PreservesCore Q →
-        (∀ i, Disjoint Q.drawing.drawing.U (L i).disk) →
-        Q.graph.Connected → Q.drawing.drawing.IsTwoCell →
-        ∀ τ : RespectfulTangle Q.drawing.drawing, h ≤ τ.order → Q.Conformal T A₀ τ →
-          ∀ major ⊆ A₀, major.ncard ≤ (if s = .sphere then 2 else 0) →
-            ∀ designated ⊆ Q.drawing.drawing.R, designated.ncard ≤ b →
-              Q.IncidenceOutsideFaces major designated →
-                Nonempty (VortexCutResult T s A₀
-                  (A₀.ncard + Fintype.card I * (12 * θ * 17))
-                  (291 * 2 ^ (A₀.ncard + Fintype.card I * (12 * θ * 17))) b h) := by
-  obtain ⟨c,hc,hFit⟩ := h31.exists_fitted_patch ext
-  refine ⟨c,hc,?_⟩
-  intro V I _ _ s _ G A₀ T D hS n θ b h L hθ hn hTight hDepth hDisj hOne
-    hSeven hFree hHeight Q hCore hAvoid hConn hCellular τ hOrder hConformal
-    major hMajor hMajorCard designated hFaces hFacesCard hOutside
-  have hFree' : ¬ HasK7Minor (delete G A₀) := by
-    let incl : delete G A₀ →g G := ⟨Subtype.val,fun h => h⟩
-    exact fun h => hFree (h.trans ⟨MinorModel.ofHom incl Subtype.val_injective⟩)
-  let patch (i : I) := (hFit (L i) hFree' hθ hn (hTight i) (hDepth i)).some
-  exact D.cutResult_of_fitted_crops hS (fun i => (L i).disk) (fun i => (L i).closed)
-    hDisj (fun i => (L i).noose) hOne patch hSeven hFree hHeight Q hCore hAvoid
-    hConn hCellular τ hOrder hConformal major hMajor hMajorCard designated hFaces hFacesCard hOutside
-
 
 end Paper2.Surfaces

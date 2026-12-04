@@ -98,9 +98,9 @@ def sphericalCutOfVortexCut {n a u b h : ℕ} {G : SimpleGraph (Fin n)}
     exact D.disc_portion hΔ.isClosed hB hD x hx hxM hyM hxy
 
 theorem placedVortexSurgery_of_inputs (ext : SurfaceExternalInputs)
-    (h32 : DT2014_32Statement) (h28 : TWLemma28) (h31 : TWLemma31) :
+    (h32 : DT2014_32Statement) :
     HighTangle.VortexSurgery placedArrangementProjection := by
-  obtain ⟨c, _, makeCut⟩ := exists_vortex_cut_of_placed ext h32 h28 h31
+  obtain ⟨c, _, makeCut⟩ := exists_vortex_cut_of_placed ext h32
   intro k p _ a
   let a₁ := vortexCutApexBound k p c a
   refine ⟨a₁, 291 * 2 ^ a₁, vortexCutFaceBound k a, ?_⟩

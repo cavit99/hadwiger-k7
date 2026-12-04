@@ -209,14 +209,14 @@ private theorem arrangement_surface_topology (s : SurfaceKind) :
 /-- Theorem 3.7. The cut constructed from the placed arrangement gives
 a fixed projective-plane triangulation excluded as a minor. -/
 theorem projective_triangulation_exclusion (ext : SurfaceExternalInputs)
-    (hDT : DT2014_28Placed) (h32 : DT2014_32Statement) (h28 : TWLemma28) (h31 : TWLemma31)
+    (hDT : DT2014_28Placed) (h32 : DT2014_32Statement)
     (hRootedMinor : DT2014RootedMinor)
     (hEuler : ∀ {V : Type} [Finite V] {G : SimpleGraph V},
       SimpleDrawing .projective G → edgeCount G ≤ 3 * order V)
     (hAnnulus : AnnulusRerouting) : ProjectiveTriangulationExclusion := by
   classical
   obtain ⟨k,p,hArrange⟩ := hDT.exists_normalised
-  obtain ⟨c,_,hPlaced⟩ := exists_vortex_cut_of_placed ext h32 h28 h31
+  obtain ⟨c,_,hPlaced⟩ := exists_vortex_cut_of_placed ext h32
   let Arr {V : Type} [Finite V] (G : SimpleGraph V) (T : HostTangle G) :=
     {C : DT2014PlacedArrangement G T k p // C.respectful.order ≤ C.spacing}
   let skeleton {V : Type} [Finite V] {G : SimpleGraph V} {T : HostTangle G}

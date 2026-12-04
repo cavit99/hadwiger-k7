@@ -281,17 +281,6 @@ def IsTight (θ : ℕ) : Prop :=
 
 end TWCylindricalRendition
 
-/-- Thilikos–Wiederrecht, *Killing a Vortex*, J. ACM 71(4), Article 27
-(2024), doi:10.1145/3664648. Lemma 28 in arXiv:2207.04923v4, p. 24,
-for renditions with finitely many cells. -/
-def TWLemma28 : Prop :=
-  ∀ {S V : Type} [TopologicalSpace S] [Finite V] {G : SimpleGraph V}
-    {Ω : CyclicPerm V} {θ n : ℕ} (R : TWCylindricalRendition (S := S) G Ω)
-    (C : R.Nest n), R.rendition.dec.cells.Finite →
-    2 ≤ θ → 0 < n → n ≤ θ / 2 → C.IsRendition →
-    R.rendition.dec.VortexDepthAtMost R.vortex θ →
-    R.IsTight θ ∨ ∃ D : R.Nest n, D.Smaller C
-
 /-- Thilikos–Wiederrecht, *Killing a Vortex*, arXiv:2207.04923v4,
 Lemma 31(i), p. 26. The cyclic order is restricted to the vertices of
 the retained strict shore. -/
@@ -304,15 +293,5 @@ def TWVortexFreeSide (S : Type) [TopologicalSpace S] {V : Type}
       Ω.IsRestriction (A \ B) Ω' ∧ Ω₀.bar = Subtype.val ⁻¹' Ω'.bar ∧
       (∀ x ∈ Ω₀.bar, (Ω₀ x).val = Ω' x.val) ∧
       ∀ Δ ∈ D.dec.cells, ¬ D.dec.IsVortex Δ
-
-/-- Thilikos–Wiederrecht, *Killing a Vortex*, J. ACM 71(4), Article 27
-(2024), doi:10.1145/3664648. Lemma 31 in arXiv:2207.04923v4, p. 26. -/
-def TWLemma31 : Prop :=
-  ∃ c : ℕ, 0 < c ∧ ∀ {S V : Type} [TopologicalSpace S] [Finite V]
-    {G : SimpleGraph V} {Ω : CyclicPerm V} {θ t n : ℕ}
-    (R : TWCylindricalRendition (S := S) G Ω) (C : R.Nest n),
-    0 < t → t ≤ θ → 12 * t ^ 2 + c ≤ n → C.IsRendition → R.IsTight θ →
-    R.rendition.dec.VortexDepthAtMost R.vortex θ →
-    TWVortexFreeSide S G Ω (12 * θ * (t - 1)) ∨ IsMinor (shallowVortexGrid t) G
 
 end Paper2.Surfaces

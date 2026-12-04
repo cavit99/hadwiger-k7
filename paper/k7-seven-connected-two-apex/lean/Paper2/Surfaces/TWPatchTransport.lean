@@ -3,6 +3,7 @@ module
 public import Paper2.Surfaces.TWLiteralAssembly
 public import Paper2.Surfaces.TWLiteralOwnership
 public import Paper2.Surfaces.DrawingRelabel
+import Paper2.ExtTW2022.KillingVortexDrawn
 import Paper2.Surfaces.VortexCellDrawing
 
 /-! Return a fitted collar patch to the labels of the ambient drawing. -/
@@ -282,10 +283,9 @@ noncomputable def TWVortexCollar.Refitted.map_fitted_patch
       exact ⟨y,hy,rfl⟩
   exact P.map (E := D) J.hom Subtype.val_injective hInside hRim (fun x _ => (hAPoint x).symm)
 
-/-- Choose a tight literal crop in a deep collar, remove its vortex
-with Lemma 31, and return its fitted patch to the ambient labels. -/
-theorem TWLemma31.exists_literal_deep_patch (h31 : TWLemma31) (h28 : TWLemma28)
-    (ext : SurfaceExternalInputs) :
+/-- Remove the vortex from a minimal literal crop using the drawn TW
+lemmas at order 18, and return the fitted patch to the ambient labels. -/
+theorem TWVortexCollar.exists_literal_deep_patch (ext : SurfaceExternalInputs) :
     ∃ c > 0, ∀ {V : Type} [Finite V] {s : SurfaceKind} [T2Space s.Space]
       {G : SimpleGraph V} {D : TWCrossingDrawing s.Space G} {Γ : Set s.Space}
       (B : TWVortexCollar s.Space (D.regionGraph Γ).verts (D.regionGraph Γ).coe),
@@ -297,13 +297,21 @@ theorem TWLemma31.exists_literal_deep_patch (h31 : TWLemma31) (h28 : TWLemma28)
       ∀ {n θ : ℕ}, ¬ HasK7Minor G → 18 ≤ θ → 12 * 18 ^ 2 + c ≤ n + 1 → n + 1 ≤ θ / 2 →
       B.DepthAtMost θ → Nonempty (B.LiteralNest (n + 1)) →
       ∃ C : B.LiteralCycle, Nonempty (LiteralFittedCrop D C.disk (12 * θ * 17)) := by
-  obtain ⟨c,hc,hRemove⟩ := h31.exists_fitted_patch ext
+  obtain ⟨c,hc,hRemove⟩ :=
+    ExtTW2022.tw_killing_vortex_of_minimal_nest_at_fixed_order 18 (by decide)
   refine ⟨c,hc,?_⟩
   intro V _ s _ G D Γ B hS hDisk hPoint hLine hSoc n θ hFree hθ hn hnθ hDepth hNest
-  obtain ⟨N,F,L,hLast,hDepth',hTight⟩ := B.exists_tight_crop hS h28 (by omega) hnθ hDepth hNest
-  have hFree' : ¬ HasK7Minor (D.regionGraph Γ).coe := fun h =>
-    hFree (h.trans ⟨MinorModel.ofHom (D.regionGraph Γ).hom Subtype.val_injective⟩)
-  obtain ⟨P⟩ := hRemove L hFree' hθ hn hTight hDepth'
+  obtain ⟨N,F,L,hLast,hClean,hFinite,hDepth',hMin⟩ := B.exists_minimal_crop hS hDepth hNest
+  let crop := F.cylindrical.rendition.dec.cropGraph L.disk
+  have hSide : TWVortexFreeSide s.Space crop.coe L.order (12 * θ * 17) := by
+    rcases hRemove hS L.cylindrical hClean hFinite L.nest L.rim hθ hn hnθ hDepth' hMin with
+      hSide | hGrid
+    · exact hSide
+    · let incl := (D.regionGraph Γ).hom.comp crop.hom
+      have hMinor : IsMinor crop.coe G :=
+        ⟨MinorModel.ofHom incl (Subtype.val_injective.comp Subtype.val_injective)⟩
+      exact (hFree (ext.TW2022_K7.trans (hGrid.trans hMinor))).elim
+  obtain ⟨P⟩ := L.exists_fitted_patch hSide
   let C := N.cycle (Fin.last n)
   have fit : FittedVortexCrop F.cylindrical.rendition.dec C.disk (12 * θ * 17) := by
     change FittedVortexCrop F.cylindrical.rendition.dec (N.cycle (Fin.last n)).disk (12 * θ * 17)

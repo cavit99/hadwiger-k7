@@ -195,22 +195,4 @@ theorem TWVortexFreeSide.local_cut (hS : IsClosedSurface S) (F : G.Subgraph)
   refine ⟨D.dec.smallCellCover hS hSmall C hom hLabel ?_ rfl (fun _ _ h => h)⟩
   exact hValDiff.trans image_univ
 
-/-- In a subgraph of a K₇-minor-free host the shallow-grid outcome of
-TW Lemma 31 at order 18 is impossible. -/
-theorem TWLemma31.exists_vortexFreeSide (h31 : TWLemma31) (ext : SurfaceExternalInputs) :
-    ∃ c : ℕ, 0 < c ∧ ∀ {X U : Type} [TopologicalSpace X] [Finite U] {H : SimpleGraph U}
-      (F : H.Subgraph) {Ω : CyclicPerm F.verts} {θ n : ℕ}
-      (R : TWCylindricalRendition (S := X) F.coe Ω) (C : R.Nest n),
-      ¬ HasK7Minor H → 18 ≤ θ → 12 * 18 ^ 2 + c ≤ n → C.IsRendition → R.IsTight θ →
-      R.rendition.dec.VortexDepthAtMost R.vortex θ →
-      TWVortexFreeSide X F.coe Ω (12 * θ * 17) := by
-  obtain ⟨c,hc,h⟩ := h31
-  refine ⟨c,hc,?_⟩
-  intro X U _ _ H F Ω θ n R C hFree hθ hn hC hTight hDepth
-  rcases h R C (show 0 < 18 by decide) hθ hn hC hTight hDepth with hCut | hGrid
-  · exact hCut
-  · let e : F.coe →g H := ⟨Subtype.val,fun h => F.adj_sub h⟩
-    exact (hFree ((ext.TW2022_K7.trans hGrid).trans
-      ⟨MinorModel.ofHom e Subtype.val_injective⟩)).elim
-
 end Paper2.Surfaces

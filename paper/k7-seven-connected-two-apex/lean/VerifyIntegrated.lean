@@ -30,10 +30,7 @@ run_cmd do
 #print axioms Paper2.Integration.Koman.koman1969
 #print axioms Paper2.Integration.dt2014_28Placed
 #print axioms Paper2.Integration.dt2014_32Statement
-#print axioms Paper2.Integration.theorem_3_8_of_pending
 #print axioms Paper2.Integration.placedDT2014_28_projection
-#print axioms Paper2.Integration.vortexSurgery_of_pending
-#print axioms Paper2.Integration.sphereOnlyTangle_of_pending
 
 #print axioms Paper2.Surfaces.KleinSquareMesh.fixed_mesh_HT2018
 #print axioms Paper2.HighTangle.annulus
@@ -43,12 +40,12 @@ run_cmd do
 #print axioms Paper2.Integration.klein_triangulation_exclusion_unconditional
 #print axioms Paper2.Integration.theorem_3_2_unconditional
 #print axioms Paper2.Integration.corollary_3_3_unconditional
-#print axioms Paper2.Integration.theorem_3_8_of_tw
-#print axioms Paper2.Integration.sphereOnlyTangle_of_tw
-#print axioms Paper2.Integration.vortexSurgery_of_tw
-#print axioms Paper2.Integration.theorem_4_9_of_pending
+#print axioms Paper2.Integration.theorem_3_8_unconditional
+#print axioms Paper2.Integration.sphereOnlyTangle_unconditional
+#print axioms Paper2.Integration.vortexSurgery_unconditional
+#print axioms Paper2.Integration.theorem_4_9_of_kntw18
 #print axioms Paper2.Integration.theorem_5_7_unconditional
-#print axioms Paper2.Integration.theorem_1_1_of_pending
-#print axioms Paper2.Integration.corollary_1_2_of_pending
-#print axioms Paper2.Integration.corollary_1_3_of_pending
-#print axioms Paper2.Integration.corollary_1_4_of_pending
+#print axioms Paper2.Integration.theorem_1_1_of_kntw18
+#print axioms Paper2.Integration.corollary_1_2_of_kntw18
+#print axioms Paper2.Integration.corollary_1_3_of_kntw18
+#print axioms Paper2.Integration.corollary_1_4_of_kntw18

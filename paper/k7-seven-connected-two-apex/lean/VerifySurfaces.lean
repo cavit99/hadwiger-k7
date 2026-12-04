@@ -578,8 +578,6 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.Placed.literalOutside
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.Placed.drawn_mem_boundary
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.Placed.exists_literal_cleared_drawing
-#check_surface_axioms Paper2.Surfaces.TWLemma28
-#check_surface_axioms Paper2.Surfaces.TWLemma31
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.trace_off_cell_interior
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.trace_drawn_nodes
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.Nest.exists_minimal
@@ -590,7 +588,6 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.cell_nodes_eq_boundary
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.smallCellCover
 #check_surface_axioms Paper2.Surfaces.TWVortexFreeSide.local_cut
-#check_surface_axioms Paper2.Surfaces.TWLemma31.exists_vortexFreeSide
 #check_surface_axioms Paper2.Surfaces.TWDiscRendition.exists_fitted_node_drawing
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.cropGraph
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.crop_node_count
@@ -601,7 +598,6 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.ends_mem_closed_trace_side
 #check_surface_axioms Paper2.Surfaces.TWCroppedNest.liftGroundedCycle
 #check_surface_axioms Paper2.Surfaces.TWCroppedNest.exists_nest_lift
-#check_surface_axioms Paper2.Surfaces.exists_tight_crop_of_trace_lift
 #check_surface_axioms Paper2.Surfaces.HostDrawingRepresentatives.exists_separation_of_drawing_edge_signature
 #check_surface_axioms Paper2.Surfaces.HostDrawingRepresentatives.ConformalWithHost
 #check_surface_axioms Paper2.Surfaces.HostDrawingRepresentatives.conformal_of_literal_subdrawing
@@ -629,7 +625,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.restrictWalk_map
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.cropGroundedCycle
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.exists_prepared_crop
-#check_surface_axioms Paper2.Surfaces.TWLemma31.exists_fitted_crop_cut
+#check_surface_axioms Paper2.Surfaces.TWCroppedNest.exists_fitted_cut
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.cropExterior
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.edgePartition_of_crops
 #check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_on_boundary
@@ -642,17 +638,15 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_simpleDrawing
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.exists_cropExteriorDrawing
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.exists_position_of_fitted_patches
-#check_surface_axioms Paper2.Surfaces.exists_tight_crop_of_fitted_cells
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.incident_in_patch
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.retainedPiece
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.vertexInRetainedPiece
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.edgeInRetainedPiece
 #check_surface_axioms Paper2.Surfaces.VortexEdgePartition.exists_owned_drawings
 #check_surface_axioms Paper2.Surfaces.FittedVortexCrop
-#check_surface_axioms Paper2.Surfaces.TWLemma31.exists_fitted_patch
+#check_surface_axioms Paper2.Surfaces.TWCroppedNest.exists_fitted_patch
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.PreservesCore
 #check_surface_axioms Paper2.Surfaces.TWDecomposition.cutResult_of_fitted_crops
-#check_surface_axioms Paper2.Surfaces.TWLemma31.cutResult_of_tight_crops
 #check_surface_axioms Paper2.Surfaces.TWCylindricalRendition.GroundedCycle.path_length_one_of_single_edges
 #check_surface_axioms Paper2.Surfaces.mem_disc_iff_of_homotopic_rims
 #check_surface_axioms Paper2.Surfaces.concatLoop_injective_of_cyclic_arcs
@@ -683,7 +677,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.TWVortexCollar.LiteralNest.cycleDisk
 #check_surface_axioms Paper2.Surfaces.TWVortexCollar.LiteralNest.cycleDisk_eq
 #check_surface_axioms Paper2.Surfaces.TWVortexCollar.LiteralNest.exists_prepared
-#check_surface_axioms Paper2.Surfaces.TWVortexCollar.exists_tight_crop
+#check_surface_axioms Paper2.Surfaces.TWVortexCollar.exists_minimal_crop
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.torso_adj_of_adj
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.hostInducedToTorso
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.hostInducedToTorso_label
@@ -718,7 +712,7 @@ elab "#check_surface_axioms " decl:ident : command => do
 #check_surface_axioms Paper2.Surfaces.FittedVortexCrop.map
 #check_surface_axioms Paper2.Surfaces.TWCrossingDrawing.exists_shallow_patch
 #check_surface_axioms Paper2.Surfaces.TWVortexCollar.Refitted.map_fitted_patch
-#check_surface_axioms Paper2.Surfaces.TWLemma31.exists_literal_deep_patch
+#check_surface_axioms Paper2.Surfaces.TWVortexCollar.exists_literal_deep_patch
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.cutResult_of_literal_patches
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.societyToTorso
 #check_surface_axioms Paper2.Surfaces.ApexSegregation.Placed.TorsoCrossingDrawing

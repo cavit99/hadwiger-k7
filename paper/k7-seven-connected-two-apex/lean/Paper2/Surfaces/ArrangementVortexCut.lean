@@ -24,7 +24,7 @@ def vortexCutApexBound (k p c a : ℕ) : ℕ :=
 noncomputable def vortexCutFaceBound (k a : ℕ) : ℕ := k + 2 * a * edgeCount (clique 7)
 
 theorem exists_vortex_cut_of_placed (ext : SurfaceExternalInputs)
-    (h32 : DT2014_32Statement) (h28 : TWLemma28) (h31 : TWLemma31) :
+    (h32 : DT2014_32Statement) :
     ∃ c > 0, ∀ (s : SurfaceKind) [T2Space s.Space] [ConnectedSpace s.Space],
       IsClosedSurface s.Space → s ≠ .klein → ∀ k p a h : ℕ,
       ∃ b₀ ≥ 1, ∀ {V I : Type} [Finite V] [Finite I] {G : SimpleGraph V} {A : Set V}
@@ -52,7 +52,7 @@ theorem exists_vortex_cut_of_placed (ext : SurfaceExternalInputs)
             (291 * 2 ^ (vortexCutApexBound k p c a)) (vortexCutFaceBound k a) h,
             C.VerticesInCoreOrFaces := by
   classical
-  obtain ⟨c,hc,hPatches⟩ := ApexSegregation.Placed.TorsoCrossingDrawing.exists_zonal_patches h28 h31 ext
+  obtain ⟨c,hc,hPatches⟩ := ApexSegregation.Placed.TorsoCrossingDrawing.exists_zonal_patches ext
   refine ⟨c,hc,?_⟩
   intro s _ _ hS hSurface k p a h
   let n := 12 * 18 ^ 2 + c
