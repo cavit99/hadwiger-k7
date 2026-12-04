@@ -1,6 +1,8 @@
 module
 
 public import Paper2.ExtKNTW18Leaps.CleanCuff
+import Paper2.ExtKNTW18.RuralLift
+import Paper2.ExtLinkages.NestedSocieties
 import GraphMinor.GM09.Section8
 
 @[expose] public section
@@ -65,5 +67,67 @@ theorem rural_of_empty_truncation_boundary {k : ℕ} (hk : 0 < k)
   subst G
   subst Ω
   exact ⟨Ω₀, hΩ₀V, congrArg CyclicPerm.bar hΩ₀ |>.trans he, hR⟩
+
+/-- For the depth-reduction branch of Theorem 1.8, a rural truncation
+already gives the nearly rural outcome in the original society. -/
+theorem nearlyRural_of_rural_truncation {s : ℕ} (hs : 0 < s)
+    (hc : S.IsKConnected 6) (hn : IsNestedSociety S s)
+    (ht : IsPlanarTruncation S U N) (hrural : U.IsRuralSociety) :
+    IsNearlyRural S := by
+  obtain ⟨N', hcomp, hr⟩ := ht.exists_composition_with_same_core
+  have hrS := Paper2.ExtLinkages.rural_of_rural_core (fun j hj => hc j (by omega)) hcomp hr hrural
+  obtain ⟨_, O, htr, _, C, _, hC⟩ := hn
+  let i : Fin s := ⟨0, hs⟩
+  obtain ⟨e, he⟩ := (hC.1 i).edgeSet_nonempty
+  obtain ⟨v, _, hlink⟩ := (C i).exists_isLink_of_mem_edgeSet he
+  have hv : v ∈ V(S.G) := ((hC.1 i).1.trans htr.2.1).vertexSet_mono hlink.left_mem
+  apply (nearlyRural_iff_has_cross_transversal (fun j hj => hc j (by omega))).mpr
+  obtain ⟨_, _, _, hdraw⟩ := hrS
+  exact ⟨v, hv, fun _ _ hcross => (not_omegaPathsCross_of_isRural hdraw hcross).elim⟩
+
+/-- The positive cosmopolitan bound in Theorem 1.8 excludes rural
+input truncations, including those with empty boundary. -/
+theorem not_rural_truncation_of_cosmopolitan {k : ℕ} (hk : 1 ≤ k)
+    (hc : S.IsKConnected 4) (hcos : IsCosmopolitan S k)
+    (ht : IsPlanarTruncation S U N) : ¬ U.IsRuralSociety := by
+  intro hrural
+  obtain ⟨N', hcomp, hr⟩ := ht.exists_composition_with_same_core
+  obtain ⟨W, O, htr, hW, _⟩ :=
+    exists_null_truncation_of_rural (Paper2.ExtLinkages.rural_of_rural_core hc hcomp hr hrural)
+  have hbar : W.Ω.bar = ∅ := eq_empty_of_subset_empty (by
+    simpa only [hW, vertexSet_bot] using W.bar_subset)
+  have hn := hcos W O htr
+  simp [hbar] at hn
+  omega
+
+/-- The assembly of Theorem 1.8 only needs nest restoration for a
+non-rural depth-79 truncation. Positive cosmopolitanity supplies that
+restriction before the restoration step. -/
+theorem kntwlarge_1_8_deep_of_nonrural_truncation
+    (hleap : LeapUpgradeAtDepth25) (hbounded : BoundedDepthCosmopolitanClassification)
+    (restore : ∀ {V E : Type} {s : ℕ} {S U : Society V E} {N : Neighborhood V E},
+      25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s →
+      IsPlanarTruncation S U N → U.HasLinearDecompositionOfDepthLE 79 → ¬ U.IsRuralSociety →
+      ∃ W O, IsPlanarTruncation S W O ∧ IsNestedSociety W s ∧
+        W.HasLinearDecompositionOfDepthLE (2 * (79 + 2 * s))) :
+    KNTWlarge_1_8_deep := by
+  refine ⟨25, fun s hs => ?_⟩
+  obtain ⟨k, hk, classify⟩ := hbounded (2 * (79 + 2 * s))
+  refine ⟨k, hk, ?_⟩
+  intro V E S hc hcos hn
+  rcases nested_obstruction_or_leap_or_bounded_depth hs hn hc with hob | hl | hdepth
+  · exact Or.inr (Or.inr hob)
+  · rcases hleap S hs hc hn hl with hr | htriangle | ho
+    · exact Or.inl hr
+    · exact Or.inr (Or.inl htriangle)
+    · obtain ⟨N, hN⟩ := hn.refl_truncation
+      exact Or.inr (Or.inr ⟨S, N, hN, hn, ho⟩)
+  · obtain ⟨U, N, htr, hd⟩ := hdepth
+    have hnr := not_rural_truncation_of_cosmopolitan hk (fun j hj => hc j (by omega)) hcos htr
+    obtain ⟨W, O, hWO, hWn, hWd⟩ := restore hs hc hn htr hd hnr
+    rcases classify W (hWO.connected hc) (hcos.truncation hk hWO) hWd with hr | ho
+    · obtain ⟨O', hcomp, hr'⟩ := hWO.exists_composition_with_same_core
+      exact Or.inl (nearlyRural_of_nearlyRural_core (fun j hj => hc j (by omega)) hcomp hr' hr)
+    · exact Or.inr (Or.inr ⟨W, O, hWO, hWn, ho⟩)
 
 end Paper2.ExtKNTW18Leaps
