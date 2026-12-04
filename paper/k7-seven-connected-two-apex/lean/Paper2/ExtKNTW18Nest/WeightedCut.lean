@@ -75,6 +75,96 @@ private theorem frontier_union_iff_of_notMem {D L : Set EuclideanPlane} (hL : Is
   exact ⟨fun hp => (h ▸ (show x ∈ frontier (D ∪ L) ∩ Lᶜ from ⟨hp, hx⟩)).1,
     fun hp => (h.symm ▸ (show x ∈ frontier D ∩ Lᶜ from ⟨hp, hx⟩)).1⟩
 
+private theorem agrees_locally_union_iff {D L T : Set EuclideanPlane} (hL : IsClosed L)
+    {z : EuclideanPlane} (hz : z ∉ L) :
+    (∃ W, IsOpen W ∧ z ∈ W ∧ W ∩ D = W ∩ T) ↔
+      ∃ W, IsOpen W ∧ z ∈ W ∧ W ∩ (D ∪ L) = W ∩ T := by
+  have hEq (W : Set EuclideanPlane) : W ∩ Lᶜ ∩ (D ∪ L) = W ∩ Lᶜ ∩ D := by
+    ext w
+    exact ⟨fun h => ⟨h.1, h.2.resolve_right h.1.2⟩, fun h => ⟨h.1, Or.inl h.2⟩⟩
+  constructor
+  · rintro ⟨W, hW, hzW, hW'⟩
+    refine ⟨W ∩ Lᶜ, hW.inter hL.isOpen_compl, ⟨hzW, hz⟩, ?_⟩
+    rw [hEq]
+    simpa only [inter_right_comm _ Lᶜ] using congrArg (· ∩ Lᶜ) hW'
+  · rintro ⟨W, hW, hzW, hW'⟩
+    refine ⟨W ∩ Lᶜ, hW.inter hL.isOpen_compl, ⟨hzW, hz⟩, ?_⟩
+    rw [← hEq]
+    simpa only [inter_right_comm _ Lᶜ] using congrArg (· ∩ Lᶜ) hW'
+
+/-- Every positively weighted edge that avoids the added disc keeps
+its weight after the addition. The open edge is sufficient here. -/
+theorem ringWeight_le_of_disjoint_edges (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ i, C i ≤ N.G) {D L : Set EuclideanPlane} (hL : IsClosed L) {u v : V}
+    (havoid : ∀ e, N.G.IsLink e u v → graphDrawingEdgeSet P.Γ e ⊆ frontier D →
+      Disjoint (graphDrawingEdgeSet P.Γ e) L) :
+    ringWeight P C R D s(u, v) ≤ ringWeight P C R (D ∪ L) s(u, v) := by
+  classical
+  unfold ringWeight
+  apply Finset.sup_mono
+  intro i hi
+  obtain ⟨a, b, e, hab, heq, he, hfront, hside⟩ := (Finset.mem_filter.mp hi).2
+  have he' : N.G.IsLink e u v := by
+    rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact he.mono (hC i)
+    · exact he.symm.mono (hC i)
+  have hoff {p} (hp : p ∈ graphDrawingEdgeSet P.Γ e) :=
+    Set.disjoint_left.mp (havoid e he' hfront) hp
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, a, b, e, hab, heq, he,
+    fun p hp => (frontier_union_iff_of_notMem hL (hoff hp)).mpr (hfront hp),
+    fun p hp => (agrees_locally_union_iff hL (hoff hp)).mp (hside p hp)⟩
+
+/-- An edge on the old bank of a contained ear has smaller weight than
+the new bank. This also applies to a pair without a boundary edge. -/
+theorem ringWeight_lt_of_old_bank (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ i, C i ≤ N.G) (hR : ∀ i, IsClosedDisc (R i))
+    (hbd : ∀ i, discBd (R i) = graphDrawingSubgraphU P.Γ (C i))
+    (hnest : ∀ j k, j < k → R j ⊆ interior (R k))
+    {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    {i : Fin s} (hL : L ⊆ R i) {u v : V}
+    (hbank : ∀ e, N.G.IsLink e u v → graphDrawingEdgeSet P.Γ e ⊆ frontier D →
+      graphDrawingEdgeSet P.Γ e ⊆ A) :
+    ringWeight P C R D s(u, v) ≤ i.val := by
+  classical
+  unfold ringWeight
+  apply Finset.sup_le
+  intro j hj
+  obtain ⟨a, b, e, _, heq, he, hfront, hside⟩ := (Finset.mem_filter.mp hj).2
+  have hl : N.G.IsLink e u v := by
+    rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact he.mono (hC j)
+    · exact he.symm.mono (hC j)
+  obtain ⟨p, hp⟩ := (graphDrawingEdgeSet_mem P.Γ hl.edge_mem).2.2.1.isConnected.nonempty
+  have hpL := H.A_subset_L (hbank e hl hfront hp)
+  by_contra! h
+  have hij : i ≤ j := Nat.le_of_lt_succ h
+  rcases lt_or_eq_of_le hij with hij | rfl
+  · have hpR : p ∈ discBd (R j) := (hbd j).symm ▸
+      graphDrawingEdgeSet_subset_subgraphU_of_mem P.Γ he.edge_mem hp
+    rw [← frontier_eq_discBd_plane (hR j), (hR j).isCompact.isClosed.frontier_eq] at hpR
+    exact hpR.2 (hnest i j hij (hL hpL))
+  · obtain ⟨O, hO, hpO, hEq⟩ := hside p hp
+    obtain ⟨w, hwO, hwL⟩ := mem_closure_iff.mp
+      ((closure_interior_of_isClosedDisc H.disc).symm ▸ hpL) O hO hpO
+    exact Set.disjoint_left.mp H.disjoint_interior hwL
+      (hEq.symm ▸ (show w ∈ O ∩ R i from ⟨hwO, hL (interior_subset hwL)⟩)).2
+
+/-- Every edge on the new bank of a contained ear earns its ring's
+weight, including the case of an ear consisting of a single edge. -/
+theorem new_bank_pair_mem (P : Presentation N) {C : Graph V E} (hC : C ≤ N.G)
+    {D L A B c R : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (hR : IsClosedDisc R) (hL : L ⊆ R) (hc : c ⊆ discBd R) (hfeet : {x, y} ⊆ P.Γ.drawing.V)
+    {u v : V} {e : E} (huv : u ≠ v) (he : C.IsLink e u v) (hec : graphDrawingEdgeSet P.Γ e ⊆ c) :
+    s(u, v) ∈ ringBoundaryPairs P (D ∪ L) R C := by
+  refine ⟨u, v, e, huv, rfl, he, ?_, ?_⟩
+  · rw [frontier_eq_discBd_plane H.discW, H.bdW]
+    exact hec.trans subset_union_right
+  · intro z hz
+    exact ear_inside_ring_agrees_near_bank H hR hL hc
+      ⟨hec hz, fun h => edgeSet_disjoint_V P.Γ (hC.edgeSet_mono he.edge_mem) hz (hfeet h)⟩
+
 /-- An exterior ear contained in ring `i` leaves every higher count
 unchanged and strictly increases count `i` if its new bank supplies a
 previously uncounted ring pair. -/
@@ -97,21 +187,6 @@ theorem exterior_ear_improves_score (P : Presentation N) {s : ℕ}
       (((hR j).isCompact.isClosed.frontier_eq ▸
         ((frontier_eq_discBd_plane (hR j)).symm ▸ heR hf hz) : z ∈ R j \ interior (R j))).2
         (hnest _ _ hij (hL hzL))
-  have hlocal {T : Set EuclideanPlane} {z : EuclideanPlane} (hz : z ∉ L) :
-      (∃ W, IsOpen W ∧ z ∈ W ∧ W ∩ D = W ∩ T) ↔
-        ∃ W, IsOpen W ∧ z ∈ W ∧ W ∩ (D ∪ L) = W ∩ T := by
-    have hEq (W : Set EuclideanPlane) : W ∩ Lᶜ ∩ (D ∪ L) = W ∩ Lᶜ ∩ D := by
-      ext w
-      exact ⟨fun h => ⟨h.1, h.2.resolve_right h.1.2⟩, fun h => ⟨h.1, Or.inl h.2⟩⟩
-    constructor
-    · rintro ⟨W, hW, hzW, hW'⟩
-      refine ⟨W ∩ Lᶜ, hW.inter H.disc.isCompact.isClosed.isOpen_compl, ⟨hzW, hz⟩, ?_⟩
-      rw [hEq]
-      simpa only [inter_right_comm _ Lᶜ] using congrArg (· ∩ Lᶜ) hW'
-    · rintro ⟨W, hW, hzW, hW'⟩
-      refine ⟨W ∩ Lᶜ, hW.inter H.disc.isCompact.isClosed.isOpen_compl, ⟨hzW, hz⟩, ?_⟩
-      rw [← hEq]
-      simpa only [inter_right_comm _ Lᶜ] using congrArg (· ∩ Lᶜ) hW'
   have hkeep {j : Fin s} (hij : i ≤ j) :
       ringBoundaryPairs P D (R j) (C j) ⊆ ringBoundaryPairs P (D ∪ L) (R j) (C j) := by
     rintro _ ⟨a, b, f, hab, rfl, hf, hfD, hfside⟩
@@ -126,7 +201,7 @@ theorem exterior_ear_improves_score (P : Presentation N) {s : ℕ}
           (hW'.symm ▸ (show w ∈ W ∩ R i from ⟨hwW, hL (interior_subset hwL)⟩)).2
     exact ⟨a, b, f, hab, rfl, hf,
       fun z hz => (frontier_union_iff_of_notMem H.disc.isCompact.isClosed (hm hz)).mpr (hfD hz),
-      fun z hz => (hlocal (hm hz)).mp (hfside z hz)⟩
+      fun z hz => (agrees_locally_union_iff H.disc.isCompact.isClosed (hm hz)).mp (hfside z hz)⟩
   have hsame (j : Fin s) (hij : i < j) :
       ringBoundaryPairs P D (R j) (C j) = ringBoundaryPairs P (D ∪ L) (R j) (C j) := by
     refine (hkeep hij.le).antisymm ?_
@@ -134,14 +209,8 @@ theorem exterior_ear_improves_score (P : Presentation N) {s : ℕ}
     have hn {z} (hz : z ∈ graphDrawingEdgeSet P.Γ f) := Set.disjoint_left.mp (hdisj hij hf.edge_mem) hz
     exact ⟨a, b, f, hab, rfl, hf,
       fun z hz => (frontier_union_iff_of_notMem H.disc.isCompact.isClosed (hn hz)).mp (hfD hz),
-      fun z hz => (hlocal (hn hz)).mpr (hfside z hz)⟩
-  have hpair : s(u, v) ∈ ringBoundaryPairs P (D ∪ L) (R i) (C i) := by
-    refine ⟨u, v, e, huv, rfl, he, ?_, ?_⟩
-    · rw [frontier_eq_discBd_plane H.discW, H.bdW]
-      exact hec.trans subset_union_right
-    · intro z hz
-      exact ear_inside_ring_agrees_near_bank H (hR i) hL hc
-        ⟨hec hz, fun h => edgeSet_disjoint_V P.Γ ((hC i).edgeSet_mono he.edge_mem) hz (hfeet h)⟩
+      fun z hz => (agrees_locally_union_iff H.disc.isCompact.isClosed (hn hz)).mpr (hfside z hz)⟩
+  have hpair := new_bank_pair_mem P (hC i) H (hR i) hL hc hfeet huv he hec
   refine ⟨i, fun j hj => congrArg Set.ncard (hsame j hj), ?_⟩
   exact ncard_lt_ncard (ssubset_iff_subset_ne.mpr ⟨hkeep le_rfl, fun hh => hnew (hh.symm ▸ hpair)⟩)
     (((N.finite_V.prod N.finite_V).image _).subset (ringBoundaryPairs_subset P _ _ (hC i)))

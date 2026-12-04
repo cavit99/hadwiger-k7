@@ -12,3 +12,4 @@ public import Paper2.ExtKNTW18Nest.CutGraph
 public import Paper2.ExtKNTW18Nest.EarSchedule
 public import Paper2.ExtKNTW18Nest.ExteriorAccess
 public import Paper2.ExtKNTW18Nest.WeightedCut
+public import Paper2.ExtKNTW18Nest.WeightedEar

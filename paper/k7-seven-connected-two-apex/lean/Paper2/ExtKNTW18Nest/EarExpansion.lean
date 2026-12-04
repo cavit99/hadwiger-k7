@@ -32,7 +32,8 @@ private theorem edge_in_bank (Γ : GraphDrawing G EuclideanPlane)
     hL.isCompact.isClosed hM.isCompact.isClosed hsub hmeet ⟨z, hz, (hsub hz).resolve_left hzL⟩
   exact edgeSet_disjoint_V Γ he hw (hfeet (hLM ▸ hw'))
 
-private theorem ear_normal (Γ : GraphDrawing G EuclideanPlane)
+/-- The two banks of an ear on normal boundaries form a normal disc. -/
+theorem normal_of_ear (Γ : GraphDrawing G EuclideanPlane)
     {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane}
     (H : EarData D c L A B x y) (hR : IsClosedDisc R)
     (hnD : IsNormal Γ D) (hnR : IsNormal Γ R)
@@ -152,7 +153,7 @@ theorem normal_union_of_ear_family (Γ : GraphDrawing G EuclideanPlane)
       obtain ⟨hmeet, hA⟩ := ear_bank_on_union F' (mem_insert i J) hD (hJi.symm ▸ hprev)
       rw [hJi] at hmeet hA
       have H := F.ear i hiI
-      have hnn := ear_normal Γ H hR hnD hnR (hc i hiI) (hfeet i hiI)
+      have hnn := normal_of_ear Γ H hR hnD hnR (hc i hiI) (hfeet i hiI)
       have hw := union_normal_discs_along_bank Γ hprev H.disc H.lineA H.ne hmeet hA
         (fun z hz => (frontier_eq_discBd_plane H.disc).symm ▸ (H.bdL ▸ Or.inl hz))
         (hfeet i hiI) (ih ((subset_insert i J).trans hJI)) hnn
