@@ -281,12 +281,31 @@ def HasDisjointBumpRegions (S : Society V E) (k r : ℕ) : Prop :=
       Pairwise (fun i j => Disjoint V(A i) V(A j)) ∧
       ∀ f : Fin r → V, (∀ i, f i ∈ S.Ω.bar ∩ V(A i)) → S.Ω.IsClockwiseSeq (List.ofFn f)
 
-/-- Bump packing in a bounded-depth society either gives a small bump
-transversal or gives disjoint ordered regions with an interior bump. -/
-theorem disjoint_ordered_bump_regions_or_small_transversal {d r N q : ℕ}
-    (h : S.HasLinearDecompositionOfDepthLE d) (hq : 4 * d < q)
+/-- Ordered disjoint regions with `p` pairwise disjoint strict-interior
+bumps in each region. -/
+def HasDisjointBumpRegionsPacking (S : Society V E) (k r p : ℕ) : Prop :=
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ k ∧ ∃ A B : Fin r → Graph V E,
+      (∀ i, IsGraphSeparation (deleteVertices S.G Z) (A i) (B i) ∧
+        (V(A i) ∩ V(B i)).ncard ≤ k ∧
+        ∃ P : Fin p → Graph V E, (Pairwise fun j l => Disjoint V(P j) V(P l)) ∧
+          ∀ j, ∃ a b, IsBump S (P j) a b ∧ P j ≤ A i ∧ Disjoint V(P j) V(B i)) ∧
+      Pairwise (fun i j => Disjoint V(A i) V(A j)) ∧
+      ∀ f : Fin r → V, (∀ i, f i ∈ S.Ω.bar ∩ V(A i)) → S.Ω.IsClockwiseSeq (List.ofFn f)
+
+theorem HasDisjointBumpRegionsPacking.one {k r : ℕ} (hR : HasDisjointBumpRegionsPacking S k r 1) :
+    HasDisjointBumpRegions S k r := by
+  obtain ⟨Z, hZ, hcard, A, B, hAB, hdis, horder⟩ := hR
+  refine ⟨Z, hZ, hcard, A, B, fun i => ?_, hdis, horder⟩
+  obtain ⟨hs, hk, P, _, hP⟩ := hAB i
+  obtain ⟨a, b, hb, hle, hd⟩ := hP 0
+  exact ⟨hs, hk, P 0, a, b, hb, hle, hd⟩
+
+/-- Allow `p` bumps to survive the vertex deletion and the adhesion of
+each bag interval. -/
+theorem disjoint_ordered_bump_regions_packing_or_small_transversal {d r N q p : ℕ}
+    (h : S.HasLinearDecompositionOfDepthLE d) (hq : 4 * d + p ≤ q) (hpos : 0 < q)
     (hN : intersectionSelectionBound (2 * d) (2 * r) ≤ N) :
-    HasDisjointBumpRegions S (2 * d) r ∨
+    HasDisjointBumpRegionsPacking S (2 * d) r p ∨
     ∃ Z ⊆ V(S.G), Z.ncard ≤ (N * q - 1) * (2 * d) ∧
       ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
   classical
@@ -340,22 +359,34 @@ theorem disjoint_ordered_bump_regions_or_small_transversal {d r N q : ℕ}
       (union_subset hZ (inter_subset_left.trans
         (hsep.1.trans (deleteVertices_le S.G Z)).vertexSet_mono))
     have hW : W.ncard ≤ 4 * d := (ncard_union_le _ _).trans (by omega)
-    have good : ∃ j : Fin q, Disjoint V((C (idx (e i) j)).path) W := by
-      by_contra! hn
-      have pick (j : Fin q) : ∃ w, w ∈ V((C (idx (e i) j)).path) ∧ w ∈ W :=
-        Set.not_disjoint_iff.mp (hn j)
+    let K := Finset.univ.filter fun j : Fin q => ¬ Disjoint V((C (idx (e i) j)).path) W
+    have hK : K.card ≤ 4 * d := by
+      have pick (j : K) : ∃ w, w ∈ V((C (idx (e i) j.val)).path) ∧ w ∈ W :=
+        Set.not_disjoint_iff.mp (Finset.mem_filter.mp j.property).2
       choose f hf hWf' using pick
       have hf_inj : Function.Injective f := by
         intro j k he
         by_contra hne
-        have hi_ne : idx (e i) j ≠ idx (e i) k := fun he =>
-          hne (congrArg Prod.snd (finProdFinEquiv.injective he))
+        have hi_ne : idx (e i) j.val ≠ idx (e i) k.val := fun he =>
+          hne (Subtype.ext (congrArg Prod.snd (finProdFinEquiv.injective he)))
         exact Set.disjoint_left.mp (hdis hi_ne) (hf j) (he.symm ▸ hf k)
-      have hqW : q ≤ W.ncard := by
-        refine (ncard_le_ncard (range_subset_iff.mpr hWf') hWf).trans' ?_
-        rw [ncard_range_of_injective hf_inj, Nat.card_fin]
+      have hle := ncard_le_ncard (range_subset_iff.mpr hWf') hWf
+      rw [ncard_range_of_injective hf_inj, Nat.card_eq_fintype_card, Fintype.card_coe] at hle
       omega
-    obtain ⟨j, hj⟩ := good
+    let good := Finset.univ \ K
+    have hgood : p ≤ good.card := by
+      simp only [good, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
+      omega
+    let f := good.orderEmbOfCardLe hgood
+    refine ⟨fun j => (C (idx (e i) (f j))).path, ?_, ?_⟩
+    · intro j l hne
+      exact hdis (fun he => hne (f.injective (congrArg Prod.snd (finProdFinEquiv.injective he))))
+    intro l
+    let j := f l
+    have hj : Disjoint V((C (idx (e i) j)).path) W := by
+      by_contra hn
+      exact (Finset.mem_sdiff.mp (good.orderEmbOfCardLe_mem hgood l)).2
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn⟩)
     let P := C (idx (e i) j)
     have hPA : V(P.path) ⊆ V(A i) := by
       intro v hv
@@ -364,7 +395,7 @@ theorem disjoint_ordered_bump_regions_or_small_transversal {d r N q : ℕ}
         k, belongs (e i) j ⟨v, hv, hk⟩, hk⟩
     have hPB : Disjoint V(P.path) V(B i) := Set.disjoint_left.mpr fun v hv hvB =>
       Set.disjoint_left.mp hj hv (Or.inr ⟨hPA hv, hvB⟩)
-    refine ⟨P.path, t P.left, t P.right, P.bump, ⟨hPA, ?_⟩, hPB⟩
+    refine ⟨t P.left, t P.right, P.bump, ⟨hPA, ?_⟩, hPB⟩
     intro f a b hf
     have ha := (hsep.1.vertexSet_mono (hPA hf.left_mem)).2
     have hb := (hsep.1.vertexSet_mono (hPA hf.right_mem)).2
@@ -374,5 +405,18 @@ theorem disjoint_ordered_bump_regions_or_small_transversal {d r N q : ℕ}
     exact (hsep.1.isLink_iff (he.resolve_right (fun he' =>
       Set.disjoint_left.mp hPB hf.left_mem ((hsep.2.1.isLink_iff he').mpr hlink).left_mem))).mpr hlink
   · exact Or.inr hhit
+
+/-- Bump packing gives a small bump transversal or disjoint ordered
+regions with one strict-interior bump each. -/
+theorem disjoint_ordered_bump_regions_or_small_transversal {d r N q : ℕ}
+    (h : S.HasLinearDecompositionOfDepthLE d) (hq : 4 * d < q)
+    (hN : intersectionSelectionBound (2 * d) (2 * r) ≤ N) :
+    HasDisjointBumpRegions S (2 * d) r ∨
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ (N * q - 1) * (2 * d) ∧
+      ∀ P a b, IsBump S P a b → (V(P) ∩ Z).Nonempty := by
+  rcases disjoint_ordered_bump_regions_packing_or_small_transversal (q := q) (p := 1) h
+      (by omega) (by omega) hN with hR | hZ
+  · exact Or.inl hR.one
+  · exact Or.inr hZ
 
 end Paper2.ExtKNTW18

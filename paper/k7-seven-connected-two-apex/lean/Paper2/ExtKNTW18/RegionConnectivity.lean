@@ -1,12 +1,14 @@
 module
 
 public import Paper2.ExtKNTW18.Society
+public import Paper2.ExtKNTW18.BumpRegions
 import Paper2.ExtKNTW18.RuralLift
 import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Section2c
 import GraphMinor.GM09.Section2d
 import GraphMinor.GM09.Section8
 import GraphMinor.GM09.Section9
+import GraphMinor.GM09.Section10e
 
 @[expose] public section
 
@@ -184,9 +186,30 @@ theorem cross_lifts_along_disjoint_boundary_paths {U : Society V E} (hG : A.G �
         mixed hab.2 hcd.2 hP.1.right_mem hQ.1.right_mem⟩⟩
   exact ⟨C, D, hPair, f a, f b, f c, f d, hC, hD, horder _ _ _ _ hcross⟩
 
-/-- With at most one attachment to the deleted set, a region has a
+/-- With at most two attachments to the deleted set, a region has a
 rural drawing if its boundary order admits a cross-preserving linkage
 into the cross-free ambient society. -/
+theorem rural_region_of_two_attachments_and_boundary_linkage {U : Society V E}
+    (hc : S.IsKConnected 6) (hZ : Z ⊆ V(S.G)) (hU : U.G = deleteVertices S.G Z)
+    (hregion : IsGraphSeparation U.G A.G B)
+    (hfront : V(A.G) ∩ (V(B) ∪ S.Ω.bar) ⊆ A.Ω.bar)
+    (hattach : (regionInteriorAttachments S A.G B Z).ncard ≤ 2)
+    (hnc : ¬ ∃ P Q, U.IsCross P Q)
+    (f : V → V) (R : V → Graph V E)
+    (hbar : ∀ v ∈ A.Ω.bar, f v ∈ U.Ω.bar)
+    (horder : ∀ a b c d, A.Ω.Crosses a b c d → U.Ω.Crosses (f a) (f b) (f c) (f d))
+    (hR : ∀ v ∈ A.Ω.bar, IsGraphPathWithEnds U.G (R v) v (f v))
+    (hmeet : ∀ v ∈ A.Ω.bar, V(R v) ∩ V(A.G) ⊆ {v})
+    (hdis : A.Ω.bar.Pairwise fun i j => Disjoint V(R i) V(R j)) :
+    A.IsRuralSociety := by
+  have hlocal : A.IsKConnected 4 :=
+    region_connected_of_few_attachments hc hZ (by decide) (hU ▸ hregion) hfront hattach
+  apply rural_of_no_cross hlocal
+  rintro ⟨P, Q, hPQ⟩
+  exact hnc (cross_lifts_along_disjoint_boundary_paths hregion.1 f R hbar horder hR hmeet hdis hPQ)
+
+/-- A cross-preserving exterior linkage also gives rurality in the
+one-attachment case. -/
 theorem rural_region_of_one_attachment_and_boundary_linkage {U : Society V E}
     (hc : S.IsKConnected 6) (hZ : Z ⊆ V(S.G)) (hU : U.G = deleteVertices S.G Z)
     (hregion : IsGraphSeparation U.G A.G B)
@@ -198,13 +221,9 @@ theorem rural_region_of_one_attachment_and_boundary_linkage {U : Society V E}
     (horder : ∀ a b c d, A.Ω.Crosses a b c d → U.Ω.Crosses (f a) (f b) (f c) (f d))
     (hR : ∀ v ∈ A.Ω.bar, IsGraphPathWithEnds U.G (R v) v (f v))
     (hmeet : ∀ v ∈ A.Ω.bar, V(R v) ∩ V(A.G) ⊆ {v})
-    (hdis : A.Ω.bar.Pairwise fun i j => Disjoint V(R i) V(R j)) :
-    A.IsRuralSociety := by
-  have hlocal : A.IsKConnected 5 :=
-    region_connected_of_few_attachments hc hZ (by decide) (hU ▸ hregion) hfront hattach
-  apply rural_of_no_cross (fun j hj => hlocal j (by omega))
-  rintro ⟨P, Q, hPQ⟩
-  exact hnc (cross_lifts_along_disjoint_boundary_paths hregion.1 f R hbar horder hR hmeet hdis hPQ)
+    (hdis : A.Ω.bar.Pairwise fun i j => Disjoint V(R i) V(R j)) : A.IsRuralSociety :=
+  rural_region_of_two_attachments_and_boundary_linkage hc hZ hU hregion hfront
+    (hattach.trans (by decide)) hnc f R hbar horder hR hmeet hdis
 
 /-- An order-minimum separation between (X) and (Y) links every
 interface vertex to (Y). Original boundary vertices in the region can
@@ -359,16 +378,16 @@ private theorem exists_boundary_pullback (Ω : CyclicPerm V) {D : Set V} (hf : D
     exact hav j hj hjn (he' ▸ hv)
 
 /-- A region behind a minimum-order separation of a cross-free society
-has a rural drawing when at most one deleted vertex attaches to its
+has a rural drawing when at most two deleted vertices attach to its
 strict interior. The drawing includes the full interface on its boundary. -/
-theorem rural_region_of_minimum_separation_and_one_attachment {U : Society V E}
+theorem rural_region_of_minimum_separation_and_two_attachments {U : Society V E}
     {G H : Graph V E} {X Y : Set V} (hc : S.IsKConnected 6)
     (hZ : Z ⊆ V(S.G)) (hU : U.G = deleteVertices S.G Z)
     (hΩ : S.Ω.bar \ Z = U.Ω.bar) (hsep : IsGraphSeparation U.G G H)
     (hX : X ⊆ V(G)) (hY : Y ⊆ V(H)) (hYbar : Y ⊆ U.Ω.bar)
     (hmin : ∀ G' H', IsGraphSeparation U.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
       (V(G) ∩ V(H)).ncard ≤ (V(G') ∩ V(H')).ncard)
-    (hattach : (regionInteriorAttachments S G H Z).ncard ≤ 1)
+    (hattach : (regionInteriorAttachments S G H Z).ncard ≤ 2)
     (hnc : ¬ ∃ P Q, U.IsCross P Q) :
     ∃ A : Society V E, A.G = G ∧ A.Ω.bar = V(G) ∩ (V(H) ∪ U.Ω.bar) ∧ A.IsRuralSociety := by
   let D := V(G) ∩ (V(H) ∪ U.Ω.bar)
@@ -390,12 +409,26 @@ theorem rural_region_of_minimum_separation_and_one_attachment {U : Society V E}
     · exact ⟨hv, Or.inl hvH⟩
     · have hvZ : v ∉ Z := (hU ▸ hsep.1.vertexSet_mono hv : v ∈ V(deleteVertices S.G Z)).2
       exact ⟨hv, Or.inr (hΩ ▸ And.intro hvbar hvZ)⟩
-  refine ⟨A, rfl, hlocalBar, rural_region_of_one_attachment_and_boundary_linkage hc hZ hU
+  refine ⟨A, rfl, hlocalBar, rural_region_of_two_attachments_and_boundary_linkage hc hZ hU
     hsep hfront hattach hnc f R (fun v hv => (hR _ (hloc hv)).1) ?_
     (fun v hv => (hR _ (hloc hv)).2.1)
     (fun v hv => (hR _ (hloc hv)).2.2.subset) (hlocalBar.symm ▸ hdis)⟩
   intro a b c d h
   exact h.elim (fun h => Or.inl (hord _ h)) (fun h => Or.inr (hord _ h))
+
+/-- With one attachment the minimum region is rural by the same linkage. -/
+theorem rural_region_of_minimum_separation_and_one_attachment {U : Society V E}
+    {G H : Graph V E} {X Y : Set V} (hc : S.IsKConnected 6)
+    (hZ : Z ⊆ V(S.G)) (hU : U.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.bar \ Z = U.Ω.bar) (hsep : IsGraphSeparation U.G G H)
+    (hX : X ⊆ V(G)) (hY : Y ⊆ V(H)) (hYbar : Y ⊆ U.Ω.bar)
+    (hmin : ∀ G' H', IsGraphSeparation U.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G) ∩ V(H)).ncard ≤ (V(G') ∩ V(H')).ncard)
+    (hattach : (regionInteriorAttachments S G H Z).ncard ≤ 1)
+    (hnc : ¬ ∃ P Q, U.IsCross P Q) :
+    ∃ A : Society V E, A.G = G ∧ A.Ω.bar = V(G) ∩ (V(H) ∪ U.Ω.bar) ∧ A.IsRuralSociety :=
+  rural_region_of_minimum_separation_and_two_attachments hc hZ hU hΩ hsep hX hY hYbar
+    hmin (hattach.trans (by decide)) hnc
 
 /-- Every strict-interior vertex of a minimum region reaches a root
 without using the interface. Otherwise its root-free component could
@@ -532,5 +565,109 @@ theorem exists_minimum_regions_of_disjoint_boundary_blocks {r k : ℕ}
       exact hv'.2
     intro a b hne v hv
     exact ⟨intersect hne.symm ⟨hv.2, hv.1⟩, intersect hne hv⟩
+
+/-- Minimum regions for ordered root sets. The strict interiors are disjoint,
+contain a bump, and every strict-interior vertex can reach an outer root
+without using the interface. -/
+structure OrderedMinimumBumpRegions (S : Society V E) (k r : ℕ) where
+  roots : Fin r → Set V
+  left : Fin r → Graph V E
+  right : Fin r → Graph V E
+  roots_boundary : ∀ i, roots i ⊆ S.Ω.bar
+  clockwise : ∀ f : Fin r → V, (∀ i, f i ∈ roots i) → S.Ω.IsClockwiseSeq (List.ofFn f)
+  separation : ∀ i, IsGraphSeparation S.G (left i) (right i)
+  roots_left : ∀ i, roots i ⊆ V(left i)
+  complement_right : ∀ i, S.Ω.bar \ roots i ⊆ V(right i)
+  order_le : ∀ i, (V(left i) ∩ V(right i)).ncard ≤ k
+  minimum : ∀ i G H, IsGraphSeparation S.G G H → roots i ⊆ V(G) →
+    S.Ω.bar \ roots i ⊆ V(H) → (V(left i) ∩ V(right i)).ncard ≤ (V(G) ∩ V(H)).ncard
+  reaches_root : ∀ i v, v ∈ V(left i) \ V(right i) → ∃ x ∈ roots i,
+    Nonempty (GraphWalk ((left i).induce (V(left i) \ V(right i))) v x)
+  disjoint_interiors : Pairwise fun i j => Disjoint (V(left i) \ V(right i)) (V(left j) \ V(right j))
+  interior_bump : ∀ i, ∃ P a b, IsBump S P a b ∧ P ≤ left i ∧ Disjoint V(P) V(right i)
+
+private theorem bump_retained_at_minimum_cut {G H : Graph V E} {X : Set V} {k : ℕ}
+    (hsep : IsGraphSeparation S.G G H) (hX : X ⊆ V(G)) (hk : (V(G) ∩ V(H)).ncard ≤ k)
+    (P : Fin (k + 1) → Graph V E) (hdis : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (hP : ∀ i, ∃ a ∈ X, ∃ b, IsBump S (P i) a b) :
+    ∃ Q a b, IsBump S Q a b ∧ Q ≤ G ∧ Disjoint V(Q) V(H) := by
+  classical
+  have hex : ∃ i, Disjoint V(P i) (V(G) ∩ V(H)) := by
+    by_contra! hn
+    have pick (i : Fin (k + 1)) : ∃ x, x ∈ V(P i) ∧ x ∈ V(G) ∩ V(H) :=
+      Set.not_disjoint_iff.mp (hn i)
+    choose f hf hcut using pick
+    have hfi : Function.Injective f := by
+      intro i j he
+      by_contra hne
+      exact Set.disjoint_left.mp (hdis hne) (hf i) (he.symm ▸ hf j)
+    have hcard := ncard_le_ncard (range_subset_iff.mpr hcut)
+      (S.finite_V.subset (inter_subset_left.trans hsep.1.vertexSet_mono))
+    rw [ncard_range_of_injective hfi, Nat.card_fin] at hcard
+    omega
+  obtain ⟨i, hi⟩ := hex
+  obtain ⟨a, ha, b, hb⟩ := hP i
+  have hdisH : Disjoint V(P i) V(H) := by
+    apply Set.disjoint_left.mpr
+    intro v hv hvH
+    obtain ⟨L, R, hL, _, hpath, _, _, _⟩ := hb.1.1.exists_split_at hv
+    obtain ⟨w, hwL, hwsep⟩ := exists_mem_inter_of_isGraphPathWithEnds hsep
+      (hpath.mono hb.1.1.le) (hX ha) hvH
+    exact Set.disjoint_left.mp hi (hL.vertexSet_mono hwL) hwsep
+  exact ⟨P i, a, b, hb, IsGraphSeparation.le_left_of_disjoint hsep hb.1.1.le hdisH, hdisH⟩
+
+/-- A packing with one more bump per region than the adhesion bound
+survives taking minimum separations for the same boundary blocks. -/
+theorem ordered_minimum_bump_regions_of_packing {k r : ℕ}
+    (h : HasDisjointBumpRegionsPacking S k r (k + 1)) :
+    ∃ W ⊆ V(S.G), W.ncard ≤ k ∧ ∃ T : Society V E,
+      T.G = deleteVertices S.G W ∧ S.Ω.IsRestriction Wᶜ T.Ω ∧
+      Nonempty (OrderedMinimumBumpRegions T k r) := by
+  obtain ⟨W, hW, hcard, A, B, hAB, hdis, horder⟩ := h
+  let T : Society V E := ⟨deleteVertices S.G W, S.Ω.restrict (S.Ω.bar \ W) sdiff_subset,
+    S.finite_V.subset sdiff_subset, S.finite_E.subset (deleteVertices_le _ _).edgeSet_mono,
+    by rw [S.Ω.restrict_bar]; exact fun v hv => ⟨S.bar_subset hv.1, hv.2⟩⟩
+  have hbar : T.Ω.bar = S.Ω.bar \ W := S.Ω.restrict_bar sdiff_subset
+  have hΩ : S.Ω.IsRestriction Wᶜ T.Ω :=
+    ⟨hbar, (S.Ω.isRestriction_restrict (sdiff_subset : S.Ω.bar \ W ⊆ S.Ω.bar)).2⟩
+  let X (i : Fin r) := T.Ω.bar ∩ V(A i)
+  have hX (i : Fin r) : X i ⊆ T.Ω.bar := inter_subset_left
+  have hXd : Pairwise fun i j => Disjoint (X i) (X j) := fun _ _ hij =>
+    (hdis hij).mono inter_subset_right inter_subset_right
+  have hsep (i : Fin r) : ∃ G H, IsGraphSeparation T.G G H ∧ X i ⊆ V(G) ∧
+      T.Ω.bar \ X i ⊆ V(H) ∧ (V(G) ∩ V(H)).ncard ≤ k := by
+    refine ⟨A i, B i, (hAB i).1, inter_subset_right, ?_, (hAB i).2.1⟩
+    intro v hv
+    have hvT := T.bar_subset hv.1
+    rw [← (hAB i).1.2.2.1] at hvT
+    exact hvT.resolve_left fun h => hv.2 ⟨hv.1, h⟩
+  obtain ⟨G, H, hGH, hmeet⟩ := exists_minimum_regions_of_disjoint_boundary_blocks X hX hXd hsep
+  refine ⟨W, hW, hcard, T, rfl, hΩ, ⟨⟨X, G, H, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
+  · intro f hf
+    apply (hΩ.isClockwiseSeq_iff).mpr
+    refine ⟨?_, horder f (fun i => ⟨(hbar ▸ (hf i).1).1, (hf i).2⟩)⟩
+    intro x hx
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
+    exact (hf i).1
+  · exact fun i => (hGH i).1
+  · exact fun i => (hGH i).2.1
+  · exact fun i => (hGH i).2.2.1
+  · exact fun i => (hGH i).2.2.2.1
+  · exact fun i => (hGH i).2.2.2.2.1
+  · exact fun i => (hGH i).2.2.2.2.2
+  · intro i j hne
+    exact Set.disjoint_left.mpr fun x hx hy => hx.2 (hmeet hne ⟨hx.1, hy.1⟩).1
+  · intro i
+    obtain ⟨P, hPd, hP⟩ := (hAB i).2.2
+    apply bump_retained_at_minimum_cut (hGH i).1 (hGH i).2.1 (hGH i).2.2.2.1 P hPd
+    intro j
+    obtain ⟨a, b, hb, hle, _⟩ := hP j
+    have hPT : P j ≤ T.G := hle.trans (hAB i).1.1
+    have ha : a ∈ T.Ω.bar := hbar.symm ▸
+      And.intro hb.1.2.2.1 (hPT.vertexSet_mono hb.1.1.left_mem).2
+    have hbb : b ∈ T.Ω.bar := hbar.symm ▸
+      And.intro hb.1.2.2.2 (hPT.vertexSet_mono hb.1.1.right_mem).2
+    exact ⟨a, ⟨ha, hle.vertexSet_mono hb.1.1.left_mem⟩, b,
+      ⟨⟨hb.1.1.of_le hPT, hb.1.2.1, ha, hbb⟩, fun v hv => hb.2 ⟨hv.1, (hbar ▸ hv.2).1⟩⟩⟩
 
 end Paper2.ExtKNTW18

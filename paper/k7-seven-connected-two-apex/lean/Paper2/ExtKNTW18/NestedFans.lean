@@ -222,6 +222,38 @@ theorem nested_bump_transversal_degree_bound {s n : ℕ} (hs : 3 ≤ s)
 /-- In a nested society, bounded-depth packing gives a turtle or ordered
 regions in the cross-free vertex deletion. The degree bound excludes the
 small-transversal case without a fan case analysis. -/
+theorem turtle_or_cross_free_bump_regions_packing_of_isNested {s d r N q k p : ℕ}
+    (hs : 3 ≤ s) (hn : IsNestedSociety S s) (hc : S.IsKConnected 3) (hcos : IsCosmopolitan S k)
+    (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hq : 8 * d + p ≤ q) (hpos : 0 < q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
+    (hk : let z := 4 * d + (N * q - 1) * (4 * d); z + (z + 5) * (z * z) < k) :
+    HasTurtle S ∨
+      ∃ Z ⊆ V(S.G), Z.ncard ≤ 4 * d ∧ ∃ U : Society V E,
+        U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
+        U.HasLinearDecompositionOfDepthLE (2 * d) ∧
+        (¬ ∃ P Q, U.IsCross P Q) ∧ HasDisjointBumpRegionsPacking U (4 * d) r p := by
+  dsimp only at hk
+  have hcount := hk.trans_le (hcos.le_boundaryWithTwoNeighbours (by omega))
+  have hpack (U : Society V E) (hU : U.HasLinearDecompositionOfDepthLE (2 * d)) :
+      HasDisjointBumpRegionsPacking U (4 * d) r p ∨
+        ∃ Z ⊆ V(U.G), Z.ncard ≤ (N * q - 1) * (4 * d) ∧
+          ∀ P a b, IsBump U P a b → (V(P) ∩ Z).Nonempty := by
+    have hN' : intersectionSelectionBound (2 * (2 * d)) (2 * r) ≤ N := by
+      rwa [show 2 * (2 * d) = 4 * d by omega]
+    simpa only [show 2 * (2 * d) = 4 * d by omega] using
+      disjoint_ordered_bump_regions_packing_or_small_transversal hU
+        (by omega : 4 * (2 * d) + p ≤ q) hpos hN'
+  rcases turtle_or_transversal_or_cross_free_from_bumps hd (by omega) hpack with ht | hZ | hU
+  · exact Or.inl ht
+  · obtain ⟨Z, hZG, hZcard, hhit⟩ := hZ
+    obtain ⟨n, t, X, hlin, _⟩ := hd
+    have hb := nested_bump_transversal_degree_bound hs hn hc hlin hZG hhit
+    have hle := Nat.add_le_add hZcard
+      (Nat.mul_le_mul (Nat.add_le_add_right hZcard 5) (Nat.mul_le_mul hZcard hZcard))
+    exact (hcount.not_ge (hb.trans hle)).elim
+  · exact Or.inr hU
+
+/-- The nested packing with a single bump in each region. -/
 theorem turtle_or_cross_free_bump_regions_of_isNested {s d r N q k : ℕ}
     (hs : 3 ≤ s) (hn : IsNestedSociety S s) (hc : S.IsKConnected 3) (hcos : IsCosmopolitan S k)
     (hd : S.HasLinearDecompositionOfDepthLE d)
@@ -232,24 +264,10 @@ theorem turtle_or_cross_free_bump_regions_of_isNested {s d r N q k : ℕ}
         U.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ U.Ω ∧
         U.HasLinearDecompositionOfDepthLE (2 * d) ∧
         (¬ ∃ P Q, U.IsCross P Q) ∧ HasDisjointBumpRegions U (4 * d) r := by
-  dsimp only at hk
-  have hcount := hk.trans_le (hcos.le_boundaryWithTwoNeighbours (by omega))
-  have hpack (U : Society V E) (hU : U.HasLinearDecompositionOfDepthLE (2 * d)) :
-      HasDisjointBumpRegions U (4 * d) r ∨
-        ∃ Z ⊆ V(U.G), Z.ncard ≤ (N * q - 1) * (4 * d) ∧
-          ∀ P a b, IsBump U P a b → (V(P) ∩ Z).Nonempty := by
-    have hN' : intersectionSelectionBound (2 * (2 * d)) (2 * r) ≤ N := by
-      rwa [show 2 * (2 * d) = 4 * d by omega]
-    simpa only [show 2 * (2 * d) = 4 * d by omega] using
-      disjoint_ordered_bump_regions_or_small_transversal hU (by omega : 4 * (2 * d) < q) hN'
-  rcases turtle_or_transversal_or_cross_free_from_bumps hd (by omega) hpack with ht | hZ | hU
+  rcases turtle_or_cross_free_bump_regions_packing_of_isNested (q := q) hs hn hc hcos hd
+      (p := 1) (by omega) (by omega) hN hk with ht | hU
   · exact Or.inl ht
-  · obtain ⟨Z, hZG, hZcard, hhit⟩ := hZ
-    obtain ⟨n, t, X, hlin, _⟩ := hd
-    have hb := nested_bump_transversal_degree_bound hs hn hc hlin hZG hhit
-    have hle := Nat.add_le_add hZcard
-      (Nat.mul_le_mul (Nat.add_le_add_right hZcard 5) (Nat.mul_le_mul hZcard hZcard))
-    exact (hcount.not_ge (hb.trans hle)).elim
-  · exact Or.inr hU
+  · obtain ⟨Z, hZ, hcard, U, hUG, hΩ, hd, hcross, hp⟩ := hU
+    exact Or.inr ⟨Z, hZ, hcard, U, hUG, hΩ, hd, hcross, hp.one⟩
 
 end Paper2.ExtKNTW18
