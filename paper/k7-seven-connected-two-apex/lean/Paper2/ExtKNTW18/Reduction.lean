@@ -4,7 +4,7 @@ public import Paper2.ExtKNTW18.Configurations
 public import Paper2.ExtKNTW18.Cosmopolitan
 import Paper2.ExtKNTW18.RuralLift
 
-/-! The assembly of Theorem 1.8 isolates the three remaining inputs in their
+/-! The assembly of Theorem 1.8 isolates the three inputs in their
 precise scope. The depth used in the cosmopolitan bound is the depth after
 restoring the nest. -/
 
@@ -31,7 +31,9 @@ def RestoreNestAtDepth79 : Prop :=
     ∃ W O, IsPlanarTruncation S W O ∧ IsNestedSociety W s ∧
       W.HasLinearDecompositionOfDepthLE (2 * (79 + 2 * s))
 
-/-- The bounded-depth classification in the form required after restoring the nest. -/
+/-- The bounded-depth classification hypothesis used after restoring the nest.
+The unrestricted proposition has depth-four counterexamples. See
+`not_bounded_depth_classification` in `BoundaryFanExample`. -/
 def BoundedDepthCosmopolitanClassification : Prop :=
   ∀ d : ℕ, ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} (U : Society V E),
     U.IsKConnected 6 → IsCosmopolitan U k → U.HasLinearDecompositionOfDepthLE d →

@@ -21,6 +21,7 @@ public import Paper2.ExtKNTW18.RegionConnectivity
 public import Paper2.ExtKNTW18.FanReroute
 public import Paper2.ExtKNTW18.FanJumps
 public import Paper2.ExtKNTW18.FanPlacement
+public import Paper2.ExtKNTW18.BoundaryFanExample
 public import Paper2.ExtKNTW18.CrossReroute
 public import Paper2.ExtKNTW18.Windmills
 public import Paper2.ExtKNTW18.WindmillPlacement
