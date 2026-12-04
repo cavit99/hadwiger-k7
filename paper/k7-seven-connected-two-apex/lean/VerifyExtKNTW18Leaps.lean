@@ -16,6 +16,13 @@ elab "#audit_ext_kntw18_leaps" : command => do
   if theorems.isEmpty then
     throwError "No public proofs found in Paper2.ExtKNTW18Leaps"
   let trusted := [`propext, `Classical.choice, `Quot.sound]
+  let target := `Paper2.ExtKNTW18Leaps.leapUpgradeAtDepth25Simple
+  unless theorems.contains target do
+    throwError "Missing unconditional leap upgrade"
+  let targetAxioms ← collectAxioms target
+  for expected in trusted do
+    unless targetAxioms.contains expected do
+      throwError "{target} is missing expected axiom {expected}"
   for name in theorems.toArray.qsort (fun a b => a.toString < b.toString) do
     for axiomName in ← collectAxioms name do
       unless trusted.contains axiomName do

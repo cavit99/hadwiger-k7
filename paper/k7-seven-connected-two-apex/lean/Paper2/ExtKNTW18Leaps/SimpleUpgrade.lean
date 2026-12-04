@@ -4,6 +4,8 @@ public import Paper2.ExtKNTW18.Configurations
 public import Mathlib.Combinatorics.Graph.Simple
 public import Paper2.ExtKNTW18Leaps.ShortestChain
 public import Paper2.ExtKNTW18Leaps.TriangleCrossElimination
+import Paper2.ExtKNTW18Leaps.TriangleUpgrade
+import Paper2.ExtKNTW18Leaps.VertexTunnelAdapter
 import GraphMinor.GM09.Section11b
 
 @[expose] public section
@@ -103,5 +105,28 @@ theorem leapUpgradeAtDepth25Simple_of_strip_cross_exclusions
     obtain ⟨M, v, _, _, hv, hcontact, hj, hb, i, T, hT, hTc, hTb, hTo, hd, P, Q, hcross⟩ :=
       L.localize_cross_after_chosen_deletion hc₅ ho hone hn
     exact hvertex S hs hc ho hone M v hv hcontact hj hb i T hT hTc hTb hTo hd P Q hcross
+
+/-- The leap upgrade for simple host graphs. A pair of exposures gives
+a triangle whose edge deletion is rural. With unique exposures, the
+two-pass vertex deletion gives a rural society. -/
+theorem leapUpgradeAtDepth25Simple : LeapUpgradeAtDepth25Simple := by
+  intro V E s S hs _ hc _ hleap
+  by_cases ho : HasSocietyObstruction S
+  · exact Or.inr (Or.inr ho)
+  have hnd (L : Leap S 4) : ¬ L.IsDiverse := Leap.Augmentation.no_diverse_leap_of_four hs hc ho
+  by_cases hexp : ∃ (L : Leap S 4) (a b : V), a ≠ b ∧ L.ExposedAt a ∧ L.ExposedAt b
+  · obtain ⟨L,a,b,hab,⟨J,x,hJ⟩,⟨K,y,hK⟩⟩ := hexp
+    obtain ⟨F,A,hC,hzero,_⟩ :=
+      L.exists_normalized_triangle_frame (by decide) hs ho (hnd L) hJ hK hab
+    let U : Society V E :=
+      { S with G := S.G.deleteEdges E(F.cycle)
+               finite_E := S.finite_E.subset deleteEdges_le.edgeSet_mono }
+    exact Or.inr (Or.inl ⟨F.cycle,U,hC,rfl,rfl,
+      A.rural_after_exposure_triangle_deletion hs hc hC hzero ho hnd⟩)
+  · have hone (M : Leap S 4) (a b : V) (ha : M.ExposedAt a) (hb : M.ExposedAt b) : a = b :=
+      by_contra fun he => hexp ⟨M,a,b,he,ha,hb⟩
+    obtain ⟨L⟩ := Leap.ofFive hleap
+    exact Or.inl (L.nearly_rural_of_near_tunnel_exclusion (fun j hj => hc j (by omega)) ho hone
+      (nearVertexTunnelExclusion (S := S) ho hone))
 
 end Paper2.ExtKNTW18Leaps
