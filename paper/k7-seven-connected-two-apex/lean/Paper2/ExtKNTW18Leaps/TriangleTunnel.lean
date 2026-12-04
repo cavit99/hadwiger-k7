@@ -12,6 +12,24 @@ open Set Graph GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E}
 
+/-- Keep the section of a connector from its second foot to its
+first contact with a specified set, keeping the whole path when it
+has no contact. -/
+theorem truncate_connector_at_first_contact {H B : Graph V E} {u v : V} {X : Set V}
+    (hB : IsGraphPathWithEnds H B u v) :
+    ∃ T x, IsGraphPathWithEnds H T x v ∧ T ≤ B ∧
+      (x = u ∨ x ∈ X) ∧ V(T) ∩ X ⊆ {x} := by
+  by_cases hm : (V(B) ∩ X).Nonempty
+  · obtain ⟨y,hy,hYX⟩ := hm
+    obtain ⟨D,hDB,_,hD⟩ := hB.exists_subpath hB.right_mem hy
+    obtain ⟨a,ha,b,hb,T,hTD,hT⟩ := hD.exists_isFromToPathWithEnds
+      (X := {v}) (Y := X) (mem_singleton _) hYX
+    have ha' : a = v := ha
+    subst a
+    exact ⟨T,b,hT.1.symm,hTD.trans hDB,Or.inr hb,hT.2.2.subset⟩
+  · exact ⟨B,u,hB,le_rfl,Or.inl rfl,
+      fun z hz => (hm ⟨z,hz⟩).elim⟩
+
 /-- Two vertices in the interior of a graph path can be joined by a
 subpath contained in that interior. The vertices may coincide. -/
 theorem exists_path_in_path_interior {H P : Graph V E} {p q x y : V}

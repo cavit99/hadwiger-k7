@@ -3243,4 +3243,46 @@ theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_tunnel_under_outer_bump
   exact A.no_cross_from_outer_triangle_deleted_tunnel hs hC hL hno hnd hJ hK hJB hKB hJK
     hJord hKord hQ₀ hQ₀f hpI hqI hJT ha hb
 
+/-- The corresponding tunnel through the last bump is excluded by
+reversing the ordinary bumps and interchanging the crossing feet. -/
+theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_tunnel_under_inner_bump
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {X Y Z Q₀ Q₁ Q₂ : Graph V E} {p q a b x y : V}
+    (hp : IsGraphPathWithEnds (L.path 4) X (L.left 4) p)
+    (hm : IsGraphPathWithEnds (L.path 4) Y p q)
+    (hq : IsGraphPathWithEnds (L.path 4) Z q (L.right 4))
+    (hXY : V(X) ∩ V(Y) = {p}) (hYZ : V(Y) ∩ V(Z) = {q})
+    (hXZ : Disjoint V(X) V(Z))
+    (hQ₀ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₀ p q)
+    (hQ₁ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₁ a x)
+    (hQ₂ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₂ y b)
+    (hQ₀f : Disjoint (V(Q₀) \ {p,q}) L.ordinaryFrame)
+    (hQ₁f : V(Q₁) ∩ V(L.path 4) ⊆ {x}) (hQ₂f : V(Q₂) ∩ V(L.path 4) ⊆ {y})
+    (hQ₁d : Disjoint V(Q₁) V(Q₀)) (hQ₂d : Disjoint V(Q₂) V(Q₀))
+    (hQ₁ord : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint V(Q₁) V(L.path i))
+    (hQ₂ord : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint V(Q₂) V(L.path i))
+    (hQ₁bar : V(Q₁) ∩ S.Ω.bar ⊆ {a}) (hQ₂bar : V(Q₂) ∩ S.Ω.bar ⊆ {b})
+    (hx : x ∈ V(Y) \ {p,q}) (hy : y ∈ V(Y) \ {p,q})
+    (ha : a ∈ S.Ω.interval (L.left 4) (L.right 4))
+    (hb : b ∈ S.Ω.interval (L.left 3) (L.left 4) ∪ S.Ω.interval (L.right 4) (L.right 3)) :
+    False := by
+  have hA : L.flip.path 0 = (A.flipArcs (by decide)).crossingBump :=
+    L.flip_crossing.1.trans (hL.trans (flip_crossingBump A (by decide)).symm)
+  have transport {P : Graph V E}
+      (hP : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint V(P) V(L.path i))
+      (i : Fin 5) (hi : i ≠ 0) (hi₁ : i ≠ 1) : Disjoint V(P) V(L.flip.path i) := by
+    apply hP (Leap.mirror i)
+    · intro h
+      apply hi (Leap.mirror_injective (h.trans (show Leap.mirror (0 : Fin 5) = 0 from rfl).symm))
+    · intro h
+      apply hi₁ (Leap.mirror_injective (h.trans (show Leap.mirror (1 : Fin 5) = 4 from rfl).symm))
+  exact (A.flipArcs (by decide)).no_triangle_deleted_tunnel_under_outer_bump hs hC hA hno hnd
+    hq.symm hm.symm hp.symm ((inter_comm _ _).trans hYZ) ((inter_comm _ _).trans hXY) hXZ.symm
+    hQ₀.symm hQ₁ hQ₂ (L.flip_ordinaryFrame.symm ▸ (pair_comm p q ▸ hQ₀f))
+    hQ₁f hQ₂f hQ₁d hQ₂d (transport hQ₁ord) (transport hQ₂ord)
+    hQ₁bar hQ₂bar (pair_comm p q ▸ hx) (pair_comm p q ▸ hy) ha
+    (hb.elim Or.inr Or.inl)
+
 end Paper2.ExtKNTW18Leaps
