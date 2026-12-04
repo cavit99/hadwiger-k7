@@ -21,6 +21,10 @@ public import Paper2.ExtKNTW18Leaps.RingConvexity
 public import Paper2.ExtKNTW18Leaps.Counterexample
 public import Paper2.ExtKNTW18Leaps.TripleHubCrosses
 public import Paper2.ExtKNTW18Leaps.TripleHubTurtle
+public import Paper2.ExtKNTW18Leaps.SimpleUpgrade
+public import Paper2.ExtKNTW18Leaps.JumpContacts
+public import Paper2.ExtKNTW18Leaps.ExposureContacts
+public import Paper2.ExtKNTW18Leaps.StableTransaction
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section

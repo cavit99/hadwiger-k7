@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18Leaps.AugmentationShortcuts
 import GraphMinor.GM06.Section5Splice
+import GraphMinor.GM09.Section6
 import GraphMinor.GM11.Forest
 
 @[expose] public section
@@ -17,23 +18,25 @@ starts at the corresponding position in the old vertex order. -/
 private theorem split_at_support_index {u v : V} (W : GraphWalk G u v)
     (k : Fin W.support.length) :
     ∃ (L : GraphWalk G u W.support[k]) (R : GraphWalk G W.support[k] v),
-      W = L.append R ∧ R.support = W.support.drop k.val := by
+      W = L.append R ∧ L.support = W.support.take (k.val + 1) ∧
+        R.support = W.support.drop k.val := by
   induction W with
   | @nil u h =>
     obtain ⟨j, hj⟩ := k
     have hj' : j < 1 := hj
     obtain rfl := Nat.lt_one_iff.mp hj'
-    exact ⟨.nil h, .nil h, rfl, rfl⟩
+    exact ⟨.nil h, .nil h, rfl, rfl, rfl⟩
   | @cons u w v e he T ih =>
     obtain ⟨j, hj⟩ := k
     cases j with
-    | zero => exact ⟨.nil he.left_mem, .cons he T, rfl, rfl⟩
+    | zero => exact ⟨.nil he.left_mem, .cons he T, rfl, rfl, rfl⟩
     | succ j =>
       have hj' : j < T.support.length := by simpa using hj
-      obtain ⟨L, R, hLR, hdrop⟩ := ih ⟨j, hj'⟩
-      exact ⟨.cons he L, R, congrArg (GraphWalk.cons he) hLR, hdrop⟩
+      obtain ⟨L, R, hLR, htake, hdrop⟩ := ih ⟨j, hj'⟩
+      exact ⟨.cons he L, R, congrArg (GraphWalk.cons he) hLR,
+        congrArg (List.cons u) htake, hdrop⟩
 
-private theorem mem_drop_order {m : ℕ} {f : Fin (m + 1) → V} {j : ℕ} {x : V} :
+private theorem mem_drop_order {m : ℕ} {f : Fin m → V} {j : ℕ} {x : V} :
     x ∈ (List.ofFn f).drop j ↔ ∃ k, j ≤ k.val ∧ f k = x := by
   rw [List.mem_drop_iff_getElem]
   simp only [List.length_ofFn, List.getElem_ofFn]
@@ -44,6 +47,18 @@ private theorem mem_drop_order {m : ℕ} {f : Fin (m + 1) → V} {j : ℕ} {x : 
     refine ⟨r - j, by change j ≤ r at h; omega, ?_⟩
     have hi : j + (r - j) = r := by change j ≤ r at h; omega
     exact (congrArg f (Fin.ext hi)).trans he
+
+private theorem mem_take_order {m : ℕ} {f : Fin m → V} {j : ℕ} {x : V} :
+    x ∈ (List.ofFn f).take j ↔ ∃ k, k.val < j ∧ f k = x := by
+  rw [List.mem_take_iff_getElem]
+  simp only [List.length_ofFn, List.getElem_ofFn]
+  constructor
+  · rintro ⟨r, hr, he⟩
+    refine ⟨⟨r, by omega⟩, ?_, he⟩
+    change r < j
+    omega
+  · rintro ⟨⟨r, hr⟩, hj, he⟩
+    exact ⟨r, by change r < j at hj; omega, he⟩
 
 private theorem support_append_dropLast {a b c : V} (L : GraphWalk G a b) (R : GraphWalk G b c) :
     (L.append R).support = L.support.dropLast ++ R.support := by
@@ -99,7 +114,7 @@ theorem reroute_from_unused_source
       ∃ Z : GraphWalk G b (last k), Z.IsSimple ∧
         Z.support = (List.ofFn (R.vertex k)).drop q.val := by
     rw [← hget]
-    obtain ⟨L, Z, he, hd⟩ := split_at_support_index (W k) ⟨q.val, hq'⟩
+    obtain ⟨L, Z, he, _, hd⟩ := split_at_support_index (W k) ⟨q.val, hq'⟩
     exact ⟨Z, (isSimple_of_append (he ▸ hs k)).2, hd.trans (congrArg (List.drop q.val) (hW k))⟩
   obtain ⟨hQle, L, hLs, hLV, _⟩ := hQ
   obtain ⟨J, hJ, _⟩ := L.exists_transfer (fun _ _ _ _ hl => hl.mono hQle)
@@ -342,6 +357,456 @@ theorem shorten_first_backward_to_source
         exact ⟨i, Fin.cast hlen p, Fin.cast hlen r, hpr,
           hr.trans (move r).symm, hp.trans (move p).symm⟩
   exact ⟨R', hn, leftEnd, rightEnd, hR'free_source, hR'free_target, hother, hwalk⟩
+
+/-- Replace a segment of one spoke by a bridge between its two ends.
+The indexing records the retained prefix and suffix, and the interior of
+the old segment leaves the frame. -/
+theorem reroute_between
+    (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
+    (hinj : Function.Injective fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2)
+    {k : Fin n} {p q : Fin (R.length k + 1)} (hpq : p < q)
+    {Q : Graph V E} (hQ : IsGraphPathWithEnds G Q (R.vertex k p) (R.vertex k q))
+    (hclean : ∀ v ∈ V(Q), v ≠ R.vertex k p → v ≠ R.vertex k q → v ∉ R.frame) :
+    ∃ (R' : OrderedLinkage G A B n) (mid : List V),
+      List.ofFn (R'.vertex k) =
+        (List.ofFn (R.vertex k)).take p.val ++ mid ++ (List.ofFn (R.vertex k)).drop q.val ∧
+      (∀ i, i ≠ k → List.ofFn (R'.vertex i) = List.ofFn (R.vertex i)) ∧
+      (∀ v ∈ mid, v ∈ V(Q)) ∧
+      R'.frame ⊆ R.frame ∪ V(Q) ∧
+      (∀ r, p < r → r < q → R.vertex k r ∉ R'.frame) ∧
+      (∀ i, R'.vertex i 0 = R.vertex i 0 ∧
+        R'.vertex i (Fin.last (R'.length i)) = R.vertex i (Fin.last (R.length i))) ∧
+      (∀ i, ∃ T : GraphWalk G (R'.vertex i 0) (R'.vertex i (Fin.last (R'.length i))),
+        T.IsSimple ∧ T.support = List.ofFn (R'.vertex i)) ∧
+      Function.Injective (fun r : (i : Fin n) × Fin (R'.length i + 1) => R'.vertex r.1 r.2) ∧
+      (List.ofFn (R.vertex k)).take (p.val + 1) <+: List.ofFn (R'.vertex k) := by
+  classical
+  let start (i : Fin n) := R.vertex i 0
+  let finish (i : Fin n) := R.vertex i (Fin.last (R.length i))
+  have frame_mem {i : Fin n} {j : Fin (R.length i + 1)} : R.vertex i j ∈ R.frame :=
+    Or.inr (mem_iUnion.mpr ⟨i, mem_range_self j⟩)
+  have same_spoke {i j : Fin n} {s : Fin (R.length i + 1)} {t : Fin (R.length j + 1)}
+      (h : R.vertex i s = R.vertex j t) : i = j :=
+    congrArg Sigma.fst (hinj (a₁ := ⟨i, s⟩) (a₂ := ⟨j, t⟩) h)
+  have pos_inj (i : Fin n) : Function.Injective (R.vertex i) := fun s t h =>
+    eq_of_heq (Sigma.mk.inj_iff.mp (hinj (a₁ := ⟨i, s⟩) (a₂ := ⟨i, t⟩) h)).2
+  have simple (i : Fin n) : (W i).IsSimple := by
+    change (W i).support.Nodup
+    rw [hW]
+    exact List.nodup_ofFn.mpr (pos_inj i)
+  have split (j : Fin (R.length k + 1)) :
+      ∃ (I : GraphWalk G (start k) (R.vertex k j)) (J : GraphWalk G (R.vertex k j) (finish k)),
+        I.IsSimple ∧ J.IsSimple ∧ I.support = (List.ofFn (R.vertex k)).take (j.val + 1) ∧
+        J.support = (List.ofFn (R.vertex k)).drop j.val := by
+    have hj : j.val < (W k).support.length := by simpa [hW] using j.isLt
+    have he : (W k).support[j.val] = R.vertex k j := by simp only [hW, List.getElem_ofFn]
+    rw [← he]
+    obtain ⟨I, J, hIJ, hI, hJ⟩ := split_at_support_index (W k) ⟨j.val, hj⟩
+    have hs := isSimple_of_append (hIJ ▸ simple k)
+    exact ⟨I, J, hs.1, hs.2, hI.trans (congrArg (List.take _) (hW k)),
+      hJ.trans (congrArg (List.drop _) (hW k))⟩
+  obtain ⟨I, _, hIs, _, hI, _⟩ := split p
+  obtain ⟨_, T, _, hTs, _, hT⟩ := split q
+  obtain ⟨hQle, K, hKs, hKV, _⟩ := hQ
+  obtain ⟨J, hJ, _⟩ := K.exists_transfer (fun _ _ _ _ hl => hl.mono hQle)
+    (fun v hv => hQle.vertexSet_mono (hKV.symm ▸ hv))
+  have hJs : J.IsSimple := by change J.support.Nodup; rw [hJ]; exact hKs
+  have hJQ {z : V} (hz : z ∈ J.support) : z ∈ V(Q) := hKV.symm ▸ hJ ▸ hz
+  have on_I {z : V} (hz : z ∈ I.support) : ∃ r, r ≤ p ∧ R.vertex k r = z := by
+    obtain ⟨r, hr, e⟩ := mem_take_order.mp (hI ▸ hz)
+    exact ⟨r, Nat.le_of_lt_succ hr, e⟩
+  have on_T {z : V} (hz : z ∈ T.support) : ∃ r, q ≤ r ∧ R.vertex k r = z :=
+    mem_drop_order.mp (hT ▸ hz)
+  have on_J {z : V} (hz : z ∈ J.support) (hf : z ∈ R.frame) :
+      z = R.vertex k p ∨ z = R.vertex k q := by
+    by_contra! h
+    exact hclean _ (hJQ hz) h.1 h.2 hf
+  have hJTs : (J.append T).IsSimple :=
+    GraphMinor.GM06.isSimple_append_at_only_common_vertex J T hJs hTs fun z hz hzt => by
+      obtain ⟨r, hr, rfl⟩ := on_T hzt
+      exact (on_J hz frame_mem).resolve_left fun e =>
+        (not_le_of_gt hpq) ((pos_inj k e) ▸ hr)
+  have hnew : (I.append (J.append T)).IsSimple :=
+    GraphMinor.GM06.isSimple_append_at_only_common_vertex I _ hIs hJTs fun z hzi hzjt => by
+      obtain ⟨r, hr, rfl⟩ := on_I hzi
+      rcases (GraphWalk.mem_support_append J T).mp hzjt with hzj | hzt
+      · exact (on_J hzj frame_mem).resolve_right fun e =>
+          (not_le_of_gt hpq) ((pos_inj k e) ▸ hr)
+      · obtain ⟨s, hs, he⟩ := on_T hzt
+        exact (not_le_of_gt hpq) (hs.trans ((pos_inj k he) ▸ hr)) |>.elim
+  let U (i : Fin n) : GraphWalk G (start i) (finish i) :=
+    if h : i = k then h.symm ▸ I.append (J.append T) else W i
+  have hUk : (U k).support = (I.append (J.append T)).support := by simp [U]
+  have hUother {i : Fin n} (hi : i ≠ k) : (U i).support = (W i).support := by simp [U, hi]
+  have hUs (i : Fin n) : (U i).IsSimple := by
+    by_cases hi : i = k
+    · subst i
+      change (U k).support.Nodup
+      rw [hUk]
+      exact hnew
+    · change (U i).support.Nodup
+      rw [hUother hi]
+      exact simple i
+  have info {i : Fin n} {z : V} (hz : z ∈ (U i).support) :
+      z ∈ range (R.vertex i) ∨ (z ∈ V(Q) ∧ z ∉ R.frame) := by
+    by_cases hi : i = k
+    · subst i
+      rw [hUk, GraphWalk.mem_support_append, GraphWalk.mem_support_append] at hz
+      rcases hz with hi | hj | ht
+      · obtain ⟨r, _, hr⟩ := on_I hi
+        exact Or.inl ⟨r, hr⟩
+      · by_cases hf : z ∈ R.frame
+        · rcases on_J hj hf with e | e
+          · exact Or.inl ⟨p, e.symm⟩
+          · exact Or.inl ⟨q, e.symm⟩
+        · exact Or.inr ⟨hJQ hj, hf⟩
+      · obtain ⟨r, _, hr⟩ := on_T ht
+        exact Or.inl ⟨r, hr⟩
+    · exact Or.inl (List.mem_ofFn.mp (hW i ▸ hUother hi ▸ hz))
+  have only_source {i : Fin n} {z : V} (hz : z ∈ (U i).support) (ha : z ∈ A) : z = start i := by
+    rcases (info hz).resolve_right (fun h => h.2 (Or.inl (Or.inl ha))) with ⟨r, rfl⟩
+    exact congrArg (R.vertex i) ((R.mem_source i r).mp ha)
+  have only_target {i : Fin n} {z : V} (hz : z ∈ (U i).support) (hb : z ∈ B) : z = finish i := by
+    rcases (info hz).resolve_right (fun h => h.2 (Or.inl (Or.inr hb))) with ⟨r, rfl⟩
+    exact congrArg (R.vertex i) ((R.mem_target i r).mp hb)
+  let P (i : Fin n) := walkSubgraph (U i)
+  have hP (i : Fin n) : IsFromToPathWithEnds G (P i) A B (start i) (finish i) := by
+    refine ⟨isGraphPathWithEnds_walkSubgraph (hUs i), ?_, ?_⟩
+    · rw [vertexSet_walkSubgraph]
+      exact subset_antisymm (fun _ hz => only_source hz.1 hz.2)
+        (singleton_subset_iff.mpr ⟨(U i).start_mem_support, (R.mem_source i 0).mpr rfl⟩)
+    · rw [vertexSet_walkSubgraph]
+      exact subset_antisymm (fun _ hz => only_target hz.1 hz.2)
+        (singleton_subset_iff.mpr ⟨(U i).end_mem_support, (R.mem_target i _).mpr rfl⟩)
+  have disjoint_other {i j : Fin n} (hij : i ≠ j) (hj : j ≠ k) : Disjoint V(P i) V(P j) := by
+    rw [vertexSet_walkSubgraph, vertexSet_walkSubgraph, Set.disjoint_left]
+    intro z hz hw
+    obtain ⟨t, ht⟩ := List.mem_ofFn.mp (hW j ▸ hUother hj ▸ hw)
+    obtain ⟨s, hs⟩ := (info hz).resolve_right (fun h => h.2 (ht ▸ frame_mem))
+    exact hij (same_spoke (hs.trans ht.symm))
+  have hpair : Pairwise fun i j => Disjoint V(P i) V(P j) := by
+    intro i j h
+    by_cases hj : j = k
+    · subst j
+      exact (disjoint_other h.symm h).symm
+    · exact disjoint_other h hj
+  obtain ⟨R', _, hR', hinj'⟩ :=
+    of_disjoint_walks U hP hUs (fun i => vertexSet_walkSubgraph (U i)) hpair
+  have hends (i : Fin n) : R'.vertex i 0 = start i ∧
+      R'.vertex i (Fin.last (R'.length i)) = finish i := by
+    have hmem (j : Fin (R'.length i + 1)) : R'.vertex i j ∈ (U i).support :=
+      hR' i ▸ List.mem_ofFn.mpr ⟨j, rfl⟩
+    exact ⟨only_source (hmem 0) ((R'.mem_source i _).mpr rfl),
+      only_target (hmem _) ((R'.mem_target i _).mpr rfl)⟩
+  have hother (i : Fin n) (hi : i ≠ k) : List.ofFn (R'.vertex i) = List.ofFn (R.vertex i) :=
+    (hR' i).trans ((hUother hi).trans (hW i))
+  have hF : R'.frame ⊆ R.frame ∪ V(Q) := by
+    rintro z (hz | hz)
+    · exact Or.inl (Or.inl hz)
+    obtain ⟨i, j, rfl⟩ := mem_iUnion.mp hz
+    rcases info (hR' i ▸ List.mem_ofFn.mpr ⟨j, rfl⟩) with ⟨r, e⟩ | h
+    · exact Or.inl (e ▸ frame_mem)
+    · exact Or.inr h.1
+  have hremoved (r : Fin (R.length k + 1)) (hp : p < r) (hq : r < q) :
+      R.vertex k r ∉ R'.frame := by
+    rintro ((hr | hr) | hr)
+    · exact (Fin.zero_le p).trans_lt hp |>.ne' ((R.mem_source k r).mp hr)
+    · exact (hq.trans_le (Fin.le_last q)).ne ((R.mem_target k r).mp hr)
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hr
+    obtain ⟨j, hj⟩ := hi
+    have hw : R.vertex k r ∈ (U i).support := hR' i ▸ List.mem_ofFn.mpr ⟨j, hj⟩
+    by_cases he : i = k
+    · subst i
+      rw [hUk, GraphWalk.mem_support_append, GraphWalk.mem_support_append] at hw
+      rcases hw with hi | hj | ht
+      · obtain ⟨s, hs, e⟩ := on_I hi
+        exact (not_le_of_gt hp) ((pos_inj k e) ▸ hs)
+      · exact (on_J hj frame_mem).elim (fun e => hp.ne' (pos_inj k e))
+          (fun e => hq.ne (pos_inj k e))
+      · obtain ⟨s, hs, e⟩ := on_T ht
+        exact (not_le_of_gt hq) ((pos_inj k e) ▸ hs)
+    · obtain ⟨s, hs⟩ := List.mem_ofFn.mp (hW i ▸ hUother he ▸ hw)
+      exact he (same_spoke hs)
+  refine ⟨R', J.support.dropLast, ?_, hother, fun z hz => hJQ (List.mem_of_mem_dropLast hz),
+    hF, hremoved, hends, ?_, hinj', ?_⟩
+  · rw [hR', hUk, support_append_dropLast, support_append_dropLast, hT, ← List.append_assoc]
+    have hp : p.val + 1 ≤ (List.ofFn (R.vertex k)).length := by simpa using p.isLt
+    rw [hI, List.dropLast_eq_take, List.length_take, min_eq_left hp, Nat.add_sub_cancel,
+      List.take_take, min_eq_left (Nat.le_succ _)]
+  · intro i
+    rw [(hends i).1, (hends i).2]
+    exact ⟨U i, hUs i, (hR' i).symm⟩
+  · rw [hR', hUk, GraphWalk.support_append, ← hI]
+    exact List.prefix_append _ _
+
+private theorem path_on_spoke_interval {k : Fin n} {r s : Fin (R.length k + 1)} (hrs : r ≤ s)
+    (W : GraphWalk G (R.vertex k 0) (R.vertex k (Fin.last (R.length k))))
+    (hW : W.support = List.ofFn (R.vertex k)) (hsimple : W.IsSimple) :
+    ∃ P, IsGraphPathWithEnds G P (R.vertex k r) (R.vertex k s) ∧
+      ∀ v ∈ V(P), ∃ j, r ≤ j ∧ j ≤ s ∧ R.vertex k j = v := by
+  have hr : r.val < W.support.length := by simpa [hW] using r.isLt
+  have hrget : W.support[r.val] = R.vertex k r := by simp only [hW, List.getElem_ofFn]
+  rw [← hrget]
+  obtain ⟨I, J, hIJ, _, hJ⟩ := split_at_support_index W ⟨r.val, hr⟩
+  change J.support = W.support.drop r.val at hJ
+  have hdrop := hJ.trans (congrArg (List.drop r.val) hW)
+  have hs : s.val - r.val < J.support.length := by
+    rw [hdrop, List.length_drop, List.length_ofFn]
+    exact Nat.sub_lt_sub_right (show r.val ≤ s.val from hrs) s.isLt
+  have hsget : J.support[s.val - r.val] = R.vertex k s := by
+    have h := List.getElem_of_eq hdrop (i := s.val - r.val) (by simpa only [hdrop] using hs)
+    rw [List.getElem_drop, List.getElem_ofFn] at h
+    exact h.trans (congrArg (R.vertex k) (Fin.ext (by change r.val + (s.val - r.val) = s.val; omega)))
+  rw [← hsget]
+  obtain ⟨K, T, hKT, hK, _⟩ := split_at_support_index J ⟨s.val - r.val, hs⟩
+  change K.support = J.support.take (s.val - r.val + 1) at hK
+  have hsJ := (isSimple_of_append (hIJ ▸ hsimple)).2
+  have hsK := (isSimple_of_append (hKT ▸ hsJ)).1
+  refine ⟨walkSubgraph K, isGraphPathWithEnds_walkSubgraph hsK, fun v hv => ?_⟩
+  rw [vertexSet_walkSubgraph, hK, hdrop, mem_ofPred_eq, List.mem_take_iff_getElem] at hv
+  obtain ⟨d, hd, h⟩ := hv
+  rw [List.getElem_drop, List.getElem_ofFn] at h
+  refine ⟨⟨r.val + d, by
+    rw [List.length_drop, List.length_ofFn] at hd
+    omega⟩, Nat.le_add_right _ _, ?_, h⟩
+  change r.val + d ≤ s.val
+  have hd' := (lt_min_iff.mp hd).1
+  omega
+
+private theorem back_after_segment_replacement {R' : OrderedLinkage G A B n}
+    {k : Fin n} {p q : Fin (R.length k + 1)} {mid : List V}
+    (hnew : List.ofFn (R'.vertex k) =
+      (List.ofFn (R.vertex k)).take p.val ++ mid ++ (List.ofFn (R.vertex k)).drop q.val)
+    (hprefix : (List.ofFn (R.vertex k)).take (p.val + 1) <+: List.ofFn (R'.vertex k))
+    (hother : ∀ i, i ≠ k → List.ofFn (R'.vertex i) = List.ofFn (R.vertex i))
+    (i : Fin n) {j l : Fin (R.length i + 1)} (hjl : j < l)
+    (hside : i = k → l.val ≤ p.val ∨ q.val ≤ j.val) :
+    R'.Back (R.vertex i l) (R.vertex i j) := by
+  by_cases hi : i = k
+  · subst i
+    rcases hside rfl with hbefore | hafter
+    · have move (z : Fin (R.length k + 1)) (hz : z.val ≤ p.val) :
+          ∃ t : Fin (R'.length k + 1), t.val = z.val ∧ R'.vertex k t = R.vertex k z := by
+        have ht : z.val < ((List.ofFn (R.vertex k)).take (p.val + 1)).length := by
+          simp only [List.length_take, List.length_ofFn, Nat.lt_min]
+          exact ⟨Nat.lt_succ_of_le hz, z.isLt⟩
+        have hlen : z.val < R'.length k + 1 := by
+          simpa only [List.length_ofFn] using ht.trans_le hprefix.length_le
+        exact ⟨⟨z.val, hlen⟩, rfl, by
+          simpa only [List.getElem_take, List.getElem_ofFn] using (hprefix.getElem ht).symm⟩
+      obtain ⟨j', hj', hje⟩ := move j (hjl.le.trans hbefore)
+      obtain ⟨l', hl', hle⟩ := move l hbefore
+      exact ⟨k, j', l', by change j'.val < l'.val; rwa [hj', hl'], hle.symm, hje.symm⟩
+    · have htake : ((List.ofFn (R.vertex k)).take p.val).length = p.val := by
+        simp only [List.length_take, List.length_ofFn, min_eq_left p.isLt.le]
+      have hlen : R'.length k + 1 = p.val + mid.length + (R.length k + 1 - q.val) := by
+        simpa only [List.length_ofFn, List.length_append, htake, List.length_drop] using
+          congrArg List.length hnew
+      have move (z : Fin (R.length k + 1)) (hz : q.val ≤ z.val) :
+          ∃ t : Fin (R'.length k + 1), t.val = p.val + mid.length + (z.val - q.val) ∧
+            R'.vertex k t = R.vertex k z := by
+        let t : Fin (R'.length k + 1) := ⟨p.val + mid.length + (z.val - q.val), by
+          have := z.isLt
+          omega⟩
+        have h := List.getElem_of_eq hnew (i := t.val) (by simpa only [List.length_ofFn] using t.isLt)
+        rw [List.getElem_ofFn, List.getElem_append_right (by
+          simp only [List.length_append, htake, t]; omega)] at h
+        simp only [List.length_append, htake, List.getElem_drop, List.getElem_ofFn] at h
+        refine ⟨t, rfl, h.trans (congrArg (R.vertex k) (Fin.ext ?_))⟩
+        change q.val + (p.val + mid.length + (z.val - q.val) - (p.val + mid.length)) = z.val
+        omega
+      obtain ⟨j', hj', hje⟩ := move j hafter
+      obtain ⟨l', hl', hle⟩ := move l (hafter.trans hjl.le)
+      exact ⟨k, j', l', by change j'.val < l'.val; omega, hle.symm, hje.symm⟩
+  · have hlen : R.length i + 1 = R'.length i + 1 := by
+      simpa only [List.length_ofFn] using congrArg List.length (hother i hi).symm
+    have move (z : Fin (R.length i + 1)) : R'.vertex i (Fin.cast hlen z) = R.vertex i z := by
+      have h := List.getElem_of_eq (hother i hi) (i := z.val)
+        (by simpa only [List.length_ofFn, ← hlen] using z.isLt)
+      change R'.vertex i ⟨z.val, (Fin.cast hlen z).isLt⟩ = R.vertex i ⟨z.val, z.isLt⟩
+      simpa only [List.getElem_ofFn] using h
+    exact ⟨i, Fin.cast hlen j, Fin.cast hlen l, hjl, (move l).symm, (move j).symm⟩
+
+/-- An internal bridge between two points of a spoke can replace that
+spoke's segment. The preceding and following bridges then join along
+the released segment, reducing the number of bridges by two. -/
+theorem shorten_internal_bridge
+    (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
+    (hinj : Function.Injective fun t : (i : Fin n) × Fin (R.length i + 1) => R.vertex t.1 t.2)
+    {k : Fin n} {p r s q : Fin (R.length k + 1)} (hpr : p < r) (hrs : r ≤ s) (hsq : s < q)
+    {x y a b : V} {pre post : List (V × V)}
+    (hchain : R.BridgeChain x y (pre ++ (a, R.vertex k r) :: (R.vertex k p, R.vertex k q) ::
+      (R.vertex k s, b) :: post))
+    (hskip : ∀ l₁ l₂ l₃ u v, pre ++ (a, R.vertex k r) :: (R.vertex k p, R.vertex k q) ::
+      (R.vertex k s, b) :: post = l₁ ++ (u :: l₂) ++ (v :: l₃) →
+      (¬ R.Bridge u.1 v.2) ∧ (l₂ ≠ [] → ¬ R.Back u.2 v.1)) :
+    ∃ R' : OrderedLinkage G A B n, R'.BridgeChain x y (pre ++ (a, b) :: post) ∧
+      (∀ i, i ≠ k → List.ofFn (R'.vertex i) = List.ofFn (R.vertex i)) ∧
+      (∀ i, R'.vertex i 0 = R.vertex i 0 ∧
+        R'.vertex i (Fin.last (R'.length i)) = R.vertex i (Fin.last (R.length i))) ∧
+      (∀ i, ∃ T : GraphWalk G (R'.vertex i 0) (R'.vertex i (Fin.last (R'.length i))),
+        T.IsSimple ∧ T.support = List.ofFn (R'.vertex i)) ∧
+      Function.Injective (fun t : (i : Fin n) × Fin (R'.length i + 1) => R'.vertex t.1 t.2) := by
+  let first := (a, R.vertex k r)
+  let bridge := (R.vertex k p, R.vertex k q)
+  let last := (R.vertex k s, b)
+  let whole := pre ++ first :: bridge :: last :: post
+  have hw : R.BridgeChain x y whole := hchain
+  obtain ⟨M, hM, hMc⟩ := hw.paths bridge (by simp [whole])
+  obtain ⟨R', mid, hnew, hother, _, hFrame, hremoved, hends, hwalk, hinj', hprefix⟩ :=
+    reroute_between W hW hinj (hpr.trans (hrs.trans_lt hsq)) hM hMc
+  have lift_bridge {u v : V} {P : Graph V E} (h : IsGraphPathWithEnds G P u v)
+      (hc : ∀ z ∈ V(P), z ≠ u → z ≠ v → z ∉ R.frame)
+      (hd : Disjoint (V(P) \ R.frame) (V(M) \ R.frame)) : R'.Bridge u v := by
+    refine ⟨P, h, fun z hz hzu hzv hzF => ?_⟩
+    have hn := hc z hz hzu hzv
+    exact Set.disjoint_left.mp hd ⟨hz, hn⟩ ⟨(hFrame hzF).resolve_left hn, hn⟩
+  have earlier (u : V × V) (hu : u ∈ pre ++ [first]) : R'.Bridge u.1 u.2 := by
+    obtain ⟨l, m, he⟩ := List.append_of_mem hu
+    have hf : whole = l ++ (u :: m) ++ (bridge :: last :: post) := by
+      have hw' : whole = (pre ++ [first]) ++ (bridge :: last :: post) := by simp [whole, List.append_assoc]
+      rw [hw']
+      rw [he]
+    obtain ⟨P, hP, hPc⟩ := hw.paths u (hf.symm ▸ (by simp : u ∈ l ++ (u :: m) ++ (bridge :: last :: post)))
+    exact lift_bridge hP hPc (disjoint_off_frame_of_no_shortcut (hf ▸ hw)
+      (hskip l m (last :: post) u bridge hf).1 hP hM hPc hMc)
+  have later (u : V × V) (hu : u ∈ last :: post) : R'.Bridge u.1 u.2 := by
+    obtain ⟨l, m, he⟩ := List.append_of_mem hu
+    have hf : whole = (pre ++ [first]) ++ (bridge :: l) ++ (u :: m) := by
+      have hw' : whole = (pre ++ [first]) ++ (bridge :: last :: post) := by simp [whole, List.append_assoc]
+      simp only [hw', he, List.append_assoc, List.cons_append, List.nil_append]
+    obtain ⟨P, hP, hPc⟩ := hw.paths u (hf.symm ▸ (by simp :
+      u ∈ (pre ++ [first]) ++ (bridge :: l) ++ (u :: m)))
+    exact lift_bridge hP hPc (disjoint_off_frame_of_no_shortcut (hf ▸ hw)
+      (hskip (pre ++ [first]) l m bridge u hf).1 hM hP hMc hPc).symm
+  have hsimp : (W k).IsSimple := by
+    change (W k).support.Nodup
+    rw [hW]
+    refine List.nodup_ofFn.mpr fun j l h => ?_
+    exact eq_of_heq (Sigma.mk.inj_iff.mp (hinj (a₁ := ⟨k, j⟩) (a₂ := ⟨k, l⟩) h)).2
+  obtain ⟨C, hC, hCsub⟩ := path_on_spoke_interval hrs (W k) (hW k) hsimp
+  have hCoff : Disjoint V(C) R'.frame := Set.disjoint_left.mpr fun z hz hzf => by
+    obtain ⟨j, hj, hj', rfl⟩ := hCsub z hz
+    exact hremoved j (hpr.trans_le hj) (hj'.trans_lt hsq) hzf
+  obtain ⟨P, hP, hPc⟩ := earlier first (by simp)
+  obtain ⟨Q, hQ, hQc⟩ := later last (by simp)
+  obtain ⟨T, hT, hTsub⟩ := Society.exists_path_subset_union_of_paths hP hC
+  obtain ⟨U, hU, hUsub⟩ := Society.exists_path_subset_union_of_paths hT hQ
+  have merged : R'.Bridge a b := by
+    refine ⟨U, hU, fun z hz hza hzb hzf => ?_⟩
+    have hoff_r := Set.disjoint_left.mp hCoff hC.left_mem
+    have hoff_s := Set.disjoint_left.mp hCoff hC.right_mem
+    rcases hUsub hz with h | h
+    · rcases hTsub h with hzP | hzC
+      · exact hPc z hzP hza (fun e => hoff_r ((show z = R.vertex k r from e) ▸ hzf)) hzf
+      · exact Set.disjoint_left.mp hCoff hzC hzf
+    · exact hQc z h (fun e => hoff_s ((show z = R.vertex k s from e) ▸ hzf)) hzb hzf
+  have left_order : (pre ++ [first]).IsChain (fun u v => R'.Back u.2 v.1) := by
+    apply List.isChain_iff_forall_rel_of_append_cons_cons.mpr
+    intro u v l m he
+    have hf : whole = l ++ (u :: v :: m) ++ (bridge :: last :: post) := by
+      have hw' : whole = (pre ++ [first]) ++ (bridge :: last :: post) := by simp [whole, List.append_assoc]
+      rw [hw']
+      rw [he]
+    have old : R.Back u.2 v.1 := List.isChain_iff_forall_rel_of_append_cons_cons.mp hw.backwards
+      (l₁ := l) (l₂ := m ++ bridge :: last :: post) (by
+        simpa only [List.append_assoc, List.cons_append] using hf)
+    obtain ⟨i, j, t, hjt, et, ej⟩ := old
+    rw [et, ej]
+    apply back_after_segment_replacement hnew hprefix hother i hjt
+    intro hi
+    subst i
+    left
+    by_contra! ht
+    exact (hskip l (v :: m) (last :: post) u bridge hf).2 (by simp)
+      ⟨k, p, t, ht, et, rfl⟩
+  have right_order : (last :: post).IsChain (fun u v => R'.Back u.2 v.1) := by
+    apply List.isChain_iff_forall_rel_of_append_cons_cons.mpr
+    intro u v l m he
+    have hf : whole = (pre ++ [first]) ++ (bridge :: (l ++ [u])) ++ (v :: m) := by
+      have hw' : whole = (pre ++ [first]) ++ (bridge :: last :: post) := by simp [whole, List.append_assoc]
+      rw [hw']
+      rw [he]
+      simp only [List.append_assoc, List.cons_append, List.nil_append]
+    have old : R.Back u.2 v.1 := List.isChain_iff_forall_rel_of_append_cons_cons.mp hw.backwards
+      (l₁ := pre ++ first :: bridge :: l) (l₂ := m) (by
+        simpa only [List.append_assoc, List.cons_append, List.singleton_append, List.nil_append] using hf)
+    obtain ⟨i, j, t, hjt, et, ej⟩ := old
+    rw [et, ej]
+    apply back_after_segment_replacement hnew hprefix hother i hjt
+    intro hi
+    subst i
+    right
+    by_contra! hj
+    exact (hskip (pre ++ [first]) (l ++ [u]) m bridge v hf).2
+      (by simp) ⟨k, j, q, hj, rfl, ej⟩
+  refine ⟨R', ⟨?_, ?_, ?_, ?_⟩, hother, hends, hwalk, hinj'⟩
+  · cases pre <;> simpa [whole, first] using hw.first
+  · cases post <;> simpa [whole, last, List.getLast?_append_of_ne_nil] using hw.last
+  · intro u hu
+    rcases List.mem_append.mp hu with h | h
+    · exact earlier u (List.mem_append_left _ h)
+    rcases List.mem_cons.mp h with rfl | h
+    · exact merged
+    · exact later u (List.mem_cons_of_mem _ h)
+  · obtain ⟨hp, _, hlink⟩ := List.isChain_append.mp left_order
+    have htail := List.isChain_cons.mp right_order
+    exact hp.append (List.isChain_cons.mpr ⟨htail.1, htail.2⟩)
+      fun u hu v hv => by
+        have e : (a, b) = v := by simpa using hv
+        subst v
+        exact hlink u hu first (by simp)
+
+/-- A shortest chain, when minimised over the admissible replacement
+linkages, cannot use a bridge with both ends on the same spoke.
+This gives the shorter chain and its replacement linkage. -/
+theorem shorter_chain_of_same_spoke_bridge
+    (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
+    (hinj : Function.Injective fun t : (i : Fin n) × Fin (R.length i + 1) => R.vertex t.1 t.2)
+    {x y : V} (hx : ∀ i j, R.vertex i j ≠ x) (hy : ∀ i j, R.vertex i j ≠ y)
+    {l : List (V × V)} (hchain : R.BridgeChain x y l)
+    (hskip : ∀ l₁ l₂ l₃ u v, l = l₁ ++ (u :: l₂) ++ (v :: l₃) →
+      (¬ R.Bridge u.1 v.2) ∧ (l₂ ≠ [] → ¬ R.Back u.2 v.1))
+    {k : Fin n} {p q : Fin (R.length k + 1)}
+    (hmem : (R.vertex k p, R.vertex k q) ∈ l) :
+    ∃ (R' : OrderedLinkage G A B n) (m : List (V × V)), R'.BridgeChain x y m ∧
+      m.length + 2 = l.length ∧
+      (∀ i, i ≠ k → List.ofFn (R'.vertex i) = List.ofFn (R.vertex i)) ∧
+      (∀ i, R'.vertex i 0 = R.vertex i 0 ∧
+        R'.vertex i (Fin.last (R'.length i)) = R.vertex i (Fin.last (R.length i))) ∧
+      (∀ i, ∃ T : GraphWalk G (R'.vertex i 0) (R'.vertex i (Fin.last (R'.length i))),
+        T.IsSimple ∧ T.support = List.ofFn (R'.vertex i)) ∧
+      Function.Injective (fun t : (i : Fin n) × Fin (R'.length i + 1) => R'.vertex t.1 t.2) := by
+  obtain ⟨pre, post, he⟩ := List.append_of_mem hmem
+  rcases pre.eq_nil_or_concat' with rfl | ⟨pre, ⟨a, u⟩, rfl⟩
+  · exact (hx k p (by simpa [he] using hchain.first)).elim
+  rcases post with _ | ⟨⟨v, b⟩, post⟩
+  · exact (hy k q (by simpa [he, List.getLast?_append_of_ne_nil] using hchain.last)).elim
+  simp only [List.append_assoc, List.singleton_append] at he
+  have h := List.isChain_append_cons_cons.mp (he ▸ hchain.backwards)
+  have hleft : R.Back u (R.vertex k p) := h.2.1
+  have hright : R.Back (R.vertex k q) v := (List.isChain_cons_cons.mp h.2.2).1
+  obtain ⟨i, j, r, hpr, rfl, ep⟩ := hleft
+  have hi := hinj (a₁ := ⟨k, p⟩) (a₂ := ⟨i, j⟩) ep
+  obtain ⟨rfl, rfl⟩ := Sigma.mk.inj_iff.mp hi
+  obtain ⟨i, s, t, hsq, eq, rfl⟩ := hright
+  have hi := hinj (a₁ := ⟨k, q⟩) (a₂ := ⟨i, t⟩) eq
+  obtain ⟨rfl, rfl⟩ := Sigma.mk.inj_iff.mp hi
+  have hrs : r ≤ s := by
+    by_contra! hs
+    exact (hskip pre [(R.vertex k p, R.vertex k q)] post (a, R.vertex k r) (R.vertex k s, b)
+      (by simpa only [List.append_assoc, List.cons_append, List.singleton_append, List.nil_append]
+        using he)).2
+      (by simp) ⟨k, s, r, hs, rfl, rfl⟩
+  obtain ⟨R', hR', hother, hends, hwalk, hinj'⟩ :=
+    shorten_internal_bridge W hW hinj hpr hrs hsq (he ▸ hchain)
+      (fun l₁ l₂ l₃ u' v' h' => hskip l₁ l₂ l₃ u' v' (he.trans h'))
+  refine ⟨R', pre ++ (a, b) :: post, hR', ?_, hother, hends, hwalk, hinj'⟩
+  simp only [he, List.length_append, List.length_cons]
+  omega
 
 end OrderedLinkage
 
