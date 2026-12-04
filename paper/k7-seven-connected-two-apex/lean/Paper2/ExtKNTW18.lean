@@ -21,6 +21,7 @@ public import Paper2.ExtKNTW18.RegionConnectivity
 public import Paper2.ExtKNTW18.FanReroute
 public import Paper2.ExtKNTW18.FanJumps
 public import Paper2.ExtKNTW18.FanPlacement
+public import Paper2.ExtKNTW18.RuralChords
 public import Paper2.ExtKNTW18.FanExterior
 public import Paper2.ExtKNTW18.NestedFans
 public import Paper2.ExtKNTW18.OrderedRegionClassification

@@ -208,10 +208,9 @@ theorem OrderedMinimumBumpRegions.turtle_or_fan_or_rural_regions {k r m n : ℕ}
       exact hni (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha⟩)
     exact ⟨ha, R.rural_of_two_attachments (e i) hc hZ hUG hΩ hnc (ha.trans (by decide))⟩
 
-/-- With enough rich regions, the remaining interior-hub fan has two
-distinct exterior chords with the same ends. Deleting the two hubs gives
-a rural society. -/
-theorem OrderedMinimumBumpRegions.classification_or_exterior_jumps_or_rural_regions
+/-- The interior-hub fan gives near-rurality or a turtle. The remaining
+outcomes are a boundary hub or many rural regions with at most one attachment. -/
+theorem OrderedMinimumBumpRegions.classification_or_boundary_fan_or_rural_regions
     {k r m n : ℕ} (R : OrderedMinimumBumpRegions U k r) (hm : 102 ≤ m) (hc : S.IsKConnected 6)
     {Z : Set V} (hZ : Z ⊆ V(S.G)) (hUG : U.G = deleteVertices S.G Z)
     (hΩ : S.Ω.IsRestriction Zᶜ U.Ω) (hnc : ¬ ∃ P Q, U.IsCross P Q)
@@ -221,15 +220,6 @@ theorem OrderedMinimumBumpRegions.classification_or_exterior_jumps_or_rural_regi
       x ∈ Z ∧ y ∈ Z ∧ IsFan S x y u v P Q ∧
       (∀ i, (V(P i) ∪ V(Q i)) \ {x, y} ⊆ V(R.left (e i)) \ V(R.right (e i))) ∧
       (x ∈ S.Ω.bar ∨ y ∈ S.Ω.bar)) ∨
-    (∃ (e : Fin 4 ↪o Fin r) (x y a b : V) (u v : Fin 4 → V) (P Q : Fin 4 → Graph V E),
-      x ∈ Z ∧ y ∈ Z ∧ x ∉ S.Ω.bar ∧ y ∉ S.Ω.bar ∧
-      ((S.deleteBarVertex x).deleteBarVertex y).IsRuralSociety ∧ IsFan S x y u v P Q ∧
-      (∀ i, (V(P i) ∪ V(Q i)) \ {x, y} ⊆ V(R.left (e i)) \ V(R.right (e i))) ∧
-      (∀ f : Fin 4 → V, (∀ j, f j = u j ∨ f j = v j) →
-        S.Ω.IsClockwiseSeq ([a] ++ List.ofFn f ++ [b])) ∧
-      ∃ (J : ExteriorFanJump S x y a b (⋃ j, V(P j) ∪ V(Q j)))
-        (K : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j))),
-        J.left = K.left ∧ J.right = K.right ∧ J.chord ≠ K.chord) ∨
     ∃ e : Fin n ↪o Fin r, ∀ i,
       (regionInteriorAttachments S (R.left (e i)) (R.right (e i)) Z).ncard ≤ 1 ∧
       ∃ A : Society V E, A.G = R.left (e i) ∧
@@ -242,13 +232,8 @@ theorem OrderedMinimumBumpRegions.classification_or_exterior_jumps_or_rural_regi
     by_cases hy' : y ∈ S.Ω.bar
     · exact Or.inr (Or.inl ⟨e, x, y, u, v, P, Q, hx, hy, hf, hloc, Or.inr hy'⟩)
     have hR := (hres.resolve_left hx').resolve_left hy'
-    rcases nearlyRural_or_turtle_or_intersecting_exterior_fan_jumps hf hc hm hx' hy' hR with
-      hnr | ht | ⟨f, a, b, hf', ho, hJ⟩
-    · exact Or.inl (Or.inl hnr)
-    · exact Or.inl (Or.inr ht)
-    · exact Or.inr (Or.inr (Or.inl ⟨f.trans e, x, y, a, b, u ∘ f, v ∘ f, P ∘ f, Q ∘ f,
-        hx, hy, hx', hy', hR, hf', fun j => hloc (f j), ho, hJ⟩))
-  · exact Or.inr (Or.inr (Or.inr hpoor))
+    exact Or.inl (nearlyRural_or_turtle_of_large_interior_fan hf hc hm hx' hy' hR)
+  · exact Or.inr (Or.inr hpoor)
 
 /-- To discharge the bounded-depth input it suffices to classify societies
 carrying the minimum regions in the cross-free deletion. The number of
