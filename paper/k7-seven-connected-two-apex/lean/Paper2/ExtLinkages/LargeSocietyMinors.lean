@@ -36,7 +36,9 @@ theorem minor_toSimpleGraph_of_adj {U V E : Type} {F : SimpleGraph U}
     exact ⟨fun he => ha.ne (congrArg Subtype.val he), hGH ha⟩
   exact ⟨widenMinorModel hle (M.induceHost V(H) hV)⟩
 
-private theorem labelled_le_own_shadow {V : Type} {G : SimpleGraph V} {H : Graph V (Sym2 V)}
+/-- A graph with ordinary edge labels embeds in the simple graph
+defined by those labels on the ambient vertex type. -/
+theorem labelled_le_own_shadow {V : Type} {G : SimpleGraph V} {H : Graph V (Sym2 V)}
     (hH : H ≤ Graph.ofSimpleGraph G) :
     H ≤ Graph.ofSimpleGraph (fromEdgeSet E(H)) := by
   refine ⟨subset_univ _, ?_⟩
@@ -46,7 +48,9 @@ private theorem labelled_le_own_shadow {V : Type} {G : SimpleGraph V} {H : Graph
   obtain ⟨rfl, hab⟩ := h
   exact ⟨rfl, (fromEdgeSet_adj _).mpr ⟨he.edge_mem, (show G.Adj x y from hab).ne⟩⟩
 
-private theorem adj_of_labelled_shadow {V : Type} {G : SimpleGraph V} {H : Graph V (Sym2 V)}
+/-- Adjacency in the ambient graph of ordinary edge labels lifts to
+adjacency in the labelled graph. -/
+theorem adj_of_labelled_shadow {V : Type} {G : SimpleGraph V} {H : Graph V (Sym2 V)}
     (hH : H ≤ Graph.ofSimpleGraph G) ⦃x y : V⦄
     (hxy : (fromEdgeSet E(H)).Adj x y) : H.Adj x y := by
   obtain ⟨a, b, h⟩ := H.exists_isLink_of_mem_edgeSet ((fromEdgeSet_adj _).mp hxy).1
@@ -56,7 +60,7 @@ private theorem adj_of_labelled_shadow {V : Type} {G : SimpleGraph V} {H : Graph
   · exact ⟨_, h₁.symm ▸ h₂.symm ▸ h⟩
   · exact ⟨_, h₁.symm ▸ h₂.symm ▸ h.symm⟩
 
-private theorem six_clique_has_neighbour : ∀ i : Fin 6, ∃ j, (clique 6).Adj i j := by
+theorem six_clique_has_neighbour : ∀ i : Fin 6, ∃ j, (clique 6).Adj i j := by
   have h : ∀ i : Fin 6, i ≠ i + 1 := by decide
   exact fun i => ⟨i + 1, h i⟩
 

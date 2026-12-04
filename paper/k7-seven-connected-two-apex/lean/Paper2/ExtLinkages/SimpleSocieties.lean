@@ -633,22 +633,31 @@ private theorem ring_simple_of_crossed_bumps {V E : Type} {S T : Society V E}
   rcases hp with rfl | rfl <;> rcases hq with hq | hq <;>
     aesop
 
-/-- In the presence of any of the four obstructions, simplification
-retains the nest after discarding the two outermost circuits. -/
-theorem simpleSociety_nested_of_oriented_obstruction {V E : Type} {S : Society V E} {s : ℕ}
-    (hn : IsNestedSociety S (s + 2)) (h : HasSocietyObstructionOriented S) :
+/-- Crossed bumps preserve the nest under simplification after
+discarding the two outermost circuits. -/
+theorem simpleSociety_nested_of_crossed_bumps {V E : Type} {S : Society V E} {s : ℕ}
+    (hn : IsNestedSociety S (s + 2)) {P Q : Graph V E} {a b c d : V}
+    (hP : IsBump S P a b) (hQ : IsBump S Q c d) (hd₀ : Disjoint V(P) V(Q))
+    (hc : S.Ω.Crosses a b c d) :
     IsNestedSociety (simpleSociety S) s := by
   obtain ⟨U, N, htr, D, C, hΔ₀, hC⟩ := hn
   obtain ⟨T, hcomp, _⟩ := htr.exists_composition
-  obtain ⟨P, Q, a, b, c, d, hP, hQ, hd, hc⟩ := exists_crossed_bumps_of_oriented_obstruction h
   let ι : Fin s ↪ Fin (s + 2) := Fin.castAddEmb 2
   have hs (i : Fin s) : IsSimpleGraph (C (ι i)) :=
     ring_simple_of_crossed_bumps hcomp hC _ (by have := i.isLt; change i.val + 2 < s + 2; omega)
-      hP hQ hd hc
+      hP hQ hd₀ hc
   apply simpleSociety_nested_of_simple_rings htr hΔ₀ _ hs
   obtain ⟨hr, hd, K, hK, hKs, hKm⟩ := hC
   exact ⟨fun i => hr (ι i), fun _ _ ne => hd (ι.injective.ne ne), K ∘ ι,
     fun i => hK (ι i), fun i => hKs (ι i), fun i j hij => hKm (ι i) (ι j) hij⟩
+
+/-- The four oriented obstructions supply crossed bumps, so all but the
+two outermost rings survive simplification. -/
+theorem simpleSociety_nested_of_oriented_obstruction {V E : Type} {S : Society V E} {s : ℕ}
+    (hn : IsNestedSociety S (s + 2)) (h : HasSocietyObstructionOriented S) :
+    IsNestedSociety (simpleSociety S) s := by
+  obtain ⟨P, Q, a, b, c, d, hP, hQ, hd, hc⟩ := exists_crossed_bumps_of_oriented_obstruction h
+  exact simpleSociety_nested_of_crossed_bumps hn hP hQ hd hc
 
 
 /-- Relabelling preserves the underlying simple graph on the vertex set. -/

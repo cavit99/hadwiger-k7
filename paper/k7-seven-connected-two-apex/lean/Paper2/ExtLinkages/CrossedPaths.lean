@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtLinkages.CombedCylinder
 public import Paper2.ExtLinkages.BoundaryConfigurations
+import Paper2.ExtLinkages.CapCombing
 import Paper2.ExtLinkages.LargeSociety
 import GraphMinor.GM09.Section10e
 import GraphMinor.GM09.Section9
@@ -957,5 +958,140 @@ theorem minor_of_clockwise_twelve_rail_matching_cap {U V : Type} {F : SimpleGrap
       (List.ofFn (fun i => (e (Sum.inl i), e (Sum.inr i)))))) : IsMinor F G :=
   minor_of_clockwise_matching_cap (r := 6) rimArc_spec_twelve separated_from_rim_edge_twelve
     hSG hN t e N.Ω hcw (fun _ _ _ _ hc => hc) h certificate
+
+private theorem rimArc_spec_seven : ∀ (a b : Fin 7) (rev : Bool),
+    (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+    (rimArc a b rev).IsChain (railCycle 7).Adj := by decide
+
+private theorem separated_from_rim_edge_seven : ∀ a b c d : Fin 7, (railCycle 7).Adj a b →
+    c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by decide
+
+private theorem rimArc_spec_nine : ∀ (a b : Fin 9) (rev : Bool),
+    (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+    (rimArc a b rev).IsChain (railCycle 9).Adj := by decide
+
+private theorem separated_from_rim_edge_nine : ∀ a b c d : Fin 9, (railCycle 9).Adj a b →
+    c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by decide
+
+/-- Five rings disjoint from the cap and radial paths ordered at their outer
+ends yield a three-ring cylinder rooted at the prescribed inner ends. -/
+theorem rooted_ring_grid_of_clockwise_radials_avoiding_cap
+    {V : Type} {G : SimpleGraph V} {N : Neighborhood V (Sym2 V)} (D : Presentation N)
+    (hN : N.G ≤ Graph.ofSimpleGraph G) {r : ℕ} (hr : r = 7 ∨ r = 8 ∨ r = 9 ∨ r = 10)
+    {C : Fin 5 → Graph V (Sym2 V)} {L : Fin r → Graph V (Sym2 V)} {t f : Fin r → V}
+    {Ω : CyclicPerm V} (hΩ : Ω = N.Ω ∨ Ω = N.Ω.reverse)
+    (hcw : Ω.IsClockwiseSeq (List.ofFn t))
+    (hC : N.IsNest D C) (hCo : ∀ j, Disjoint V(C j) N.Ω.bar)
+    (hCi : ∀ j, Disjoint V(C j) N.Ω₀.bar)
+    (hL : ∀ i, IsFromToPathWithEnds N.G (L i) N.Ω.bar N.Ω₀.bar (t i) (f i))
+    (hd : Pairwise fun i j => Disjoint V(L i) V(L j))
+    (K : Set V) (hcK : ∀ j, Disjoint V(C j) K) (hlK : ∀ i, V(L i) ∩ K = {f i}) :
+    ∃ R : MinorModel (ringGrid 3 r) G,
+      (∀ i, f i ∈ R.bag (toLex (0, i))) ∧ K ∩ (⋃ k, R.bag k) = range f := by
+  classical
+  have hr' : 0 < r := by omega
+  let _ : NeZero r := ⟨hr'.ne'⟩
+  have arcs : ∀ (a b : Fin r) (rev : Bool),
+      (rimArc a b rev).head? = some a ∧ (rimArc a b rev).getLast? = some b ∧
+      (rimArc a b rev).IsChain (railCycle r).Adj := by
+    rcases hr with rfl | rfl | rfl | rfl
+    · exact rimArc_spec_seven
+    · exact rimArc_spec_eight
+    · exact rimArc_spec_nine
+    · exact rimArc_spec_ten
+  have separate : ∀ a b c d : Fin r, (railCycle r).Adj a b →
+      c ≠ a → c ≠ b → d ≠ a → d ≠ b → RimSeparated a b c d := by
+    rcases hr with rfl | rfl | rfl | rfl
+    · exact separated_from_rim_edge_seven
+    · exact separated_from_rim_edge
+    · exact separated_from_rim_edge_nine
+    · exact separated_from_rim_edge_ten
+  have hto (i : Fin r) : t i ∈ N.Ω.bar :=
+    ((hL i).2.1 ▸ mem_singleton (t i) : t i ∈ V(L i) ∩ N.Ω.bar).2
+  have hfi (i : Fin r) : f i ∈ N.Ω₀.bar :=
+    ((hL i).2.2 ▸ mem_singleton (f i) : f i ∈ V(L i) ∩ N.Ω₀.bar).2
+  have hRural : N.IsRural := ⟨D.Γ, D.Δ, D.Δ₀, D.isClosedDisc_Δ, D.Δ₀_subset_Δ,
+    D.U_subset, D.mem_bd_Δ_iff, D.mem_bd_Δ₀_iff, D.agrees_Δ, D.agrees_Δ₀⟩
+  obtain ⟨N', D', C', L', u, v, hNG, hNC, _, _, _, hv, _, hΩ₀, hC'K, hL', hd', hMeet, _⟩ :=
+    combing_avoiding_cap (p := 0) D hC hCo hCi hL hd K hcK hlK
+  have hNG' : N'.G ≤ Graph.ofSimpleGraph G := hNG.trans hN
+  have hshadow : N'.G ≤ Graph.ofSimpleGraph (fromEdgeSet E(N'.G)) := by
+    refine ⟨subset_univ _, ?_⟩
+    intro e x y he
+    have hh := he.mono hNG'
+    rw [Graph.ofSimpleGraph_isLink] at hh ⊢
+    obtain ⟨rfl, hab⟩ := hh
+    exact ⟨rfl, (fromEdgeSet_adj _).mpr ⟨he.edge_mem, (show G.Adj x y from hab).ne⟩⟩
+  have hvi (i : Fin r) : v i ∈ N'.Ω₀.bar :=
+    (((hL' i).1.2.2) ▸ mem_singleton (v i) : v i ∈ V(L' i) ∩ N'.Ω₀.bar).2
+  obtain ⟨σ, R, hroot, hsub⟩ := rooted_ring_grid_of_combed_rails hshadow
+    hr' (by decide : 0 < 3) (by decide : 2 ≤ 3) hNC hd' (fun i => (hL' i).1.1) hvi hMeet
+  let foot := v ∘ σ
+  have hfootRange : range foot = range f := by
+    change range (v ∘ σ) = _
+    rw [range_comp, σ.surjective.range_eq, image_univ]
+    exact hv
+  have hfootinj : Function.Injective foot := by
+    intro i j he
+    by_contra hij
+    apply Set.disjoint_left.mp (R.disjoint (i := toLex (0, i)) (j := toLex (0, j))
+      (fun h => hij (congrArg (fun k : CylinderCoordinate 3 r => (ofLex k).2) h)))
+      (show foot i ∈ R.bag (toLex (0, i)) from hroot i)
+    rw [he]
+    exact hroot j
+  have hp (i : Fin r) : foot i ∈ range f := hfootRange ▸ mem_range_self i
+  choose p hpe using hp
+  have hpi : Function.Injective p := fun i j he =>
+    hfootinj ((hpe i).symm.trans ((congrArg f he).trans (hpe j)))
+  let π : Equiv.Perm (Fin r) := Equiv.ofBijective p ⟨hpi, Finite.surjective_of_injective hpi⟩
+  have hπ (i : Fin r) : f (π i) = foot i := hpe i
+  have hπsymm (i : Fin r) : f i = foot (π.symm i) := by simpa using hπ (π.symm i)
+  have hRural' : N'.IsRural := ⟨D'.Γ, D'.Δ, D'.Δ₀, D'.isClosedDisc_Δ, D'.Δ₀_subset_Δ,
+    D'.U_subset, D'.mem_bd_Δ_iff, D'.mem_bd_Δ₀_iff, D'.agrees_Δ, D'.agrees_Δ₀⟩
+  have hπadj (i j : Fin r) (hij : (railCycle r).Adj i j) :
+      (railCycle r).Adj (π i) (π j) := by
+    by_contra hn
+    obtain ⟨c, d, hci, hcj, hdi, hdj, hcd, hcr⟩ :=
+      nonadjacent_feet_cross hcw (π.injective.ne hij.ne) hn
+    have hs := separate i j (π.symm c) (π.symm d) hij
+      (fun e => hci (by simpa using congrArg π e))
+      (fun e => hcj (by simpa using congrArg π e))
+      (fun e => hdi (by simpa using congrArg π e))
+      (fun e => hdj (by simpa using congrArg π e))
+    apply not_crosses_of_rimSeparated hNG' hRural' arcs R hroot (fun i => hvi (σ i))
+      (hfootinj.ne hij.ne) (hfootinj.ne (π.symm.injective.ne hcd)) hs
+    have hcr' : N.Ω.Crosses (t (π i)) (t (π j)) (t c) (t d) := by
+      rcases hΩ with rfl | rfl
+      · exact hcr
+      · exact crosses_reverse_iff.mp hcr
+    have hi := crosses_outer_iff_crosses_inner_of_disjoint_paths hRural
+      (hL (π i)).1 (hto _) (hfi _) (hL c).1 (hto _) (hfi _)
+      (hL (π j)).1 (hto _) (hfi _) (hL d).1 (hto _) (hfi _)
+      (hd hci.symm) (hd (π.injective.ne hij.ne)) (hd hdi.symm) (hd hcj) (hd hcd) (hd hdj.symm)
+    have hc : N'.Ω₀.Crosses (f (π i)) (f (π j)) (f c) (f d) := by
+      rw [hΩ₀, CyclicPerm.crosses_restrict_iff]
+      simp only [mem_range_self, true_and]
+      exact hi.mp hcr'
+    rwa [hπ, hπ, hπsymm c, hπsymm d] at hc
+  have hadj (i j : Fin r) (hij : (railCycle r).Adj i j) :
+      (railCycle r).Adj (π.symm i) (π.symm j) :=
+    reflects_adj_of_perm π hπadj _ _ (by simpa using hij)
+  let T := reorderColumns (widenMinorModel (shadow_le_of_labelled_le hNG') R) π hadj
+  have hTroot (i : Fin r) : f i ∈ T.bag (toLex (0, i)) := by
+    change f i ∈ R.bag (toLex (0, π.symm i))
+    rw [hπsymm]
+    exact hroot (π.symm i)
+  refine ⟨T, hTroot, subset_antisymm ?_ ?_⟩
+  · rintro z ⟨hzK, hz⟩
+    obtain ⟨k, hk⟩ := mem_iUnion.mp hz
+    change z ∈ R.bag (orderedColumn π k) at hk
+    rcases hsub _ hk with hi | hi
+    · obtain ⟨j, hj⟩ := mem_iUnion.mp hi
+      exact (Set.disjoint_left.mp (hC'K j) hj hzK).elim
+    · obtain ⟨j, hj⟩ := mem_iUnion.mp hi
+      exact hv ▸ ⟨j, (mem_singleton_iff.mp ((hL' j).2 ▸ ⟨hj, hzK⟩)).symm⟩
+  · rintro _ ⟨i, rfl⟩
+    exact ⟨((hlK i).symm ▸ mem_singleton (f i) : f i ∈ V(L i) ∩ K).2,
+      mem_iUnion.mpr ⟨toLex (0, i), hTroot i⟩⟩
 
 end Paper2.ExtLinkages

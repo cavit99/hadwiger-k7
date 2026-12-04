@@ -405,6 +405,138 @@ private theorem supportedOrientedDoublecross {V E : Type} {A : Set V} {S : Socie
     · exact ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩
     · exact hx
 
+/-- A separated doublecross whose connector has one endpoint on each
+of the two designated bumps. The connector interior avoids all bumps. -/
+def HasJoinedBumpSeparatedDoublecross {V E : Type} (S : Society V E) : Prop :=
+  ∃ (Ω : CyclicPerm V) (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V),
+    (Ω = S.Ω ∨ Ω = S.Ω.reverse) ∧
+    Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
+    (∀ i, IsBump S (P i) (u i) (v i)) ∧
+    Pairwise (fun i j => Disjoint V(P i) V(P j)) ∧
+    IsGraphPathWithEnds S.G Q a b ∧ a ∈ V(P 0) ∧ b ∈ V(P 2) ∧
+    Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i))
+
+private theorem supportedJoinedDoublecross {V E : Type} {A : Set V} {S : Society V E}
+    (hS : V(S.G) ⊆ A) (h : HasJoinedBumpSeparatedDoublecross S) :
+    HasJoinedBumpSeparatedDoublecross (supportedSociety S hS) := by
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hi⟩ := h
+  have hΩA : Ω.bar ⊆ A := by
+    rcases hΩ with rfl | rfl <;> exact S.bar_subset.trans hS
+  let u' (i : Fin 4) : A := ⟨u i, hS (S.bar_subset (hP i).1.2.2.1)⟩
+  let v' (i : Fin 4) : A := ⟨v i, hS (S.bar_subset (hP i).1.2.2.2)⟩
+  let a' : A := ⟨a, hS (hQ.le.vertexSet_mono hQ.left_mem)⟩
+  let b' : A := ⟨b, hS (hQ.le.vertexSet_mono hQ.right_mem)⟩
+  refine ⟨supportedOrder Ω hΩA, u', v', supportedGraph A ∘ P, supportedGraph A Q, a', b',
+    ?_, (supportedOrder_clockwise hΩA _).mpr hcw, fun i => supportedSociety_bump hS (hP i),
+    fun _ _ h => Set.disjoint_left.mpr (fun _ hx hy => Set.disjoint_left.mp (hd h) hx hy),
+    supportedGraph_path hS hQ, ha, hb, ?_⟩
+  · rcases hΩ with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (supportedOrder_reverse _)
+  · refine Set.disjoint_left.mpr ?_
+    intro x hx hm
+    obtain ⟨j, hj⟩ := mem_iUnion.mp hm
+    exact Set.disjoint_left.mp hi ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩
+      (mem_iUnion.mpr ⟨j, hj⟩)
+
+private theorem separated_doublecross_order_crosses {V E : Type} {S : Society V E}
+    {Ω : CyclicPerm V} {u v : Fin 4 → V} (hΩ : Ω = S.Ω ∨ Ω = S.Ω.reverse)
+    (hcw : Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3]) :
+    S.Ω.Crosses (u 0) (v 0) (u 1) (v 1) := by
+  have hc : Ω.Crosses (u 0) (v 0) (u 1) (v 1) := Or.inl (hcw.sublist (by
+    repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+  rcases hΩ with rfl | rfl
+  · exact hc
+  · exact crosses_reverse_iff.mp hc
+
+/-- The joined doublecross keeps its incidences under restriction to
+the finite vertex support and simplification of the edge names. -/
+theorem joined_doublecross_minor_transfer {s : ℕ}
+    (hm : ∀ {W : Type} [Finite W] {G : SimpleGraph W} (T : Society W (Sym2 W)),
+      T.G ≤ Graph.ofSimpleGraph G → IsNestedSociety T s → HasJoinedBumpSeparatedDoublecross T →
+        IsMinor (clique 6) G) :
+    ∀ {V E : Type} (S : Society V E), IsNestedSociety S (s + 2) →
+      HasJoinedBumpSeparatedDoublecross S → IsMinor (clique 6) S.G.toSimpleGraph := by
+  intro V E S hn h
+  let _ : Finite V(S.G) := S.finite_V
+  let S' := supportedSociety S (Subset.rfl : V(S.G) ⊆ V(S.G))
+  have hn' : IsNestedSociety S' (s + 2) := supportedSociety_nested Subset.rfl hn
+  have h' : HasJoinedBumpSeparatedDoublecross S' := supportedJoinedDoublecross Subset.rfl h
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hi⟩ := h'
+  have hs := simpleSociety_nested_of_crossed_bumps hn' (hP 0) (hP 1) (hd (by decide))
+    (separated_doublecross_order_crosses hΩ hcw)
+  have hc : HasJoinedBumpSeparatedDoublecross (simpleSociety S') :=
+    ⟨Ω, u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph Q, a, b, hΩ, hcw,
+      fun i => ⟨⟨simpleSocietyGraph_path (hP i).1.1, (hP i).1.2⟩, (hP i).2⟩,
+      hd, simpleSocietyGraph_path hQ, ha, hb, hi⟩
+  apply supportedSociety_minor S
+  apply minor_toSimpleGraph_of_adj (hm (simpleSociety S') (simpleSocietyGraph_le S'.G) hs hc)
+  · intro i
+    exact ⟨i + 1, (by decide : ∀ i : Fin 6, i ≠ i + 1) i⟩
+  · exact fun {_ _} h => h.2
+
+/-- A separated doublecross whose connector joins the first bump to
+the open gap before the next crossed pair. -/
+def HasMixedOuterGapSeparatedDoublecross {V E : Type} (S : Society V E) : Prop :=
+  ∃ (Ω : CyclicPerm V) (u v : Fin 4 → V) (P : Fin 4 → Graph V E) (Q : Graph V E) (a b : V),
+    (Ω = S.Ω ∨ Ω = S.Ω.reverse) ∧
+    Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, u 3, v 2, v 3] ∧
+    (∀ i, IsBump S (P i) (u i) (v i)) ∧
+    Pairwise (fun i j => Disjoint V(P i) V(P j)) ∧
+    IsGraphPathWithEnds S.G Q a b ∧ a ∈ V(P 0) ∧ b ∈ Ω.interval (v 1) (u 2) ∧
+    Disjoint (V(Q) \ {a, b}) (⋃ i, V(P i))
+
+private theorem supportedMixedOuterGapDoublecross {V E : Type} {A : Set V} {S : Society V E}
+    (hS : V(S.G) ⊆ A) (h : HasMixedOuterGapSeparatedDoublecross S) :
+    HasMixedOuterGapSeparatedDoublecross (supportedSociety S hS) := by
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hi⟩ := h
+  have hΩA : Ω.bar ⊆ A := by
+    rcases hΩ with rfl | rfl <;> exact S.bar_subset.trans hS
+  let u' (i : Fin 4) : A := ⟨u i, hS (S.bar_subset (hP i).1.2.2.1)⟩
+  let v' (i : Fin 4) : A := ⟨v i, hS (S.bar_subset (hP i).1.2.2.2)⟩
+  let a' : A := ⟨a, hS (hQ.le.vertexSet_mono hQ.left_mem)⟩
+  let b' : A := ⟨b, hS (hQ.le.vertexSet_mono hQ.right_mem)⟩
+  refine ⟨supportedOrder Ω hΩA, u', v', supportedGraph A ∘ P, supportedGraph A Q, a', b',
+    ?_, (supportedOrder_clockwise hΩA _).mpr hcw, fun i => supportedSociety_bump hS (hP i),
+    fun _ _ h => Set.disjoint_left.mpr (fun _ hx hy => Set.disjoint_left.mp (hd h) hx hy),
+    supportedGraph_path hS hQ, ha, ?_, ?_⟩
+  · rcases hΩ with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (supportedOrder_reverse _)
+  · rw [supportedOrder_interval]
+    exact hb
+  · refine Set.disjoint_left.mpr ?_
+    intro x hx hm
+    obtain ⟨j, hj⟩ := mem_iUnion.mp hm
+    exact Set.disjoint_left.mp hi ⟨hx.1, fun he => hx.2 (supported_pair.mpr he)⟩
+      (mem_iUnion.mpr ⟨j, hj⟩)
+
+/-- Restriction to the finite vertex support preserves the free
+connector end in its specified open interval. -/
+theorem mixed_outer_gap_doublecross_minor_transfer {s : ℕ}
+    (hm : ∀ {W : Type} [Finite W] {G : SimpleGraph W} (T : Society W (Sym2 W)),
+      T.G ≤ Graph.ofSimpleGraph G → IsNestedSociety T s → HasMixedOuterGapSeparatedDoublecross T →
+        IsMinor (clique 6) G) :
+    ∀ {V E : Type} (S : Society V E), IsNestedSociety S (s + 2) →
+      HasMixedOuterGapSeparatedDoublecross S → IsMinor (clique 6) S.G.toSimpleGraph := by
+  intro V E S hn h
+  let _ : Finite V(S.G) := S.finite_V
+  let S' := supportedSociety S (Subset.rfl : V(S.G) ⊆ V(S.G))
+  have hn' : IsNestedSociety S' (s + 2) := supportedSociety_nested Subset.rfl hn
+  have h' : HasMixedOuterGapSeparatedDoublecross S' := supportedMixedOuterGapDoublecross Subset.rfl h
+  obtain ⟨Ω, u, v, P, Q, a, b, hΩ, hcw, hP, hd, hQ, ha, hb, hi⟩ := h'
+  have hs := simpleSociety_nested_of_crossed_bumps hn' (hP 0) (hP 1) (hd (by decide))
+    (separated_doublecross_order_crosses hΩ hcw)
+  have hc : HasMixedOuterGapSeparatedDoublecross (simpleSociety S') :=
+    ⟨Ω, u, v, simpleSocietyGraph ∘ P, simpleSocietyGraph Q, a, b, hΩ, hcw,
+      fun i => ⟨⟨simpleSocietyGraph_path (hP i).1.1, (hP i).1.2⟩, (hP i).2⟩,
+      hd, simpleSocietyGraph_path hQ, ha, hb, hi⟩
+  apply supportedSociety_minor S
+  apply minor_toSimpleGraph_of_adj (hm (simpleSociety S') (simpleSocietyGraph_le S'.G) hs hc)
+  · intro i
+    exact ⟨i + 1, (by decide : ∀ i : Fin 6, i ≠ i + 1) i⟩
+  · exact fun {_ _} h => h.2
+
 private theorem supportedTurtleNeck {V E : Type} {A : Set V} {S : Society V E}
     (hS : V(S.G) ⊆ A) {L : Graph V E} {u v : A} {Z : Set V}
     (h : IsTurtleNeck S u.val v.val L Z) :
@@ -513,6 +645,25 @@ theorem oriented_obstruction_minor_transfer {s : ℕ}
   have hminor := hm (simpleSociety S') (simpleSocietyGraph_le S'.G)
     (simpleSociety_nested_of_oriented_obstruction hn' h')
     (society_obstruction_oriented_simpleSociety h')
+  change IsMinor (clique 6) (simpleSocietyGraph S'.G).toSimpleGraph at hminor
+  rwa [simpleSocietyGraph_toSimpleGraph] at hminor
+
+/-- A turtle minor theorem on finite simple edge-labelled societies
+lifts to every society with two additional rings. -/
+theorem turtle_minor_transfer {s : ℕ}
+    (hm : ∀ {W : Type} [Finite W] {G : SimpleGraph W} (T : Society W (Sym2 W)),
+      T.G ≤ Graph.ofSimpleGraph G → IsNestedSociety T s → HasTurtle T →
+        IsMinor (clique 6) T.G.toSimpleGraph) :
+    ∀ {V E : Type} (S : Society V E), IsNestedSociety S (s + 2) →
+      HasTurtle S → IsMinor (clique 6) S.G.toSimpleGraph := by
+  intro V E S hn h
+  let _ : Finite V(S.G) := S.finite_V
+  let S' := supportedSociety S (Subset.rfl : V(S.G) ⊆ V(S.G))
+  have hn' : IsNestedSociety S' (s + 2) := supportedSociety_nested Subset.rfl hn
+  have h' : HasTurtle S' := supportedTurtle Subset.rfl h
+  have hminor := hm (simpleSociety S') (simpleSocietyGraph_le S'.G)
+    (simpleSociety_nested_of_oriented_obstruction hn' (Or.inl h')) (turtle_simpleSociety h')
+  apply supportedSociety_minor S
   change IsMinor (clique 6) (simpleSocietyGraph S'.G).toSimpleGraph at hminor
   rwa [simpleSocietyGraph_toSimpleGraph] at hminor
 

@@ -579,7 +579,9 @@ theorem turtle_crossed_neck_disjoint_bodies_minor_of_deep_nest :
     · exact S.Ω.interval_subset_interval_right hx h₁
 
 
-private theorem turtle_off_leg_far_slot {V : Type} {Ω : CyclicPerm V}
+/-- An off-leg endpoint on the far interval is in one of the five open
+gaps determined by the leg toes. -/
+theorem turtle_off_leg_far_slot {V : Type} {Ω : CyclicPerm V}
     {u v : Fin 3 → V} {t : V}
     (hcw : Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
     (ht : t ∈ Ω.interval (v 2) (u 2))

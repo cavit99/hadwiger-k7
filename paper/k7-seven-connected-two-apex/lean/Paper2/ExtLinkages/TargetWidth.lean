@@ -271,4 +271,87 @@ theorem bounded_width_nested_subdivision (K : ℕ) :
     · exact hpair _ hx
     · exact hpair _ hx
 
+/-- The width reduction also permits a singleton edge path, as occurs
+when a marked toe is itself the junction to which it is attached. -/
+theorem bounded_width_nested_subdivision_allowing_singletons (K : ℕ) :
+    ∃ w : ℕ, ∀ {V : Type} [Finite V] {n r : ℕ} {c : Fin n → V} {a b : Fin r → Fin n}
+      {G : SimpleGraph V} {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+      {D : Presentation N} {s : ℕ} {C : Fin s → Graph V (Sym2 V)},
+      S.G ≤ Graph.ofSimpleGraph G → S.IsComposition S₀ N → N.IsNest D C → n + r ≤ K →
+      SubdivisionPaths S.G c a b →
+      ∃ (J : (⊤ : SimpleGraph V).Subgraph) (N' : Neighborhood V (Sym2 V)) (D' : Presentation N'),
+        (restrictSocietyEdges S J.edgeSet).IsComposition
+          (restrictSocietyEdges S₀ J.edgeSet) N' ∧ N'.IsNest D' C ∧
+        (restrictSocietyEdges S J.edgeSet).G ≤ Graph.ofSimpleGraph J.spanningCoe ∧
+        J.spanningCoe ≤ G ∧ N'.G ≤ N.G ∧ N'.Ω = N.Ω ∧ N'.Ω₀ = N.Ω₀ ∧
+        GM10.treeWidthPlusOne (asHypergraph J.spanningCoe) ≤ w ∧
+        Nonempty (SubdivisionPaths (restrictSocietyEdges S J.edgeSet).G c a b) := by
+  classical
+  obtain ⟨w, hw⟩ := bounded_width_nested_subdivision K
+  refine ⟨w, ?_⟩
+  intro V _ n r c a b G S S₀ N D s C hSG hcomp hC hK P
+  let X := range c
+  let k := Fintype.card X
+  let f : Fin k ≃ X := (Fintype.equivFin X).symm
+  let c' : Fin k ↪ V := f.toEmbedding.trans (Function.Embedding.subtype _)
+  let index (i : Fin n) : Fin k := f.symm ⟨c i, mem_range_self i⟩
+  have hindex (i : Fin n) : c' (index i) = c i := congrArg Subtype.val (f.apply_symm_apply _)
+  have hc' : range c' = range c := by
+    refine subset_antisymm (fun z ⟨j, hj⟩ => hj ▸ (f j).property) ?_
+    rintro z ⟨i, rfl⟩
+    exact ⟨index i, hindex i⟩
+  let I := {i : Fin r // c (a i) ≠ c (b i)}
+  let l := Fintype.card I
+  let g : Fin l ≃ I := (Fintype.equivFin I).symm
+  let ei (i : Fin l) : Fin r := (g i).val
+  have hei : Function.Injective ei := Subtype.val_injective.comp g.injective
+  let a' := index ∘ a ∘ ei
+  let b' := index ∘ b ∘ ei
+  have ha' (i : Fin l) : c' (a' i) = c (a (ei i)) := hindex _
+  have hb' (i : Fin l) : c' (b' i) = c (b (ei i)) := hindex _
+  have hne (i : Fin l) : a' i ≠ b' i := fun h => (g i).property (by rw [← ha', ← hb', h])
+  have hk : k ≤ n := by
+    simpa [k, X] using Fintype.card_le_of_surjective
+      (fun i : Fin n => (⟨c i, mem_range_self i⟩ : X)) (by rintro ⟨z, i, rfl⟩; exact ⟨i, rfl⟩)
+  have hl : l ≤ r := by
+    simpa only [l, Fintype.card_fin] using Fintype.card_le_of_injective _ (Subtype.val_injective : Function.Injective (Subtype.val : I → Fin r))
+  let P' : SubdivisionPaths S.G c' a' b' := ⟨P.path ∘ ei,
+    fun i => by rw [ha', hb']; exact P.ends (ei i),
+    fun i => by rw [hc', ha', hb']; exact P.centres (ei i),
+    fun _ _ hij => hc'.symm ▸ P.meet (hei.ne hij)⟩
+  obtain ⟨J, N', D', hcomp', hC', hSG', hJ, hN', hΩ, hΩ₀, hwidth, ⟨Q⟩⟩ :=
+    hw hSG hcomp hC ((Nat.add_le_add hk hl).trans hK) hne P'
+  let S' := restrictSocietyEdges S J.edgeSet
+  let atIndex (i : Fin r) (hi : c (a i) ≠ c (b i)) : Fin l := g.symm ⟨i, hi⟩
+  have hei' (i : Fin r) (hi : c (a i) ≠ c (b i)) : ei (atIndex i hi) = i :=
+    congrArg Subtype.val (g.apply_symm_apply ⟨i, hi⟩)
+  let R (i : Fin r) := if hi : c (a i) ≠ c (b i) then Q.path (atIndex i hi) else P.path i
+  have same (i : Fin r) (h : c (a i) = c (b i)) : V(P.path i) = {c (a i)} ∧ E(P.path i) = ∅ :=
+    (show IsGraphPathWithEnds S.G (P.path i) (c (a i)) (c (a i)) from h.symm ▸ P.ends i).eq_of_same_ends
+  refine ⟨J, N', D', hcomp', hC', hSG', hJ, hN', hΩ, hΩ₀, hwidth, ⟨⟨R, ?_, ?_, ?_⟩⟩⟩
+  · intro i
+    by_cases h : c (a i) ≠ c (b i)
+    · simpa only [R, dite_eq_left h, ha', hb', hei'] using Q.ends (atIndex i h)
+    · rw [show R i = P.path i from dite_eq_right h]
+      refine (P.ends i).of_le ?_
+      refine ⟨(P.ends i).le.vertexSet_mono, fun e x y he => ?_⟩
+      exact (notMem_empty _ ((same i (not_ne_iff.mp h)).2 ▸ he.edge_mem)).elim
+  · intro i
+    by_cases h : c (a i) ≠ c (b i)
+    · simpa only [R, dite_eq_left h, ha', hb', hc', hei'] using Q.centres (atIndex i h)
+    · rw [show R i = P.path i from dite_eq_right h]
+      exact P.centres i
+  · intro i j hij z hz
+    by_cases hi : c (a i) ≠ c (b i)
+    · by_cases hj : c (a j) ≠ c (b j)
+      · rw [show R i = Q.path (atIndex i hi) from dite_eq_left hi,
+            show R j = Q.path (atIndex j hj) from dite_eq_left hj] at hz
+        exact hc' ▸ Q.meet (fun he => hij ((hei' i hi).symm.trans ((congrArg ei he).trans (hei' j hj)))) hz
+      · have hz' : z ∈ ({c (a j)} : Set V) :=
+          (same j (not_ne_iff.mp hj)).1 ▸ ((show R j = P.path j from dite_eq_right hj) ▸ hz.2)
+        exact ⟨a j, (mem_singleton_iff.mp hz').symm⟩
+    · have hz' : z ∈ ({c (a i)} : Set V) :=
+        (same i (not_ne_iff.mp hi)).1 ▸ ((show R i = P.path i from dite_eq_right hi) ▸ hz.1)
+      exact ⟨a i, (mem_singleton_iff.mp hz').symm⟩
+
 end Paper2.ExtLinkages

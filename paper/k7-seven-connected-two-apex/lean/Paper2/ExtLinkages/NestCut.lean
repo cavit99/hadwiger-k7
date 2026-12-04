@@ -35,6 +35,10 @@ structure NestCut {V E : Type} {N : Neighborhood V E} (P : Presentation N)
     graphDrawingSubgraphU P.Γ H
   outer_drawing : ∀ H ≤ outer.G, graphDrawingSubgraphU outerPresentation.Γ H =
     graphDrawingSubgraphU P.Γ H
+  cut_disc : IsClosedDisc outerPresentation.Δ₀ ∧
+    discBd outerPresentation.Δ₀ = graphDrawingSubgraphU P.Γ (C i)
+  outer_vertex : ∀ v ∈ V(N.G),
+    v ∈ V(outer.G) ↔ vertexPt P.Γ v ∉ interior outerPresentation.Δ₀
   outer_clean : IsSimpleGraph outer.G → IsCleanPresentation outerPresentation
   inner_nest : inner.IsNest innerPresentation (fun j : Fin i.val => C ⟨j.val, j.isLt.trans i.isLt⟩)
   outer_nest : outer.IsNest outerPresentation
@@ -179,7 +183,30 @@ theorem exists_cut_at_ring {V E : Type} {N : Neighborhood V E} (P : Presentation
     P.isClosedDisc_Δ (hDs i).2 hUB
     (fun v hv => P.mem_bd_Δ_iff v (hsep.2.1.vertexSet_mono hv)) (hbd_cut hsep.2.1)
     P.agrees_Δ (Or.inr ⟨(hD i).1, φ, hφ, hag⟩)
-  refine ⟨⟨N₁, N₂, P₁, P₂, hsep, hcut, hKA, hΩ, rfl, rfl, rfl, hdraw₁, hdraw₂, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨N₁, N₂, P₁, P₂, hsep, hcut, hKA, hΩ, rfl, rfl, rfl, hdraw₁, hdraw₂,
+    ?_, ?_, ?_, ?_, ?_⟩⟩
+  · rw [hΔ₀₂, ← subBd_eq_discBd_plane (hD i).1]
+    exact hD i
+  · intro v hv
+    change v ∈ V(B) ↔ vertexPt P.Γ v ∉ interior P₂.Δ₀
+    have hpt_eq : pt v = vertexPt P.Γ v := by
+      simpa only [pt, hv, ↓reduceDIte] using vertexEquiv_eq_vertexPt P.Γ ⟨v, hv⟩
+    rw [hΔ₀₂, ← hpt_eq]
+    refine ⟨fun hvB => (hUB ?_).2, ?_⟩
+    · rw [hpt_eq]
+      exact vertexPt_mem_subgraphU P.Γ hvB hsep.2.1
+    · intro hout
+      by_cases hvK : v ∈ V(K)
+      · exact hK_B hvK
+      apply hBout v hv
+      rw [hpt v hv, singleton_subset_iff]
+      refine ⟨?_, ?_⟩
+      · rw [hpt_eq]
+        exact (P.U_subset (P.Γ.drawing.V_subset_U (vertexPt_mem_V P.Γ hv))).1
+      intro hmem
+      apply hout
+      rw [interior_eq_discInt_plane (hD i).1, discInt, ← subBd_eq_discBd_plane (hD i).1]
+      exact ⟨hmem, fun h => hvK ((hbd_pt v hv).mp h)⟩
   · intro hs
     refine ⟨hΔ₀₂.symm ▸ (hD i).1, ?_, hs⟩
     rw [drawing_eq_full_subgraph, hdraw₂ _ le_rfl, hΔ₀₂, hbdK,
@@ -275,7 +302,7 @@ theorem truncation_at_ring {V E : Type} {S S₀ : Society V E} {N : Neighborhood
 /-- With three spare rings, moving the core interface to the first ring
 leaves a clean exterior with strictly nested discs and no ring contacts
 on the outer rim. The original outer cyclic order is preserved. -/
-theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
+theorem exists_clean_strict_exterior_with_core {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
     (hcomp : S.IsComposition S₀ N) (hsimple : IsSimpleGraph N.G) (P : Presentation N)
     {m d : ℕ} {C : Fin m → Graph V E} (hC : N.IsNest P C) (hd : d + 3 ≤ m) :
     ∃ (T : Society V E) (O : Neighborhood V E) (P' : Presentation O)
@@ -284,10 +311,10 @@ theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Ne
       O.IsNest P' C' ∧ (∀ j, IsClosedDisc (K j)) ∧
       (∀ j, discBd (K j) = graphDrawingSubgraphU P'.Γ (C' j)) ∧
       (∀ j, P'.Δ₀ ⊆ interior (K j)) ∧ (∀ j, Disjoint V(C' j) O.Ω.bar) ∧
-      ∀ j k : Fin d, j < k → K j ⊆ interior (K k) := by
+      (∀ j k : Fin d, j < k → K j ⊆ interior (K k)) ∧ S₀.G ≤ T.G := by
   let z : Fin m := ⟨0, by omega⟩
   obtain ⟨D⟩ := exists_cut_at_ring P hC z
-  obtain ⟨T, hcomp', _, _, _⟩ := D.compose hcomp
+  obtain ⟨T, hcomp', hI, _, _⟩ := D.compose hcomp
   let ix (j : Fin (m - (z.val + 1))) : Fin m :=
     ⟨z.val + 1 + j.val, by omega⟩
   let R := C ∘ ix
@@ -321,7 +348,7 @@ theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Ne
   refine ⟨T, D.outer, D.outerPresentation, R ∘ e, Δ ∘ e, hcomp', hsep, D.outer_order,
     hclean, hnest, fun j => (hΔ (e j)).1,
     fun j => (subBd_eq_discBd_plane (hΔ (e j)).1).symm.trans (hΔ (e j)).2, ?_, ?_,
-    fun j k h => hstrict _ _ (he h)⟩
+    fun j k h => hstrict _ _ (he h), hI.1.1.1⟩
   · intro j
     let v : Fin (m - (z.val + 1)) := ⟨0, by have hz : z.val = 0 := rfl; omega⟩
     exact (hΔs v).1.trans (hstrict v (e j) (Nat.zero_lt_succ _))
@@ -332,5 +359,21 @@ theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Ne
       omega⟩
     exact disjoint_vertexSet_bar_of_isNest_lt D.outer_nest (j := e j) (k := v)
       (Nat.lt_succ_self _)
+
+/-- Moving the first ring into the core yields a clean exterior whose
+selected rings are strictly nested and miss both cuffs. -/
+theorem exists_clean_strict_exterior {V E : Type} {S S₀ : Society V E} {N : Neighborhood V E}
+    (hcomp : S.IsComposition S₀ N) (hsimple : IsSimpleGraph N.G) (P : Presentation N)
+    {m d : ℕ} {C : Fin m → Graph V E} (hC : N.IsNest P C) (hd : d + 3 ≤ m) :
+    ∃ (T : Society V E) (O : Neighborhood V E) (P' : Presentation O)
+      (C' : Fin d → Graph V E) (K : Fin d → Set EuclideanPlane),
+      S.IsComposition T O ∧ O.G ≤ N.G ∧ O.Ω = N.Ω ∧ IsCleanPresentation P' ∧
+      O.IsNest P' C' ∧ (∀ j, IsClosedDisc (K j)) ∧
+      (∀ j, discBd (K j) = graphDrawingSubgraphU P'.Γ (C' j)) ∧
+      (∀ j, P'.Δ₀ ⊆ interior (K j)) ∧ (∀ j, Disjoint V(C' j) O.Ω.bar) ∧
+      ∀ j k : Fin d, j < k → K j ⊆ interior (K k) := by
+  obtain ⟨T, O, P', C', K, hcomp', hON, hΩ, hclean, hnest, hK, hbd, hinner, ho, hs, _⟩ :=
+    exists_clean_strict_exterior_with_core hcomp hsimple P hC hd
+  exact ⟨T, O, P', C', K, hcomp', hON, hΩ, hclean, hnest, hK, hbd, hinner, ho, hs⟩
 
 end Paper2.ExtLinkages
