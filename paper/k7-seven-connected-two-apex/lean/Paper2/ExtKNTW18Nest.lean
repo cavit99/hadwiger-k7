@@ -9,3 +9,5 @@ public import Paper2.ExtKNTW18Nest.CircuitExpansion
 public import Paper2.ExtKNTW18Nest.EarConvexity
 public import Paper2.ExtKNTW18Nest.RotateArcs
 public import Paper2.ExtKNTW18Nest.CutGraph
+public import Paper2.ExtKNTW18Nest.EarSchedule
+public import Paper2.ExtKNTW18Nest.ExteriorAccess
