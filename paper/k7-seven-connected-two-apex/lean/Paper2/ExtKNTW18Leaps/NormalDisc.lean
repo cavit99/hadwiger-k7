@@ -89,25 +89,13 @@ theorem separation_of_normal_disc (Γ : GraphDrawing G EuclideanPlane)
     · obtain ⟨e, he, hz⟩ := mem_iUnion₂.mp hz
       exact hside (hB.edgeSet_mono he) he.2 hz
 
-/-- A normal disc containing the inner cuff and every ring disc cuts a
-presented neighbourhood into two presented neighbourhoods. The inside
-presentation retains the full nest, including its drawings. -/
-theorem presentations_at_normal_disc {N : Neighborhood V E} (P : Presentation N)
+private theorem normal_disc_boundary_order {N : Neighborhood V E} (P : Presentation N)
     {D : Set EuclideanPlane} (hD : IsClosedDisc D)
-    (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
-    (hnormal : ∀ e ∈ E(N.G), (graphDrawingEdgeSet P.Γ e ∩ frontier D).Nonempty →
-      graphDrawingEdgeSet P.Γ e ⊆ frontier D)
-    (hne : {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D}.Nonempty)
-    {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C)
-    (hCD : ∀ j, graphDrawingSubgraphU P.Γ (C j) ⊆ D) :
-    ∃ I O : Neighborhood V E, IsGraphSeparation N.G I.G O.G ∧
-      I.Ω₀ = N.Ω₀ ∧ O.Ω = N.Ω ∧ I.Ω = O.Ω₀ ∧ V(I.G) ∩ V(O.G) = I.Ω.bar ∧
-      I.Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D} ∧
-      ∃ (Pi : Presentation I) (Po : Presentation O),
-        Pi.Δ₀ = P.Δ₀ ∧ Pi.Δ = D ∧ Po.Δ₀ = D ∧ I.IsNest Pi C ∧
-          ∀ j, graphDrawingSubgraphU Pi.Γ (C j) = graphDrawingSubgraphU P.Γ (C j) := by
+    (hne : {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D}.Nonempty) :
+    ∃ (Ω : CyclicPerm V) (φ : Circle ≃ₜ subBd D), IsClockwiseDiscHomeo D φ ∧
+      Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D} ∧
+      DrawingAgreesWithOArcHomeo P.Γ Ω (subBd D) φ := by
   classical
-  obtain ⟨A, B, hsep, hA, hB, hmeet, hAE, hAU, hBU⟩ := separation_of_normal_disc P.Γ hD hnormal
   have hfront : frontier D = subBd D :=
     (frontier_eq_discBd_plane hD).trans (subBd_eq_discBd_plane hD).symm
   let T := {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D}
@@ -138,6 +126,30 @@ theorem presentations_at_normal_disc {N : Neighborhood V E} (P : Presentation N)
     have hv : v ∈ V(N.G) := (hΩ ▸ hcw.2.1 v (by simp) : v ∈ T).1
     have hw : w ∈ V(N.G) := (hΩ ▸ hcw.2.1 w (by simp) : w ∈ T).1
     exact ⟨a, b, c, hab, hbc, hca, ht u hu ▸ ha, ht v hv ▸ hb, ht w hw ▸ hc⟩
+  exact ⟨Ω, φ, hφ, hΩ, hag'⟩
+
+private theorem presentations_at_ordered_normal_disc {N : Neighborhood V E} (P : Presentation N)
+    {D : Set EuclideanPlane} (hD : IsClosedDisc D)
+    (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
+    (hnormal : ∀ e ∈ E(N.G), (graphDrawingEdgeSet P.Γ e ∩ frontier D).Nonempty →
+      graphDrawingEdgeSet P.Γ e ⊆ frontier D)
+    {Ω : CyclicPerm V} {φ : Circle ≃ₜ subBd D} (hφ : IsClockwiseDiscHomeo D φ)
+    (hΩ : Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D})
+    (hag : DrawingAgreesWithOArcHomeo P.Γ Ω (subBd D) φ)
+    {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C)
+    (hCD : ∀ j, graphDrawingSubgraphU P.Γ (C j) ⊆ D) :
+    ∃ I O : Neighborhood V E, IsGraphSeparation N.G I.G O.G ∧
+      I.Ω₀ = N.Ω₀ ∧ O.Ω = N.Ω ∧ I.Ω = O.Ω₀ ∧ V(I.G) ∩ V(O.G) = I.Ω.bar ∧
+      I.Ω = Ω ∧
+      V(I.G) = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ D} ∧
+      E(I.G) = {e ∈ E(N.G) | graphDrawingEdgeSet P.Γ e ⊆ D} ∧
+      ∃ (Pi : Presentation I) (Po : Presentation O),
+        Pi.Δ₀ = P.Δ₀ ∧ Pi.Δ = D ∧ Po.Δ₀ = D ∧ I.IsNest Pi C ∧
+          ∀ j, graphDrawingSubgraphU Pi.Γ (C j) = graphDrawingSubgraphU P.Γ (C j) := by
+  obtain ⟨A, B, hsep, hA, hB, hmeet, hAE, hAU, hBU⟩ :=
+    separation_of_normal_disc P.Γ hD hnormal
+  have hfront : frontier D = subBd D :=
+    (frontier_eq_discBd_plane hD).trans (subBd_eq_discBd_plane hD).symm
   have hAi : N.Ω₀.bar ⊆ V(A) := by
     intro v hv
     have hvN := N.bar₀_subset hv
@@ -171,17 +183,18 @@ theorem presentations_at_normal_disc {N : Neighborhood V E} (P : Presentation N)
     fun z hz => ⟨(P.U_subset (graphDrawingSubgraphU_subset_U _ _ hz)).1, hBU hz⟩
   obtain ⟨Pi, hPi, hPi₀, _, hdraw⟩ := P.exists_of_le (N' := I) hsep.1 hD h₀D hIu
     (fun v hv => hbd v (hsep.1.vertexSet_mono hv))
-    (fun v hv => P.mem_bd_Δ₀_iff v (hsep.1.vertexSet_mono hv)) ⟨φ, hφ, hag'⟩ P.agrees_Δ₀
+    (fun v hv => P.mem_bd_Δ₀_iff v (hsep.1.vertexSet_mono hv)) ⟨φ, hφ, hag⟩ P.agrees_Δ₀
   obtain ⟨Po, _, hPo₀, _, _⟩ := P.exists_of_le (N' := O) hsep.2.1 P.isClosedDisc_Δ hDΔ hOu
     (fun v hv => P.mem_bd_Δ_iff v (hsep.2.1.vertexSet_mono hv))
-    (fun v hv => hbd v (hsep.2.1.vertexSet_mono hv)) P.agrees_Δ (Or.inr ⟨hD, φ, hφ, hag'⟩)
+    (fun v hv => hbd v (hsep.2.1.vertexSet_mono hv)) P.agrees_Δ (Or.inr ⟨hD, φ, hφ, hag⟩)
   have hCA (j : Fin s) : C j ≤ A := by
     rw [(Compatible.of_le_le (hC.1 j).1 hsep.1).le_iff, hA, hAE]
     exact ⟨fun v hv => ⟨(hC.1 j).1.vertexSet_mono hv,
       (graphDrawingVertexSet_subset_subgraphU_of_mem P.Γ hv).trans (hCD j)⟩,
       fun e he => ⟨(hC.1 j).1.edgeSet_mono he,
         (graphDrawingEdgeSet_subset_subgraphU_of_mem P.Γ he).trans (hCD j)⟩⟩
-  refine ⟨I, O, hsep, rfl, rfl, rfl, hcut, hΩ, Pi, Po, hPi₀, hPi, hPo₀, ?_, fun j => hdraw _ (hCA j)⟩
+  refine ⟨I, O, hsep, rfl, rfl, rfl, hcut, rfl, hA, hAE,
+    Pi, Po, hPi₀, hPi, hPo₀, ?_, fun j => hdraw _ (hCA j)⟩
   obtain ⟨K, hK, hc, hm⟩ := hC.2.2
   refine ⟨fun j => ⟨hCA j, (hC.1 j).2⟩, hC.2.1, K,
     fun j => ⟨(hK j).1, (hK j).2.trans (hdraw _ (hCA j)).symm⟩, ?_, hm⟩
@@ -191,23 +204,47 @@ theorem presentations_at_normal_disc {N : Neighborhood V E} (P : Presentation N)
   rw [discBd_eq_subBd (hK j).1, (hK j).2]
   exact hCD j
 
-/-- A normal disc containing the original inner cuff and all ring
-drawings produces an equally nested planar truncation. -/
-theorem nested_truncation_of_normal_disc
-    {S U : Society V E} {N : Neighborhood V E} (htr : ExtKNTW18.IsPlanarTruncation S U N)
-    (P : Presentation N) (hdisc : IsClosedDisc P.Δ₀)
-    {D : Set EuclideanPlane} (hD : IsClosedDisc D) (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
+/-- Cutting a normal disc preserves the rings and their drawings on its
+inside, with the same cyclic order on both sides of the cut. -/
+theorem presentations_at_normal_disc {N : Neighborhood V E} (P : Presentation N)
+    {D : Set EuclideanPlane} (hD : IsClosedDisc D)
+    (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
     (hnormal : ∀ e ∈ E(N.G), (graphDrawingEdgeSet P.Γ e ∩ frontier D).Nonempty →
       graphDrawingEdgeSet P.Γ e ⊆ frontier D)
     (hne : {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D}.Nonempty)
     {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C)
     (hCD : ∀ j, graphDrawingSubgraphU P.Γ (C j) ⊆ D) :
+    ∃ I O : Neighborhood V E, IsGraphSeparation N.G I.G O.G ∧
+      I.Ω₀ = N.Ω₀ ∧ O.Ω = N.Ω ∧ I.Ω = O.Ω₀ ∧ V(I.G) ∩ V(O.G) = I.Ω.bar ∧
+      I.Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D} ∧
+      ∃ (Pi : Presentation I) (Po : Presentation O),
+        Pi.Δ₀ = P.Δ₀ ∧ Pi.Δ = D ∧ Po.Δ₀ = D ∧ I.IsNest Pi C ∧
+          ∀ j, graphDrawingSubgraphU Pi.Γ (C j) = graphDrawingSubgraphU P.Γ (C j) := by
+  obtain ⟨Ω, φ, hφ, hΩ, hag⟩ := normal_disc_boundary_order P hD hne
+  obtain ⟨I, O, hs, hI, hO, ho, hm, heq, _, _, hp⟩ :=
+    presentations_at_ordered_normal_disc P hD h₀D hDΔ hnormal hφ hΩ hag hC hCD
+  exact ⟨I, O, hs, hI, hO, ho, hm, heq ▸ hΩ, hp⟩
+
+/-- A normal disc cut retains the prescribed clockwise boundary order,
+the original core, and precisely the drawn part on its inside. -/
+theorem nested_truncation_of_ordered_normal_disc
+    {S U' : Society V E} {N : Neighborhood V E} (hcomp : S.IsComposition U' N)
+    (P : Presentation N) (hdisc : IsClosedDisc P.Δ₀)
+    {D : Set EuclideanPlane} (hD : IsClosedDisc D) (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
+    (hnormal : ∀ e ∈ E(N.G), (graphDrawingEdgeSet P.Γ e ∩ frontier D).Nonempty →
+      graphDrawingEdgeSet P.Γ e ⊆ frontier D)
+    {Ω : CyclicPerm V} {φ : Circle ≃ₜ subBd D} (hφ : IsClockwiseDiscHomeo D φ)
+    (hΩ : Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D})
+    (hag : DrawingAgreesWithOArcHomeo P.Γ Ω (subBd D) φ)
+    {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C)
+    (hCD : ∀ j, graphDrawingSubgraphU P.Γ (C j) ⊆ D) :
     ∃ W O, ExtKNTW18.IsPlanarTruncation S W O ∧
-      W.Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D} ∧
+      W.Ω = Ω ∧
+      V(W.G) = V(U'.G) ∪ {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ D} ∧
+      E(W.G) = E(U'.G) ∪ {e ∈ E(N.G) | graphDrawingEdgeSet P.Γ e ⊆ D} ∧
       ExtKNTW18.IsNestedSociety W s := by
-  obtain ⟨U', hcomp, _, _⟩ := htr.exists_composition
-  obtain ⟨I, O, hsep, hI, hO, hΩ, hm, hbar, Pi, Po, hPi₀, _, _, hn, _⟩ :=
-    presentations_at_normal_disc P hD h₀D hDΔ hnormal hne hC hCD
+  obtain ⟨I, O, hsep, hI, hO, ho, hm, heq, hV, hE, Pi, Po, hPi₀, _, _, hn, _⟩ :=
+    presentations_at_ordered_normal_disc P hD h₀D hDΔ hnormal hφ hΩ hag hC hCD
   have h := hcomp.1.1
   have hA : I.G ≤ S.G := hsep.1.trans h.2.1
   have hB : O.G ≤ S.G := hsep.2.1.trans h.2.1
@@ -225,7 +262,7 @@ theorem nested_truncation_of_normal_disc
       (edgeSet_subgraphUnion h.1 hA).symm, h.2.2.2.2.mono_right hsep.1.edgeSet_mono⟩,
       I.bar_subset⟩, rfl, hI.trans hcomp.2.2.1, hU'I.symm⟩
   have hWO : S.IsComposition W O := by
-    refine ⟨⟨⟨hH, hB, ?_, ?_, ?_⟩, ?_⟩, hO.trans hcomp.2.1, hΩ.symm, ?_⟩
+    refine ⟨⟨⟨hH, hB, ?_, ?_, ?_⟩, ?_⟩, hO.trans hcomp.2.1, ho.symm, ?_⟩
     · rw [vertexSet_subgraphUnion, union_assoc, hsep.2.2.1, h.2.2.1]
     · rw [edgeSet_subgraphUnion h.1 hA, union_assoc, hsep.2.2.2.1, h.2.2.2.1]
     · rw [edgeSet_subgraphUnion h.1 hA, disjoint_union_left]
@@ -239,7 +276,32 @@ theorem nested_truncation_of_normal_disc
   have hrural {M : Neighborhood V E} (Q : Presentation M) : M.IsRural :=
     ⟨Q.Γ, Q.Δ, Q.Δ₀, Q.isClosedDisc_Δ, Q.Δ₀_subset_Δ, Q.U_subset, Q.mem_bd_Δ_iff,
       Q.mem_bd_Δ₀_iff, Q.agrees_Δ, Q.agrees_Δ₀⟩
-  refine ⟨W, O, ExtKNTW18.isPlanarTruncation_of_composition hWO (hrural Po), hbar,
+  refine ⟨W, O, ExtKNTW18.isPlanarTruncation_of_composition hWO (hrural Po), heq,
+    ?_, ?_,
     U', I, ExtKNTW18.isPlanarTruncation_of_composition hWI (hrural Pi), Pi, C, hPi₀.symm ▸ hdisc, hn⟩
+  · change V(H) = _
+    rw [vertexSet_subgraphUnion, hV]
+  · change E(H) = _
+    rw [edgeSet_subgraphUnion h.1 hA, hE]
+
+/-- A normal disc containing the original inner cuff and all ring
+drawings produces an equally nested planar truncation. -/
+theorem nested_truncation_of_normal_disc
+    {S U : Society V E} {N : Neighborhood V E} (htr : ExtKNTW18.IsPlanarTruncation S U N)
+    (P : Presentation N) (hdisc : IsClosedDisc P.Δ₀)
+    {D : Set EuclideanPlane} (hD : IsClosedDisc D) (h₀D : P.Δ₀ ⊆ D) (hDΔ : D ⊆ P.Δ)
+    (hnormal : ∀ e ∈ E(N.G), (graphDrawingEdgeSet P.Γ e ∩ frontier D).Nonempty →
+      graphDrawingEdgeSet P.Γ e ⊆ frontier D)
+    (hne : {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D}.Nonempty)
+    {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C)
+    (hCD : ∀ j, graphDrawingSubgraphU P.Γ (C j) ⊆ D) :
+    ∃ W O, ExtKNTW18.IsPlanarTruncation S W O ∧
+      W.Ω.bar = {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ frontier D} ∧
+      ExtKNTW18.IsNestedSociety W s := by
+  obtain ⟨U', hcomp, _, _⟩ := htr.exists_composition
+  obtain ⟨Ω, φ, hφ, hΩ, hag⟩ := normal_disc_boundary_order P hD hne
+  obtain ⟨W, O, ht, heq, _, _, hn⟩ :=
+    nested_truncation_of_ordered_normal_disc hcomp P hdisc hD h₀D hDΔ hnormal hφ hΩ hag hC hCD
+  exact ⟨W, O, ht, heq ▸ hΩ, hn⟩
 
 end Paper2.ExtKNTW18Leaps

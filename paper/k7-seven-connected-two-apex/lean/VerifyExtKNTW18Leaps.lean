@@ -1,4 +1,5 @@
 import Paper2.ExtKNTW18Leaps
+import Paper2.ExtKNTW18Leaps.EndpointExample
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 

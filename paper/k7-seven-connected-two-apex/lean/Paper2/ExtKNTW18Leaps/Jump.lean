@@ -13,7 +13,7 @@ open Set Graph GraphMinor.GM09 Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E}
 
-private theorem clockwise_map_of_increasing {n : ℕ} {t : Fin n → V}
+theorem clockwise_map_of_increasing {n : ℕ} {t : Fin n → V}
     (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) {I : List (Fin n)}
     (hI : I.Pairwise (· < ·)) : S.Ω.IsClockwiseSeq (I.map t) := by
   apply ht.sublist

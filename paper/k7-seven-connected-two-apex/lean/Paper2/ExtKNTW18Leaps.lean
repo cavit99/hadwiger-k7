@@ -12,3 +12,6 @@ public import Paper2.ExtKNTW18Leaps.NormalBand
 public import Paper2.ExtKNTW18Leaps.CleanCuff
 public import Paper2.ExtKNTW18Leaps.InitialTruncation
 public import Paper2.ExtKNTW18Leaps.AugmentationShortcuts
+public import Paper2.ExtKNTW18Leaps.Exposure
+public import Paper2.ExtKNTW18Leaps.CutDepth
+import Paper2.ExtKNTW18Leaps.EndpointExample
