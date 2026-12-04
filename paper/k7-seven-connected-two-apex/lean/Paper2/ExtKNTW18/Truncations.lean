@@ -74,19 +74,92 @@ theorem IsNestedSociety.exists_vertex_off_boundary {s : ℕ} (h : IsNestedSociet
   exact ⟨v, ((hn.1 i).1.trans hc.1.1.2.1).vertexSet_mono hv.left_mem,
     fun hb => Set.disjoint_left.mp hd hv.left_mem (hc.2.1.symm ▸ hb)⟩
 
+/-- Each path of a cross meets the core of a rural composition. -/
+theorem cross_meets_core {P Q : Graph V E} (hcross : S.IsCross P Q)
+    (hc : S.IsComposition U N) (hr : N.IsRural) :
+    (V(P) ∩ V(U.G)).Nonempty ∧ (V(Q) ∩ V(U.G)).Nonempty := by
+  have h := (Society.OmegaPathsCross.isCrookedTransaction_pair S hcross).1
+  have enter {R : Graph V E} {a b : V} (hR : S.IsOmegaPathWithEnds R a b)
+      (hmem : R ∈ ({P, Q} : Set (Graph V E))) : (V(R) ∩ V(U.G)).Nonempty := by
+    by_contra hnone
+    exact forall_not_le_right_of_isCrookedTransaction hc hr h R hmem
+      (IsGraphSeparation.le_left_of_disjoint (IsGraphSeparation.symm hc.1.1) hR.1.le
+        (Set.disjoint_left.mpr fun x hxR hxU => hnone ⟨x, hxR, hxU⟩))
+  obtain ⟨_, a, b, c, d, hP, hQ, _⟩ := hcross
+  exact ⟨enter hP (by simp), enter hQ (by simp)⟩
+
+/-- A cross in a rural composition of breadth seven can be rerouted to have
+all its boundary vertices in any linked set of at least twelve outer roots. -/
+theorem cross_with_boundary_in_linked_set {P Q : Graph V E} (hcross : S.IsCross P Q)
+    (hc : S.IsComposition U N) (hn : N.HasBreadthGe 7)
+    {X : Set V} (hX : N.IsLinked X) (hcard : 12 ≤ X.ncard) :
+    ∃ A B, S.IsCross A B ∧ (V(A) ∪ V(B)) ∩ S.Ω.bar ⊆ X := by
+  classical
+  have hne : P ≠ Q := by
+    obtain ⟨hdis, a, b, c, d, hp, hq, ho⟩ := hcross
+    intro he
+    exact Set.disjoint_left.mp hdis hp.1.left_mem (he ▸ hp.1.left_mem)
+  obtain ⟨R, hR, hsize, hend, hclean⟩ := theorem_10_4_proof (p := 2)
+    (by decide) (by decide) hn hX hcard hc
+    (Society.OmegaPathsCross.isCrookedTransaction_pair S hcross).1 (by rw [ncard_pair hne])
+  have hfinite : R.Finite := by
+    by_contra hinf
+    rw [Set.Infinite.ncard hinf] at hsize
+    omega
+  obtain ⟨A, hA, B, hB, hAB, hpair⟩ := S.exists_crooked_pair_of_nonempty hR
+    ((ncard_pos hfinite).mp (by omega))
+  obtain ⟨_, _, hfence⟩ := hpair.1
+  obtain ⟨a, b, ha⟩ := hfence.1.1 A (by simp)
+  obtain ⟨c, d, hb⟩ := hfence.1.1 B (by simp)
+  have hdis := hfence.1.2 (show A ∈ ({A, B} : Set (Graph V E)) by simp)
+    (show B ∈ ({A, B} : Set (Graph V E)) by simp) hAB
+  have ends : S.transactionEnds ({A, B} : Set (Graph V E)) ⊆ {a, b, c, d} := by
+    rintro w ⟨L, rfl | rfl, t, h⟩
+    · rcases h.ends_eq S ha with ⟨rfl, _⟩ | ⟨_, rfl⟩ <;> simp
+    · rcases h.ends_eq S hb with ⟨rfl, _⟩ | ⟨_, rfl⟩ <;> simp
+  have side {v w : V} (hvw : ¬ Disjoint (S.Ω.interval v w)
+      (S.transactionEnds ({A, B} : Set (Graph V E)))) (ha' : a ∉ S.Ω.interval v w)
+      (hb' : b ∉ S.Ω.interval v w) : c ∈ S.Ω.interval v w ∨ d ∈ S.Ω.interval v w := by
+    obtain ⟨t, ht, he⟩ := Set.not_disjoint_iff.mp hvw
+    have hs : t = a ∨ t = b ∨ t = c ∨ t = d := by simpa using ends he
+    rcases hs with rfl | rfl | rfl | rfl
+    · exact (ha' ht).elim
+    · exact (hb' ht).elim
+    · exact Or.inl ht
+    · exact Or.inr ht
+  have hnper := hpair.2 A (by simp)
+  have hs₁ := side (fun hd => hnper ⟨by simp, a, b, ha, Or.inl hd⟩)
+    (fun h => h.1.2 (Or.inl rfl)) (fun h => h.1.2 (Or.inr rfl))
+  have hs₂ := side (fun hd => hnper ⟨by simp, a, b, ha, Or.inr hd⟩)
+    (fun h => h.1.2 (Or.inr rfl)) (fun h => h.1.2 (Or.inl rfl))
+  have hs := Set.disjoint_left.mp (S.Ω.disjoint_interval_swap a b)
+  have horder : S.Ω.Crosses a b c d := S.Ω.crosses_iff_interval.mpr (by
+    rcases hs₁ with h₁ | h₁ <;> rcases hs₂ with h₂ | h₂
+    · exact (hs h₁ h₂).elim
+    · exact Or.inl ⟨h₁, h₂⟩
+    · exact Or.inr ⟨h₁, h₂⟩
+    · exact (hs h₁ h₂).elim)
+  have includePath {L : Graph V E} {u v : V} (hL : L ∈ R) (hp : S.IsOmegaPathWithEnds L u v) :
+      V(L) ∩ S.Ω.bar ⊆ X := by
+    rintro z ⟨hz, hzbar⟩
+    by_cases hz' : z ∈ ({u, v} : Set V)
+    · rcases hz' with rfl | rfl
+      · exact hend (hp.mem_transactionEnds_left S hL)
+      · exact hend (hp.mem_transactionEnds_right S hL)
+    · have hd := hclean L hL
+      rw [hp.1.pathInternalVerts_eq] at hd
+      exact (Set.disjoint_left.mp hd ⟨hz, hz'⟩ hzbar).elim
+  refine ⟨A, B, ⟨hdis, a, b, c, d, ha, hb, horder⟩, ?_⟩
+  rw [union_inter_distrib_right]
+  exact union_subset (includePath hA ha) (includePath hB hb)
+
 /-- Each path of a cross meets every ring of a displayed nest. -/
 theorem cross_meets_each_ring {P Q : Graph V E} (hcross : S.IsCross P Q)
     (hc : S.IsComposition U N) (hr : N.IsRural) {D : Presentation N}
     {s : ℕ} {C : Fin s → Graph V E} (hn : N.IsNest D C) (i : Fin s) :
     (V(P) ∩ V(C i)).Nonempty ∧ (V(Q) ∩ V(C i)).Nonempty := by
-  have h := (Society.OmegaPathsCross.isCrookedTransaction_pair S hcross).1
   have enter {R : Graph V E} {a b : V} (hR : S.IsOmegaPathWithEnds R a b)
-      (hmem : R ∈ ({P, Q} : Set (Graph V E))) : (V(R) ∩ V(C i)).Nonempty := by
-    have hnot := forall_not_le_right_of_isCrookedTransaction hc hr h R hmem
-    have hcore : (V(R) ∩ V(U.G)).Nonempty := by
-      by_contra hnone
-      exact hnot (IsGraphSeparation.le_left_of_disjoint (IsGraphSeparation.symm hc.1.1) hR.1.le
-        (Set.disjoint_left.mpr fun x hxR hxU => hnone ⟨x, hxR, hxU⟩))
+      (hcore : (V(R) ∩ V(U.G)).Nonempty) : (V(R) ∩ V(C i)).Nonempty := by
     obtain ⟨x, hxR, hxU⟩ := hcore
     obtain ⟨T, hT⟩ := hR.1.exists_split_at hxR
     obtain ⟨Y, hTR, _, ha, _, _, _⟩ := hT
@@ -95,8 +168,9 @@ theorem cross_meets_each_ring {P Q : Graph V E} (hcross : S.IsCross P Q)
     obtain ⟨z, hz, hzi⟩ := nonempty_inter_circuit_of_isFromToPath_comp hc Subset.rfl hn i
       ⟨c, d, hF⟩
     exact ⟨z, hTR.vertexSet_mono (hFT.vertexSet_mono hz), hzi⟩
+  obtain ⟨hPc, hQc⟩ := cross_meets_core hcross hc hr
   obtain ⟨_, a, b, c, d, hP, hQ, _⟩ := hcross
-  exact ⟨enter hP (by simp), enter hQ (by simp)⟩
+  exact ⟨enter hP hPc, enter hQ hQc⟩
 
 /-- In an `s`-nested society, each path of a cross has at least `s - 1` vertices
 off the boundary, one on each ring strictly inside the outermost ring. -/

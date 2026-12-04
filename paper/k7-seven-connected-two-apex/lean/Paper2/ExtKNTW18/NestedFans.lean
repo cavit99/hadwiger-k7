@@ -4,6 +4,7 @@ public import Paper2.ExtKNTW18.Fans
 import Paper2.ExtKNTW18.WindmillPlacement
 import GraphMinor.GM02.DeletedComponents
 import GraphMinor.GM09.Section10
+import GraphMinor.GM09.Section10f
 import GraphMinor.GM09.Section10g
 import GraphMinor.GM11.Walks
 
@@ -155,6 +156,104 @@ theorem fan_arms_avoiding_ring_bound {U : Society V E} {N : Neighborhood V E}
   rw [hR] at hzR
   exact hzR.elim (fun hp => Set.disjoint_left.mp (Finset.mem_filter.mp hk).2 hp hzC)
     (fun hp => Set.disjoint_left.mp (Finset.mem_filter.mp hl).2 hp hzC)
+
+private theorem cross_avoiding_boundary_fan_hubs_left {s m : ℕ} (hs : 7 ≤ s) (hm : 15 ≤ m)
+    (hn : IsNestedSociety S s) {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (hf : IsFan S x y u v P Q) (hx : x ∈ S.Ω.bar) :
+    ∃ A B, S.IsCross A B ∧ Disjoint (V(A) ∪ V(B)) (({x, y} : Set V) ∩ S.Ω.bar) := by
+  classical
+  obtain ⟨U, N, hc, hr, hn, hbar⟩ := (hn.mono hs).exists_composition_disjoint_bar (by decide)
+  let bad := Finset.univ.filter fun i : Fin m => Disjoint V(P i) V(U.G)
+  have hbad : bad.card ≤ 3 := by
+    by_contra! hm
+    obtain ⟨i, hi, j, hj, A, B, hab, hV⟩ := cross_of_fan_blades hf bad hm
+    obtain ⟨z, hz, hzc⟩ := (cross_meets_core hab hc hr).1
+    rw [hV] at hz
+    exact hz.elim (fun h => Set.disjoint_left.mp (Finset.mem_filter.mp hi).2 h hzc)
+      (fun h => Set.disjoint_left.mp (Finset.mem_filter.mp hj).2 h hzc)
+  let good := Finset.univ \ bad
+  have hgood : 12 ≤ good.card := by
+    simp only [good, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
+    omega
+  let e := good.orderEmbOfCardLe hgood
+  let X := Set.range (u ∘ e)
+  have hu := hf.2.1 u (fun _ => Or.inl rfl)
+  have hXcard : X.ncard = 12 := by
+    rw [ncard_range_of_injective ((List.nodup_ofFn.mp hu.1).comp e.injective), Nat.card_fin]
+  have hfeet (i : Fin 12) : u (e i) ∈ N.Ω.bar :=
+    hc.2.1.symm ▸ hu.2.1 _ (List.mem_ofFn.mpr ⟨e i, rfl⟩)
+  have tail (i : Fin 12) : ∃ L : Graph V E, ∃ z ∈ N.Ω₀.bar,
+      V(L) ⊆ V(P (e i)) \ {x, y} ∧
+      IsFromToPathWithEnds N.G L N.Ω.bar N.Ω₀.bar (u (e i)) z := by
+    have hi := (Finset.mem_sdiff.mp (good.orderEmbOfCardLe_mem hgood i)).2
+    have hhit : ¬ Disjoint V(P (e i)) V(U.G) := fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    obtain ⟨z, hz, hzU⟩ := Set.not_disjoint_iff.mp hhit
+    have hzx : z ≠ x := fun he => Set.disjoint_left.mp hbar (he ▸ hzU) hx
+    have hp := (hf.2.2.1 (e i)).1
+    obtain ⟨L, R, hLP, _, hl, hR, _, hinter, _⟩ := hp.symm.exists_split_at hz
+    have hxl : x ∉ V(L) := by
+      intro hh
+      have h := show x ∈ V(L) ∩ V(R) from ⟨hh, hR.right_mem⟩
+      exact hzx (mem_singleton_iff.mp (hinter ▸ h)).symm
+    obtain ⟨a, ha, b, hb, T, hTL, ht⟩ := (hl.mono hp.le).exists_isFromToPathWithEnds
+      (hfeet i) hzU
+    have ha' : a = u (e i) := by
+      have h := (hf.2.2.1 (e i)).2.2.2.2.1
+        ⟨hLP.vertexSet_mono (hTL.vertexSet_mono ht.1.left_mem), hc.2.1 ▸ ha⟩
+      exact h.resolve_left (fun he => hxl (he ▸ hTL.vertexSet_mono ht.1.left_mem))
+    subst a
+    have hb' : b ∈ V(N.G) := by
+      obtain ⟨w, hwT, hwN, hwU⟩ := exists_mem_inter_of_isGraphPathWithEnds
+        (IsGraphSeparation.symm hc.1.1) ht.1 (N.bar_subset (hfeet i)) hb
+      have he : w = b := mem_singleton_iff.mp
+        (ht.2.2 ▸ (show w ∈ V(T) ∩ V(U.G) from ⟨hwT, hwU⟩))
+      exact he ▸ hwN
+    have htN : T ≤ N.G := ht.1.le_right_of_inter_subset hc.1.1
+      (fun w hw => ht.2.2 ▸ (show w ∈ V(T) ∩ V(U.G) from ⟨hw.1, hw.2.1⟩))
+      (N.bar_subset (hfeet i)) hb'
+    have hb₀ : b ∈ N.Ω₀.bar := hc.2.2.1.symm ▸ (hc.2.2.2.symm ▸ ⟨hb, hb'⟩)
+    have hinner : V(T) ∩ N.Ω₀.bar = {b} := by
+      refine Subset.antisymm (fun w hw => ht.2.2 ▸ ?_) (singleton_subset_iff.mpr ⟨ht.1.right_mem, hb₀⟩)
+      exact ⟨hw.1, U.bar_subset (hc.2.2.1 ▸ hw.2)⟩
+    have hTp : V(T) ⊆ V(P (e i)) := hTL.vertexSet_mono.trans hLP.vertexSet_mono
+    refine ⟨T, b, hb₀, fun w hw => ?_, ht.1.of_le htN, ht.2.1, hinner⟩
+    exact ⟨hTp hw, ((hf.2.2.1 (e i)).2.2.1 ⟨hTp hw, fun he => hxl (he ▸ hTL.vertexSet_mono hw)⟩).2⟩
+  choose L z hz hsub hL using tail
+  have hX : N.IsLinked X := by
+    refine ⟨range_subset_iff.mpr hfeet, fun i => L (Fin.cast hXcard i), ?_, ?_⟩
+    · intro i
+      exact ⟨_, mem_range_self (Fin.cast hXcard i), _, hz _, hL _⟩
+    · intro i j hij
+      have he : e (Fin.cast hXcard i) ≠ e (Fin.cast hXcard j) :=
+        e.injective.ne ((Fin.cast_injective hXcard).ne hij)
+      exact (hf.2.2.2 he).mono
+        ((hsub _).trans (sdiff_subset_sdiff_left subset_union_left))
+        ((hsub _).trans (sdiff_subset_sdiff_left subset_union_left))
+  obtain ⟨_, _, _, _, A, B, hab, _⟩ :=
+    cross_of_fan_blades hf Finset.univ (by simpa using (show 4 ≤ m by omega))
+  obtain ⟨C, D, hcd, hsub⟩ := cross_with_boundary_in_linked_set hab hc hn hX hXcard.ge
+  refine ⟨C, D, hcd, Set.disjoint_left.mpr ?_⟩
+  rintro w hw ⟨wh, hwb⟩
+  obtain ⟨i, rfl⟩ := hsub ⟨hw, hwb⟩
+  exact (hf.2.2.1 (e i)).2.2.2.2.2.2.1 wh
+
+/-- The feet of a large boundary-hub fan can support a cross avoiding
+every boundary hub. The two paths can still meet an interior hub. -/
+theorem cross_avoiding_boundary_fan_hubs {s m : ℕ} (hs : 7 ≤ s) (hm : 15 ≤ m)
+    (hn : IsNestedSociety S s) {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (hf : IsFan S x y u v P Q) (hxy : x ∈ S.Ω.bar ∨ y ∈ S.Ω.bar) :
+    ∃ A B, S.IsCross A B ∧ Disjoint (V(A) ∪ V(B)) (({x, y} : Set V) ∩ S.Ω.bar) := by
+  rcases hxy with hx | hy
+  · exact cross_avoiding_boundary_fan_hubs_left hs hm hn hf hx
+  · have hf' : IsFan S y x v u Q P := by
+      refine ⟨hf.1.symm, fun a ha => hf.2.1 a (fun i => (ha i).symm), ?_, ?_⟩
+      · intro i
+        obtain ⟨hp, hq, hpv, hqv, hpb, hqb, hu, hv⟩ := hf.2.2.1 i
+        simpa only [pair_comm y x] using And.intro hq ⟨hp, hqv, hpv, hqb, hpb, hv, hu⟩
+      · intro i j hij
+        simpa only [union_comm (V(Q i)) (V(P i)), union_comm (V(Q j)) (V(P j)), pair_comm y x]
+          using hf.2.2.2 hij
+    simpa only [pair_comm y x] using cross_avoiding_boundary_fan_hubs_left hs hm hn hf' hy
 
 /-- A sufficiently large fan with a common foot on each blade cannot have its
 blades in distinct components off `Z` if the society has at least three rings.
