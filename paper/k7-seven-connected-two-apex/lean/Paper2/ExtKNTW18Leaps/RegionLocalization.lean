@@ -1935,4 +1935,387 @@ theorem RimCross.lift_across_two_borders {S : Society V E} {H K : Graph V E} {p 
     preserve (hDQ' ▸ hEQ) (hDQ' ▸ hEQV) hDHq hEQ'.2,
     hEKp, hEKq⟩
 
+private theorem orbit_clockwise {Ω : CyclicPerm V} {L : List V} (h : Ω.IsOrbitList L) :
+    Ω.IsClockwiseSeq L := by
+  refine ⟨h.1, fun v hv => h.2.2.1 ▸ hv, fun i hi => ⟨1, le_rfl, ?_, ?_, ?_⟩⟩
+  · rw [Function.iterate_one]
+    exact h.2.2.2 i hi
+  · exact List.getElem_mem _
+  · intro j hj hj' _
+    omega
+
+private theorem orbit_of_clockwise {Ω : CyclicPerm V} {L : List V}
+    (h : Ω.IsClockwiseSeq L) (hL : L ≠ []) (hbar : {x | x ∈ L} = Ω.bar) :
+    Ω.IsOrbitList L := by
+  refine ⟨h.1, hL, hbar, fun i hi => ?_⟩
+  obtain ⟨n, hn, he, _, hmin⟩ := h.2.2 i hi
+  have hn₁ : n = 1 := by
+    by_contra heb
+    apply hmin 1 le_rfl (by omega)
+    rw [hbar]
+    exact Ω.iterate_mem 1 (h.2.1 _ (List.getElem_mem hi))
+  simpa [hn₁] using he
+
+private theorem orbit_append_comm {Ω : CyclicPerm V} {A B : List V}
+    (h : Ω.IsOrbitList (A ++ B)) : Ω.IsOrbitList (B ++ A) := by
+  refine orbit_of_clockwise (orbit_clockwise h).append_comm ?_ ?_
+  · exact fun he => (h.2.1 (by
+      have hZ := List.append_eq_nil_iff.mp he
+      rw [hZ.1, hZ.2]
+      rfl))
+  · rw [← h.2.2.1]
+    ext x
+    simp [or_comm]
+
+private theorem orbit_iterate_getElem {Ω : CyclicPerm V} {L : List V} (hL : Ω.IsOrbitList L)
+    {i : ℕ} (hi : i < L.length) (n : ℕ) :
+    (Ω.toFun^[n]) (L[i]) = L[(i + n) % L.length]'(Nat.mod_lt _ (by omega)) := by
+  induction n with
+  | zero => simp [Nat.mod_eq_of_lt hi]
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih, hL.2.2.2]
+    congr 1
+    rw [Nat.mod_add_mod]
+    rw [Nat.add_assoc]
+
+private theorem intervalList_eq_middle_of_orbit {Ω : CyclicPerm V} {a b : V} {A B C : List V}
+    (h : Ω.IsOrbitList (A ++ [a] ++ B ++ [b] ++ C)) (ha : a ∈ Ω.bar) (hb : b ∈ Ω.bar) :
+    Ω.intervalList ha hb = B := by
+  let L := A ++ [a] ++ B ++ [b] ++ C
+  let i := A.length
+  let j := A.length + 1 + B.length
+  have hlen : L.length = j + 1 + C.length := by simp [L, j]; omega
+  have hi : i < L.length := by dsimp [i, j] at *; omega
+  have hj : j < L.length := by omega
+  have hi' : L[i] = a := by simp [L, i, List.getElem_append_right]
+  have hj' : L[j] = b := by
+    let M := A ++ [a] ++ B
+    have hm : M.length = j := by simp [M, j]; omega
+    change ((M ++ [b]) ++ C)[j]'hj = b
+    rw [List.getElem_append_left (by simp [hm])]
+    rw [List.getElem_append_right (by rw [hm])]
+    simp only [hm, Nat.sub_self, List.getElem_cons_zero]
+  have step (n : ℕ) (hn : n ≤ j - i) :
+      (Ω.toFun^[n]) a = L[i + n]'(by omega) := by
+    have e := orbit_iterate_getElem (L := L) h hi n
+    simpa [hi', Nat.mod_eq_of_lt (show i + n < L.length by omega)] using e
+  have hstep : Ω.hitStep ha hb = j - i := by
+    have hj₁ : 1 ≤ j - i := by dsimp [i, j]; omega
+    rcases lt_trichotomy (Ω.hitStep ha hb) (j - i) with hlt | he | hgt
+    · have hp := (step _ hlt.le).symm.trans (Ω.iterate_hitStep ha hb)
+      have he := nodup_getElem_inj h.1 (show i + Ω.hitStep ha hb < L.length by omega) hj (hp.trans hj'.symm)
+      omega
+    · exact he
+    · have hh := step (j - i) le_rfl
+      have hjk : L[i + (j - i)]'(by omega) = L[j]'hj := by congr 1; omega
+      exact (Ω.iterate_ne_of_lt_hitStep ha hb hj₁ hgt ((hh.trans hjk).trans hj')).elim
+  have hlen' : (Ω.intervalList ha hb).length = B.length := by
+    rw [Ω.length_intervalList, hstep]
+    dsimp [i, j]
+    omega
+  refine List.ext_getElem hlen' fun k hk hkB => ?_
+  have hn : k + 1 ≤ j - i := by dsimp [i, j]; omega
+  have get : L[i + (k + 1)]'(by omega) = B[k]'hkB := by
+    dsimp [L, i]
+    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+      List.getElem_append_right (by simp)]
+    congr 1
+    simp only [List.length_append, List.length_singleton]
+    omega
+  rw [Ω.getElem_intervalList ha hb hk, step (k + 1) hn, get]
+
+private theorem intervalList_decomposition {Ω : CyclicPerm V} {s a b t : V}
+    (hs : s ∈ Ω.bar) (ha : a ∈ Ω.bar) (hb : b ∈ Ω.bar) (ht : t ∈ Ω.bar)
+    (hc : Ω.IsClockwiseSeq [s, a, b, t]) :
+    Ω.intervalList hs ht = Ω.intervalList hs ha ++ [a] ++ Ω.intervalList ha hb ++ [b] ++
+      Ω.intervalList hb ht := by
+  have hst : s ≠ t := by
+    intro e
+    have h := hc.1
+    simp [e] at h
+  have hsb : s ≠ b := by
+    intro e
+    have h := hc.1
+    simp [e] at h
+  obtain ⟨L, hL, hstart⟩ := Ω.exists_isOrbitList_starting_at hs
+  cases L with
+  | nil => exact (hL.2.1 rfl).elim
+  | cons x L =>
+    have hex : x = s := hstart (Nat.zero_lt_succ _)
+    subst x
+    have htL : t ∈ L := by
+      have hfull : t ∈ ({v | v ∈ s :: L} : Set V) := hL.2.2.1.symm ▸ ht
+      exact (List.mem_cons.mp hfull).resolve_left hst.symm
+    obtain ⟨D, E, hDE⟩ := List.mem_iff_append.mp htL
+    rw [hDE] at hL
+    have hD : Ω.intervalList hs ht = D :=
+      intervalList_eq_middle_of_orbit (A := []) (C := E) (by simpa [List.append_assoc] using hL) hs ht
+    have hbt : b ∈ Ω.interval s t :=
+      Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
+    have hbD : b ∈ D := hD ▸ (Ω.mem_intervalList_iff hs ht hst b).mpr hbt
+    obtain ⟨F, H, hFH⟩ := List.mem_iff_append.mp hbD
+    rw [hFH] at hD hL
+    have hF : Ω.intervalList hs hb = F := intervalList_eq_middle_of_orbit
+      (A := []) (C := H ++ [t] ++ E) (by simpa [List.append_assoc] using hL) hs hb
+    have hab : a ∈ Ω.interval s b :=
+      Ω.mem_interval_of_lt hc (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp)
+    have haF : a ∈ F := hF ▸ (Ω.mem_intervalList_iff hs hb hsb a).mpr hab
+    obtain ⟨I, J, hIJ⟩ := List.mem_iff_append.mp haF
+    rw [hIJ] at hD hL
+    have hI : Ω.intervalList hs ha = I :=
+      intervalList_eq_middle_of_orbit (A := []) (C := J ++ [b] ++ H ++ [t] ++ E)
+        (by simpa [List.append_assoc] using hL) hs ha
+    have hJ : Ω.intervalList ha hb = J :=
+      intervalList_eq_middle_of_orbit (A := [s] ++ I) (C := H ++ [t] ++ E)
+        (by simpa [List.append_assoc] using hL) ha hb
+    have hH : Ω.intervalList hb ht = H :=
+      intervalList_eq_middle_of_orbit (A := [s] ++ I ++ [a] ++ J) (C := E)
+        (by simpa [List.append_assoc] using hL) hb ht
+    simpa [hI, hJ, hH, List.append_assoc] using hD
+
+/-- On a retained subarc, splitting a society does not change the
+list of vertices between two points in the original clockwise order. -/
+theorem splitCyclicPerm_inside_intervalList_eq {S : Society V E} {P : Graph V E} {s t a b : V}
+    (hs : s ∈ S.Ω.bar) (ht : t ∈ S.Ω.bar) (hst : s ≠ t)
+    (hP : IsGraphPathWithEnds S.G P s t) (hPB : Disjoint (V(P) \ {s, t}) S.Ω.bar)
+    (ha : a ∈ S.Ω.bar) (hb : b ∈ S.Ω.bar)
+    (ha' : a ∈ (splitCyclicPerm S hs ht hst hP hPB).bar)
+    (hb' : b ∈ (splitCyclicPerm S hs ht hst hP hPB).bar)
+    (hc : S.Ω.IsClockwiseSeq [s, a, b, t]) :
+    (splitCyclicPerm S hs ht hst hP hPB).intervalList ha' hb' = S.Ω.intervalList ha hb := by
+  have ho := isOrbitList_splitList S hs ht hst hP hPB
+  rw [splitList, intervalList_decomposition hs ha hb ht hc] at ho
+  apply intervalList_eq_middle_of_orbit
+    (A := (pathWalkTS hP).support ++ S.Ω.intervalList hs ha) (C := S.Ω.intervalList hb ht)
+  simpa only [List.append_assoc] using ho
+
+/-- In the split cyclic order, the arc going around the other way
+between two points of the retained gap has three successive pieces.
+It consists of the two original end arcs with the separating path
+between them, taken from the right foot back to the left foot. -/
+theorem splitCyclicPerm_outside_intervalList_eq {S : Society V E} {P : Graph V E} {s t a b : V}
+    (hs : s ∈ S.Ω.bar) (ht : t ∈ S.Ω.bar) (hst : s ≠ t)
+    (hP : IsGraphPathWithEnds S.G P s t) (hPB : Disjoint (V(P) \ {s, t}) S.Ω.bar)
+    (ha : a ∈ S.Ω.bar) (hb : b ∈ S.Ω.bar)
+    (ha' : a ∈ (splitCyclicPerm S hs ht hst hP hPB).bar)
+    (hb' : b ∈ (splitCyclicPerm S hs ht hst hP hPB).bar)
+    (hc : S.Ω.IsClockwiseSeq [s, a, b, t]) :
+    (splitCyclicPerm S hs ht hst hP hPB).intervalList hb' ha' =
+      S.Ω.intervalList hb ht ++ (pathWalkTS hP).support ++ S.Ω.intervalList hs ha := by
+  have ho := isOrbitList_splitList S hs ht hst hP hPB
+  rw [splitList, intervalList_decomposition hs ha hb ht hc] at ho
+  have ho' : (splitCyclicPerm S hs ht hst hP hPB).IsOrbitList
+      (((pathWalkTS hP).support ++ S.Ω.intervalList hs ha ++ [a] ++ S.Ω.intervalList ha hb) ++
+        ([b] ++ S.Ω.intervalList hb ht)) := by
+    simpa only [List.append_assoc] using ho
+  apply intervalList_eq_middle_of_orbit (A := []) (C := S.Ω.intervalList ha hb)
+  simpa only [List.nil_append, List.append_assoc] using orbit_append_comm ho'
+
+/-- The cyclic list of the strip outside its only bordering bump. -/
+noncomputable def stripOrbitOuter {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (j : Fin n) : List V :=
+  (pathWalkTS (hp j).1.1.symm).support ++ S.Ω.intervalList (hp j).1.2.2.2 (hp j).1.2.2.1
+
+/-- The cyclic list of the strip inside its only bordering bump. -/
+noncomputable def stripOrbitInner {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (j : Fin n) : List V :=
+  (pathWalkTS (hp j).1.1).support ++ S.Ω.intervalList (hp j).1.2.2.1 (hp j).1.2.2.2
+
+/-- The cyclic list of the strip between its two bordering bumps, with the outer bump indexed first. -/
+noncomputable def stripOrbitBetween {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (j k : Fin n) : List V :=
+  (pathWalkTS (hp k).1.1.symm).support ++ S.Ω.intervalList (hp k).1.2.2.2 (hp j).1.2.2.2 ++
+    (pathWalkTS (hp j).1.1).support ++ S.Ω.intervalList (hp j).1.2.2.1 (hp k).1.2.2.1
+
+/-- The strip orbit starts along the inner bordering bump if that
+bump is present. Otherwise it starts backwards along the outer bump.
+The two arcs between adjacent bordering bumps retain their original
+clockwise order. -/
+noncomputable def stripOrbit {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (i : Fin (n + 1)) : List V :=
+  if h : n = 0 then []
+  else if hi : i.val = 0 then
+    stripOrbitOuter hp ⟨0, Nat.pos_of_ne_zero h⟩
+  else if hj : i.val = n then
+    stripOrbitInner hp ⟨n - 1, by omega⟩
+  else
+    stripOrbitBetween hp ⟨i.val - 1, by have := i.isLt; omega⟩
+      ⟨i.val, by have := i.isLt; omega⟩
+
+private theorem intervalList_congr {Ω Ω' : CyclicPerm V} (h : Ω = Ω')
+    {a b : V} {ha : a ∈ Ω.bar} {hb : b ∈ Ω.bar}
+    {ha' : a ∈ Ω'.bar} {hb' : b ∈ Ω'.bar} :
+    Ω.intervalList ha hb = Ω'.intervalList ha' hb' := by
+  subst Ω'
+  rfl
+
+/-- Recursive strip localisation with the exact cyclic order on the boundary contacts. -/
+theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
+    (P : Fin n → Graph V E) (u v : Fin n → V) (hc : S.IsKConnected 4)
+    (hp : ∀ i, IsBump S (P i) (u i) (v i))
+    (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (horder : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i, u j, v j, v i])
+    (hno : ∀ i (Q : Graph V E) (a b : V), IsGraphPathWithEnds S.G Q a b →
+      Disjoint V(Q) V(P i) → a ∈ S.Ω.interval (v i) (u i) → b ∈ S.Ω.interval (u i) (v i) →
+      False)
+    (hnr : ¬ S.IsRuralSociety) :
+    ∃ (i : Fin (n + 1)) (T : Society V E), T.G ≤ S.G ∧ T.IsKConnected 4 ∧
+      S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar ∧ (n = 0 → T = S) ∧
+      (n ≠ 0 → T.Ω.IsOrbitList (stripOrbit hp i)) ∧ ∃ A B, T.IsCross A B := by
+  induction n generalizing S with
+  | zero =>
+    refine ⟨0, S, le_rfl, hc, inter_subset_left, fun _ => rfl, fun h => (h rfl).elim, ?_⟩
+    by_contra! h
+    apply hnr
+    apply S.theorem_2_4_proof (fun i hi => hc i (by omega))
+    · exact fun ⟨A, B, hAB⟩ => h A B hAB
+    · rintro ⟨X, Y, Z, htripod⟩
+      obtain ⟨A, B, hsep, _⟩ := (theorem_2_3_proof S htripod).resolve_left
+        (fun ⟨C, D, hCD⟩ => h C D hCD)
+      exact hc 3 (by decide) A B hsep.1
+  | succ n ih =>
+    let s := u 0
+    let t := v 0
+    have hs : s ∈ S.Ω.bar := (hp 0).1.2.2.1
+    have ht : t ∈ S.Ω.bar := (hp 0).1.2.2.2
+    have hst : s ≠ t := (hp 0).1.2.1
+    have hP := (hp 0).1.1
+    have hPB : Disjoint (V(P 0) \ {s, t}) S.Ω.bar :=
+      Set.disjoint_left.mpr fun _ hw hb => hw.2 ((hp 0).2 ⟨hw.1, hb⟩)
+    have hPB' : Disjoint (V(P 0) \ {t, s}) S.Ω.bar := pair_comm s t ▸ hPB
+    obtain ⟨U, W, hsep, hI, hΩU, hΩW, hcU, hcW⟩ := exists_split_societies_of_no_jump
+      hc hs ht hst hP hPB hPB'
+      (fun Q a b hQ hd ha hb => hno 0 Q b a hQ.symm hd hb ha)
+    have hleU := hsep.1.trans restrict_le
+    have hleW := hsep.2.1.trans restrict_le
+    have hUbar : U.Ω.bar = S.Ω.interval s t ∪ V(P 0) :=
+      (congrArg CyclicPerm.bar hΩU).trans (splitCyclicPerm_bar S hs ht hst hP hPB)
+    have hWbar : W.Ω.bar = S.Ω.interval t s ∪ V(P 0) :=
+      (congrArg CyclicPerm.bar hΩW).trans (splitCyclicPerm_bar S ht hs hst.symm hP.symm hPB')
+    have hUambient := ambient_boundary_in_split hs ht hst hP hI hUbar hWbar
+    have hWambient := ambient_boundary_in_split ht hs hst.symm hP.symm
+      ((inter_comm _ _).trans hI) hWbar hUbar
+    have ord (j : Fin n) : S.Ω.IsClockwiseSeq [s, u j.succ, v j.succ, t] :=
+      horder 0 j.succ (by simp)
+    have hpU (j : Fin n) : IsBump U (P j.succ) (u j.succ) (v j.succ) :=
+      bump_in_inside_split hs ht hst hP hPB hsep hI hΩU (hp j.succ)
+        (hd (Fin.succ_ne_zero j)) (ord j)
+    rcases exists_cross_in_split_of_not_rural hs ht hst hP hPB hPB' hsep hI hΩU hΩW hcU hcW hnr
+      with hcross | hcross
+    · have hnrU : ¬ U.IsRuralSociety := by
+        rintro ⟨I, hI, _, hR⟩
+        obtain ⟨A, B, hAB⟩ := hcross
+        exact not_omegaPathsCross_of_isRural hR hAB
+      obtain ⟨r, T, hT, hcT, hTbar, hTzero, hTord, hTc⟩ := ih U (P ∘ Fin.succ) (u ∘ Fin.succ)
+        (v ∘ Fin.succ) hcU hpU (fun _ _ h => hd ((Fin.succ_injective _).ne h))
+        (fun i j hij => clockwise_of_inside_split hs ht hst hP hPB hΩU (ord i)
+          (horder i.succ j.succ (Fin.succ_lt_succ_iff.mpr hij)))
+        (fun i _ _ _ hQ hDQ ha hb =>
+          no_jump_in_inside_split hs ht hst hP hPB hleU hΩU (hd (Fin.succ_ne_zero i)) (ord i)
+            (hno i.succ) hQ hDQ ha hb) hnrU
+      refine ⟨r.succ, T, hT.trans hleU, hcT, fun x hx =>
+        hTbar ⟨hUambient ⟨hx.1, hT.vertexSet_mono hx.2⟩, hx.2⟩,
+        (fun h => (Nat.succ_ne_zero n h).elim), fun _ => ?_, hTc⟩
+      by_cases hn : n = 0
+      · subst n
+        rw [hTzero rfl, hΩU]
+        have hr : r = 0 := Fin.eq_zero r
+        subst r
+        simpa [stripOrbit, stripOrbitInner, splitList] using isOrbitList_splitList S hs ht hst hP hPB
+      have hsu (j : Fin n) : u j.succ ∈ (splitCyclicPerm S hs ht hst hP hPB).bar :=
+        hΩU ▸ (hpU j).1.2.2.1
+      have hsv (j : Fin n) : v j.succ ∈ (splitCyclicPerm S hs ht hst hP hPB).bar :=
+        hΩU ▸ (hpU j).1.2.2.2
+      have hi (j : Fin n) :
+          U.Ω.intervalList (hpU j).1.2.2.1 (hpU j).1.2.2.2 =
+            S.Ω.intervalList (hp j.succ).1.2.2.1 (hp j.succ).1.2.2.2 := by
+        exact (intervalList_congr hΩU).trans
+          (splitCyclicPerm_inside_intervalList_eq hs ht hst hP hPB
+            (hp j.succ).1.2.2.1 (hp j.succ).1.2.2.2 (hsu j) (hsv j) (ord j))
+      have hout (j : Fin n) :
+          U.Ω.intervalList (hpU j).1.2.2.2 (hpU j).1.2.2.1 =
+            S.Ω.intervalList (hp j.succ).1.2.2.2 ht ++ (pathWalkTS hP).support ++
+              S.Ω.intervalList hs (hp j.succ).1.2.2.1 := by
+        exact (intervalList_congr hΩU).trans
+          (splitCyclicPerm_outside_intervalList_eq hs ht hst hP hPB
+            (hp j.succ).1.2.2.1 (hp j.succ).1.2.2.2 (hsu j) (hsv j) (ord j))
+      have hin (j k : Fin n) (hjk : j < k) :
+          U.Ω.intervalList (hpU j).1.2.2.1 (hpU k).1.2.2.1 =
+            S.Ω.intervalList (hp j.succ).1.2.2.1 (hp k.succ).1.2.2.1 ∧
+          U.Ω.intervalList (hpU k).1.2.2.2 (hpU j).1.2.2.2 =
+            S.Ω.intervalList (hp k.succ).1.2.2.2 (hp j.succ).1.2.2.2 := by
+        -- The endpoints of either arc occur, in the indicated order,
+        -- strictly between s and t.
+        have hnest := horder j.succ k.succ (Fin.succ_lt_succ_iff.mpr hjk)
+        have before {x y z : V} (ho : S.Ω.IsClockwiseSeq [s, x, z, t])
+            (hz : y ∈ S.Ω.interval x z) :
+            S.Ω.IsClockwiseSeq [s, x, y, t] ∧ S.Ω.IsClockwiseSeq [s, y, z, t] := by
+          have hxo := S.Ω.isClockwise4_iff_interval.mp (show S.Ω.IsClockwise4 s x z t from ho)
+          have hy := OrderedLinkage.inside_interval_mono ho hz
+          have h₁ : S.Ω.IsClockwise4 s x y t := S.Ω.isClockwise4_iff_interval.mpr
+            ⟨S.Ω.mem_interval_left_of_mem_interval_right hxo.1 hz, S.Ω.mem_interval_rotate_left hy⟩
+          have h₂ : S.Ω.IsClockwise4 s y z t := S.Ω.isClockwise4_iff_interval.mpr
+            ⟨S.Ω.interval_subset_interval_right hxo.1 hz, hxo.2⟩
+          exact ⟨h₁, h₂⟩
+        have hl := (before (ord j) (S.Ω.mem_interval_of_lt hnest (i₁ := 0) (i₂ := 1) (i₃ := 3)
+          (by decide) (by decide) (by simp))).1
+        have hr := (before (ord j) (S.Ω.mem_interval_of_lt hnest (i₁ := 0) (i₂ := 2) (i₃ := 3)
+          (by decide) (by decide) (by simp))).2
+        exact ⟨(intervalList_congr hΩU).trans
+          (splitCyclicPerm_inside_intervalList_eq hs ht hst hP hPB
+            (hp j.succ).1.2.2.1 (hp k.succ).1.2.2.1 (hsu j) (hsu k) hl),
+          (intervalList_congr hΩU).trans
+            (splitCyclicPerm_inside_intervalList_eq hs ht hst hP hPB
+              (hp k.succ).1.2.2.2 (hp j.succ).1.2.2.2 (hsv k) (hsv j) hr)⟩
+      have hEq : stripOrbit hpU r = stripOrbit hp r.succ := by
+        have hn' : n + 1 ≠ 0 := Nat.succ_ne_zero n
+        by_cases hr : r.val = 0
+        · have hR : r = 0 := Fin.ext hr
+          subst r
+          let j : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+          have hne : 1 ≠ n + 1 := by omega
+          simp only [stripOrbit, dite_eq_right hn, dite_eq_right hn', Fin.val_zero, ↓reduceDIte,
+            Fin.val_succ, Nat.zero_add, dite_eq_right Nat.one_ne_zero, dite_eq_right hne]
+          have h0 : (⟨1 - 1, by omega⟩ : Fin (n + 1)) = 0 := Fin.ext (by simp)
+          rw [h0]
+          change stripOrbitOuter hpU j = stripOrbitBetween hp 0 j.succ
+          unfold stripOrbitOuter stripOrbitBetween
+          rw [List.append_assoc, List.append_assoc, hout j]
+          simp only [List.append_assoc]
+          rfl
+        · by_cases hrn : r.val = n
+          · let j : Fin n := ⟨n - 1, by omega⟩
+            have he : (⟨n + 1 - 1, by omega⟩ : Fin (n + 1)) = j.succ := by
+              apply Fin.ext
+              change n + 1 - 1 = n - 1 + 1
+              omega
+            have hne : r.val + 1 = n + 1 := by omega
+            simp only [stripOrbit, dite_eq_right hn, dite_eq_right hn', dite_eq_right hr, dite_eq_left hrn,
+              Fin.val_succ, dite_eq_right (Nat.succ_ne_zero _), dite_eq_left hne]
+            rw [he]
+            change stripOrbitInner hpU j = stripOrbitInner hp j.succ
+            unfold stripOrbitInner
+            rw [hi j]
+            rfl
+          · let j : Fin n := ⟨r.val - 1, by have := r.isLt; omega⟩
+            let k : Fin n := ⟨r.val, by have := r.isLt; omega⟩
+            have hjk : j < k := by change r.val - 1 < r.val; omega
+            have hej : (⟨r.val + 1 - 1, by have := r.succ.isLt; omega⟩ : Fin (n + 1)) = j.succ :=
+              Fin.ext (by change r.val + 1 - 1 = r.val - 1 + 1; omega)
+            have hek : (⟨r.val + 1, by have := r.isLt; omega⟩ :
+                Fin (n + 1)) = k.succ := rfl
+            have ⟨h₁, h₂⟩ := hin j k hjk
+            have hne : r.val + 1 ≠ n + 1 := by omega
+            simp only [stripOrbit, dite_eq_right hn, dite_eq_right hn', dite_eq_right hr,
+              dite_eq_right hrn, Fin.val_succ, dite_eq_right (Nat.succ_ne_zero _), dite_eq_right hne]
+            rw [hej, hek]
+            change stripOrbitBetween hpU j k = stripOrbitBetween hp j.succ k.succ
+            unfold stripOrbitBetween
+            rw [h₂, h₁]
+            rfl
+      exact hEq ▸ hTord hn
+    · refine ⟨0, W, hleW, hcW, hWambient, (fun h => (Nat.succ_ne_zero n h).elim), fun _ => ?_, hcross⟩
+      rw [hΩW]
+      simpa [stripOrbit, stripOrbitOuter, splitList] using isOrbitList_splitList S ht hs hst.symm hP.symm hPB'
+
 end Paper2.ExtKNTW18Leaps
