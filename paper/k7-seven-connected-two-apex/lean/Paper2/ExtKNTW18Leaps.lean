@@ -11,3 +11,4 @@ public import Paper2.ExtKNTW18Leaps.BandReindex
 public import Paper2.ExtKNTW18Leaps.NormalBand
 public import Paper2.ExtKNTW18Leaps.CleanCuff
 public import Paper2.ExtKNTW18Leaps.InitialTruncation
+public import Paper2.ExtKNTW18Leaps.AugmentationShortcuts
