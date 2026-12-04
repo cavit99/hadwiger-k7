@@ -125,7 +125,7 @@ theorem kntwlarge_1_8_deep_of_nonrural_truncation
   · obtain ⟨U, N, htr, hd⟩ := hdepth
     have hnr := not_rural_truncation_of_cosmopolitan hk (fun j hj => hc j (by omega)) hcos htr
     obtain ⟨W, O, hWO, hWn, hWd⟩ := restore hs hc hn htr hd hnr
-    rcases classify W (hWO.connected hc) (hcos.truncation hk hWO) hWd with hr | ho
+    rcases classify W hs (hWO.connected hc) (hcos.truncation hk hWO) hWn hWd with hr | ho
     · obtain ⟨O', hcomp, hr'⟩ := hWO.exists_composition_with_same_core
       exact Or.inl (nearlyRural_of_nearlyRural_core (fun j hj => hc j (by omega)) hcomp hr' hr)
     · exact Or.inr (Or.inr ⟨W, O, hWO, hWn, ho⟩)

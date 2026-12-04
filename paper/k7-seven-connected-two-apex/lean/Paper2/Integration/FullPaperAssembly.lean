@@ -46,29 +46,29 @@ theorem corollary_1_4_of_kntw18 (hKNTW18 : KNTWlarge_1_8) :
           IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G)) :=
   corollary_1_4_of_highTangle_unconditional (theorem_4_9_of_kntw18 hKNTW18)
 
-theorem theorem_1_1_of_bounded (hbounded : BoundedDepthCosmopolitanClassification) :
+theorem theorem_1_1 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n → IsTwoApex G :=
-  theorem_1_1_of_kntw18 (kntwlarge_1_8_of_bounded hbounded)
+  theorem_1_1_of_kntw18 kntwlarge_1_8_unconditional
 
-theorem corollary_1_2_of_bounded (hbounded : BoundedDepthCosmopolitanClassification) :
+theorem corollary_1_2 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇ :=
-  corollary_1_2_of_kntw18 (kntwlarge_1_8_of_bounded hbounded)
+  corollary_1_2_of_kntw18 kntwlarge_1_8_unconditional
 
-theorem corollary_1_3_of_bounded (hbounded : BoundedDepthCosmopolitanClassification)
+theorem corollary_1_3
     (h4CT : ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇ :=
-  corollary_1_3_of_kntw18 (kntwlarge_1_8_of_bounded hbounded) h4CT
+  corollary_1_3_of_kntw18 kntwlarge_1_8_unconditional h4CT
 
-theorem corollary_1_4_of_bounded (hbounded : BoundedDepthCosmopolitanClassification) :
+theorem corollary_1_4 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
       edgeCount G ≤ 5 * n - 15 ∧
       (edgeCount G = 5 * n - 15 ↔
         ∃ S : Set (Fin n), S.ncard = 2 ∧ IsKConnected 5 (delete G S) ∧
           IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G)) :=
-  corollary_1_4_of_kntw18 (kntwlarge_1_8_of_bounded hbounded)
+  corollary_1_4_of_kntw18 kntwlarge_1_8_unconditional
 
 end Paper2.Integration

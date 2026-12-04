@@ -7,7 +7,45 @@ import Paper2.Surfaces
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
-open Lean Elab Command Paper2.Integration in
+set_option warningAsError true
+
+open Paper2 SimpleGraph
+
+#check (Integration.theorem_1_1 :
+  ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+    IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n → IsTwoApex G)
+
+#check (Integration.corollary_1_2 :
+  ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+    IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇)
+
+#check (Integration.corollary_1_3 :
+  (∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) →
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇)
+
+#check (Integration.corollary_1_4 :
+  ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+    IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
+    edgeCount G ≤ 5 * n - 15 ∧
+      (edgeCount G = 5 * n - 15 ↔
+        ∃ S : Set (Fin n), S.ncard = 2 ∧ IsKConnected 5 (delete G S) ∧
+          IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G)))
+
+#check (sanity_join_icosahedron :
+  IsSevenConnected (joinTwo icosahedron) ∧ ¬ HasK7Minor (joinTwo icosahedron) ∧
+    IsTwoApex (joinTwo icosahedron) ∧ edgeCount (joinTwo icosahedron) = 5 * 14 - 15)
+
+#check (sanity_K8 : IsSevenConnected (clique 8) ∧ HasK7Minor (clique 8))
+#check (sanity_K7 : ¬ IsSevenConnected (clique 7) ∧ HasK7Minor (clique 7))
+
+#check (sanity_infinite_family : ∀ k : ℕ,
+  let V := Fin 2 ⊕ (ExtMader.cappedRings k).Vertex
+  let G := joinTwo (ExtMader.cappedRings k).graph
+  IsSevenConnected G ∧ ¬ HasK7Minor G ∧ IsTwoApex G ∧
+    order V = 5 * k + 14 ∧ edgeCount G = 5 * order V - 15)
+
+open Lean Elab Command in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut count : Nat := 0
@@ -20,8 +58,8 @@ run_cmd do
         unless allowed.contains axiomName do
           throwError "{name} depends on unexpected axiom {axiomName}"
       count := count + 1
-  for name in [``theorem_1_1_of_bounded, ``corollary_1_2_of_bounded, ``corollary_1_3_of_bounded,
-      ``corollary_1_4_of_bounded] do
+  for name in [``Paper2.Integration.theorem_1_1, ``Paper2.Integration.corollary_1_2,
+      ``Paper2.Integration.corollary_1_3, ``Paper2.Integration.corollary_1_4] do
     let axioms ← collectAxioms name
     for axiomName in allowed do
       unless axioms.contains axiomName do
@@ -56,7 +94,12 @@ run_cmd do
 #print axioms Paper2.Integration.corollary_1_3_of_kntw18
 #print axioms Paper2.Integration.corollary_1_4_of_kntw18
 
-#print axioms Paper2.Integration.theorem_1_1_of_bounded
-#print axioms Paper2.Integration.corollary_1_2_of_bounded
-#print axioms Paper2.Integration.corollary_1_3_of_bounded
-#print axioms Paper2.Integration.corollary_1_4_of_bounded
+#print axioms Paper2.Integration.theorem_1_1
+#print axioms Paper2.Integration.corollary_1_2
+#print axioms Paper2.Integration.corollary_1_3
+#print axioms Paper2.Integration.corollary_1_4
+
+#print axioms Paper2.sanity_join_icosahedron
+#print axioms Paper2.sanity_K8
+#print axioms Paper2.sanity_K7
+#print axioms Paper2.sanity_infinite_family
