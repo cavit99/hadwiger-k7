@@ -24,6 +24,7 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural OrderedMinimumBumpRegions.classification_or_disjoint_caps_of_common_attachment
 #audit_poor_rural OrderedMinimumBumpRegions.exiting_bumps_and_spokes
 #audit_poor_rural OrderedMinimumBumpRegions.poor_regions_or_exiting_bumps_and_spokes
+#audit_poor_rural bounded_depth_classification_of_poor_rural_regions
 #audit_poor_rural HasOrderedTruncationLinkage.refl
 #audit_poor_rural HasOrderedTruncationLinkage.trans
 #audit_poor_rural HasOrderedTruncationLinkage.lift_transaction

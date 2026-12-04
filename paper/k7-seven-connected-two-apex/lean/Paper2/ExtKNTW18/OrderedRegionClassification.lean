@@ -366,4 +366,27 @@ theorem bounded_depth_classification_of_ordered_minimum_regions
   · obtain ⟨Z, hZ, hcard, T, hTG, hΩ, hnc, ⟨R⟩⟩ := hR
     exact hregion S T Z hs hc hn hcos₀ hd hZ hcard hTG hΩ hnc R
 
+/-- The boundary and interior fan cases reduce bounded-depth classification
+to minimum regions admitting rural drawings and at most one strict attachment. -/
+theorem bounded_depth_classification_of_poor_rural_regions
+    (classify : ∀ d : ℕ, ∃ n k₀ : ℕ, ∀ {V E : Type} {s : ℕ} (S T : Society V E) (Z : Set V),
+      25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s → IsCosmopolitan S k₀ →
+      S.HasLinearDecompositionOfDepthLE d →
+      Z ⊆ V(S.G) → Z.ncard ≤ 8 * d → T.G = deleteVertices S.G Z → S.Ω.IsRestriction Zᶜ T.Ω →
+      (¬ ∃ P Q, T.IsCross P Q) → ∀ R : OrderedMinimumBumpRegions T (4 * d) n,
+      (∀ i, (regionInteriorAttachments S (R.left i) (R.right i) Z).ncard ≤ 1 ∧
+        ∃ A : Society V E, A.G = R.left i ∧
+          A.Ω.bar = V(R.left i) ∩ (V(R.right i) ∪ T.Ω.bar) ∧ A.IsRuralSociety) →
+      IsNearlyRural S ∨ HasSocietyObstruction S) : BoundedDepthCosmopolitanClassification := by
+  apply bounded_depth_classification_of_ordered_minimum_regions
+  intro d
+  obtain ⟨n, k₀, hclassify⟩ := classify d
+  refine ⟨(102 - 1) * ((8 * d) * (8 * d)) + n, k₀, ?_⟩
+  intro V E s S T Z hs hc hn hcos hd hZ hz hTG hΩ hnc R
+  have hcount := Nat.add_le_add_right (Nat.mul_le_mul_left (102 - 1) (Nat.mul_le_mul hz hz)) n
+  rcases R.nearlyRural_or_obstruction_or_rural_regions (m := 102)
+    le_rfl (by omega : 8 ≤ s) hn hc hZ hTG hΩ hnc hcount with h | ⟨e, he⟩
+  · exact h
+  · exact hclassify S T Z hs hc hn hcos hd hZ hz hTG hΩ hnc (R.select e) he
+
 end Paper2.ExtKNTW18
