@@ -278,6 +278,89 @@ theorem splice_ordered_annular_band {p q : ℕ} (hq : 0 < q)
   · rw [← hLast]
     exact (hload _).trans (Nat.add_le_add_left hslit _)
 
+/-- After opening the annulus at an old foot, glue its two copies and
+close the outer bank. The two extra wrap occurrences fit the same
+two-vertex budget as the internal gaps. -/
+theorem splice_annular_band_at_split_foot {p q : ℕ} (hq : 0 < q)
+    {G A B B₀ : Graph V E} (hA : A ≤ G) (hB : B ≤ G) (hB₀ : B₀ ≤ B)
+    (hG : subgraphUnion G A B = G) (hV : V(B₀) = V(B)) (hfinite : V(G).Finite)
+    (s : Fin (p + 1) → V) (r : Fin (q + 1) → V) (hs₀ : s 0 ∈ V(B₀)) (hr : range r ⊆ V(B₀))
+    (hcommon : V(A) ∩ V(B) ⊆ range s)
+    (hwrap : ∀ e ∈ E(B) \ E(B₀), ∀ v, B.Inc e v → v = r (Fin.last q) ∨ v = r 0)
+    (a : BoundaryArcs V p) (ha : a.CoversEdges A) (has : ∀ i, i ∈ a.slots (s i))
+    (b : Fin (q + 1) → Fin (p + 2)) (hb : Monotone b)
+    (hLast : b (Fin.last q) = Fin.last (p + 1))
+    (d : BoundaryArcs (Option V) q) {X : Set (Option V)} (hX : X.Finite)
+    (hXv : ∀ v ∈ V(B₀), some v ∈ X) (hnone : none ∈ X)
+    (hcover : ∀ e ∈ E(B₀), ∃ i, ∀ v, B₀.Inc e v →
+      ∃ x : Option V, x.getD (s 0) = v ∧ i ∈ d.slots x)
+    (hdr : ∀ i, i ∈ d.slots (some (r i)))
+    (hdports : ∀ j : Fin (p + 1), ∀ i, j.castSucc ≤ b i →
+      (∀ k < i, b k ≤ j.castSucc) → i ∈ d.slots (some (s j)))
+    (hdend : Fin.last q ∈ d.slots none)
+    (hdload : ∀ i, (d.traversers X i).ncard ≤ 2)
+    (hdzero : d.traversers X (Fin.last q) = ∅) :
+    ∃ c : BoundaryArcs V q, c.CoversEdges G ∧ (∀ i, i ∈ c.slots (r i)) ∧
+      ∀ i, ∃ j : Fin (p + 1),
+        (c.traversers V(G) i).ncard ≤ (a.traversers V(A) j).ncard + 2 := by
+  have hdstart : (0 : Fin (q + 1)) ∈ d.slots (some (s 0)) :=
+    hdports 0 0 (Fin.zero_le _) (fun k hk => (Fin.not_lt_zero k hk).elim)
+  obtain ⟨e₀, he₀, hes₀, hel₀⟩ :=
+    identify_split_old_foot hq (s 0) d hXv hnone hs₀ hdstart hdend hcover
+  have her₀ (i : Fin (q + 1)) : i ∈ e₀.slots (r i) := hes₀ (some (r i)) (hdr i)
+  obtain ⟨e, he, hes, hel⟩ := close_outer_bank hq r hB₀ hV hwrap e₀ he₀ her₀
+  let g (i : Fin (q + 1)) : Fin (p + 1) := ⟨min (b i).val p, (min_le_right _ _).trans_lt (Nat.lt_succ_self _)⟩
+  have hg : Monotone g := by
+    intro i j hij
+    change min (b i).val p ≤ min (b j).val p
+    exact min_le_min (hb hij) le_rfl
+  have hgLast : g (Fin.last q) = Fin.last p := by
+    apply Fin.ext
+    simp [g, hLast]
+  obtain ⟨f, hfg⟩ := annular_block_adjoint hg hgLast
+  have hport (j : Fin (p + 1)) : f j ∈ d.slots (some (s j)) := by
+    apply hdports
+    · have hj := (hfg j (f j)).mp le_rfl
+      change j.val ≤ min (b (f j)).val p at hj
+      change j.val ≤ (b (f j)).val
+      exact hj.trans (min_le_left _ _)
+    · intro k hk
+      have hlt : g k < j := lt_of_not_ge (fun h => hk.not_ge ((hfg j k).mpr h))
+      change min (b k).val p < j.val at hlt
+      have hj := Fin.le_last j
+      change j.val ≤ p at hj
+      change (b k).val ≤ j.val
+      omega
+  obtain ⟨c, hc, _, hcr, hcl⟩ := a.splice e hA hB hG hfg ha he (by
+    intro v hv
+    obtain ⟨j, rfl⟩ := hcommon hv
+    exact ⟨j, has j, hes _ (hes₀ (some (s j)) (hport j))⟩)
+  have finA := hfinite.subset hA.vertexSet_mono
+  have finB := hfinite.subset hB.vertexSet_mono
+  let F (i : Fin (q + 1)) := (fun x : Option V => x.getD (s 0)) '' d.traversers X i
+  have hFs (i : Fin (q + 1)) : (d.traversers X i).Finite := hX.subset fun _ hv => hv.1
+  have hshell (i : Fin (q + 1)) : (e.traversers V(B) i).ncard ≤ 2 := by
+    by_cases hi : i = Fin.last q
+    · subst i
+      have hsub : e.traversers V(B) (Fin.last q) ⊆ {s 0, r (Fin.last q)} := by
+        intro v hv
+        rcases hel _ hv with hh | hh
+        · rcases hel₀ _ hh with ⟨x, hx, _⟩ | hh
+          · exact (hdzero ▸ hx : x ∈ (∅ : Set (Option V))).elim
+          · exact Or.inl hh.1
+        · exact Or.inr hh.1
+      exact (ncard_le_ncard hsub ((finite_singleton _).insert _)).trans
+        (by simpa only [ncard_singleton] using ncard_insert_le (s 0) ({r (Fin.last q)} : Set V))
+    · have hsub : e.traversers V(B) i ⊆ F i := fun _ hv =>
+        (hel₀ i ((hel i hv).resolve_right fun h => hi h.2)).resolve_right fun h => hi h.2
+      exact (ncard_le_ncard hsub ((hFs i).image _)).trans
+        ((ncard_image_le (hFs i)).trans (hdload i))
+  refine ⟨c, hc, fun i => hcr _ (hV ▸ hr (mem_range_self i)) (hes _ (her₀ i)), fun i => ⟨g i, ?_⟩⟩
+  have hfin : (a.traversers V(A) (g i) ∪ e.traversers V(B) i).Finite :=
+    (finA.subset fun _ h => h.1).union (finB.subset fun _ h => h.1)
+  exact (ncard_le_ncard (hcl i) hfin).trans
+    ((ncard_union_le _ _).trans (Nat.add_le_add_left (hshell i) _))
+
 variable {S U : Society V E} {N : Neighborhood V E}
 
 /-- The annular graph meets the old core exactly at its drawn frontier
