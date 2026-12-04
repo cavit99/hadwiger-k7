@@ -340,6 +340,56 @@ private theorem subpath_containing_one_of_three {G P : Graph V E} {u v x y z : V
   · exact cut hq.symm hp.symm ((inter_comm _ _).trans hinter) hyB
       (union_comm V(A) V(B) ▸ hverts.symm ▸ hz)
 
+private theorem nontriangle_frame_of_three_contacts {G P J K L : Graph V E}
+    {F : Set V} {u v x y z a b c : V}
+    (hP : IsGraphPathWithEnds G P u v)
+    (hu : u ∈ F) (hv : v ∈ F) (hF : V(P) ∩ F ⊆ {u, v})
+    (hJ : IsGraphPathWithEnds G J x a ∧ V(J) ∩ V(P) = {x} ∧ V(J) ∩ F ⊆ {x, a} ∧ a ∈ F)
+    (hK : IsGraphPathWithEnds G K y b ∧ V(K) ∩ V(P) = {y} ∧ V(K) ∩ F ⊆ {y, b} ∧ b ∈ F)
+    (hL : IsGraphPathWithEnds G L z c ∧ V(L) ∩ V(P) = {z} ∧ V(L) ∩ F ⊆ {z, c} ∧ c ∈ F)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hKJ : (V(K) ∩ V(J)).Nonempty) (hLJ : (V(L) ∩ V(J)).Nonempty)
+    (hLK : (V(L) ∩ V(K)).Nonempty) :
+    ∃ (C X Y R : Graph V E) (p q r w s t : V),
+      ((p = u ∧ q = v) ∨ (p = v ∧ q = u)) ∧ r ∈ ({a, b, c} : Set V) ∧
+      IsGraphCircuit G C ∧ ¬ IsTriangle G C ∧ V(C) ∩ F ⊆ {s, t, w} ∧
+      IsFromToPathWithEnds G X F V(C) p s ∧ IsFromToPathWithEnds G Y F V(C) q t ∧
+      IsFromToPathWithEnds G R F V(C) r w ∧
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
+  have build {D₁ D₂ T : Graph V E} {i j o d₁ d₂ : V}
+      (h₁ : IsGraphPathWithEnds G D₁ i d₁ ∧ V(D₁) ∩ V(P) = {i} ∧ V(D₁) ∩ F ⊆ {i, d₁} ∧ d₁ ∈ F)
+      (h₂ : IsGraphPathWithEnds G D₂ j d₂ ∧ V(D₂) ∩ V(P) = {j} ∧ V(D₂) ∩ F ⊆ {j, d₂} ∧ d₂ ∈ F)
+      (hi : i ≠ j) (ho₁ : o ≠ i) (ho₂ : o ≠ j)
+      (hmeet : (V(D₂) ∩ V(D₁)).Nonempty)
+      (hT : IsGraphPathWithEnds P T i j) (ho : o ∈ V(T))
+      (hd₁ : d₁ ∈ ({a, b, c} : Set V)) :
+      ∃ (C X Y R : Graph V E) (p q r w s t : V),
+        ((p = u ∧ q = v) ∨ (p = v ∧ q = u)) ∧ r ∈ ({a, b, c} : Set V) ∧
+        IsGraphCircuit G C ∧ ¬ IsTriangle G C ∧ V(C) ∩ F ⊆ {s, t, w} ∧
+        IsFromToPathWithEnds G X F V(C) p s ∧ IsFromToPathWithEnds G Y F V(C) q t ∧
+        IsFromToPathWithEnds G R F V(C) r w ∧
+        Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
+    obtain ⟨C, X, Y, R, M, w, p, q, hpq, hC, hM, _, _, _, hCF,
+      _, _, hX, hY, hR, hXY, hXR, hYR, htriangle⟩ :=
+      three_spokes_of_intersecting_exposures hP hu hv hF h₁.1 h₂.1 h₁.2.1 h₂.2.1
+        h₁.2.2.1 h₂.2.2.1 h₁.2.2.2 hi hmeet
+    refine ⟨C, X, Y, R, p, q, d₁, w, i, j, hpq, hd₁, hC, ?_, hCF, hX, hY, hR, hXY, hXR, hYR⟩
+    intro ht
+    obtain ⟨_, _, e, _, _, he, _, _, _⟩ := htriangle ht
+    have hEdge := (isGraphPathWithEnds_singleEdgeSubgraph hi he).mono
+      ((singleEdgeSubgraph_le M e).trans hM.le)
+    have heq := eq_of_isGraphPathWithEnds_le hP (hT.mono hP.le) hT.le
+      (hEdge.mono hP.le) hEdge.le
+    rw [heq, vertexSet_singleEdgeSubgraph_eq_pair he] at ho
+    exact ho.elim ho₁ ho₂
+  have start_mem {Q : Graph V E} {t : V} (h : V(Q) ∩ V(P) = {t}) : t ∈ V(P) :=
+    (show t ∈ V(Q) ∩ V(P) from h.symm ▸ mem_singleton t).2
+  rcases subpath_containing_one_of_three hP (start_mem hJ.2.1) (start_mem hK.2.1) (start_mem hL.2.1) with
+    ⟨T, hT, hz⟩ | ⟨T, hT, hy⟩ | ⟨T, hT, hx⟩
+  · exact build hJ hK hxy hxz.symm hyz.symm hKJ hT hz (Or.inl rfl)
+  · exact build hJ hL hxz hxy.symm hyz hLJ hT hy (Or.inl rfl)
+  · exact build hK hL hyz hxy hxz hLK hT hx (Or.inr (Or.inl rfl))
+
 /-- Three exposed vertices with pairwise intersecting exposure paths
 provide a nontriangular circuit with three disjoint frame spokes. -/
 theorem nontriangle_frame_of_three_intersecting_exposures {G P J K L : Graph V E}
@@ -357,43 +407,59 @@ theorem nontriangle_frame_of_three_intersecting_exposures {G P J K L : Graph V E
       IsGraphCircuit G C ∧ ¬ IsTriangle G C ∧ V(C) ∩ F ⊆ {s, t, w} ∧
       IsFromToPathWithEnds G X F V(C) p s ∧ IsFromToPathWithEnds G Y F V(C) q t ∧
       IsFromToPathWithEnds G R F V(C) r w ∧
-      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
-  have build {D₁ D₂ T : Graph V E} {i j o d₁ d₂ : V}
-      (h₁ : IsFromToPathWithEnds G D₁ V(P) F i d₁)
-      (h₂ : IsFromToPathWithEnds G D₂ V(P) F j d₂)
-      (hi : i ≠ j) (ho₁ : o ≠ i) (ho₂ : o ≠ j)
-      (hmeet : (V(D₂) ∩ V(D₁)).Nonempty)
-      (hT : IsGraphPathWithEnds P T i j) (ho : o ∈ V(T))
-      (hd₁ : d₁ ∈ ({a, b, c} : Set V)) :
-      ∃ (C X Y R : Graph V E) (p q r w s t : V),
-        ((p = u ∧ q = v) ∨ (p = v ∧ q = u)) ∧ r ∈ ({a, b, c} : Set V) ∧
-        IsGraphCircuit G C ∧ ¬ IsTriangle G C ∧ V(C) ∩ F ⊆ {s, t, w} ∧
-        IsFromToPathWithEnds G X F V(C) p s ∧ IsFromToPathWithEnds G Y F V(C) q t ∧
-        IsFromToPathWithEnds G R F V(C) r w ∧
-        Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
-    obtain ⟨C, X, Y, R, M, w, p, q, hpq, hC, hM, _, _, _, hCF,
-      _, _, hX, hY, hR, hXY, hXR, hYR, htriangle⟩ :=
-      three_spokes_of_intersecting_exposures hP hu hv hF h₁.1 h₂.1 h₁.2.1 h₂.2.1
-        (fun _ h => Or.inr (h₁.2.2 ▸ h)) (fun _ h => Or.inr (h₂.2.2 ▸ h)) h₁.right_mem_Y hi hmeet
-    refine ⟨C, X, Y, R, p, q, d₁, w, i, j, hpq, hd₁, hC, ?_, hCF, hX, hY, hR, hXY, hXR, hYR⟩
-    intro ht
-    obtain ⟨_, _, e, _, _, he, _, _, _⟩ := htriangle ht
-    have hEdge := (isGraphPathWithEnds_singleEdgeSubgraph hi he).mono
-      ((singleEdgeSubgraph_le M e).trans hM.le)
-    have heq := eq_of_isGraphPathWithEnds_le hP (hT.mono hP.le) hT.le
-      (hEdge.mono hP.le) hEdge.le
-    rw [heq, vertexSet_singleEdgeSubgraph_eq_pair he] at ho
-    exact ho.elim ho₁ ho₂
-  rcases subpath_containing_one_of_three hP hJ.left_mem_X hK.left_mem_X hL.left_mem_X with
-    ⟨T, hT, hz⟩ | ⟨T, hT, hy⟩ | ⟨T, hT, hx⟩
-  · exact build hJ hK hxy hxz.symm hyz.symm hKJ hT hz (Or.inl rfl)
-  · exact build hJ hL hxz hxy.symm hyz hLJ hT hy (Or.inl rfl)
-  · exact build hK hL hyz hxy hxz hLK hT hx (Or.inr (Or.inl rfl))
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) :=
+  nontriangle_frame_of_three_contacts hP hu hv hF
+    ⟨hJ.1, hJ.2.1, fun _ h => Or.inr (hJ.2.2 ▸ h), hJ.right_mem_Y⟩
+    ⟨hK.1, hK.2.1, fun _ h => Or.inr (hK.2.2 ▸ h), hK.right_mem_Y⟩
+    ⟨hL.1, hL.2.1, fun _ h => Or.inr (hL.2.2 ▸ h), hL.right_mem_Y⟩ hxy hxz hyz hKJ hLJ hLK
 
 /-- The boundary and ordinary bumps of a leap, used as the source
 frame for its circuit spokes. -/
 def Leap.ordinaryFrame {k : ℕ} (L : Leap S k) : Set V :=
   S.Ω.bar ∪ ⋃ i : {i : Fin (k + 1) // i ≠ 0}, V(L.path i)
+
+/-- An exposure path joins the crossing bump to the middle region,
+with its interior outside the frame. -/
+structure Leap.IsExposurePath {k : ℕ} (L : Leap S k) (Q : Graph V E) (x a : V) : Prop where
+  start : x ∈ V(L.path 0)
+  path : IsGraphPathWithEnds S.G Q x a
+  interior : Disjoint (V(Q) \ {x, a}) L.frame
+  contact : L.MiddleContact 1 (Fin.last k) a
+
+private theorem Leap.IsExposurePath.frame_intersections {k : ℕ} {L : Leap S k}
+    (hk : 4 ≤ k) {Q : Graph V E} {p q : V} (h : L.IsExposurePath Q p q) :
+    V(Q) ∩ V(L.path 0) = {p} ∧ V(Q) ∩ L.ordinaryFrame ⊆ {p, q} ∧ q ∈ L.ordinaryFrame := by
+  have h1val : (1 : Fin (k + 1)).val = 1 := by
+    change 1 % (k + 1) = 1
+    exact Nat.mod_eq_of_lt (by omega)
+  have h1 : (0 : Fin (k + 1)) < 1 := by change 0 < (1 : Fin (k + 1)).val; omega
+  have h1last : (1 : Fin (k + 1)) < Fin.last k := by change (1 : Fin (k + 1)).val < k; omega
+  have ordinary_in_frame : L.ordinaryFrame ⊆ L.frame :=
+    union_subset_union Subset.rfl (fun _ h => by
+      obtain ⟨i, hi⟩ := mem_iUnion.mp h
+      exact mem_iUnion.mpr ⟨i.val, hi⟩)
+  have hq : q ∈ L.ordinaryFrame ∧ q ∉ V(L.path 0) := by
+    rcases h.contact with hb | ⟨i, h1i, _, hi⟩
+    · have hb' := L.middle_boundary_not_mem_extremes h1 h1last hb
+      exact ⟨Or.inl hb'.1, hb'.2.1⟩
+    · have hi0 := (h1.trans h1i).ne'
+      exact ⟨Or.inr (mem_iUnion.mpr ⟨⟨i, hi0⟩, hi⟩),
+        Set.disjoint_left.mp (L.disjoint hi0) hi⟩
+  have hit {z : V} (hz : z ∈ V(Q)) (hz' : z ∈ L.frame) : z ∈ ({p, q} : Set V) := by
+    by_contra hh
+    exact Set.disjoint_left.mp h.interior ⟨hz, hh⟩ hz'
+  refine ⟨subset_antisymm ?_ (singleton_subset_iff.mpr ⟨h.path.left_mem, h.start⟩),
+    fun _ hz => hit hz.1 (ordinary_in_frame hz.2), hq.1⟩
+  intro z hz
+  exact (hit hz.1 (Or.inr (mem_iUnion.mpr ⟨0, hz.2⟩))).resolve_right
+    (fun eq => hq.2 (eq ▸ hz.2))
+
+private theorem Leap.crossing_inter_ordinaryFrame {k : ℕ} (L : Leap S k) :
+    V(L.path 0) ∩ L.ordinaryFrame ⊆ {L.left 0, L.right 0} := by
+  rintro z ⟨hz, hzbar | hzi⟩
+  · exact (L.bump 0).2 ⟨hz, hzbar⟩
+  · obtain ⟨i, hi⟩ := mem_iUnion.mp hzi
+    exact (Set.disjoint_left.mp (L.disjoint i.property) hi hz).elim
 
 /-- Two exposed vertices of a leap of length at least four give the
 three-spoke circuit of KNTW Lemma 4.9 in the absence of an obstruction.
@@ -416,47 +482,13 @@ theorem Leap.three_spokes_of_exposed_vertices {k : ℕ} (L : Leap S k) (hk : 4 �
       Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) ∧
       (IsTriangle S.G C → ∃ e₁ e₂ e₃, J.IsLink e₁ x w ∧ K.IsLink e₂ y w ∧ M.IsLink e₃ x y ∧
         e₁ ∈ E(C) ∧ e₂ ∈ E(C) ∧ e₃ ∈ E(C)) := by
-  have h1val : (1 : Fin (k + 1)).val = 1 := by
-    change 1 % (k + 1) = 1
-    exact Nat.mod_eq_of_lt (by omega)
-  have h1 : (0 : Fin (k + 1)) < 1 := by change 0 < (1 : Fin (k + 1)).val; omega
-  have h1last : (1 : Fin (k + 1)) < Fin.last k := by change (1 : Fin (k + 1)).val < k; omega
-  have ordinary_in_frame : L.ordinaryFrame ⊆ L.frame :=
-    union_subset_union Subset.rfl (fun _ h => by
-      obtain ⟨i, hi⟩ := mem_iUnion.mp h
-      exact mem_iUnion.mpr ⟨i.val, hi⟩)
-  have contacts {Q : Graph V E} {p q : V}
-      (hp : p ∈ V(L.path 0)) (hQ : IsGraphPathWithEnds S.G Q p q)
-      (hQi : Disjoint (V(Q) \ {p, q}) L.frame)
-      (hq : L.MiddleContact 1 (Fin.last k) q) :
-      V(Q) ∩ V(L.path 0) = {p} ∧ V(Q) ∩ L.ordinaryFrame ⊆ {p, q} ∧ q ∈ L.ordinaryFrame := by
-    have hq' : q ∈ L.ordinaryFrame ∧ q ∉ V(L.path 0) := by
-      rcases hq with hb | ⟨i, h1i, _, hi⟩
-      · have hb' := L.middle_boundary_not_mem_extremes h1 h1last hb
-        exact ⟨Or.inl hb'.1, hb'.2.1⟩
-      · have hi0 := (h1.trans h1i).ne'
-        exact ⟨Or.inr (mem_iUnion.mpr ⟨⟨i, hi0⟩, hi⟩),
-          Set.disjoint_left.mp (L.disjoint hi0) hi⟩
-    have hit {z : V} (hz : z ∈ V(Q)) (hz' : z ∈ L.frame) : z ∈ ({p, q} : Set V) := by
-      by_contra hh
-      exact Set.disjoint_left.mp hQi ⟨hz, hh⟩ hz'
-    refine ⟨subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hQ.left_mem, hp⟩),
-      fun _ h => hit h.1 (ordinary_in_frame h.2), hq'.1⟩
-    intro z hz
-    exact (hit hz.1 (Or.inr (mem_iUnion.mpr ⟨0, hz.2⟩))).resolve_right
-      (fun eq => hq'.2 (eq ▸ hz.2))
-  obtain ⟨hJP, hJF, haF⟩ := contacts hx hJ hJi ha
-  obtain ⟨hKP, hKF, _⟩ := contacts hy hK hKi hb
-  have hF : V(L.path 0) ∩ L.ordinaryFrame ⊆ {L.left 0, L.right 0} := by
-    rintro z ⟨hz, hzbar | hzi⟩
-    · exact (L.bump 0).2 ⟨hz, hzbar⟩
-    · obtain ⟨i, hi⟩ := mem_iUnion.mp hzi
-      exact (Set.disjoint_left.mp (L.disjoint i.property) hi hz).elim
+  obtain ⟨hJP, hJF, haF⟩ := Leap.IsExposurePath.frame_intersections hk ⟨hx, hJ, hJi, ha⟩
+  obtain ⟨hKP, hKF, _⟩ := Leap.IsExposurePath.frame_intersections hk ⟨hy, hK, hKi, hb⟩
   have hmeet : (V(K) ∩ V(J)).Nonempty :=
     not_disjoint_iff_nonempty_inter.mp (fun hd =>
       L.not_disjoint_central_contacts hk hno hx hy hJ hK hJi hKi ha hb hd.symm)
   exact three_spokes_of_intersecting_exposures (L.bump 0).1.1 (Or.inl (L.bump 0).1.2.2.1)
-    (Or.inl (L.bump 0).1.2.2.2) hF hJ hK hJP hKP hJF hKF haF hxy hmeet
+    (Or.inl (L.bump 0).1.2.2.2) L.crossing_inter_ordinaryFrame hJ hK hJP hKP hJF hKF haF hxy hmeet
 
 private theorem circuit_vertex_card_eq_edge_card {G C : Graph V E} (hC : IsGraphCircuit G C) :
     V(C).ncard = E(C).ncard := by
@@ -517,5 +549,136 @@ theorem Leap.diverse_frame_of_replacement_exposure {k : ℕ} (L : Leap S k) (hk 
   rw [ncard_insert_of_notMem (by simp [hxy, hxw]), ncard_pair hyw] at hcard
   have hne : V(C).ncard ≠ 3 := fun eq => hnt ⟨hC, (circuit_vertex_card_eq_edge_card hC).symm.trans eq⟩
   omega
+
+/-- A diverse leap admits a circuit of at least four vertices with
+disjoint spokes to the crossing feet and the middle region. -/
+def Leap.IsDiverse {k : ℕ} (L : Leap S k) : Prop :=
+  ∃ (C X Y R : Graph V E) (x y w a : V),
+    IsGraphCircuit S.G C ∧ 4 ≤ V(C).ncard ∧ V(C) ∩ L.ordinaryFrame ⊆ {x, y, w} ∧
+    IsFromToPathWithEnds S.G X L.ordinaryFrame V(C) (L.left 0) x ∧
+    IsFromToPathWithEnds S.G Y L.ordinaryFrame V(C) (L.right 0) y ∧
+    IsFromToPathWithEnds S.G R L.ordinaryFrame V(C) a w ∧
+    L.MiddleContact 1 (Fin.last k) a ∧
+    Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R)
+
+private theorem Leap.isDiverse_of_spokes {k : ℕ} (L : Leap S k)
+    {C X Y R : Graph V E} {x y w a p q : V}
+    (hpq : (p = L.left 0 ∧ q = L.right 0) ∨ (p = L.right 0 ∧ q = L.left 0))
+    (hC : IsGraphCircuit S.G C) (hnt : ¬ IsTriangle S.G C)
+    (hCF : V(C) ∩ L.ordinaryFrame ⊆ {x, y, w})
+    (hX : IsFromToPathWithEnds S.G X L.ordinaryFrame V(C) p x)
+    (hY : IsFromToPathWithEnds S.G Y L.ordinaryFrame V(C) q y)
+    (hR : IsFromToPathWithEnds S.G R L.ordinaryFrame V(C) a w)
+    (ha : L.MiddleContact 1 (Fin.last k) a)
+    (hXY : Disjoint V(X) V(Y)) (hXR : Disjoint V(X) V(R)) (hYR : Disjoint V(Y) V(R)) :
+    L.IsDiverse := by
+  have hxy : x ≠ y := fun e => Set.disjoint_left.mp hXY hX.1.right_mem (e.symm ▸ hY.1.right_mem)
+  have hxw : x ≠ w := fun e => Set.disjoint_left.mp hXR hX.1.right_mem (e.symm ▸ hR.1.right_mem)
+  have hyw : y ≠ w := fun e => Set.disjoint_left.mp hYR hY.1.right_mem (e.symm ▸ hR.1.right_mem)
+  have hsub : ({x, y, w} : Set V) ⊆ V(C) := by
+    rintro z (rfl | rfl | rfl)
+    · exact hX.right_mem_Y
+    · exact hY.right_mem_Y
+    · exact hR.right_mem_Y
+  have hcard := ncard_le_ncard hsub (S.finite_V.subset hC.1.vertexSet_mono)
+  rw [ncard_insert_of_notMem (by simp [hxy, hxw]), ncard_pair hyw] at hcard
+  have hn : V(C).ncard ≠ 3 := fun e =>
+    hnt ⟨hC, (circuit_vertex_card_eq_edge_card hC).symm.trans e⟩
+  have hlarge : 4 ≤ V(C).ncard := by omega
+  rcases hpq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact ⟨C, X, Y, R, x, y, w, a, hC, hlarge, hCF, hX, hY, hR, ha, hXY, hXR, hYR⟩
+  · rw [show ({x, y, w} : Set V) = {y, x, w} from insert_comm x y {w}] at hCF
+    exact ⟨C, Y, X, R, y, x, w, a, hC, hlarge, hCF, hY, hX, hR, ha, hXY.symm, hYR, hXR⟩
+
+/-- Three distinct exposure starts give a diverse leap. The construction
+also permits a crossing foot to be an exposure start. -/
+theorem Leap.isDiverse_of_three_exposures {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    (hno : ¬ HasSocietyObstruction S) {J K Q : Graph V E} {x y z a b c : V}
+    (hJ : L.IsExposurePath J x a) (hK : L.IsExposurePath K y b) (hQ : L.IsExposurePath Q z c)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    L.IsDiverse := by
+  have meet {D T : Graph V E} {p q r t : V}
+      (hD : L.IsExposurePath D p q) (hT : L.IsExposurePath T r t) :
+      (V(D) ∩ V(T)).Nonempty :=
+    not_disjoint_iff_nonempty_inter.mp (L.not_disjoint_central_contacts hk hno
+      hD.start hT.start hD.path hT.path hD.interior hT.interior hD.contact hT.contact)
+  obtain ⟨C, X, Y, R, p, q, r, w, s, t, hpq, hr, hC, hnt, hCF, hX, hY, hR, hXY, hXR, hYR⟩ :=
+    nontriangle_frame_of_three_contacts (L.bump 0).1.1 (Or.inl (L.bump 0).1.2.2.1)
+      (Or.inl (L.bump 0).1.2.2.2) L.crossing_inter_ordinaryFrame
+      ⟨hJ.path, hJ.frame_intersections hk⟩ ⟨hK.path, hK.frame_intersections hk⟩
+      ⟨hQ.path, hQ.frame_intersections hk⟩ hxy hxz hyz (meet hK hJ) (meet hQ hJ) (meet hQ hK)
+  have hr' : L.MiddleContact 1 (Fin.last k) r := by
+    rcases hr with rfl | rfl | rfl
+    · exact hJ.contact
+    · exact hK.contact
+    · exact hQ.contact
+  exact L.isDiverse_of_spokes hpq hC hnt hCF hX hY hR hr' hXY hXR hYR
+
+private theorem Leap.isDiverse_of_replacement_exposure {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    (hsimple : S.G.Simple) (hno : ¬ HasSocietyObstruction S) {J K : Graph V E} {x y a b w : V}
+    {e f : E} (hJ : L.IsExposurePath J x a) (hK : L.IsExposurePath K y b)
+    (hxy : x ≠ y) (he : J.IsLink e x w) (hf : S.G.IsLink f y w) (hfK : f ∉ E(K)) :
+    L.IsDiverse := by
+  obtain ⟨C, X, Y, R, p, q, w', hpq, hC, hc, hCF, hX, hY, hR, hXY, hXR, hYR⟩ :=
+    L.diverse_frame_of_replacement_exposure hk hsimple hno hJ.start hK.start hxy hJ.path hK.path
+      hJ.interior hK.interior hJ.contact hK.contact he hf hfK
+  have hnt : ¬ IsTriangle S.G C := fun ht => by
+    have hsize := (circuit_vertex_card_eq_edge_card hC).trans ht.2
+    omega
+  exact L.isDiverse_of_spokes hpq hC hnt hCF hX hY hR hJ.contact hXY hXR hYR
+
+/-- Without a diverse frame, the two edges from the crossing bump to
+the third vertex of an exposure triangle meet every exposure path.
+Each such path starts at the crossing end of the edge it uses. -/
+theorem Leap.exposures_use_triangle_edges {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    (hsimple : S.G.Simple) (hno : ¬ HasSocietyObstruction S) (hdiv : ¬ L.IsDiverse)
+    {J K Q : Graph V E} {x y z a b c w : V} {e f : E}
+    (hJ : L.IsExposurePath J x a) (hK : L.IsExposurePath K y b) (hxy : x ≠ y)
+    (he : J.IsLink e x w) (hf : K.IsLink f y w) (hQ : L.IsExposurePath Q z c) :
+    (z = x ∧ e ∈ E(Q)) ∨ (z = y ∧ f ∈ E(Q)) := by
+  by_cases hzx : z = x
+  · subst z
+    refine Or.inl ⟨rfl, ?_⟩
+    by_contra h
+    exact hdiv (L.isDiverse_of_replacement_exposure hk hsimple hno hK hQ
+      hxy.symm hf (he.mono hJ.path.le) h)
+  by_cases hzy : z = y
+  · subst z
+    refine Or.inr ⟨rfl, ?_⟩
+    by_contra h
+    exact hdiv (L.isDiverse_of_replacement_exposure hk hsimple hno hJ hQ
+      hxy he (hf.mono hK.path.le) h)
+  exact (hdiv (L.isDiverse_of_three_exposures hk hno hJ hK hQ hxy
+    (fun e => hzx e.symm) (fun e => hzy e.symm))).elim
+
+/-- In the absence of diversity, the circuit obtained from two
+exposures is a triangle, and no exposure path survives its edge deletion. -/
+theorem Leap.triangle_meets_all_exposures {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    (hsimple : S.G.Simple) (hno : ¬ HasSocietyObstruction S) (hdiv : ¬ L.IsDiverse)
+    {J K : Graph V E} {x y a b : V}
+    (hJ : L.IsExposurePath J x a) (hK : L.IsExposurePath K y b) (hxy : x ≠ y) :
+    ∃ (C X Y R M : Graph V E) (w p q : V),
+      ((p = L.left 0 ∧ q = L.right 0) ∨ (p = L.right 0 ∧ q = L.left 0)) ∧
+      IsTriangle S.G C ∧ IsGraphPathWithEnds (L.path 0) M x y ∧ V(C) ∩ V(L.path 0) = V(M) ∧
+      V(C) ∩ L.ordinaryFrame ⊆ {x, y, w} ∧
+      X ≤ L.path 0 ∧ Y ≤ L.path 0 ∧
+      IsFromToPathWithEnds S.G X L.ordinaryFrame V(C) p x ∧
+      IsFromToPathWithEnds S.G Y L.ordinaryFrame V(C) q y ∧
+      IsFromToPathWithEnds S.G R L.ordinaryFrame V(C) a w ∧
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) ∧
+      ∃ e f, J.IsLink e x w ∧ K.IsLink f y w ∧ e ∈ E(C) ∧ f ∈ E(C) ∧
+        ∀ (Q : Graph V E) (z c : V), L.IsExposurePath Q z c →
+          (z = x ∧ e ∈ E(Q)) ∨ (z = y ∧ f ∈ E(Q)) := by
+  obtain ⟨C, X, Y, R, M, w, p, q, hpq, hC, hM, hCM, _, _, hCF, hx, hy,
+    hX, hY, hR, hXY, hXR, hYR, ht⟩ :=
+    L.three_spokes_of_exposed_vertices hk hno hJ.start hK.start hxy hJ.path hK.path
+      hJ.interior hK.interior hJ.contact hK.contact
+  have htri : IsTriangle S.G C := by
+    by_contra hnt
+    exact hdiv (L.isDiverse_of_spokes hpq hC hnt hCF hX hY hR hJ.contact hXY hXR hYR)
+  obtain ⟨e, f, _, he, hf, _, heC, hfC, _⟩ := ht htri
+  exact ⟨C, X, Y, R, M, w, p, q, hpq, htri, hM, hCM, hCF, hx, hy, hX, hY, hR,
+    hXY, hXR, hYR, e, f, he, hf, heC, hfC,
+    fun _ _ _ hQ => L.exposures_use_triangle_edges hk hsimple hno hdiv hJ hK hxy he hf hQ⟩
 
 end Paper2.ExtKNTW18Leaps
