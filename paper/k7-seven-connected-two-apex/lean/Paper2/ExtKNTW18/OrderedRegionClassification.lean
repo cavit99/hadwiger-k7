@@ -85,6 +85,109 @@ theorem OrderedMinimumBumpRegions.rural_of_two_attachments {k r : ℕ}
   exact rural_region_of_minimum_separation_and_two_attachments hc hZ hUG hΩ.1.symm
     (R.separation i) (R.roots_left i) (R.complement_right i) sdiff_subset (R.minimum i) hattach hnc
 
+/-- An attachment in the strict interior reaches an outer root without
+meeting a simultaneous linkage from the interface to the outer roots. -/
+theorem OrderedMinimumBumpRegions.spoke_and_interface_linkage {k r : ℕ}
+    (R : OrderedMinimumBumpRegions U k r) (i : Fin r)
+    {Z : Set V} (hUG : U.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ U.Ω)
+    {z : V} (hz : z ∈ regionInteriorAttachments S (R.left i) (R.right i) Z) :
+    ∃ (a : V) (L : Graph V E) (P : V → Graph V E),
+      a ∈ R.roots i ∧ IsGraphPathWithEnds S.G L z a ∧ V(L) ∩ S.Ω.bar ⊆ {z, a} ∧
+      V(L) \ {z} ⊆ V(R.left i) \ V(R.right i) ∧
+      (∀ w ∈ V(R.left i) ∩ V(R.right i), (∃ b ∈ R.roots i,
+        IsFromToPathWithEnds (R.left i) (P w) (R.roots i) (V(R.left i) ∩ V(R.right i)) b w) ∧
+        Disjoint V(L) V(P w)) ∧
+      (V(R.left i) ∩ V(R.right i)).Pairwise fun w v => Disjoint V(P w) V(P v) := by
+  classical
+  obtain ⟨hzZ, v, hv, e, he⟩ := hz
+  let A := R.left i
+  let B := R.right i
+  let K := V(A) ∩ V(B)
+  let J := insert v K
+  have hvK : v ∉ K := fun h => hv.2 h.2
+  have hA : A ≤ S.G := (R.separation i).1.trans (hUG ▸ deleteVertices_le _ _)
+  have hAZ : V(A) ⊆ V(S.G) \ Z := (R.separation i).1.vertexSet_mono.trans (by rw [hUG]; rfl)
+  obtain ⟨P, hd, hp⟩ := interior_linkage_of_minimal_region
+    (R.separation i) (R.roots_left i) (R.complement_right i) (R.minimum i) (R.minimal_left i) hv
+  choose a b hab using hp
+  have ha (j : Fin (K.ncard + 1)) := (hab j).left_mem_X
+  have hb (j : Fin (K.ncard + 1)) : b j ∈ J := (hab j).right_mem_Y
+  have hbinj : Function.Injective b := by
+    intro p q h
+    by_contra hne
+    exact Set.disjoint_left.mp (hd hne) (hab p).1.right_mem (h ▸ (hab q).1.right_mem)
+  have hKfinite : K.Finite := S.finite_V.subset (inter_subset_left.trans hA.vertexSet_mono)
+  have hrange : Set.range b = J := by
+    apply eq_of_subset_of_ncard_le (range_subset_iff.mpr hb) _ (hKfinite.insert _)
+    rw [ncard_range_of_injective hbinj, Nat.card_fin, show J.ncard = K.ncard + 1 from
+      ncard_insert_of_notMem hvK hKfinite]
+  let idx (w : V) (hw : w ∈ J) := (show w ∈ Set.range b from hrange.symm ▸ hw).choose
+  have hidx (w : V) (hw : w ∈ J) : b (idx w hw) = w :=
+    (show w ∈ Set.range b from hrange.symm ▸ hw).choose_spec
+  let j := idx v (mem_insert v K)
+  have hj : b j = v := hidx v (mem_insert v K)
+  have hpath : IsGraphPathWithEnds A (P j) (a j) v := hj ▸ (hab j).1
+  have hmeet : V(P j) ∩ J = {v} := hj ▸ (hab j).2.2
+  have hstrict : V(P j) ⊆ V(A) \ V(B) := by
+    intro w hw
+    refine ⟨hpath.le.vertexSet_mono hw, fun hwB => ?_⟩
+    have hwJ : w ∈ J := Or.inr ⟨hpath.le.vertexSet_mono hw, hwB⟩
+    have hwv := mem_singleton_iff.mp (hmeet ▸ (show w ∈ V(P j) ∩ J from ⟨hw, hwJ⟩))
+    exact hv.2 (hwv ▸ hwB)
+  let D := walkSubgraph (GraphWalk.cons he.symm (GraphWalk.nil he.left_mem))
+  have hD : IsGraphPathWithEnds S.G D z v := by
+    apply isGraphPathWithEnds_walkSubgraph
+    change [z, v].Nodup
+    simpa [GraphWalk.support, ne_comm] using (show v ≠ z from fun h => (hAZ hv.1).2 (h ▸ hzZ))
+  have hDV : V(D) = {z, v} := by
+    ext w
+    simp [D, vertexSet_walkSubgraph, GraphWalk.support]
+  have hDP : V(D) ∩ V(P j) = {v} := by
+    rw [hDV]
+    refine Subset.antisymm ?_ (singleton_subset_iff.mpr ⟨Or.inr rfl, hpath.right_mem⟩)
+    rintro w ⟨rfl | rfl, hw⟩
+    · exact ((hAZ (hstrict hw).1).2 hzZ).elim
+    · rfl
+  let L := subgraphUnion S.G D (P j)
+  have hL : IsGraphPathWithEnds S.G L z (a j) := hD.subgraphUnion (hpath.mono hA).symm hDP
+  have hLV : V(L) = insert z V(P j) := by
+    rw [vertexSet_subgraphUnion, hDV, insert_union, singleton_union, insert_eq_of_mem hpath.right_mem]
+  let Q (w : V) := if hw : w ∈ K then P (idx w (Or.inr hw)) else A
+  have hQ (w : V) (hw : w ∈ K) : Q w = P (idx w (Or.inr hw)) := dite_eq_left hw
+  have hjne {w : V} (hw : w ∈ K) : j ≠ idx w (Or.inr hw) := by
+    intro h
+    exact hvK ((hj.symm.trans ((congrArg b h).trans (hidx w (Or.inr hw)))).symm ▸ hw)
+  refine ⟨a j, L, Q, ha j, hL, ?_, ?_, ?_, ?_⟩
+  · rw [hLV]
+    rintro w ⟨rfl | hw, hwbar⟩
+    · exact Or.inl rfl
+    · have hwU : w ∈ U.Ω.bar := hΩ.1.symm ▸ ⟨hwbar, (hAZ (hstrict hw).1).2⟩
+      have hwX : w ∈ R.roots i := by
+        by_contra hx
+        exact (hstrict hw).2 (R.complement_right i ⟨hwU, hx⟩)
+      exact Or.inr ((hab j).eq_left_of_mem_X hw hwX)
+  · rw [hLV]
+    exact fun _ h => hstrict (h.1.resolve_left h.2)
+  · intro w hw
+    rw [hQ w hw]
+    let l := idx w (Or.inr hw)
+    have hwl : b l = w := hidx w (Or.inr hw)
+    have hlw := (congrArg (fun q => IsGraphPathWithEnds A (P l) (a l) q) hwl).mp (hab l).1
+    have hset : V(P l) ∩ J = {w} := (hab l).2.2.trans (congrArg singleton hwl)
+    refine ⟨⟨a l, ha l, hlw, (hab l).2.1, ?_⟩, ?_⟩
+    · refine Subset.antisymm (fun t ht => hset ▸ ?_)
+        (singleton_subset_iff.mpr ⟨hlw.right_mem, hw⟩)
+      exact ⟨ht.1, Or.inr ht.2⟩
+    · rw [hLV]
+      refine Set.disjoint_left.mpr fun t ht htl => ?_
+      rcases ht with rfl | ht
+      · exact (hAZ ((hab l).1.le.vertexSet_mono htl)).2 hzZ
+      · exact Set.disjoint_left.mp (hd (hjne hw)) ht htl
+  · intro w hw t ht hwt
+    rw [hQ w hw, hQ t ht]
+    exact hd (fun h => hwt ((hidx w (Or.inr hw)).symm.trans
+      ((congrArg b h).trans (hidx t (Or.inr ht)))))
+
 /-- Two attachments in each of sufficiently many minimum regions give a
 fan whose blades stay in distinct strict interiors, apart from the hubs. -/
 theorem OrderedMinimumBumpRegions.fan_of_two_attachments {k r m : ℕ}
@@ -157,6 +260,7 @@ private noncomputable def OrderedMinimumBumpRegions.select {k n r : ℕ}
   order_le i := R.order_le (e i)
   minimum i := R.minimum (e i)
   reaches_root i := R.reaches_root (e i)
+  minimal_left i := R.minimal_left (e i)
   disjoint_interiors _ _ h := R.disjoint_interiors (e.injective.ne h)
   interior_bump i := R.interior_bump (e i)
 

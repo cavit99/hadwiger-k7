@@ -501,6 +501,51 @@ theorem interior_reaches_roots_of_minimal_region {G H : Graph V E} {X Y : Set V}
   have heq := hminimal _ _ hnew hX' hY' (congrArg Set.ncard hsame) hG'
   exact (show v ∉ V(G') from fun hv' => hv'.2 hvC) (heq.symm ▸ hv.1)
 
+/-- In a minimum-order separation with an inclusion-minimal left side,
+the interface together with any strict interior vertex links to the left roots. -/
+theorem interior_linkage_of_minimal_region {G H : Graph V E} {X Y : Set V}
+    (hsep : IsGraphSeparation S.G G H) (hX : X ⊆ V(G)) (hY : Y ⊆ V(H))
+    (hmin : ∀ G' H', IsGraphSeparation S.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G) ∩ V(H)).ncard ≤ (V(G') ∩ V(H')).ncard)
+    (hleft : ∀ G' H', IsGraphSeparation S.G G' H' → X ⊆ V(G') → Y ⊆ V(H') →
+      (V(G') ∩ V(H')).ncard = (V(G) ∩ V(H)).ncard → G' ≤ G → G' = G)
+    {v : V} (hv : v ∈ V(G) \ V(H)) :
+    ∃ P : Fin ((V(G) ∩ V(H)).ncard + 1) → Graph V E,
+      Pairwise (fun i j => Disjoint V(P i) V(P j)) ∧
+      ∀ i, IsFromToPath G (P i) X (insert v (V(G) ∩ V(H))) := by
+  classical
+  let K := V(G) ∩ V(H)
+  let J := insert v K
+  have hJ : J ⊆ V(G) := insert_subset hv.1 inter_subset_left
+  let : Finite V(G) := (S.finite_V.subset hsep.1.vertexSet_mono).to_subtype
+  rcases exists_fromToPaths_or_graphSeparation hX hJ (K.ncard + 1) with hP | hcut
+  · exact hP
+  obtain ⟨A, B, hab, _, ha, hb, horder⟩ := hcut
+  have hA := hab.1.trans hsep.1
+  have hB := hab.2.1.trans hsep.1
+  let R := subgraphUnion S.G B H
+  have hs : IsGraphSeparation S.G A R := by
+    refine ⟨hA, subgraphUnion_le hB hsep.2.1, ?_, ?_, ?_⟩
+    · rw [vertexSet_subgraphUnion, ← union_assoc, hab.2.2.1, hsep.2.2.1]
+    · rw [edgeSet_subgraphUnion hB hsep.2.1, ← union_assoc, hab.2.2.2.1, hsep.2.2.2.1]
+    · rw [edgeSet_subgraphUnion hB hsep.2.1, disjoint_union_right]
+      exact ⟨hab.2.2.2.2, hsep.2.2.2.2.mono_left hab.1.edgeSet_mono⟩
+  have hRY : Y ⊆ V(R) := hY.trans (le_subgraphUnion_right hB hsep.2.1).vertexSet_mono
+  have hmeet : V(A) ∩ V(R) = V(A) ∩ V(B) := by
+    rw [vertexSet_subgraphUnion, inter_union_distrib_left]
+    exact union_eq_left.mpr fun w hw => ⟨hw.1, hb (Or.inr ⟨hab.1.vertexSet_mono hw.1, hw.2⟩)⟩
+  have hlo := hmin A R hs ha hRY
+  rw [hmeet] at hlo
+  change K.ncard ≤ (V(A) ∩ V(B)).ncard at hlo
+  have hsame : (V(A) ∩ V(B)).ncard = K.ncard := by omega
+  have heq := hleft A R hs ha hRY ((congrArg Set.ncard hmeet).trans hsame) hab.1
+  have hsub : J ⊆ V(A) ∩ V(B) := fun w hw => ⟨heq.symm ▸ hJ hw, hb hw⟩
+  have hcard := ncard_le_ncard hsub (S.finite_V.subset (inter_subset_left.trans hA.vertexSet_mono))
+  have hvK : v ∉ K := fun hw => hv.2 hw.2
+  rw [show J.ncard = K.ncard + 1 from ncard_insert_of_notMem hvK
+    (S.finite_V.subset (inter_subset_left.trans hsep.1.vertexSet_mono)), hsame] at hcard
+  omega
+
 /-- Minimum-order regions based on disjoint boundary blocks can be
 chosen so that they meet only along their separating boundaries. -/
 theorem exists_minimum_regions_of_disjoint_boundary_blocks {r k : ℕ}
@@ -514,7 +559,10 @@ theorem exists_minimum_regions_of_disjoint_boundary_blocks {r k : ℕ}
         (∀ G' H', IsGraphSeparation S.G G' H' → X i ⊆ V(G') →
           S.Ω.bar \ X i ⊆ V(H') → (V(G i) ∩ V(H i)).ncard ≤ (V(G') ∩ V(H')).ncard) ∧
         (∀ v ∈ V(G i) \ V(H i), ∃ x ∈ X i,
-          Nonempty (GraphWalk ((G i).induce (V(G i) \ V(H i))) v x))) ∧
+          Nonempty (GraphWalk ((G i).induce (V(G i) \ V(H i))) v x)) ∧
+        (∀ G' H', IsGraphSeparation S.G G' H' → X i ⊆ V(G') →
+          S.Ω.bar \ X i ⊆ V(H') → (V(G') ∩ V(H')).ncard = (V(G i) ∩ V(H i)).ncard →
+          G' ≤ G i → G' = G i)) ∧
       Pairwise (fun i j => V(G i) ∩ V(G j) ⊆ V(H i) ∩ V(H j)) := by
   classical
   let : Finite V(S.G) := S.finite_V.to_subtype
@@ -530,12 +578,14 @@ theorem exists_minimum_regions_of_disjoint_boundary_blocks {r k : ℕ}
     S.exists_minimal_menger_separation ((hX i).trans S.bar_subset)
       (sdiff_subset.trans S.bar_subset : Y i ⊆ V(S.G)) (hmax i)
   choose j G H hj hs hG hH hcard hmin hminimal using least
-  refine ⟨G, H, fun i => ⟨hs i, hG i, hH i, (hcard i).le.trans (hj i), ?_, ?_⟩, ?_⟩
+  refine ⟨G, H, fun i => ⟨hs i, hG i, hH i, (hcard i).le.trans (hj i), ?_, ?_, ?_⟩, ?_⟩
   · intro G' H' hs' hg hh
     exact (hcard i).le.trans (hmin i _ _ hs' hg hh)
   · intro v hv
     exact interior_reaches_roots_of_minimal_region (hs i) (hG i) (hH i)
       (fun G' H' h1 h2 h3 he => hminimal i G' H' h1 h2 h3 (he.trans (hcard i))) hv
+  · intro G' H' h₁ h₂ h₃ he
+    exact hminimal i G' H' h₁ h₂ h₃ (he.trans (hcard i))
   · have intersect {a b : Fin r} (hne : a ≠ b) : V(G a) ∩ V(G b) ⊆ V(H b) := by
       let G₁ := subgraphInter S.G (G a) (H b)
       let H₁ := subgraphUnion S.G (H a) (G b)
@@ -583,6 +633,9 @@ structure OrderedMinimumBumpRegions (S : Society V E) (k r : ℕ) where
     S.Ω.bar \ roots i ⊆ V(H) → (V(left i) ∩ V(right i)).ncard ≤ (V(G) ∩ V(H)).ncard
   reaches_root : ∀ i v, v ∈ V(left i) \ V(right i) → ∃ x ∈ roots i,
     Nonempty (GraphWalk ((left i).induce (V(left i) \ V(right i))) v x)
+  minimal_left : ∀ i G H, IsGraphSeparation S.G G H → roots i ⊆ V(G) →
+    S.Ω.bar \ roots i ⊆ V(H) → (V(G) ∩ V(H)).ncard = (V(left i) ∩ V(right i)).ncard →
+    G ≤ left i → G = left i
   disjoint_interiors : Pairwise fun i j => Disjoint (V(left i) \ V(right i)) (V(left j) \ V(right j))
   interior_bump : ∀ i, ∃ P a b, IsBump S P a b ∧ P ≤ left i ∧ Disjoint V(P) V(right i)
 
@@ -642,7 +695,7 @@ theorem ordered_minimum_bump_regions_of_packing {k r : ℕ}
     rw [← (hAB i).1.2.2.1] at hvT
     exact hvT.resolve_left fun h => hv.2 ⟨hv.1, h⟩
   obtain ⟨G, H, hGH, hmeet⟩ := exists_minimum_regions_of_disjoint_boundary_blocks X hX hXd hsep
-  refine ⟨W, hW, hcard, T, rfl, hΩ, ⟨⟨X, G, H, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
+  refine ⟨W, hW, hcard, T, rfl, hΩ, ⟨⟨X, G, H, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
   · intro f hf
     apply (hΩ.isClockwiseSeq_iff).mpr
     refine ⟨?_, horder f (fun i => ⟨(hbar ▸ (hf i).1).1, (hf i).2⟩)⟩
@@ -654,7 +707,8 @@ theorem ordered_minimum_bump_regions_of_packing {k r : ℕ}
   · exact fun i => (hGH i).2.2.1
   · exact fun i => (hGH i).2.2.2.1
   · exact fun i => (hGH i).2.2.2.2.1
-  · exact fun i => (hGH i).2.2.2.2.2
+  · exact fun i => (hGH i).2.2.2.2.2.1
+  · exact fun i => (hGH i).2.2.2.2.2.2
   · intro i j hne
     exact Set.disjoint_left.mpr fun x hx hy => hx.2 (hmeet hne ⟨hx.1, hy.1⟩).1
   · intro i
