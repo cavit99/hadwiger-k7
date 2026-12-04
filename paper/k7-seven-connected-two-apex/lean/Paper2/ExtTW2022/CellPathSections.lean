@@ -12,7 +12,7 @@ namespace Paper2.ExtTW2022
 
 open GraphMinor GraphMinor.GM09 Paper2.Surfaces Set SimpleGraph Surface
 
-private theorem exists_cell_of_edge {S V : Type} [TopologicalSpace S] [T2Space S]
+theorem exists_cell_of_edge {S V : Type} [TopologicalSpace S] [T2Space S]
     {G : SimpleGraph V} (D : TWDecomposition S G) (e : G.edgeSet) :
     ∃ Γ ∈ D.cells, e ∈ D.cellEdges Γ := by
   obtain ⟨Γ, hΓ, hIn⟩ := D.edges_in_cells e

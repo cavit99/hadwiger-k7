@@ -93,7 +93,9 @@ theorem exists_closed_disc_of_arc_splice {S : Type} [TopologicalSpace S] [T2Spac
   · rw [he, mem_union, not_or] at hz
     exact iff_of_false hz.2 hz.1
 
-private theorem isLineWithEnds_of_circle_complement {S : Type} [TopologicalSpace S] [T2Space S]
+/-- Two closed arcs covering a circle have the same ends when the first
+arc meets the second only at those ends. -/
+theorem isLineWithEnds_of_circle_complement {S : Type} [TopologicalSpace S] [T2Space S]
     {B L : Set S} {a b : S} (hB : IsClosed B) (hL : IsLineWithEnds L a b)
     (hab : a ≠ b) (hCircle : IsOArc (B ∪ L)) (hMeet : L ∩ B ⊆ {a, b}) :
     IsLineWithEnds B a b := by
@@ -113,16 +115,16 @@ private theorem isLineWithEnds_of_circle_complement {S : Type} [TopologicalSpace
 
 /-- Perform finitely many arc replacements on a circle. The arcs for
 different replacements can meet only at common ends, in either choice.
-Membership in the bounded disc is preserved outside the replacement discs. -/
-theorem exists_closed_disc_of_arc_replacements {S ι : Type} [TopologicalSpace S] [T2Space S]
+An unchanged arc requires no replacement disc. Membership in the bounded disc is preserved outside the replacement discs. -/
+theorem exists_closed_disc_of_selective_arc_replacements {S ι : Type} [TopologicalSpace S] [T2Space S]
     [Fintype ι] (hS : IsClosedSurface S) {E D : Set S} (hE : IsClosedDisc E)
     (hD : IsClosedDisc D) (hDE : D ⊆ E) (L M F : ι → Set S) (a b : ι → S)
     (hne : ∀ i, a i ≠ b i)
     (hL : ∀ i, IsLineWithEnds (L i) (a i) (b i)) (hM : ∀ i, IsLineWithEnds (M i) (a i) (b i))
-    (hSelf : ∀ i, (L i ∩ M i) = {a i, b i})
     (hMeet : ∀ ⦃i j⦄, i ≠ j → (L i ∪ M i) ∩ (L j ∪ M j) ⊆ {a i, b i})
-    (hF : ∀ i, IsClosedDisc (F i)) (hFE : ∀ i, F i ⊆ E)
-    (hBdF : ∀ i, discBd (F i) = L i ∪ M i) (hBdD : discBd D = ⋃ i, L i) :
+    (hPatch : ∀ i, L i = M i ∨
+      L i ∩ M i = {a i, b i} ∧ IsClosedDisc (F i) ∧ F i ⊆ E ∧ discBd (F i) = L i ∪ M i)
+    (hBdD : discBd D = ⋃ i, L i) :
     ∃ D' : Set S, IsClosedDisc D' ∧ D' ⊆ E ∧ discBd D' = ⋃ i, M i ∧
       ∀ z ∉ ⋃ i, F i, z ∈ D' ↔ z ∈ D := by
   classical
@@ -144,6 +146,14 @@ theorem exists_closed_disc_of_arc_replacements {S ι : Type} [TopologicalSpace S
         fun _ _ => Iff.rfl⟩
     | @insert i T hi ih =>
       obtain ⟨D₀, hD₀, hD₀E, hBd₀, hAgree₀⟩ := ih
+      rcases hPatch i with he | ⟨hSelf, hF, hFE, hBdF⟩
+      · refine ⟨D₀, hD₀, hD₀E, hBd₀.trans ?_, hAgree₀⟩
+        congr 1
+        funext j
+        by_cases hj : j = i
+        · subst j
+          simp [pick, hi, he]
+        · simp [pick, hj]
       let B : Set S := ⋃ j : {j // j ≠ i}, pick T j.val
       have hB : IsClosed B := isClosed_iUnion_of_finite fun j => (hPick T j.val).isCompact.isClosed
       have hOld : discBd D₀ = B ∪ L i := by
@@ -172,8 +182,8 @@ theorem exists_closed_disc_of_arc_replacements {S ι : Type} [TopologicalSpace S
         · exact ⟨hBLine.left_mem, hK.left_mem⟩
         · exact ⟨hBLine.right_mem, hK.right_mem⟩
       obtain ⟨D₁, hD₁, hD₁E, hBd₁, hAgree₁⟩ := exists_closed_disc_of_arc_splice hS (hne i)
-        hE hD₀ (hF i) hD₀E (hFE i) hBLine (hL i) (hM i)
-        (hCap (hL i) subset_union_left) (hCap (hM i) subset_union_right) (hSelf i) hOld (hBdF i)
+        hE hD₀ hF hD₀E hFE hBLine (hL i) (hM i)
+        (hCap (hL i) subset_union_left) (hCap (hM i) subset_union_right) hSelf hOld hBdF
       have hNew : discBd D₁ = ⋃ j, pick (insert i T) j := by
         rw [hBd₁]
         ext z
@@ -193,6 +203,21 @@ theorem exists_closed_disc_of_arc_replacements {S ι : Type} [TopologicalSpace S
         (hAgree₁ z (fun hz' => hz (mem_iUnion.mpr ⟨i, hz'⟩))).trans (hAgree₀ z hz)⟩
   obtain ⟨D', hD', hD'E, hBdD', hAgree⟩ := hAux Finset.univ
   exact ⟨D', hD', hD'E, by simpa [pick] using hBdD', hAgree⟩
+
+/-- Replace every boundary arc using a specified disc between the two arcs. -/
+theorem exists_closed_disc_of_arc_replacements {S ι : Type} [TopologicalSpace S] [T2Space S]
+    [Fintype ι] (hS : IsClosedSurface S) {E D : Set S} (hE : IsClosedDisc E)
+    (hD : IsClosedDisc D) (hDE : D ⊆ E) (L M F : ι → Set S) (a b : ι → S)
+    (hne : ∀ i, a i ≠ b i)
+    (hL : ∀ i, IsLineWithEnds (L i) (a i) (b i)) (hM : ∀ i, IsLineWithEnds (M i) (a i) (b i))
+    (hSelf : ∀ i, (L i ∩ M i) = {a i, b i})
+    (hMeet : ∀ ⦃i j⦄, i ≠ j → (L i ∪ M i) ∩ (L j ∪ M j) ⊆ {a i, b i})
+    (hF : ∀ i, IsClosedDisc (F i)) (hFE : ∀ i, F i ⊆ E)
+    (hBdF : ∀ i, discBd (F i) = L i ∪ M i) (hBdD : discBd D = ⋃ i, L i) :
+    ∃ D' : Set S, IsClosedDisc D' ∧ D' ⊆ E ∧ discBd D' = ⋃ i, M i ∧
+      ∀ z ∉ ⋃ i, F i, z ∈ D' ↔ z ∈ D :=
+  exists_closed_disc_of_selective_arc_replacements hS hE hD hDE L M F a b hne hL hM hMeet
+    (fun i => Or.inr ⟨hSelf i, hF i, hFE i, hBdF i⟩) hBdD
 
 open Paper2.Surfaces SimpleGraph
 

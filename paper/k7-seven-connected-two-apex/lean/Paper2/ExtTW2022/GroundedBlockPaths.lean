@@ -94,7 +94,7 @@ theorem grounded_junction_injective {S V : Type} [TopologicalSpace S] {G : Simpl
   by_contra h
   exact List.disjoint_left.mp ((grounded_block_lists C (·.fst) hn).2 h) (hMem i) (he.symm ▸ hMem j)
 
-private theorem grounded_block_support_in_cell {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
+theorem grounded_block_support_in_cell {S V : Type} [TopologicalSpace S] {G : SimpleGraph V}
     {Ω : GM09.CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω} (C : R.GroundedCycle)
     (i : Fin C.blocks) {v : V} (hv : v ∈ (C.path i).support) : R.point v ∈ C.cell i := by
   obtain ⟨e, he, hvE⟩ := ((C.path i).mem_support_iff_exists_mem_edges_of_not_nil

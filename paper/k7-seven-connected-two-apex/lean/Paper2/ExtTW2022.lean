@@ -56,6 +56,16 @@ public import Paper2.ExtTW2022.CrossPackingOrder
 public import Paper2.ExtTW2022.Lemma31Drawn
 public import Paper2.ExtTW2022.GroundedRerouting
 public import Paper2.ExtTW2022.GroundedMixedDrawing
+public import Paper2.ExtTW2022.GroundedHomotopy
+public import Paper2.ExtTW2022.GraphCircuitLift
+public import Paper2.ExtTW2022.GroundedCircuitExpansion
+public import Paper2.ExtTW2022.CyclicCellBlocks
+public import Paper2.ExtTW2022.GroundedRegroup
+public import Paper2.ExtTW2022.GroundedMixedCellBlocks
+public import Paper2.ExtTW2022.MixedBlockAssignment
 public import Paper2.ExtTW2022.GroundedNestReplacement
+public import Paper2.ExtTW2022.Lemma28DrawnFull
+public import Paper2.ExtTW2022.KillingVortexDrawn
+public import Paper2.ExtTW2022.CircuitComponent
 public import Paper2.ExtTW2022.CellPathSections
 public import Paper2.ExtTW2022.TransactionDisc
