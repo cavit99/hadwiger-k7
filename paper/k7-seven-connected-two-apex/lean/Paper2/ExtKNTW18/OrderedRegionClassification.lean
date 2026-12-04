@@ -4,12 +4,14 @@ public import Paper2.ExtKNTW18.RegionConnectivity
 public import Paper2.ExtKNTW18.NestedFans
 public import Paper2.ExtKNTW18.FanExterior
 public import Paper2.ExtKNTW18.Reduction
+public import Paper2.ExtKNTW18.PoorRuralTruncations
 public import GraphMinor.GM09.Section6b
 import Paper2.ExtKNTW18.BoundaryHubFans
 import Paper2.ExtKNTW18.FanRegions
 import Paper2.ExtKNTW18.FanPlacement
 import Paper2.ExtKNTW18.RuralLift
 import Paper2.ExtKNTW18.WindmillPlacement
+import Paper2.ExtKNTW18.PoorRuralWindmills
 import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Restriction
 
@@ -40,20 +42,13 @@ private theorem deleteVertices_twice (G : Graph V E) (X Y : Set V) :
         ⟨hl, fun h => ha (Or.inl h), fun h => hb (Or.inl h)⟩,
         fun h => ha (Or.inr h), fun h => hb (Or.inr h)⟩).edge_mem
 
-/-- After the two bounded deletions, choose minimum regions while keeping
-an interior bump in each of their disjoint ordered boundary blocks. -/
-theorem turtle_or_cross_free_minimum_bump_regions_of_isNested {s d r N q k : ℕ}
-    (hs : 3 ≤ s) (hn : IsNestedSociety S s) (hc : S.IsKConnected 3) (hcos : IsCosmopolitan S k)
-    (hd : S.HasLinearDecompositionOfDepthLE d)
-    (hq : 12 * d + 1 ≤ q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
-    (hk : let z := 4 * d + (N * q - 1) * (4 * d); z + (z + 5) * (z * z) < k) :
-    HasTurtle S ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ 8 * d ∧ ∃ T : Society V E,
+private theorem ordered_minimum_bump_regions_of_cross_free_packing {d r : ℕ}
+    {Z : Set V} (hZ : Z ⊆ V(S.G)) (hZcard : Z.ncard ≤ 4 * d)
+    (hUG : U.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ U.Ω)
+    (hnc : ¬ ∃ P Q, U.IsCross P Q) (hR : HasDisjointBumpRegionsPacking U (4 * d) r (4 * d + 1)) :
+    ∃ Z ⊆ V(S.G), Z.ncard ≤ 8 * d ∧ ∃ T : Society V E,
       T.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ T.Ω ∧
       (¬ ∃ P Q, T.IsCross P Q) ∧ Nonempty (OrderedMinimumBumpRegions T (4 * d) r) := by
-  rcases turtle_or_cross_free_bump_regions_packing_of_isNested (q := q) (p := 4 * d + 1)
-      hs hn hc hcos hd (by omega) (by omega) hN hk with ht | hU
-  · exact Or.inl ht
-  obtain ⟨Z, hZ, hZcard, U, hUG, hΩ, _, hnc, hR⟩ := hU
   obtain ⟨W, hW, hWcard, T, hTG, hTΩ, hmin⟩ := ordered_minimum_bump_regions_of_packing hR
   have hle : T.G ≤ U.G := hTG ▸ deleteVertices_le _ _
   have hV : Z ∪ W ⊆ V(S.G) := union_subset hZ (hW.trans (hUG ▸ sdiff_subset))
@@ -65,12 +60,60 @@ theorem turtle_or_cross_free_minimum_bump_regions_of_isNested {s d r N q k : ℕ
     · rw [hTΩ.1, hΩ.1, inter_assoc, compl_union]
     · exact CyclicPerm.firstHitIn_of_forall_firstHitIn hΩ.2 hTΩ.bar_subset
         (hTΩ.bar_subset hx) (hTΩ.2 x hx)
-  refine Or.inr ⟨Z ∪ W, hV, hcount, T, hG, horder, ?_, hmin⟩
+  refine ⟨Z ∪ W, hV, hcount, T, hG, horder, ?_, hmin⟩
   rintro ⟨P, Q, hdis, a, b, c, d, hP, hQ, hcr⟩
   have lift {L : Graph V E} {x y : V} (h : T.IsOmegaPathWithEnds L x y) :
       U.IsOmegaPathWithEnds L x y :=
     ⟨h.1.mono hle, h.2.1, hTΩ.bar_subset h.2.2.1, hTΩ.bar_subset h.2.2.2⟩
   exact hnc ⟨P, Q, hdis, a, b, c, d, lift hP, lift hQ, (hTΩ.crosses_iff.mp hcr).2.2.2.2⟩
+
+/-- After the two bounded deletions, choose minimum regions while keeping
+an interior bump in each of their disjoint ordered boundary blocks. -/
+theorem turtle_or_cross_free_minimum_bump_regions_of_isNested {s d r N q k : ℕ}
+    (hs : 3 ≤ s) (hn : IsNestedSociety S s) (hc : S.IsKConnected 3) (hcos : IsCosmopolitan S k)
+    (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hq : 12 * d + 1 ≤ q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
+    (hk : let z := 4 * d + (N * q - 1) * (4 * d); z + (z + 5) * (z * z) < k) :
+    HasTurtle S ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ 8 * d ∧ ∃ T : Society V E,
+      T.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ T.Ω ∧
+      (¬ ∃ P Q, T.IsCross P Q) ∧ Nonempty (OrderedMinimumBumpRegions T (4 * d) r) := by
+  rcases turtle_or_cross_free_bump_regions_packing_of_isNested (q := q) (p := 4 * d + 1)
+      hs hn hc hcos hd (by omega) (by omega) hN hk with ht | ⟨_, hZ, hZcard, _, hUG, hΩ, _, hnc, hR⟩
+  · exact Or.inl ht
+  · exact Or.inr (ordered_minimum_bump_regions_of_cross_free_packing hZ hZcard hUG hΩ hnc hR)
+
+/-- A small bump transversal in a cosmopolitan society of bounded depth
+produces a large fan. The alternative packing retains a strict-interior
+bump in every region after taking minimum separations. -/
+theorem turtle_or_fan_or_cross_free_minimum_bump_regions {m d r N q k : ℕ}
+    (hm : 1 ≤ m) (hc : S.IsKConnected 3) (hcos : IsCosmopolitan S k)
+    (hd : S.HasLinearDecompositionOfDepthLE d)
+    (hq : 12 * d + 1 ≤ q) (hN : intersectionSelectionBound (4 * d) (2 * r) ≤ N)
+    (hk : let z := 4 * d + (N * q - 1) * (4 * d); z + (m - 1) * (z * z) < k) :
+    HasTurtle S ∨ HasFan S m ∨ ∃ Z ⊆ V(S.G), Z.ncard ≤ 8 * d ∧ ∃ T : Society V E,
+      T.G = deleteVertices S.G Z ∧ S.Ω.IsRestriction Zᶜ T.Ω ∧
+      (¬ ∃ P Q, T.IsCross P Q) ∧ Nonempty (OrderedMinimumBumpRegions T (4 * d) r) := by
+  dsimp only at hk
+  have hcount := hk.trans_le (hcos.le_boundaryWithTwoNeighbours (by omega))
+  have hpack (T : Society V E) (hT : T.HasLinearDecompositionOfDepthLE (2 * d)) :
+      HasDisjointBumpRegionsPacking T (4 * d) r (4 * d + 1) ∨
+        ∃ Z ⊆ V(T.G), Z.ncard ≤ (N * q - 1) * (4 * d) ∧
+          ∀ P a b, IsBump T P a b → (V(P) ∩ Z).Nonempty := by
+    have hN' : intersectionSelectionBound (2 * (2 * d)) (2 * r) ≤ N := by
+      rwa [show 2 * (2 * d) = 4 * d by omega]
+    simpa only [show 2 * (2 * d) = 4 * d by omega] using
+      disjoint_ordered_bump_regions_packing_or_small_transversal hT
+        (by omega : 4 * (2 * d) + (4 * d + 1) ≤ q) (by omega) hN'
+  rcases turtle_or_transversal_or_cross_free_from_bumps hd (by omega) hpack with ht | hZ | hU
+  · exact Or.inl ht
+  · obtain ⟨Z, hZG, hZcard, hhit⟩ := hZ
+    obtain ⟨n, t, X, hlin, _⟩ := hd
+    have hle := Nat.add_le_add hZcard (Nat.mul_le_mul_left (m - 1) (Nat.mul_le_mul hZcard hZcard))
+    obtain ⟨x, y, a, P, Q, hf, _, _⟩ :=
+      component_fan_of_bump_transversal hm hlin hZG hc hhit (hle.trans_lt hcount)
+    exact Or.inr (Or.inl ⟨x, y, a, a, P, Q, hf⟩)
+  · obtain ⟨Z, hZ, hZcard, T, hTG, hΩ, _, hnc, hR⟩ := hU
+    exact Or.inr (Or.inr (ordered_minimum_bump_regions_of_cross_free_packing hZ hZcard hTG hΩ hnc hR))
 
 /-- In the cross-free deletion, a minimum region with at most two strict
 attachments is rural with the original roots and the full interface on
@@ -388,5 +431,57 @@ theorem bounded_depth_classification_of_poor_rural_regions
     le_rfl (by omega : 8 ≤ s) hn hc hZ hTG hΩ hnc hcount with h | ⟨e, he⟩
   · exact h
   · exact hclassify S T Z hs hc hn hcos hd hZ hz hTG hΩ hnc (R.select e) he
+
+/-- It suffices to classify the poor rural regions of a minimum ordered
+linked truncation. Turtle and fan configurations lift to the original
+society, where the given nest is available for the fan case. -/
+theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
+    (classify : ∀ d : ℕ, ∃ n k₀ : ℕ, ∀ {V E : Type} {s : ℕ}
+      (S U T : Society V E) (N : Neighborhood V E) (Z : Set V),
+      25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s →
+      IsPlanarTruncation S U N → HasOrderedTruncationLinkage S U →
+      U.IsKConnected 6 → IsCosmopolitan U k₀ → U.HasLinearDecompositionOfDepthLE d →
+      (∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard) →
+      Z ⊆ V(U.G) → Z.ncard ≤ 8 * d → T.G = deleteVertices U.G Z → U.Ω.IsRestriction Zᶜ T.Ω →
+      (¬ ∃ P Q, T.IsCross P Q) → ∀ R : OrderedMinimumBumpRegions T (4 * d) n,
+      (∀ i, (regionInteriorAttachments U (R.left i) (R.right i) Z).ncard ≤ 1 ∧
+        ∃ A : Society V E, A.G = R.left i ∧
+          A.Ω.bar = V(R.left i) ∩ (V(R.right i) ∪ T.Ω.bar) ∧ A.IsRuralSociety) →
+      IsNearlyRural S ∨ HasSocietyObstruction S) : BoundedDepthCosmopolitanClassification := by
+  intro d
+  let D := 2 * d
+  obtain ⟨n, k₀, hclassify⟩ := classify D
+  let r := 101 * ((8 * D) * (8 * D)) + n
+  let q := 12 * D + 1
+  let b := intersectionSelectionBound (4 * D) (2 * r)
+  let z := 4 * D + (b * q - 1) * (4 * D)
+  let k := z + 101 * (z * z) + 1
+  have hk : 1 ≤ max k₀ k := (show 1 ≤ k from Nat.succ_pos _).trans (le_max_right _ _)
+  refine ⟨max k₀ k, hk, ?_⟩
+  intro V E s S hs hc hcos hn hd
+  obtain ⟨U, N, htr, hlink, hmin⟩ := exists_minimum_ordered_linked_planarTruncation hcos hk
+  have hcU := htr.connected hc
+  have hcosU := hcos.truncation hk htr
+  have hcos₀ : IsCosmopolitan U k₀ := fun W I hWI => (le_max_left _ _).trans (hcosU W I hWI)
+  have hcos' : IsCosmopolitan U k := fun W I hWI => (le_max_right _ _).trans (hcosU W I hWI)
+  have hdU : U.HasLinearDecompositionOfDepthLE D := hlink.depth htr hcos hk hd
+  have ht (h : HasTurtle U) : IsNearlyRural S ∨ HasSocietyObstruction S :=
+    Or.inr (Or.inl (hlink.lift_turtle htr h))
+  have hf (h : HasFan U 102) : IsNearlyRural S ∨ HasSocietyObstruction S := by
+    obtain ⟨x, y, u, v, P, Q, hf⟩ := hlink.lift_fan htr h
+    exact nearlyRural_or_obstruction_of_large_nested_fan (by omega) hn hc hf
+  rcases turtle_or_fan_or_cross_free_minimum_bump_regions (m := 102) (r := r) (q := q) (N := b)
+      (by decide) (fun j hj => hcU j (by omega)) hcos' hdU le_rfl le_rfl (Nat.lt_succ_self _) with
+    h | h | ⟨Z, hZ, hz, T, hTG, hΩ, hnc, ⟨R⟩⟩
+  · exact ht h
+  · exact hf h
+  · have hr : (102 - 1) * (Z.ncard * Z.ncard) + n ≤ r :=
+      Nat.add_le_add_right (Nat.mul_le_mul_left (102 - 1) (Nat.mul_le_mul hz hz)) n
+    rcases R.turtle_or_fan_or_rural_regions (m := 102) (by decide) hcU hZ hTG hΩ hnc hr with
+      h | ⟨_, x, y, u, v, P, Q, _, _, hfan, _, _⟩ | ⟨e, he⟩
+    · exact ht h
+    · exact hf ⟨x, y, u, v, P, Q, hfan⟩
+    · exact hclassify S U T N Z hs hc hn htr hlink hcU hcos₀ hdU hmin hZ hz hTG hΩ hnc (R.select e) he
 
 end Paper2.ExtKNTW18

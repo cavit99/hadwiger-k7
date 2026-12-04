@@ -181,7 +181,36 @@ theorem windmill_or_transversal_of_spokes_between_bump_ends {n q m d : ℕ} {x :
   · exact Or.inr h
 
 /-- With disjoint bumps, more than `34*d` pairs whose feet have the
-required linear order force eighteen vanes and hence the classification. -/
+required linear order give an eighteen-vane windmill. -/
+theorem windmill_of_disjoint_spokes_between_bump_ends
+    {n q d : ℕ} {x : V} {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hq : 34 * d < q)
+    (a b c : Fin q → Fin n) (P Q : Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (horder : ∀ i, a i < c i ∧ c i < b i)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)) ∧ x ∉ V(P i))
+    (hQ : ∀ i, t (c i) ≠ x ∧ IsGraphPathWithEnds S.G (Q i) x (t (c i)) ∧
+      V(Q i) ∩ S.Ω.bar ⊆ {x, t (c i)})
+    (hdis : ∀ i j, Disjoint V(P i) V(Q j))
+    (hQdis : Pairwise fun i j => Disjoint (V(Q i) \ {x}) (V(Q j) \ {x}))
+    (hPdis : Pairwise fun i j => Disjoint V(P i) V(P j)) :
+    ∃ g : Fin 18 → Fin q, IsWindmill S x (t ∘ a ∘ g) (t ∘ c ∘ g) (t ∘ b ∘ g) (P ∘ g) (Q ∘ g) := by
+  classical
+  rcases windmill_or_transversal_of_spokes_between_bump_ends (m := 18) ht hd a b c P Q hx
+    horder hP hQ hdis hQdis with ⟨g, hg⟩ | ⟨Z, hZG, hZ, hh⟩
+  · exact ⟨g, hg⟩
+  · choose v hvP hvZ using hh
+    have hinj : Function.Injective v := by
+      intro i j he
+      by_contra hn
+      exact Set.disjoint_left.mp (hPdis hn) (hvP i) (he.symm ▸ hvP j)
+    have hle := ncard_le_ncard (range_subset_iff.mpr hvZ) (S.finite_V.subset hZG)
+    rw [ncard_range_of_injective hinj, Nat.card_fin] at hle
+    have he : (18 - 1) * (2 * d) = 34 * d := by omega
+    exact (not_lt_of_ge (hle.trans (he ▸ hZ)) hq).elim
+
+/-- The eighteen-vaned windmill from disjoint, linearly bracketed pairs
+gives near-rurality or an obstruction in a 5-connected society. -/
 theorem nearlyRural_or_obstruction_of_disjoint_spokes_between_bump_ends
     {n q d : ℕ} {x : V} {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
     (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
@@ -194,19 +223,9 @@ theorem nearlyRural_or_obstruction_of_disjoint_spokes_between_bump_ends
     (hdis : ∀ i j, Disjoint V(P i) V(Q j))
     (hQdis : Pairwise fun i j => Disjoint (V(Q i) \ {x}) (V(Q j) \ {x}))
     (hPdis : Pairwise fun i j => Disjoint V(P i) V(P j)) : IsNearlyRural S ∨ HasSocietyObstruction S := by
-  classical
-  rcases windmill_or_transversal_of_spokes_between_bump_ends (m := 18) ht hd a b c P Q hx
-    horder hP hQ hdis hQdis with ⟨g, hg⟩ | ⟨Z, hZG, hZ, hh⟩
-  · exact nearlyRural_or_obstruction_of_large_windmill hg hc le_rfl
-  · choose v hvP hvZ using hh
-    have hinj : Function.Injective v := by
-      intro i j he
-      by_contra hn
-      exact Set.disjoint_left.mp (hPdis hn) (hvP i) (he.symm ▸ hvP j)
-    have hle := ncard_le_ncard (range_subset_iff.mpr hvZ) (S.finite_V.subset hZG)
-    rw [ncard_range_of_injective hinj, Nat.card_fin] at hle
-    have he : (18 - 1) * (2 * d) = 34 * d := by omega
-    exact (not_lt_of_ge (hle.trans (he ▸ hZ)) hq).elim
+  obtain ⟨_, hw⟩ := windmill_of_disjoint_spokes_between_bump_ends ht hd hq a b c P Q hx horder
+    hP hQ hdis hQdis hPdis
+  exact nearlyRural_or_obstruction_of_large_windmill hw hc le_rfl
 
 private theorem linearDecomposition_of_same_boundary_subgraph {U : Society V E} {n : ℕ}
     {t : Fin n → V} {X : Fin n → Graph V E} (h : S.IsLinearDecomposition t X)
@@ -660,11 +679,10 @@ theorem classification_or_backward_exits {s n q p d : ℕ} {x : V}
 /-- Spokes on both sides of each source bracket the exits in either
 direction. If the bumps have a small transversal, the right spokes
 suffice for the windmill or fan construction. -/
-theorem nearlyRural_or_obstruction_of_two_sided_exits {s n q d : ℕ} {x : V}
-    (hs : 8 ≤ s) (hn : IsNestedSociety S s)
+theorem windmill_or_fan_of_two_sided_exits {n q d : ℕ} {x : V}
     {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
     (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
-    (hc : S.IsKConnected 6) (hq : 102 * ((34 * d + 101) * (2 * d)) < q)
+    (hq : 102 * ((34 * d + 101) * (2 * d)) < q)
     (a b : Fin q → Fin n) (c : Bool → Fin q → Fin n)
     (P : Fin q → Graph V E) (Q : Bool → Fin q → Graph V E) (hx : x ∈ V(S.G))
     (hside : ∀ i, c false i < a i ∧ a i < c true i)
@@ -675,7 +693,8 @@ theorem nearlyRural_or_obstruction_of_two_sided_exits {s n q d : ℕ} {x : V}
       V(Q ε i) ∩ S.Ω.bar ⊆ {x, t (c ε i)})
     (hdis : ∀ ε i j, Disjoint V(P i) V(Q ε j))
     (hQdis : ∀ i j, i ≠ j → ∀ ε δ, Disjoint (V(Q ε i) \ {x}) (V(Q δ j) \ {x})) :
-    IsNearlyRural S ∨ HasSocietyObstruction S := by
+    (∃ m : ℕ, 18 ≤ m ∧ ∃ (u z v : Fin m → V) (L J : Fin m → Graph V E),
+      IsWindmill S x u z v L J) ∨ HasFan S 102 := by
   let m := 34 * d + 1
   rcases ordered_exits_or_small_transversal (m := m) ht hd a b P hP with
     ⟨g, hg, _, hPg⟩ | ⟨Z, hZ, hZcard, hhit⟩
@@ -694,24 +713,46 @@ theorem nearlyRural_or_obstruction_of_two_sided_exits {s n q d : ℕ} {x : V}
       · simpa only [min_eq_right h, max_eq_left h] using
           (show IsBump S (P i) (t (b i)) (t (a i)) from
             ⟨(hP i).1.symm S, by simpa only [pair_comm] using (hP i).2⟩)
-    exact nearlyRural_or_obstruction_of_disjoint_spokes_between_bump_ends ht hd
-      (fun j hj => hc j (by omega)) (Nat.lt_succ_self _)
+    obtain ⟨_, hw⟩ := windmill_of_disjoint_spokes_between_bump_ends ht hd (Nat.lt_succ_self _)
       (fun i => min (a (g i)) (b (g i))) (fun i => max (a (g i)) (b (g i)))
       (fun i => c (right (g i)) (g i)) (P ∘ g) (fun i => Q (right (g i)) (g i)) hx
       (fun i => bracket (g i)) (fun i => ⟨bump (g i), fun h =>
         Set.disjoint_left.mp (hdis true (g i) (g i)) h (hQ true (g i)).2.1.left_mem⟩)
       (fun i => hQ (right (g i)) (g i)) (fun i j => hdis (right (g j)) (g i) (g j))
       (fun i j h => hQdis _ _ (hg.ne h) (right (g i)) (right (g j))) hPg
+    exact Or.inl ⟨18, le_rfl, _, _, _, _, _, hw⟩
   · have hq' : 102 * ((m - 1) * (2 * d) + 101 * (2 * d)) < q := by
       rw [← add_mul, show m - 1 = 34 * d by simp [m]]
       exact hq
-    rcases classification_or_boundary_fan_of_exiting_bump_transversal ht hd hc hq'
+    rcases windmill_or_fan_of_exiting_bump_transversal ht hd (m := 102) (by decide) hq'
         a b (c true) P (Q true) hx (fun i => (hside i).2) horder hP (hQ true)
-        (hdis true) (fun i j h => hQdis i j h true true) hZ hZcard hhit with h | hf
-    · exact h
-    · obtain ⟨y, z, u, v, L, J, hf, hhub⟩ := hf
-      exact nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by decide)
-        (fun j hj => hc j (by omega)) hn hf hhub
+        (hdis true) (fun i j h => hQdis i j h true true) hZ hZcard hhit with
+      ⟨u, z, v, L, J, hw⟩ | hf
+    · exact Or.inl ⟨102, by decide, u, z, v, L, J, hw⟩
+    · exact Or.inr hf
+
+/-- The large configuration from two-sided exits gives near-rurality or
+an obstruction in the nested society. -/
+theorem nearlyRural_or_obstruction_of_two_sided_exits {s n q d : ℕ} {x : V}
+    (hs : 8 ≤ s) (hn : IsNestedSociety S s)
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hc : S.IsKConnected 6) (hq : 102 * ((34 * d + 101) * (2 * d)) < q)
+    (a b : Fin q → Fin n) (c : Bool → Fin q → Fin n)
+    (P : Fin q → Graph V E) (Q : Bool → Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (hside : ∀ i, c false i < a i ∧ a i < c true i)
+    (horder : ∀ i j, i < j → c true i < a j)
+    (hexit : ∀ i, b i < c false i ∨ c true i < b i)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)))
+    (hQ : ∀ ε i, t (c ε i) ≠ x ∧ IsGraphPathWithEnds S.G (Q ε i) x (t (c ε i)) ∧
+      V(Q ε i) ∩ S.Ω.bar ⊆ {x, t (c ε i)})
+    (hdis : ∀ ε i j, Disjoint V(P i) V(Q ε j))
+    (hQdis : ∀ i j, i ≠ j → ∀ ε δ, Disjoint (V(Q ε i) \ {x}) (V(Q δ j) \ {x})) :
+    IsNearlyRural S ∨ HasSocietyObstruction S := by
+  rcases windmill_or_fan_of_two_sided_exits ht hd hq a b c P Q hx hside horder hexit hP hQ hdis hQdis with
+    ⟨_, hm, _, _, _, _, _, hw⟩ | ⟨_, _, _, _, _, _, hf⟩
+  · exact nearlyRural_or_obstruction_of_large_windmill hw (fun j hj => hc j (by omega)) hm
+  · exact nearlyRural_or_obstruction_of_large_nested_fan hs hn hc hf
 
 private theorem exists_cross_of_society_obstruction (h : HasSocietyObstruction S) :
     ∃ P Q, S.IsCross P Q := by
