@@ -2,17 +2,17 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (editorial reseal)
+## Exact revision, 4 December 2026 (attribution and disclosure reseal)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `0560a20af79f27e45a4487213a83f8c3cf331b1be3cf81e0bd40723213207eeb` |
+| [main.tex](main.tex) | `814c9e90ab0fa905d3f39ddf3db5eff892e7b57ad51e47d14c45e100b4816496` |
 | [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
 | [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
 | [high_tangle.tex](high_tangle.tex) | `02deb40a58f324bdecd51a544f5ab4df55a1da561927afb5855032fbbc09651d` |
 | [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
 | [references.bib](references.bib) | `05c027f7d4e79fd70f6c080064b1c666f9438912fb3b241f46491db9e1e59248` |
-| [main.pdf](main.pdf) | `b2a9a65a9fe8c31af20d927ec5400a30bd173bcc28638b349067b9a4bfff8493` |
+| [main.pdf](main.pdf) | `3748829ef259635829a79da9c667d63c8c08f0a155581080fdb3fddfdcb9f89b` |
 | [Lean verification guide](lean/README.md) | `d9da535d914e9fed6b8d9679891c369dd9438bae570b88321c0cf2c8134f5689` |
 
 The abstract and Corollary 1.3 now state the six-colourability conclusion
@@ -22,27 +22,28 @@ Inoue et al.'s Theorem 1 for the planar four-colouring.
 [Kawarabayashi, author's copy](https://research.nii.ac.jp/~k_keniti/focsfinal.pdf#page=2)
 · [Inoue et al., arXiv:2610.39753v1](https://arxiv.org/html/2610.39753v1).
 
-The formal verification section now has three paragraphs, and the AI
-disclosure lists OpenAI Astra 6.2 and Google Gemini 4 Neon. Figure 1 is placed
-within the proof of Proposition 4.4 in the source and floats to the top of
-the same page in the PDF. The preceding seal clarified the structural
-announcement and the attribution of the two-pinwheel theorems at `d97d754a`.
+The formal verification section now credits `mahdi-jfri/GraphMinor` at
+`438ee573` alongside `RBarish-UTokyo/FourColorTheorem-Lean4` at `20fa3459`.
+Both repository names can break at the slash. The shortened AI and companion
+code disclosure names OpenAI Astra 6.2 and Google Gemini 4 Neon. The previous
+editorial seal at `71bfc82c` verified the algorithmic citations, the placement
+of Figure 1 and all 26 verification map entries, including Corollary 1.4 on
+page 2. The seal at `d97d754a` clarified the structural announcement and the
+attribution of the two-pinwheel theorems.
 The Four Colour integration is recorded at `4847f296`, the mathematical
 review at `71a67cf0` and the earlier prose and figure polish at `d7a14418`.
 
 The PDF has 44 A4 pages and six figures. The final Tectonic and BibTeX logs
 show zero errors, undefined references or citations, multiply defined labels,
 hyperref warnings or overfull horizontal or vertical boxes. The final log
-has four underfull vertical box diagnostics. Pages 1, 2, 21 and 43 were
-rendered at 140 dpi and visually inspected. Both algorithmic citations
-resolved, and all 26 verification map entries matched the auxiliary file,
-including Corollary 1.4 on page 2.
+has four underfull vertical box diagnostics. Page 43 contains both revised
+sections and was rendered at 140 dpi and visually inspected.
 
 The local Zenodo/arXiv bundle contains a byte-identical PDF and seven files
 at the archive root, including the generated `main.bbl`. A standalone build
 from the extracted archive produced 44 pages with matching extracted text,
 auxiliary file and bibliography. The source archive's SHA-256 is
-`ff7ffeb274fa982802965640dd33006d6ff7e1712bf2754f2558a017df55be86`.
+`a0a1d3968d9fdf0c744c29f67dff2c7eb5f1ce6f94aa8138713fd06d3e8d5e99`.
 
 ### Phase 1–3 manuscript polish and cold re-audits
 

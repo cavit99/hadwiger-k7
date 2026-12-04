@@ -268,20 +268,20 @@ three cap-cross minor models, and a final facial-cycle sector argument
 
 \section*{Formal verification}
 A complete, unconditional Lean~4 (v4.35.0) formalisation of
-Theorem~\ref{thm:main} and all three corollaries (Corollary~\ref{cor:deg8} in
-both its structural and $\delta\geq8$ finiteness forms,
-Corollary~\ref{cor:hc7} with both the Four Colour Theorem and Mader's
-connectivity theorem~\cite[Satz~6]{Mader1968b} discharged internally, and
-Corollary~\ref{cor:edges}) compiles with zero external theorem premises. The
-development builds on Mathlib, the \texttt{GraphMinor} formalisation of
-Robertson and Seymour's Graph Minors series, and the pinned Lean~4
-formalisation \texttt{FourColorPlanarity} of Gonthier's proof of the Four
-Colour Theorem (\texttt{RBarish-UTokyo/FourColorTheorem-Lean4}, revision
-\texttt{20fa3459}), with a verified transfer to the plane-embedding definitions
-used here.
+Theorem~\ref{thm:main} and all three corollaries---including the Four Colour
+Theorem and Mader's connectivity theorem~\cite[Satz~6]{Mader1968b}---compiles
+with zero external theorem premises. The development builds on Mathlib, the
+\texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
+series (\texttt{mahdi-jfri/\allowbreak GraphMinor}, revision \texttt{438ee573}), and the
+pinned Lean~4 formalisation \texttt{FourColorPlanarity} of Gonthier's proof of
+the Four Colour Theorem (\texttt{RBarish-UTokyo/\allowbreak FourColorTheorem-Lean4},
+revision \texttt{20fa3459}), linked to the plane-embedding definitions used
+here by a verified bridge. Every other cited external result on the proof path
+is formalised internally, either in full published generality or in the exact
+specialised form required by the $K_7$ argument.
 
-The complete formalisation, together with a version-pinned verification guide
-and result-to-declaration map in \texttt{lean/README.md}, is archived at
+The full formalisation, together with a version-pinned verification guide and
+result-to-declaration map in \texttt{lean/README.md}, is archived at
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
 Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits
 $34{,}945$ first-party declarations with zero \texttt{sorry}s, zero custom
@@ -292,33 +292,14 @@ infinite sharp $(5k+14)$-vertex family) checked directly against the top-level
 graph predicates; the bundled \texttt{leanchecker} independently replays the
 four-colour bridge and final assembly.
 
-All other cited external results on the proof path are formalised as well: many
-in full published generality (including the planar Euler bounds,
-\cite[Theorems~23, 27 and Lemmas~33--34]{DT2014},
-\cite[Lemmas~4.1, 8.1 and Theorem~7.3]{KNTWbdtw},
-\cite[Theorems~11.1--11.2]{KNTWlarge}, \cite[Theorem~3.1]{DS2003},
-\cite[Lemma~5.1]{DKW2012}, \cite[Theorem~9]{FMW2013} and
-\cite[Theorem~1]{KW2010}), and the remainder in the specialised or corrected
-forms required by the $K_7$ proof path (notably,
-\cite[Lemmas~28 and~31]{TW2022} on clean finite-cell drawn renditions at each
-fixed grid order $t$, including $t=18$; \cite[Theorem~2.1]{HT2018} directly on
-the explicit $32$-vertex Klein-bottle triangulation $T_4$;
-\cite[Theorem~1.8]{KNTWlarge} for simple $(2s+1)$-nested societies at $s\ge25$;
-\cite[Theorem~(10.2)]{NT2016} for two-hub $104$-rung ladders;
-\cite[Corollary~1]{GST2022} at middle-belt width~$5$; and
-\cite[Lemma~2.4]{KNTWbdtw} with cyclic rail adjacency).
-
-\section*{Use of AI and companion verification code}
+\section*{Use of AI and companion code}
 During the preparation of this work the author used OpenAI Astra~6.2 and
-Google Gemini~4 Neon to explore proof strategies, check primary
-literature hypotheses, perform independent adversarial audits, develop the
-Lean~4 formalisation and assist with exposition; the author reviewed the
-arguments and takes full responsibility for the mathematical correctness of the
-manuscript. The proofs in this paper do not rely on computer verification.
-Optional Python verification scripts checking explicit small instances of the
-Klein-bottle and projective-plane templates, collar and pinwheel subdivisions,
-cylindrical handoffs, cap-cross minor models and the $n\leq14$ finite census
-are archived alongside the Lean~4 development and internal audit records at
+Google Gemini~4 Neon to assist with proof exploration, literature checks,
+Lean~4 formalisation and exposition; the author reviewed the entire manuscript
+and takes full responsibility for its mathematical correctness. The proofs in
+this paper do not rely on computer verification; optional Python checks of the
+explicit finite templates and small cases are archived alongside the Lean~4
+development at
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
 
 \bibliographystyle{amsplain}
