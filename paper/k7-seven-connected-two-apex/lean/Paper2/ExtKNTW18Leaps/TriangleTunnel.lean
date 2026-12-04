@@ -134,6 +134,18 @@ theorem Leap.tunnel_paths {k : ℕ} (L : Leap S k) {H : Graph V E}
   exact ((((avoid hx hQ₁f hQ₁d).union_left (hYd.mono_left hBavoid)).mono_left hDs).union_left
     (avoid hy hQ₂f hQ₂d)).symm.mono_right hKs
 
+theorem Leap.outer_cross_to_second_feet_clockwise (L : Leap S 4) {a : V}
+    (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1)) :
+    S.Ω.IsClockwiseSeq [L.right 2,L.right 1,a,L.left 1,L.left 2,L.left 3,
+      L.left 4,L.right 0,L.right 4,L.right 3] := by
+  let W := [L.left 2,L.left 3,L.left 4,L.right 0,L.right 4,L.right 3]
+  have h : S.Ω.IsClockwiseSeq ([L.left 1] ++ W ++ [L.right 2,L.right 1]) :=
+    clockwise_map_of_increasing L.clockwise (I := [1,2,3,4,5,6,7,8,9]) (by decide)
+  have h' : S.Ω.IsClockwiseSeq ([L.right 2,L.right 1,L.left 1] ++ W) := by
+    have h'' : S.Ω.IsClockwiseSeq (([L.left 1] ++ W) ++ [L.right 2,L.right 1]) := h
+    exact h''.append_comm
+  exact clockwise_insert_between S.Ω (L := [L.right 2]) (M := W) h' ha
+
 theorem Leap.outer_tunnel_clockwise (L : Leap S 4) {a b : V}
     (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
     (hb : b ∈ S.Ω.interval (L.left 1) (L.left 2) ∪
@@ -142,13 +154,7 @@ theorem Leap.outer_tunnel_clockwise (L : Leap S 4) {a b : V}
       L.left 3,L.left 4,L.right 0,L.right 4,L.right 3] ∨
     S.Ω.IsClockwiseSeq [L.right 2,b,L.right 1,a,L.left 1,L.left 2,
       L.left 3,L.left 4,L.right 0,L.right 4,L.right 3] := by
-  let W := [L.left 2,L.left 3,L.left 4,L.right 0,L.right 4,L.right 3]
-  have h : S.Ω.IsClockwiseSeq ([L.left 1] ++ W ++ [L.right 2,L.right 1]) :=
-    clockwise_map_of_increasing L.clockwise (I := [1,2,3,4,5,6,7,8,9]) (by decide)
-  have h' : S.Ω.IsClockwiseSeq ([L.right 2,L.right 1,L.left 1] ++ W) := by
-    have h'' : S.Ω.IsClockwiseSeq (([L.left 1] ++ W) ++ [L.right 2,L.right 1]) := h
-    exact h''.append_comm
-  have ha' := clockwise_insert_between S.Ω (L := [L.right 2]) (M := W) h' ha
+  have ha' := L.outer_cross_to_second_feet_clockwise ha
   rcases hb with hb | hb
   · exact Or.inl (clockwise_insert_between S.Ω (L := [L.right 2,L.right 1,a])
       (M := [L.left 3,L.left 4,L.right 0,L.right 4,L.right 3]) ha' hb)
@@ -205,14 +211,14 @@ foot of the released path can be used as a new crossing foot. -/
 theorem Leap.replace_outer_bump_and_crossing (L : Leap S 4) {C J : Graph V E} {a b : V}
     (hC : IsBump S C a (L.right 0)) (hJ : IsBump S J (L.left 1) (L.right 1))
     (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
-    (hb : b ∈ S.Ω.interval (L.left 1) (L.left 2) ∪ S.Ω.interval (L.right 2) (L.right 1))
+    (hb : L.MiddleContact 1 (Fin.last 4) b)
     (hCJ : Disjoint V(C) V(J))
     (hC₂ : Disjoint V(C) V(L.path 2)) (hC₃ : Disjoint V(C) V(L.path 3))
     (hC₄ : Disjoint V(C) V(L.path 4))
     (hJ₂ : Disjoint V(J) V(L.path 2)) (hJ₃ : Disjoint V(J) V(L.path 3))
     (hJ₄ : Disjoint V(J) V(L.path 4)) :
     ∃ M : Leap S 4, M.path 0 = C ∧ M.path 1 = J ∧ M.path 2 = L.path 2 ∧
-      M.path 3 = L.path 3 ∧ M.path 4 = L.path 4 ∧ b ∈ M.middleBoundary 1 (Fin.last 4) := by
+      M.path 3 = L.path 3 ∧ M.path 4 = L.path 4 ∧ M.MiddleContact 1 (Fin.last 4) b := by
   let W := [L.left 1,L.left 2,L.left 3,L.left 4,L.right 0,L.right 4,L.right 3,L.right 2]
   let t : Fin 10 → V := ![a,L.left 1,L.left 2,L.left 3,L.left 4,L.right 0,
     L.right 4,L.right 3,L.right 2,L.right 1]
@@ -244,7 +250,23 @@ theorem Leap.replace_outer_bump_and_crossing (L : Leap S 4) {C J : Graph V E} {a
           | exact hJ₂ | exact hJ₂.symm | exact hJ₃ | exact hJ₃.symm | exact hJ₄ | exact hJ₄.symm
           | exact L.disjoint (by decide) }
   refine ⟨M,rfl,rfl,rfl,rfl,rfl,?_⟩
-  change b ∈ S.Ω.interval (L.left 1) (L.left 4) ∨ b ∈ S.Ω.interval (L.right 4) (L.right 1)
+  rcases hb with hb | ⟨i,hi,hik,hb⟩
+  · exact Or.inl hb
+  · refine Or.inr ⟨i,hi,hik,?_⟩
+    fin_cases i <;> first
+      | exact hb
+      | exact ((by decide : ¬ (1 : Fin 5) < 0) hi).elim
+      | exact ((by decide : ¬ (1 : Fin 5) < 1) hi).elim
+
+/-- A foot in either interval between the first two bumps is in the
+middle part of a length-four leap. -/
+theorem Leap.middle_contact_of_second_strip_foot (L : Leap S 4) {b : V}
+    (hb : b ∈ S.Ω.interval (L.left 1) (L.left 2) ∪ S.Ω.interval (L.right 2) (L.right 1)) :
+    L.MiddleContact 1 (Fin.last 4) b := by
+  let W := [L.left 1,L.left 2,L.left 3,L.left 4,L.right 0,L.right 4,L.right 3,L.right 2]
+  have hord : S.Ω.IsClockwiseSeq (W ++ [L.right 1]) :=
+    clockwise_map_of_increasing L.clockwise (I := [1,2,3,4,5,6,7,8,9]) (by decide)
+  apply Or.inl
   rcases hb with hb | hb
   · exact Or.inl (S.Ω.interval_subset_interval_left
       (S.Ω.mem_interval_of_lt hord (i₁ := 0) (i₂ := 1) (i₃ := 3) (by decide) (by decide) (by simp [W])) hb)
