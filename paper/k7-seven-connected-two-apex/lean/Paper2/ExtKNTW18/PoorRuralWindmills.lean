@@ -3,6 +3,7 @@ module
 public import Paper2.ExtKNTW18.PoorRuralTruncations
 public import Paper2.ExtKNTW18.CrossCover
 public import Paper2.ExtKNTW18.Fans
+import Paper2.ExtKNTW18.BoundaryHubFans
 import Paper2.ExtKNTW18.WindmillPlacement
 import Paper2.ExtKNTW18.FanExterior
 import Paper2.ExtKNTW18.FanPlacement
@@ -610,6 +611,31 @@ theorem classification_or_boundary_fan_or_backward_exits {n q p d : ℕ} {x : V}
       exact hq
     exact (classification_or_boundary_fan_of_exiting_bump_transversal ht hd hc hq'
       a b c P Q hx hac hca hP hQ hdis hQdis hZ hZcard hhit).imp id Or.inl
+
+/-- In a nested society the boundary-hub fan outcome also gives the classification. -/
+theorem classification_or_backward_exits {s n q p d : ℕ} {x : V}
+    (hs : 8 ≤ s) (hn : IsNestedSociety S s)
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hc : S.IsKConnected 6) (hq : 102 * ((p + 34 * d + 101) * (2 * d)) < q)
+    (a b c : Fin q → Fin n) (P Q : Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (hac : ∀ i, a i < c i) (hca : ∀ i j, i < j → c i < a j)
+    (hclock : ∀ i, S.Ω.IsClockwise3 (t (a i)) (t (c i)) (t (b i)))
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)))
+    (hQ : ∀ i, t (c i) ≠ x ∧ IsGraphPathWithEnds S.G (Q i) x (t (c i)) ∧
+      V(Q i) ∩ S.Ω.bar ⊆ {x, t (c i)})
+    (hdis : ∀ i j, Disjoint V(P i) V(Q j))
+    (hQdis : Pairwise fun i j => Disjoint (V(Q i) \ {x}) (V(Q j) \ {x})) :
+    (IsNearlyRural S ∨ HasSocietyObstruction S) ∨
+      ∃ g : Fin p ↪o Fin q,
+        (∀ i, b (g i) < a (g i)) ∧ Pairwise fun i j => Disjoint V(P (g i)) V(P (g j)) := by
+  rcases classification_or_boundary_fan_or_backward_exits ht hd hc hq
+      a b c P Q hx hac hca hclock hP hQ hdis hQdis with h | hf | hb
+  · exact Or.inl h
+  · obtain ⟨y, z, u, v, L, J, hf, hhub⟩ := hf
+    exact Or.inl (nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by decide)
+      (fun j hj => hc j (by omega)) hn hf hhub)
+  · exact Or.inr hb
 
 private theorem exists_cross_of_society_obstruction (h : HasSocietyObstruction S) :
     ∃ P Q, S.IsCross P Q := by
