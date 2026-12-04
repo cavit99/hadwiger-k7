@@ -592,7 +592,7 @@ private theorem Leap.first_and_last_ordinary {k : ℕ} (hk : 3 ≤ k) :
   rw [Nat.mod_eq_of_lt (by omega)]
   omega
 
-private theorem Leap.ordinary_nested_feet {k : ℕ} (L : Leap S k)
+theorem Leap.ordinary_nested_feet {k : ℕ} (L : Leap S k)
     {i j : Fin (k + 1)} (hi : i ≠ 0) (hij : i < j) :
     S.Ω.IsClockwiseSeq [L.left i, L.left j, L.right j, L.right i] := by
   have hj : j ≠ 0 := fun e => (Fin.zero_le i).not_gt (e ▸ hij)
@@ -1744,7 +1744,7 @@ theorem Leap.no_outer_coterminal_cross_after_deleting_exposure {k : ℕ} (L : Le
     (hPord j hj₀ hj₁.ne') (hQord j hj₀ hj₁.ne') hHj
     (hPord _ h₀k.ne' h₁k.ne') (hQord _ h₀k.ne' h₁k.ne') hHk horder))))
 
-private theorem intervalList_sublist_of_restriction {Ω Ω' : CyclicPerm V} {X : Set V}
+theorem intervalList_sublist_of_restriction {Ω Ω' : CyclicPerm V} {X : Set V}
     (hΩ : Ω.IsRestriction X Ω') {p q : V} (hp : p ∈ Ω'.bar) (hq : q ∈ Ω'.bar)
     (hpq : p ≠ q) (hclock : Ω.IsClockwiseSeq [p,q]) :
     List.Sublist (Ω'.intervalList hp hq) (Ω.intervalList (hΩ.bar_subset hp) (hΩ.bar_subset hq)) := by

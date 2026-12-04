@@ -17,7 +17,7 @@ private theorem opposite_bump {P : Graph V E} {a b : V} (h : IsBump S P a b) :
     IsBump S P b a :=
   ⟨Society.IsOmegaPathWithEnds.symm S h.1, h.2.trans (pair_comm _ _).subset⟩
 
-private theorem Leap.gridlet_of_cross_with_three_feet_on_one_side (L : Leap S k)
+theorem Leap.gridlet_of_cross_with_three_feet_on_one_side (L : Leap S k)
     {i : Fin (k + 1)} (hi : i ≠ 0) {P Q : Graph V E} {a b c d : V}
     (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
     (hP₀ : Disjoint V(P) V(L.path 0)) (hQ₀ : Disjoint V(Q) V(L.path 0))
@@ -48,7 +48,7 @@ private theorem Leap.gridlet_of_cross_with_three_feet_on_one_side (L : Leap S k)
         | exact L.disjoint hi | exact L.disjoint hi.symm
     exact (Set.disjoint_left.mp disj hW.1 hW.2).elim
 
-private theorem Leap.separated_doublecross_of_cross_after_two_bumps (L : Leap S k)
+theorem Leap.separated_doublecross_of_cross_after_two_bumps (L : Leap S k)
     {i j : Fin (k + 1)} (hi : i ≠ 0) (hj : j ≠ 0) (hji : j ≠ i)
     {P Q : Graph V E} {a b c d : V}
     (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
@@ -83,7 +83,7 @@ private theorem Leap.separated_doublecross_of_cross_after_two_bumps (L : Leap S 
 
 /-- The inside comparator gives the same gridlet on the opposite side
 of the four feet. -/
-private theorem Leap.gridlet_of_cross_before_inside_bump (L : Leap S k)
+theorem Leap.gridlet_of_cross_before_inside_bump (L : Leap S k)
     {i : Fin (k + 1)} (hi : i ≠ 0) {P Q : Graph V E} {a b c d : V}
     (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
     (hP₀ : Disjoint V(P) V(L.path 0)) (hQ₀ : Disjoint V(Q) V(L.path 0))
@@ -112,7 +112,7 @@ private theorem Leap.gridlet_of_cross_before_inside_bump (L : Leap S k)
         | exact L.disjoint hi | exact L.disjoint hi.symm
     exact (Set.disjoint_left.mp disj hW.1 hW.2).elim
 
-private theorem Leap.separated_doublecross_of_cross_before_two_bumps (L : Leap S k)
+theorem Leap.separated_doublecross_of_cross_before_two_bumps (L : Leap S k)
     {i j : Fin (k + 1)} (hi : i ≠ 0) (hj : j ≠ 0) (hji : j ≠ i)
     {P Q : Graph V E} {a b c d : V}
     (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
