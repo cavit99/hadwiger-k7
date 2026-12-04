@@ -133,7 +133,9 @@ theorem Leap.coterminal_middle_cross_disjoint_after_deletion {k : ℕ} (L : Leap
       from_right T hT x hx (disjoint_left.mp (L.disjoint hk₀.symm) hx₀)⟩
   exact ⟨avoid P (Or.inl rfl) hvP, avoid Q (Or.inr rfl) hvQ⟩
 
-private theorem clockwise_refine_middle_closed_arcs (Ω : CyclicPerm V)
+/-- Replace the two endpoint pairs of a clockwise sequence by sublists
+of their closed boundary arcs. -/
+theorem clockwise_refine_middle_closed_arcs (Ω : CyclicPerm V)
     {A B C U W : List V} {l r p q : V}
     (hl : l ∈ Ω.bar) (hr : r ∈ Ω.bar) (hp : p ∈ Ω.bar) (hq : q ∈ Ω.bar)
     (hbase : Ω.IsClockwiseSeq (A ++ [l,r] ++ B ++ [p,q] ++ C))
@@ -151,7 +153,50 @@ private theorem clockwise_refine_middle_closed_arcs (Ω : CyclicPerm V)
   simpa only [List.append_assoc] using
     (((List.Sublist.refl (A ++ U ++ B)).append hW).append (List.Sublist.refl C))
 
-private theorem Leap.obstruction_of_mixed_middle_cross (L : Leap S 5)
+/-- A middle cross with feet on both arcs gives an obstruction with one
+ordinary bump outside its strip. -/
+theorem Leap.obstruction_of_mixed_middle_cross_of_upper_first (L : Leap S 5)
+    {P Q : Graph V E} {a b c d : V} {U W : List V}
+    (he' : [a,b,c,d] = U ++ W) (hU : U ≠ []) (hW : W ≠ [])
+    (horder : S.Ω.IsClockwiseSeq ([L.left 0,L.left 1] ++ U ++ [L.right 0] ++ W ++ [L.right 1]))
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
+    (hP₀ : Disjoint V(P) V(L.path 0)) (hQ₀ : Disjoint V(Q) V(L.path 0))
+    (hP₁ : Disjoint V(P) V(L.path 1)) (hQ₁ : Disjoint V(Q) V(L.path 1)) :
+    HasSocietyObstruction S := by
+  have rev {P : Graph V E} {x y : V} (h : IsBump S P x y) : IsBump S P y x :=
+    ⟨Society.IsOmegaPathWithEnds.symm S h.1,h.2.trans (pair_comm _ _).subset⟩
+  rcases U with _ | ⟨u₁,U⟩
+  · exact (hU rfl).elim
+  rcases U with _ | ⟨u₂,U⟩
+  · obtain ⟨rfl,rfl⟩ := List.cons.inj (by simpa only [List.cons_append,List.nil_append] using he')
+    have order : S.Ω.IsClockwiseSeq [L.flip.left 0,b,c,d,L.flip.left 5,L.flip.right 0,L.flip.right 5,a] :=
+      (show S.Ω.IsClockwiseSeq ([L.left 0,L.left 1,a] ++ [L.right 0,b,c,d,L.right 1]) from horder).append_comm
+    exact Or.inr (Or.inr (Or.inl (L.flip.gridlet_of_cross_before_inside_bump (i := 5) (by decide)
+      hQ (rev hP) hPQ.symm hQ₀ hP₀ hQ₁ hP₁ order)))
+  rcases U with _ | ⟨u₃,U⟩
+  · have e : a = u₁ ∧ b = u₂ ∧ [c,d] = W := by
+      simpa only [List.cons_append,List.nil_append,List.cons.injEq] using he'
+    rcases e with ⟨rfl,rfl,rfl⟩
+    have order : S.Ω.IsClockwiseSeq [L.left 0,a,b,L.right 0,c,d] := horder.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    refine Or.inr (Or.inl ⟨![L.left 0,a,b],![L.right 0,c,d],![L.path 0,P,Q],order,?_,?_⟩)
+    · intro i
+      fin_cases i <;> first | exact L.bump 0 | exact hP | exact hQ
+    · intro i j hij
+      fin_cases i <;> fin_cases j
+      all_goals first
+        | exact (hij rfl).elim | exact hPQ | exact hPQ.symm
+        | exact hP₀ | exact hP₀.symm | exact hQ₀ | exact hQ₀.symm
+  rcases U with _ | ⟨u₄,U⟩
+  · have e : a = u₁ ∧ b = u₂ ∧ c = u₃ ∧ [d] = W := by
+      simpa only [List.cons_append,List.nil_append,List.cons.injEq] using he'
+    rcases e with ⟨rfl,rfl,rfl,rfl⟩
+    exact Or.inr (Or.inr (Or.inl (L.gridlet_of_cross_with_three_feet_on_one_side (i := 1) (by decide)
+      hP hQ hPQ hP₀ hQ₀ hP₁ hQ₁ horder)))
+  · simp only [List.cons_append,List.cons.injEq,List.nil_eq,List.append_eq_nil_iff] at he'
+    exact (hW he'.2.2.2.2.2).elim
+
+theorem Leap.obstruction_of_mixed_middle_cross (L : Leap S 5)
     {P Q : Graph V E} {a b c d : V} {U W : List V}
     (he : [a,b,c,d] = W ++ U) (hU : U ≠ []) (hW : W ≠ [])
     (horder : S.Ω.IsClockwiseSeq ([L.left 0,L.left 1] ++ U ++ [L.right 0] ++ W ++ [L.right 1]))
@@ -165,37 +210,8 @@ private theorem Leap.obstruction_of_mixed_middle_cross (L : Leap S 5)
       (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
       (hP₀ : Disjoint V(P) V(L.path 0)) (hQ₀ : Disjoint V(Q) V(L.path 0))
       (hP₁ : Disjoint V(P) V(L.path 1)) (hQ₁ : Disjoint V(Q) V(L.path 1)) :
-      HasSocietyObstruction S := by
-    rcases U with _ | ⟨u₁,U⟩
-    · exact (hU rfl).elim
-    rcases U with _ | ⟨u₂,U⟩
-    · obtain ⟨rfl,rfl⟩ := List.cons.inj (by simpa only [List.cons_append,List.nil_append] using he')
-      have order : S.Ω.IsClockwiseSeq [L.flip.left 0,b,c,d,L.flip.left 5,L.flip.right 0,L.flip.right 5,a] :=
-        (show S.Ω.IsClockwiseSeq ([L.left 0,L.left 1,a] ++ [L.right 0,b,c,d,L.right 1]) from horder).append_comm
-      exact Or.inr (Or.inr (Or.inl (L.flip.gridlet_of_cross_before_inside_bump (i := 5) (by decide)
-        hQ (rev hP) hPQ.symm hQ₀ hP₀ hQ₁ hP₁ order)))
-    rcases U with _ | ⟨u₃,U⟩
-    · have e : a = u₁ ∧ b = u₂ ∧ [c,d] = W := by
-        simpa only [List.cons_append,List.nil_append,List.cons.injEq] using he'
-      rcases e with ⟨rfl,rfl,rfl⟩
-      have order : S.Ω.IsClockwiseSeq [L.left 0,a,b,L.right 0,c,d] := horder.sublist (by
-        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
-      refine Or.inr (Or.inl ⟨![L.left 0,a,b],![L.right 0,c,d],![L.path 0,P,Q],order,?_,?_⟩)
-      · intro i
-        fin_cases i <;> first | exact L.bump 0 | exact hP | exact hQ
-      · intro i j hij
-        fin_cases i <;> fin_cases j
-        all_goals first
-          | exact (hij rfl).elim | exact hPQ | exact hPQ.symm
-          | exact hP₀ | exact hP₀.symm | exact hQ₀ | exact hQ₀.symm
-    rcases U with _ | ⟨u₄,U⟩
-    · have e : a = u₁ ∧ b = u₂ ∧ c = u₃ ∧ [d] = W := by
-        simpa only [List.cons_append,List.nil_append,List.cons.injEq] using he'
-      rcases e with ⟨rfl,rfl,rfl,rfl⟩
-      exact Or.inr (Or.inr (Or.inl (L.gridlet_of_cross_with_three_feet_on_one_side (i := 1) (by decide)
-        hP hQ hPQ hP₀ hQ₀ hP₁ hQ₁ horder)))
-    · simp only [List.cons_append,List.cons.injEq,List.nil_eq,List.append_eq_nil_iff] at he'
-      exact (hW he'.2.2.2.2.2).elim
+      HasSocietyObstruction S :=
+    L.obstruction_of_mixed_middle_cross_of_upper_first he' hU hW horder hP hQ hPQ hP₀ hQ₀ hP₁ hQ₁
   rcases W with _ | ⟨w₁,W⟩
   · exact (hW rfl).elim
   rcases W with _ | ⟨w₂,W⟩
