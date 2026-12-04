@@ -54,8 +54,8 @@ graph via the pinwheel theorem of Norin and Thomas. For bounded treewidth, we
 extract a long linked chain from a lean tree-decomposition, normalise bridges
 across stationary vertices, and reduce advancing components to cylindrical and
 planar configurations with an explicit order bound $N_0(w)$. The main structural
-theorem, its corollaries (modulo the Four Colour Theorem for six-colourability)
-and their literature dependencies are formally verified in Lean~4.
+theorem, all three corollaries, and their literature dependencies (including the
+Four Colour Theorem) are unconditionally formalised in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -253,23 +253,27 @@ models, and a final facial-cycle sector argument (Theorem~\ref{thm:bounded-tw}).
 \input{bounded_tw}
 
 \section*{Formal verification}
-A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib and
-the \texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
-series, is archived in the companion repository
+A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib, the
+\texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
+series, and the pinned Lean~4 formalisation \texttt{FourColorPlanarity} of
+Gonthier's proof of the Four Colour Theorem (bridged to \texttt{GraphMinor}'s
+plane embeddings via a half-star distance-cell transfer), is archived in the
+companion repository
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
 (together with a version-pinned referee guide and result-to-declaration map in
-\texttt{lean/README.md}). Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}647$
+\texttt{lean/README.md}). Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}945$
 first-party declarations with zero \texttt{sorry}s, zero custom axioms and
 dependencies restricted strictly to Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
 with four non-vacuity sanity witnesses ($K_2\vee I_{12}$, $K_8$, $K_7$, and the
 infinite sharp $(5k+14)$-vertex family) checked directly against the top-level
-graph predicates. Theorem~\ref{thm:main}, Corollary~\ref{cor:deg8} (both in its
-structural form and its $\delta\geq8$ finiteness form) and
-Corollary~\ref{cor:edges} compile unconditionally with no external theorem
-premises; Corollary~\ref{cor:hc7} takes only the Four Colour Theorem as an
-explicit theorem hypothesis (with Mader's connectivity
-theorem~\cite[Satz~6]{Mader1968b} formalised directly). All other cited
+graph predicates; the bundled \texttt{leanchecker} independently replays the
+four-colour bridge and final assembly. Theorem~\ref{thm:main} and all three
+corollaries (Corollary~\ref{cor:deg8} in both its structural and $\delta\geq8$
+finiteness forms, Corollary~\ref{cor:hc7} with both the Four Colour Theorem and
+Mader's connectivity theorem~\cite[Satz~6]{Mader1968b} discharged internally,
+and Corollary~\ref{cor:edges}) compile unconditionally with no external theorem
+premises. All other cited
 external results on the proof path are formalised as well: many in full
 published generality (including the planar Euler bounds,
 \cite[Theorems~23, 27 and Lemmas~33--34]{DT2014},

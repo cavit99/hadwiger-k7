@@ -2,34 +2,37 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (final micro-polish)
+## Exact revision, 4 December 2026 (unconditional Four Colour integration)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `97d01b382cb67cfe2822319d890caae1a0b90afc871241bcc09e4dbd884549e3` |
+| [main.tex](main.tex) | `810c5760669678639c67f5f7c83240d2b345c28c2a612db7d9f438734f7ba86c` |
 | [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
 | [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
 | [high_tangle.tex](high_tangle.tex) | `f64f5a9ae94930bc54b571e139b6b1b1e36e11e2e7aefeca9d5b7b09b0d0810d` |
 | [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
 | [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
-| [main.pdf](main.pdf) | `675b1bd95c530ed83ec78a60a286daf6436b270d1853be69278775d7e079a33f` |
+| [main.pdf](main.pdf) | `eff6fea574da66122ec17582c2d58f81a455f4a61e5eeb98f3d34b119f12254f` |
+| [Lean referee guide](lean/README.md) | `9d9d792c279ab4aa681d5bc95f65eefd74cd3bf5c6db24103cddb56a796d9a45` |
 
-The final micro-polish edits the abstract, introduction and proof exposition,
-points readers to the Lean referee guide, and scales Figure 1 to fit comfortably
-within the text width. The mathematical audit below records the review at
-`71a67cf0`. The final reseal checked the build, numbering and release files.
+This reseal updates the abstract, formal verification section and referee guide
+for the Four Colour integration. The mathematical audit below records the
+review at `71a67cf0`. The subsequent prose and figure polish is recorded at
+`d7a14418`.
 
-The PDF has 44 A4 pages and six figures. Tectonic and BibTeX report zero
-errors, undefined references or citations, multiply defined labels, hyperref
-warnings or overfull horizontal or vertical boxes. Three underfull vertical
-boxes remain. Figure 1 (p. 21) was rendered at 140 dpi and inspected for
-margin clearance. All 26 entries in the Lean referee guide's verification map
-match the final `main.aux`.
+The PDF has 44 A4 pages and six figures. The final Tectonic and BibTeX logs
+show zero errors, undefined references or citations, multiply defined labels,
+hyperref warnings or overfull horizontal or vertical boxes. Four underfull
+vertical boxes remain. All 44 pages were rendered. Pages 1 and 42–44 changed
+relative to the preceding seal and were inspected. The other 40 rendered pages
+were identical. All 26 entries in the referee guide's verification map match
+the final `main.aux`.
 
 The local Zenodo/arXiv bundle contains a byte-identical PDF and seven files
-at the archive root, including the generated `main.bbl`. The extracted source
-archive rebuilt independently to 44 pages. Its SHA-256 is
-`d5ea589b80c7ec5e23979796041740ac71e28def3949bfb0bb8721a496b8d08c`.
+at the archive root, including the generated `main.bbl`. A standalone build
+from the extracted archive produced 44 pages with matching extracted text,
+auxiliary file and bibliography. The source archive's SHA-256 is
+`45661962819120bb82c2e25285bc773758eb41f1c7ae1899e87bc42e0ce18ecb`.
 
 ### Phase 1–3 manuscript polish and cold re-audits
 
@@ -62,31 +65,26 @@ archive rebuilt independently to 44 pages. Its SHA-256 is
 
 ### Companion Lean 4 formalisation audit (4 December 2026)
 
-- **Audited revision:** `bb935763` integrates `b75ed96a`, which adds the
-  unconditional `Paper2.Integration.corollary_1_2_strong` (Lean v4.35.0,
-  Mathlib + `GraphMinor`).
-- **Command and kernel trust boundary:** The integration build and
-  `lake env lean --trust=0 VerifyIntegrated.lean` passed at `b75ed96a`.
-  The latter audited **34,647 Paper 2 declarations** by defining module and
-  namespace, with zero `sorry`s, zero custom axioms, zero Paper 2 warnings,
-  and `#print axioms` restricted to `[propext, Classical.choice, Quot.sound]`
-  for `Paper2.Integration.theorem_1_1`, `corollary_1_2`, `corollary_1_3`,
-  `corollary_1_2_strong`, `corollary_1_4`, `theorem_3_8_unconditional`,
-  `theorem_5_7_unconditional`, and all four non-vacuity sanity witnesses
-  (`K_2 ∨ I_{12}`, `K_8`, `K_7`, and the infinite sharp `5k + 14` family).
-- **Cold independent trust-boundary review:** Unfolded every top-level
-  predicate (`SimpleGraph (Fin n)`, `IsSevenConnected`, `HasK7Minor`,
-  `IsPlanar` via `HP25.PlaneEmbedding`, `IsTwoApex`, `MinDegree`,
-  `MinorMinimalNonSixColourable`, `edgeCount`, `IsTriangulation`, `joinTwo`,
-  and Corollary 1.3's explicit `h4CT`) directly into Mathlib and `GraphMinor`,
-  scanned all first-party Lean sources for proof placeholders or trust-bypass
-  constructs (zero hits in code), confirmed all four sanity witnesses target
-  the shared top-level predicates, and verified the exact full-generality vs.
-  specialised accounting summarised in `\section*{Formal verification}`.
-- **Referee guide:** The revised [Lean README](lean/README.md) gives the
-  pinned environment, reproduction commands, top-level statements,
-  definition correspondence and scope of the formalised literature inputs.
-  SHA-256 `53cbd30a733648e15c5588ebdff35e7ea0ddbd23f76f53da95da7a0b9ba5100f`.
+**Verdict.** The end-to-end Lean v4.35.0 integration passed at Paper 2 Lean
+commit `5fd651dd`. The declarations `theorem_1_1`, `corollary_1_2`,
+`corollary_1_2_strong`, `corollary_1_3` and `corollary_1_4` in
+`Paper2.Integration` all compile with zero external theorem premises.
+Corollary 1.3 discharges `h4CT` through `Paper2.fourColor_of_isPlanar` using
+`FourColorPlanarity` pinned at `20fa34599f5189dd569d96dd22f306c94ab1c446`
+and Dunpeng Cai's Apache-2.0 graph-to-map transfer in
+[`Paper2/ExtBridges/FourColor/`](lean/Paper2/ExtBridges/FourColor/).
+
+At that revision, `lake env lean --trust=0 VerifyIntegrated.lean` audited
+**34,945 Paper 2 declarations** by defining module and namespace, with zero
+warnings, zero `sorry`s, zero custom axioms and dependencies restricted to
+`[propext, Classical.choice, Quot.sound]`. Its four non-vacuity witnesses
+use the same top-level predicates. `leanchecker` replayed the four-colour
+bridge and final assembly in 21.96 s. The reseal records those runs at
+`5fd651dd`. The [Lean referee guide](lean/README.md) gives the pinned
+environment, reproduction commands, statements and definition correspondence.
+
+The preceding 34,647-declaration audit and independent review of the
+top-level graph predicates are recorded at `d7a14418`.
 
 The preceding 42-page manuscript seal and 34,634-declaration audit at
 Lean revision `18398e8c` are recorded in `b3d32928`.

@@ -1,25 +1,28 @@
 # Referee verification guide: Lean 4 formalisation of Paper 2
 
-This directory contains a complete Lean 4 (`v4.35.0`) formalisation of
-*Large seven-connected graphs with no $K_7$ minor are two-apex*, built on
-Mathlib and the `GraphMinor` library.
+This directory contains a complete, 100% unconditional Lean 4 (`v4.35.0`)
+formalisation of *Large seven-connected graphs with no $K_7$ minor are
+two-apex*, built on Mathlib, the `GraphMinor` library, and the pinned
+`FourColorPlanarity` formalisation of Gonthier's proof of the Four Colour
+Theorem.
 
-- **Unconditional main results:** `Paper2.Integration.theorem_1_1`
+- **Unconditional end-to-end main results:** `Paper2.Integration.theorem_1_1`
   (Theorem 1.1), `Paper2.Integration.corollary_1_2_strong` and
-  `Paper2.Integration.corollary_1_2` (Corollary 1.2), and
-  `Paper2.Integration.corollary_1_4` (Corollary 1.4) compile unconditionally
-  with zero external theorem premises.
-- **Conditional corollary:** `Paper2.Integration.corollary_1_3`
-  (Corollary 1.3) takes only the Four Colour Theorem (`h4CT`) as an explicit
-  theorem hypothesis; Mader's connectivity theorem (`Mader1968b`, Satz 6) is
-  proved directly.
-- **Kernel audit:** running
-  `lake env lean --trust=0 VerifyIntegrated.lean` audits **34,647 first-party
-  Paper 2 declarations** (swept by both defining module and namespace) with
-  `warningAsError true`, zero `sorry`s, zero custom axioms, and dependencies
-  restricted strictly to Lean's three standard axioms
-  `[propext, Classical.choice, Quot.sound]`, together with four non-vacuity
-  sanity witnesses checked against the same top-level predicates.
+  `Paper2.Integration.corollary_1_2` (Corollary 1.2),
+  `Paper2.Integration.corollary_1_3` (Corollary 1.3, discharging both Mader's
+  connectivity theorem and the Four Colour Theorem internally), and
+  `Paper2.Integration.corollary_1_4` (Corollary 1.4) all compile
+  **unconditionally with zero external theorem premises**.
+- **Kernel audit and replay:** running
+  `lake env lean --trust=0 VerifyIntegrated.lean` audits **34,945 first-party
+  Paper 2 declarations** (swept by both defining module and namespace, and
+  explicitly forbidding import of the upstream `Challenge` module) with
+  `warningAsError true`, zero `sorry`s, zero custom axioms, zero
+  `native_decide` / `Lean.ofReduceBool`, and dependencies restricted strictly
+  to Lean's three standard axioms `[propext, Classical.choice, Quot.sound]`,
+  together with four non-vacuity sanity witnesses checked against the same
+  top-level predicates. The bundled `leanchecker` independently replays the
+  four-colour graph bridge and final assembly.
 
 ## Pinned environment and reproduction
 
@@ -31,13 +34,20 @@ and [`lean-toolchain`](lean-toolchain):
 | Lean 4 | `v4.35.0` |
 | Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
 | `GraphMinor` | [`438ee57351039d9a115ab6df0b7f29e9a6923e92`](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92) |
+| `FourColorPlanarity` | [`20fa34599f5189dd569d96dd22f306c94ab1c446`](https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4/tree/20fa34599f5189dd569d96dd22f306c94ab1c446) |
+
+*(The graph-to-map transfer in `Paper2/ExtBridges/FourColor/` adapts Dunpeng
+Cai's Apache-2.0 half-star distance-cell transfer from `FourColorStudy` with
+upstream `LICENSE` and `NOTICE` preserved; `FourColorPlanarity` carries its
+upstream Apache-2.0 licence and CeCILL-B attribution to Georges Gonthier's
+Coq formalisation.)*
 
 From this directory (`paper/k7-seven-connected-two-apex/lean/`), materialise the
 pinned packages, fetch the targeted Mathlib oleans, build the integrated target,
 and run the `--trust=0` audit:
 
 ```sh
-export LEAN_NUM_THREADS=3
+export LEAN_NUM_THREADS=8
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build Paper2.Integration
@@ -46,21 +56,24 @@ lake env lean --trust=0 VerifyIntegrated.lean
 
 *(Lake 5.0.0 rejects `lake build -j`; `LEAN_NUM_THREADS` controls worker
 parallelism. Lake replays upstream linter/deprecation warnings from pinned
-`GraphMinor` sources; all Paper 2 modules are warning-free.)*
+upstream sources; all Paper 2 modules are warning-free.)*
 
 Expected final audit line from `VerifyIntegrated.lean`:
 
 ```text
-Audited 34647 Paper 2 declarations
+Audited 34945 Paper 2 declarations
 ```
 
 followed by `#print axioms` lines listing exclusively
-`[propext, Classical.choice, Quot.sound]` for every audited theorem.
+`[propext, Classical.choice, Quot.sound]` for every audited theorem (including
+`Paper2.fourColor_of_isPlanar`, `FourColor.RealPlane.four_color`, and
+`Paper2.Integration.corollary_1_3`).
 
 ## Exact verified top-level statements
 
 From [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean)
-and checked verbatim by [`VerifyIntegrated.lean`](VerifyIntegrated.lean):
+and [`Paper2/ExtBridges/FourColorGraphBridge.lean`](Paper2/ExtBridges/FourColorGraphBridge.lean),
+checked verbatim by [`VerifyIntegrated.lean`](VerifyIntegrated.lean):
 
 ```lean
 theorem theorem_1_1 :
@@ -77,8 +90,7 @@ theorem corollary_1_2 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇
 
-theorem corollary_1_3
-    (h4CT : ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) :
+theorem corollary_1_3 :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
       ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇
 
@@ -89,6 +101,10 @@ theorem corollary_1_4 :
       (edgeCount G = 5 * n - 15 ↔
         ∃ S : Set (Fin n), S.ncard = 2 ∧ IsKConnected 5 (delete G S) ∧
           IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G))
+
+theorem fourColor_of_isPlanar :
+    ∀ {V : Type} [Finite V] (G : SimpleGraph V),
+      IsPlanar G → G.Colorable 4
 ```
 
 Four non-vacuity sanity witnesses in [`VerifyIntegrated.lean`](VerifyIntegrated.lean)
@@ -117,7 +133,7 @@ Every predicate in the top-level theorems unfolds directly in
 | Minimum degree $\delta(G) \ge d$ | `MinDegree G d` (`Basic.lean`) | `∀ v, d ≤ (G.neighborSet v).ncard` |
 | Edge count $\|E(G)\|$ | `edgeCount G` (`Basic.lean`) | `G.edgeSet.ncard` |
 | Minor-minimal non-$6$-colourable | `MinorMinimalNonSixColourable G` (`Basic.lean`) | `¬ G.Colorable 6` and every minor `H : SimpleGraph (Fin m)` not isomorphic to `G` satisfies `H.Colorable 6` |
-| Four Colour Theorem premise | `h4CT` (`FullPaperAssembly.lean`) | `∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4` |
+| Four Colour Theorem | `fourColor_of_isPlanar` (`ExtBridges/FourColorGraphBridge.lean`) | Proved unconditionally from `FourColor.RealPlane.four_color` for every finite `SimpleGraph V` with `IsPlanar G` |
 
 ## Paper-to-Lean verification map
 
@@ -178,11 +194,14 @@ steps take a cleaner formal path in Lean:
 
 ## External literature formalised
 
-All cited external results on the proof path (other than the Four Colour
-Theorem premise `h4CT` of Corollary 1.3) are discharged internally with no
+All cited external results on the proof path — including the Four Colour
+Theorem — are discharged internally with zero external theorem premises and no
 custom axioms:
 
-- **Formalised in full published generality:** Euler's planar edge bound and
+- **Formalised in full published generality:** the Four Colour Theorem (via the
+  pinned `FourColorPlanarity` formalisation of Gonthier's proof, bridged to
+  `GraphMinor`'s plane embeddings in `FourColorGraphBridge.lean`), Euler's
+  planar edge bound and
   triangulation equality, bipartite planar Euler bound, Wagner's $K_5$-minor
   exclusion for planar graphs, Mader's Satz 6 (`Mader1968b`), Dvořák–Thomas
   Theorems 23 and 27 and Lemmas 33–34 (`DT2014`), KNTW Lemmas 4.1 and 8.1 and

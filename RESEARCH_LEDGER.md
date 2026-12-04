@@ -19,13 +19,19 @@ seven-connected `K_7`-minor-free graph on at least `N_7` vertices is two-apex,
 with its degree-8 finiteness, Hadwiger `t = 7` finite-order, and sharp
 `5n - 15` extremal corollaries) has a
 [complete 44-page manuscript](paper/k7-seven-connected-two-apex/main.pdf) with
-six figures, separate hash-pinned internal audits and a **complete Lean 4
-(v4.35.0) formalisation**. The `lean --trust=0 VerifyIntegrated.lean` audit
-checked `34,647` Paper 2 declarations with `0` `sorry`s, `0` custom
-axioms and dependencies restricted to `[propext, Classical.choice,
-Quot.sound]`. Theorem 1.1 and
-Corollaries 1.2 (strengthened) and 1.4 are unconditional. Corollary 1.3
-assumes only the explicit `h4CT`.
+six figures, a separate hash-pinned internal audit and a **complete,
+unconditional Lean 4 (v4.35.0) formalisation**. The five declarations in
+`Paper2.Integration` (`theorem_1_1`, `corollary_1_2`, `corollary_1_2_strong`,
+`corollary_1_3` and `corollary_1_4`) compile with zero external theorem
+premises. Corollary 1.3 discharges `h4CT` using `FourColorPlanarity` pinned at
+`20fa34599f5189dd569d96dd22f306c94ab1c446` and Dunpeng Cai's Apache-2.0
+graph-to-map transfer in `Paper2/ExtBridges/FourColor/`. At Paper 2 Lean
+commit `5fd651dd`, `lake env lean --trust=0 VerifyIntegrated.lean` audited
+34,945 Paper 2 declarations with zero warnings, zero `sorry`s, zero custom
+axioms and dependencies restricted to `[propext, Classical.choice, Quot.sound]`.
+`leanchecker` replayed the four-colour bridge and final assembly in 21.96 s.
+[Manuscript audit](paper/k7-seven-connected-two-apex/main_audit.md) ·
+[Lean referee guide](paper/k7-seven-connected-two-apex/lean/README.md).
 The local Zenodo/arXiv release bundle has been refreshed for this revision.
 
 OpenAI's general Hadwiger counterexample for large `t` now has a public Lean
