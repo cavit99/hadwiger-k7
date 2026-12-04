@@ -1,6 +1,6 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 2 December 2026. This is the sole authority for current
+**Last updated:** 4 December 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
 **Standing:** `HC_7` and T44 are not proved. Norin–Totschnig Conjecture 21
@@ -14,6 +14,16 @@ Conjecture 1.5 with five edges to spare), and every five-connected graph on
 `n >= 6` vertices with `e >= 4n - 8` contains `K_7^-` unless isomorphic to
 `K_{2,2,2,2}` (sharp at `4n - 9` otherwise, attained by `K_3 \vee C_{n-3}`).
 Conjecture 19 was resolved externally by Dvořák–Norin–Rahman.
+The Norin–Thomas large-graph structural theorem at `t = 7` (every
+seven-connected `K_7`-minor-free graph on at least `N_7` vertices is two-apex,
+with its degree-8 finiteness, Hadwiger `t = 7` finite-order, and sharp
+`5n - 15` extremal corollaries) has a
+[complete 42-page manuscript](paper/k7-seven-connected-two-apex/main.pdf) with
+separate hash-pinned internal audits and a **complete Lean 4 (v4.35.0)
+formalisation** (`34,634` audited declarations via `lean --trust=0
+VerifyIntegrated.lean`, `0` `sorry`s, `0` custom axioms, strictly `[propext,
+Classical.choice, Quot.sound]`: Theorem 1.1 and Corollaries 1.2 & 1.4
+unconditional, Corollary 1.3 conditional only on explicit `h4CT`).
 
 OpenAI's general Hadwiger counterexample for large `t` now has a public Lean
 formalisation; its examples have independence number at most two and contain

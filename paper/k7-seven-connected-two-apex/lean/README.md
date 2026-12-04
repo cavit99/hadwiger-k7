@@ -1,12 +1,20 @@
 # Lean formalisation of Paper 2
 
+The integrated Lean 4 (v4.35.0) formalisation proves
+[Theorem 1.1, Corollary 1.2, and Corollary 1.4](Paper2/Integration/FullPaperAssembly.lean)
+unconditionally with zero external theorem premises, and proves
+[Corollary 1.3](Paper2/Integration/FullPaperAssembly.lean) taking only the
+Four Colour Theorem as an explicit theorem hypothesis (with Mader's
+connectivity theorem proved directly). Running
+`LEAN_NUM_THREADS=2 lake env lean --trust=0 VerifyIntegrated.lean` audits
+**34,634 Paper 2 declarations** (swept by defining module and namespace),
+verifies all four non-vacuity sanity witnesses against the shared top-level
+predicates, and confirms zero `sorry`s and axioms restricted strictly to
+`[propext, Classical.choice, Quot.sound]`.
+
 [Theorem 1.1](Paper2/Parameters.lean) assembles the high-tangle and
 bounded-treewidth conclusions at the manuscript threshold
-`N₀ (max 1 (3 * θ - 1))`. The
-[integrated Section 5 proof](Paper2/Integration/BoundedTwUnconditional.lean)
-discharges `BoundedTreewidthConclusion` unconditionally.
-`theorem_1_1_of_highTangle_unconditional` takes `HighTangleConclusion` as
-its sole premise. The treewidth-to-tangle implication is proved using
+`N₀ (max 1 (3 * θ - 1))`. The treewidth-to-tangle implication is proved using
 Robertson–Seymour's Graph Minors X (5.2) from GraphMinor, which suffices in
 place of the manuscript's application of bramble duality.
 

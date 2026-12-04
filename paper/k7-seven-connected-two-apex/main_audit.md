@@ -2,7 +2,47 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 3 December 2026
+## Exact revision, 4 December 2026
+
+| File | SHA-256 |
+|---|---|
+| [main.tex](main.tex) | `2f0be7f19ad9a0318d7676112bf968b33d69b60de7e122961b26ed1bc3fb1db4` |
+| [preliminaries.tex](preliminaries.tex) | `cff4786d4a2ff88e85c9ff56674fbf8038224cc12381715f3537b884ec9761bd` |
+| [surfaces.tex](surfaces.tex) | `aa25b9fa69905e94fbc592511ce1715008deee925de1bd738e791c17b21e65e5` |
+| [high_tangle.tex](high_tangle.tex) | `f529e258b5b90d055b7130a7aff3c3cf34b0dc7d864cf7fe7f58f3527c69229c` |
+| [bounded_tw.tex](bounded_tw.tex) | `4fca3a8280964438593bdd19422985c05aa0cc43111fbf7dc1048b91c494a27c` |
+| [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
+| [main.pdf](main.pdf) | `97c6c44d84e7b6189437b7f628df1b58a55da99082295185b14ac254ee878408` |
+
+The PDF has 42 A4 pages (balanced across pages 40–42 after adding the standalone
+`Formal verification` section). All modified pages (pp. 1–2, 40–42) were
+rendered and visually inspected. Tectonic and BibTeX report zero errors, zero
+undefined references or citations, zero hyperref warnings, and zero overfull
+horizontal boxes.
+
+### Companion Lean 4 formalisation audit (4 December 2026)
+
+- **Audited revision:** `18398e8c` (`VerifyIntegrated.lean`, Lean v4.35.0,
+  Mathlib + `GraphMinor`).
+- **Command & kernel trust boundary:** `LEAN_NUM_THREADS=2 lake env lean --trust=0 VerifyIntegrated.lean`
+  exited `0`, auditing **34,634 Paper 2 declarations** (swept by both defining
+  module and namespace) with zero `sorry`, zero custom axioms, zero Paper 2
+  warnings, and `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`
+  for `Paper2.Integration.theorem_1_1`, `corollary_1_2`, `corollary_1_3`,
+  `corollary_1_4`, `theorem_3_8_unconditional`, `theorem_5_7_unconditional`, and
+  all four non-vacuity sanity witnesses (`K_2 ∨ I_{12}`, `K_8`, `K_7`, and the
+  infinite sharp `5k + 14` family).
+- **Cold independent trust-boundary review:** Unfolded every top-level
+  predicate (`SimpleGraph (Fin n)`, `IsSevenConnected`, `HasK7Minor`,
+  `IsPlanar` via `HP25.PlaneEmbedding`, `IsTwoApex`, `MinDegree`,
+  `MinorMinimalNonSixColourable`, `edgeCount`, `IsTriangulation`, `joinTwo`,
+  and Corollary 1.3's explicit `h4CT`) directly into Mathlib and `GraphMinor`,
+  scanned all first-party Lean sources for proof placeholders or trust-bypass
+  constructs (zero hits in code), confirmed all four sanity witnesses target
+  the shared top-level predicates, and verified the exact full-generality vs.
+  specialised accounting summarised in `\section*{Formal verification}`.
+
+### Previous revision, 3 December 2026 (pre-Lean-section archive)
 
 | File | SHA-256 |
 |---|---|

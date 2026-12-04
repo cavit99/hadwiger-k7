@@ -23,7 +23,7 @@
 \title[Large seven-connected graphs with no \(K_7\) minor]{Large seven-connected graphs with no \(K_7\) minor are two-apex}
 \author{Cavit Erginsoy}
 \email{cavit@erginsoy.com}
-\date{3 December 2026}
+\date{4 December 2026}
 \subjclass[2020]{05C83, 05C15, 05C40, 05C10}
 \keywords{Graph minors, seven-connected graphs, apex graphs, Hadwiger's conjecture, tangles, treewidth}
 \hypersetup{pdftitle={Large seven-connected graphs with no K7 minor are two-apex},pdfauthor={Cavit Erginsoy}}
@@ -40,10 +40,11 @@ consequences, only finitely many seven-connected $K_7$-minor-free graphs have
 minimum degree at least eight; every sufficiently large seven-connected
 $K_7$-minor-free graph has at most $5n-15$ edges, with equality only for the
 join of an edge with a five-connected planar triangulation; and, via the Four
-Colour Theorem, every minor-minimal counterexample to Hadwiger's conjecture
-for $t=7$ has fewer than $N_7$ vertices, giving a well-quasi-ordering-free
-proof of the finiteness in Conjecture~8.4 of Kawarabayashi and Mohar with an
-explicit order bound.
+Colour Theorem, every seven-connected $K_7$-minor-free graph on at least $N_7$
+vertices is six-colourable, so every minor-minimal counterexample to Hadwiger's
+conjecture for $t=7$ has fewer than $N_7$ vertices, giving a
+well-quasi-ordering-free proof of the finiteness in Conjecture~8.4 of
+Kawarabayashi and Mohar with an explicit order bound.
 
 The argument splits at a large constant treewidth threshold into two
 complementary parts. For high-order tangles, we first exclude high-representativity
@@ -123,21 +124,23 @@ formula.
 \end{proof}
 
 \begin{corollary}\label{cor:hc7}
-Every minor-minimal non-six-colourable graph with no $K_7$ minor has fewer than
-$N_7$ vertices. In particular, this gives a well-quasi-ordering-free proof of
-finiteness (cf.~\cite[Conjecture~8.4]{KM2007}) with an explicit order bound.
+Modulo the Four Colour Theorem, every seven-connected $K_7$-minor-free graph on
+at least $N_7$ vertices is six-colourable, and consequently every minor-minimal
+non-six-colourable graph with no $K_7$ minor has fewer than $N_7$ vertices. In
+particular, this gives a well-quasi-ordering-free proof of finiteness
+(cf.~\cite[Conjecture~8.4]{KM2007}) with an explicit order bound.
 \end{corollary}
 
 \begin{proof}
-Let $G$ be a minor-minimal non-six-colourable graph with no $K_7$ minor.
-Deleting any vertex yields a six-colourable graph, so $\chi(G)=7$, and minor
-minimality makes $G$ contraction-critical in the sense of
-Mader~\cite{Mader1968b}. Since $G\not\cong K_7$, Mader's connectivity
-theorem~\cite[Satz~6]{Mader1968b} implies that $G$ is seven-connected. If
-$|V(G)|\geq N_7$, then Theorem~\ref{thm:main} supplies a set $X$ of size at
-most two with $G-X$ planar; applying the Four Colour Theorem~\cite{RSST1997} to
-$G-X$ and assigning at most two fresh colours to $X$ gives a six-colouring of
-$G$, a contradiction.
+If $G$ is seven-connected, $K_7$-minor-free and $|V(G)|\geq N_7$, then
+Theorem~\ref{thm:main} supplies a set $X$ of size at most two with $G-X$ planar;
+applying the Four Colour Theorem~\cite{RSST1997} to $G-X$ and assigning at most
+two fresh colours to $X$ gives a six-colouring of $G$. Now let $G$ be a
+minor-minimal non-six-colourable graph with no $K_7$ minor. Deleting any vertex
+yields a six-colourable graph, so $\chi(G)=7$, and minor minimality makes $G$
+contraction-critical in the sense of Mader~\cite{Mader1968b}. Since
+$G\not\cong K_7$, Mader's connectivity theorem~\cite[Satz~6]{Mader1968b} implies
+that $G$ is seven-connected, whence $|V(G)|<N_7$.
 \end{proof}
 
 \begin{corollary}\label{cor:edges}
@@ -258,17 +261,49 @@ yields Theorem~\ref{thm:main}.
 \input{high_tangle}
 \input{bounded_tw}
 
+\section*{Formal verification}
+A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib and
+the \texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
+series, is archived in the companion repository
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
+Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}634$
+first-party declarations with zero \texttt{sorry}s, zero custom axioms and
+dependencies restricted strictly to Lean's three standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
+with four non-vacuity sanity witnesses ($K_2\vee I_{12}$, $K_8$, $K_7$, and the
+infinite sharp $(5k+14)$-vertex family) checked directly against the top-level
+graph predicates. Theorem~\ref{thm:main}, Corollary~\ref{cor:deg8} and
+Corollary~\ref{cor:edges} compile unconditionally with no external theorem
+premises; Corollary~\ref{cor:hc7} takes only the Four Colour Theorem as an
+explicit theorem hypothesis (with Mader's connectivity
+theorem~\cite[Satz~6]{Mader1968b} formalised directly). All other cited
+external results on the proof path are formalised as well: fourteen in full
+published generality (including the planar Euler bounds,
+\cite[Theorems~23, 27 and Lemmas~33--34]{DT2014},
+\cite[Lemmas~4.1, 8.1 and Theorem~7.3]{KNTWbdtw},
+\cite[Theorems~11.1--11.2]{KNTWlarge}, \cite[Theorem~3.1]{DS2003},
+\cite[Lemma~5.1]{DKW2012}, \cite[Theorem~9]{FMW2013} and
+\cite[Theorem~1]{KW2010}), and the remainder in the specialised or corrected
+forms required by the $K_7$ proof path (notably,
+\cite[Lemmas~28 and~31]{TW2022} on clean finite-cell drawn renditions at each
+fixed grid order $t$, including $t=18$; \cite[Theorem~2.1]{HT2018} directly on
+the explicit $32$-vertex Klein-bottle triangulation $T_4$;
+\cite[Theorem~1.8]{KNTWlarge} for simple $(2s+1)$-nested societies at $s\ge25$;
+\cite[Theorem~(10.2)]{NT2016} for two-hub $104$-rung ladders;
+\cite[Corollary~1]{GST2022} at middle-belt width~$5$; and
+\cite[Lemma~2.4]{KNTWbdtw} with cyclic rail adjacency).
+
 \section*{Use of AI and companion verification code}
 During the preparation of this work the author used OpenAI Astra~6.2,
 OpenAI Sol~6.2 and Gemini~4 Carbon to explore proof strategies, check primary
-literature hypotheses, perform independent adversarial audits and assist with
-exposition; the author reviewed the arguments and takes full responsibility for
-the mathematical correctness of the manuscript. All proofs in this paper are
-human-readable and computation-free. Optional Python verification scripts
-checking explicit small instances of the Klein-bottle and projective-plane
-templates, collar and pinwheel subdivisions, cylindrical handoffs, cap-cross
-minor models and the $n\leq14$ finite census are archived alongside the internal
-audit records at
+literature hypotheses, perform independent adversarial audits, develop the
+Lean~4 formalisation and assist with exposition; the author reviewed the
+arguments and takes full responsibility for the mathematical correctness of the
+manuscript. All proofs in this paper are human-readable and computation-free.
+Optional Python verification scripts checking explicit small instances of the
+Klein-bottle and projective-plane templates, collar and pinwheel subdivisions,
+cylindrical handoffs, cap-cross minor models and the $n\leq14$ finite census
+are archived alongside the Lean~4 development and internal audit records at
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
 
 \bibliographystyle{amsplain}
