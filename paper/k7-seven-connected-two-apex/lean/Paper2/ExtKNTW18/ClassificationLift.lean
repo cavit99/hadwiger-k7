@@ -61,7 +61,7 @@ theorem bounded_depth_classification_of_boundary_loopless
       U.IsKConnected 6 → IsCosmopolitan U k → U.HasLinearDecompositionOfDepthLE d →
       (∀ v ∈ U.Ω.bar, ¬ U.G.Adj v v) →
       IsNearlyRural U ∨ HasSocietyObstruction U) :
-    BoundedDepthCosmopolitanClassification := by
+    UnnestedBoundedDepthCosmopolitanClassification := by
   intro d
   obtain ⟨k, hk, hclass⟩ := classify (2 * d)
   refine ⟨k, hk, ?_⟩

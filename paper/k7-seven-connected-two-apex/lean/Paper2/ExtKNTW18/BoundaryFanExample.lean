@@ -18,7 +18,8 @@ Put every vertex on the boundary in the order `a, b, c, d, x, w₁, …, wₙ, y
 The edges are `ac`, `bd`, and both hub edges at each `wᵢ`. At least `n - 3`
 leaves retain both incident edges in every planar truncation. The two
 boundary blocks separate the crossing pair on four vertices from the
-crosses in the complete bipartite graph.
+crosses in the complete bipartite graph. Two rings already exclude this
+example, since the innermost ring has a vertex off the society boundary.
 -/
 
 @[expose] public section
@@ -806,25 +807,28 @@ hubs give arbitrarily cosmopolitan counterexamples at depth four. -/
 theorem exists_depth_four_cosmopolitan_counterexample (k : ℕ) :
     ∃ (V E : Type) (S : Society V E), S.IsKConnected 6 ∧ IsCosmopolitan S k ∧
       S.HasLinearDecompositionOfDepthLE 4 ∧ (∀ C, ¬ IsTriangle S.G C) ∧
-      ¬ IsNearlyRural S ∧ ¬ HasSocietyObstruction S := by
+      ¬ IsNearlyRural S ∧ ¬ HasSocietyObstruction S ∧ ¬ IsNestedSociety S 2 := by
   let n := k + 3
   have hcos : IsCosmopolitan (boundaryFan n) k := by
     have h' := boundaryFan_cosmopolitan (n := n) (by dsimp [n]; omega)
     simpa [n] using h'
   refine ⟨_, _, boundaryFan n, boundaryFan_connected n 6, hcos, boundaryFan_depth n,
-    fun _ => boundaryFan_no_triangle, boundaryFan_not_nearlyRural (n := n) (by dsimp [n]; omega), ?_⟩
-  rintro (ht | h3 | hg | hd)
-  · exact boundaryFan_no_turtle ht
-  · exact boundaryFan_no_three_crossed h3
-  · exact boundaryFan_no_gridlet hg
-  · exact boundaryFan_no_separated_doublecross hd
+    fun _ => boundaryFan_no_triangle, boundaryFan_not_nearlyRural (n := n) (by dsimp [n]; omega), ?_, ?_⟩
+  · rintro (ht | h3 | hg | hd)
+    · exact boundaryFan_no_turtle ht
+    · exact boundaryFan_no_three_crossed h3
+    · exact boundaryFan_no_gridlet hg
+    · exact boundaryFan_no_separated_doublecross hd
+  · intro hn
+    obtain ⟨v, _, hv⟩ := hn.exists_vertex_off_boundary le_rfl
+    exact hv (by rw [boundaryFan_bar]; trivial)
 
-/-- The unrestricted bounded-depth hypothesis of the reduction is false
+/-- The unrestricted bounded-depth classification is false
 for the society and obstruction definitions used here. -/
-theorem not_bounded_depth_classification : ¬ BoundedDepthCosmopolitanClassification := by
+theorem not_bounded_depth_classification : ¬ UnnestedBoundedDepthCosmopolitanClassification := by
   intro h
   obtain ⟨k, _, hk⟩ := h 4
-  obtain ⟨_, _, S, hc, hcos, hd, _, hnr, hno⟩ := exists_depth_four_cosmopolitan_counterexample k
+  obtain ⟨_, _, S, hc, hcos, hd, _, hnr, hno, _⟩ := exists_depth_four_cosmopolitan_counterexample k
   exact (hk S hc hcos hd).elim hnr hno
 
 end Paper2.ExtKNTW18

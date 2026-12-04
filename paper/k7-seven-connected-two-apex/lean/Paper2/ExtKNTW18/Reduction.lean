@@ -31,13 +31,20 @@ def RestoreNestAtDepth79 : Prop :=
     ∃ W O, IsPlanarTruncation S W O ∧ IsNestedSociety W s ∧
       W.HasLinearDecompositionOfDepthLE (2 * (79 + 2 * s))
 
-/-- The bounded-depth classification hypothesis used after restoring the nest.
-The unrestricted proposition has depth-four counterexamples. See
-`not_bounded_depth_classification` in `BoundaryFanExample`. -/
-def BoundedDepthCosmopolitanClassification : Prop :=
+/-- The unrestricted bounded-depth statement, recorded for the counterexample
+in `BoundaryFanExample`. -/
+def UnnestedBoundedDepthCosmopolitanClassification : Prop :=
   ∀ d : ℕ, ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} (U : Society V E),
     U.IsKConnected 6 → IsCosmopolitan U k → U.HasLinearDecompositionOfDepthLE d →
     IsNearlyRural U ∨ HasSocietyObstruction U
+
+/-- The bounded-depth classification needed after restoring the nest.
+See `not_bounded_depth_classification` for the depth-four counterexample
+when the nesting hypothesis is omitted. -/
+def BoundedDepthCosmopolitanClassification : Prop :=
+  ∀ d : ℕ, ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} {s : ℕ} (U : Society V E),
+    25 ≤ s → U.IsKConnected 6 → IsCosmopolitan U k → IsNestedSociety U s →
+    U.HasLinearDecompositionOfDepthLE d → IsNearlyRural U ∨ HasSocietyObstruction U
 
 /-- Assembly with threshold 25 from the leap upgrade, nest restoration and
 bounded-depth classification. Both connectivity and cosmopolitanity pass
@@ -58,7 +65,7 @@ theorem kntwlarge_1_8_deep_of_components (hleap : LeapUpgradeAtDepth25)
       exact Or.inr (Or.inr ⟨S, N, hN, hn, ho⟩)
   · obtain ⟨U, N, htr, hd⟩ := ht
     obtain ⟨W, O, hWO, hWn, hWd⟩ := hrestore hs hc hn htr hd
-    rcases classify W (hWO.connected hc) (hcos.truncation hk hWO) hWd with hr | ho
+    rcases classify W hs (hWO.connected hc) (hcos.truncation hk hWO) hWn hWd with hr | ho
     · obtain ⟨O', hcomp, hr'⟩ := hWO.exists_composition_with_same_core
       exact Or.inl (nearlyRural_of_nearlyRural_core (fun j hj => hc j (by omega)) hcomp hr' hr)
     · exact Or.inr (Or.inr ⟨W, O, hWO, hWn, ho⟩)
