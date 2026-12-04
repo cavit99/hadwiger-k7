@@ -536,6 +536,38 @@ def OrderedMinimumBumpRegions.HasTwoSidedLongitude {k r n : ℕ}
     ∀ ε, t (c ε) ∈ R.roots i ∧ t (c ε) ≠ z ∧ IsGraphPathWithEnds S.G (Q ε) z (t (c ε)) ∧
       V(Q ε) ∩ S.Ω.bar ⊆ {z, t (c ε)} ∧ V(Q ε) \ {z} ⊆ V(R.left i) ∧ Disjoint V(L) V(Q ε)
 
+/-- A perimeter with its longitudes in boundary order supplies a
+two-sided longitude when every gap misses a perimeter neighbour. -/
+theorem OrderedMinimumBumpRegions.hasTwoSidedLongitude_of_perimeter {k r n : ℕ}
+    (R : OrderedMinimumBumpRegions T k r) (i : Fin r) {Z : Set V}
+    (hTG : T.G = deleteVertices S.G Z) {z : V} (hz : z ∈ Z) {t : Fin n → V}
+    {x y : V} {W : GraphWalk (R.left i) x y} (hW : W.IsSimple)
+    {m : ℕ} (hm : 0 < m) (p : Fin (m + 1) ↪o Fin W.support.length)
+    (hp₀ : (p 0).val = 0) (hp₁ : (p (Fin.last m)).val + 1 = W.support.length)
+    (a : Fin (m + 1) → Fin n) (ha : StrictMono a) (L : Fin (m + 1) → Graph V E)
+    (hL : ∀ j, IsFromToPathWithEnds (R.left i) (L j) (R.roots i) (V(R.left i) ∩ V(R.right i))
+      (t (a j)) (W.support.get (p j)))
+    (houter : ∀ j, t (a j) ∈ S.Ω.bar)
+    (hLbar : ∀ j, V(L j) ∩ S.Ω.bar ⊆ {t (a j)})
+    (hLP : ∀ j, V(L j) ∩ V(walkSubgraph W) = {W.support.get (p j)})
+    (hLd : Pairwise fun j l => Disjoint V(L j) V(L l))
+    (hbar : ∀ v ∈ V(walkSubgraph W) ∩ S.Ω.bar, ∃ j, W.support.get (p j) = v ∧ t (a j) = v)
+    (hinner : ∀ j : Fin (m + 1), 0 < j → j < Fin.last m → W.support.get (p j) ∉ T.Ω.bar)
+    (hgap : ∀ j : Fin m, ∃ l : Fin W.support.length,
+      S.G.Adj z (W.support.get l) ∧ l ∉ Icc (p j.castSucc) (p j.succ)) :
+    R.HasTwoSidedLongitude i S t z := by
+  classical
+  have hA : R.left i ≤ S.G := (R.separation i).1.trans (hTG ▸ deleteVertices_le S.G Z)
+  have hzA : z ∉ V(R.left i) := fun h =>
+    (show z ∈ V(deleteVertices S.G Z) from hTG ▸ (R.separation i).1.vertexSet_mono h).2 hz
+  obtain ⟨j, hspoke⟩ := two_sided_spokes_of_perimeter_neighbours hA hzA hW hm p hp₀ hp₁
+    (t ∘ a) L (fun l => ⟨(hL l).1.symm, houter l, hLP l, hLbar l⟩) hLd hbar hgap
+  choose l hl Q hzQ hQ hbQ hQi hdQ using hspoke
+  have hj₀ : 0 < j := (Fin.zero_le (l false)).trans_lt (hl false)
+  have hj₁ : j < Fin.last m := (show j < l true from hl true).trans_le (Fin.le_last _)
+  exact ⟨a j, _, L j, a ∘ l, Q, hL j, hinner j hj₀ hj₁, ha (hl false), ha (hl true),
+    fun ε => ⟨(hL (l ε)).left_mem_X, hzQ ε, hQ ε, hbQ ε, hQi ε, (hdQ ε).symm⟩⟩
+
 /-- A family with two available spokes per cap yields the classification
 when its caps are disjoint and each chosen longitude avoids both spokes.
 First contacts are discarded before choosing the spoke that brackets
