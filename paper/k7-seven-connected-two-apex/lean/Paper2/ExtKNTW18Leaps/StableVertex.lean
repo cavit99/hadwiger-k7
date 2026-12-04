@@ -43,6 +43,26 @@ private theorem walk_to_boundary_on_deleted_bump {P : Graph V E} {a b v : V}
   exact hc.elim (anchor (hX.mono hP.1.1.le) hP.1.2.2.1 hXP)
     (anchor (hY.symm.mono hP.1.1.le) hP.1.2.2.2 hYP)
 
+/-- Either end of a bump provides a boundary route within that bump
+from every surviving vertex after a deletion. -/
+theorem walk_to_boundary_after_deleting_from_bump {P : Graph V E} {a b : V}
+    (hP : IsBump S P a b) (v x : V) (hx : x ∈ V(P) \ {v}) :
+    ∃ c ∈ (S.deleteBarVertex v).Ω.bar,
+      ∃ W : GraphWalk (S.deleteBarVertex v).G x c, ∀ w ∈ W.support, w ∈ V(P) \ {v} := by
+  by_cases hv : v ∈ V(P)
+  · exact walk_to_boundary_on_deleted_bump hP hv x hx
+  · have hPd : Disjoint V(P) ({v} : Set V) :=
+      disjoint_left.mpr fun _ hw he => hv (he ▸ hw)
+    obtain ⟨Q,hQP,_,hQ⟩ := hP.1.1.exists_subpath hx.1 hP.1.1.left_mem
+    have hQu := hQ.of_le (le_deleteVertices hQ.le (hPd.mono_left hQP.vertexSet_mono))
+    obtain ⟨W,_,hW,_⟩ := hQu.2
+    refine ⟨a,(S.Ω.restrict_bar sdiff_subset).symm ▸
+      (⟨hP.1.2.2.1,fun h => hv (h.symm ▸ hP.1.1.left_mem)⟩ : a ∈ S.Ω.bar \ {v}),W.mono hQu.le,?_⟩
+    intro w hw
+    have hs : w ∈ W.support := GraphWalk.support_mono hQu.le W ▸ hw
+    have hwQ : w ∈ V(Q) := hW ▸ (show w ∈ {y | y ∈ W.support} from hs)
+    exact ⟨hQP.vertexSet_mono hwQ,disjoint_left.mp hPd (hQP.vertexSet_mono hwQ)⟩
+
 /-- After deleting a vertex of a leap's crossing bump, its ordinary
 bumps can be properly rerouted to a stable transaction while retaining
 the original crossing bump and its feet in the host. -/
@@ -211,18 +231,22 @@ theorem Leap.vertex_contact_after_proper_rerouting {L M : Leap S 5} {v : V}
       · obtain ⟨j, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hi
         exact (disjoint_left.mp (keep hJ hzb hzv j (hJd j.succ hi e)) hxJ hxP).elim
 
-/-- Choose the deleted vertex before stabilising the ordinary bumps.
-In the unexposed case the minimal tail is taken over all leaps with
-the same feet, so the minimum still applies after proper rerouting. -/
-theorem Leap.exists_stable_crossing_deletion_without_jumps (L : Leap S 5)
+/-- Select a vertex and stabilise the ordinary bumps while keeping
+one specified spoke disjoint from a set that retains a boundary
+route from each of its vertices after any one-vertex deletion. -/
+theorem Leap.exists_stable_crossing_deletion_avoiding_on_spoke (L : Leap S 5)
     (hc : S.IsKConnected 4) (hno : ¬ HasSocietyObstruction S)
-    (hone : ∀ M : Leap S 4, ∀ a b, M.ExposedAt a → M.ExposedAt b → a = b) :
+    (hone : ∀ M : Leap S 4, ∀ a b, M.ExposedAt a → M.ExposedAt b → a = b)
+    {D : Set V} {j : Fin 5}
+    (hD : ∀ v z, z ∈ D \ {v} → ∃ a ∈ (S.deleteBarVertex v).Ω.bar,
+      ∃ W : GraphWalk (S.deleteBarVertex v).G z a, ∀ w ∈ W.support, w ∈ D \ {v})
+    (havoid : Disjoint V(L.path j.succ) D) :
     ∃ (M : Leap S 5) (v : V) (A B : Set V)
       (R : OrderedLinkage (S.deleteBarVertex v).G A B 5)
       (hb : ∀ i : Fin 5,
         IsBump (S.deleteBarVertex v) (M.path i.succ) (M.left i.succ) (M.right i.succ)),
-      M.feet = L.feet ∧ v ∈ V(M.path 0) ∧ (M.ExposedAt v ∨ M.OuterContactAt v) ∧
-      M.NoJumpAfterDeleting v ∧
+      M.feet = L.feet ∧ Disjoint V(M.path j.succ) D ∧ v ∈ V(M.path 0) ∧ (M.ExposedAt v ∨ M.OuterContactAt v) ∧
+      M.NoJumpAfterDeleting v ∧ A ∪ B = (S.deleteBarVertex v).Ω.bar ∧
       (∀ i, (pathWalkTS (hb i).1.1.symm).support = List.ofFn (R.vertex i)) ∧
       R.frame = (S.deleteBarVertex v).Ω.bar ∪ ⋃ i : Fin 5, V(M.path i.succ) ∧
       V((S.deleteBarVertex v).G) \ R.frame ⊆ R.StableOutside ∧
@@ -232,48 +256,79 @@ theorem Leap.exists_stable_crossing_deletion_without_jumps (L : Leap S 5)
   have unique (M : Leap S 5) (a b : V) (ha : M.ExposedAt a) (hb : M.ExposedAt b) : a = b := by
     obtain ⟨N,_,_,_,ha',hb'⟩ := M.restrict_exposures_to_four ha hb
     exact hone N a b ha' hb'
-  have choose_vertex : ∃ (N : Leap S 5) (v : V), N.feet = L.feet ∧ v ∈ V(N.path 0) ∧
+  have choose_vertex : ∃ (N : Leap S 5) (v : V), N.feet = L.feet ∧ Disjoint V(N.path j.succ) D ∧ v ∈ V(N.path 0) ∧
       (N.ExposedAt v ∨ N.OuterContactAt v) ∧
-      ∀ M : Leap S 5, M.feet = N.feet → M.path 0 = N.path 0 →
+      ∀ M : Leap S 5, M.feet = N.feet → M.path 0 = N.path 0 → Disjoint V(M.path j.succ) D →
         (N.ExposedAt v → M.ExposedAt v) → (N.OuterContactAt v → M.OuterContactAt v) →
         M.NoJumpAfterDeleting v := by
-    by_cases he : ∃ (N : Leap S 5) (v : V), N.feet = L.feet ∧ N.ExposedAt v
-    · obtain ⟨N,v,hfeet,hexp⟩ := he
+    by_cases he : ∃ (N : Leap S 5) (v : V), N.feet = L.feet ∧ Disjoint V(N.path j.succ) D ∧ N.ExposedAt v
+    · obtain ⟨N,v,hfeet,hNd,hexp⟩ := he
       have hv : v ∈ V(N.path 0) := by
         obtain ⟨_,_,h,_,_,_⟩ := hexp
         exact h
-      exact ⟨N,v,hfeet,hv,Or.inl hexp,fun M _ _ he _ i hi P a b hP hvP hd ha hb =>
+      exact ⟨N,v,hfeet,hNd,hv,Or.inl hexp,fun M _ _ _ he _ i hi P a b hP hvP hd ha hb =>
         M.no_jump_after_deleting_exposure (by decide) hno unique (he hexp) hi hP hvP hd ha hb⟩
-    let eligible (n : ℕ) := ∃ (N : Leap S 5) (v : V) (D : Graph V E), N.feet = L.feet ∧
-      N.OuterContactAt v ∧ IsGraphPathWithEnds (N.path 0) D v (N.right 0) ∧ V(D).ncard = n
+    let eligible (n : ℕ) := ∃ (N : Leap S 5) (v : V) (T : Graph V E), N.feet = L.feet ∧
+      Disjoint V(N.path j.succ) D ∧ N.OuterContactAt v ∧ IsGraphPathWithEnds (N.path 0) T v (N.right 0) ∧ V(T).ncard = n
     have hsome : ∃ n, eligible n :=
-      ⟨_,L,L.left 0,L.path 0,rfl,Or.inl rfl,(L.bump 0).1.1.of_le le_rfl,rfl⟩
-    obtain ⟨N,v,D,hfeet,hcontact,hD,hcard⟩ := Nat.find_spec hsome
-    refine ⟨N,v,hfeet,hD.le.vertexSet_mono hD.left_mem,Or.inr hcontact,?_⟩
-    intro M hm hzero _ ho i hi P a b hP hvP hd ha hb
-    have hD' : IsGraphPathWithEnds (M.path 0) D v (M.right 0) := by
-      simpa only [hzero,Leap.right,hm] using hD
+      ⟨_,L,L.left 0,L.path 0,rfl,havoid,Or.inl rfl,(L.bump 0).1.1.of_le le_rfl,rfl⟩
+    obtain ⟨N,v,T,hfeet,hNd,hcontact,hT,hcard⟩ := Nat.find_spec hsome
+    refine ⟨N,v,hfeet,hNd,hT.le.vertexSet_mono hT.left_mem,Or.inr hcontact,?_⟩
+    intro M hm hzero hMd _ ho i hi P a b hP hvP hd ha hb
+    have hT' : IsGraphPathWithEnds (M.path 0) T v (M.right 0) := by
+      simpa only [hzero,Leap.right,hm] using hT
     refine M.no_jump_after_deleting_minimum_contact (by decide) hno
-      (fun x hx => he ⟨M,x,hm.trans hfeet,hx⟩) hD' (ho hcontact) ?_ hi hP hvP hd ha hb
-    intro N' v' T hf _ hcT hT
+      (fun x hx => he ⟨M,x,hm.trans hfeet,hMd,hx⟩) hT' (ho hcontact) ?_ hi hP hvP hd ha hb
+    intro N' v' W hf hsame hcW hW
     rw [hcard]
-    exact Nat.find_min' hsome ⟨N',v',T,hf.trans (hm.trans hfeet),hcT,hT,rfl⟩
-  obtain ⟨N,v,hNL,hv,hcN,hjN⟩ := choose_vertex
+    exact Nat.find_min' hsome ⟨N',v',W,hf.trans (hm.trans hfeet),(hsame j.succ (Fin.succ_ne_zero j)).symm ▸ hMd,hcW,hW,rfl⟩
+  obtain ⟨N,v,hNL,hNd,hv,hcN,hjN⟩ := choose_vertex
   obtain ⟨M,R₀,R,hb,hMN,hzero,hR₀,hproper,hlist,hframe,hstable,hchord⟩ :=
     N.exists_stable_ordinary_after_vertex_deletion hc hv
   have hR (i : Fin 5) : range (R.vertex i) = V(M.path i.succ) := by
     rw [vertexSet_eq_support_pathWalkTS (hb i).1.1.symm,hlist i]
     exact Set.ext fun _ => List.mem_ofFn.symm
-  have hrim : (S.deleteBarVertex v).Ω.bar ⊆
-      ((S.deleteBarVertex v).Ω.bar \ range (fun i : Fin 5 => N.right i.succ)) ∪
-        range (fun i : Fin 5 => N.right i.succ) := by
-    classical
-    intro x hx
-    by_cases h : x ∈ range (fun i : Fin 5 => N.right i.succ)
-    · exact Or.inr h
-    · exact Or.inl ⟨hx,h⟩
+  have hRight : range (fun i : Fin 5 => N.right i.succ) ⊆ (S.deleteBarVertex v).Ω.bar := by
+    rintro _ ⟨i,rfl⟩
+    have he : M.right i.succ = N.right i.succ := by rw [Leap.right,hMN]
+    change N.right i.succ ∈ (S.deleteBarVertex v).Ω.bar
+    exact he ▸ (hb i).1.2.2.2
+  have hbar : ((S.deleteBarVertex v).Ω.bar \ range (fun i : Fin 5 => N.right i.succ)) ∪
+      range (fun i : Fin 5 => N.right i.succ) = (S.deleteBarVertex v).Ω.bar :=
+    sdiff_union_of_subset hRight
+  have hrim := hbar.symm.subset
+  have hpres := OrderedLinkage.disjoint_spoke_of_proper_reroutings hproper
+    (fun z hz => by
+      obtain ⟨a,ha,W,hW⟩ := hD v z hz
+      exact ⟨a,hrim ha,W,hW⟩) j
+    ((hR₀ j).symm ▸ hNd.mono_right (sdiff_subset : D \ {v} ⊆ D))
+  have hMd : Disjoint V(M.path j.succ) D := by
+    rw [← hR j]
+    refine disjoint_left.mpr fun z hz hDz => disjoint_left.mp hpres hz ⟨hDz,?_⟩
+    obtain ⟨p, rfl⟩ := hz
+    exact (R.mem_graph j p).2
   obtain ⟨hexp,houter⟩ := Leap.vertex_contact_after_proper_rerouting hMN hzero hv hrim hR₀ hR hproper
-  exact ⟨M,v,_,_,R,hb,hMN.trans hNL,hzero.symm ▸ hv,hcN.imp hexp houter,
-    hjN M hMN hzero hexp houter,hlist,hframe,hstable,hchord⟩
+  exact ⟨M,v,_,_,R,hb,hMN.trans hNL,hMd,hzero.symm ▸ hv,hcN.imp hexp houter,
+    hjN M hMN hzero hMd hexp houter,hbar,hlist,hframe,hstable,hchord⟩
+
+/-- Choose the deleted vertex and stabilise the ordinary bumps. -/
+theorem Leap.exists_stable_crossing_deletion_without_jumps (L : Leap S 5)
+    (hc : S.IsKConnected 4) (hno : ¬ HasSocietyObstruction S)
+    (hone : ∀ M : Leap S 4, ∀ a b, M.ExposedAt a → M.ExposedAt b → a = b) :
+    ∃ (M : Leap S 5) (v : V) (A B : Set V)
+      (R : OrderedLinkage (S.deleteBarVertex v).G A B 5)
+      (hb : ∀ i : Fin 5,
+        IsBump (S.deleteBarVertex v) (M.path i.succ) (M.left i.succ) (M.right i.succ)),
+      M.feet = L.feet ∧ v ∈ V(M.path 0) ∧ (M.ExposedAt v ∨ M.OuterContactAt v) ∧
+      M.NoJumpAfterDeleting v ∧ A ∪ B = (S.deleteBarVertex v).Ω.bar ∧
+      (∀ i, (pathWalkTS (hb i).1.1.symm).support = List.ofFn (R.vertex i)) ∧
+      R.frame = (S.deleteBarVertex v).Ω.bar ∪ ⋃ i : Fin 5, V(M.path i.succ) ∧
+      V((S.deleteBarVertex v).G) \ R.frame ⊆ R.StableOutside ∧
+      ∀ i (p q : Fin (R.length i + 1)), (S.deleteBarVertex v).G.Adj (R.vertex i p) (R.vertex i q) →
+        p.val ≤ q.val + 1 ∧ q.val ≤ p.val + 1:= by
+ obtain ⟨M,v,A,B,R,hb,hfeet,_,hv,hcontact,hj,hbar,hlist,hframe,hstable,hchord⟩ :=
+   L.exists_stable_crossing_deletion_avoiding_on_spoke hc hno hone (D := ∅) (j := 0)
+     (fun _ _ h => h.1.elim) (disjoint_empty _)
+ exact ⟨M,v,A,B,R,hb,hfeet,hv,hcontact,hj,hbar,hlist,hframe,hstable,hchord⟩
 
 end Paper2.ExtKNTW18Leaps

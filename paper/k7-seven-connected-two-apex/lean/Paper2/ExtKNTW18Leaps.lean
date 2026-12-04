@@ -39,9 +39,11 @@ public import Paper2.ExtKNTW18Leaps.ShortestChain
 public import Paper2.ExtKNTW18Leaps.OuterSource
 public import Paper2.ExtKNTW18Leaps.HighContactStrip
 public import Paper2.ExtKNTW18Leaps.StableTriangle
+public import Paper2.ExtKNTW18Leaps.TriangleUpgrade
 public import Paper2.ExtKNTW18Leaps.StableVertex
 public import Paper2.ExtKNTW18Leaps.VertexMiddleCross
 public import Paper2.ExtKNTW18Leaps.VertexTunnel
+public import Paper2.ExtKNTW18Leaps.VertexUpgrade
 public import Paper2.ExtKNTW18Leaps.StripOutcome
 import Paper2.ExtKNTW18Leaps.EndpointExample
 

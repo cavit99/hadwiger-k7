@@ -26,7 +26,7 @@ theorem Leap.CircuitFrame.Arcs.exists_stable_triangle_deleted_transaction
     ∃ (M : Leap S 4) (F' : M.CircuitFrame) (A' : F'.Arcs) (X Y : Set V)
       (R : OrderedLinkage U.G X Y 4)
       (hb : ∀ i : Fin 4, IsBump U (M.path i.succ) (M.left i.succ) (M.right i.succ)),
-      F'.cycle = F.cycle ∧ M.path 0 = A'.crossingBump ∧
+      F'.cycle = F.cycle ∧ M.path 0 = A'.crossingBump ∧ X ∪ Y = U.Ω.bar ∧
       (∀ i, (pathWalkTS (hb i).1.1.symm).support = List.ofFn (R.vertex i)) ∧
       R.frame = U.Ω.bar ∪ ⋃ i : Fin 4, V(M.path i.succ) ∧
       V(U.G) \ R.frame ⊆ R.StableOutside ∧
@@ -110,6 +110,9 @@ theorem Leap.CircuitFrame.Arcs.exists_stable_triangle_deleted_transaction
         by change i.val < 4; simp at hlast; omega,hiP⟩
   obtain ⟨F',A',he,hcross⟩ := triangle_frame_after_middle_contact_reroute A hC
     (M := M) rfl rfl hL (hPath.mono hle) (Or.inl hzbar) hD₀ hDmid
-  exact ⟨M,F',A',_,_,R,hQ,he,hcross,hlist,hframe,hstable,hchord⟩
+  have hbar : (U.Ω.bar \ range (fun i : Fin 4 => L.right i.succ)) ∪
+      range (fun i : Fin 4 => L.right i.succ) = U.Ω.bar :=
+    sdiff_union_of_subset (fun _ ⟨i,hi⟩ => hi ▸ (hb i).1.2.2.2)
+  exact ⟨M,F',A',_,_,R,hQ,he,hcross,hbar,hlist,hframe,hstable,hchord⟩
 
 end Paper2.ExtKNTW18Leaps

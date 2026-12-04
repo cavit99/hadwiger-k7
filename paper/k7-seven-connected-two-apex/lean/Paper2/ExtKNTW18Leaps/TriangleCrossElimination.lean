@@ -651,7 +651,9 @@ private theorem middleContact_of_flip (L : Leap S k) (hk : 4 ≤ k) {z : V}
     · change (Leap.mirror i).val < k
       omega
 
-private theorem flip_crossingBump (A : F.Arcs) (hk : 3 ≤ k) :
+/-- Reversing the crossing bump changes its orientation and retains
+its underlying graph. -/
+theorem flip_crossingBump (A : F.Arcs) (hk : 3 ≤ k) :
     (A.flipArcs hk).crossingBump = A.crossingBump := by
   have hf₀ : Leap.CircuitFrame.flipTipIndex 0 = 1 := by decide
   have hf₁ : Leap.CircuitFrame.flipTipIndex 1 = 0 := by decide
@@ -3000,7 +3002,7 @@ private theorem Leap.turtle_of_exterior_tunnel_hits_distinct (L : Leap S 4)
     (hRU : V(R) ∩ V(U) ⊆ {v}) (hRW : V(R) ∩ V(W) ⊆ {v})
     (hUcross : V(U) ∩ (V(P) ∪ V(Q)) ⊆ {p}) (hWcross : V(W) ∩ (V(P) ∪ V(Q)) ⊆ {q})
     (hUbar : V(U) ∩ L.ordinaryFrame ⊆ {v,p}) (hWbar : V(W) ∩ L.ordinaryFrame ⊆ {v,q})
-    (horder : [a,b,c,d] <+ S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1) :
+    (hOrd : S.Ω.IsClockwiseSeq [a,b,c,d,L.left 4,L.right 4]) :
     HasSocietyObstruction S := by
   have join {T : Graph V E} {z : V} (hT : IsGraphPathWithEnds S.G T v z)
       (hz₄ : z ∉ V(L.path 4)) (hRT : V(R) ∩ V(T) ⊆ {v})
@@ -3026,9 +3028,6 @@ private theorem Leap.turtle_of_exterior_tunnel_hits_distinct (L : Leap S 4)
       · exact hx (Or.inr rfl)
   obtain ⟨A,hA,hAi⟩ := join hU (disjoint_left.mp hP₄ hp) hRU hUcross hUbar
   obtain ⟨B,hB,hBi⟩ := join hW (disjoint_left.mp hQ₄ hq) hRW hWcross hWbar
-  have hOrd : S.Ω.IsClockwiseSeq [a,b,c,d,L.left 4,L.right 4] :=
-    (L.second_exterior_order horder).sublist (by
-      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
   exact turtle_of_paths_to_distinct_legs hOrd hP hQ (L.bump 4) hPQ hP₄ hQ₄
     (crossing_feet_on_sides L (by decide : (4 : Fin 5) ≠ 0)).2 hp hq hA hB hAi hBi
 
@@ -3040,54 +3039,33 @@ private theorem path_link_of_two_vertices {G T : Graph V E} {u v : V}
   · exact (hG.toLoopless.not_isLoopAt _ _ (h ▸ hx.mono hT.le)).elim
   · exact ⟨e,h ▸ hx⟩
 
-private theorem Leap.CircuitFrame.Arcs.no_cross_from_outer_triangle_deleted_tunnel
+private theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_exterior_tunnel_with_contacts
     {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
     (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
     (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
     {J K T : Graph V E} {a b u w : V}
-    (hJ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) J (L.left 1) (L.right 1))
     (hK : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) K a b)
-    (hJB : IsBump S J (L.left 1) (L.right 1)) (hKB : IsBump S K a b)
+    (hJB : IsBump S J (L.left 1) (L.right 1)) (hKbar : V(K) ∩ S.Ω.bar ⊆ {a,b})
+    (hb : L.MiddleContact 1 (Fin.last 4) b)
     (hJK : Disjoint V(J) V(K))
     (hJord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(J) V(L.path i))
-    (hKord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(K) V(L.path i))
+    (hKord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint (V(K) \ {b}) V(L.path i))
     (hT : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) T u w)
     (hTclean : Disjoint (V(T) \ {u,w}) L.ordinaryFrame)
     (hu : u ∈ V(L.path 1)) (hw : w ∈ V(L.path 1))
     (hJT : V(J) ⊆ V(L.path 1) ∪ V(T))
     (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
-    (hb : b ∈ S.Ω.interval (L.left 1) (L.left 2) ∪ S.Ω.interval (L.right 2) (L.right 1)) :
-    False := by
-  have hJ₂ := hJord 2 (by decide) (by decide)
-  have hJ₃ := hJord 3 (by decide) (by decide)
-  have hJ₄ := hJord 4 (by decide) (by decide)
-  have hK₂ := hKord 2 (by decide) (by decide)
-  have hK₃ := hKord 3 (by decide) (by decide)
-  have hK₄ := hKord 4 (by decide) (by decide)
-  let I := S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1
-  have hOrder : [L.right 1,a,L.left 1,b] <+ I ∨ [b,L.right 1,a,L.left 1] <+ I := by
-    rcases L.outer_tunnel_clockwise ha hb with h | h
-    · exact Or.inl (sublist_intervalList_of_clockwise _ _ (L.bump 2).1.2.1.symm (h.sublist (by
-        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)))
-    · exact Or.inr (sublist_intervalList_of_clockwise _ _ (L.bump 2).1.2.1.symm (h.sublist (by
-        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)))
-  have hJ' := reverse_bump hJB
-  have hK' := reverse_bump hKB
-  have hfirst : ((V(J) ∪ V(K)) ∩ V(F.spoke 0)).Nonempty ∧
-      Disjoint (V(J) ∪ V(K)) V(F.spoke 1) := by
-    rcases hOrder with h | h
-    · exact A.triangle_deleted_cross_outside_second_bump hC hs hL hno hnd
-        hJ.symm hK hJ' hKB hJK hJ₃ hJ₄ hK₃ hK₄ h
-    · rw [union_comm]
-      exact A.triangle_deleted_cross_outside_second_bump hC hs hL hno hnd
-        hK.symm hJ.symm hK' hJ' hJK.symm hK₃ hK₄ hJ₃ hJ₄ h
-  have hthird : ((V(J) ∪ V(K)) ∩ V(F.spoke 2)).Nonempty := by
-    rcases hOrder with h | h
-    · exact A.triangle_deleted_cross_outside_second_bump_meets_third hC hs hL hno
-        hJ' hKB hJK hfirst.2 hJ₂ hJ₃ hJ₄ hK₂ hK₃ hK₄ h
-    · rw [union_comm]
-      exact A.triangle_deleted_cross_outside_second_bump_meets_third hC hs hL hno
-        hK' hJ' hJK.symm ((union_comm _ _) ▸ hfirst.2) hK₂ hK₃ hK₄ hJ₂ hJ₃ hJ₄ h
+    (hfirst : ((V(J) ∪ V(K)) ∩ V(F.spoke 0)).Nonempty ∧
+      Disjoint (V(J) ∪ V(K)) V(F.spoke 1))
+    (hthird : ((V(J) ∪ V(K)) ∩ V(F.spoke 2)).Nonempty)
+    (distinct : ∀ {R D E' : Graph V E} {x y : V},
+      IsGraphPathWithEnds (L.path 0) R (L.right 0) (F.tip 1) →
+      Disjoint V(R) (V(J) ∪ V(K)) → V(R) ∩ S.Ω.bar ⊆ {L.right 0} →
+      IsGraphPathWithEnds S.G D (F.tip 1) x → IsGraphPathWithEnds S.G E' (F.tip 1) y →
+      V(R) ∩ V(D) ⊆ {F.tip 1} → V(R) ∩ V(E') ⊆ {F.tip 1} →
+      V(D) ∩ (V(J) ∪ V(K)) ⊆ {x} → V(E') ∩ (V(J) ∪ V(K)) ⊆ {y} →
+      V(D) ∩ L.ordinaryFrame ⊆ {F.tip 1,x} → V(E') ∩ L.ordinaryFrame ⊆ {F.tip 1,y} →
+      x ∈ V(J) → y ∈ V(K) → False) : False := by
   let v := F.tip 1
   have hv : v ∉ V(J) ∪ V(K) := fun h => disjoint_left.mp hfirst.2 h (F.path 1).1.right_mem
   have hCross : V(A.crossing) ⊆ {F.tip 1,F.tip 0} := by
@@ -3141,18 +3119,6 @@ private theorem Leap.CircuitFrame.Arcs.no_cross_from_outer_triangle_deleted_tunn
   have hp₀ : p ∈ V(F.spoke 0) := (hUv hU.right_mem).resolve_left (fun e => hv ((show p = v from e) ▸ hp))
   have hq₂ : q ∈ V(F.spoke 2) := (hWv hW.right_mem).resolve_left (fun e => hv ((show q = v from e) ▸ hq))
   have hpq : p ≠ q := fun e => disjoint_left.mp (F.disjoint (by decide : (0 : Fin 3) ≠ 2)) hp₀ (e.symm ▸ hq₂)
-  have distinct {D E' : Graph V E} {x y : V}
-      (hD : IsGraphPathWithEnds S.G D v x) (hE : IsGraphPathWithEnds S.G E' v y)
-      (hDR : V(R) ∩ V(D) ⊆ {v}) (hER : V(R) ∩ V(E') ⊆ {v})
-      (hDC : V(D) ∩ (V(J) ∪ V(K)) ⊆ {x}) (hEC : V(E') ∩ (V(J) ∪ V(K)) ⊆ {y})
-      (hDF : V(D) ∩ L.ordinaryFrame ⊆ {v,x}) (hEF : V(E') ∩ L.ordinaryFrame ⊆ {v,y})
-      (hxJ : x ∈ V(J)) (hyK : y ∈ V(K)) : False := by
-    rcases hOrder with h | h
-    · exact hno (L.turtle_of_exterior_tunnel_hits_distinct hJ' hKB hJK hJ₄ hK₄ hR hfirst.2.symm
-        hRbar hxJ hyK hD hE hDR hER hDC hEC hDF hEF h)
-    · exact hno (L.turtle_of_exterior_tunnel_hits_distinct hK' hJ' hJK.symm hK₄ hJ₄ hR
-        ((union_comm _ _) ▸ hfirst.2.symm)
-        hRbar hyK hxJ hE hD hER hDR ((union_comm _ _) ▸ hEC) ((union_comm _ _) ▸ hDC) hEF hDF h)
   rcases hp with hpJ | hpK <;> rcases hq with hqJ | hqK
   · have not_left (i : Fin 3) : Disjoint V(F.spoke i) V(L.path 1) :=
       F.spoke_disjoint_outside (by decide) i
@@ -3163,8 +3129,8 @@ private theorem Leap.CircuitFrame.Arcs.no_cross_from_outer_triangle_deleted_tunn
       ⟨(hJT hqJ).resolve_left (disjoint_left.mp (not_left 2) hq₂),
         fun e => disjoint_left.mp (not_left 2) hq₂ (e.elim (fun h => h.symm ▸ hu) (fun h => h.symm ▸ hw))⟩
     exact A.no_triangle_deleted_trunk_touching_both_spokes hC hs hL hno (hnd L) hT hTclean hpT hqT hp₀ hq₂
-  · exact distinct hU hW hRU hRW hUK.subset hWK.subset hUF hWF hpJ hqK
-  · exact distinct hW hU hRW hRU hWK.subset hUK.subset hWF hUF hqJ hpK
+  · exact distinct hR hfirst.2.symm hRbar hU hW hRU hRW hUK.subset hWK.subset hUF hWF hpJ hqK
+  · exact distinct hR hfirst.2.symm hRbar hW hU hRW hRU hWK.subset hUK.subset hWF hUF hqJ hpK
   · have avoidJ {D : Graph V E} {x : V} (hD : V(D) ∩ (V(J) ∪ V(K)) ⊆ {x}) (hx : x ∈ V(K)) :
         Disjoint V(D) V(J) :=
       Set.disjoint_left.mpr fun z hz hzJ => disjoint_left.mp hJK (hD ⟨hz,Or.inl hzJ⟩ ▸ hzJ) hx
@@ -3188,19 +3154,81 @@ private theorem Leap.CircuitFrame.Arcs.no_cross_from_outer_triangle_deleted_tunn
     obtain ⟨X,Y,D,x,y,hxy,hX,hY,hD,hXY,hDX,hDY⟩ :=
       path_sections_at_distinct_vertices hK hpK hqK hpq
     rcases hxy with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-    · exact L.no_triangle_deleted_same_released_arm hs hno hnd hJB hKB.1.1 hKB.2 hK.le hgΔ ha
-        (L.middle_contact_of_second_strip_foot hb) hR hRbar
+    · exact L.no_triangle_deleted_same_released_arm hs hno hnd hJB (hK.mono deleteEdges_le) hKbar hK.le hgΔ ha hb hR hRbar
         hU hW hUF hWF (he.mono hCrossU) (hf.mono hRightW) (hg.mono (A.left_path.le.trans F.circuit.1))
         hX hY hD hXY hDX hDY hRU hRW hUW (hfirst.2.symm.mono_right subset_union_left)
         (hfirst.2.symm.mono_right subset_union_right) (avoidJ hUK.subset hpK) (avoidJ hWK.subset hqK)
-        hUK' hWK' hJK hJord (fun i hi h₁ => (hKord i hi h₁).mono_left sdiff_subset)
-    · exact L.no_triangle_deleted_same_released_arm hs hno hnd hJB hKB.1.1 hKB.2 hK.le hgΔ ha
-        (L.middle_contact_of_second_strip_foot hb) hR hRbar
+        hUK' hWK' hJK hJord hKord
+    · exact L.no_triangle_deleted_same_released_arm hs hno hnd hJB (hK.mono deleteEdges_le) hKbar hK.le hgΔ ha hb hR hRbar
         hW hU hWF hUF (hf.mono hRightW) (he.mono hCrossU) (hg.symm.mono (A.left_path.le.trans F.circuit.1))
         hY hX hD.symm hXY.symm hDY hDX hRW hRU (inter_comm _ _ ▸ hUW)
         (hfirst.2.symm.mono_right subset_union_left) (hfirst.2.symm.mono_right subset_union_right)
         (avoidJ hWK.subset hqK) (avoidJ hUK.subset hpK) hWK' hUK' hJK hJord
-        (fun i hi h₁ => (hKord i hi h₁).mono_left sdiff_subset)
+        hKord
+
+private theorem Leap.CircuitFrame.Arcs.no_cross_from_outer_triangle_deleted_tunnel
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {J K T : Graph V E} {a b u w : V}
+    (hJ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) J (L.left 1) (L.right 1))
+    (hK : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) K a b)
+    (hJB : IsBump S J (L.left 1) (L.right 1)) (hKB : IsBump S K a b)
+    (hJK : Disjoint V(J) V(K))
+    (hJord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(J) V(L.path i))
+    (hKord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(K) V(L.path i))
+    (hT : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) T u w)
+    (hTclean : Disjoint (V(T) \ {u,w}) L.ordinaryFrame)
+    (hu : u ∈ V(L.path 1)) (hw : w ∈ V(L.path 1))
+    (hJT : V(J) ⊆ V(L.path 1) ∪ V(T))
+    (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
+    (hb : b ∈ S.Ω.interval (L.left 1) (L.left 2) ∪ S.Ω.interval (L.right 2) (L.right 1)) :
+    False := by
+  have hJ₂ := hJord 2 (by decide) (by decide)
+  have hJ₃ := hJord 3 (by decide) (by decide)
+  have hJ₄ := hJord 4 (by decide) (by decide)
+  have hK₂ := hKord 2 (by decide) (by decide)
+  have hK₃ := hKord 3 (by decide) (by decide)
+  have hK₄ := hKord 4 (by decide) (by decide)
+  let I := S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1
+  have hOrder : [L.right 1,a,L.left 1,b] <+ I ∨ [b,L.right 1,a,L.left 1] <+ I := by
+    rcases L.outer_tunnel_clockwise ha hb with h | h
+    · exact Or.inl (sublist_intervalList_of_clockwise _ _ (L.bump 2).1.2.1.symm (h.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)))
+    · exact Or.inr (sublist_intervalList_of_clockwise _ _ (L.bump 2).1.2.1.symm (h.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)))
+  have hJ' := reverse_bump hJB
+  have hK' := reverse_bump hKB
+  have hfirst : ((V(J) ∪ V(K)) ∩ V(F.spoke 0)).Nonempty ∧
+      Disjoint (V(J) ∪ V(K)) V(F.spoke 1) := by
+    rcases hOrder with h | h
+    · exact A.triangle_deleted_cross_outside_second_bump hC hs hL hno hnd
+        hJ.symm hK hJ' hKB hJK hJ₃ hJ₄ hK₃ hK₄ h
+    · rw [union_comm]
+      exact A.triangle_deleted_cross_outside_second_bump hC hs hL hno hnd
+        hK.symm hJ.symm hK' hJ' hJK.symm hK₃ hK₄ hJ₃ hJ₄ h
+  have hthird : ((V(J) ∪ V(K)) ∩ V(F.spoke 2)).Nonempty := by
+    rcases hOrder with h | h
+    · exact A.triangle_deleted_cross_outside_second_bump_meets_third hC hs hL hno
+        hJ' hKB hJK hfirst.2 hJ₂ hJ₃ hJ₄ hK₂ hK₃ hK₄ h
+    · rw [union_comm]
+      exact A.triangle_deleted_cross_outside_second_bump_meets_third hC hs hL hno
+        hK' hJ' hJK.symm ((union_comm _ _) ▸ hfirst.2) hK₂ hK₃ hK₄ hJ₂ hJ₃ hJ₄ h
+  refine A.no_triangle_deleted_exterior_tunnel_with_contacts hs hC hL hno hnd hK hJB hKB.2
+    (L.middle_contact_of_second_strip_foot hb) hJK hJord
+    (fun i hi h₁ => (hKord i hi h₁).mono_left sdiff_subset) hT hTclean hu hw hJT ha hfirst hthird ?_
+  intro R D E' x y hR hRdis hRbar hD hE hDR hER hDC hEC hDF hEF hxJ hyK
+  have order {a b c d : V} (h : [a,b,c,d] <+
+      S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1) :
+      S.Ω.IsClockwiseSeq [a,b,c,d,L.left 4,L.right 4] :=
+    (L.second_exterior_order h).sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+  rcases hOrder with h | h
+  · exact hno (L.turtle_of_exterior_tunnel_hits_distinct hJ' hKB hJK hJ₄ hK₄ hR hRdis
+      hRbar hxJ hyK hD hE hDR hER hDC hEC hDF hEF (order h))
+  · exact hno (L.turtle_of_exterior_tunnel_hits_distinct hK' hJ' hJK.symm hK₄ hJ₄ hR
+      ((union_comm _ _) ▸ hRdis)
+      hRbar hyK hxJ hE hD hER hDR ((union_comm _ _) ▸ hEC) ((union_comm _ _) ▸ hDC) hEF hDF (order h))
 
 /-- In triangle deletion, an exterior tunnel through the first bump
 with legs ending on the two boundary arcs cannot survive. The released
@@ -3938,5 +3966,191 @@ theorem Leap.CircuitFrame.Arcs.coterminal_exterior_tunnel_cross_meets_spoke_two
         (i₁ := 0) (i₂ := 5) (i₃ := 6) (by decide) (by decide) (by simp)))
   · exact hno (Or.inr (Or.inr (Or.inr (A.coterminal_outer_cross_obstruction_of_internal_third_root
       hC hL hJ hK hKbar hKB hb h hrBar hJK hJ₂ hJ₃ hJ₄ hK₃ hK₄ hR₁ hR₂ ha))))
+
+private theorem Leap.CircuitFrame.Arcs.no_coterminal_cross_from_outer_triangle_deleted_tunnel
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {J K T : Graph V E} {a b u w : V}
+    (hJ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) J (L.left 1) (L.right 1))
+    (hK : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) K a b)
+    (hJB : IsBump S J (L.left 1) (L.right 1)) (hKbar : V(K) ∩ S.Ω.bar ⊆ {a,b})
+    (hJK : Disjoint V(J) V(K))
+    (hJord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(J) V(L.path i))
+    (hKord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint (V(K) \ {b}) V(L.path i))
+    (hT : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) T u w)
+    (hTclean : Disjoint (V(T) \ {u,w}) L.ordinaryFrame)
+    (hu : u ∈ V(L.path 1)) (hw : w ∈ V(L.path 1))
+    (hJT : V(J) ⊆ V(L.path 1) ∪ V(T))
+    (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1)) (hb : b ∈ V(L.path 2)) :
+    False := by
+  have hJ₂ := hJord 2 (by decide) (by decide)
+  have hJ₃ := hJord 3 (by decide) (by decide)
+  have hJ₄ := hJord 4 (by decide) (by decide)
+  have avoid {i : Fin 5} (hi : i ≠ 0) (hi₁ : i ≠ 1) (hi₂ : i ≠ 2) :
+      Disjoint V(K) V(L.path i) :=
+    Set.disjoint_left.mpr fun z hz hI =>
+      disjoint_left.mp (hKord i hi hi₁)
+        ⟨hz,fun e => disjoint_left.mp (L.disjoint hi₂.symm) hb (e ▸ hI)⟩ hI
+  have hK₃ := avoid (i := 3) (by decide) (by decide) (by decide)
+  have hK₄ := avoid (i := 4) (by decide) (by decide) (by decide)
+  have hKB : V(K) ∩ V(L.path 2) ⊆ {b} := by
+    rintro z ⟨hz,hi⟩
+    by_contra he
+    exact disjoint_left.mp (hKord 2 (by decide) (by decide)) ⟨hz,he⟩ hi
+  have hfirst := A.coterminal_exterior_tunnel_cross_meets_spoke_zero hC hs hL hno hnd
+    hJ hK hJB hJK hJ₂ hJ₃ hJ₄ hK₃ hK₄ hb hKbar hKB ha
+  have hthird := A.coterminal_exterior_tunnel_cross_meets_spoke_two hC hL hno
+    hJB (hK.mono deleteEdges_le) hKbar hKB hb hJK hJ₂ hJ₃ hJ₄ hK₃ hK₄ hfirst.2 ha
+  have hMid : L.MiddleContact 1 (Fin.last 4) b := Or.inr ⟨2,by decide,by decide,hb⟩
+  refine A.no_triangle_deleted_exterior_tunnel_with_contacts hs hC hL hno hnd hK hJB hKbar hMid
+    hJK hJord hKord hT hTclean hu hw hJT ha hfirst hthird ?_
+  intro R D E' x y hR hRdis hRbar hD hE hDR hER hDC hEC hDF hEF hxJ hyK
+  obtain ⟨P,w',hP,hw',hKP,hPv⟩ := L.coterminal_outer_cross_extension (hK.mono deleteEdges_le)
+    hKbar hKB hb ha
+  have hJP := (hJK.union_right hJ₂).mono_right hPv
+  have hP₄ := (hK₄.union_left (L.disjoint (by decide : (2 : Fin 5) ≠ 4))).mono_left hPv
+  have hR₂ := (L.disjoint (by decide : (0 : Fin 5) ≠ 2)).mono_left hR.le.vertexSet_mono
+  have hRdis' : Disjoint V(R) (V(J) ∪ V(P)) :=
+    (hRdis.union_right hR₂).mono_right (fun _ h => h.elim (fun h => Or.inl (Or.inl h))
+      (fun h => (hPv h).elim (fun h => Or.inl (Or.inr h)) Or.inr))
+  have preserve {B : Graph V E} {v : V} (hBF : V(B) ∩ L.ordinaryFrame ⊆ {F.tip 1,v})
+      (hBC : V(B) ∩ (V(J) ∪ V(K)) ⊆ {v}) :
+      V(B) ∩ (V(J) ∪ V(P)) ⊆ {v} := by
+    rintro z ⟨hz,h | h⟩
+    · exact hBC ⟨hz,Or.inl h⟩
+    · rcases hPv h with h | h
+      · exact hBC ⟨hz,Or.inr h⟩
+      · rcases hBF ⟨hz,Or.inr (mem_iUnion.mpr ⟨⟨2,by decide⟩,h⟩)⟩ with e | e
+        · exact (disjoint_left.mp hR₂ hR.right_mem (e ▸ h)).elim
+        · exact e
+  have hDC' := preserve hDF hDC
+  have hEC' := preserve hEF hEC
+  have hyP := hKP.vertexSet_mono hyK
+  have hBase := L.outer_cross_to_second_feet_clockwise ha
+  rcases hw' with rfl | rfl
+  · have hOrd : S.Ω.IsClockwiseSeq [L.right 2,L.right 1,a,L.left 1,L.left 4,L.right 4] :=
+      hBase.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    exact hno (L.turtle_of_exterior_tunnel_hits_distinct (reverse_bump hP) (reverse_bump hJB)
+      hJP.symm hP₄ hJ₄ hR ((union_comm _ _) ▸ hRdis') hRbar hyP hxJ hE hD hER hDR
+      ((union_comm _ _) ▸ hEC') ((union_comm _ _) ▸ hDC') hEF hDF hOrd)
+  · have hOrd : S.Ω.IsClockwiseSeq [L.right 1,a,L.left 1,L.left 2,L.left 4,L.right 4] :=
+      hBase.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    exact hno (L.turtle_of_exterior_tunnel_hits_distinct (reverse_bump hJB) hP
+      hJP hJ₄ hP₄ hR hRdis' hRbar hxJ hyP hD hE hDR hER hDC' hEC' hDF hEF hOrd)
+
+/-- The exterior tunnel is also excluded when its inner leg ends on
+the second ordinary bump. The released path can be extended along a
+terminal section for the exterior cross. -/
+theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_tunnel_under_outer_bump_with_adjacent_contact
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {X Y Z Q₀ Q₁ Q₂ : Graph V E} {p q a b x y : V}
+    (hp : IsGraphPathWithEnds (L.path 1) X (L.left 1) p)
+    (hm : IsGraphPathWithEnds (L.path 1) Y p q)
+    (hq : IsGraphPathWithEnds (L.path 1) Z q (L.right 1))
+    (hXY : V(X) ∩ V(Y) = {p}) (hYZ : V(Y) ∩ V(Z) = {q})
+    (hXZ : Disjoint V(X) V(Z))
+    (hQ₀ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₀ p q)
+    (hQ₁ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₁ a x)
+    (hQ₂ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₂ y b)
+    (hQ₀f : Disjoint (V(Q₀) \ {p,q}) L.ordinaryFrame)
+    (hQ₁f : V(Q₁) ∩ V(L.path 1) ⊆ {x}) (hQ₂f : V(Q₂) ∩ V(L.path 1) ⊆ {y})
+    (hQ₁d : Disjoint V(Q₁) V(Q₀)) (hQ₂d : Disjoint V(Q₂) V(Q₀))
+    (hQ₁ord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(Q₁) V(L.path i))
+    (hQ₂ord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint (V(Q₂) \ {b}) V(L.path i))
+    (hQ₁bar : V(Q₁) ∩ S.Ω.bar ⊆ {a}) (hQ₂bar : V(Q₂) ∩ S.Ω.bar ⊆ {b})
+    (hx : x ∈ V(Y) \ {p,q}) (hy : y ∈ V(Y) \ {p,q})
+    (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
+    (hb : b ∈ V(L.path 2)) :
+    False := by
+  have hI := A.ordinary_bump_le_triangle_deleted hC hs hL (by decide : (1 : Fin 5) ≠ 0)
+  obtain ⟨J,K,hJ,hK,hJK,hJv,hKv⟩ := L.tunnel_paths (by decide) hI hp hm hq hXY hYZ hXZ
+    hQ₀ hQ₁ hQ₂ hQ₀f hQ₁f hQ₂f hQ₁d hQ₂d hx hy
+  have hpI := hp.le.vertexSet_mono hp.right_mem
+  have hqI := hq.le.vertexSet_mono hq.left_mem
+  have hJT : V(J) ⊆ V(L.path 1) ∪ V(Q₀) := by
+    rw [hJv]
+    rintro z ((h | h) | h)
+    · exact Or.inl (hp.le.vertexSet_mono h)
+    · exact Or.inr h
+    · exact Or.inl (hq.le.vertexSet_mono h)
+  have hJB : IsBump S J (L.left 1) (L.right 1) := by
+    refine ⟨⟨hJ.mono deleteEdges_le,(L.bump 1).1.2⟩,?_⟩
+    rintro z ⟨hz,hzbar⟩
+    rcases hJT hz with hi | hq
+    · exact (L.bump 1).2 ⟨hi,hzbar⟩
+    · by_cases e : z ∈ ({p,q} : Set V)
+      · exact (L.bump 1).2 ⟨e.elim (fun e => e.symm ▸ hpI) (fun e => e.symm ▸ hqI),hzbar⟩
+      · exact (disjoint_left.mp hQ₀f ⟨hq,e⟩ (Or.inl hzbar)).elim
+  have hKbar : V(K) ∩ S.Ω.bar ⊆ {a,b} := by
+    rintro z ⟨hz,hzbar⟩
+    rcases hKv hz with (hz | hz) | hz
+    · exact Or.inl (hQ₁bar ⟨hz,hzbar⟩)
+    · rcases (L.bump 1).2 ⟨hm.le.vertexSet_mono hz.1,hzbar⟩ with e | e
+      · exact (hz.2 (Or.inl (show z ∈ ({p} : Set V) from hXY ▸ ⟨e.symm ▸ hp.left_mem,hz.1⟩))).elim
+      · exact (hz.2 (Or.inr (show z ∈ ({q} : Set V) from hYZ ▸ ⟨hz.1,e.symm ▸ hq.right_mem⟩))).elim
+    · exact Or.inr (hQ₂bar ⟨hz,hzbar⟩)
+  have hJord (i : Fin 5) (hi : i ≠ 0) (hi₁ : i ≠ 1) : Disjoint V(J) V(L.path i) := by
+    refine Set.disjoint_left.mpr fun z hz hiZ => ?_
+    rcases hJT hz with h | h
+    · exact disjoint_left.mp (L.disjoint hi₁.symm) h hiZ
+    · by_cases e : z ∈ ({p,q} : Set V)
+      · exact disjoint_left.mp (L.disjoint hi₁.symm)
+          (e.elim (fun e => e.symm ▸ hpI) (fun e => e.symm ▸ hqI)) hiZ
+      · exact disjoint_left.mp hQ₀f ⟨h,e⟩ (Or.inr (mem_iUnion.mpr ⟨⟨i,hi⟩,hiZ⟩))
+  have hKord (i : Fin 5) (hi : i ≠ 0) (hi₁ : i ≠ 1) : Disjoint (V(K) \ {b}) V(L.path i) := by
+    refine Set.disjoint_left.mpr fun z hz hiZ => ?_
+    rcases hKv hz.1 with (h | h) | h
+    · exact disjoint_left.mp (hQ₁ord i hi hi₁) h hiZ
+    · exact disjoint_left.mp (L.disjoint hi₁.symm) (hm.le.vertexSet_mono h.1) hiZ
+    · exact disjoint_left.mp (hQ₂ord i hi hi₁) ⟨h,hz.2⟩ hiZ
+  exact A.no_coterminal_cross_from_outer_triangle_deleted_tunnel hs hC hL hno hnd hJ hK hJB hKbar hJK
+    hJord hKord hQ₀ hQ₀f hpI hqI hJT ha hb
+
+/-- The coterminal exterior tunnel through the last bump is excluded
+by reversing the ordinary bump order. -/
+theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_tunnel_under_inner_bump_with_adjacent_contact
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hs : S.G.Simple) (hC : IsTriangle S.G F.cycle) (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {X Y Z Q₀ Q₁ Q₂ : Graph V E} {p q a b x y : V}
+    (hp : IsGraphPathWithEnds (L.path 4) X (L.left 4) p)
+    (hm : IsGraphPathWithEnds (L.path 4) Y p q)
+    (hq : IsGraphPathWithEnds (L.path 4) Z q (L.right 4))
+    (hXY : V(X) ∩ V(Y) = {p}) (hYZ : V(Y) ∩ V(Z) = {q})
+    (hXZ : Disjoint V(X) V(Z))
+    (hQ₀ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₀ p q)
+    (hQ₁ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₁ a x)
+    (hQ₂ : IsGraphPathWithEnds (S.G.deleteEdges E(F.cycle)) Q₂ y b)
+    (hQ₀f : Disjoint (V(Q₀) \ {p,q}) L.ordinaryFrame)
+    (hQ₁f : V(Q₁) ∩ V(L.path 4) ⊆ {x}) (hQ₂f : V(Q₂) ∩ V(L.path 4) ⊆ {y})
+    (hQ₁d : Disjoint V(Q₁) V(Q₀)) (hQ₂d : Disjoint V(Q₂) V(Q₀))
+    (hQ₁ord : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint V(Q₁) V(L.path i))
+    (hQ₂ord : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint (V(Q₂) \ {b}) V(L.path i))
+    (hQ₁bar : V(Q₁) ∩ S.Ω.bar ⊆ {a}) (hQ₂bar : V(Q₂) ∩ S.Ω.bar ⊆ {b})
+    (hx : x ∈ V(Y) \ {p,q}) (hy : y ∈ V(Y) \ {p,q})
+    (ha : a ∈ S.Ω.interval (L.left 4) (L.right 4))
+    (hb : b ∈ V(L.path 3)) :
+    False := by
+  have hA : L.flip.path 0 = (A.flipArcs (by decide)).crossingBump :=
+    L.flip_crossing.1.trans (hL.trans (flip_crossingBump A (by decide)).symm)
+  have transport {W : Set V}
+      (hP : ∀ i, i ≠ 0 → i ≠ 4 → Disjoint W V(L.path i))
+      (i : Fin 5) (hi : i ≠ 0) (hi₁ : i ≠ 1) : Disjoint W V(L.flip.path i) := by
+    apply hP (Leap.mirror i)
+    · intro h
+      apply hi (Leap.mirror_injective (h.trans (show Leap.mirror (0 : Fin 5) = 0 from rfl).symm))
+    · intro h
+      apply hi₁ (Leap.mirror_injective (h.trans (show Leap.mirror (1 : Fin 5) = 4 from rfl).symm))
+  exact (A.flipArcs (by decide)).no_triangle_deleted_tunnel_under_outer_bump_with_adjacent_contact hs hC hA hno hnd
+    hq.symm hm.symm hp.symm ((inter_comm _ _).trans hYZ) ((inter_comm _ _).trans hXY) hXZ.symm
+    hQ₀.symm hQ₁ hQ₂ (L.flip_ordinaryFrame.symm ▸ (pair_comm p q ▸ hQ₀f))
+    hQ₁f hQ₂f hQ₁d hQ₂d (transport hQ₁ord) (transport hQ₂ord)
+    hQ₁bar hQ₂bar (pair_comm p q ▸ hx) (pair_comm p q ▸ hy) ha
+    hb
 
 end Paper2.ExtKNTW18Leaps

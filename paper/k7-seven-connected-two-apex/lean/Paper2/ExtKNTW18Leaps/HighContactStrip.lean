@@ -85,7 +85,8 @@ private theorem RimCross.three_contacts_of_four_via_exit {A B : List V} (C : Rim
       three_rim_ends_append ht hz,C.cleanP,hNc⟩,ht,rfl⟩
 
 
-private theorem one_of_pair_sublist {B : List V} {z d : V} (hz : z ∈ B) (hd : d ∈ B)
+/-- Two distinct entries of a list occur in one of their two orders. -/
+theorem pair_sublist_or_swap {B : List V} {z d : V} (hz : z ∈ B) (hd : d ∈ B)
     (hne : z ≠ d) : [z,d] <+ B ∨ [d,z] <+ B := by
   obtain ⟨i, hi⟩ := List.mem_iff_get.mp hz
   obtain ⟨j, hj⟩ := List.mem_iff_get.mp hd
@@ -138,7 +139,7 @@ private theorem RimCross.two_contacts_or_tripod_via_exit {A B : List V} (C : Rim
     have hJq : Disjoint V(J) V(C.Q) := hWq.mono_left hJ.vertexSet_mono
     have hxa : x ≠ C.a := fun e => avoid ha (e ▸ hJ.vertexSet_mono hJp.1.right_mem)
     have hxc : x ≠ C.c := fun e => avoid hc (e ▸ hJ.vertexSet_mono hJp.1.right_mem)
-    rcases one_of_pair_sublist hz hd hzd with hz | hz
+    rcases pair_sublist_or_swap hz hd hzd with hz | hz
     · obtain ⟨N,hN,hNV,hNc⟩ := extend_clean_rim_path C.pathP hJp.1.symm hx hJp' C.cleanP hJcl hxc
       have hbd := (List.prefix_append [C.a,C.b] [C.c]).sublist.trans hA
       exact Or.inl ⟨⟨N,C.Q,C.a,C.b,z,C.d,hN,C.pathQ,

@@ -23,7 +23,9 @@ private theorem nested_feet (Ω : CyclicPerm V) {a b c d : V}
     Ω.mem_interval_rotate_left (Ω.mem_interval_of_lt h (i₁ := 1) (i₂ := 2) (i₃ := 3)
       (by decide) (by decide) (by simp))⟩
 
-private theorem nested_gap_iff (Ω : CyclicPerm V) {a b c d x : V}
+/-- The gaps between nested pairs are inside the outer pair and
+outside the inner pair. -/
+theorem nested_gap_iff (Ω : CyclicPerm V) {a b c d x : V}
     (h : Ω.IsClockwiseSeq [a,b,c,d]) :
     (x ∈ Ω.interval a b ∨ x ∈ Ω.interval c d) ↔
       x ∈ Ω.interval a d ∧ x ∈ Ω.interval c b := by
@@ -47,7 +49,8 @@ private theorem bump_boundary_foot {S : Society V E} {P : Graph V E} {a b x : V}
     (hp : IsBump S P a b) (hx : x ∈ V(P)) (hbar : x ∈ S.Ω.bar) : x = a ∨ x = b :=
   hp.2 ⟨hx,hbar⟩
 
-private theorem outer_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- The open outer gap misses every bump of the transaction. -/
+theorem outer_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
     (ho : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i,u j,v j,v i])
     {f : Fin n} (hf : f.val = 0) {x : V} (hx : x ∈ S.Ω.interval (v f) (u f)) :
@@ -66,7 +69,8 @@ private theorem outer_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n �
     exact disjoint_left.mp (S.Ω.disjoint_interval_swap (v f) (u f)) hx
       (h.elim (fun e => e.symm ▸ hu) (fun e => e.symm ▸ hv))
 
-private theorem inner_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- The open inner gap misses every bump of the transaction. -/
+theorem inner_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
     (ho : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i,u j,v j,v i])
     {f : Fin n} (hf : f.val + 1 = n) {x : V} (hx : x ∈ S.Ω.interval (u f) (v f)) :
@@ -86,7 +90,8 @@ private theorem inner_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n �
     exact disjoint_left.mp (S.Ω.disjoint_interval_swap (u f) (v f)) hx
       (h.elim (fun e => e.symm ▸ hu) (fun e => e.symm ▸ hv))
 
-private theorem middle_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- The open arcs between adjacent bumps avoid the entire transaction. -/
+theorem middle_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
     (ho : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i,u j,v j,v i])
     {f g : Fin n} (hfg : f.val + 1 = g.val) {x : V}
@@ -111,19 +116,23 @@ private theorem middle_gap_avoids_bumps {S : Society V E} {n : ℕ} {P : Fin n �
     · exact h.elim (fun e => S.Ω.not_mem_interval_right _ _ (e ▸ hx.2))
         (fun e => S.Ω.not_mem_interval_left _ _ (e ▸ hx.2))
 
-private theorem mem_outer_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- The outer strip contains its bordering bump and the exterior arc. -/
+theorem mem_outer_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (f : Fin n) (x : V) :
     x ∈ stripOrbitOuter hp f ↔ x ∈ V(P f) ∨ x ∈ S.Ω.interval (v f) (u f) := by
   simp only [stripOrbitOuter, List.mem_append, S.Ω.mem_intervalList_iff _ _ (hp f).1.2.1.symm,
     vertexSet_eq_support_pathWalkTS (hp f).1.1.symm, mem_ofPred_eq]
 
-private theorem mem_inner_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- The inner strip contains its bordering bump and the interior arc. -/
+theorem mem_inner_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i)) (f : Fin n) (x : V) :
     x ∈ stripOrbitInner hp f ↔ x ∈ V(P f) ∨ x ∈ S.Ω.interval (u f) (v f) := by
   simp only [stripOrbitInner, List.mem_append, S.Ω.mem_intervalList_iff _ _ (hp f).1.2.1,
     vertexSet_eq_support_pathWalkTS (hp f).1.1, mem_ofPred_eq]
 
-private theorem mem_middle_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+/-- An interior strip consists of its two bumps and the two gaps
+inside the first and outside the second. -/
+theorem mem_middle_strip {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
     {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
     {f g : Fin n} (ho : S.Ω.IsClockwiseSeq [u f,u g,v g,v f]) (x : V) :
     x ∈ stripOrbitBetween hp f g ↔ (x ∈ V(P f) ∨ x ∈ V(P g)) ∨
@@ -138,6 +147,57 @@ private theorem mem_middle_strip {S : Society V E} {n : ℕ} {P : Fin n → Grap
     vertexSet_eq_support_pathWalkTS (hp g).1.1.symm, vertexSet_eq_support_pathWalkTS (hp f).1.1,
     mem_ofPred_eq]
   tauto
+
+/-- An attachment off the outer side of a bump is on the preceding
+bump or in one of the open arcs of that strip. -/
+theorem strip_attachment_before {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
+    (ho : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i,u j,v j,v i])
+    {j : Fin n} {x : V} (hx : x ∈ stripOrbit hp j.castSucc) (hd : x ∉ V(P j)) :
+    (j.val = 0 ∧ x ∈ S.Ω.interval (v j) (u j)) ∨
+      ∃ l : Fin n, l.val + 1 = j.val ∧
+        (x ∈ V(P l) ∨ x ∈ S.Ω.interval (u l) (u j) ∪ S.Ω.interval (v j) (v l)) := by
+  have hn : n ≠ 0 := Nat.ne_zero_of_lt j.isLt
+  by_cases h : j.castSucc.val = 0
+  · rw [stripOrbit,dite_eq_right hn,dite_eq_left h,
+      show (⟨0,Nat.pos_of_ne_zero hn⟩ : Fin n) = j from Fin.ext h.symm] at hx
+    exact Or.inl ⟨h,((mem_outer_strip hp j x).mp hx).resolve_left hd⟩
+  have hj₀ : j.val ≠ 0 := h
+  let l : Fin n := ⟨j.val-1,by have := j.isLt; omega⟩
+  have hlt : l < j := by change j.val - 1 < j.val; omega
+  have hne : j.castSucc.val ≠ n := j.isLt.ne
+  rw [stripOrbit,dite_eq_right hn,dite_eq_right h,dite_eq_right hne] at hx
+  change x ∈ stripOrbitBetween hp l j at hx
+  have hpos : l.val + 1 = j.val := by change j.val-1+1=j.val; omega
+  have hh := (mem_middle_strip hp (ho l j hlt) x).mp hx
+  exact Or.inr ⟨l,hpos,hh.elim (fun h => Or.inl (h.resolve_right hd))
+    (fun h => Or.inr ((nested_gap_iff S.Ω (ho l j hlt)).mpr h))⟩
+
+/-- An attachment off the inner side of a bump is on the following
+bump or in one of the open arcs of that strip. -/
+theorem strip_attachment_after {S : Society V E} {n : ℕ} {P : Fin n → Graph V E}
+    {u v : Fin n → V} (hp : ∀ i, IsBump S (P i) (u i) (v i))
+    (ho : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i,u j,v j,v i])
+    {j : Fin n} {x : V} (hx : x ∈ stripOrbit hp j.succ) (hd : x ∉ V(P j)) :
+    (j.val + 1 = n ∧ x ∈ S.Ω.interval (u j) (v j)) ∨
+      ∃ l : Fin n, l.val = j.val + 1 ∧
+        (x ∈ V(P l) ∨ x ∈ S.Ω.interval (u j) (u l) ∪ S.Ω.interval (v l) (v j)) := by
+  have hn : n ≠ 0 := Nat.ne_zero_of_lt j.isLt
+  have hz : j.succ.val ≠ 0 := Nat.succ_ne_zero _
+  by_cases h : j.succ.val = n
+  · have hh : j.val + 1 = n := h
+    have he : (⟨n-1,by omega⟩ : Fin n) = j := Fin.ext (by change n-1=j.val; omega)
+    rw [stripOrbit,dite_eq_right hn,dite_eq_right hz,dite_eq_left h,he] at hx
+    exact Or.inl ⟨h,((mem_inner_strip hp j x).mp hx).resolve_left hd⟩
+  have hh : j.val + 1 ≠ n := h
+  let l : Fin n := ⟨j.val+1,by have := j.isLt; omega⟩
+  have hlt : j < l := by change j.val < j.val + 1; omega
+  have he : (⟨j.succ.val-1,by have := j.succ.isLt; omega⟩ : Fin n) = j := Fin.ext (Nat.add_sub_cancel _ _)
+  rw [stripOrbit,dite_eq_right hn,dite_eq_right hz,dite_eq_right h,he] at hx
+  change x ∈ stripOrbitBetween hp j l at hx
+  have hh := (mem_middle_strip hp (ho j l hlt) x).mp hx
+  exact Or.inr ⟨l,rfl,hh.elim (fun h => Or.inl (h.resolve_left hd))
+    (fun h => Or.inr ((nested_gap_iff S.Ω (ho j l hlt)).mpr h))⟩
 
 namespace OrderedLinkage.RegionBounds
 
