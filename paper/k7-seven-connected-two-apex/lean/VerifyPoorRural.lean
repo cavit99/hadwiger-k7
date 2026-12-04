@@ -48,5 +48,6 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural classification_or_boundary_fan_of_exiting_bump_transversal
 #audit_poor_rural classification_or_boundary_fan_or_backward_exits
 #audit_poor_rural classification_or_backward_exits
+#audit_poor_rural nearlyRural_or_obstruction_of_two_sided_exits
 #audit_poor_rural exists_interleaved_spokes_and_exits_without_windmill_or_fan
 #audit_poor_rural exists_ordered_spokes_and_bumps_without_windmill_or_obstruction

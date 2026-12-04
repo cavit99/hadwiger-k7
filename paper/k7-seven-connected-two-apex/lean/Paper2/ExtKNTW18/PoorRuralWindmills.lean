@@ -637,6 +637,62 @@ theorem classification_or_backward_exits {s n q p d : ℕ} {x : V}
       (fun j hj => hc j (by omega)) hn hf hhub)
   · exact Or.inr hb
 
+/-- Spokes on both sides of each source bracket the exits in either
+direction. If the bumps have a small transversal, the right spokes
+suffice for the windmill or fan construction. -/
+theorem nearlyRural_or_obstruction_of_two_sided_exits {s n q d : ℕ} {x : V}
+    (hs : 8 ≤ s) (hn : IsNestedSociety S s)
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hc : S.IsKConnected 6) (hq : 102 * ((34 * d + 101) * (2 * d)) < q)
+    (a b : Fin q → Fin n) (c : Bool → Fin q → Fin n)
+    (P : Fin q → Graph V E) (Q : Bool → Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (hside : ∀ i, c false i < a i ∧ a i < c true i)
+    (horder : ∀ i j, i < j → c true i < a j)
+    (hexit : ∀ i, b i < c false i ∨ c true i < b i)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)))
+    (hQ : ∀ ε i, t (c ε i) ≠ x ∧ IsGraphPathWithEnds S.G (Q ε i) x (t (c ε i)) ∧
+      V(Q ε i) ∩ S.Ω.bar ⊆ {x, t (c ε i)})
+    (hdis : ∀ ε i j, Disjoint V(P i) V(Q ε j))
+    (hQdis : ∀ i j, i ≠ j → ∀ ε δ, Disjoint (V(Q ε i) \ {x}) (V(Q δ j) \ {x})) :
+    IsNearlyRural S ∨ HasSocietyObstruction S := by
+  let m := 34 * d + 1
+  rcases ordered_exits_or_small_transversal (m := m) ht hd a b P hP with
+    ⟨g, hg, _, hPg⟩ | ⟨Z, hZ, hZcard, hhit⟩
+  · let right (i : Fin q) : Bool := if a i < b i then true else false
+    have bracket (i : Fin q) : min (a i) (b i) < c (right i) i ∧
+        c (right i) i < max (a i) (b i) := by
+      rcases hexit i with hl | hr
+      · have h := hl.trans (hside i).1
+        simpa [right, not_lt_of_ge h.le, min_eq_right h.le, max_eq_left h.le] using
+          And.intro hl (hside i).1
+      · have h := (hside i).2.trans hr
+        simpa [right, h, min_eq_left h.le, max_eq_right h.le] using And.intro (hside i).2 hr
+    have bump (i : Fin q) : IsBump S (P i) (t (min (a i) (b i))) (t (max (a i) (b i))) := by
+      rcases le_total (a i) (b i) with h | h
+      · simpa only [min_eq_left h, max_eq_right h] using hP i
+      · simpa only [min_eq_right h, max_eq_left h] using
+          (show IsBump S (P i) (t (b i)) (t (a i)) from
+            ⟨(hP i).1.symm S, by simpa only [pair_comm] using (hP i).2⟩)
+    exact nearlyRural_or_obstruction_of_disjoint_spokes_between_bump_ends ht hd
+      (fun j hj => hc j (by omega)) (Nat.lt_succ_self _)
+      (fun i => min (a (g i)) (b (g i))) (fun i => max (a (g i)) (b (g i)))
+      (fun i => c (right (g i)) (g i)) (P ∘ g) (fun i => Q (right (g i)) (g i)) hx
+      (fun i => bracket (g i)) (fun i => ⟨bump (g i), fun h =>
+        Set.disjoint_left.mp (hdis true (g i) (g i)) h (hQ true (g i)).2.1.left_mem⟩)
+      (fun i => hQ (right (g i)) (g i)) (fun i j => hdis (right (g j)) (g i) (g j))
+      (fun i j h => hQdis _ _ (hg.ne h) (right (g i)) (right (g j))) hPg
+  · have hq' : 102 * ((m - 1) * (2 * d) + 101 * (2 * d)) < q := by
+      rw [← add_mul, show m - 1 = 34 * d by simp [m]]
+      exact hq
+    rcases classification_or_boundary_fan_of_exiting_bump_transversal ht hd hc hq'
+        a b (c true) P (Q true) hx (fun i => (hside i).2) horder hP (hQ true)
+        (hdis true) (fun i j h => hQdis i j h true true) hZ hZcard hhit with h | hf
+    · exact h
+    · obtain ⟨y, z, u, v, L, J, hf, hhub⟩ := hf
+      exact nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by decide)
+        (fun j hj => hc j (by omega)) hn hf hhub
+
 private theorem exists_cross_of_society_obstruction (h : HasSocietyObstruction S) :
     ∃ P Q, S.IsCross P Q := by
   rcases h with h | h | h | h
