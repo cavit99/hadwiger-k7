@@ -696,7 +696,7 @@ end Leap.CircuitFrame
 
 namespace Leap
 
-private def mirror (i : Fin (k + 1)) : Fin (k + 1) := -i
+def mirror (i : Fin (k + 1)) : Fin (k + 1) := -i
 
 private theorem mirror_zero : mirror (0 : Fin (k + 1)) = 0 := by
   apply Fin.ext
@@ -720,7 +720,7 @@ private theorem mirror_involution (i : Fin (k + 1)) : mirror (mirror i) = i := b
     have hil := i.isLt
     omega
 
-private theorem mirror_injective : Function.Injective (mirror (k := k)) := fun i j h =>
+theorem mirror_injective : Function.Injective (mirror (k := k)) := fun i j h =>
   (mirror_involution i).symm.trans ((congrArg mirror h).trans (mirror_involution j))
 
 private theorem mirror_one (hk : 3 ≤ k) : mirror (1 : Fin (k + 1)) = Fin.last k := by
@@ -733,7 +733,7 @@ private theorem mirror_one (hk : 3 ≤ k) : mirror (1 : Fin (k + 1)) = Fin.last 
 private theorem mirror_last (hk : 3 ≤ k) : mirror (Fin.last k) = 1 := by
   rw [← mirror_one hk, mirror_involution]
 
-private def oppositeFoot (j : Fin (2 * (k + 1))) : Fin (2 * (k + 1)) :=
+def oppositeFoot (j : Fin (2 * (k + 1))) : Fin (2 * (k + 1)) :=
   ⟨(j.val + (k + 1)) % (2 * (k + 1)), Nat.mod_lt _ (by omega)⟩
 
 private theorem oppositeFoot_left (i : Fin (k + 1)) :
@@ -761,7 +761,7 @@ private theorem oppositeFoot_right (i : Fin (k + 1)) :
       show 2 * (k + 1) - i.val + (k + 1) = (k + 1 - i.val) + 2 * (k + 1) by omega,
       Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
 
-private theorem clockwise_opposite_feet (L : Leap S k) :
+theorem clockwise_opposite_feet (L : Leap S k) :
     S.Ω.IsClockwiseSeq (List.ofFn (L.feet ∘ oppositeFoot)) := by
   let lo (i : Fin (k + 1)) := L.feet (leapLeft i)
   let hi (i : Fin (k + 1)) := L.feet ⟨k + 1 + i.val, by have := i.isLt; omega⟩
@@ -802,7 +802,7 @@ private theorem clockwise_opposite_feet (L : Leap S k) :
 
 /-- Reindex a leap starting at the other crossing foot. The cyclic
 order is rotated and the ordinary bumps appear in reverse order. -/
-private def flip (L : Leap S k) : Leap S k where
+def flip (L : Leap S k) : Leap S k where
   feet := L.feet ∘ oppositeFoot
   path := L.path ∘ mirror
   clockwise := clockwise_opposite_feet L
@@ -812,7 +812,24 @@ private def flip (L : Leap S k) : Leap S k where
       (L.bump (mirror i)).2.trans (pair_comm _ _).subset⟩
   disjoint := fun _ _ h => L.disjoint (mirror_injective.ne h)
 
-private theorem flip_ordinaryFrame (L : Leap S k) : L.flip.ordinaryFrame = L.ordinaryFrame := by
+theorem flip_crossing (L : Leap S k) :
+    L.flip.path 0 = L.path 0 ∧ L.flip.left 0 = L.right 0 ∧ L.flip.right 0 = L.left 0 := by
+  simp only [flip, left, right, Function.comp_apply, oppositeFoot_left, oppositeFoot_right, mirror_zero,
+    and_self]
+
+theorem flip_outside (L : Leap S k) (hk : 3 ≤ k) :
+    L.flip.path 1 = L.path (Fin.last k) ∧
+      L.flip.left 1 = L.right (Fin.last k) ∧ L.flip.right 1 = L.left (Fin.last k) := by
+  simp only [flip, left, right, Function.comp_apply, oppositeFoot_left, oppositeFoot_right, mirror_one hk,
+    and_self]
+
+theorem flip_inside (L : Leap S k) (hk : 3 ≤ k) :
+    L.flip.path (Fin.last k) = L.path 1 ∧
+      L.flip.left (Fin.last k) = L.right 1 ∧ L.flip.right (Fin.last k) = L.left 1 := by
+  simp only [flip, left, right, Function.comp_apply, oppositeFoot_left, oppositeFoot_right, mirror_last hk,
+    and_self]
+
+theorem flip_ordinaryFrame (L : Leap S k) : L.flip.ordinaryFrame = L.ordinaryFrame := by
   unfold ordinaryFrame
   congr 1
   apply subset_antisymm
@@ -825,7 +842,7 @@ private theorem flip_ordinaryFrame (L : Leap S k) : L.flip.ordinaryFrame = L.ord
     change x ∈ V(L.path (mirror (mirror i.val)))
     rwa [mirror_involution]
 
-private theorem flip_middleContact (L : Leap S k) (hk : 3 ≤ k) {w : V}
+theorem flip_middleContact (L : Leap S k) (hk : 3 ≤ k) {w : V}
     (h : L.MiddleContact 1 (Fin.last k) w) :
     L.flip.MiddleContact 1 (Fin.last k) w := by
   rcases h with hb | ⟨j, h₁j, hjk, hj⟩
@@ -883,7 +900,7 @@ private theorem outer_gap_avoids_ordinary (L : Leap S k) (hk : 3 ≤ k)
   · rw [show x = L.right i from e]
     exact S.Ω.mem_interval_of_lt hclock (i₁ := 0) (i₂ := 2) (i₃ := 3) (by decide) (by decide) (by simp)
 
-private theorem obstruction_of_outer_boundary_middle_bridge (L : Leap S k) (hk : 3 ≤ k)
+theorem obstruction_of_outer_boundary_middle_bridge (L : Leap S k) (hk : 3 ≤ k)
     {P : Graph V E} {x w : V} (hp : IsGraphPathWithEnds S.G P x w)
     (hx : x ∈ S.Ω.interval (L.right 1) (L.left 1))
     (hx₀ : x ∉ V(L.path 0)) (hw : L.MiddleContact 1 (Fin.last k) w)
@@ -924,7 +941,7 @@ private theorem obstruction_of_outer_boundary_middle_bridge (L : Leap S k) (hk :
     (S.Ω.crosses_iff_interval.mpr (Or.inr ⟨hy, hx⟩))
 
 
-private theorem obstruction_of_outer_gap_attachment {m : ℕ} (L : Leap S (m + 1))
+theorem obstruction_of_outer_gap_attachment {m : ℕ} (L : Leap S (m + 1))
     (hk : 3 ≤ m + 1) {X Y Q H : Graph V E} {p q x w : V}
     (hX : IsGraphPathWithEnds (L.path 0) X (L.right 0) p)
     (hY : IsGraphPathWithEnds (L.path 0) Y (L.left 0) q)
@@ -1036,9 +1053,9 @@ private theorem obstruction_of_outer_gap_attachment {m : ℕ} (L : Leap S (m + 1
 
 namespace CircuitFrame
 
-private def flipTipIndex : Fin 3 ≃ Fin 3 := Equiv.swap 0 1
+def flipTipIndex : Fin 3 ≃ Fin 3 := Equiv.swap 0 1
 
-private def flipFrame (F : L.CircuitFrame) (hk : 3 ≤ k) : L.flip.CircuitFrame where
+def flipFrame (F : L.CircuitFrame) (hk : 3 ≤ k) : L.flip.CircuitFrame where
   cycle := F.cycle
   spoke := F.spoke ∘ flipTipIndex
   root := F.root ∘ flipTipIndex
@@ -1064,7 +1081,7 @@ private def flipFrame (F : L.CircuitFrame) (hk : 3 ≤ k) : L.flip.CircuitFrame 
     refine ⟨flipTipIndex i, congrArg F.tip ?_⟩
     simp [flipTipIndex]
 
-private def Arcs.flipArcs {F : L.CircuitFrame} (A : F.Arcs) (hk : 3 ≤ k) :
+def Arcs.flipArcs {F : L.CircuitFrame} (A : F.Arcs) (hk : 3 ≤ k) :
     (F.flipFrame hk).Arcs where
   crossing := A.crossing
   left := A.right
