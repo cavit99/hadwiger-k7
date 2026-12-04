@@ -899,6 +899,16 @@ theorem exists_split_societies_of_no_jump {S : Society V E} {P : Graph V E} {s t
     connected (IsGraphSeparation.symm hLR) ((inter_comm _ _).trans hI) rfl ht hs hst.symm
       (pair_subset_iff.mpr ⟨hP.right_mem, hP.left_mem⟩) hΩ₂ hL⟩
 
+private theorem isLink_of_split_interior {G P A B : Graph V E} (hP : P ≤ G)
+    (hsep : IsGraphSeparation (G.restrict (E(G) \ E(P))) A B)
+    (hI : V(A) ∩ V(B) = V(P)) {e : E} {x y : V}
+    (he : G.IsLink e x y) (hx : x ∈ V(A)) (hn : x ∉ V(P)) : A.IsLink e x y := by
+  have hr : (G.restrict (E(G) \ E(P))).IsLink e x y :=
+    ⟨⟨he.edge_mem, fun h => hn ((hP.isLink_iff h).mpr he).left_mem⟩, he⟩
+  have hAB : e ∈ E(A) ∪ E(B) := hsep.2.2.2.1.symm ▸ hr.edge_mem
+  exact (hsep.1.isLink_iff (hAB.resolve_right fun h =>
+    hn (hI ▸ ⟨hx, ((hsep.2.1.isLink_iff h).mpr hr).left_mem⟩))).mpr hr
+
 /-- Across a separating ordinary bump, a cross that survives globally
 forces a cross on at least one of the two sides with its split cyclic
 order. -/
@@ -2308,7 +2318,7 @@ theorem intervalList_congr {Ω Ω' : CyclicPerm V} (h : Ω = Ω')
   rfl
 
 /-- Recursive strip localisation with the exact cyclic order on the boundary contacts. -/
-theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
+theorem exists_ordered_cross_in_closed_strip_of_not_rural {n : ℕ} (S : Society V E)
     (P : Fin n → Graph V E) (u v : Fin n → V) (hc : S.IsKConnected 4)
     (hp : ∀ i, IsBump S (P i) (u i) (v i))
     (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
@@ -2320,10 +2330,13 @@ theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
     ∃ (i : Fin (n + 1)) (T : Society V E), T.G ≤ S.G ∧ T.IsKConnected 4 ∧
       S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar ∧ (n = 0 → T = S) ∧
       (n ≠ 0 → T.Ω.IsOrbitList (stripOrbit hp i)) ∧
-      (∀ j, i ≠ j.castSucc → i ≠ j.succ → Disjoint V(T.G) V(P j)) ∧ ∃ A B, T.IsCross A B := by
+      (∀ j, i ≠ j.castSucc → i ≠ j.succ → Disjoint V(T.G) V(P j)) ∧
+      (∀ e x y, S.G.IsLink e x y → x ∈ V(T.G) \ T.Ω.bar → T.G.IsLink e x y) ∧
+      ∃ A B, T.IsCross A B := by
   induction n generalizing S with
   | zero =>
-    refine ⟨0, S, le_rfl, hc, inter_subset_left, fun _ => rfl, fun h => (h rfl).elim, fun j => j.elim0, ?_⟩
+    refine ⟨0, S, le_rfl, hc, inter_subset_left, fun _ => rfl, fun h => (h rfl).elim,
+      fun j => j.elim0, fun _ _ _ he _ => he, ?_⟩
     by_contra! h
     apply hnr
     apply S.theorem_2_4_proof (fun i hi => hc i (by omega))
@@ -2365,7 +2378,7 @@ theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
         rintro ⟨I, hI, _, hR⟩
         obtain ⟨A, B, hAB⟩ := hcross
         exact not_omegaPathsCross_of_isRural hR hAB
-      obtain ⟨r, T, hT, hcT, hTbar, hTzero, hTord, hTdis, hTc⟩ := ih U (P ∘ Fin.succ) (u ∘ Fin.succ)
+      obtain ⟨r, T, hT, hcT, hTbar, hTzero, hTord, hTdis, hTlink, hTc⟩ := ih U (P ∘ Fin.succ) (u ∘ Fin.succ)
         (v ∘ Fin.succ) hcU hpU (fun _ _ h => hd ((Fin.succ_injective _).ne h))
         (fun i j hij => clockwise_of_inside_split hs ht hst hP hPB hΩU (ord i)
           (horder i.succ j.succ (Fin.succ_lt_succ_iff.mpr hij)))
@@ -2374,7 +2387,7 @@ theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
             (hno i.succ) hQ hDQ ha hb) hnrU
       refine ⟨r.succ, T, hT.trans hleU, hcT, fun x hx =>
         hTbar ⟨hUambient ⟨hx.1, hT.vertexSet_mono hx.2⟩, hx.2⟩,
-        (fun h => (Nat.succ_ne_zero n h).elim), ?_, ?_, hTc⟩
+        (fun h => (Nat.succ_ne_zero n h).elim), ?_, ?_, ?_, hTc⟩
       · intro _
         by_cases hn : n = 0
         · subst n
@@ -2525,7 +2538,11 @@ theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
           · exact avoidPath j (vertexSet_eq_support_pathWalkTS _).symm hm
           · exact avoidInterval j (U.Ω.interval_subset_interval_left h₁
               ((U.Ω.mem_intervalList_iff _ _ hu _).mp hm))
-    · refine ⟨0, W, hleW, hcW, hWambient, (fun h => (Nat.succ_ne_zero n h).elim), ?_, ?_, hcross⟩
+      · intro e x y he hx
+        apply hTlink e x y _ hx
+        exact isLink_of_split_interior hP.le hsep hI he (hT.vertexSet_mono hx.1)
+          (fun h => hx.2 (hTbar ⟨hUbar.symm ▸ Or.inr h, hx.1⟩))
+    · refine ⟨0, W, hleW, hcW, hWambient, (fun h => (Nat.succ_ne_zero n h).elim), ?_, ?_, ?_, hcross⟩
       · intro _
         rw [hΩW]
         simpa [stripOrbit, stripOrbitOuter, splitList] using isOrbitList_splitList S ht hs hst.symm hP.symm hPB'
@@ -2534,5 +2551,27 @@ theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
         refine Set.disjoint_left.mpr fun x hx hxP => ?_
         have hxU := (hpU j).1.1.le.vertexSet_mono hxP
         exact Set.disjoint_left.mp (hd (Fin.succ_ne_zero j)) hxP (hI ▸ ⟨hxU, hx⟩)
+      · intro e x y he hx
+        exact isLink_of_split_interior hP.le (IsGraphSeparation.symm hsep)
+          ((inter_comm _ _).trans hI) he hx.1 (fun h => hx.2 (hWbar.symm ▸ Or.inr h))
+
+/-- A nonrural society with no jump has a cross in a strip with its
+induced cyclic boundary order. -/
+theorem exists_ordered_cross_in_strip_of_not_rural {n : ℕ} (S : Society V E)
+    (P : Fin n → Graph V E) (u v : Fin n → V) (hc : S.IsKConnected 4)
+    (hp : ∀ i, IsBump S (P i) (u i) (v i))
+    (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (horder : ∀ i j, i < j → S.Ω.IsClockwiseSeq [u i, u j, v j, v i])
+    (hno : ∀ i (Q : Graph V E) (a b : V), IsGraphPathWithEnds S.G Q a b →
+      Disjoint V(Q) V(P i) → a ∈ S.Ω.interval (v i) (u i) → b ∈ S.Ω.interval (u i) (v i) →
+      False)
+    (hnr : ¬ S.IsRuralSociety) :
+    ∃ (i : Fin (n + 1)) (T : Society V E), T.G ≤ S.G ∧ T.IsKConnected 4 ∧
+      S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar ∧ (n = 0 → T = S) ∧
+      (n ≠ 0 → T.Ω.IsOrbitList (stripOrbit hp i)) ∧
+      (∀ j, i ≠ j.castSucc → i ≠ j.succ → Disjoint V(T.G) V(P j)) ∧ ∃ A B, T.IsCross A B := by
+  obtain ⟨i, T, hT, hTc, hbar, hzero, horbit, hdis, _, hcross⟩ :=
+    exists_ordered_cross_in_closed_strip_of_not_rural S P u v hc hp hd horder hno hnr
+  exact ⟨i, T, hT, hTc, hbar, hzero, horbit, hdis, hcross⟩
 
 end Paper2.ExtKNTW18Leaps

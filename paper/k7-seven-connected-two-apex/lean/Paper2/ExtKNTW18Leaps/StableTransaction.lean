@@ -677,6 +677,38 @@ def IsProperRerouting (R R' : OrderedLinkage G A B n) : Prop :=
     (∀ k, k ≠ i → List.ofFn (R'.vertex k) = List.ofFn (R.vertex k)) ∧
     (∀ z ∈ mid, z ∈ V(Q))
 
+/-- A proper rerouting preserves avoidance of a set on each spoke
+that initially avoids it, even if other spokes meet that set. -/
+theorem disjoint_spoke_of_proper_reroutings
+    (hR : Relation.ReflTransGen IsProperRerouting R R')
+    {D : Set V} (hD : ∀ z ∈ D, ∃ a ∈ A ∪ B,
+      ∃ W : GraphWalk G z a, ∀ w ∈ W.support, w ∈ D)
+    (i : Fin n) (hi : Disjoint (range (R.vertex i)) D) :
+    Disjoint (range (R'.vertex i)) D := by
+  induction hR with
+  | refl => exact hi
+  | @tail S T _ hST ih =>
+    obtain ⟨j, p, q, Q, mid, _, _, hQ, hproper, hmid, hsame, hverts⟩ := hST
+    apply disjoint_left.mpr
+    rintro x ⟨r, rfl⟩ hx
+    have hold {z : V} (hz : z ∈ List.ofFn (S.vertex i)) (h : z ∈ D) : False :=
+      disjoint_left.mp ih (List.mem_ofFn.mp hz) h
+    have hm : T.vertex i r ∈ List.ofFn (T.vertex i) := List.mem_ofFn.mpr (mem_range_self r)
+    by_cases hij : i = j
+    · subst j
+      rw [hmid] at hm
+      rcases List.mem_append.mp hm with hm | hm
+      · rcases List.mem_append.mp hm with hm | hm
+        · exact hold (List.take_subset _ _ hm) hx
+        · have hxF := hQ _ (hverts _ hm)
+            (fun h => disjoint_left.mp ih (mem_range_self p) (h ▸ hx))
+            (fun h => disjoint_left.mp ih (mem_range_self q) (h ▸ hx))
+          obtain ⟨a, ha, W, hW⟩ := hD _ hx
+          obtain ⟨b, hb, hbW⟩ := attaches_of_walk_to_frame hxF (Or.inl ha) W
+          exact disjoint_left.mp ih (hproper _ (hverts _ hm) hxF b hb) (hW _ hbW)
+      · exact hold (List.drop_subset _ _ hm) hx
+    · exact hold (hsame i hij ▸ hm) hx
+
 private theorem proper_reroute {R₀ : OrderedLinkage G A B n} {D : Set V}
     (hR : R₀.IsAdmissibleRerouting R D)
     (hD : ∀ z ∈ D, ∃ a ∈ A ∪ B, ∃ W : GraphWalk G z a, ∀ w ∈ W.support, w ∈ D)

@@ -173,14 +173,15 @@ private theorem RimCross.two_contacts_or_tripod_via_exit {A B : List V} (C : Rim
 /-- Stability supplies an exit to the remainder of the rim from a
 cross path with two nonadjacent ends on a single bordering bump. -/
 private theorem RimCross.exit_of_stable_border {I B : List V} (C : RimCross G (I ++ B))
-    {X Y : Set V} {n : ℕ} (R : OrderedLinkage G X Y n)
-    (hframe : R.frame = {x | x ∈ I ++ B})
+    {H : Graph V E} {X Y : Set V} {n : ℕ} (R : OrderedLinkage H X Y n) (hle : G ≤ H)
+    (hframe : ∀ x ∈ V(G), x ∈ R.frame ↔ x ∈ I ++ B)
+    (hlink : ∀ e x y, H.IsLink e x y → x ∈ V(G) → x ∉ R.frame → G.IsLink e x y)
     (hclass : ∀ x ∈ I, ∀ y ∈ I, R.SameClass x y)
-    (hstable : V(G) \ R.frame ⊆ R.StableOutside)
+    (hstable : V(H) \ R.frame ⊆ R.StableOutside)
     (hne : C.a ≠ C.c) (hchord : ¬ G.Adj C.a C.c) :
     ∃ W : Graph V E, ∃ u z : V, IsGraphPathWithEnds G W u z ∧ u ∈ V(C.P) ∧
       z ∈ B ∧ V(W) ∩ {x | x ∈ I ++ B} ⊆ {z} := by
-  obtain ⟨hle,W,hWs,hWV,_⟩ := C.pathP
+  obtain ⟨hP,W,hWs,hWV,_⟩ := C.pathP
   have interior {a c : V} (U : GraphWalk C.P a c) (hUs : U.IsSimple)
       (hac : a ≠ c) (hacEdge : ¬ C.P.Adj a c) : ∃ x ∈ U.support, x ≠ a ∧ x ≠ c := by
     cases U with
@@ -191,40 +192,56 @@ private theorem RimCross.exit_of_stable_border {I B : List V} (C : RimCross G (I
       · exact fun h => (List.nodup_cons.mp hUs).1 (h ▸ U.start_mem_support)
       · exact fun h => hacEdge ⟨e,h ▸ he⟩
   have hex : ∃ x, x ∈ V(C.P) ∧ x ∉ R.frame := by
-    obtain ⟨x,hx,hxa,hxc⟩ := interior W hWs hne (fun ⟨e,he⟩ => hchord ⟨e,he.mono hle⟩)
+    obtain ⟨x,hx,hxa,hxc⟩ := interior W hWs hne (fun ⟨e,he⟩ => hchord ⟨e,he.mono hP⟩)
     have hPx : x ∈ V(C.P) := hWV ▸ (show x ∈ {v | v ∈ W.support} from hx)
-    exact ⟨x,hPx,fun hf => (C.cleanP ⟨hPx,hframe ▸ hf⟩).elim hxa hxc⟩
+    exact ⟨x,hPx,fun hf => (C.cleanP ⟨hPx,(hframe x (hP.vertexSet_mono hPx)).mp hf⟩).elim hxa hxc⟩
   obtain ⟨u,hu,huF⟩ := hex
-  obtain ⟨p,q,hp,hq,hd⟩ := hstable ⟨hle.vertexSet_mono hu,huF⟩
-  have hz : ∃ z ∈ B, R.Attaches u z := by
-    rcases List.mem_append.mp (show p ∈ {x | x ∈ I ++ B} from hframe ▸ hp.1) with hpi | hpb
-    · rcases List.mem_append.mp (show q ∈ {x | x ∈ I ++ B} from hframe ▸ hq.1) with hqi | hqb
+  have huG := hP.vertexSet_mono hu
+  obtain ⟨p,q,hp,hq,hd⟩ := hstable ⟨hle.vertexSet_mono huG,huF⟩
+  have lift {a b : V} (U : GraphWalk H a b) (ha : a ∈ V(G))
+      (hU : ∀ x ∈ U.support, x ∉ R.frame) : ∃ W : GraphWalk G a b, W.support = U.support := by
+    induction U with
+    | nil _ => exact ⟨.nil ha, rfl⟩
+    | @cons a c b e he U ih =>
+      have he' := hlink e a c he ha (hU a (List.mem_cons_self))
+      obtain ⟨U', hU'⟩ := ih he'.right_mem (fun x hx => hU x (List.mem_cons_of_mem _ hx))
+      exact ⟨.cons he' U', congrArg (List.cons a) hU'⟩
+  have attach {z : V} (hz : R.Attaches u z) :
+      ∃ W : GraphWalk G u z, ∀ v ∈ W.support, v ∈ R.frame → v = z := by
+    obtain ⟨_,y,U,hUc,e,he⟩ := hz
+    obtain ⟨U', hU'⟩ := lift U huG hUc
+    have he' := hlink e y z he (U'.mem_vertexSet_of_mem_support U'.end_mem_support) (hUc y U.end_mem_support)
+    refine ⟨U'.append (.cons he' (.nil he'.right_mem)), fun x hx hf => ?_⟩
+    rcases (GraphWalk.mem_support_append U' _).mp hx with h | h
+    · exact (hUc x (hU' ▸ h) hf).elim
+    · change x ∈ [y,z] at h
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at h
+      rcases h with h | h
+      · exact (hUc y U.end_mem_support (h ▸ hf)).elim
+      · exact h
+  obtain ⟨U,hU⟩ := attach hp
+  obtain ⟨W,hW⟩ := attach hq
+  have hz : ∃ z ∈ B, ∃ D : GraphWalk G u z, ∀ v ∈ D.support, v ∈ R.frame → v = z := by
+    rcases List.mem_append.mp ((hframe p (U.mem_vertexSet_of_mem_support U.end_mem_support)).mp hp.1) with hpi | hpb
+    · rcases List.mem_append.mp ((hframe q (W.mem_vertexSet_of_mem_support W.end_mem_support)).mp hq.1) with hqi | hqb
       · exact (hd (hclass p hpi q hqi)).elim
-      · exact ⟨q,hqb,hq⟩
-    · exact ⟨p,hpb,hp⟩
-  obtain ⟨z,hz,_,y,U,hUc,e,he⟩ := hz
-  let W : GraphWalk G u z := U.append (.cons he (.nil he.right_mem))
-  obtain ⟨P,hP,hPV,_⟩ := exists_isGraphPathWithEnds_of_walk W
-  refine ⟨P,u,z,hP,hu,hz,?_⟩
-  intro v hv
-  rcases (GraphWalk.mem_support_append U _).mp (show v ∈ W.support from hPV hv.1) with h | h
-  · exact (hUc v h (hframe.symm ▸ hv.2)).elim
-  · change v ∈ [y,z] at h
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at h
-    rcases h with h | h <;> subst v
-    · exact (hUc y U.end_mem_support (hframe.symm ▸ hv.2)).elim
-    · exact Set.mem_singleton z
+      · exact ⟨q,hqb,W,hW⟩
+    · exact ⟨p,hpb,U,hU⟩
+  obtain ⟨z,hz,D,hD⟩ := hz
+  obtain ⟨P,hPath,hPV,_⟩ := exists_isGraphPathWithEnds_of_walk D
+  exact ⟨P,u,z,hPath,hu,hz,fun v hv =>
+    hD v (hPV hv.1) ((hframe v (hPath.le.vertexSet_mono hv.1)).mpr hv.2)⟩
 
 
 /-- With stable rim attachments and no chords across the bordering
 bump, a cross with at least three contacts on that bump yields a cross
 with two contacts on the bump, or a three-contact cross and a tripod
 join. The join meets the rim only at its second path's exit, if at all. -/
-private theorem RimCross.two_contacts_or_tripod_of_stable_rim_conditions {I B : List V} (C : RimCross G (I ++ B))
-    {X Y : Set V} {n : ℕ} (R : OrderedLinkage G X Y n)
-    (hframe : R.frame = {x | x ∈ I ++ B})
-    (hclass : ∀ x ∈ I, ∀ y ∈ I, R.SameClass x y)
-    (hstable : V(G) \ R.frame ⊆ R.StableOutside)
+private theorem RimCross.two_contacts_or_tripod_of_border_exits {I B : List V} (C : RimCross G (I ++ B))
+    (exit : ∀ D : RimCross G (I ++ B), D.a ≠ D.c → ¬ G.Adj D.a D.c →
+      [D.a,D.b,D.c] <+ I →
+      ∃ W : Graph V E, ∃ u z : V, IsGraphPathWithEnds G W u z ∧ u ∈ V(D.P) ∧
+        z ∈ B ∧ V(W) ∩ {x | x ∈ I ++ B} ⊆ {z})
     (hchord : ∀ a b c : V, [a,b,c] <+ I → ¬ G.Adj a c)
     (hRim : (I ++ B).Nodup)
     (hcount : 3 ≤ ((V(C.P) ∪ V(C.Q)) ∩ {x | x ∈ I}).ncard) :
@@ -241,8 +258,7 @@ private theorem RimCross.two_contacts_or_tripod_of_stable_rim_conditions {I B : 
         ∃ J x y, IsGraphPathWithEnds G J x y ∧
           V(J) ∩ V(D.P) = {x} ∧ V(J) ∩ V(D.Q) = {y} ∧
           x ≠ D.a ∧ x ≠ D.c ∧ y ≠ D.b ∧ (V(J) ∩ {w | w ∈ I ++ B} ⊆ {y}) := by
-    obtain ⟨W,u,z,hW,hu,hz,hWcl⟩ := D.exit_of_stable_border R hframe hclass hstable
-      (distinct D) (hchord _ _ _ hD)
+    obtain ⟨W,u,z,hW,hu,hz,hWcl⟩ := exit D (distinct D) (hchord _ _ _ hD) hD
     exact D.two_contacts_or_tripod_via_exit hRim hD hb hW hu hz hWcl
   obtain ⟨L,M,he,hL,hM⟩ := List.sublist_append_iff.mp C.ordered
   have hlen : 3 ≤ L.length := by
@@ -285,8 +301,7 @@ private theorem RimCross.two_contacts_or_tripod_of_stable_rim_conditions {I B : 
       simpa only [List.cons_append,List.cons.injEq,List.nil_eq,List.append_eq_nil_iff] using he
     rcases hh with ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
     have h₃ := (List.prefix_append [C.a,C.b,C.c] [C.d]).sublist.trans hL
-    obtain ⟨W,u,z,hW,hu,hz,hWcl⟩ := C.exit_of_stable_border R hframe hclass hstable
-      (distinct C) (hchord _ _ _ h₃)
+    obtain ⟨W,u,z,hW,hu,hz,hWcl⟩ := exit C (distinct C) (hchord _ _ _ h₃) h₃
     obtain ⟨D,hD,he⟩ := C.three_contacts_of_four_via_exit hRim hL hW (Or.inl hu) hz hWcl
     exact done D hD (he.symm ▸ hz)
 
@@ -315,8 +330,10 @@ theorem RimCross.two_contacts_or_tripod_of_stable_high_contact
           (V(J) ∩ {w | w ∈ List.ofFn (R.vertex i) ++ B} ⊆ {y}) := by
   have he : ({x | x ∈ List.ofFn (R.vertex i)} : Set V) = range (R.vertex i) :=
     Set.ext fun _ => List.mem_ofFn
-  refine C.two_contacts_or_tripod_of_stable_rim_conditions R hframe
-    (fun x hx y hy => Or.inr ⟨i,he ▸ hx,he ▸ hy⟩) hstable ?_ hRim (he.symm ▸ hcount)
+  refine C.two_contacts_or_tripod_of_border_exits (fun D hd ha _ =>
+    D.exit_of_stable_border R le_rfl (fun x _ => by rw [hframe]; rfl) (fun _ _ _ h _ _ => h)
+      (fun x hx y hy => Or.inr ⟨i,he ▸ hx,he ▸ hy⟩) hstable hd ha)
+    ?_ hRim (he.symm ▸ hcount)
   intro a b c hI hac
   obtain ⟨f,hf⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hI
   let j (t : Fin 3) : Fin (R.length i + 1) := Fin.cast (List.length_ofFn (f := R.vertex i)) (f t)
@@ -329,5 +346,27 @@ theorem RimCross.two_contacts_or_tripod_of_stable_high_contact
   have hq : (j 1).val < (j 2).val := f.strictMono (by decide : (1 : Fin 3) < 2)
   have h := (hchord (j 0) (j 2) (hx ▸ hy ▸ hac)).2
   omega
+
+/-- Global transaction stability supplies the exits used in the
+high-contact reduction when the strip retains its interior edges. -/
+theorem RimCross.two_contacts_or_tripod_of_closed_strip {I B : List V} (C : RimCross G (I ++ B))
+    {H : Graph V E} {X Y : Set V} {n : ℕ} (R : OrderedLinkage H X Y n) (hle : G ≤ H)
+    (hframe : ∀ x ∈ V(G), x ∈ R.frame ↔ x ∈ I ++ B)
+    (hlink : ∀ e x y, H.IsLink e x y → x ∈ V(G) \ {v | v ∈ I ++ B} → G.IsLink e x y)
+    (hclass : ∀ x ∈ I, ∀ y ∈ I, R.SameClass x y)
+    (hstable : V(H) \ R.frame ⊆ R.StableOutside)
+    (hchord : ∀ a b c : V, [a,b,c] <+ I → ¬ G.Adj a c)
+    (hRim : (I ++ B).Nodup)
+    (hcount : 3 ≤ ((V(C.P) ∪ V(C.Q)) ∩ {x | x ∈ I}).ncard) :
+    (∃ D : RimCross G (I ++ B), [D.a,D.b] <+ I ∧ [D.c,D.d] <+ B) ∨
+      ∃ D : RimCross G (I ++ B), [D.a,D.b,D.c] <+ I ∧ D.d ∈ B ∧
+        ∃ J x y, IsGraphPathWithEnds G J x y ∧
+          V(J) ∩ V(D.P) = {x} ∧ V(J) ∩ V(D.Q) = {y} ∧
+          x ≠ D.a ∧ x ≠ D.c ∧ y ≠ D.b ∧
+          (V(J) ∩ {w | w ∈ I ++ B} ⊆ {y}) :=
+  C.two_contacts_or_tripod_of_border_exits (fun D hd ha _ =>
+    D.exit_of_stable_border R hle hframe
+      (fun e x y h hx hn => hlink e x y h ⟨hx, fun hx' => hn ((hframe x hx).mpr hx')⟩)
+      hclass hstable hd ha) hchord hRim hcount
 
 end Paper2.ExtKNTW18Leaps
