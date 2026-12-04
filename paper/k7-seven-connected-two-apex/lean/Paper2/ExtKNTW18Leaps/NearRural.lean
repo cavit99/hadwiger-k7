@@ -2031,12 +2031,16 @@ theorem Leap.no_outer_coterminal_cross_after_deleting_outside_foot {k : ℕ} (L 
     (avoid hP.1.1.symm (coterminal_swap hPco) hc (fun h => hvPQ (Or.inl h)))
     (avoid hQ.1.1 hQco hb (fun h => hvPQ (Or.inr h))) hPord hQord hord)
 
-/-- Compressing an exterior strip cross with at most two contacts on
-its ordinary border gives an obstruction if the chosen deletion is at the
-outside foot or at an exposed vertex. -/
-theorem Leap.no_outer_rim_cross_after_chosen_deletion {k : ℕ} (L : Leap S k)
-    (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S) {v : V}
-    (hchoice : v = L.left 0 ∨ L.ExposedAt v) (hjump : L.NoJumpAfterDeleting v)
+private theorem Leap.no_outer_rim_cross_of_no_coterminal_cross {k : ℕ} (L : Leap S k)
+    (hk : 3 ≤ k) {v : V}
+    (hfinish : ∀ {P Q : Graph V E} {a b c d : V}, IsBump S P a c → IsBump S Q b d →
+      Disjoint V(P) V(Q) → v ∉ V(P) ∪ V(Q) →
+      (∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(P) V(L.path i)) →
+      (∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(Q) V(L.path i)) →
+      IsCoterminalOn (L.path 1) P (L.left 1) (L.right 1) a c →
+      IsCoterminalOn (L.path 1) Q (L.left 1) (L.right 1) b d →
+      List.Sublist [a,b,c,d] ([L.right 1] ++
+        S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++ [L.left 1]) → False)
     (hb : IsBump (S.deleteBarVertex v) (L.path 1) (L.left 1) (L.right 1))
     (C : RimCross (S.deleteBarVertex v).G ((pathWalkTS hb.1.1.symm).support ++
       (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1))
@@ -2053,7 +2057,7 @@ theorem Leap.no_outer_rim_cross_after_chosen_deletion {k : ℕ} (L : Leap S k)
   let J := U.Ω.intervalList hb.1.2.2.2 hb.1.2.2.1
   let I := S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1
   let W := pathWalkTS hb.1.1.symm
-  obtain ⟨h₁, _⟩ := Leap.first_and_last_ordinary (show 3 ≤ k by omega)
+  obtain ⟨h₁, _⟩ := Leap.first_and_last_ordinary hk
   have hbarU : U.Ω.bar = S.Ω.bar \ {v} := S.Ω.restrict_bar sdiff_subset
   have hΩ : S.Ω.IsRestriction ({v}ᶜ : Set V) U.Ω :=
     ⟨hbarU, (S.Ω.isRestriction_restrict sdiff_subset).2⟩
@@ -2112,13 +2116,7 @@ theorem Leap.no_outer_rim_cross_after_chosen_deletion {k : ℕ} (L : Leap S k)
     have hbQ : IsBump S Q b d := ⟨⟨hq.mono (deleteVertices_le _ _),
       fun e => (List.nodup_cons.mp (List.nodup_cons.mp hpc.1).2).1 (e.symm ▸ (by simp)),
       hpc.2.1 b (by simp), hpc.2.1 d (by simp)⟩, hQc⟩
-    obtain ⟨hbo, hco⟩ := middle_feet_of_closed_interval_sublist S.Ω
-      (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 (L.bump 1).1.2.1.symm hSub
-    rcases eq_or_ne v (L.left 0) with rfl | hv₀
-    · exact L.no_outer_coterminal_cross_after_deleting_outside_foot (by omega) hno hjump
-        hbP hbQ hd hvPQ hpo hqo hPco hQco hSub
-    · exact L.no_outer_coterminal_cross_after_deleting_exposure hk hno (hchoice.resolve_left hv₀) hv₀ hjump
-        hbP hbQ hd hvPQ hpo hqo hPco hQco hbo hco horder
+    exact hfinish hbP hbQ hd hvPQ hpo hqo hPco hQco hSub
   have hDord : List.Sublist [D.a,D.b,D.c,D.d] (q :: p :: J) := D.ordered
   rcases List.sublist_cons_iff.mp hDord with hD | ⟨N, he, hN⟩
   · exact finish D.pathP D.pathQ hDPclean hDQclean D.disjoint hvD hDPord hDQord hDPco hDQco
@@ -2129,19 +2127,53 @@ theorem Leap.no_outer_rim_cross_after_chosen_deletion {k : ℕ} (L : Leap S k)
     exact finish D.pathQ D.pathP.symm hDQclean (by simpa only [pair_comm] using hDPclean)
       D.disjoint.symm (union_comm _ _ ▸ hvD) hDQord hDPord hDQco (coterminal_swap hDPco) hOrder
 
-/-- An exterior strip cross after deletion of the outside crossing
-foot or an exposed vertex must meet its ordinary border in at least
-three vertices. -/
-theorem Leap.three_outer_bump_contacts_after_chosen_deletion {k : ℕ} (L : Leap S k)
+/-- Compressing an exterior strip cross with at most two contacts on
+its ordinary border gives an obstruction if the chosen deletion is at the
+outside foot or at an exposed vertex. -/
+theorem Leap.no_outer_rim_cross_after_chosen_deletion {k : ℕ} (L : Leap S k)
     (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S) {v : V}
     (hchoice : v = L.left 0 ∨ L.ExposedAt v) (hjump : L.NoJumpAfterDeleting v)
+    (hb : IsBump (S.deleteBarVertex v) (L.path 1) (L.left 1) (L.right 1))
+    (C : RimCross (S.deleteBarVertex v).G ((pathWalkTS hb.1.1.symm).support ++
+      (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1))
+    (hRim : ((pathWalkTS hb.1.1.symm).support ++
+      (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1).Nodup)
+    (hbar : (V(C.P) ∪ V(C.Q)) ∩ S.Ω.bar ⊆ {x | x ∈ (pathWalkTS hb.1.1.symm).support ++
+      (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1})
+    (hPord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(C.P) V(L.path i))
+    (hQord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(C.Q) V(L.path i))
+    (hcount : ((V(C.P) ∪ V(C.Q)) ∩ V(L.path 1)).ncard ≤ 2) : False := by
+  refine L.no_outer_rim_cross_of_no_coterminal_cross (by omega) (v := v) ?_
+    hb C hRim hbar hPord hQord hcount
+  intro P Q a b c d hP hQ hd hvPQ hpo hqo hPco hQco hord
+  rcases eq_or_ne v (L.left 0) with rfl | hv₀
+  · exact L.no_outer_coterminal_cross_after_deleting_outside_foot (by omega) hno hjump
+      hP hQ hd hvPQ hpo hqo hPco hQco hord
+  · obtain ⟨hbo, hco⟩ := middle_feet_of_closed_interval_sublist S.Ω
+      (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 (L.bump 1).1.2.1.symm hord
+    exact L.no_outer_coterminal_cross_after_deleting_exposure hk hno (hchoice.resolve_left hv₀) hv₀ hjump
+      hP hQ hd hvPQ hpo hqo hPco hQco hbo hco (fun h =>
+        (clockwise_refine_interval S.Ω (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 h).sublist
+          (hord.append (List.Sublist.refl _)))
+
+private theorem Leap.three_outer_bump_contacts_of_no_small_rim_cross {k : ℕ} (L : Leap S k)
+    {v : V}
     (hb : IsBump (S.deleteBarVertex v) (L.path 1) (L.left 1) (L.right 1))
     {T : Society V E} (hT : T.G ≤ (S.deleteBarVertex v).G)
     (hTbar : S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar)
     (hTo : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(T.G) V(L.path i))
     (hRim : T.Ω.IsOrbitList ((pathWalkTS hb.1.1.symm).support ++
       (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1))
-    {P Q : Graph V E} (hcross : T.IsCross P Q) :
+    {P Q : Graph V E} (hcross : T.IsCross P Q)
+    (hsmall_cross : ∀ (C : RimCross (S.deleteBarVertex v).G ((pathWalkTS hb.1.1.symm).support ++
+        (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1)),
+      ((pathWalkTS hb.1.1.symm).support ++
+        (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1).Nodup →
+      (V(C.P) ∪ V(C.Q)) ∩ S.Ω.bar ⊆ {x | x ∈ (pathWalkTS hb.1.1.symm).support ++
+        (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1} →
+      (∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(C.P) V(L.path i)) →
+      (∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(C.Q) V(L.path i)) →
+      ((V(C.P) ∪ V(C.Q)) ∩ V(L.path 1)).ncard ≤ 2 → False) :
     3 ≤ ((V(P) ∪ V(Q)) ∩ V(L.path 1)).ncard := by
   obtain ⟨C, hC'⟩ := RimCross.of_cross_in_orbit hT hRim hcross
   have hsub : V(C.P) ∪ V(C.Q) ⊆ V(P) ∪ V(Q) := by
@@ -2164,7 +2196,24 @@ theorem Leap.three_outer_bump_contacts_after_chosen_deletion {k : ℕ} (L : Leap
   have hfin : ((V(P) ∪ V(Q)) ∩ V(L.path 1)).Finite :=
     T.finite_V.subset (inter_subset_left.trans (union_subset hPU hQU))
   have hsmall := ncard_le_ncard (inter_subset_inter_left _ hsub) hfin
-  exact L.no_outer_rim_cross_after_chosen_deletion hk hno hchoice hjump hb C hRim.1 hbar hPord hQord (by omega)
+  exact hsmall_cross C hRim.1 hbar hPord hQord (by omega)
+
+/-- An exterior strip cross after deletion of the outside crossing
+foot or an exposed vertex must meet its ordinary border in at least
+three vertices. -/
+theorem Leap.three_outer_bump_contacts_after_chosen_deletion {k : ℕ} (L : Leap S k)
+    (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S) {v : V}
+    (hchoice : v = L.left 0 ∨ L.ExposedAt v) (hjump : L.NoJumpAfterDeleting v)
+    (hb : IsBump (S.deleteBarVertex v) (L.path 1) (L.left 1) (L.right 1))
+    {T : Society V E} (hT : T.G ≤ (S.deleteBarVertex v).G)
+    (hTbar : S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar)
+    (hTo : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(T.G) V(L.path i))
+    (hRim : T.Ω.IsOrbitList ((pathWalkTS hb.1.1.symm).support ++
+      (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1))
+    {P Q : Graph V E} (hcross : T.IsCross P Q) :
+    3 ≤ ((V(P) ∪ V(Q)) ∩ V(L.path 1)).ncard :=
+  L.three_outer_bump_contacts_of_no_small_rim_cross hb hT hTbar hTo hRim hcross
+    (L.no_outer_rim_cross_after_chosen_deletion hk hno hchoice hjump hb)
 
 private theorem Leap.no_jump_after_deleting_flip {k : ℕ} (L : Leap S k) {v : V}
     (hjump : L.NoJumpAfterDeleting v) : L.flip.NoJumpAfterDeleting v := by
@@ -2424,4 +2473,420 @@ theorem Leap.two_exposures_after_same_exterior_cross_arm (L : Leap S 5)
   rcases hst with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
   · exact lift hH hA (inter_comm _ _ ▸ hArms) hY hM.symm hX hd.symm hMY
   · exact lift hA hH hArms hX hM hY hd hMX
+
+/-- The middle of a clockwise list with fixed outer vertices is a
+sublist of the open interval between them. -/
+theorem sublist_intervalList_of_clockwise {Ω : CyclicPerm V} {p q : V} {J : List V}
+    (hp : p ∈ Ω.bar) (hq : q ∈ Ω.bar) (hpq : p ≠ q)
+    (hJ : Ω.IsClockwiseSeq (p :: (J ++ [q]))) :
+    J.Sublist (Ω.intervalList hp hq) := by
+  classical
+  let I := Ω.intervalList hp hq
+  have hI : Ω.IsClockwiseSeq (p :: (I ++ [q])) := by
+    have hpq' := hJ.sublist ((List.Sublist.refl [p]).append (List.suffix_append J [q]).sublist)
+    simpa only [List.append_nil, List.nil_append, List.singleton_append, List.cons_append, List.append_assoc, I] using
+      clockwise_refine_interval Ω hp hq hpq'
+  have order {K : List V} (hK : Ω.IsClockwiseSeq (p :: (K ++ [q])))
+      {i j : Fin K.length} (h : i < j) : K.get i ∈ Ω.interval p (K.get j) := by
+    have hj : j.val + 1 < (p :: (K ++ [q])).length := by simp
+    have hi : 0 < i.val + 1 := by omega
+    have hij : i.val + 1 < j.val + 1 := by omega
+    have hx := Ω.mem_interval_of_lt hK (i₁ := 0) hi hij hj
+    simpa only [List.getElem_cons_zero, List.getElem_cons_succ, List.getElem_append_left i.isLt,
+      List.getElem_append_left j.isLt, List.get_eq_getElem] using hx
+  have find (i : Fin J.length) : ∃ j : Fin I.length, I.get j = J.get i := by
+    have hi : 0 < i.val + 1 := by omega
+    have hq' : J.length + 1 < (p :: (J ++ [q])).length := by simp
+    have hit := Ω.mem_interval_of_lt hJ (i₁ := 0) hi (by omega : i.val + 1 < J.length + 1) hq'
+    have hm : J.get i ∈ Ω.interval p q := by
+      simpa only [List.getElem_cons_zero, List.getElem_cons_succ, List.getElem_append_left i.isLt,
+        List.getElem_append_right (Nat.le_refl J.length), Nat.sub_self,
+        List.getElem_cons_zero, List.get_eq_getElem] using hit
+    exact List.mem_iff_get.mp ((Ω.mem_intervalList_iff hp hq hpq _).mpr hm)
+  choose f hf using find
+  have hmono : StrictMono f := by
+    intro i j hij
+    have h := order hJ hij
+    rcases lt_trichotomy (f i) (f j) with hh | hh | hh
+    · exact hh
+    · exact (h.1.2 (Or.inr ((hf i).symm.trans ((congrArg I.get hh).trans (hf j))))).elim
+    · have hi := Ω.mem_interval_rotate_left (order hI hh)
+      rw [hf i, hf j] at hi
+      exact (disjoint_left.mp (Ω.disjoint_interval_swap _ _) h hi).elim
+  exact List.sublist_iff_exists_fin_orderEmbedding_get_eq.mpr
+    ⟨OrderEmbedding.ofStrictMono f hmono, fun i => (hf i).symm⟩
+
+private theorem Leap.closed_exterior_sublist_widened (L : Leap S 5) :
+    ([L.right 1] ++ S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++ [L.left 1]).Sublist
+      (S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1) := by
+  have h := L.ordinary_nested_feet (show (1 : Fin 6) ≠ 0 by decide) (show (1 : Fin 6) < 2 by decide)
+  change S.Ω.IsClockwiseSeq ([L.left 1,L.left 2] ++ [L.right 2,L.right 1]) at h
+  have h' : S.Ω.IsClockwiseSeq ([L.right 2] ++ [L.right 1,L.left 1] ++ [L.left 2]) :=
+    h.append_comm
+  have h'' := clockwise_refine_interval_between S.Ω (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 h'
+  exact sublist_intervalList_of_clockwise (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1
+    (L.bump 2).1.2.1.symm (by
+      simpa only [List.append_assoc, List.cons_append, List.nil_append, List.singleton_append] using h'')
+
+private theorem Leap.exterior_attachment_to_boundary {k : ℕ} (L : Leap S k) (hk : 3 ≤ k)
+    {v : V} (hv : v ∈ V(L.path 0)) (hv₀ : v ≠ L.left 0) (hcontact : L.OuterContactAt v) :
+    ∃ H z, IsGraphPathWithEnds S.G H v z ∧
+      V(H) ∩ V(L.path 0) ⊆ {v} ∧ V(H) ∩ S.Ω.bar ⊆ {v,z} ∧
+      z ∉ V(L.path 0) ∧ (z ∈ ({L.left 1,L.right 1} : Set V) ∨
+        z ∈ S.Ω.interval (L.right 1) (L.left 1)) ∧
+      (∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(H) V(L.path i)) := by
+  obtain ⟨h₁, _⟩ := Leap.first_and_last_ordinary hk
+  obtain ⟨R, y, hR, hRi, hy₀, hy⟩ := hcontact.resolve_left hv₀
+  obtain ⟨T, z, hT, hTs, hz⟩ := L.extremal_stub hy
+  have hT₀ : Disjoint V(T) V(L.path 0) := by
+    refine disjoint_left.mpr fun x hx hx₀ => ?_
+    exact (hTs hx).elim (disjoint_left.mp (L.disjoint h₁.ne') · hx₀) (fun e => hy₀ (e ▸ hx₀))
+  have hR₀ : V(R) ∩ V(L.path 0) ⊆ {v} := by
+    rintro x ⟨hx, hx₀⟩
+    exact (L.frame_path_contacts hRi ⟨hx, L.crossing_mem_frame hx₀⟩).elim id (fun e => (hy₀ (e ▸ hx₀)).elim)
+  obtain ⟨H, hH, hHs⟩ := Society.exists_path_subset_union_of_paths hR hT.path
+  refine ⟨H, z, hH, ?_, ?_, disjoint_left.mp hT₀ hT.path.right_mem, hz, ?_⟩
+  · rintro x ⟨hx, hx₀⟩
+    exact (hHs hx).elim (fun h => hR₀ ⟨h, hx₀⟩) (fun h => (disjoint_left.mp hT₀ h hx₀).elim)
+  · rintro x ⟨hx, hxbar⟩
+    rcases hHs hx with hx | hx
+    · rcases L.frame_path_contacts hRi ⟨hx, Or.inl hxbar⟩ with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr (hT.clean ⟨hT.path.left_mem,hxbar⟩)
+    · exact Or.inr (hT.clean ⟨hx,hxbar⟩)
+  · intro i hi hi₁
+    have h₁i : (1 : Fin (k+1)) < i := by
+      have hval : (1 : Fin (k+1)).val = 1 := by
+        change 1 % (k + 1) = 1
+        exact Nat.mod_eq_of_lt (by omega)
+      have h0 := Fin.val_ne_of_ne hi
+      have h1 := Fin.val_ne_of_ne hi₁
+      simp only [Fin.val_zero, hval] at h0 h1
+      change (1 : Fin (k+1)).val < i.val
+      rw [hval]
+      omega
+    have hyi : y ∉ V(L.path i) := by
+      rcases hy with hy | hy
+      · exact disjoint_left.mp (L.disjoint hi₁.symm) hy
+      · intro h
+        have ord := L.ordinary_nested_feet h₁.ne' h₁i
+        have hm : y ∈ S.Ω.interval (L.left 1) (L.right 1) := by
+          rcases (L.bump i).2 ⟨h, hy.1.1⟩ with rfl | rfl
+          · exact S.Ω.mem_interval_of_lt ord (i₁ := 0) (i₂ := 1) (i₃ := 3)
+              (by decide) (by decide) (by simp)
+          · exact S.Ω.mem_interval_of_lt ord (i₁ := 0) (i₂ := 2) (i₃ := 3)
+              (by decide) (by decide) (by simp)
+        exact disjoint_left.mp (S.Ω.disjoint_interval_swap _ _) hy hm
+    have hRi' := L.disjoint_from_frame_away_from_ends hRi
+      (fun _ hx => Or.inr (mem_iUnion.mpr ⟨i, hx⟩)) (disjoint_left.mp (L.disjoint hi.symm) hv) hyi
+    have hTi := (((L.disjoint hi₁.symm).union_left (disjoint_singleton_left.mpr hyi))).mono_left hTs
+    exact (hRi'.union_left hTi).mono_left hHs
+
+private theorem Leap.widen_exterior (L : Leap S 5) {C : Graph V E} {z : V}
+    (hC : IsBump S C z (L.right 0))
+    (hz : z ∈ S.Ω.interval (L.right 2) (L.left 2))
+    (hCord : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(C) V(L.path i)) :
+    ∃ M : Leap S 4, M.path 0 = C ∧
+      M.left 1 = L.left 2 ∧ M.right 1 = L.right 2 ∧
+      ∀ i : Fin 5, i ≠ 0 → M.path i = L.path i.succ := by
+  let W := [L.left 3,L.left 4,L.left 5,L.right 0,L.right 5,L.right 4,L.right 3]
+  let t : Fin 10 → V :=
+    ![z,L.left 2,L.left 3,L.left 4,L.left 5,L.right 0,L.right 5,L.right 4,L.right 3,L.right 2]
+  let P : Fin 5 → Graph V E := ![C,L.path 2,L.path 3,L.path 4,L.path 5]
+  have hW : S.Ω.IsClockwiseSeq ((L.left 2 :: W) ++ [L.right 2]) :=
+    clockwise_map_of_increasing L.clockwise (I := [2,3,4,5,6,7,8,9,10]) (by decide)
+  have hF := clockwise_refine_interval S.Ω (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1 hW.append_comm
+  have hzI : z ∈ S.Ω.intervalList (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1 :=
+    (S.Ω.mem_intervalList_iff _ _ (L.bump 2).1.2.1.symm _).mpr hz
+  have hsub := ((List.Sublist.refl [L.right 2]).append (List.singleton_sublist.mpr hzI)).append
+    (List.Sublist.refl ([L.left 2] ++ W))
+  have hc : S.Ω.IsClockwiseSeq (List.ofFn t) := by
+    have horder := hF.sublist (by simpa only [List.append_assoc] using hsub)
+    change S.Ω.IsClockwiseSeq ([L.right 2] ++ ([z] ++ [L.left 2] ++ W)) at horder
+    exact horder.append_comm
+  let M : Leap S 4 :=
+    { feet := t
+      path := P
+      clockwise := hc
+      bump := by
+        intro i
+        fin_cases i
+        · exact hC
+        · exact L.bump 2
+        · exact L.bump 3
+        · exact L.bump 4
+        · exact L.bump 5
+      disjoint := by
+        intro i j hij
+        fin_cases i <;> fin_cases j
+        all_goals first
+          | exact (hij rfl).elim
+          | exact hCord _ (by decide) (by decide)
+          | exact (hCord _ (by decide) (by decide)).symm
+          | exact L.disjoint (by decide) }
+  refine ⟨M, rfl, rfl, rfl, ?_⟩
+  intro i hi
+  fin_cases i <;> first | rfl | exact (hi rfl).elim
+
+/-- The side of the crossing bump towards the inside foot cannot
+meet a coterminal exterior cross after the chosen vertex is deleted. -/
+theorem Leap.inside_tail_disjoint_of_outer_coterminal_cross {k : ℕ} (L : Leap S k)
+    (hk : 3 ≤ k) {v : V} (hjump : L.NoJumpAfterDeleting v)
+    {P Q T : Graph V E} {a b c d : V}
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d)
+    (hT : IsGraphPathWithEnds (L.path 0) T (L.right 0) v)
+    (hPco : IsCoterminalOn (L.path 1) P (L.left 1) (L.right 1) a c)
+    (hQco : IsCoterminalOn (L.path 1) Q (L.left 1) (L.right 1) b d)
+    (hvPQ : v ∉ V(P) ∪ V(Q))
+    (hord : List.Sublist [a,b,c,d] ([L.right 1] ++
+      S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++ [L.left 1])) :
+    Disjoint V(T) V(P) ∧ Disjoint V(T) V(Q) := by
+  obtain ⟨h₁, _⟩ := Leap.first_and_last_ordinary hk
+  obtain ⟨hb, hc⟩ := middle_feet_of_closed_interval_sublist S.Ω
+    (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 (L.bump 1).1.2.1.symm hord
+  have avoid {B : Graph V E} {x y : V} (hB : IsGraphPathWithEnds S.G B x y)
+      (hBco : IsCoterminalOn (L.path 1) B (L.left 1) (L.right 1) x y)
+      (hx : x ∈ S.Ω.interval (L.right 1) (L.left 1)) (hvB : v ∉ V(B)) :
+      Disjoint V(T) V(B) := by
+    refine disjoint_left.mpr fun w hwT hwB => ?_
+    have hw₁ := disjoint_left.mp (L.disjoint h₁.ne) (hT.le.vertexSet_mono hwT)
+    have hx₁ : x ∉ V(L.path 1) := fun h =>
+      hx.1.2 (pair_comm _ _ ▸ (L.bump 1).2 ⟨h, hx.1.1⟩)
+    obtain ⟨R, hRB, hR, hR₁⟩ := coterminal_subpath_avoiding_border hB hBco hx₁ hwB hw₁
+    obtain ⟨N, hN, hvN, hN₁⟩ := L.path_from_crossing_foot_avoiding_deleted_vertex hT hwT hR
+      (fun h => hvB (hRB.vertexSet_mono h)) h₁.ne' hR₁
+    exact hjump 1 h₁.ne' N x _ hN.symm hvN hN₁ hx (L.crossing_feet_on_sides h₁.ne').2
+  exact ⟨avoid hP.1.1.symm (coterminal_swap hPco) hc fun h => hvPQ (Or.inl h),
+    avoid hQ.1.1 hQco hb fun h => hvPQ (Or.inr h)⟩
+
+private theorem Leap.exterior_attachment_meets_outer_cross (L : Leap S 5)
+    (hno : ¬ HasSocietyObstruction S)
+    {P Q H T : Graph V E} {a b c d v z : V}
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
+    (hord : List.Sublist [a,b,c,d] ([L.right 1] ++
+      S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++ [L.left 1]))
+    (hPord : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(P) V(L.path i))
+    (hQord : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(Q) V(L.path i))
+    (hT : IsGraphPathWithEnds (L.path 0) T (L.right 0) v)
+    (hTbar : V(T) ∩ S.Ω.bar ⊆ {L.right 0})
+    (hTP : Disjoint V(T) V(P)) (hTQ : Disjoint V(T) V(Q))
+    (hH : IsGraphPathWithEnds S.G H v z)
+    (hHbar : V(H) ∩ S.Ω.bar ⊆ {v,z})
+    (hHord : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(H) V(L.path i))
+    (hz₀ : z ∉ V(L.path 0))
+    (hz : z ∈ ({L.left 1,L.right 1} : Set V) ∨ z ∈ S.Ω.interval (L.right 1) (L.left 1)) :
+    (V(H) ∩ (V(P) ∪ V(Q))).Nonempty := by
+  by_contra hne
+  have hHavo := not_nonempty_iff_eq_empty.mp hne
+  have hHD : Disjoint V(H) (V(P) ∪ V(Q)) := disjoint_iff_inter_eq_empty.mpr hHavo
+  have hwide := L.closed_exterior_sublist_widened
+  have hIM : z ∈ [L.right 1] ++ S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++
+      [L.left 1] := by
+    rcases hz with (rfl | rfl) | hi
+    · simp
+    · simp
+    · exact List.mem_append_left _ (List.mem_append_right _
+        ((S.Ω.mem_intervalList_iff _ _ (L.bump 1).1.2.1.symm _).mpr hi))
+  have hz' := (S.Ω.mem_intervalList_iff _ _ (L.bump 2).1.2.1.symm _).mp (hwide.subset hIM)
+  obtain ⟨C,hC,hCV⟩ := Society.exists_path_subset_union_of_paths
+    hH.symm (hT.symm.mono (L.bump 0).1.1.le)
+  have hCb : IsBump S C z (L.right 0) := by
+    refine ⟨⟨hC, fun e => hz₀ (e.symm ▸ (L.bump 0).1.1.right_mem), hz'.1.1,
+      (L.bump 0).1.2.2.2⟩, ?_⟩
+    rintro x ⟨hx,hb⟩
+    rcases hCV hx with hx | hx
+    · rcases hHbar ⟨hx,hb⟩ with rfl | rfl
+      · exact Or.inr (hTbar ⟨hT.right_mem,hb⟩)
+      · exact Or.inl rfl
+    · exact Or.inr (hTbar ⟨hx,hb⟩)
+  have hCord (i : Fin 6) (hi : i ≠ 0) (hi₁ : i ≠ 1) : Disjoint V(C) V(L.path i) :=
+    ((hHord i hi hi₁).union_left ((L.disjoint hi.symm).mono_left hT.le.vertexSet_mono)).mono_left hCV
+  obtain ⟨M,hm₀,hml,hmr,hmo⟩ := L.widen_exterior hCb hz' hCord
+  have hMV : V(M.path 0) ⊆ V(H) ∪ V(T) := hm₀ ▸ hCV
+  have keep {R : Graph V E} (hR : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(R) V(L.path i))
+      (i : Fin 5) (hi : i ≠ 0) : Disjoint V(R) V(M.path i) := by
+    rw [hmo i hi]
+    exact hR i.succ (Fin.succ_ne_zero _) (fun e => hi (Fin.succ_injective _ (show i.succ = (0 : Fin 5).succ from e)))
+  have hMP := (hHD.mono_right subset_union_left).symm.union_right hTP.symm
+  have hMQ := (hHD.mono_right subset_union_right).symm.union_right hTQ.symm
+  apply hno (M.obstruction_of_disjoint_exterior_cross (by decide) hP hQ hPQ
+    (hMP.mono_right hMV) (hMQ.mono_right hMV) (fun i hi _ => keep hPord i hi)
+    (fun i hi _ => keep hQord i hi) ?_)
+  have hbound := ((List.Sublist.refl [L.right 2]).append (hord.trans hwide)).append
+    (List.Sublist.refl [L.left 2])
+  have hret := ((List.suffix_append [L.right 2] [a,b,c,d]).sublist.trans
+    (List.prefix_append _ [L.left 2]).sublist).trans hbound
+  have same_interval {x y x' y' : V} (hx : x ∈ S.Ω.bar) (hy : y ∈ S.Ω.bar)
+      (hx' : x' ∈ S.Ω.bar) (hy' : y' ∈ S.Ω.bar) (ex : x = x') (ey : y = y') :
+      S.Ω.intervalList hx hy = S.Ω.intervalList hx' hy' := by
+    subst x' y'
+    rfl
+  have he := same_interval (M.bump 1).1.2.2.2 (M.bump 1).1.2.2.1
+    (L.bump 2).1.2.2.2 (L.bump 2).1.2.2.1 hmr hml
+  have he' := congrArg₂ List.append (congrArg₂ List.append (congrArg (fun x => [x]) hmr) he)
+    (congrArg (fun x => [x]) hml)
+  exact Eq.mp (congrArg (fun I => [a,b,c,d].Sublist I) he'.symm) hret
+
+private theorem Leap.first_exterior_cross_arm (L : Leap S 5)
+    {P Q T R : Graph V E} {v z : V}
+    (hR : IsGraphPathWithEnds S.G R v z)
+    (hRbar : V(R) ∩ S.Ω.bar ⊆ {v,z})
+    (hRT : V(R) ∩ V(T) ⊆ {v})
+    (hRord : ∀ i : Fin 6, i ≠ 0 → i ≠ 1 → Disjoint V(R) V(L.path i))
+    (hPQ : Disjoint V(P) V(Q))
+    (hne : (V(R) ∩ (V(P) ∪ V(Q))).Nonempty) :
+    ∃ A x, A ≤ R ∧ ((x ∈ V(P) ∧ L.IsExteriorCrossArm P Q T A v x) ∨
+      (x ∈ V(Q) ∧ L.IsExteriorCrossArm Q P T A v x)) := by
+  obtain ⟨x, ⟨_, hx⟩, A, hAR, hA, hi, hz⟩ := hR.exists_first_hit hne
+  have hb : V(A) ∩ S.Ω.bar ⊆ {v,x} := by
+    rintro y ⟨hy,hyb⟩
+    rcases hRbar ⟨hAR.vertexSet_mono hy,hyb⟩ with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (hz hy).symm
+  have ht := (inter_subset_inter_left _ hAR.vertexSet_mono).trans hRT
+  have ho (i : Fin 6) (h₀ : i ≠ 0) (h₁ : i ≠ 1) := (hRord i h₀ h₁).mono_left hAR.vertexSet_mono
+  refine ⟨A, x, hAR, ?_⟩
+  rcases hx with hx | hx
+  · exact Or.inl ⟨hx, hA.mono hR.le, (inter_subset_inter_right _ subset_union_left).trans hi.subset,
+      ht, hb, disjoint_left.mpr fun y hy hyQ =>
+        disjoint_left.mp hPQ hx ((show y ∈ ({x} : Set V) from hi ▸ ⟨hy,Or.inr hyQ⟩) ▸ hyQ), ho⟩
+  · exact Or.inr ⟨hx, hA.mono hR.le, (inter_subset_inter_right _ subset_union_right).trans hi.subset,
+      ht, hb, disjoint_left.mpr fun y hy hyP =>
+        disjoint_left.mp hPQ.symm hx ((show y ∈ ({x} : Set V) from hi ▸ ⟨hy,Or.inl hyP⟩) ▸ hyP), ho⟩
+
+private theorem Leap.turtle_of_distinct_exterior_arms (L : Leap S 5)
+    {P Q T A B : Graph V E} {a b c d v x y : V}
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
+    (hT : IsGraphPathWithEnds (L.path 0) T (L.right 0) v)
+    (hTbar : V(T) ∩ S.Ω.bar ⊆ {L.right 0})
+    (hTP : Disjoint V(T) V(P)) (hTQ : Disjoint V(T) V(Q))
+    (hA : L.IsExteriorCrossArm P Q T A v x) (hB : L.IsExteriorCrossArm Q P T B v y)
+    (hx : x ∈ V(P)) (hy : y ∈ V(Q))
+    (hPord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(P) V(L.path i))
+    (hQord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(Q) V(L.path i))
+    (hclk : S.Ω.IsClockwiseSeq [a,b,c,d,L.left 5,L.right 5]) :
+    HasSocietyObstruction S := by
+  let N := L.path 5
+  have hTN : Disjoint V(T) V(N) := (L.disjoint (show (0 : Fin 6) ≠ 5 by decide)).mono_left
+    hT.le.vertexSet_mono
+  have tail_clean {t : V} : V(T) ∩ (V(P) ∪ V(Q) ∪ V(N) ∪ S.Ω.bar) ⊆ {L.right 0,t} := by
+    rintro w ⟨hw, (((h | h) | h) | h)⟩
+    · exact (disjoint_left.mp hTP hw h).elim
+    · exact (disjoint_left.mp hTQ hw h).elim
+    · exact (disjoint_left.mp hTN hw h).elim
+    · exact Or.inl (hTbar ⟨hw,h⟩)
+  have arm_clean {X Y R : Graph V E} {t : V} (hR : L.IsExteriorCrossArm X Y T R v t) :
+      V(R) ∩ (V(X) ∪ V(Y) ∪ V(N) ∪ S.Ω.bar) ⊆ {L.right 0,t} := by
+    rintro w ⟨hw, (((h | h) | h) | h)⟩
+    · exact Or.inr (hR.contact ⟨hw,h⟩)
+    · exact (disjoint_left.mp hR.other_cross hw h).elim
+    · exact (disjoint_left.mp (hR.ordinary 5 (by decide) (by decide)) hw h).elim
+    · rcases hR.clean ⟨hw,h⟩ with rfl | rfl
+      · exact Or.inl (hTbar ⟨hT.right_mem,h⟩)
+      · exact Or.inr rfl
+  have hT' := hT.mono (L.bump 0).1.1.le
+  obtain ⟨U,hU,hUi⟩ := path_after_join hT' hA.path tail_clean (arm_clean hA)
+  have hTc : V(T) ∩ (V(Q) ∪ V(P) ∪ V(N) ∪ S.Ω.bar) ⊆ {L.right 0,y} := by
+    rw [union_comm V(Q) V(P)]
+    exact tail_clean
+  obtain ⟨W,hW,hWi⟩ := path_after_join hT' hB.path hTc (arm_clean hB)
+  rw [union_comm V(Q) V(P)] at hWi
+  exact turtle_of_paths_to_distinct_legs hclk hP hQ (L.bump 5) hPQ
+    (hPord 5 (by decide) (by decide)) (hQord 5 (by decide) (by decide))
+    (L.crossing_feet_on_sides (show (5 : Fin 6) ≠ 0 by decide)).2 hx hy hU hW hUi hWi
+
+/-- A coterminal exterior cross cannot survive at an outer contact
+when all length-four leaps have at most one exposed vertex. The two
+first contacts either yield a turtle or produce two exposed vertices. -/
+theorem Leap.no_outer_coterminal_cross_after_deleting_outer_contact (L : Leap S 5)
+    (hno : ¬ HasSocietyObstruction S)
+    (hone : ∀ M : Leap S 4, ∀ x y, M.ExposedAt x → M.ExposedAt y → x = y)
+    {v : V} (hv : v ∈ V(L.path 0)) (hv₀ : v ≠ L.left 0)
+    (hcontact : L.OuterContactAt v) (hjump : L.NoJumpAfterDeleting v)
+    {P Q : Graph V E} {a b c d : V}
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
+    (hvPQ : v ∉ V(P) ∪ V(Q))
+    (hPord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(P) V(L.path i))
+    (hQord : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(Q) V(L.path i))
+    (hPco : IsCoterminalOn (L.path 1) P (L.left 1) (L.right 1) a c)
+    (hQco : IsCoterminalOn (L.path 1) Q (L.left 1) (L.right 1) b d)
+    (hord : List.Sublist [a,b,c,d] ([L.right 1] ++
+      S.Ω.intervalList (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 ++ [L.left 1])) : False := by
+  obtain ⟨H,z,hH,hH₀,hHbar,hz₀,hz,hHord⟩ := L.exterior_attachment_to_boundary (by decide) hv hv₀ hcontact
+  obtain ⟨A,T,_,_,hA,hT,hcover,hAT,_⟩ := (L.bump 0).1.1.exists_split_at hv
+  have hTbar : V(T) ∩ S.Ω.bar ⊆ {L.right 0} := by
+    rintro w ⟨hw,hwbar⟩
+    rcases (L.bump 0).2 ⟨hT.le.vertexSet_mono hw,hwbar⟩ with rfl | e
+    · exact (hv₀ (show L.left 0 ∈ ({v} : Set V) from hAT ▸ ⟨hA.left_mem,hw⟩).symm).elim
+    · exact e
+  have hAbar : V(A) ∩ S.Ω.bar ⊆ {v,L.left 0} := by
+    rintro w ⟨hw,hwbar⟩
+    rcases (L.bump 0).2 ⟨hA.le.vertexSet_mono hw,hwbar⟩ with rfl | rfl
+    · exact Or.inr rfl
+    · exact Or.inl (show L.right 0 ∈ ({v} : Set V) from hAT ▸ ⟨hw,hT.right_mem⟩)
+  obtain ⟨hTP,hTQ⟩ := L.inside_tail_disjoint_of_outer_coterminal_cross (by decide) hjump hP hQ
+    hT.symm hPco hQco hvPQ hord
+  have hAhit : (V(A) ∩ (V(P) ∪ V(Q))).Nonempty := by
+    by_contra hne
+    have hd : Disjoint V(A) (V(P) ∪ V(Q)) := disjoint_iff_inter_eq_empty.mpr (not_nonempty_iff_eq_empty.mp hne)
+    have hc : V(L.path 0) = V(A) ∪ V(T) := by rw [← vertexSet_subgraphUnion (L.path 0) A T, hcover]
+    exact hno (L.obstruction_of_disjoint_exterior_cross (by decide) hP hQ hPQ
+      (hc.symm ▸ ((hd.mono_right subset_union_left).symm.union_right hTP.symm))
+      (hc.symm ▸ ((hd.mono_right subset_union_right).symm.union_right hTQ.symm)) hPord hQord hord)
+  have hHhit := L.exterior_attachment_meets_outer_cross hno hP hQ hPQ hord hPord hQord
+    hT.symm hTbar hTP hTQ hH hHbar hHord hz₀ hz
+  obtain ⟨U,p,hUA,hU⟩ := L.first_exterior_cross_arm (hA.symm.mono (L.bump 0).1.1.le) hAbar
+    hAT.subset (fun i hi _ => (L.disjoint hi.symm).mono_left hA.le.vertexSet_mono) hPQ hAhit
+  obtain ⟨W,q,hWH,hW⟩ := L.first_exterior_cross_arm hH hHbar
+    (fun _ h => hH₀ ⟨h.1,hT.le.vertexSet_mono h.2⟩) hHord hPQ hHhit
+  have hUW : V(U) ∩ V(W) ⊆ {v} := fun _ h =>
+    hH₀ ⟨hWH.vertexSet_mono h.2,hA.le.vertexSet_mono (hUA.vertexSet_mono h.1)⟩
+  have horder {Z : List V} (h : S.Ω.IsClockwiseSeq (L.right 1 :: L.left 1 :: Z)) :
+      S.Ω.IsClockwiseSeq ([a,b,c,d] ++ Z) :=
+    (clockwise_refine_interval S.Ω (L.bump 1).1.2.2.2 (L.bump 1).1.2.2.1 h).sublist
+      (hord.append (List.Sublist.refl Z))
+  have hneck : S.Ω.IsClockwiseSeq (L.right 1 :: L.left 1 :: [L.left 5,L.right 5]) := by
+    have h := L.ordinary_nested_feet (show (1 : Fin 6) ≠ 0 by decide) (show (1 : Fin 6) < 5 by decide)
+    change S.Ω.IsClockwiseSeq ([L.left 1,L.left 5,L.right 5] ++ [L.right 1]) at h
+    exact h.append_comm
+  have contradict : (∃ (M : Leap S 5) (x : V), v ≠ x ∧ M.ExposedAt v ∧ M.ExposedAt x) → False := by
+    rintro ⟨M,x,hx,hMv,hMx⟩
+    obtain ⟨N,_,_,_,hNv,hNx⟩ := M.restrict_exposures_to_four hMv hMx
+    exact hx (hone N v x hNv hNx)
+  rcases hU with ⟨hp,hUp⟩ | ⟨hp,hUp⟩ <;> rcases hW with ⟨hq,hWq⟩ | ⟨hq,hWq⟩
+  · exact contradict (L.two_exposures_after_same_exterior_cross_arm hP hQ hPQ hT.symm hTbar
+      hTP hTQ hUp hWq hUW hp hq hPord hQord (fun h => Or.inl (horder h)))
+  · exact hno (L.turtle_of_distinct_exterior_arms hP hQ hPQ hT.symm hTbar hTP hTQ hUp hWq hp hq
+      hPord hQord (horder hneck))
+  · exact hno (L.turtle_of_distinct_exterior_arms hP hQ hPQ hT.symm hTbar hTP hTQ hWq hUp hq hp
+      hPord hQord (horder hneck))
+  · have hQ' : IsBump S Q d b :=
+      ⟨Society.IsOmegaPathWithEnds.symm S hQ.1, hQ.2.trans (pair_comm _ _).subset⟩
+    exact contradict (L.two_exposures_after_same_exterior_cross_arm hQ' hP hPQ.symm hT.symm hTbar
+      hTQ hTP hUp hWq hUW hp hq hQord hPord (fun h => Or.inr (horder h)))
+
+/-- After the chosen deletion, every exterior cross meets the
+outside ordinary bump in at least three vertices. -/
+theorem Leap.three_outer_bump_contacts_after_outer_contact_deletion (L : Leap S 5)
+    (hno : ¬ HasSocietyObstruction S)
+    (hone : ∀ M : Leap S 4, ∀ x y, M.ExposedAt x → M.ExposedAt y → x = y)
+    {v : V} (hv : v ∈ V(L.path 0)) (hchoice : L.ExposedAt v ∨ L.OuterContactAt v)
+    (hjump : L.NoJumpAfterDeleting v)
+    (hb : IsBump (S.deleteBarVertex v) (L.path 1) (L.left 1) (L.right 1))
+    {T : Society V E} (hT : T.G ≤ (S.deleteBarVertex v).G)
+    (hTbar : S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar)
+    (hTo : ∀ i, i ≠ 0 → i ≠ 1 → Disjoint V(T.G) V(L.path i))
+    (hRim : T.Ω.IsOrbitList ((pathWalkTS hb.1.1.symm).support ++
+      (S.deleteBarVertex v).Ω.intervalList hb.1.2.2.2 hb.1.2.2.1))
+    {P Q : Graph V E} (hcross : T.IsCross P Q) :
+    3 ≤ ((V(P) ∪ V(Q)) ∩ V(L.path 1)).ncard := by
+  rcases hchoice with he | hcontact
+  · exact L.three_outer_bump_contacts_after_chosen_deletion (by decide) hno
+      (Or.inr he) hjump hb hT hTbar hTo hRim hcross
+  rcases eq_or_ne v (L.left 0) with rfl | hv₀
+  · exact L.three_outer_bump_contacts_after_chosen_deletion (by decide) hno
+      (Or.inl rfl) hjump hb hT hTbar hTo hRim hcross
+  exact L.three_outer_bump_contacts_of_no_small_rim_cross hb hT hTbar hTo hRim hcross
+    (L.no_outer_rim_cross_of_no_coterminal_cross (by decide)
+      (L.no_outer_coterminal_cross_after_deleting_outer_contact hno hone hv hv₀ hcontact hjump) hb)
 end Paper2.ExtKNTW18Leaps
