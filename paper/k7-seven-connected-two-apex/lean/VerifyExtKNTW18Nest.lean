@@ -4,6 +4,8 @@ import Lean.Util.CollectAxioms
 
 open Lean Elab Command
 
+#check Paper2.ExtKNTW18Nest.compatible_start_kntw_lemma_9_3
+
 elab "#audit_ext_kntw18_nest" : command => do
   let env ← getEnv
   let constants := env.constants.toList
