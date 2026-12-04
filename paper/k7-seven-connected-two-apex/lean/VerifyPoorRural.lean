@@ -14,6 +14,8 @@ elab "#audit_poor_rural " name:ident : command => do
 
 #audit_poor_rural OrderedMinimumBumpRegions.disjoint_roots
 #audit_poor_rural OrderedMinimumBumpRegions.select_full_boundary_intervals
+#audit_poor_rural OrderedMinimumBumpRegions.select_separated_left_supports
+#audit_poor_rural windmill_or_small_transversal_of_bracketed_exits_in_separated_caps
 #audit_poor_rural OrderedMinimumBumpRegions.not_crosses_right_roots_of_interior_bump
 #audit_poor_rural OrderedMinimumBumpRegions.left_vertices_in_other_right
 #audit_poor_rural OrderedMinimumBumpRegions.exiting_bump_avoiding_spokes
@@ -72,6 +74,7 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural OrderedMinimumBumpRegions.nearlyRural_of_many_unattached_empty_interfaces
 #audit_poor_rural ordered_exits_or_small_transversal
 #audit_poor_rural windmill_or_transversal_of_spokes_between_bump_ends
+#audit_poor_rural windmill_of_separated_spokes_between_bump_ends
 #audit_poor_rural windmill_of_disjoint_spokes_between_bump_ends
 #audit_poor_rural nearlyRural_or_obstruction_of_disjoint_spokes_between_bump_ends
 #audit_poor_rural windmill_or_fan_of_exiting_bump_transversal

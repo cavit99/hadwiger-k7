@@ -122,6 +122,55 @@ theorem ordered_exits_or_small_transversal {n q m d : ℕ}
         obtain ⟨v, hv, hV⟩ := hit (s := j + 1) (by omega) (by omega)
         exact ⟨v, hv, Finset.mem_biUnion.mpr ⟨j, hj, Finset.mem_union.mpr (Or.inr hV)⟩⟩
 
+/-- Separated bracketed bumps and mutually disjoint spokes form an ordered windmill. -/
+theorem windmill_of_separated_spokes_between_bump_ends {n q : ℕ} {x : V}
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (a b c : Fin q → Fin n) (P Q : Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (horder : ∀ i, a i < c i ∧ c i < b i)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)) ∧ x ∉ V(P i))
+    (hQ : ∀ i, t (c i) ≠ x ∧ IsGraphPathWithEnds S.G (Q i) x (t (c i)) ∧
+      V(Q i) ∩ S.Ω.bar ⊆ {x, t (c i)})
+    (hsep : ∀ i j, i < j → b i < a j)
+    (hPdis : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (hdis : ∀ i j, Disjoint V(P i) V(Q j))
+    (hQdis : Pairwise fun i j => Disjoint (V(Q i) \ {x}) (V(Q j) \ {x})) :
+    IsWindmill S x (t ∘ a) (t ∘ c) (t ∘ b) P Q := by
+  refine ⟨hx, ?_, fun i => ⟨(hP i).1, (hP i).2, (hQ i).1,
+    (hQ i).2.1, (hQ i).2.2, hdis i i⟩, ?_⟩
+  · let L := (List.ofFn fun i => [a i, c i, b i]).flatten
+    have hL : L.Pairwise (· < ·) := by
+      apply List.pairwise_flatten.mpr
+      refine ⟨?_, List.pairwise_ofFn.mpr ?_⟩
+      · intro l hl
+        obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
+        have hh := horder i
+        simp [hh.1, hh.2, hh.1.trans hh.2]
+      · intro i j hij u hu v hv
+        have hi := horder i
+        have hj := horder j
+        have hlu : u ≤ b i := by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+          rcases hu with rfl | rfl | rfl
+          · exact (hi.1.trans hi.2).le
+          · exact hi.2.le
+          · exact le_rfl
+        have hlv : a j ≤ v := by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+          rcases hv with rfl | rfl | rfl
+          · exact le_rfl
+          · exact hj.1.le
+          · exact (hj.1.trans hj.2).le
+        exact hlu.trans_lt ((hsep i j hij).trans_le hlv)
+    simpa only [L, List.map_flatten, List.map_ofFn, List.map_cons, List.map_nil, Function.comp_def]
+      using clockwise_of_increasing_list ht.clockwise_t hL
+  · intro i j hij
+    refine Set.disjoint_left.mpr ?_
+    rintro w ⟨hw | hw, hn⟩ ⟨hw' | hw', hn'⟩
+    · exact Set.disjoint_left.mp (hPdis hij) hw hw'
+    · exact Set.disjoint_left.mp (hdis i j) hw hw'
+    · exact Set.disjoint_left.mp (hdis j i) hw' hw
+    · exact Set.disjoint_left.mp (hQdis hij) ⟨hw, hn⟩ ⟨hw', hn'⟩
+
 /-- If each spoke foot lies between its two bump ends in the linear
 enumeration, either the pairs contain an ordered windmill or a set of
 at most `2*d*(m-1)` vertices meets all their bumps. -/
@@ -139,45 +188,12 @@ theorem windmill_or_transversal_of_spokes_between_bump_ends {n q m d : ℕ} {x :
     ∃ Z ⊆ V(S.G), Z.ncard ≤ (m - 1) * (2 * d) ∧ ∀ i, (V(P i) ∩ Z).Nonempty := by
   rcases ordered_exits_or_small_transversal (m := m) ht hd a b P (fun i => (hP i).1) with
     ⟨g, hginj, ho, hPdis⟩ | h
-  · left
-    have separate {i j : Fin m} (hij : i < j) : b (g i) < a (g j) :=
-      ho i j hij _ _ ⟨_, (hP (g i)).1.1.1.right_mem, ht.mem_vertexSet _⟩
-        ⟨_, (hP (g j)).1.1.1.left_mem, ht.mem_vertexSet _⟩
-    refine ⟨g, hx, ?_, fun i => ⟨(hP (g i)).1, (hP (g i)).2, (hQ (g i)).1,
-      (hQ (g i)).2.1, (hQ (g i)).2.2, hdis _ _⟩, ?_⟩
-    · let L := (List.ofFn fun i => [a (g i), c (g i), b (g i)]).flatten
-      have hL : L.Pairwise (· < ·) := by
-        apply List.pairwise_flatten.mpr
-        refine ⟨?_, List.pairwise_ofFn.mpr ?_⟩
-        · intro l hl
-          obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
-          have hh := horder (g i)
-          simp [hh.1, hh.2, hh.1.trans hh.2]
-        · intro i j hij u hu v hv
-          have hh₁ := horder (g i)
-          have hh₂ := horder (g j)
-          have hlu : u ≤ b (g i) := by
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-            rcases hu with rfl | rfl | rfl
-            · exact (hh₁.1.trans hh₁.2).le
-            · exact hh₁.2.le
-            · exact le_rfl
-          have hlv : a (g j) ≤ v := by
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-            rcases hv with rfl | rfl | rfl
-            · exact le_rfl
-            · exact hh₂.1.le
-            · exact (hh₂.1.trans hh₂.2).le
-          exact hlu.trans_lt ((separate hij).trans_le hlv)
-      simpa only [L, List.map_flatten, List.map_ofFn, List.map_cons, List.map_nil, Function.comp_def]
-        using clockwise_of_increasing_list ht.clockwise_t hL
-    · intro i j hij
-      refine Set.disjoint_left.mpr ?_
-      rintro w ⟨hw | hw, hn⟩ ⟨hw' | hw', hn'⟩
-      · exact Set.disjoint_left.mp (hPdis hij) hw hw'
-      · exact Set.disjoint_left.mp (hdis _ _) hw hw'
-      · exact Set.disjoint_left.mp (hdis _ _) hw' hw
-      · exact Set.disjoint_left.mp (hQdis (hginj.ne hij)) ⟨hw, hn⟩ ⟨hw', hn'⟩
+  · exact Or.inl ⟨g, windmill_of_separated_spokes_between_bump_ends ht
+      (a ∘ g) (b ∘ g) (c ∘ g) (P ∘ g) (Q ∘ g) hx
+      (fun i => horder (g i)) (fun i => hP (g i)) (fun i => hQ (g i))
+      (fun i j hij => ho i j hij _ _ ⟨_, (hP (g i)).1.1.1.right_mem, ht.mem_vertexSet _⟩
+        ⟨_, (hP (g j)).1.1.1.left_mem, ht.mem_vertexSet _⟩)
+      hPdis (fun i j => hdis (g i) (g j)) (fun _ _ hij => hQdis (hginj.ne hij))⟩
   · exact Or.inr h
 
 /-- With disjoint bumps, more than `34*d` pairs whose feet have the

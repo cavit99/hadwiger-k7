@@ -4,6 +4,8 @@ public import Paper2.ExtKNTW18.OrderedRegionClassification
 public import Paper2.ExtKNTW18.PoorRuralTruncations
 import Paper2.ExtKNTW18.PoorRuralWindmills
 import Paper2.ExtKNTW18.PoorRuralCaps
+import Paper2.ExtKNTW18.Depth
+import Paper2.ExtKNTW18.IntervalSelection
 import Paper2.ExtKNTW18.RuralLift
 import Paper2.ExtKNTW18.WindmillPlacement
 import Paper2.ExtLinkages.SocietyTruncation
@@ -904,6 +906,132 @@ theorem OrderedMinimumBumpRegions.select_full_boundary_intervals {k r m n : ℕ}
     have hjZ : t j ∉ Z := fun h => Set.disjoint_left.mp (fgood i).2 ⟨j, hj, rfl⟩ h
     exact contents (e i) (fgood i).1 hj (hΩ.1.symm ▸ ⟨hbar ▸ mem_range_self j, hjZ⟩)
 
+private theorem OrderedMinimumBumpRegions.path_to_left_root {k r : ℕ}
+    (R : OrderedMinimumBumpRegions T k r) (i : Fin r) {v : V} (hv : v ∈ V(R.left i)) :
+    ∃ a ∈ R.roots i, ∃ P, IsGraphPathWithEnds T.G P v a ∧ V(P) ⊆ V(R.left i) := by
+  by_cases hb : v ∈ V(R.right i)
+  · let Ω := T.Ω.restrict (R.roots i) (R.roots_boundary i)
+    have hΩ : Ω.bar = R.roots i := T.Ω.restrict_bar (R.roots_boundary i)
+    let U : Society V E := ⟨T.G, Ω, T.finite_V, T.finite_E,
+      hΩ.symm ▸ (R.roots_boundary i).trans T.bar_subset⟩
+    obtain ⟨f, P, hP, _⟩ := exterior_linkage_of_minimum_separation (U := U)
+      (IsGraphSeparation.symm (R.separation i)) (R.complement_right i) (R.roots_left i) hΩ.symm.subset
+      (fun A B hAB hA hB => by
+        rw [inter_comm V(R.right i), inter_comm V(A)]
+        exact R.minimum i B A (IsGraphSeparation.symm hAB) hB hA)
+    obtain ⟨hf, hp, hmeet⟩ := hP v ⟨hb, Or.inl hv⟩
+    refine ⟨f v, hΩ ▸ hf, P v, hp, fun w hw => ?_⟩
+    have hw' : w ∈ V(R.left i) ∪ V(R.right i) :=
+      (R.separation i).2.2.1.symm ▸ hp.le.vertexSet_mono hw
+    exact hw'.elim id fun h => (mem_singleton_iff.mp (hmeet ▸
+      (show w ∈ V(P v) ∩ V(R.right i) from ⟨hw, h⟩))).symm ▸ hv
+  · obtain ⟨a, ha, ⟨W⟩⟩ := R.reaches_root i v ⟨hv, hb⟩
+    obtain ⟨P, hp, _, _⟩ := exists_isGraphPathWithEnds_of_walk W
+    have h := induce_le (G := R.left i) (sdiff_subset : V(R.left i) \ V(R.right i) ⊆ V(R.left i))
+    exact ⟨a, ha, P, hp.mono (h.trans (R.separation i).1), (hp.le.trans h).vertexSet_mono⟩
+
+/-- At a bag index, at most one cap owns the boundary interval there.
+Every other cap whose support spans the index meets one of its two bag
+separators. Disjoint caps therefore admit a large subfamily with separated
+full bag supports. -/
+theorem OrderedMinimumBumpRegions.select_separated_left_supports {k r n d m : ℕ}
+    (R : OrderedMinimumBumpRegions T k r) (hG : T.G ≤ S.G)
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hdis : Pairwise fun i j => Disjoint V(R.left i) V(R.left j))
+    (l u : Fin r → Fin n) (hroots : ∀ i, R.roots i = t '' Icc (l i) (u i))
+    (hcount : (m - 1) * (2 * d + 1) < r) :
+    ∃ e : Fin m → Fin r, Function.Injective e ∧ ∀ i j, i < j → ∀ a b : Fin n,
+      (V(R.left (e i)) ∩ V(X a)).Nonempty → (V(R.left (e j)) ∩ V(X b)).Nonempty → a < b := by
+  classical
+  have hleft (i : Fin r) : R.left i ≤ S.G := (R.separation i).1.trans hG
+  have spans (i : Fin r) := exists_support_span ht (hleft i).vertexSet_mono
+    ((R.roots_nonempty i).mono (R.roots_left i))
+  choose lo hi hle hlo hhi hbnd using spans
+  rcases interval_packing_or_transversal m (fun i => (lo i).val) (fun i => (hi i).val) hle with
+    ⟨e, he⟩ | ⟨J, hJ, hhit⟩
+  · refine ⟨e, ?_, fun i j hij a b ha hb => ?_⟩
+    · intro i j hij
+      by_contra hn
+      rcases lt_or_gt_of_ne hn with h | h
+      · exact (not_lt_of_ge (hle (e i))) (hij ▸ he i j h)
+      · exact (not_lt_of_ge (hle (e j))) (hij.symm ▸ he j i h)
+    · exact (hbnd _ _ ha).2.trans_lt ((show hi (e i) < lo (e j) from he _ _ hij).trans_le
+        (hbnd _ _ hb).1)
+  · have cut (p : ℕ) := exists_bag_separation_at_linear_gap ht hd p
+    choose A B hsep hA hB hsize using cut
+    let C (p : ℕ) := (V(A p) ∩ V(B p)) ∪ (V(A (p + 1)) ∩ V(B (p + 1)))
+    let I (p : ℕ) := (Finset.univ : Finset (Fin r)).filter fun i => (lo i).val ≤ p ∧ p ≤ (hi i).val
+    have hCfin (p : ℕ) : (C p).Finite := by
+      apply S.finite_V.subset
+      exact union_subset (inter_subset_left.trans (hsep p).1.vertexSet_mono)
+        (inter_subset_left.trans (hsep (p + 1)).1.vertexSet_mono)
+    have hit_cut (i : Fin r) {p : ℕ} {a b : V} {P : Graph V E}
+        (hp : IsGraphPathWithEnds S.G P a b) (hP : V(P) ⊆ V(R.left i))
+        (ha : a ∈ V(A p)) (hb : b ∈ V(B p)) :
+        ∃ v ∈ V(R.left i), v ∈ V(A p) ∩ V(B p) := by
+      obtain ⟨v, hv, hv'⟩ := exists_mem_inter_of_isGraphPathWithEnds (hsep p) hp ha hb
+      exact ⟨v, hP hv, hv'⟩
+    have pick (p : ℕ) (i : I p) : ∃ a : Option V,
+        (∃ v ∈ V(R.left i.val), v ∈ C p ∧ a = some v) ∨
+          (a = none ∧ (l i.val).val ≤ p ∧ p ≤ (u i.val).val) := by
+      obtain ⟨hp₀, hp₁⟩ := (Finset.mem_filter.mp i.property).2
+      by_cases hu : (u i.val).val < p
+      · obtain ⟨v, hv, hvX⟩ := hhi i.val
+        obtain ⟨a, ha, P, hp, hpA⟩ := R.path_to_left_root i.val hv
+        obtain ⟨j, hj, rfl⟩ := hroots i.val ▸ ha
+        obtain ⟨w, hw, hc⟩ := hit_cut i.val (hp.mono hG).symm hpA
+          ((hA p j ((show j.val ≤ (u i.val).val from hj.2).trans_lt hu)).vertexSet_mono (ht.mem_vertexSet j))
+          ((hB p _ hp₁).vertexSet_mono hvX)
+        exact ⟨some w, Or.inl ⟨w, hw, Or.inl hc, rfl⟩⟩
+      · by_cases hl : p < (l i.val).val
+        · obtain ⟨v, hv, hvX⟩ := hlo i.val
+          obtain ⟨a, ha, P, hp, hpA⟩ := R.path_to_left_root i.val hv
+          obtain ⟨j, hj, rfl⟩ := hroots i.val ▸ ha
+          obtain ⟨w, hw, hc⟩ := hit_cut i.val (p := p + 1) (hp.mono hG) hpA
+            ((hA (p + 1) _ (by omega)).vertexSet_mono hvX)
+            ((hB (p + 1) j (Nat.succ_le_of_lt (hl.trans_le hj.1))).vertexSet_mono (ht.mem_vertexSet j))
+          exact ⟨some w, Or.inl ⟨w, hw, Or.inr hc, rfl⟩⟩
+        · exact ⟨none, Or.inr ⟨rfl, le_of_not_gt hl, le_of_not_gt hu⟩⟩
+    have count (p : ℕ) : (I p).card ≤ 2 * d + 1 := by
+      choose f hf using pick p
+      let Y := insert none (Option.some '' C p)
+      have hfY (i : I p) : f i ∈ Y := by
+        rcases hf i with ⟨v, _, hv, he⟩ | ⟨he, _, _⟩
+        · exact Or.inr (he.symm ▸ mem_image_of_mem _ hv)
+        · exact Or.inl he
+      have hfin : Y.Finite := ((hCfin p).image Option.some).insert none
+      have hinj : Function.Injective f := by
+        intro i j he
+        by_contra hne
+        have hij : i.val ≠ j.val := fun h => hne (Subtype.ext h)
+        have hj := hf j
+        rw [← he] at hj
+        rcases hf i with ⟨v, hv, _, hv'⟩ | ⟨hi, hi₀, hi₁⟩ <;>
+          rcases hj with ⟨w, hw, _, hw'⟩ | ⟨hj, hj₀, hj₁⟩
+        · exact Set.disjoint_left.mp (hdis hij) hv ((Option.some.inj (hv'.symm.trans hw')) ▸ hw)
+        · simpa using hj.symm.trans hv'
+        · simpa using hi.symm.trans hw'
+        · let a : Fin n := ⟨p, hi₁.trans_lt (u i.val).isLt⟩
+          have ha (k : I p) (h₀ : (l k.val).val ≤ p) (h₁ : p ≤ (u k.val).val) :
+              t a ∈ R.roots k.val := by
+            rw [hroots]
+            exact ⟨a, ⟨h₀, h₁⟩, rfl⟩
+          exact Set.disjoint_left.mp (R.disjoint_roots hij) (ha i hi₀ hi₁) (ha j hj₀ hj₁)
+      have h := ncard_le_ncard (range_subset_iff.mpr hfY) hfin
+      rw [ncard_range_of_injective hinj, Nat.card_eq_fintype_card, Fintype.card_coe] at h
+      have hC : (C p).ncard ≤ 2 * d := (ncard_union_le _ _).trans
+        (by simpa only [two_mul] using Nat.add_le_add (hsize p) (hsize (p + 1)))
+      refine h.trans ((ncard_insert_le _ _).trans ?_)
+      rw [ncard_image_of_injective _ (Option.some_injective V)]
+      exact Nat.add_le_add_right hC 1
+    have h := Finset.card_le_card (show (Finset.univ : Finset (Fin r)) ⊆ J.biUnion I from fun i _ => by
+      obtain ⟨p, hp, hlow, hhigh⟩ := hhit i
+      exact Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlow, hhigh⟩⟩)
+    rw [Finset.card_univ, Fintype.card_fin] at h
+    exact (not_lt_of_ge (h.trans ((Finset.card_biUnion_le_card_mul _ _ _ fun p _ => count p).trans
+      (Nat.mul_le_mul_right _ (by omega))))) hcount |>.elim
+
 /-- A linear interval of the boundary enumeration gives a clockwise cap
 block and its complement in the same cyclic order. -/
 private theorem exists_clockwise_interval_lists {n : ℕ} {t : Fin n → V}
@@ -1247,6 +1375,76 @@ private theorem exists_subfamily_avoiding_contacts {ι : Type} [DecidableEq ι]
           obtain ⟨hiS, hiK⟩ := Finset.mem_sdiff.mp (hI hiI)
           exact hiK (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hiS, he⟩))
         · exact havo i hiI j hjI hne
+
+/-- When caps have separated bag supports, a packing of already bracketed
+exits can retain every other exit. The intervening source then separates
+the retained bumps from the other retained spokes, with their ends intact. -/
+theorem windmill_or_small_transversal_of_bracketed_exits_in_separated_caps
+    {n r d m : ℕ} {z : V} {t : Fin n → V} {X : Fin n → Graph V E}
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (A : Fin r → Set V) (hA : ∀ i, A i ⊆ V(S.G))
+    (ha : ∀ i j, i < j → ∀ p q : Fin n, (A i ∩ V(X p)).Nonempty → (A j ∩ V(X q)).Nonempty → p < q)
+    (a b c root : Fin r → Fin n) (P Q : Fin r → Graph V E) (hz : z ∈ V(S.G))
+    (horder : ∀ i, a i < c i ∧ c i < b i)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)) ∧ z ∉ V(P i))
+    (hr : ∀ i, t (root i) ∈ V(P i) ∩ A i)
+    (hQ : ∀ i, t (c i) ≠ z ∧ IsGraphPathWithEnds S.G (Q i) z (t (c i)) ∧
+      V(Q i) ∩ S.Ω.bar ⊆ {z, t (c i)})
+    (hQA : ∀ i, V(Q i) \ {z} ⊆ A i) (hPQ : ∀ i, Disjoint V(P i) V(Q i)) :
+    (∃ e : Fin m → Fin r, IsWindmill S z (t ∘ a ∘ e) (t ∘ c ∘ e) (t ∘ b ∘ e) (P ∘ e) (Q ∘ e)) ∨
+    ∃ Y ⊆ V(S.G), Y.ncard ≤ (2 * m - 1) * (2 * d) ∧ ∀ i, (V(P i) ∩ Y).Nonempty := by
+  rcases ordered_exits_or_small_transversal (m := 2 * m) ht hd a b P (fun i => (hP i).1) with
+    ⟨g, hg, ho, hPg⟩ | hy
+  · have hrootA (i : Fin r) : (A i ∩ V(X (root i))).Nonempty :=
+      ⟨_, (hr i).2, ht.mem_vertexSet _⟩
+    have hrootP (i : Fin r) : (V(P i) ∩ V(X (root i))).Nonempty :=
+      ⟨_, (hr i).1, ht.mem_vertexSet _⟩
+    have hmono : StrictMono g := by
+      intro i j hij
+      apply lt_of_not_ge
+      intro h
+      have h' : g j < g i := lt_of_le_of_ne h (hg.ne hij.ne.symm)
+      exact (not_lt_of_ge (ha _ _ h' _ _ (hrootA (g j)) (hrootA (g i))).le)
+        (ho _ _ hij _ _ (hrootP (g i)) (hrootP (g j)))
+    let f (i : Fin m) : Fin (2 * m) := ⟨2 * i.val, by have := i.isLt; omega⟩
+    let e := g ∘ f
+    have hf : StrictMono f := fun _ _ h => Nat.mul_lt_mul_of_pos_left h (by decide)
+    have mid {i j : Fin m} (h : i < j) : ∃ k, f i < k ∧ k < f j := by
+      have hh : i.val < j.val := h
+      exact ⟨⟨2 * i.val + 1, by have := j.isLt; omega⟩,
+        (show 2 * i.val < 2 * i.val + 1 by omega), (show 2 * i.val + 1 < 2 * j.val by omega)⟩
+    have hno {i j : Fin m} (hij : i ≠ j) : Disjoint V(P (e i)) (A (e j)) := by
+      refine Set.disjoint_left.mpr fun v hvP hvA => ?_
+      obtain ⟨p, hp⟩ := some_bag_contains ht (hA _ hvA)
+      rcases lt_or_gt_of_ne hij with h | h
+      · obtain ⟨k, hik, hkj⟩ := mid h
+        exact (not_lt_of_ge (ha _ _ (hmono hkj) _ _ (hrootA (g k)) ⟨v, hvA, hp⟩).le)
+          (ho _ _ hik _ _ ⟨v, hvP, hp⟩ (hrootP (g k)))
+      · obtain ⟨k, hjk, hki⟩ := mid h
+        exact (not_lt_of_ge (ha _ _ (hmono hjk) _ _ ⟨v, hvA, hp⟩ (hrootA (g k))).le)
+          (ho _ _ hki _ _ (hrootP (g k)) ⟨v, hvP, hp⟩)
+    refine Or.inl ⟨e, windmill_of_separated_spokes_between_bump_ends ht
+      (a ∘ e) (b ∘ e) (c ∘ e) (P ∘ e) (Q ∘ e) hz (fun i => horder (e i))
+      (fun i => hP (e i)) (fun i => hQ (e i)) ?_ ?_ ?_ ?_⟩
+    · exact fun i j hij => ho _ _ (hf hij) _ _
+        ⟨_, (hP (e i)).1.1.1.right_mem, ht.mem_vertexSet _⟩
+        ⟨_, (hP (e j)).1.1.1.left_mem, ht.mem_vertexSet _⟩
+    · exact fun _ _ h => hPg (hf.injective.ne h)
+    · intro i j
+      by_cases he : i = j
+      · exact he ▸ hPQ (e i)
+      · exact Set.disjoint_left.mpr fun v hp hq =>
+          Set.disjoint_left.mp (hno he) hp (hQA _ ⟨hq, fun he => (hP (e i)).2 (he ▸ hp)⟩)
+    · intro i j hij
+      refine Set.disjoint_left.mpr fun v hv hw => ?_
+      have hvi := hQA _ hv
+      have hvj := hQA _ hw
+      obtain ⟨p, hp⟩ := some_bag_contains ht (hA _ hvi)
+      rcases lt_or_gt_of_ne hij with h | h
+      · exact (lt_irrefl p) (ha _ _ (hmono (hf h)) p p ⟨v, hvi, hp⟩ ⟨v, hvj, hp⟩)
+      · exact (lt_irrefl p) (ha _ _ (hmono (hf h)) p p ⟨v, hvj, hp⟩ ⟨v, hvi, hp⟩)
+  · exact Or.inr hy
 
 /-- A longitude whose interior arm can be avoided by a spoke to a root
 on either side of its end in the linear enumeration. -/
