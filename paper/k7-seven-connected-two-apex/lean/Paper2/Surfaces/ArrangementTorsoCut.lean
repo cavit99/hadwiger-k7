@@ -7,9 +7,18 @@ public import Paper2.Surfaces.TWGlobalCut
 
 public section
 
-namespace Paper2.Surfaces.ApexSegregation
+namespace Paper2.Surfaces
 
 open GraphMinor SimpleGraph Set
+
+/-- Each retained vertex belongs to the core or is drawn inside a designated face. -/
+@[expose] def VortexCutResult.VerticesInCoreOrFaces {V : Type} [Finite V] {G : SimpleGraph V}
+    {T : HostTangle G} {s : SurfaceKind} {A : Set V} {a u b h : ℕ}
+    (D : VortexCutResult T s A a u b h) : Prop :=
+  ∀ x : D.W, x.val ∈ D.core.vertices ∨
+    ∃ f ∈ D.designated, (D.embedding.vertex x).val ∈ f
+
+namespace ApexSegregation
 
 variable {V I J : Type} [Finite V] [Fintype J] {G : SimpleGraph V} {A : Set V}
   {T : HostTangle G} {s : SurfaceKind} [T2Space s.Space]
@@ -35,9 +44,11 @@ theorem cutResult_of_retained_torso {k b h : ℕ}
     (hConformal : Q.Conformal T A τ)
     (major : Set V) (hMajor : major ⊆ A) (hMajorCard : major.ncard ≤ if s = .sphere then 2 else 0)
     (designated : Set (Set s.Space)) (hFaces : designated ⊆ Q.drawing.drawing.R)
-    (hFacesCard : designated.ncard ≤ b) (hOutside : Q.IncidenceOutsideFaces major designated) :
-    Nonempty (VortexCutResult T s A (A.ncard + Fintype.card J * k)
-      (291 * 2 ^ (A.ncard + Fintype.card J * k)) b h) := by
+    (hFacesCard : designated.ncard ≤ b) (hOutside : Q.IncidenceOutsideFaces major designated)
+    (hPosition : ∀ x : P.retained, x.val.val ∈ Q.vertices ∨
+      ∃ r ∈ designated, (D.vertex x).val ∈ r) :
+    ∃ C : VortexCutResult T s A (A.ncard + Fintype.card J * k)
+      (291 * 2 ^ (A.ncard + Fintype.card J * k)) b h, C.VerticesInCoreOrFaces := by
   let W : Set V := Subtype.val '' P.retained
   let A' : Set V := A ∪ Subtype.val '' P.cutSet
   have hW : Q.vertices ⊆ W := fun x hx =>
@@ -92,7 +103,7 @@ theorem cutResult_of_retained_torso {k b h : ℕ}
     designated := designated
     designated_faces := hFaces
     designated_card := hFacesCard
-    incident_outside := hOutside }⟩
+    incident_outside := hOutside }, ?_⟩
   · rw [disjoint_union_left]
     exact ⟨Set.disjoint_left.mpr (by
       rintro _ hx ⟨x,_,rfl⟩
@@ -107,5 +118,11 @@ theorem cutResult_of_retained_torso {k b h : ℕ}
       change s(f x',f y') = _
       rw [hIncl,hIncl]
     exact (hE e).trans ((congrArg (fun a => (D.edge a).val) he).trans (hEdges x y hxy))
+  · intro x
+    rcases hPosition (f x) with hx | ⟨r,hr,hx⟩
+    · exact Or.inl (S.hostInducedToTorso_label ordinary P.retained x ▸ hx)
+    · exact Or.inr ⟨r,hr,(hV x).symm ▸ hx⟩
 
-end Paper2.Surfaces.ApexSegregation
+end ApexSegregation
+
+end Paper2.Surfaces

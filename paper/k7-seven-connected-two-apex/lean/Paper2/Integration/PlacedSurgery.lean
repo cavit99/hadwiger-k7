@@ -56,7 +56,8 @@ theorem placedSphereOnly_of_theorem_3_8
 
 def sphericalCutOfVortexCut {n a u b h : ℕ} {G : SimpleGraph (Fin n)}
     {T : HighTangle.HostTangle G} {A : Set (Fin n)}
-    (D : VortexCutResult (sectionThreeHostTangle T) .sphere A a u b h) :
+    (D : VortexCutResult (sectionThreeHostTangle T) .sphere A a u b h)
+    (hPosition : D.VerticesInCoreOrFaces) :
     HighTangle.SphericalCut T A a u b h where
   apices := D.A₁
   vertices := D.W
@@ -87,6 +88,11 @@ def sphericalCutOfVortexCut {n a u b h : ℕ} {G : SimpleGraph (Fin n)}
   designated := D.designated
   designated_faces := D.designated_faces
   designated_bound := D.designated_card
+  interior_core := by
+    intro Δ _ _ _ hAvoid x hx
+    rcases hPosition x with hc | ⟨f,hf,hxF⟩
+    · exact hc
+    · exact (Set.disjoint_left.mp (hAvoid f hf) (interior_subset hx) hxF).elim
   disc_portion := by
     intro Δ hΔ B hB hD x hx y hxM hyM hxy
     exact D.disc_portion hΔ.isClosed hB hD x hx hxM hyM hxy
@@ -109,8 +115,8 @@ theorem placedVortexSurgery_of_inputs (ext : SurfaceExternalInputs)
   have mkCut (D : DT2014PlacedArrangement G (sectionThreeHostTangle T) k' p')
       (he : D.surface = .sphere)
       (hA : D.apices.ncard ≤ a) (hr : b₀ ≤ D.respectful.order) (hspace : b₀ ≤ D.spacing) :
-      Nonempty (VortexCutResult (sectionThreeHostTangle T) .sphere D.apices a₁ (291 * 2 ^ a₁)
-        (vortexCutFaceBound k a) h) := by
+      ∃ S : VortexCutResult (sectionThreeHostTangle T) .sphere D.apices a₁ (291 * 2 ^ a₁)
+        (vortexCutFaceBound k a) h, S.VerticesInCoreOrFaces := by
     cases D with
     | mk surface t2 conn hclosed apices I finiteI S ordinary P hk hcell τ d hm spacing hsep depth
         M hroot howner hconf =>
@@ -129,7 +135,7 @@ theorem placedVortexSurgery_of_inputs (ext : SurfaceExternalInputs)
         obtain ⟨Ω, hbar, hnat, hdepth⟩ := depth i hi
         exact ⟨Ω, hbar, hnat, fun _ _ ha hb hd m L hL =>
           (hdepth _ _ ha hb hd m L hL).trans htype.1⟩
-  obtain ⟨D⟩ := mkCut C hs hA hr hspace
-  exact ⟨sphericalCutOfVortexCut D⟩
+  obtain ⟨D,hPos⟩ := mkCut C hs hA hr hspace
+  exact ⟨sphericalCutOfVortexCut D hPos⟩
 
 end Paper2.Integration

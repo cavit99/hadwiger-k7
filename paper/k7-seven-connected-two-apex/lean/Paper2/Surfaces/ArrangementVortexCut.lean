@@ -48,8 +48,9 @@ theorem exists_vortex_cut_of_placed (ext : SurfaceExternalInputs)
           (∀ x : P.vertices, x.val ∈ M.bag (P.drawing.vertex x)) →
           (∀ e : P.Edge, M.edge (P.drawing.edge e) ∈ (S.society (P.owner e)).edgeSet) →
           M.ConformalWithHost T τ →
-          Nonempty (VortexCutResult T s A (vortexCutApexBound k p c a)
-            (291 * 2 ^ (vortexCutApexBound k p c a)) (vortexCutFaceBound k a) h) := by
+          ∃ C : VortexCutResult T s A (vortexCutApexBound k p c a)
+            (291 * 2 ^ (vortexCutApexBound k p c a)) (vortexCutFaceBound k a) h,
+            C.VerticesInCoreOrFaces := by
   classical
   obtain ⟨c,hc,hPatches⟩ := ApexSegregation.Placed.TorsoCrossingDrawing.exists_zonal_patches h28 h31 ext
   refine ⟨c,hc,?_⟩
@@ -116,6 +117,37 @@ theorem exists_vortex_cut_of_placed (ext : SurfaceExternalInputs)
     have hClosed := isClosed_univ.sdiff (isOpen_iUnion (fun l => (hZones l last).isOpenDisc.1))
     exact (GM11.interSet_U_subset hClosed hx).2 (mem_iUnion.mpr ⟨i,hi⟩)
   obtain ⟨F⟩ := P.exists_torso_crossing_drawing hS
+  have hPosition (x : S.torsoVertices ordinary) :
+      x.val ∈ Q.vertices ∨ ∃ r ∈ range outer, F.drawing.point x ∈ r := by
+    by_cases hx : ∃ i, F.drawing.point x ∈ outer i
+    · obtain ⟨i,hi⟩ := hx
+      exact Or.inr ⟨outer i,mem_range_self i,hi⟩
+    left
+    have hOutside (i : I) (hi : i ∉ ordinary) (hxi : x.val ∈ (S.society i).verts) : False := by
+      obtain ⟨j,hj⟩ := hVortex i hi
+      exact hx ⟨j,hj ((F.disc_vertices i x).mpr hxi)⟩
+    obtain ⟨i,hi,hxi⟩ : ∃ i ∈ ordinary, x.val ∈ S.boundary i := by
+      rcases x.property with hBoundary | hSociety
+      · obtain ⟨i,hi⟩ := mem_iUnion.mp hBoundary
+        by_cases ho : i ∈ ordinary
+        · exact ⟨i,ho,hi⟩
+        · exact (hOutside i ho (S.boundary_subset i hi)).elim
+      · obtain ⟨i,hi⟩ := mem_iUnion.mp hSociety
+        exact (hOutside i.val i.property hi).elim
+    have hBoundary : x.val ∈ ⋃ i, S.boundary i := mem_iUnion.mpr ⟨i,hxi⟩
+    let z : P.vertices := ⟨x.val,(P.vertex_mem _).mpr ⟨i,hi,hxi⟩⟩
+    have hPoint : F.drawing.point x = (P.drawing.vertex z).val :=
+      (F.boundary_position x hBoundary).trans (P.point_drawn z)
+    have hDrawn : F.drawing.point x ∈ Q.drawing.drawing.V := by
+      rw [hQ]
+      exact GM11.mem_interSet_V (hPoint.symm ▸ (P.drawing.vertex z).property)
+        ⟨mem_univ _,fun h => hx (mem_iUnion.mp h)⟩
+    obtain ⟨y,hy⟩ := Q.drawing.vertex.surjective ⟨F.drawing.point x,hDrawn⟩
+    obtain ⟨j,_,hj⟩ := (P.vertex_mem _).mp (hQVertices y).1
+    have he := P.point_injective (mem_iUnion.mpr ⟨j,hj⟩) hBoundary
+      ((hQVertices y).2.symm.trans
+        ((congrArg Subtype.val hy).trans (F.boundary_position x hBoundary)))
+    exact he ▸ y.property
   have hDepth' (i : ↥ordinaryᶜ) : ∃ Ω : CyclicPerm (S.society i.val).verts,
       Ω.bar = (F.society i).point ⁻¹' discBd (P.disc i.val) ∧
       IsNaturalOrderFrom (F.society i).point Ω (discBd (P.disc i.val)) ∧
@@ -159,14 +191,16 @@ theorem exists_vortex_cut_of_placed (ext : SurfaceExternalInputs)
     exact (ncard_image_le (f := outer) (s := univ)).trans
       (by simpa only [ncard_univ,Nat.card_eq_fintype_card] using hRepCard)
   have hτ'Order : max 4 h ≤ τ'.order := hτ'.symm ▸ hBudget
-  obtain ⟨cut⟩ := S.cutResult_of_literal_patches ordinary F.drawing disk hDisks hSides hSimple fit
+  obtain ⟨cut,hCutPosition⟩ := S.cutResult_of_literal_patches ordinary F.drawing disk hDisks hSides hSimple fit
     hCover hSmall hSeven hFree (le_max_left _ _) Q f hLabel hVertex hLine
     (fun i => (hAway (rep i)).mono_right (hContains i).2) hConn hCell τ' hτ'Order hConf
-    major hMajorA hMajor (range outer) hFaces hFaceCard hInc
+    major hMajorA hMajor (range outer) hFaces hFaceCard hInc hPosition
+    (fun i => ⟨outer (rep i),mem_range_self _, (hContains i).2⟩)
   have hCutCard : A.ncard + Fintype.card {i : I // i ∉ ordinary} * (12 * θ * 17) ≤
       vortexCutApexBound k p c a := by
     exact Nat.add_le_add hA (Nat.mul_le_mul_right (12 * θ * 17) hDistCard)
   exact ⟨cut.weaken hCutCard
-    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hCutCard)) le_rfl (le_max_right _ _)⟩
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hCutCard)) le_rfl (le_max_right _ _),
+    hCutPosition⟩
 
 end Paper2.Surfaces

@@ -255,10 +255,11 @@ theorem projective_triangulation_exclusion (ext : SurfaceExternalInputs)
     have hMin : (hPlaced s hS.1 hs' k p a h).choose ≤ F.respectful.order := by
       have hBound : minimum s a h ≤ F.respectful.order := hLe.trans hOrder
       simpa only [minimum,dite_eq_right hs'] using hBound
-    exact (hPlaced s hS.1 hs' k p a h).choose_spec.2 F.placed F.respectful F.metric
+    obtain ⟨cut,_⟩ := (hPlaced s hS.1 hs' k p a h).choose_spec.2 F.placed F.respectful F.metric
       hSeven hFree le_rfl F.distinguished_bound F.has_metric hMin
       (fun i hi j hj hne => hMin.trans (C.property.trans (F.separated i hi j hj hne)))
       F.covers_vertices F.ordinary_small F.ordinary_linked F.depth
       F.model F.model_root F.model_owner F.conformal
+    exact ⟨cut⟩
 
 end Paper2.Surfaces

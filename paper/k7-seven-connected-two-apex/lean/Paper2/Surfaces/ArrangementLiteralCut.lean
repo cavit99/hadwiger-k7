@@ -40,9 +40,12 @@ theorem cutResult_of_literal_patches {k b h : ℕ}
     (hConformal : Q.Conformal T A τ)
     (major : Set V) (hMajor : major ⊆ A) (hMajorCard : major.ncard ≤ if s = .sphere then 2 else 0)
     (designated : Set (Set s.Space)) (hFaces : designated ⊆ Q.drawing.drawing.R)
-    (hFacesCard : designated.ncard ≤ b) (hOutside : Q.IncidenceOutsideFaces major designated) :
-    Nonempty (VortexCutResult T s A (A.ncard + Fintype.card J * k)
-      (291 * 2 ^ (A.ncard + Fintype.card J * k)) b h) := by
+    (hFacesCard : designated.ncard ≤ b) (hOutside : Q.IncidenceOutsideFaces major designated)
+    (hPosition : ∀ x : S.torsoVertices ordinary, x.val ∈ Q.vertices ∨
+      ∃ r ∈ designated, D.point x ∈ r)
+    (hDiskFaces : ∀ i, ∃ r ∈ designated, disk i ⊆ r) :
+    ∃ C : VortexCutResult T s A (A.ncard + Fintype.card J * k)
+      (291 * 2 ^ (A.ncard + Fintype.card J * k)) b h, C.VerticesInCoreOrFaces := by
   let P := D.literalPartition disk hDisj hSides (fun i => (fit i).cut)
     (fun i => (fit i).inside_eq) (fun i => (fit i).rim_eq)
   let Γ := (⋃ i, discInt (disk i))ᶜ
@@ -54,7 +57,7 @@ theorem cutResult_of_literal_patches {k b h : ℕ}
     exact Subgraph.mem_edgeSet.mpr hxy.1
   have hInside (i : J) : (P.cuts i).inside.verts = D.point ⁻¹' disk i :=
     congrArg SimpleGraph.Subgraph.verts (fit i).inside_eq
-  obtain ⟨F,hFV,hFE⟩ := P.exists_glued_fitted_drawings D.point disk hDisj hInside
+  obtain ⟨F,hFV,hPos,hFE⟩ := P.exists_glued_fitted_drawings D.point disk hDisj hInside
     (fun i => (fit i).rim_eq) rfl outside (fun i => (fit i).drawing) hOutV hOutsideE
       (fun i => (fit i).in_disk) (fun i => (fit i).on_rim)
       (fun i => (fit i).rim_position) (fun i => (fit i).edges_inside)
@@ -93,25 +96,31 @@ theorem cutResult_of_literal_patches {k b h : ℕ}
   refine S.cutResult_of_retained_torso ordinary P hCover hSmall (fun i => (fit i).order_bound)
     (fun i => (fit i).cells) hSeven hFree hHeight F Q incl hLabel
     (fun x => (hFV ⟨incl x,hExt x⟩).trans (hVertex x)) ?_ hConn hCellular τ hOrder hConformal
-    major hMajor hMajorCard designated hFaces hFacesCard hOutside
-  intro x y hxy
-  let e : Q.graph.edgeSet := ⟨s(x,y),hxy⟩
-  let e' : ((S.torso ordinary).induce P.retained).edgeSet := ⟨s(incl x,incl y),incl.map_adj hxy⟩
-  have hAvoidLine (i : J) : Disjoint (D.line (f.mapEdgeSet e)) (disk i) := by
-    rw [hLine]
-    exact (hAvoid i).mono_left (Q.drawing.drawing.closure_subset_U (Q.drawing.edge e).property)
-  have hOwn : P.owner e' = none := by
-    apply (P.owner_eq_iff e' none).mpr
-    refine ⟨⟨f.mapEdgeSet e,?_,rfl⟩,?_⟩
-    · intro p hp hDisk
-      obtain ⟨i,hi⟩ := mem_iUnion.mp hDisk
-      exact Set.disjoint_left.mp (hAvoidLine i) hp hi.1
-    · rintro i ⟨g,hg,hgEq⟩
-      have hEq : g = f.mapEdgeSet e := Subtype.ext hgEq
-      subst g
-      exact hV x i (hg (D.ends (f.mapEdgeSet e) rfl).left_mem)
-  have hEq : (D.literalExterior disk).hom.mapEdgeSet (P.edgeInRetainedPiece none ⟨e',hOwn⟩)
-      = f.mapEdgeSet e := Subtype.ext (P.edgeInRetainedPiece_eq none ⟨e',hOwn⟩)
-  exact (hFE e' hOwn).trans ((hOutE _).trans (by rw [hEq]; exact hOpen e))
+    major hMajor hMajorCard designated hFaces hFacesCard hOutside ?_
+  · intro x y hxy
+    let e : Q.graph.edgeSet := ⟨s(x,y),hxy⟩
+    let e' : ((S.torso ordinary).induce P.retained).edgeSet := ⟨s(incl x,incl y),incl.map_adj hxy⟩
+    have hAvoidLine (i : J) : Disjoint (D.line (f.mapEdgeSet e)) (disk i) := by
+      rw [hLine]
+      exact (hAvoid i).mono_left (Q.drawing.drawing.closure_subset_U (Q.drawing.edge e).property)
+    have hOwn : P.owner e' = none := by
+      apply (P.owner_eq_iff e' none).mpr
+      refine ⟨⟨f.mapEdgeSet e,?_,rfl⟩,?_⟩
+      · intro p hp hDisk
+        obtain ⟨i,hi⟩ := mem_iUnion.mp hDisk
+        exact Set.disjoint_left.mp (hAvoidLine i) hp hi.1
+      · rintro i ⟨g,hg,hgEq⟩
+        have hEq : g = f.mapEdgeSet e := Subtype.ext hgEq
+        subst g
+        exact hV x i (hg (D.ends (f.mapEdgeSet e) rfl).left_mem)
+    have hEq : (D.literalExterior disk).hom.mapEdgeSet (P.edgeInRetainedPiece none ⟨e',hOwn⟩)
+        = f.mapEdgeSet e := Subtype.ext (P.edgeInRetainedPiece_eq none ⟨e',hOwn⟩)
+    exact (hFE e' hOwn).trans ((hOutE _).trans (by rw [hEq]; exact hOpen e))
+  · intro x
+    rcases hPos x with hx | ⟨i,hi⟩
+    · rw [hx]
+      exact hPosition x.val
+    · obtain ⟨r,hr,hsub⟩ := hDiskFaces i
+      exact Or.inr ⟨r,hr,hsub hi⟩
 
 end Paper2.Surfaces.ApexSegregation

@@ -188,6 +188,8 @@ theorem exists_glued_fitted_drawings [Finite V] {s : SurfaceKind} [T2Space s.Spa
     (hInsideE : ∀ i e, ((inside i).edge e).val ⊆ discInt (disk i)) :
     ∃ D : SimpleDrawing s (G.induce P.retained),
       (∀ x : P.patchVertices none, (D.vertex x.val).val = point x.val.val) ∧
+      (∀ x : P.retained, (D.vertex x).val = point x.val ∨
+        ∃ i, (D.vertex x).val ∈ disk i) ∧
       ∀ e (he : P.owner e = none),
         (D.edge e).val = (outside.edge (P.edgeInRetainedPiece none ⟨e,he⟩)).val := by
   let patch (i : I) : (P.cuts i).nodes ↪ s.Space :=
@@ -221,7 +223,14 @@ theorem exists_glued_fitted_drawings [Finite V] {s : SurfaceKind} [T2Space s.Spa
     · exact hPosOut' x hx
     · exact hPosIn' i x hx
   obtain ⟨D,hV,hE⟩ := P.glue_retained pos region hRegions F hPosition hEdges hVertices
-  exact ⟨D,fun x => (hV x.val).trans (hPosOut x),fun e he => (hE e none he).trans (hFE none ⟨e,he⟩)⟩
+  refine ⟨D,fun x => (hV x.val).trans (hPosOut x),?_,
+    fun e he => (hE e none he).trans (hFE none ⟨e,he⟩)⟩
+  intro x
+  rw [hV x]
+  by_cases hx : pos x ∈ ⋃ i, discInt (disk i)
+  · obtain ⟨i,hi⟩ := mem_iUnion.mp hx
+    exact Or.inr ⟨i,discInt_subset _ hi⟩
+  · exact Or.inl (hPosOut ⟨x,hPosOut' x hx⟩)
 
 end VortexEdgePartition
 
