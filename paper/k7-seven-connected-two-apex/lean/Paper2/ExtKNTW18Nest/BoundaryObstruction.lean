@@ -304,4 +304,27 @@ theorem outside_cap_can_meet_higher_ring_on_old_bank :
       have hz₁ : 1 < z.1 := hz.1
       exact ⟨hz, ⟨by linarith, hx.2⟩, ⟨hz.2.1.le, hz.2.2.le⟩⟩
 
+/-- The pointwise traverser budget does not control the literal
+intersections of the bags of the same arc assignment. -/
+theorem gap_budget_79_does_not_bound_bag_intersections :
+    ∃ a : BoundaryArcs (Fin 4 × Fin 26) 3,
+      (∀ j, (a.traversers univ j).ncard = 78) ∧
+      ∀ j, {v | j ∈ a.slots v ∧ j + 1 ∈ a.slots v}.ncard = 104 := by
+  let a : BoundaryArcs (Fin 4 × Fin 26) 3 := ⟨fun v => v.1 + 1, Prod.fst⟩
+  have hgap (i j : Fin 4) : i ∈ arcGaps (j + 1) j ↔ i ≠ j := by
+    fin_cases i <;> fin_cases j <;> simp [arcGaps, Fin.le_def, Fin.lt_def]
+  have hslot (i j : Fin 4) : i ∈ arcSlots (j + 1) j := by
+    fin_cases i <;> fin_cases j <;> simp [arcSlots, Fin.le_def]
+  refine ⟨a, ?_, ?_⟩
+  · intro j
+    have he : a.traversers univ j = ({j} : Set (Fin 4))ᶜ ×ˢ (univ : Set (Fin 26)) := by
+      ext v
+      exact ⟨fun h => ⟨(hgap _ _).mp h.2 |>.symm, mem_univ _⟩,
+        fun h => ⟨mem_univ _, (hgap _ _).mpr (fun he => h.1 he.symm)⟩⟩
+    rw [he, ncard_prod, ncard_compl, ncard_singleton, ncard_univ, Nat.card_fin, Nat.card_fin]
+  · intro j
+    have he : {v | j ∈ a.slots v ∧ j + 1 ∈ a.slots v} = univ :=
+      eq_univ_of_forall fun v => ⟨hslot _ _, hslot _ _⟩
+    rw [he, ncard_univ, Nat.card_prod, Nat.card_fin, Nat.card_fin]
+
 end Paper2.ExtKNTW18Nest

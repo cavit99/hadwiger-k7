@@ -139,7 +139,9 @@ theorem coreInDisc_union (hcomp : S.IsComposition U N) (P : Presentation N)
       edgeSet_subgraphUnion hD₁ hL₁, edgeSet_subgraphUnion (coreInDisc_le hcomp P D) hLN,
       coreInDisc, edgeSet_subgraphUnion hU hDN, union_assoc]
 
-private theorem vertex_of_band_intersection (hcomp : S.IsComposition U N) (P : Presentation N)
+/-- A vertex common to the core and an added band is drawn in their
+intersection, even when it belongs to the undrawn core. -/
+theorem vertex_of_band_intersection (hcomp : S.IsComposition U N) (P : Presentation N)
     (hinner : IsClosedDisc P.Δ₀) {D L : Set EuclideanPlane} (h₀ : P.Δ₀ ⊆ D) :
     V(coreInDisc S U P D) ∩ V(graphInDisc P.Γ L) ⊆
       {v ∈ V(N.G) | graphDrawingVertexSet P.Γ v ⊆ D ∩ L} := by

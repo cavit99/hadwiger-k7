@@ -4,6 +4,7 @@ public import Paper2.ExtKNTW18Nest.BandSchedule
 public import Paper2.ExtKNTW18Nest.CutGraph
 public import Paper2.ExtKNTW18Nest.EarConvexity
 import GraphMinor.GM09.Lawns
+import GraphMinor.GM09.Section9
 
 @[expose] public section
 
@@ -91,6 +92,25 @@ theorem le_graphInDisc_of_drawing (Γ : GraphDrawing G EuclideanPlane)
     rw [edgeSet_graphInDisc Γ hD]
     exact ⟨hP.edgeSet_mono he, (graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he).trans hPD⟩
 
+/-- Either orientation of a disc band can be used to test whether two
+paths with alternating ends intersect. -/
+theorem exists_disc_band (Γ : GraphDrawing G EuclideanPlane) (hV : V(G).Finite) (hE : E(G).Finite)
+    {L : Set EuclideanPlane} (hL : IsClosedDisc L) {Ω : CyclicPerm V} {ζ : Circle ≃ₜ subBd L}
+    (hΩ : Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L})
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω (subBd L) ζ) :
+    ∃ T : Society V E, T.G = graphInDisc Γ L ∧ T.Ω = Ω ∧ BandPathsIntersect T := by
+  let J := graphInDisc Γ L
+  have hJ := graphInDisc_le Γ L
+  have hcl := hL.isCompact.isClosed
+  have hj (v : V) (hv : v ∈ Ω.bar) : v ∈ V(J) := by
+    have hv' := hΩ ▸ hv
+    exact ⟨hv'.1, hv'.2.trans hcl.frontier_subset⟩
+  let T : Society V E := ⟨J, Ω, hV.subset hJ.vertexSet_mono, hE.subset hJ.edgeSet_mono, hj⟩
+  refine ⟨T, rfl, rfl, fun P Q _ _ _ _ hP hQ hc => ?_⟩
+  exact nonempty_inter_of_crosses_in_disc hL hag (hP.mono hJ) (hQ.mono hJ)
+    ((graphDrawingSubgraphU_mono Γ hP.le).trans (graphInDisc_drawing Γ hcl))
+    ((graphDrawingSubgraphU_mono Γ hQ.le).trans (graphInDisc_drawing Γ hcl)) hc
+
 /-- For a contained exterior ear, tightness forbids a chord between
 internal new-bank feet that avoids the ear frontier in its interior.
 This only uses the single ear, even when other parts of the ring lie
@@ -170,17 +190,18 @@ theorem schedule_contained_ear (Γ : GraphDrawing G EuclideanPlane)
     (hconv : ∀ {J : Graph V E} {u v : V}, IsGraphPathWithEnds G J u v → u ≠ v →
       V(J) ∩ V(C) = {u, v} → Disjoint E(J) E(C) → graphDrawingSubgraphU Γ J ⊆ R →
       Disjoint D (graphDrawingSubgraphU Γ J) → False)
-    {T : Society V E} (hT : T.IsRuralSociety) (hTG : T.G = graphInDisc Γ L)
+    {T : Society V E} (hT : BandPathsIntersect T) (hTG : T.G = graphInDisc Γ L)
     (hTbar : T.Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L})
     {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
     (hs : Function.Injective s) (hr : Function.Injective r) (hbar : T.Ω.bar = range s ∪ range r)
     (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
     (hcommon : ∀ j k, s j = r k → (j = 0 ∧ k = 0) ∨ (j = Fin.last p ∧ k = Fin.last q))
-    (hcross₁ : ∀ {j k a b}, j < k → b < a →
+    (hcross₁ : ∀ {j k a b}, j ≠ 0 → j ≠ Fin.last q → k ≠ 0 → k ≠ Fin.last q → j < k → b < a →
       Disjoint ({r j, s a} : Set V) {r k, s b} → T.Ω.Crosses (r j) (s a) (r k) (s b))
-    (hcross₂ : ∀ {j a b c}, a < b → b < c →
+    (hcross₂ : ∀ {j a b c}, j ≠ 0 → j ≠ Fin.last q → a < b → b < c →
       Disjoint ({s a, s c} : Set V) {r j, s b} → T.Ω.Crosses (s a) (s c) (r j) (s b))
-    (hRV : V(P) = range r) (hx : vertexPt Γ (r 0) = x) (hy : vertexPt Γ (r (Fin.last q)) = y)
+    (hRV : V(P) = range r)
+    (hends : ({vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))} : Set EuclideanPlane) = {x, y})
     (hRE : ∀ e ∈ E(P), ∃ k : Fin (q + 1), ∀ v, T.G.Inc e v →
       ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val)) :
     ∃ (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
@@ -188,7 +209,10 @@ theorem schedule_contained_ear (Γ : GraphDrawing G EuclideanPlane)
       (∀ k, k ∈ a.slots (r k)) ∧
       (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
       (∀ k, (a.traversers V(T.G) k).ncard ≤ 2) ∧
-      a.traversers V(T.G) (Fin.last q) = ∅ := by
+      a.traversers V(T.G) (Fin.last q) = ∅ ∧
+      ∀ i, i ≠ Fin.last q → b i = 0 ∨
+        ∃ j Q, j ≠ 0 ∧ j ≠ Fin.last q ∧ j ≤ i ∧ IsGraphPathWithEnds T.G Q (r j) (s (b i)) ∧
+          V(Q) ⊆ (V(T.G) \ T.Ω.bar) ∪ {r j, s (b i)} ∧ Disjoint E(Q) E(P) := by
   have hTG' : T.G ≤ G := hTG ▸ graphInDisc_le Γ _
   have hPT : P ≤ T.G := hTG ▸ le_graphInDisc_of_drawing Γ H.disc.isCompact.isClosed hP
     (hcP ▸ H.c_subset_L)
@@ -201,9 +225,11 @@ theorem schedule_contained_ear (Γ : GraphDrawing G EuclideanPlane)
     have hinj : Function.Injective fun m => vertexPt Γ (r m) :=
       fun _ _ h => hr (vertexPt_injOn Γ (hP.vertexSet_mono (hm _)) (hP.vertexSet_mono (hm _)) h)
     refine ⟨hcP ▸ vertexPt_mem_subgraphU Γ (hm l) hP, ?_⟩
-    rintro (he | he)
-    · exact hl₀ (hinj (he.trans hx.symm))
-    · exact hlast (hinj (he.trans hy.symm))
+    intro hl
+    rcases (show vertexPt Γ (r l) ∈ {vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))}
+      from hends.symm ▸ hl) with he | he
+    · exact hl₀ (hinj he)
+    · exact hlast (hinj he)
   apply no_chord_in_contained_ear Γ H hR hLR hn hC hP hbd hc hcP hconv
     (hTG ▸ hQ) (hr.ne hjk) (hpoint j hj₀ hjlast) (hpoint k hk₀ hklast)
   rintro w ⟨hw, hwend⟩ hz
@@ -224,17 +250,18 @@ theorem schedule_retained_ear (Γ : GraphDrawing G EuclideanPlane)
     (hconv : ∀ {Q : Graph V E} {a b : V}, IsGraphPathWithEnds G Q a b → a ≠ b →
       V(Q) ∩ V(C) = {a, b} → Disjoint E(Q) E(C) → graphDrawingSubgraphU Γ Q ⊆ R →
       Disjoint D (graphDrawingSubgraphU Γ Q) → False)
-    {T : Society V E} (hT : T.IsRuralSociety) (hTG : T.G = graphInDisc Γ (L i))
+    {T : Society V E} (hT : BandPathsIntersect T) (hTG : T.G = graphInDisc Γ (L i))
     (hTbar : T.Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier (L i)})
     {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
     (hs : Function.Injective s) (hr : Function.Injective r) (hbar : T.Ω.bar = range s ∪ range r)
     (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
     (hcommon : ∀ j k, s j = r k → (j = 0 ∧ k = 0) ∨ (j = Fin.last p ∧ k = Fin.last q))
-    (hcross₁ : ∀ {j k a b}, j < k → b < a →
+    (hcross₁ : ∀ {j k a b}, j ≠ 0 → j ≠ Fin.last q → k ≠ 0 → k ≠ Fin.last q → j < k → b < a →
       Disjoint ({r j, s a} : Set V) {r k, s b} → T.Ω.Crosses (r j) (s a) (r k) (s b))
-    (hcross₂ : ∀ {j a b c}, a < b → b < c →
+    (hcross₂ : ∀ {j a b c}, j ≠ 0 → j ≠ Fin.last q → a < b → b < c →
       Disjoint ({s a, s c} : Set V) {r j, s b} → T.Ω.Crosses (s a) (s c) (r j) (s b))
-    (hRV : V(P) = range r) (hx : vertexPt Γ (r 0) = x i) (hy : vertexPt Γ (r (Fin.last q)) = y i)
+    (hRV : V(P) = range r)
+    (hends : ({vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))} : Set EuclideanPlane) = {x i, y i})
     (hRE : ∀ e ∈ E(P), ∃ k : Fin (q + 1), ∀ v, T.G.Inc e v →
       ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val)) :
     ∃ (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
@@ -242,7 +269,10 @@ theorem schedule_retained_ear (Γ : GraphDrawing G EuclideanPlane)
       (∀ k, k ∈ a.slots (r k)) ∧
       (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
       (∀ k, (a.traversers V(T.G) k).ncard ≤ 2) ∧
-      a.traversers V(T.G) (Fin.last q) = ∅ := by
+      a.traversers V(T.G) (Fin.last q) = ∅ ∧
+      ∀ i, i ≠ Fin.last q → b i = 0 ∨
+        ∃ j Q, j ≠ 0 ∧ j ≠ Fin.last q ∧ j ≤ i ∧ IsGraphPathWithEnds T.G Q (r j) (s (b i)) ∧
+          V(Q) ⊆ (V(T.G) \ T.Ω.bar) ∪ {r j, s (b i)} ∧ Disjoint E(Q) E(P) := by
   have H := F.ear i hi
   have hTG' : T.G ≤ G := hTG ▸ graphInDisc_le Γ _
   have hPT : P ≤ T.G := hTG ▸ le_graphInDisc_of_drawing Γ H.disc.isCompact.isClosed hP
@@ -254,11 +284,13 @@ theorem schedule_retained_ear (Γ : GraphDrawing G EuclideanPlane)
       vertexPt Γ (r l) ∈ c i \ {x i, y i} := by
     have hm : r l ∈ V(P) := hRV.symm ▸ mem_range_self l
     refine ⟨hcP ▸ vertexPt_mem_subgraphU Γ hm hP, ?_⟩
-    rintro (h | h)
-    · exact hl₀ (hr ((vertexPt_injOn Γ (hP.vertexSet_mono hm)
-        (hP.vertexSet_mono (hRV.symm ▸ mem_range_self 0)) (h.trans hx.symm))))
-    · exact hlast (hr ((vertexPt_injOn Γ (hP.vertexSet_mono hm)
-        (hP.vertexSet_mono (hRV.symm ▸ mem_range_self (Fin.last q))) (h.trans hy.symm))))
+    intro hl
+    rcases (show vertexPt Γ (r l) ∈ {vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))}
+      from hends.symm ▸ hl) with h | h
+    · exact hl₀ (hr (vertexPt_injOn Γ (hP.vertexSet_mono hm)
+        (hP.vertexSet_mono (hRV.symm ▸ mem_range_self 0)) h))
+    · exact hlast (hr (vertexPt_injOn Γ (hP.vertexSet_mono hm)
+        (hP.vertexSet_mono (hRV.symm ▸ mem_range_self (Fin.last q))) h))
   have hj := hpoint j hj₀ hjlast
   have hk := hpoint k hk₀ hklast
   have hQL : graphDrawingSubgraphU Γ Q ⊆ L i :=

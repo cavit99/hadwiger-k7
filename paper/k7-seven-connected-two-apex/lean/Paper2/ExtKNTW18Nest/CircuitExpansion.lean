@@ -24,6 +24,40 @@ theorem normal_of_circuit_boundary (Γ : GraphDrawing G EuclideanPlane)
   · exact graphDrawingEdgeSet_subset_subgraphU_of_mem Γ
       ((eq_of_mem_edgeSet Γ he (hC.edgeSet_mono hf) hze hzf).symm ▸ hf)
 
+private theorem circuit_vertex_inc {C : Graph V E} (hC : IsGraphCircuit G C) {v : V}
+    (hv : v ∈ V(C)) : ∃ e, C.Inc e v := by
+  have walk_inc {a b : V} (W : GraphWalk C a b) (hW : 0 < W.length) (hvW : v ∈ W.support) :
+      ∃ e, C.Inc e v := by
+    induction W with
+    | nil => simp at hW
+    | @cons a w b e he W ih =>
+      rw [GraphWalk.support_cons, List.mem_cons] at hvW
+      rcases hvW with rfl | hvW
+      · exact ⟨e, he.inc_left⟩
+      cases W with
+      | nil =>
+        simp only [GraphWalk.support_nil, List.mem_singleton] at hvW
+        exact ⟨e, hvW.symm ▸ he.inc_right⟩
+      | cons hf U => exact ih (by simp) hvW
+  obtain ⟨_, _, W, _, hW, hV, _⟩ := hC
+  exact walk_inc W hW (show v ∈ {z | z ∈ W.support} from hV ▸ hv)
+
+/-- If a circuit is missing from a closed set, some open edge of the
+circuit is missing as well. -/
+theorem exists_circuit_edge_outside (Γ : GraphDrawing G EuclideanPlane)
+    {C : Graph V E} (hC : IsGraphCircuit G C) {D : Set EuclideanPlane} (hD : IsClosed D)
+    (hmiss : ¬ graphDrawingSubgraphU Γ C ⊆ D) :
+    ∃ e ∈ E(C), ¬ graphDrawingEdgeSet Γ e ⊆ D := by
+  by_contra! h
+  apply hmiss
+  intro z hz
+  rcases mem_subgraphU_cases Γ hC.1 hz with ⟨v, hv, rfl⟩ | ⟨e, he, hze, _⟩
+  · obtain ⟨e, w, he⟩ := circuit_vertex_inc hC hv
+    have hl := he.mono hC.1
+    exact closure_minimal (h e he.edge_mem) hD (graphDrawingVertexSet_subset_closure_edge Γ hl
+      ((mem_vertexSet_iff Γ hl.left_mem).mpr rfl))
+  · exact h e he hze
+
 /-- If a cut with a common interior point contains no edge of the ring,
 the entire cut is inside the ring and all contacts are drawn vertices. -/
 theorem disc_inside_circuit_of_no_edge (Γ : GraphDrawing G EuclideanPlane)
@@ -48,23 +82,8 @@ theorem disc_inside_circuit_of_no_edge (Γ : GraphDrawing G EuclideanPlane)
     rw [Set.disjoint_left]
     intro z hzD hzR
     rcases mem_subgraphU_cases Γ hC.1 (hbd ▸ hzR) with ⟨v, hv, rfl⟩ | ⟨_, _, _, heV⟩
-    · have hInc {a b : V} (W : GraphWalk C a b) (hW : 0 < W.length) (hvW : v ∈ W.support) :
-          ∃ e, C.Inc e v := by
-        induction W with
-        | nil => simp at hW
-        | @cons a w b e he W ih =>
-          rw [GraphWalk.support_cons, List.mem_cons] at hvW
-          rcases hvW with rfl | hvW
-          · exact ⟨e, he.inc_left⟩
-          cases W with
-          | nil =>
-            simp only [GraphWalk.support_nil, List.mem_singleton] at hvW
-            exact ⟨e, hvW.symm ▸ he.inc_right⟩
-          | cons hf U => exact ih (by simp) hvW
-      obtain ⟨hCG, a, W, _, hW, hV, _⟩ := hC
-      have hvW : v ∈ W.support := show v ∈ {x | x ∈ W.support} from hV ▸ hv
-      obtain ⟨e, _, hel⟩ := hInc W hW hvW
-      have hl := hel.mono hCG
+    · obtain ⟨e, _, hel⟩ := circuit_vertex_inc hC hv
+      have hl := hel.mono hC.1
       have hcl : vertexPt Γ v ∈ closure (graphDrawingEdgeSet Γ e) :=
         graphDrawingVertexSet_subset_closure_edge Γ hl ((mem_vertexSet_iff Γ hl.left_mem).mpr rfl)
       obtain ⟨p, hpD, hp⟩ := mem_closure_iff.mp hcl _ isOpen_interior hzD

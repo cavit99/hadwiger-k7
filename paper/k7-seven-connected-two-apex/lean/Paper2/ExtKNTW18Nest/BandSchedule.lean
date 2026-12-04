@@ -61,18 +61,98 @@ theorem path_in_bridge {G H B : Graph V E} (hB : GM14.IsBridge G H B) {a b : V}
       exact Or.inl ⟨hCB.vertexSet_mono hwC, havoid w hwC⟩
     · exact Or.inr (mem_insert_of_mem _ (List.mem_singleton.mp hwB))
 
+/-- Alternating boundary paths in a disc must meet. The cyclic order may
+be read in either orientation for this property. -/
+def BandPathsIntersect (B : Society V E) : Prop :=
+  ∀ ⦃P Q : Graph V E⦄ ⦃a b c d : V⦄, IsGraphPathWithEnds B.G P a b →
+    IsGraphPathWithEnds B.G Q c d → B.Ω.Crosses a b c d → (V(P) ∩ V(Q)).Nonempty
+
+private theorem ordered_blocks_with_contacts {ι : Type} {p q : ℕ}
+    (old : ι → Set (Fin (p + 1))) (new : ι → Set (Fin (q + 1)))
+    (hone : ∀ C i j, i ∈ new C → j ∈ new C → i = j)
+    (horder : ∀ {C D i j x y}, C ≠ D → i ∈ new C → j ∈ new D → i < j →
+      x ∈ old C → y ∈ old D → x ≤ y)
+    (hskip : ∀ {C D x y z}, C ≠ D → new C = ∅ → (new D).Nonempty →
+      x ∈ old C → z ∈ old C → y ∈ old D → x < y → y < z → False) :
+    ∃ (b : Fin (q + 1) → Fin (p + 1)) (home : ι → Fin (q + 1)),
+      Monotone b ∧ b (Fin.last q) = Fin.last p ∧
+      (∀ C i, i ∈ new C → home C = i) ∧
+      (∀ C j, j ∈ old C → j ≤ b (home C) ∧ ∀ k < home C, b k ≤ j) ∧
+      ∀ i, i ≠ Fin.last q → b i = 0 ∨ ∃ C k, k ≤ i ∧ k ∈ new C ∧ b i ∈ old C := by
+  classical
+  let reaches (i : Fin (q + 1)) (x : Fin (p + 1)) :=
+    ∃ C k, k ≤ i ∧ k ∈ new C ∧ x ∈ old C
+  let F (i : Fin (q + 1)) := insert 0 (Finset.univ.filter fun x => i = Fin.last q ∨ reaches i x)
+  have hF (i : Fin (q + 1)) : (F i).Nonempty := ⟨0, Finset.mem_insert_self _ _⟩
+  let b (i : Fin (q + 1)) := (F i).max' (hF i)
+  have hmem (i : Fin (q + 1)) (x : Fin (p + 1)) :
+      x ∈ F i ↔ x = 0 ∨ i = Fin.last q ∨ reaches i x := by simp [F]
+  have hb (i : Fin (q + 1)) : b i ∈ F i := (F i).max'_mem (hF i)
+  have hbound {i : Fin (q + 1)} {x : Fin (p + 1)} (hx : x ∈ F i) : x ≤ b i :=
+    (F i).le_max' x hx
+  have hlast : b (Fin.last q) = Fin.last p :=
+    le_antisymm (Fin.le_last _) (hbound ((hmem _ _).mpr (Or.inr (Or.inl rfl))))
+  have hmono : Monotone b := by
+    intro i i' hii
+    apply hbound
+    rcases (hmem _ _).mp (hb i) with h | h | ⟨C, k, hki, hC, hx⟩
+    · exact (hmem _ _).mpr (Or.inl h)
+    · have hi' : i' = Fin.last q := le_antisymm (Fin.le_last _) (h ▸ hii)
+      exact (hmem _ _).mpr (Or.inr (Or.inl hi'))
+    · exact (hmem _ _).mpr (Or.inr (Or.inr ⟨C, k, hki.trans hii, hC, hx⟩))
+  have hhome (C : ι) :
+      ∃ i, (∀ j ∈ new C, i = j) ∧
+        ∀ x ∈ old C, x ≤ b i ∧ ∀ k < i, b k ≤ x := by
+    rcases (new C).eq_empty_or_nonempty with hC | ⟨i, hi⟩
+    · rcases (old C).eq_empty_or_nonempty with hL | hL
+      · simp [hC, hL]
+      · let L := (toFinite (old C)).toFinset
+        have hLm (x : Fin (p + 1)) : x ∈ L ↔ x ∈ old C := Finite.mem_toFinset _
+        have hLn : L.Nonempty := by
+          obtain ⟨x, hx⟩ := hL
+          exact ⟨x, (hLm _).mpr hx⟩
+        let z := L.max' hLn
+        have hz : z ∈ old C := (hLm _).mp (L.max'_mem hLn)
+        let A := Finset.univ.filter fun i => z ≤ b i
+        have hA : A.Nonempty := ⟨Fin.last q, by simp [A, hlast, Fin.le_last]⟩
+        let i := A.min' hA
+        have hi : z ≤ b i := (Finset.mem_filter.mp (A.min'_mem hA)).2
+        refine ⟨i, by simp [hC], fun x hx => ⟨(L.le_max' _ ((hLm _).mpr hx)).trans hi, ?_⟩⟩
+        intro k hk
+        by_contra! hbk
+        have hkz : b k < z := by
+          by_contra! he
+          exact hk.not_ge (A.min'_le k (by simpa [A] using he))
+        rcases (hmem _ _).mp (hb k) with h | h | ⟨D, l, _, hl, hD⟩
+        · exact (Fin.zero_le x).not_gt (h ▸ hbk)
+        · exact (Fin.le_last i).not_gt (h ▸ hk)
+        · have hne : C ≠ D := fun he => by simp [← he, hC] at hl
+          exact hskip hne hC ⟨l, hl⟩ hx hz hD hbk hkz
+    · refine ⟨i, fun j hj => hone C i j hi hj, fun x hx => ⟨?_, ?_⟩⟩
+      · exact hbound ((hmem _ _).mpr (Or.inr (Or.inr ⟨C, i, le_rfl, hi, hx⟩)))
+      · intro k hk
+        rcases (hmem _ _).mp (hb k) with h | h | ⟨D, j, hj, hD, hy⟩
+        · exact h.symm ▸ Fin.zero_le x
+        · exact ((Fin.le_last i).not_gt (h ▸ hk)).elim
+        · have hji := hj.trans_lt hk
+          have hne : D ≠ C := fun he => hji.ne (hone C j i (he ▸ hD) hi)
+          exact horder hne hD hi hji hy hx
+  choose home hnew hold using hhome
+  refine ⟨b, home, hmono, hlast, hnew, hold, fun i hi => ?_⟩
+  exact ((hmem _ _).mp (hb i)).imp_right (fun h => h.resolve_left hi)
+
 /-- A rural band has a two-vertex gap budget if every path between distinct
 internal new-bank vertices with no other boundary vertices uses a new-bank
 edge. The two common ends are treated as old ports when assigning bridges. -/
-theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
+theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : BandPathsIntersect B)
     {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
     (hs : Function.Injective s) (hr : Function.Injective r)
     (hbar : B.Ω.bar = range s ∪ range r)
     (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
     (hcommon : ∀ j i, s j = r i → (j = 0 ∧ i = 0) ∨ (j = Fin.last p ∧ i = Fin.last q))
-    (hcross₁ : ∀ {i j x y}, i < j → y < x →
+    (hcross₁ : ∀ {i j x y}, i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q → i < j → y < x →
       Disjoint ({r i, s x} : Set V) {r j, s y} → B.Ω.Crosses (r i) (s x) (r j) (s y))
-    (hcross₂ : ∀ {i x y z}, x < y → y < z →
+    (hcross₂ : ∀ {i x y z}, i ≠ 0 → i ≠ Fin.last q → x < y → y < z →
       Disjoint ({s x, s z} : Set V) {r i, s y} → B.Ω.Crosses (s x) (s z) (r i) (s y))
     {R : Graph V E} (hR : R ≤ B.G) (hRV : V(R) ⊆ range r)
     (hRE : ∀ e ∈ E(R), ∃ i : Fin (q + 1), ∀ v, B.G.Inc e v →
@@ -86,7 +166,10 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
       (∀ i, i ∈ a.slots (r i)) ∧
       (∀ j i, j ≤ b i → (∀ k < i, b k ≤ j) → i ∈ a.slots (s j)) ∧
       (∀ i, (a.traversers V(B.G) i).ncard ≤ 2) ∧
-      a.traversers V(B.G) (Fin.last q) = ∅ := by
+      a.traversers V(B.G) (Fin.last q) = ∅ ∧
+      ∀ i, i ≠ Fin.last q → b i = 0 ∨
+        ∃ j P, j ≠ 0 ∧ j ≠ Fin.last q ∧ j ≤ i ∧ IsGraphPathWithEnds B.G P (r j) (s (b i)) ∧
+          V(P) ⊆ (V(B.G) \ B.Ω.bar) ∪ {r j, s (b i)} ∧ Disjoint E(P) E(R) := by
   classical
   let H₀ := Graph.noEdge B.Ω.bar E
   have hH₀ : H₀ ≤ B.G := noEdge_le_iff.mpr B.bar_subset
@@ -131,12 +214,16 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
   have huncross {J K : Pieces} (hJK : J ≠ K) {a b c d : V}
       (ha : a ∈ feet J) (hb : b ∈ feet J) (hc : c ∈ feet K) (hd' : d ∈ feet K)
       (hab : a ≠ b) (hcd : c ≠ d) (hends : Disjoint ({a, b} : Set V) {c, d}) :
-      ¬ B.Ω.Crosses a b c d :=
-    no_crossing_piece_contacts hB (fun _ => inter_subset_right) (fun _ => disjoint_sdiff_left) hd
-      (fun J _ _ ha hb hab => by
-        obtain ⟨P, hP, hV, _⟩ := hp J ha hb hab
-        exact ⟨P, hP, hV⟩) hJK ha hb hc hd' hab hcd hends
-  obtain ⟨b, loc, hb, hbLast, hloc, hold⟩ := exists_ordered_band_blocks old new hone (by
+      ¬ B.Ω.Crosses a b c d := by
+    intro h
+    obtain ⟨P, hP, hVP, _⟩ := hp J ha hb hab
+    obtain ⟨Q, hQ, hVQ, _⟩ := hp K hc hd' hcd
+    have hdis : Disjoint (inside J ∪ {a, b}) (inside K ∪ {c, d}) :=
+      disjoint_union_left.mpr ⟨disjoint_union_right.mpr ⟨hd hJK,
+        disjoint_sdiff_left.mono_right (pair_subset hc.2 hd'.2)⟩,
+        disjoint_union_right.mpr ⟨disjoint_sdiff_left.symm.mono_left (pair_subset ha.2 hb.2), hends⟩⟩
+    exact (hdis.mono hVP hVQ).le_bot (hB hP hQ h).some_mem |>.elim
+  obtain ⟨b, loc, hb, hbLast, hloc, hold, hreach⟩ := ordered_blocks_with_contacts old new hone (by
     intro J K i j x y hJK hi hj hij hx hy
     by_contra! hyx
     have hsx := hsep hi.1 hi.2.1 x
@@ -144,7 +231,8 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
     have he : Disjoint ({r i, s x} : Set V) {r j, s y} := by
       simp only [disjoint_insert_left, disjoint_singleton_left, mem_insert_iff, mem_singleton_iff, not_or]
       exact ⟨⟨hr.ne hij.ne, hsep hi.1 hi.2.1 y⟩, (hsep hj.1 hj.2.1 x).symm, hs.ne hyx.ne.symm⟩
-    exact huncross hJK hi.2.2 hx hj.2.2 hy hsx hsy he (hcross₁ hij hyx he)) (by
+    exact huncross hJK hi.2.2 hx hj.2.2 hy hsx hsy he
+      (hcross₁ hi.1 hi.2.1 hj.1 hj.2.1 hij hyx he)) (by
     intro J K x y z hJK _ hnew hx hz hy hxy hyz
     obtain ⟨i, hi⟩ := hnew
     have he : Disjoint ({s x, s z} : Set V) {r i, s y} := by
@@ -152,7 +240,7 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
       exact ⟨⟨(hsep hi.1 hi.2.1 x).symm, hs.ne hxy.ne⟩,
         (hsep hi.1 hi.2.1 z).symm, hs.ne hyz.ne.symm⟩
     exact huncross hJK hx hz hi.2.2 hy (hs.ne (hxy.trans hyz).ne) (hsep hi.1 hi.2.1 y)
-      he (hcross₂ hxy hyz he))
+      he (hcross₂ hi.1 hi.2.1 hxy hyz he))
   have hinterior (v : V) (hv : v ∈ V(B.G) \ B.Ω.bar) : ∃ J : Pieces, v ∈ inside J := by
     obtain ⟨J, hJ, hvJ⟩ := GM16.exists_bridge_of_mem_vertexSet hH hv.1 (hHV ▸ hv.2)
     exact ⟨⟨V(J), J, hJ, rfl⟩, hvJ, hv.2⟩
@@ -196,8 +284,17 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
       rcases hcommon j i he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨Fin.zero_le _, fun k hk => (Fin.not_lt_zero k hk).elim⟩
       · exact ⟨hbLast.symm.le, fun k _ => Fin.le_last _⟩) home hedge
-  refine ⟨b, a, hb, hbLast, ha, har, has, fun i => ?_, hzero⟩
-  exact (ncard_le_ncard (hload i) ((finite_singleton _).insert _)).trans
-    (by simpa only [ncard_singleton] using ncard_insert_le (s (b i)) ({r i} : Set V))
+  refine ⟨b, a, hb, hbLast, ha, har, has, ?_, hzero, ?_⟩
+  · intro i
+    exact (ncard_le_ncard (hload i) ((finite_singleton _).insert _)).trans
+      (by simpa only [ncard_singleton] using ncard_insert_le (s (b i)) ({r i} : Set V))
+  · intro i hi
+    refine (hreach i hi).imp_right ?_
+    rintro ⟨J, j, hji, hj, hbj⟩
+    obtain ⟨P, hP, hPV, hPE⟩ := hp J hj.2.2 hbj (hsep hj.1 hj.2.1 _)
+    obtain ⟨J', hJ', hJV⟩ := J.property
+    exact ⟨j, P, hj.1, hj.2.1, hji, hP,
+      hPV.trans (union_subset_union (sdiff_le_sdiff_right (hJV ▸ hJ'.2.1.vertexSet_mono)) Subset.rfl),
+      hPE⟩
 
 end Paper2.ExtKNTW18Nest

@@ -186,7 +186,9 @@ theorem no_side_agreement_after_removing_inner_cap {K R L : Set EuclideanPlane}
 
 variable {V E : Type} {G : Graph V E}
 
-private theorem edge_mem_bank_of_inc_interior (Γ : GraphDrawing G EuclideanPlane)
+/-- Both ring edges incident with an internal bank foot belong to the
+ring subpath drawn along the bank. -/
+theorem edge_mem_bank_of_inc_interior (Γ : GraphDrawing G EuclideanPlane)
     {R c : Set EuclideanPlane} (hR : IsClosedDisc R) {x y : EuclideanPlane}
     (hline : IsLineWithEnds c x y) (hxy : x ≠ y) {C B : Graph V E} (hC : C ≤ G) (hB : B ≤ G)
     (hbd : discBd R = graphDrawingSubgraphU Γ C) (hc : c = graphDrawingSubgraphU Γ B)

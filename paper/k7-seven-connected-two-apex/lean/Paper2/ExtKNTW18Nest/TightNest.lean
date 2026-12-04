@@ -161,6 +161,75 @@ private theorem exists_inner_protection {s : ℕ} {K L : Set EuclideanPlane}
     · exact hkR
   exact hjR.trans (interior_maximal hRB hA.connectedComponentIn)
 
+/-- A chord of a tight ring inside its disc must meet the interior of
+the cuff or an earlier ring disc. Contact with the cuff boundary alone
+cannot prevent the smaller circuit from enclosing the whole cuff. -/
+theorem no_internal_chord_of_tight_nest (P : Presentation N) (h₀ : IsClosedDisc P.Δ₀)
+    {s : ℕ} {D : Fin s → Set EuclideanPlane} (hdisc : ∀ j, IsClosedDisc (D j))
+    (hcontain : ∀ j, P.Δ₀ ⊆ D j) (horder : ∀ j k, j < k → D j ⊆ interior (D k))
+    {i : Fin s} {C : Graph V E} (hC : IsGraphCircuit N.G C)
+    (hbd : discBd (D i) = graphDrawingSubgraphU P.Γ C)
+    (hmin : ∀ (J : Graph V E) (B : Set EuclideanPlane), IsGraphCircuit N.G J →
+      IsClosedDisc B → discBd B = graphDrawingSubgraphU P.Γ J →
+      P.Δ₀ ⊆ B → B ⊆ D i → (∀ j < i, D j ⊆ interior B) → B = D i)
+    {Q : Graph V E} {u v : V} (hQ : IsGraphPathWithEnds N.G Q u v) (huv : u ≠ v)
+    (hV : V(Q) ∩ V(C) = {u, v}) (hE : Disjoint E(Q) E(C))
+    (hQD : graphDrawingSubgraphU P.Γ Q ⊆ D i)
+    (hKdisj : Disjoint (interior P.Δ₀) (graphDrawingSubgraphU P.Γ Q))
+    (hprior : ∀ j < i, Disjoint (D j) (graphDrawingSubgraphU P.Γ Q)) : False := by
+  by_cases hi : i.val = 0
+  · have hpre : IsPreconnected (interior P.Δ₀) :=
+      (interior_eq_discInt_plane h₀).symm ▸ h₀.isPreconnected_discInt
+    obtain ⟨J, B, hJ, hB, hBbd, h₀B, hBD⟩ :=
+      smaller_circuit_disc_of_internal_chord P.Γ hC (hdisc i) hbd hpre
+        (interior_subset.trans (hcontain i)) hQ huv hV hE hQD hKdisj
+    have hcuff : P.Δ₀ ⊆ B :=
+      closure_interior_of_isClosedDisc h₀ ▸ closure_minimal h₀B hB.isCompact.isClosed
+    exact hBD.ne (hmin J B hJ hB hBbd hcuff hBD.subset fun j hj => by
+      have : j.val < i.val := hj
+      omega)
+  · let k : Fin s := ⟨i.val - 1, by have := i.isLt; omega⟩
+    have hki : k < i := by change i.val - 1 < i.val; omega
+    have hKdisj' := (hprior k hki).mono_left (hcontain k)
+    have hclosed := (isLineWithEnds_graphDrawingSubgraphU P.Γ hQ huv).1.isCompact.isClosed
+    obtain ⟨R, hR, h₀R, hRD, hRQ, hkeep⟩ :=
+      exists_inner_protection h₀ hclosed hdisc hcontain horder i hKdisj' hprior
+    obtain ⟨J, B, hJ, hB, hBbd, hRB, hBD⟩ :=
+      smaller_circuit_disc_of_internal_chord P.Γ hC (hdisc i) hbd hR hRD hQ huv hV hE hQD hRQ
+    exact hBD.ne (hmin J B hJ hB hBbd (h₀R.trans hRB) hBD.subset (hkeep B hRB))
+
+/-- If a cut contains the cuff and all earlier discs, the open part of
+a chord of a tight ring cannot avoid the cut. Its ends may lie on the
+frontier of the cut. -/
+theorem no_internal_chord_avoiding_cut (P : Presentation N) (h₀ : IsClosedDisc P.Δ₀)
+    {s : ℕ} {D : Fin s → Set EuclideanPlane} (hdisc : ∀ j, IsClosedDisc (D j))
+    (hcontain : ∀ j, P.Δ₀ ⊆ D j) (horder : ∀ j k, j < k → D j ⊆ interior (D k))
+    {i : Fin s} {C : Graph V E} (hC : IsGraphCircuit N.G C)
+    (hbd : discBd (D i) = graphDrawingSubgraphU P.Γ C)
+    (hmin : ∀ (J : Graph V E) (B : Set EuclideanPlane), IsGraphCircuit N.G J →
+      IsClosedDisc B → discBd B = graphDrawingSubgraphU P.Γ J →
+      P.Δ₀ ⊆ B → B ⊆ D i → (∀ j < i, D j ⊆ interior B) → B = D i)
+    {K : Set EuclideanPlane} (hK₀ : P.Δ₀ ⊆ K) (hK : ∀ j < i, D j ⊆ K)
+    {Q : Graph V E} {u v : V} (hQ : IsGraphPathWithEnds N.G Q u v) (huv : u ≠ v)
+    (hV : V(Q) ∩ V(C) = {u, v}) (hE : Disjoint E(Q) E(C))
+    (hQD : graphDrawingSubgraphU P.Γ Q ⊆ D i)
+    (havoid : Disjoint K (graphDrawingSubgraphU P.Γ Q \ {vertexPt P.Γ u, vertexPt P.Γ v})) :
+    False := by
+  have hends : ({vertexPt P.Γ u, vertexPt P.Γ v} : Set EuclideanPlane) ⊆ discBd (D i) := by
+    have hu : u ∈ V(Q) ∩ V(C) := hV ▸ mem_insert _ _
+    have hv : v ∈ V(Q) ∩ V(C) := hV ▸ mem_insert_of_mem _ rfl
+    exact pair_subset (hbd ▸ vertexPt_mem_subgraphU P.Γ hu.2 hC.1)
+      (hbd ▸ vertexPt_mem_subgraphU P.Γ hv.2 hC.1)
+  have hdis {A : Set EuclideanPlane} (hAK : A ⊆ K) (hAD : A ⊆ interior (D i)) :
+      Disjoint A (graphDrawingSubgraphU P.Γ Q) := by
+    refine Set.disjoint_left.mpr fun z hz hzQ => ?_
+    have hzN : z ∉ {vertexPt P.Γ u, vertexPt P.Γ v} := fun hz' =>
+      ((interior_eq_discInt_plane (hdisc i) ▸ hAD hz : z ∈ discInt (D i))).2 (hends hz')
+    exact Set.disjoint_left.mp havoid (hAK hz) ⟨hzQ, hzN⟩
+  exact no_internal_chord_of_tight_nest P h₀ hdisc hcontain horder hC hbd hmin hQ huv hV hE hQD
+    (hdis (interior_subset.trans hK₀) (interior_mono (hcontain i)))
+    (fun j hj => hdis (hK j hj) (horder j i hj))
+
 /-- In a tight nest, a path drawn inside a ring disc and disjoint from the
 cuff and earlier disc interiors cannot be a chord joining two ring vertices.
 Here disjointness includes the boundaries of the earlier discs. -/
@@ -201,11 +270,7 @@ theorem exists_nest_without_internal_chords (P : Presentation N) (h₀ : IsClose
     · exact (horder i j h).trans interior_subset
     · exact Subset.rfl
   · intro i Q u v hQ huv hV hE hQD hKdisj hprior
-    have hclosed := (isLineWithEnds_graphDrawingSubgraphU P.Γ hQ huv).1.isCompact.isClosed
-    obtain ⟨R, hR, h₀R, hRD, hRQ, hkeep⟩ :=
-      exists_inner_protection h₀ hclosed hdisc (fun j => (hcontain j).1) horder i hKdisj hprior
-    obtain ⟨A, B, hA, hB, hAB, hRB, hBD⟩ := smaller_circuit_disc_of_internal_chord P.Γ
-      (hJ i).1 (hdisc i) (hbd i) hR hRD hQ huv hV hE hQD hRQ
-    exact hBD.ne (hmin i A B hA hB hAB (h₀R.trans hRB) hBD.subset (hkeep B hRB))
+    exact no_internal_chord_of_tight_nest P h₀ hdisc (fun j => (hcontain j).1) horder (hJ i).1
+      (hbd i) (hmin i) hQ huv hV hE hQD (hKdisj.mono_left interior_subset) hprior
 
 end Paper2.ExtKNTW18Nest

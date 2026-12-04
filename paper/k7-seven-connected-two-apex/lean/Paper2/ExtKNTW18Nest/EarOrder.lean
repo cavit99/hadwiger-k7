@@ -2,8 +2,11 @@ module
 
 public import Paper2.ExtKNTW18Nest.EarBoundary
 import Paper2.ExtKNTW18Nest.EarSchedule
+import Paper2.ExtKNTW18Nest.RotateArcs
 import GraphMinor.GM09.Section8
+import GraphMinor.GM09.Section9
 import GraphMinor.GM09.Section7
+import GraphMinor.GM19.CircleLift
 import Mathlib.Order.Preorder.Finite
 
 @[expose] public section
@@ -77,6 +80,48 @@ private theorem mem_closed_bank_iff {a b z : Circle} (hab : a ≠ b) :
     exact Or.inl ((mem_circleOpenArc_iff_angleDiff hab).mpr
       ⟨Circle.angleDiff_pos (Ne.symm hza), lt_of_le_of_ne h ((circleCoordFrom a).injective.ne hzb)⟩)
 
+private theorem bank_parameterizes {a b : Circle} (hab : a ≠ b) :
+    ∃ u : unitInterval → Circle, IsArcMap u ∧
+      (∀ t, a.angleDiff (u t) = t.val * a.angleDiff b) ∧
+      u 0 = a ∧ u 1 = b ∧ range u = circleOpenArc a b ∪ {a, b} := by
+  have hθ := Circle.angleDiff_pos hab
+  obtain ⟨u, _, hu, he, _, _⟩ := circle_two_arcs' a
+    ⟨hθ, Circle.angleDiff_lt_two_pi _ _⟩
+  have hangle (t : unitInterval) : a.angleDiff (u t) = t.val * a.angleDiff b := by
+    rw [he, mul_comm a]
+    by_cases h : t = 0
+    · subst t
+      change a.angleDiff (Circle.exp (0 * a.angleDiff b) * a) = 0 * a.angleDiff b
+      simpa only [zero_mul, Circle.exp_zero, one_mul] using
+        (show a.angleDiff a = 0 from circleCoordFrom_self a)
+    · have ht : 0 < t.val := lt_of_le_of_ne t.property.1 (fun he' => h (Subtype.ext he'.symm))
+      exact angleDiff_exp_mul (mul_pos ht hθ)
+        ((mul_le_of_le_one_left hθ.le t.property.2).trans_lt (Circle.angleDiff_lt_two_pi _ _))
+  refine ⟨u, hu.arc_left, hangle, ?_, ?_, ?_⟩
+  · apply (circleCoordFrom a).injective
+    change a.angleDiff (u 0) = a.angleDiff a
+    rw [hangle, show a.angleDiff a = 0 from circleCoordFrom_self a]
+    exact zero_mul _
+  · apply (circleCoordFrom a).injective
+    change a.angleDiff (u 1) = a.angleDiff b
+    rw [hangle]
+    change 1 * a.angleDiff b = a.angleDiff b
+    rw [one_mul]
+  · ext z
+    rw [mem_closed_bank_iff hab]
+    constructor
+    · rintro ⟨t, rfl⟩
+      rw [hangle]
+      exact mul_le_of_le_one_left hθ.le t.property.2
+    · intro hz
+      let t : unitInterval :=
+        ⟨a.angleDiff z / a.angleDiff b, div_nonneg (Circle.angleDiff_nonneg _ _) hθ.le,
+          (div_le_one hθ).mpr hz⟩
+      refine ⟨t, (circleCoordFrom a).injective ?_⟩
+      change a.angleDiff (u t) = a.angleDiff z
+      rw [hangle]
+      exact div_mul_cancel₀ _ hθ.ne'
+
 private theorem continuousOn_bank_angle {a b : Circle} (hab : a ≠ b) :
     ContinuousOn a.angleDiff (circleOpenArc a b ∪ {a, b}) := by
   let J := Icc (0 : ℝ) (a.angleDiff b)
@@ -113,6 +158,257 @@ private theorem continuousOn_bank_angle {a b : Circle} (hab : a ≠ b) :
   intro z
   have he : f (ψ.symm z).val = z.val := congrArg Subtype.val (ψ.apply_symm_apply z)
   exact (hangle (ψ.symm z).property).symm.trans (congrArg a.angleDiff he)
+
+private theorem two_arc_boundary_chart {L : Set EuclideanPlane} (hL : IsClosedDisc L)
+    {u v : unitInterval → Circle} (huv : IsTwoArcs u v) (hcover : range u ∪ range v = univ)
+    {α β : unitInterval → EuclideanPlane} (hαβ : IsTwoArcs α β)
+    (hbd : range α ∪ range β = discBd L) :
+    ∃ ζ : Circle ≃ₜ subBd L, ∀ t, (ζ (u t)).val = α t ∧ (ζ (v t)).val = β t := by
+  obtain ⟨ζ⟩ := hL.isOArc_discBd
+  let l (t : unitInterval) : discBd L := ⟨α t, hbd ▸ Or.inl (mem_range_self t)⟩
+  let r (t : unitInterval) : discBd L := ⟨β t, hbd ▸ Or.inr (mem_range_self t)⟩
+  let l' := ζ.symm ∘ l
+  let r' := ζ.symm ∘ r
+  have hseq : IsTwoArcs l' r' :=
+    ⟨⟨ζ.symm.continuous.comp (hαβ.arc_left.1.subtype_mk _),
+      ζ.symm.injective.comp (fun _ _ h => hαβ.arc_left.2 (congrArg Subtype.val h))⟩,
+     ⟨ζ.symm.continuous.comp (hαβ.arc_right.1.subtype_mk _),
+      ζ.symm.injective.comp (fun _ _ h => hαβ.arc_right.2 (congrArg Subtype.val h))⟩,
+     congrArg ζ.symm (Subtype.ext hαβ.zero), congrArg ζ.symm (Subtype.ext hαβ.one),
+     fun _ _ h => hαβ.meet _ _ (congrArg Subtype.val (ζ.symm.injective h))⟩
+  have hseqcover : range l' ∪ range r' = univ := by
+    apply eq_univ_of_forall
+    intro z
+    have hz : (ζ z).val ∈ range α ∪ range β := hbd.symm ▸ (ζ z).property
+    rcases hz with ⟨t, ht⟩ | ⟨t, ht⟩
+    · exact Or.inl ⟨t, (congrArg ζ.symm (Subtype.ext ht)).trans (ζ.symm_apply_apply z)⟩
+    · exact Or.inr ⟨t, (congrArg ζ.symm (Subtype.ext ht)).trans (ζ.symm_apply_apply z)⟩
+  obtain ⟨e, he⟩ := GraphMinor.GM19.exists_glue huv hseq hcover hseqcover
+  refine ⟨e.trans (ζ.trans (Homeomorph.setCongr (subBd_eq_discBd_plane hL).symm)), fun t => ⟨?_, ?_⟩⟩
+  · change (ζ (e (u t))).val = α t
+    rw [(he t).1]
+    exact congrArg Subtype.val (ζ.apply_symm_apply (l t))
+  · change (ζ (e (v t))).val = β t
+    rw [(he t).2]
+    exact congrArg Subtype.val (ζ.apply_symm_apply (r t))
+
+private theorem clockwise_triple_of_angles (Γ : GraphDrawing G EuclideanPlane)
+    {F : Set EuclideanPlane} {Ω : CyclicPerm V} {ζ : Circle ≃ₜ F}
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω F ζ) {u v w : V}
+    (hu : u ∈ Ω.bar) (hv : v ∈ Ω.bar) (hw : w ∈ Ω.bar) {a x y z : Circle}
+    (hx : (ζ x).val ∈ graphDrawingVertexSet Γ u)
+    (hy : (ζ y).val ∈ graphDrawingVertexSet Γ v)
+    (hz : (ζ z).val ∈ graphDrawingVertexSet Γ w)
+    (hxy : a.angleDiff x < a.angleDiff y) (hyz : a.angleDiff y < a.angleDiff z) :
+    Ω.IsClockwise3 u v w := by
+  have hn {u v : V} {x y : Circle} (hx : (ζ x).val ∈ graphDrawingVertexSet Γ u)
+      (hy : (ζ y).val ∈ graphDrawingVertexSet Γ v) (h : a.angleDiff x < a.angleDiff y) : u ≠ v := by
+    intro he
+    have he' : x = y := ζ.injective (Subtype.ext
+      (hx.2.symm.trans (he.symm ▸ hy).2))
+    exact h.ne (congrArg a.angleDiff he')
+  rcases Ω.isClockwise3_trichotomy hu hv hw (hn hx hy hxy) (hn hx hz (hxy.trans hyz))
+      (hn hy hz hyz) with ⟨h, _⟩ | ⟨h, _⟩
+  · exact h
+  · have hangle {p q : Circle} (hpq : a.angleDiff p < a.angleDiff q) :
+        p.angleDiff q = a.angleDiff q - a.angleDiff p := by
+      have hrel : q = Circle.exp (a.angleDiff q - a.angleDiff p) * p := by
+        calc
+          q = Circle.exp (a.angleDiff q) * a := Circle.exp_angleDiff_mul.symm
+          _ = Circle.exp (a.angleDiff q - a.angleDiff p) * (Circle.exp (a.angleDiff p) * a) := by
+            rw [← mul_assoc, ← Circle.exp_add, sub_add_cancel]
+          _ = Circle.exp (a.angleDiff q - a.angleDiff p) * p := by rw [Circle.exp_angleDiff_mul]
+      calc
+        p.angleDiff q = p.angleDiff (Circle.exp (a.angleDiff q - a.angleDiff p) * p) :=
+          congrArg p.angleDiff hrel
+        _ = _ := angleDiff_exp_mul (sub_pos.mpr hpq)
+          (lt_of_le_of_lt (sub_le_self _ (Circle.angleDiff_nonneg _ _)) (Circle.angleDiff_lt_two_pi _ _))
+    have hlt := angleDiff_lt_of_isClockwise3 hag h hx hz hy
+    rw [hangle (hxy.trans hyz), hangle hxy] at hlt
+    linarith
+
+/-- Two banks parametrised from the same end give opposite orders
+around their common disc. Only internal new-bank feet are needed for
+the two crossing tests in the bridge schedule. -/
+theorem exists_ear_band_crossing_order (Γ : GraphDrawing G EuclideanPlane) (hV : V(G).Finite)
+    {L : Set EuclideanPlane} (hL : IsClosedDisc L)
+    {α β : unitInterval → EuclideanPlane} (hαβ : IsTwoArcs α β)
+    (hbd : range α ∪ range β = discBd L)
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hsV : ∀ j, s j ∈ V(G)) (hrV : ∀ j, r j ∈ V(G))
+    (σ : Fin (p + 1) → unitInterval) (ρ : Fin (q + 1) → unitInterval)
+    (hσ : StrictMono σ) (hρ : StrictMono ρ)
+    (hs : ∀ j, α (σ j) = vertexPt Γ (s j)) (hr : ∀ j, β (ρ j) = vertexPt Γ (r j)) :
+    ∃ (Ω : CyclicPerm V) (ζ : Circle ≃ₜ subBd L),
+      Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L} ∧
+      DrawingAgreesWithOArcHomeo Γ Ω (subBd L) ζ ∧
+      (∀ {i j a b}, i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q →
+        i < j → b < a → Ω.Crosses (r i) (s a) (r j) (s b)) ∧
+      ∀ {i a b c}, i ≠ 0 → i ≠ Fin.last q → a < b → b < c →
+        Ω.Crosses (s a) (s c) (r i) (s b) := by
+  obtain ⟨u, v, huv, hu, hv, hcover⟩ := circle_two_arcs' (1 : Circle)
+    (show Real.pi ∈ Ioo 0 (2 * Real.pi) from ⟨Real.pi_pos, by linarith [Real.pi_pos]⟩)
+  obtain ⟨ζ, hζ⟩ := two_arc_boundary_chart hL huv hcover hαβ hbd
+  obtain ⟨Ω, hΩ, hag⟩ := exists_disc_boundary_order Γ hV hL ζ
+  let a : Circle := 1
+  let x (i : Fin (p + 1)) := u (σ i)
+  let y (i : Fin (q + 1)) := v (ρ i)
+  have hx i : (ζ (x i)).val ∈ graphDrawingVertexSet Γ (s i) :=
+    (mem_vertexSet_iff Γ (hsV i)).mpr ((hζ _).1.trans (hs i))
+  have hy i : (ζ (y i)).val ∈ graphDrawingVertexSet Γ (r i) :=
+    (mem_vertexSet_iff Γ (hrV i)).mpr ((hζ _).2.trans (hr i))
+  have hsbar i : s i ∈ Ω.bar := hΩ.symm ▸ ⟨hsV i, fun z hz => by
+    rw [(mem_vertexSet_iff Γ (hsV i)).mp hz, ← (mem_vertexSet_iff Γ (hsV i)).mp (hx i)]
+    exact (subBd_eq_discBd_plane hL).trans (frontier_eq_discBd_plane hL).symm ▸ (ζ (x i)).property⟩
+  have hrbar i : r i ∈ Ω.bar := hΩ.symm ▸ ⟨hrV i, fun z hz => by
+    rw [(mem_vertexSet_iff Γ (hrV i)).mp hz, ← (mem_vertexSet_iff Γ (hrV i)).mp (hy i)]
+    exact (subBd_eq_discBd_plane hL).trans (frontier_eq_discBd_plane hL).symm ▸ (ζ (y i)).property⟩
+  have hxang i : a.angleDiff (x i) = (σ i).val * Real.pi := by
+    change a.angleDiff (u (σ i)) = _
+    rw [hu, mul_comm (1 : Circle)]
+    by_cases h : σ i = 0
+    · rw [h]
+      change (1 : Circle).angleDiff (Circle.exp (0 * Real.pi) * 1) = 0 * Real.pi
+      simpa only [zero_mul, Circle.exp_zero, one_mul] using
+        (show (1 : Circle).angleDiff 1 = 0 from circleCoordFrom_self 1)
+    · have hpos : 0 < (σ i).val :=
+        lt_of_le_of_ne (σ i).property.1 (fun he => h (Subtype.ext he.symm))
+      have hle := (σ i).property.2
+      exact angleDiff_exp_mul (mul_pos hpos Real.pi_pos) (by nlinarith [Real.pi_pos])
+  have hyang i (hi₀ : i ≠ 0) (hi₁ : i ≠ Fin.last q) :
+      a.angleDiff (y i) = 2 * Real.pi - (ρ i).val * (2 * Real.pi - Real.pi) := by
+    change a.angleDiff (v (ρ i)) = _
+    rw [hv, mul_comm (1 : Circle)]
+    have hi := hρ (lt_of_le_of_ne (Fin.zero_le _) hi₀.symm)
+    have hi' := hρ (lt_of_le_of_ne (Fin.le_last _) hi₁)
+    have h0 : 0 < (ρ i).val := lt_of_le_of_lt (ρ 0).property.1 hi
+    have h1 : (ρ i).val < 1 := lt_of_lt_of_le hi' (ρ (Fin.last q)).property.2
+    exact angleDiff_exp_mul
+      (by nlinarith [Real.pi_pos, mul_pos (sub_pos.mpr h1) Real.pi_pos])
+      (by nlinarith [mul_pos h0 Real.pi_pos])
+  have hxx {i j} (hij : i < j) : a.angleDiff (x i) < a.angleDiff (x j) := by
+    rw [hxang, hxang]
+    exact mul_lt_mul_of_pos_right (hσ hij) Real.pi_pos
+  have hxy j i (hi₀ : i ≠ 0) (hi₁ : i ≠ Fin.last q) :
+      a.angleDiff (x j) < a.angleDiff (y i) := by
+    rw [hxang, hyang i hi₀ hi₁]
+    have h1 : (ρ i).val < 1 :=
+      lt_of_lt_of_le (hρ (lt_of_le_of_ne (Fin.le_last _) hi₁)) (ρ (Fin.last q)).property.2
+    nlinarith [mul_pos (sub_pos.mpr h1) Real.pi_pos, (σ j).property.2, Real.pi_pos]
+  have hcross {u₁ u₂ u₃ u₄ : V} {z₁ z₂ z₃ z₄ : Circle}
+      (h₁ : u₁ ∈ Ω.bar) (h₂ : u₂ ∈ Ω.bar) (h₃ : u₃ ∈ Ω.bar) (h₄ : u₄ ∈ Ω.bar)
+      (hz₁ : (ζ z₁).val ∈ graphDrawingVertexSet Γ u₁)
+      (hz₂ : (ζ z₂).val ∈ graphDrawingVertexSet Γ u₂)
+      (hz₃ : (ζ z₃).val ∈ graphDrawingVertexSet Γ u₃)
+      (hz₄ : (ζ z₄).val ∈ graphDrawingVertexSet Γ u₄)
+      (h₁₂ : a.angleDiff z₁ < a.angleDiff z₂) (h₂₃ : a.angleDiff z₂ < a.angleDiff z₃)
+      (h₃₄ : a.angleDiff z₃ < a.angleDiff z₄) : Ω.Crosses u₁ u₃ u₂ u₄ := by
+    have h123 := clockwise_triple_of_angles Γ hag h₁ h₂ h₃ hz₁ hz₂ hz₃ h₁₂ h₂₃
+    have h134 := clockwise_triple_of_angles Γ hag h₁ h₃ h₄ hz₁ hz₃ hz₄ (h₁₂.trans h₂₃) h₃₄
+    have h341 := Ω.isClockwise3_rotate h134
+    have h123' := Ω.isClockwise3_iff.mp h123
+    have h341' := Ω.isClockwise3_iff.mp h341
+    apply Ω.crosses_iff_interval.mpr
+    exact Or.inl ⟨⟨⟨h₂, fun h => h.elim h123'.1.symm h123'.2.2.1⟩, h123⟩,
+      ⟨⟨h₄, fun h => h.elim h341'.1.symm h341'.2.2.1⟩, h341⟩⟩
+  refine ⟨Ω, ζ, hΩ, hag, ?_, ?_⟩
+  · intro i j k l hi₀ hi₁ hj₀ hj₁ hij hlk
+    have hy' : a.angleDiff (y j) < a.angleDiff (y i) := by
+      rw [hyang i hi₀ hi₁, hyang j hj₀ hj₁]
+      have h := mul_lt_mul_of_pos_right (show (ρ i).val < (ρ j).val from hρ hij)
+        (show 0 < 2 * Real.pi - Real.pi by linarith [Real.pi_pos])
+      linarith
+    exact (hcross (hsbar l) (hsbar k) (hrbar j) (hrbar i) (hx l) (hx k) (hy j) (hy i)
+      (hxx hlk) (hxy k j hj₀ hj₁) hy').symm.swap_left.swap_right
+  · intro i j k l hi₀ hi₁ hjk hkl
+    exact (hcross (hsbar j) (hsbar k) (hsbar l) (hrbar i) (hx j) (hx k) (hx l) (hy i)
+      (hxx hjk) (hxx hkl) (hxy l i hi₀ hi₁)).swap_right
+
+private theorem ear_bank_crosses_of_angles (Γ : GraphDrawing G EuclideanPlane) (hV : V(G).Finite)
+    {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (φ : Circle ≃ₜ subBd D) (ψ : Circle ≃ₜ subBd (D ∪ L)) {a b : Circle} (hab : a ≠ b)
+    (hA : ∀ z, (φ z).val ∈ A ↔ z ∈ circleOpenArc a b ∪ {a, b})
+    (hc : ∀ z, (ψ z).val ∈ c ↔ z ∈ circleOpenArc a b ∪ {a, b})
+    (hends : ({(φ a).val, (φ b).val} : Set EuclideanPlane) = {x, y})
+    (ha : (φ a).val = (ψ a).val) (hb : (φ b).val = (ψ b).val)
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hsV : ∀ j, s j ∈ V(G)) (hrV : ∀ j, r j ∈ V(G))
+    (z : Fin (p + 1) → Circle) (z' : Fin (q + 1) → Circle)
+    (hza : ∀ j, (φ (z j)).val ∈ A) (hzc : ∀ j, (ψ (z' j)).val ∈ c)
+    (hz : ∀ j, (φ (z j)).val = vertexPt Γ (s j))
+    (hz' : ∀ j, (ψ (z' j)).val = vertexPt Γ (r j))
+    (hα : StrictMono fun j => a.angleDiff (z j)) (hβ : StrictMono fun j => a.angleDiff (z' j)) :
+    ∃ (Ω : CyclicPerm V) (ζ : Circle ≃ₜ subBd L),
+      Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L} ∧
+      DrawingAgreesWithOArcHomeo Γ Ω (subBd L) ζ ∧
+      (∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q →
+        i < j → l < k → Ω.Crosses (r i) (s k) (r j) (s l)) ∧
+      ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j < k → k < l →
+        Ω.Crosses (s j) (s l) (r i) (s k) := by
+  obtain ⟨u, hu, huangle, hu₀, hu₁, hur⟩ := bank_parameterizes hab
+  let α (t : unitInterval) := (φ (u t)).val
+  let β (t : unitInterval) := (ψ (u t)).val
+  have hαi : Function.Injective α := fun _ _ h => hu.2 (φ.injective (Subtype.ext h))
+  have hβi : Function.Injective β := fun _ _ h => hu.2 (ψ.injective (Subtype.ext h))
+  have hAα : range α = A := by
+    ext z
+    constructor
+    · rintro ⟨t, rfl⟩
+      exact (hA _).mpr (hur ▸ mem_range_self t)
+    · intro hz
+      let w : subBd D := ⟨z, (subBd_eq_discBd_plane H.disc₀).symm ▸ H.A_subset hz⟩
+      have hw : (φ (φ.symm w)).val = z := congrArg Subtype.val (φ.apply_symm_apply w)
+      obtain ⟨t, ht⟩ := hur.symm ▸ (hA _).mp (hw.symm ▸ hz)
+      exact ⟨t, (congrArg (fun j => (φ j).val) ht).trans hw⟩
+  have hcβ : range β = c := by
+    ext z
+    constructor
+    · rintro ⟨t, rfl⟩
+      exact (hc _).mpr (hur ▸ mem_range_self t)
+    · intro hz
+      let w : subBd (D ∪ L) := ⟨z, (subBd_eq_discBd_plane H.discW).symm ▸ H.bdW.symm ▸ Or.inr hz⟩
+      have hw : (ψ (ψ.symm w)).val = z := congrArg Subtype.val (ψ.apply_symm_apply w)
+      obtain ⟨t, ht⟩ := hur.symm ▸ (hc _).mp (hw.symm ▸ hz)
+      exact ⟨t, (congrArg (fun j => (ψ j).val) ht).trans hw⟩
+  have h₀ : β 0 = α 0 := by simpa only [α, β, hu₀] using ha.symm
+  have h₁ : β 1 = α 1 := by simpa only [α, β, hu₁] using hb.symm
+  have htwo : IsTwoArcs α β := by
+    refine ⟨⟨continuous_subtype_val.comp (φ.continuous.comp hu.1), hαi⟩,
+      ⟨continuous_subtype_val.comp (ψ.continuous.comp hu.1), hβi⟩, h₀, h₁, ?_⟩
+    intro s t h
+    have hm : α s ∈ ({α 0, α 1} : Set EuclideanPlane) := by
+      have hm' := H.inter_c ⟨h ▸ hcβ ▸ mem_range_self t,
+        discBd_subset _ (H.A_subset (hAα ▸ mem_range_self s))⟩
+      simpa only [α, hu₀, hu₁, hends] using hm'
+    rcases hm with hm | hm
+    · exact Or.inl ⟨hαi hm, hβi (h.symm.trans (hm.trans h₀.symm))⟩
+    · exact Or.inr ⟨hαi hm, hβi (h.symm.trans (hm.trans h₁.symm))⟩
+  have hchoose (z : Circle) (hz : z ∈ circleOpenArc a b ∪ {a, b}) :
+      ∃ t : unitInterval, u t = z := show z ∈ range u from hur.symm ▸ hz
+  choose σ hσ using fun j => hchoose (z j) ((hA _).mp (hza j))
+  choose ρ hρ using fun j => hchoose (z' j) ((hc _).mp (hzc j))
+  have hσmono : StrictMono σ := by
+    intro i j hij
+    have h := hα hij
+    change a.angleDiff (z i) < a.angleDiff (z j) at h
+    rw [← hσ i, ← hσ j, huangle, huangle] at h
+    change (σ i).val < (σ j).val
+    exact lt_of_mul_lt_mul_right h (Circle.angleDiff_nonneg _ _)
+  have hρmono : StrictMono ρ := by
+    intro i j hij
+    have h := hβ hij
+    change a.angleDiff (z' i) < a.angleDiff (z' j) at h
+    rw [← hρ i, ← hρ j, huangle, huangle] at h
+    change (ρ i).val < (ρ j).val
+    exact lt_of_mul_lt_mul_right h (Circle.angleDiff_nonneg _ _)
+  apply exists_ear_band_crossing_order Γ hV H.disc htwo (by rw [hAα, hcβ, H.bdL])
+    s r hsV hrV σ ρ hσmono hρmono
+  · intro j
+    change (φ (u (σ j))).val = _
+    rw [hσ, hz]
+  · intro j
+    change (ψ (u (ρ j))).val = _
+    rw [hρ, hz']
 
 private theorem bank_link_no_intermediate_foot (Γ : GraphDrawing G EuclideanPlane)
     {F c : Set EuclideanPlane} (ψ : Circle ≃ₜ F) {a b : Circle} (hab : a ≠ b)
@@ -284,7 +580,17 @@ theorem exists_aligned_ear_enumerations (Γ : GraphDrawing G EuclideanPlane) (hV
       (∀ e j k, j < k → G.IsLink e (w j) (w k) → graphDrawingEdgeSet Γ e ⊆ c →
         j.val + 1 = k.val) ∧
       n - p.val = m - q.val ∧
-      ∀ j k, p ≤ j → q ≤ k → j.val - p.val = k.val - q.val → t j = w k := by
+      (∀ j k, p ≤ j → q ≤ k → j.val - p.val = k.val - q.val → t j = w k) ∧
+      ∃ (ΩL : CyclicPerm V) (ζ : Circle ≃ₜ subBd L),
+        ΩL.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L} ∧
+        DrawingAgreesWithOArcHomeo Γ ΩL (subBd L) ζ ∧
+        let s := t ∘ Fin.castLE (Nat.succ_le_of_lt p.isLt)
+        let r := w ∘ Fin.castLE (Nat.succ_le_of_lt q.isLt)
+        ΩL.bar = range s ∪ range r ∧
+        (∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q.val → j ≠ 0 → j ≠ Fin.last q.val →
+          i < j → l < k → ΩL.Crosses (r i) (s k) (r j) (s l)) ∧
+        ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q.val → j < k → k < l →
+          ΩL.Crosses (s j) (s l) (r i) (s k) := by
   obtain ⟨a, b, hab, hpairs, hA⟩ := exists_circle_arc_of_ear_bank H φ
   obtain ⟨ψ, hψ, hfix, hc⟩ := exists_boundary_param_after_ear H hφ
   obtain ⟨Ω', hΩ', hag'⟩ := exists_disc_boundary_order Γ hV H.discW ψ
@@ -393,8 +699,202 @@ theorem exists_aligned_ear_enumerations (Γ : GraphDrawing G EuclideanPlane) (hV
       (fun z hz => subBd_eq_discBd_plane H.discW ▸ H.bdW.symm ▸ Or.inr hz)
       (fun z => (hc z).trans (hA z)) he hec H.line.isCompact.isClosed (hwV l)
       (hz' j) (hz' k) (hz' l) (hβ hjl) (hβ hlk)
+  let is := Fin.castLE (Nat.succ_le_of_lt p.isLt)
+  let ir := Fin.castLE (Nat.succ_le_of_lt q.isLt)
+  have hsle (j : Fin (p.val + 1)) : is j ≤ p := Nat.le_of_lt_succ j.isLt
+  have hrle (j : Fin (q.val + 1)) : ir j ≤ q := Nat.le_of_lt_succ j.isLt
+  obtain ⟨ΩL, ζ, hΩL, hagL, hcross₁, hcross₂⟩ :=
+    ear_bank_crosses_of_angles Γ hV H φ ψ hab hA (fun z => (hc z).trans (hA z)) hpairs
+      (hfix _ (hB (Or.inl rfl))).symm (hfix _ (hB (Or.inr rfl))).symm
+      (t ∘ is) (w ∘ ir) (fun j => htV _) (fun j => hwV _) (z ∘ is) (z' ∘ ir)
+      (fun j => (hz _).symm ▸ (hta _).mpr (hsle j)) (fun j => (hz' _).symm ▸ (hwc' _).mpr (hrle j))
+      (fun _ => hz _) (fun _ => hz' _) (fun _ _ h => hα h) (fun _ _ h => hβ h)
+  have hbL : ΩL.bar = range (t ∘ is) ∪ range (w ∘ ir) := by
+    have hfront : frontier L = A ∪ c := (frontier_eq_discBd_plane H.disc).trans H.bdL
+    ext v
+    rw [hΩL]
+    constructor
+    · rintro ⟨hv, hvL⟩
+      have hpt := hvL ((mem_vertexSet_iff Γ hv).mpr rfl)
+      rcases show vertexPt Γ v ∈ A ∪ c from hfront ▸ hpt with ha | hc'
+      · have hvΩ : v ∈ Ω.bar := hΩ.symm ▸ ⟨hv, fun z hz =>
+          (mem_vertexSet_iff Γ hv).mp hz ▸ (frontier_eq_discBd_plane H.disc₀).symm ▸ H.A_subset ha⟩
+        obtain ⟨j, rfl⟩ := htr.symm ▸ hvΩ
+        exact Or.inl ⟨⟨j.val, Nat.lt_succ_of_le ((hta j).mp ha)⟩, rfl⟩
+      · have hvΩ : v ∈ Ω'.bar := hΩ'.symm ▸ ⟨hv, fun z hz =>
+          (mem_vertexSet_iff Γ hv).mp hz ▸ (frontier_eq_discBd_plane H.discW).symm ▸ H.bdW.symm ▸ Or.inr hc'⟩
+        obtain ⟨j, rfl⟩ := hwr.symm ▸ hvΩ
+        exact Or.inr ⟨⟨j.val, Nat.lt_succ_of_le ((hwc' j).mp hc')⟩, rfl⟩
+    · rintro (⟨j, rfl⟩ | ⟨j, rfl⟩)
+      · exact ⟨htV _, fun _ hz => (mem_vertexSet_iff Γ (htV _)).mp hz ▸
+          hfront.symm ▸ Or.inl ((hta _).mpr (hsle j))⟩
+      · exact ⟨hwV _, fun _ hz => (mem_vertexSet_iff Γ (hwV _)).mp hz ▸
+          hfront.symm ▸ Or.inr ((hwc' _).mpr (hrle j))⟩
   exact ⟨n, m, t, w, p, q, Ω', ψ, hψ, hag', hΩ', ht, htr, htc, hw, hwr, hwc,
-    hpt, hqt, ht₀.trans hw₀.symm, htApt, hta, hwc', hadj, hsize, htail⟩
+    hpt, hqt, ht₀.trans hw₀.symm, htApt, hta, hwc', hadj, hsize, htail,
+    ΩL, ζ, hΩL, hagL, hbL, hcross₁, hcross₂⟩
+
+private theorem exists_ear_bank_graphs (Γ : GraphDrawing G EuclideanPlane)
+    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (hR : IsClosedDisc R)
+    {C : Graph V E} (hC : IsGraphCircuit G C) (hbd : discBd R = graphDrawingSubgraphU Γ C)
+    (hc : c ⊆ discBd R) (hfeet : {x, y} ⊆ Γ.drawing.V)
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hs : Function.Injective s) (hr : Function.Injective r)
+    (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
+    (hends : ({vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))} : Set EuclideanPlane) = {x, y})
+    (hsA : ∀ j, vertexPt Γ (s j) ∈ A)
+    (hrc : range r = {v ∈ V(G) | vertexPt Γ v ∈ c})
+    (hadj : ∀ e j k, j < k → G.IsLink e (r j) (r k) → graphDrawingEdgeSet Γ e ⊆ c →
+      j.val + 1 = k.val)
+    {Ω : CyclicPerm V} {ζ : Circle ≃ₜ subBd L}
+    (hΩ : Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L})
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω (subBd L) ζ) :
+    ∃ (T : Society V E) (P : Graph V E),
+      T.G = graphInDisc Γ L ∧ T.Ω = Ω ∧ BandPathsIntersect T ∧
+      P ≤ G ∧ c = graphDrawingSubgraphU Γ P ∧ V(P) = range r ∧
+      (∀ i j, s i = r j → (i = 0 ∧ j = 0) ∨ (i = Fin.last p ∧ j = Fin.last q)) ∧
+      ∀ e ∈ E(P), ∃ k : Fin (q + 1), ∀ v, T.G.Inc e v →
+        ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val) := by
+  obtain ⟨_, _, P, hPC, hP, _, _, hcP⟩ := ring_subpath_of_bank Γ hC hR hbd hc H.ne H.line hfeet
+  obtain ⟨T, hTG, hTΩ, hT⟩ := exists_disc_band Γ hV hE H.disc hΩ hag
+  have hRV : V(P) = range r := by
+    rw [hrc]
+    exact subset_antisymm (fun v hv => ⟨hP.le.vertexSet_mono hv, hcP ▸ vertexPt_mem_subgraphU Γ hv hP.le⟩)
+      (fun v hv => mem_vertexSet_of_vertexPt_mem Γ hP.le hv.1 (hcP ▸ hv.2))
+  have hrv (i : Fin (q + 1)) : r i ∈ V(G) := (hrc ▸ mem_range_self i :
+    r i ∈ {v ∈ V(G) | vertexPt Γ v ∈ c}).1
+  have hrpt : Function.Injective (fun i => vertexPt Γ (r i)) :=
+    fun i j h => hr (vertexPt_injOn Γ (hrv i) (hrv j) h)
+  have hcommon (i : Fin (p + 1)) (j : Fin (q + 1)) (h : s i = r j) :
+      (i = 0 ∧ j = 0) ∨ (i = Fin.last p ∧ j = Fin.last q) := by
+    have hjc : vertexPt Γ (r j) ∈ c := (hrc ▸ mem_range_self j :
+      r j ∈ {v ∈ V(G) | vertexPt Γ v ∈ c}).2
+    have hjD := discBd_subset D (H.A_subset (h ▸ hsA i))
+    rcases (show vertexPt Γ (r j) ∈ {vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))}
+        from hends.symm ▸ H.inter_c ⟨hjc, hjD⟩) with h₀ | h₁
+    · obtain rfl := hrpt h₀
+      exact Or.inl ⟨hs (h.trans hfirst.symm), rfl⟩
+    · obtain rfl := hrpt h₁
+      exact Or.inr ⟨hs (h.trans hlast.symm), rfl⟩
+  have hTG' : T.G ≤ G := hTG ▸ graphInDisc_le Γ L
+  have hRE (e : E) (he : e ∈ E(P)) : ∃ k : Fin (q + 1), ∀ v, T.G.Inc e v →
+      ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val) := by
+    obtain ⟨u, v, huv⟩ := P.exists_isLink_of_mem_edgeSet he
+    obtain ⟨i, rfl⟩ := hRV ▸ huv.left_mem
+    obtain ⟨j, rfl⟩ := hRV ▸ huv.right_mem
+    have hg := huv.mono hP.le
+    have hec : graphDrawingEdgeSet Γ e ⊆ c :=
+      hcP ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he
+    have hinc (w : V) (hw : T.G.Inc e w) : w = r i ∨ w = r j :=
+      (isLink_iff_inc.mp hg).2.2 w (hw.mono hTG')
+    rcases lt_or_gt_of_ne (fun h => hsimple.ne_of_isLink hg (congrArg r h)) with hij | hji
+    · refine ⟨j, fun w hw => ?_⟩
+      rcases hinc w hw with rfl | rfl
+      · exact ⟨i, rfl, Or.inr (hadj e i j hij hg hec)⟩
+      · exact ⟨j, rfl, Or.inl rfl⟩
+    · refine ⟨i, fun w hw => ?_⟩
+      rcases hinc w hw with rfl | rfl
+      · exact ⟨i, rfl, Or.inl rfl⟩
+      · exact ⟨j, rfl, Or.inr (hadj e j i hji hg.symm hec)⟩
+  exact ⟨T, P, hTG, hTΩ, hT, hP.le, hcP, hRV, hcommon, hRE⟩
+
+/-- A contained ear's ordered banks give a schedule for its entire
+drawn graph, with a two-vertex bound on literal neighbouring bag
+intersections. The chart can have either orientation. -/
+theorem schedule_contained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
+    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (hR : IsClosedDisc R) (hLR : L ⊆ R) (hn : IsNormal Γ D)
+    {C : Graph V E} (hC : IsGraphCircuit G C) (hbd : discBd R = graphDrawingSubgraphU Γ C)
+    (hc : c ⊆ discBd R) (hfeet : {x, y} ⊆ Γ.drawing.V)
+    (hconv : ∀ {Q : Graph V E} {u v : V}, IsGraphPathWithEnds G Q u v → u ≠ v →
+      V(Q) ∩ V(C) = {u, v} → Disjoint E(Q) E(C) → graphDrawingSubgraphU Γ Q ⊆ R →
+      Disjoint D (graphDrawingSubgraphU Γ Q) → False)
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hs : Function.Injective s) (hr : Function.Injective r)
+    (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
+    (hends : ({vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))} : Set EuclideanPlane) = {x, y})
+    (hsA : ∀ j, vertexPt Γ (s j) ∈ A)
+    (hrc : range r = {v ∈ V(G) | vertexPt Γ v ∈ c})
+    (hadj : ∀ e j k, j < k → G.IsLink e (r j) (r k) → graphDrawingEdgeSet Γ e ⊆ c →
+      j.val + 1 = k.val)
+    {Ω : CyclicPerm V} {ζ : Circle ≃ₜ subBd L}
+    (hΩ : Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L})
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω (subBd L) ζ) (hbar : Ω.bar = range s ∪ range r)
+    (hcross₁ : ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q →
+      i < j → l < k → Ω.Crosses (r i) (s k) (r j) (s l))
+    (hcross₂ : ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j < k → k < l →
+      Ω.Crosses (s j) (s l) (r i) (s k)) :
+    ∃ (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
+      Monotone b ∧ b (Fin.last q) = Fin.last p ∧ a.CoversEdges (graphInDisc Γ L) ∧
+      (∀ k, k ∈ a.slots (r k)) ∧
+      (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
+      (∀ k, (a.traversers V(graphInDisc Γ L) k).ncard ≤ 2) ∧
+      a.traversers V(graphInDisc Γ L) (Fin.last q) = ∅ ∧
+      ∀ j, j ≠ j + 1 →
+        {v ∈ V(graphInDisc Γ L) | j ∈ a.slots v ∧ j + 1 ∈ a.slots v}.ncard ≤ 2 := by
+  obtain ⟨T, P, hTG, hTΩ, hT, hP, hcP, hRV, hcommon, hRE⟩ :=
+    exists_ear_bank_graphs Γ hV hE hsimple H hR hC hbd hc hfeet s r hs hr hfirst hlast hends
+      hsA hrc hadj hΩ hag
+  obtain ⟨b, a, hb, hbLast, hcover, hroot, hport, hload, hzero, _⟩ :=
+    schedule_contained_ear Γ H hR hLR hn hC.1 hP hbd hc hcP hconv hT hTG
+      (hTΩ.symm ▸ hΩ) s r hs hr (hTΩ.symm ▸ hbar) hfirst hlast hcommon
+      (fun i₀ i₁ j₀ j₁ hij hkl _ => hTΩ.symm ▸ hcross₁ i₀ i₁ j₀ j₁ hij hkl)
+      (fun i₀ i₁ hjk hkl _ => hTΩ.symm ▸ hcross₂ i₀ i₁ hjk hkl) hRV hends hRE
+  refine ⟨b, a, hb, hbLast, hTG ▸ hcover, hroot, hport, hTG ▸ hload, hTG ▸ hzero, ?_⟩
+  exact hTG ▸ adjacent_bag_intersections_le a T.finite_V hzero hload
+
+/-- The schedule of a retained exterior ear charges each selected old
+port either at the initial slot or through a path from the new bank. -/
+theorem schedule_retained_ear_from_banks (Γ : GraphDrawing G EuclideanPlane)
+    (hV : V(G).Finite) (hE : E(G).Finite) (hsimple : IsSimpleGraph G)
+    {ι : Type*} {D R : Set EuclideanPlane} {I : Set ι}
+    {c L A B : ι → Set EuclideanPlane} {x y : ι → EuclideanPlane}
+    (F : EarFamily D I c L A B x y) (hD : IsClosedDisc D) (hR : IsClosedDisc R)
+    (hn : IsNormal Γ D) (hRc : R ⊆ D ∪ ⋃ j ∈ I, L j) (hc : ∀ j ∈ I, c j ⊆ discBd R)
+    {i : ι} (hi : i ∈ I) {C : Graph V E} (hC : IsGraphCircuit G C)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hfeet : {x i, y i} ⊆ Γ.drawing.V)
+    (hconv : ∀ {Q : Graph V E} {u v : V}, IsGraphPathWithEnds G Q u v → u ≠ v →
+      V(Q) ∩ V(C) = {u, v} → Disjoint E(Q) E(C) → graphDrawingSubgraphU Γ Q ⊆ R →
+      Disjoint D (graphDrawingSubgraphU Γ Q) → False)
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hs : Function.Injective s) (hr : Function.Injective r)
+    (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
+    (hends : ({vertexPt Γ (r 0), vertexPt Γ (r (Fin.last q))} : Set EuclideanPlane) = {x i, y i})
+    (hsA : ∀ j, vertexPt Γ (s j) ∈ A i)
+    (hrc : range r = {v ∈ V(G) | vertexPt Γ v ∈ c i})
+    (hadj : ∀ e j k, j < k → G.IsLink e (r j) (r k) → graphDrawingEdgeSet Γ e ⊆ c i →
+      j.val + 1 = k.val)
+    {Ω : CyclicPerm V} {ζ : Circle ≃ₜ subBd (L i)}
+    (hΩ : Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier (L i)})
+    (hag : DrawingAgreesWithOArcHomeo Γ Ω (subBd (L i)) ζ) (hbar : Ω.bar = range s ∪ range r)
+    (hcross₁ : ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q →
+      i < j → l < k → Ω.Crosses (r i) (s k) (r j) (s l))
+    (hcross₂ : ∀ {i j k l}, i ≠ 0 → i ≠ Fin.last q → j < k → k < l →
+      Ω.Crosses (s j) (s l) (r i) (s k)) :
+    ∃ (P : Graph V E) (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
+      P ≤ G ∧ c i = graphDrawingSubgraphU Γ P ∧ V(P) = range r ∧
+      Monotone b ∧ b (Fin.last q) = Fin.last p ∧ a.CoversEdges (graphInDisc Γ (L i)) ∧
+      (∀ k, k ∈ a.slots (r k)) ∧
+      (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
+      (∀ k, (a.traversers V(graphInDisc Γ (L i)) k).ncard ≤ 2) ∧
+      a.traversers V(graphInDisc Γ (L i)) (Fin.last q) = ∅ ∧
+      ∀ k, k ≠ Fin.last q → b k = 0 ∨
+        ∃ j Q, j ≠ 0 ∧ j ≠ Fin.last q ∧ j ≤ k ∧
+          IsGraphPathWithEnds (graphInDisc Γ (L i)) Q (r j) (s (b k)) ∧
+          V(Q) ⊆ (V(graphInDisc Γ (L i)) \ Ω.bar) ∪ {r j, s (b k)} ∧ Disjoint E(Q) E(P) := by
+  obtain ⟨T, P, hTG, hTΩ, hT, hP, hcP, hRV, hcommon, hRE⟩ :=
+    exists_ear_bank_graphs Γ hV hE hsimple (F.ear i hi) hR hC hbd (hc i hi) hfeet
+      s r hs hr hfirst hlast hends hsA hrc hadj hΩ hag
+  obtain ⟨b, a, hb, hbLast, hcover, hroot, hport, hload, hzero, hreach⟩ :=
+    schedule_retained_ear Γ F hD hR hn hRc hc hi hC.1 hP hbd hcP hconv hT hTG
+      (hTΩ.symm ▸ hΩ) s r hs hr (hTΩ.symm ▸ hbar) hfirst hlast hcommon
+      (fun i₀ i₁ j₀ j₁ hij hkl _ => hTΩ.symm ▸ hcross₁ i₀ i₁ j₀ j₁ hij hkl)
+      (fun i₀ i₁ hjk hkl _ => hTΩ.symm ▸ hcross₂ i₀ i₁ hjk hkl) hRV hends hRE
+  exact ⟨P, b, a, hP, hcP, hRV, hb, hbLast, hTG ▸ hcover, hroot, hport,
+    hTG ▸ hload, hTG ▸ hzero, hTG ▸ hTΩ ▸ hreach⟩
 
 /-- When the new bank follows a ring, every consecutive pair on the
 enumerated bank is joined by an edge drawn along that bank. -/
