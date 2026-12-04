@@ -326,7 +326,7 @@ theorem exists_shortcut_for_deep_return {V E : Type} {G : Graph V E}
   · exact ⟨e, he, not_mem_edgeSet_of_endpoint_mem_disjoint_family
       (fun j => (hC j).1) hdis hlink hl hn⟩
 
-private theorem reroute_prescribed_ends {V E : Type} {G P T Q : Graph V E}
+theorem reroute_prescribed_ends {V E : Type} {G P T Q : Graph V E}
     {a b x y : V} (hP : IsGraphPathWithEnds G P a b)
     (hT : IsGraphPathWithEnds G T x y) (hTP : T ≤ P) (hQ : IsGraphPathWithEnds G Q x y) :
     ∃ P', IsGraphPathWithEnds G P' a b ∧ V(P') ⊆ V(P) ∪ V(Q) ∧

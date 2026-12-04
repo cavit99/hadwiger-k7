@@ -21,15 +21,11 @@ namespace Paper2.ExtLinkages
 open Graph Set GraphMinor GraphMinor.GM06 GraphMinor.GM09 GraphMinor.Surface
 open Topology
 
-/-- A return of one linkage path to the inner boundary, with its pocket
-inside the outer disc. -/
-structure LinkageReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N)
-    {r : ℕ} (F : Fin r → Graph V E) where
-  index : Fin r
+/-- A path returning to the inner boundary, with its pocket in the outer disc. -/
+structure InnerReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N) where
   graph : Graph V E
   a : V
   b : V
-  sub : graph ≤ F index
   path : IsGraphPathWithEnds N.G graph a b
   ne : a ≠ b
   a_mem : a ∈ N.Ω₀.bar
@@ -41,6 +37,34 @@ structure LinkageReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N)
   ear : EarData D.Δ₀ (graphDrawingSubgraphU D.Γ graph) pocket nearArc farArc
     (vertexPt D.Γ a) (vertexPt D.Γ b)
   pocket_inside : pocket ⊆ D.Δ
+
+/-- A return lying on one path of a linkage. -/
+structure LinkageReturn {V E : Type} {N : Neighborhood V E} (D : Presentation N)
+    {r : ℕ} (F : Fin r → Graph V E) extends InnerReturn D where
+  index : Fin r
+  sub : graph ≤ F index
+
+/-- A nonempty family of returns has one whose pocket is minimal under
+inclusion. There are only finitely many underlying annular paths, and
+the drawing of each path determines its pocket. -/
+theorem exists_minimal_inner_return {V E : Type} {N : Neighborhood V E}
+    {D : Presentation N} (hclean : IsCleanPresentation D) (valid : InnerReturn D → Prop)
+    (hex : ∃ P, valid P) :
+    ∃ P, valid P ∧ ∀ Q, valid Q → Q.pocket ⊆ P.pocket → P.pocket ⊆ Q.pocket := by
+  let pockets (R : Graph V E) : Set (Set EuclideanPlane) :=
+    {L | ∃ P : InnerReturn D, P.graph = R ∧ P.pocket = L}
+  have unique (R : Graph V E) : (pockets R).Subsingleton := by
+    rintro _ ⟨P, hP, rfl⟩ _ ⟨Q, hQ, rfl⟩
+    have hd : graphDrawingSubgraphU D.Γ P.graph = graphDrawingSubgraphU D.Γ Q.graph :=
+      congrArg (graphDrawingSubgraphU D.Γ) (hP.trans hQ.symm)
+    exact subset_antisymm
+      (Q.ear.subset_of_open_subset P.ear (sdiff_subset.trans (hd ▸ Q.ear.c_subset_L)))
+      (P.ear.subset_of_open_subset Q.ear (sdiff_subset.trans (hd.symm ▸ P.ear.c_subset_L)))
+  have hfinite : (InnerReturn.pocket '' {P : InnerReturn D | valid P}).Finite := by
+    refine (hclean.finite_subgraphs.biUnion fun R _ => (unique R).finite).subset ?_
+    rintro _ ⟨P, _, rfl⟩
+    exact mem_iUnion₂.mpr ⟨P.graph, P.path.le, ⟨P, rfl, rfl⟩⟩
+  exact hfinite.exists_minimalFor' InnerReturn.pocket _ hex
 
 private theorem path_drop_first {V E : Type} {G P : Graph V E} {a b : V}
     (hP : IsGraphPathWithEnds G P a b) (hne : a ≠ b) :
@@ -80,35 +104,30 @@ private theorem connected_ring {V E : Type} {G C : Graph V E} (h : IsGraphCircui
       ((vertexSet_walkSubgraph W).trans hV.symm) ((edgeSet_walkSubgraph W).trans hE.symm)
   exact heq ▸ GM03.graphConnected_walkSubgraph W
 
-/-- A bounded-treewidth host has a minimum linkage whose clean returns
-meet none of the rings of index at least twice the width bound.
-Rings here are numbered from zero, starting at the inner boundary. -/
-theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
-    {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
-    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hcomp : S.IsComposition S₀ N)
+/-- In bounded treewidth a family of returns cannot continue nesting
+inside each other's pockets through too many rings. The extension
+hypothesis can be supplied by an edge-minimal linkage or forest. -/
+theorem bounded_width_returns_of_nested_extensions {V : Type} [Finite V] {G : SimpleGraph V}
+    {N : Neighborhood V (Sym2 V)} (hNG : N.G ≤ Graph.ofSimpleGraph G)
     {D : Presentation N} (hclean : IsCleanPresentation D)
-    {s r w : ℕ} {C : Fin s → Graph V (Sym2 V)} (hC : N.IsNest D C)
+    {s w : ℕ} {C : Fin s → Graph V (Sym2 V)} (hC : N.IsNest D C)
     (K : Fin s → Set EuclideanPlane) (hK : ∀ j, IsClosedDisc (K j))
     (hbd : ∀ j, discBd (K j) = graphDrawingSubgraphU D.Γ (C j))
-    (hinner : ∀ j, D.Δ₀ ⊆ interior (K j)) (houter : ∀ j, Disjoint V(C j) N.Ω.bar)
+    (hinner : ∀ j, D.Δ₀ ⊆ interior (K j))
     (hnest : ∀ j k : Fin s, j < k → K j ⊆ interior (K k))
     (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
-    (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
-    (hex : ∃ F : Fin r → Graph V (Sym2 V),
-      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
-      Pairwise (fun i j => Disjoint V(F i) V(F j))) :
-    ∃ F : Fin r → Graph V (Sym2 V),
-      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
-      Pairwise (fun i j => Disjoint V(F i) V(F j)) ∧
-      ∀ (P : LinkageReturn D F) (j : Fin s), 2 * w ≤ j.val → Disjoint V(P.graph) V(C j) := by
+    (admissible : InnerReturn D → Prop)
+    (hstep : ∀ (P : InnerReturn D), admissible P → ∀ (j : Fin s) {v : V},
+      v ∈ V(P.graph) → vertexPt D.Γ v ∉ K j →
+      ∃ Q : InnerReturn D, admissible Q ∧ (V(Q.graph) ∩ V(C j)).Nonempty ∧
+        Q.pocket ⊆ P.pocket ∧ Q.pocket \ D.Δ₀ ⊆ interior P.pocket) :
+    ∀ P : InnerReturn D, admissible P → ∀ j : Fin s, 2 * w ≤ j.val →
+      Disjoint V(P.graph) V(C j) := by
   classical
-  obtain ⟨F, hF, hd, hstep⟩ := exists_linkage_with_nested_returns hcomp hclean hC a b ha hb hex
-  refine ⟨F, hF, hd, ?_⟩
-  intro P j hj
+  intro P hp j hj
   by_contra hn
   obtain ⟨q, hqP, hqC⟩ := not_disjoint_iff_nonempty_inter.mp hn
-  let R := LinkageReturn D F
-  have hNG := hcomp.1.1.2.1.trans hSG
+  let R := InnerReturn D
   have onRing (k : Fin s) (v : V) (hv : v ∈ V(C k)) : vertexPt D.Γ v ∈ discBd (K k) :=
     hbd k ▸ vertexPt_mem_subgraphU D.Γ hv (hC.1 k).1
   have hCi (k : Fin s) : Disjoint V(C k) N.Ω₀.bar := by
@@ -148,7 +167,7 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
     rintro (rfl | rfl)
     · exact disjoint_left.mp (hCi l) hzC T.a_mem
     · exact disjoint_left.mp (hCi l) hzC T.b_mem
-  have chains (n : ℕ) : ∀ (T : R) (k : Fin s), w + n ≤ k.val →
+  have chains (n : ℕ) : ∀ (T : R), admissible T → ∀ (k : Fin s), w + n ≤ k.val →
       (V(T.graph) ∩ V(C k)).Nonempty →
       ∃ M : Fin (n + 1) → R, (∀ t, (M t).pocket ⊆ T.pocket) ∧
         Pairwise (fun t u => Disjoint
@@ -157,7 +176,7 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
           ((V((M t).graph) \ {(M t).a, (M t).b}) ∩ V(C ⟨l.val, hl⟩)).Nonempty := by
     induction n with
     | zero =>
-      intro T k hk hmeet
+      intro T hAdm k hk hmeet
       obtain ⟨v, hvT, hvk⟩ := hmeet
       refine ⟨fun _ => T, fun _ => Subset.rfl, ?_, ?_⟩
       · intro t u h
@@ -168,16 +187,12 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
           have := l.isLt
           omega) v hvT hvk⟩
     | succ n ih =>
-      intro T k hk hmeet
+      intro T hAdm k hk hmeet
       obtain ⟨v, hvT, hvk⟩ := hmeet
       let l : Fin s := ⟨k.val - 1, by have := k.isLt; omega⟩
       have hl : l < k := show k.val - 1 < k.val by omega
-      obtain ⟨i, _, Q, x, y, hQF, hmeetQ, hQ, hxy, hx, hy, hQd, L, A, B, hear, hLT, hLi⟩ :=
-        hstep T.index l T.path T.sub hvT (earlier hl hvk) (hK l) (hbd l) (hinner l)
-          (houter l) T.pocket_inside T.ear
-      let U : R := ⟨i, Q, x, y, hQF, hQ, hxy, hx, hy, hQd, L, A, B, hear,
-        hLT.trans T.pocket_inside⟩
-      obtain ⟨M, hML, hdis, hM⟩ := ih U l (show w + n ≤ k.val - 1 by omega) hmeetQ
+      obtain ⟨U, hU, hmeetQ, hLT, hLi⟩ := hstep T hAdm l hvT (earlier hl hvk)
+      obtain ⟨M, hML, hdis, hM⟩ := ih U hU l (show w + n ≤ k.val - 1 by omega) hmeetQ
       have hfirst : ∀ u, Disjoint (V(T.graph) \ {T.a, T.b})
           (V((M u).graph) \ {(M u).a, (M u).b}) := by
         intro u
@@ -200,7 +215,7 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
         exact ⟨hi, meet_before T (l := ⟨i.val, hi⟩) (show i.val ≤ k.val by
           have := i.isLt
           omega) v hvT hvk⟩
-  obtain ⟨M, _, hMd, hMeet⟩ := chains w P j (by omega) ⟨q, hqP, hqC⟩
+  obtain ⟨M, _, hMd, hMeet⟩ := chains w P hp j (by omega) ⟨q, hqP, hqC⟩
   have hwS : w < s := by have := j.isLt; omega
   let k (l : Fin (w + 1)) : Fin s := ⟨l.val, l.isLt.trans_le hwS⟩
   let R₁ (l : Fin (w + 1)) := V(C (k l))
@@ -223,6 +238,44 @@ theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
       exact ⟨z, hz₂, hz₁⟩)
   rw [min_self] at hh
   exact (Nat.not_succ_le_self w) (hh.trans hwidth)
+
+/-- A bounded-treewidth host has a minimum linkage whose clean returns
+meet none of the rings of index at least twice the width bound.
+Rings here are numbered from zero, starting at the inner boundary. -/
+theorem bounded_width_clean_returns {V : Type} [Finite V] {G : SimpleGraph V}
+    {S S₀ : Society V (Sym2 V)} {N : Neighborhood V (Sym2 V)}
+    (hSG : S.G ≤ Graph.ofSimpleGraph G) (hcomp : S.IsComposition S₀ N)
+    {D : Presentation N} (hclean : IsCleanPresentation D)
+    {s r w : ℕ} {C : Fin s → Graph V (Sym2 V)} (hC : N.IsNest D C)
+    (K : Fin s → Set EuclideanPlane) (hK : ∀ j, IsClosedDisc (K j))
+    (hbd : ∀ j, discBd (K j) = graphDrawingSubgraphU D.Γ (C j))
+    (hinner : ∀ j, D.Δ₀ ⊆ interior (K j)) (houter : ∀ j, Disjoint V(C j) N.Ω.bar)
+    (hnest : ∀ j k : Fin s, j < k → K j ⊆ interior (K k))
+    (hwidth : GM10.treeWidthPlusOne (asHypergraph G) ≤ w)
+    (a b : Fin r → V) (ha : ∀ i, a i ∈ N.Ω.bar) (hb : ∀ i, b i ∈ N.Ω.bar)
+    (hex : ∃ F : Fin r → Graph V (Sym2 V),
+      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
+      Pairwise (fun i j => Disjoint V(F i) V(F j))) :
+    ∃ F : Fin r → Graph V (Sym2 V),
+      (∀ i, IsGraphPathWithEnds S.G (F i) (a i) (b i) ∧ V(F i) ∩ N.Ω.bar = {a i, b i}) ∧
+      Pairwise (fun i j => Disjoint V(F i) V(F j)) ∧
+      ∀ (P : LinkageReturn D F) (j : Fin s), 2 * w ≤ j.val → Disjoint V(P.graph) V(C j) := by
+  classical
+  obtain ⟨F, hF, hd, hstep⟩ := exists_linkage_with_nested_returns hcomp hclean hC a b ha hb hex
+  refine ⟨F, hF, hd, ?_⟩
+  let admissible (T : InnerReturn D) : Prop := ∃ i, T.graph ≤ F i
+  have hs : ∀ (P : InnerReturn D), admissible P → ∀ (j : Fin s) {v : V},
+      v ∈ V(P.graph) → vertexPt D.Γ v ∉ K j →
+      ∃ Q : InnerReturn D, admissible Q ∧ (V(Q.graph) ∩ V(C j)).Nonempty ∧
+        Q.pocket ⊆ P.pocket ∧ Q.pocket \ D.Δ₀ ⊆ interior P.pocket := by
+    rintro P ⟨i, hi⟩ j v hv hvo
+    obtain ⟨l, _, Q, x, y, hQF, hmeetQ, hQ, hxy, hx, hy, hQd, L, A, B, hear, hLT, hLi⟩ :=
+      hstep i j P.path hi hv hvo (hK j) (hbd j) (hinner j) (houter j) P.pocket_inside P.ear
+    exact ⟨⟨Q, x, y, hQ, hxy, hx, hy, hQd, L, A, B, hear, hLT.trans P.pocket_inside⟩,
+      ⟨l, hQF⟩, hmeetQ, hLT, hLi⟩
+  intro P j hj
+  exact bounded_width_returns_of_nested_extensions (hcomp.1.1.2.1.trans hSG) hclean hC
+    K hK hbd hinner hnest hwidth admissible hs P.toInnerReturn ⟨P.index, P.sub⟩ j hj
 
 /-- The middle part of a linkage path between its first and last inner
 contacts avoids the rings excluded by the clean-return bound. This lets
@@ -290,8 +343,8 @@ theorem middle_path_avoids_retained_ring {V E : Type} {S S₀ : Society V E}
     rw [hear.bdL]
     exact union_subset (fun z hz => D.Δ₀_subset_Δ (Surface.discBd_subset _ (hear.A_subset hz))) hline
   have hLD : L ⊆ D.Δ := subset_of_discBd_subset D.isClosedDisc_Δ hear.disc hbd
-  let T : LinkageReturn D F := ⟨i, Q, x, y, hQM.trans hMF, hQ, hxy, hx, hy, hQd,
-    L, C, B, hear, hLD⟩
+  let T : LinkageReturn D F := ⟨⟨Q, x, y, hQ, hxy, hx, hy, hQd, L, C, B, hear, hLD⟩,
+    i, hQM.trans hMF⟩
   exact disjoint_left.mp (hNo T) ((le_subgraphUnion_left hU.le hW.le).vertexSet_mono hU.left_mem) hqK
 
 end Paper2.ExtLinkages

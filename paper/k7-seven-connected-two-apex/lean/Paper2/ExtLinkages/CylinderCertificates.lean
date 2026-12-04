@@ -310,6 +310,28 @@ private def numberedBags {rails junctions : ℕ}
     List (CappedCylinderVertex rails junctions) :=
   (L[i.val]?.getD []).map certificateVertex
 
+/-- Initial ends of the four bumps and the connector, with a separate
+rail for each connector end. A Boolean records whether that end occurs
+after the initial end of its neighbouring bump. -/
+def gapDoublecrossLeft (first second : Bool) : Fin 5 → Fin 10 :=
+  ![if first then 0 else 1, 2, if second then 5 else 6, 7, if first then 1 else 0]
+
+/-- Final ends in the same ten-rail numbering. -/
+def gapDoublecrossRight (second : Bool) : Fin 5 → Fin 10 :=
+  ![3, 4, 8, 9, if second then 6 else 5]
+
+/-- The connector can use either of the two slots at each gap. The bags
+expand the first and fifth columns of the eight-rail certificate. -/
+theorem gap_doublecross_cylinder_certificate (first second : Bool) :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      (List.ofFn fun i => (gapDoublecrossLeft first second i, gapDoublecrossRight second i))) := by
+  refine minor_of_lists _ (numberedBags [
+    (if first then [1, 0] else [0, 1]) ++ [3, 13],
+    [2, 12, 11, 22, 10, 21, 19, 20, 29], [4, 14],
+    (if second then [6, 5] else [5, 6]) ++ [8, 18, 28, 27],
+    [9, 7, 17, 16, 15], [23, 24, 26, 25]]) ?_ ?_ ?_ <;>
+    cases first <;> cases second <;> decide
+
 /-- The gridlet with its shared terminal retained as a rail. -/
 theorem shared_toe_gridlet_certificate :
     IsMinor (clique 6) (cappedCylinder (rails := 7) (junctions := 0)
@@ -394,5 +416,45 @@ theorem split_neck_turtle_certificate (a b : Fin 4) (h : a.val % 2 ≠ b.val % 2
   change IsMinor (clique 6) (cappedCylinder _)
   refine minor_of_lists _ (numberedBags (splitTurtleBags a b)) ?_ ?_ ?_ <;>
     fin_cases a <;> fin_cases b <;> first | exact (h (by decide)).elim | decide
+
+
+/-- A single-neck turtle with two separate far boundary attachments
+flanking the leg ends. -/
+theorem single_neck_turtle_boundary_ends_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      [(1, 3), (2, 4), (6, 9), (8, 0), (7, 5)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [18, 8, 0, 1, 3], [27, 26, 28, 25, 24, 29, 23, 20, 21, 22, 10, 11, 12, 2],
+    [4, 5], [19, 9, 6], [17, 7], [16, 15, 14, 13]]) ?_ ?_ ?_ <;> decide
+
+
+/-- A noncrossed split neck with opposite body starts and a reversed
+pair of far attachments, one on a leg and one on the boundary. -/
+theorem split_neck_turtle_one_leg_reversed_ends_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 10) (junctions := 0)
+      [(0, 8), (1, 3), (2, 5), (4, 6), (7, 9)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [8, 3, 11, 1, 0], [12, 5, 2], [25, 24, 14, 4], [7, 6],
+    [13, 26, 27, 28, 29, 23, 22, 21, 20, 10, 19, 9], [18, 17, 16, 15]]) ?_ ?_ ?_ <;> decide
+
+/-- Three consecutive crosses cap a cylinder with twelve rails. -/
+theorem three_consecutive_crosses_cylinder_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 12) (junctions := 0)
+      [(0, 2), (1, 3), (4, 6), (5, 7), (8, 10), (9, 11)]) := by
+  refine minor_of_lists _ (numberedBags [
+    [23, 2, 9, 11, 0], [12, 10, 22, 34, 35, 24, 26, 25, 13, 1], [6, 4, 3],
+    [16, 17, 8, 7, 5], [15, 14], [21, 20, 33, 32, 31, 27, 28, 29, 30, 19, 18]]) ?_ ?_ ?_ <;> decide
+
+/-- The rim meets the first four leg toes, then the neck start, the
+body start, and the neck end. The cap retains both leg attachments
+and the common junction of the body paths. -/
+def oppositeLegForkCap : List (Fin (7 + 3) × Fin (7 + 3)) :=
+  [(0, 7), (7, 2), (1, 8), (8, 3), (4, 6), (5, 9), (9, 7), (9, 8)]
+
+theorem opposite_leg_fork_cylinder_certificate :
+    IsMinor (clique 6) (cappedCylinder (rails := 7) (junctions := 3) oppositeLegForkCap) := by
+  refine minor_of_lists _ (numberedBags [
+    [18, 19, 20, 6, 14, 7, 0], [8, 22, 1], [21, 2], [4, 3],
+    [13, 23, 12, 5], [15, 11, 16, 17, 10, 9]]) ?_ ?_ ?_ <;> decide
 
 end Paper2.ExtLinkages

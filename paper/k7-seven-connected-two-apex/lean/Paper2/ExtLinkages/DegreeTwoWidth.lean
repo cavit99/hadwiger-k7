@@ -59,7 +59,7 @@ theorem treeWidthLE_restore_degree_two [Finite V] {G : (⊤ : SimpleGraph V).Sub
   | none => exact (ncard_insert_le v _).trans (Nat.add_le_add_right (hd.trans (le_max_left _ _)) 1)
   | some t => exact (hwidth t).trans (Nat.add_le_add_right (le_max_right _ _) 1)
 
-private theorem neighbour_card_eliminate_le [Finite V] {G : (⊤ : SimpleGraph V).Subgraph}
+theorem neighbour_card_eliminate_le [Finite V] {G : (⊤ : SimpleGraph V).Subgraph}
     {v x : V} (hd : (G.neighborSet v).ncard ≤ 2) :
     ((eliminateVertex G v).neighborSet x).ncard ≤ (G.neighborSet x).ncard := by
   classical

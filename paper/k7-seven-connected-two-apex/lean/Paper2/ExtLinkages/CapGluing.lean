@@ -2,7 +2,9 @@ module
 
 public import Paper2.ExtLinkages.CylinderCertificates
 public import Paper2.RootedCylinderMinor
+public import GraphMinor.GM09.Defs
 import Paper2.HandoffLifting
+import Paper2.ExtLinkages.SubdivisionMinor
 
 /-! Assemble the three-ring cap minors while preserving the individual
 attachment vertices on the innermost rim. -/
@@ -11,7 +13,7 @@ attachment vertices on the innermost rim. -/
 
 namespace Paper2.ExtLinkages
 
-open Set SimpleGraph
+open Set Graph SimpleGraph GraphMinor.GM09
 
 /-- The cap alone, indexed first by its attachments on the rim and then by
 the interior junctions. -/
@@ -133,6 +135,75 @@ theorem cappedCylinder_minor_of_models {V : Type} {G : SimpleGraph V} {r j : ℕ
       obtain ⟨x, hx, y, hy, hxy⟩ := B.contact ⟨hne, Or.inr he⟩
       exact ⟨x, Or.inr ((hcap _).symm ▸ hx), y, Or.inr ((hcap _).symm ▸ hy), hxy⟩
 
+/-- Attach a cap to a rooted ring-grid model inside a prescribed set.
+Only the nominated attachment vertices are shared with that set. -/
+theorem minor_of_cap_on_rooted_model {V U : Type} {G : SimpleGraph V} {F : SimpleGraph U}
+    {r j : ℕ} {S : Set V} {edges : List (Fin (r + j) × Fin (r + j))}
+    (R : MinorModel (ringGrid 3 r) G) (B : MinorModel (capGraph edges) G)
+    (foot : Fin r → V) (hRroot : ∀ i, foot i ∈ R.bag (toLex (0, i)))
+    (hsub : ∀ k, R.bag k ⊆ S)
+    (hroot : ∀ i : Fin r, B.bag (i.castAdd j) ∩ S = {foot i})
+    (hinside : ∀ i : Fin j, Disjoint (B.bag (i.natAdd r)) S)
+    (certificate : IsMinor F (cappedCylinder edges)) : IsMinor F G := by
+  have hroot' (i : Fin r) : foot i ∈ B.bag (i.castAdd j) := by
+    have hx : foot i ∈ B.bag (i.castAdd j) ∩ S := by
+      rw [hroot]
+      exact mem_singleton _
+    exact hx.1
+  apply certificate.trans
+  apply cappedCylinder_minor_of_models R B (fun i => ⟨foot i, hRroot i, hroot' i⟩)
+  intro i
+  refine Fin.addCases (motive := fun i => ∀ k, capVertex i ≠ Sum.inl k →
+    Disjoint (R.bag k) (B.bag i)) ?_ ?_ i
+  · intro a k hne
+    rw [Set.disjoint_left]
+    intro x hxR hxB
+    have hx : x ∈ B.bag (a.castAdd j) ∩ S := ⟨hxB, hsub k hxR⟩
+    rw [hroot] at hx
+    rcases hx with rfl
+    exact Set.disjoint_left.mp (R.disjoint (fun he => hne ((capVertex_castAdd a).trans (congrArg Sum.inl he.symm))))
+      hxR (hRroot a)
+  · intro a k _
+    exact (hinside a).symm.mono_left (hsub k)
+
+/-- Glue a subdivided cap directly to a rooted three-ring model. The
+subdivision may have interior junctions. Every nominated rim attachment
+keeps its branch and all other cap vertices stay away from the model. -/
+theorem minor_of_subdivided_cap_on_rooted_model
+    {V U : Type} {G : SimpleGraph V} {F : SimpleGraph U} {r j : ℕ} [Nonempty (Fin (r + j))]
+    {X S : Set V} {edges : List (Fin (r + j) × Fin (r + j))}
+    (R : MinorModel (ringGrid 3 r) G) (hR : ∀ k, R.bag k ⊆ S)
+    (c : Fin (r + j) → V) (hc : Function.Injective c) (hcX : ∀ i, c i ∈ X)
+    (foot : Fin r → V) (hf : ∀ i, c (i.castAdd j) = foot i)
+    (hroot : ∀ i, foot i ∈ R.bag (toLex (0, i))) (hXS : X ∩ S ⊆ range foot)
+    (P : (capGraph edges).edgeSet → Graph V (Sym2 V)) (hX : ∀ e, V(P e) ⊆ X)
+    (hP : ∀ e : (capGraph edges).edgeSet, ∃ a b, e.val = s(a, b) ∧
+      IsGraphPathWithEnds (Graph.ofSimpleGraph G) (P e) (c a) (c b) ∧
+      V(P e) ∩ range c = {c a, c b})
+    (hd : ∀ e f : (capGraph edges).edgeSet, e ≠ f → V(P e) ∩ V(P f) ⊆ range c)
+    (certificate : IsMinor F (cappedCylinder edges)) : IsMinor F G := by
+  obtain ⟨B, hBroot, hsub⟩ := model_of_subdivision_with_centres c hc hcX P hX hP hd
+  have hB (i : Fin (r + j)) {z : V} (hz : z ∈ B.bag i) (hS : z ∈ S) :
+      ∃ k : Fin r, i = k.castAdd j ∧ z = foot k := by
+    obtain ⟨k, rfl⟩ := hXS ⟨hsub i hz, hS⟩
+    refine ⟨k, ?_, rfl⟩
+    by_contra hn
+    exact Set.disjoint_left.mp (B.disjoint hn) hz (hf k ▸ hBroot (k.castAdd j))
+  refine minor_of_cap_on_rooted_model R B foot hroot hR ?_ ?_ certificate
+  · intro i
+    refine subset_antisymm ?_ (singleton_subset_iff.mpr ⟨hf i ▸ hBroot _, hR _ (hroot i)⟩)
+    rintro z ⟨hz, hS⟩
+    obtain ⟨k, he, rfl⟩ := hB _ hz hS
+    have hik : i = k := Fin.ext (congrArg (fun z : Fin (r + j) => z.val) he)
+    exact mem_singleton_iff.mpr (congrArg foot hik.symm)
+  · intro i
+    refine Set.disjoint_left.mpr (fun z hz hS => ?_)
+    obtain ⟨k, he, _⟩ := hB _ hz hS
+    have hval := congrArg Fin.val he
+    change r + i.val = k.val at hval
+    have := k.isLt
+    omega
+
 /-- Attach a cap to the nominated portals of a three-ring cylinder and
 lift any of the finite cap certificates. -/
 theorem minor_of_cap_on_rooted_cylinder {V U : Type} {G : SimpleGraph V} {F : SimpleGraph U}
@@ -142,25 +213,6 @@ theorem minor_of_cap_on_rooted_cylinder {V U : Type} {G : SimpleGraph V} {F : Si
     (hinside : ∀ i : Fin j, Disjoint (B.bag (i.natAdd r)) P.core.verts)
     (certificate : IsMinor F (cappedCylinder edges)) : IsMinor F G := by
   obtain ⟨R, hRroot, _, hsub⟩ := P.rooted_ring_grid (r := 2)
-  have hroot' (i : Fin r) : P.portal 0 i ∈ B.bag (i.castAdd j) := by
-    have hx : P.portal 0 i ∈ B.bag (i.castAdd j) ∩ P.core.verts := by
-      rw [hroot]
-      exact mem_singleton _
-    exact hx.1
-  apply certificate.trans
-  apply cappedCylinder_minor_of_models R B (fun i => ⟨P.portal 0 i, hRroot i, hroot' i⟩)
-  intro i
-  refine Fin.addCases (motive := fun i => ∀ k, capVertex i ≠ Sum.inl k →
-    Disjoint (R.bag k) (B.bag i)) ?_ ?_ i
-  · intro a k hne
-    rw [Set.disjoint_left]
-    intro x hxR hxB
-    have hx : x ∈ B.bag (a.castAdd j) ∩ P.core.verts := ⟨hxB, hsub k hxR⟩
-    rw [hroot] at hx
-    rcases hx with rfl
-    exact Set.disjoint_left.mp (R.disjoint (fun he => hne ((capVertex_castAdd a).trans (congrArg Sum.inl he.symm))))
-      hxR (hRroot a)
-  · intro a k _
-    exact (hinside a).symm.mono_left (hsub k)
+  exact minor_of_cap_on_rooted_model R B (P.portal 0) hRroot hsub hroot hinside certificate
 
 end Paper2.ExtLinkages
