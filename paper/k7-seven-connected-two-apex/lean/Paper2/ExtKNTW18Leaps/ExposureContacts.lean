@@ -1046,11 +1046,10 @@ private theorem obstruction_of_central_boundary_bumps
       hAB.symm hBK hBJ hBI hAK hAJ hAI hJK.symm hIK.symm hIJ.symm hy hx
 
 
-/-- Two disjoint frame paths with ordered sources on the crossing bump
-cannot both reach the interior region of a leap of length at least four
-without producing a society obstruction. The target may lie on either
-open boundary strip or anywhere on a middle bump. -/
-theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+/-- Two disjoint, ordered central attachments give an obstruction if
+their ends lie on middle bumps, or if some middle bump avoids both ends. -/
+theorem Leap.obstruction_of_ordered_central_contacts_with_retained_bump
+    {k : ℕ} (L : Leap S k) (hk : 3 ≤ k)
     {X Y R Q : Graph V E} {x x' y y' : V}
     (hX : IsGraphPathWithEnds (L.path 0) X (L.left 0) x)
     (hY : IsGraphPathWithEnds (L.path 0) Y (L.right 0) x')
@@ -1064,12 +1063,14 @@ theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (h
       ∃ j, 1 < j ∧ j < Fin.last k ∧ y ∈ V(L.path j))
     (hy' : y' ∈ S.Ω.interval (L.left 1) (L.left (Fin.last k)) ∪
         S.Ω.interval (L.right (Fin.last k)) (L.right 1) ∨
-      ∃ j, 1 < j ∧ j < Fin.last k ∧ y' ∈ V(L.path j)) :
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y' ∈ V(L.path j))
+    (hreserve : (¬ ((∃ j, 1 < j ∧ j < Fin.last k ∧ y ∈ V(L.path j)) ∧
+        (∃ j, 1 < j ∧ j < Fin.last k ∧ y' ∈ V(L.path j)))) →
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y ∉ V(L.path j) ∧ y' ∉ V(L.path j)) :
     HasSocietyObstruction S := by
   let i : Fin (k + 1) := 1
   let l := Fin.last k
   let j₂ : Fin (k + 1) := ⟨2, by omega⟩
-  let j₃ : Fin (k + 1) := ⟨3, by omega⟩
   let B := S.Ω.interval (L.left i) (L.left l) ∪ S.Ω.interval (L.right l) (L.right i)
   let U := ⋃ r, V(L.path r)
   let F := S.Ω.bar ∪ U
@@ -1080,9 +1081,6 @@ theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (h
   have hi : 0 < i := by change 0 < i.val; omega
   have h2i : i < j₂ := by change i.val < 2; omega
   have h2l : j₂ < l := by simp [j₂, l, Fin.lt_def]; omega
-  have h3i : i < j₃ := by change i.val < 3; omega
-  have h3l : j₃ < l := by simp [j₃, l, Fin.lt_def]; omega
-  have hj₂₃ : j₂ ≠ j₃ := fun h => by cases congrArg Fin.val h
   have hil := h2i.trans h2l
   have h0l := hi.trans hil
   have in_bumps {r : Fin (k + 1)} : V(L.path r) ⊆ U := fun _ h => mem_iUnion.mpr ⟨r, h⟩
@@ -1129,16 +1127,7 @@ theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (h
   · obtain ⟨⟨j, hij, hjl, h⟩, ⟨t, hit, htl, h'⟩⟩ := hm
     exact L.obstruction_of_middle_bump_contacts hi hij hjl hit htl hX hY hXY hR hQ hRQ h h' hRint hQint
   have hout : y ∉ U ∨ y' ∉ U := (not_and_or.mp hm).imp (outside hy) (outside hy')
-  have choose_untouched (w : V) : ∃ j, i < j ∧ j < l ∧ w ∉ V(L.path j) := by
-    by_cases hw : w ∈ V(L.path j₂)
-    · exact ⟨j₃, h3i, h3l, fun hw' => Set.disjoint_left.mp (L.disjoint hj₂₃) hw hw'⟩
-    · exact ⟨j₂, h2i, h2l, hw⟩
-  obtain ⟨j, hij, hjl, hJy, hJy'⟩ : ∃ j, i < j ∧ j < l ∧ y ∉ V(L.path j) ∧ y' ∉ V(L.path j) := by
-    rcases hout with ho | ho
-    · obtain ⟨j, h₁, h₂, h₃⟩ := choose_untouched y'
-      exact ⟨j, h₁, h₂, fun h => ho (in_bumps h), h₃⟩
-    · obtain ⟨j, h₁, h₂, h₃⟩ := choose_untouched y
-      exact ⟨j, h₁, h₂, h₃, fun h => ho (in_bumps h)⟩
+  obtain ⟨j, hij, hjl, hJy, hJy'⟩ := hreserve hm
   let Retained := fun r => r = 0 ∨ r = i ∨ r = j ∨ r = l
   have project {w : V} (hw : w ∈ B ∨ Middle w) (hwj : w ∉ V(L.path j)) :
       ∃ (I : Graph V E) (v : V), IsGraphPathWithEnds S.G I w v ∧ V(I) ⊆ F ∧
@@ -1234,6 +1223,45 @@ theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (h
     (hCr h0l.ne' (Or.inr (Or.inr (Or.inr rfl))))
     (L.disjoint hij.ne) (L.disjoint hil.ne) (L.disjoint hjl.ne) hu hv
 
+/-- A leap of length at least four supplies a retained middle bump
+whenever either of the two ordered attachments lands off the middle bumps. -/
+theorem Leap.obstruction_of_ordered_central_contacts {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    {X Y R Q : Graph V E} {x x' y y' : V}
+    (hX : IsGraphPathWithEnds (L.path 0) X (L.left 0) x)
+    (hY : IsGraphPathWithEnds (L.path 0) Y (L.right 0) x')
+    (hXY : Disjoint V(X) V(Y))
+    (hR : IsGraphPathWithEnds S.G R x y) (hQ : IsGraphPathWithEnds S.G Q x' y')
+    (hRQ : Disjoint V(R) V(Q))
+    (hRint : Disjoint (V(R) \ {x, y}) (S.Ω.bar ∪ ⋃ r, V(L.path r)))
+    (hQint : Disjoint (V(Q) \ {x', y'}) (S.Ω.bar ∪ ⋃ r, V(L.path r)))
+    (hy : y ∈ S.Ω.interval (L.left 1) (L.left (Fin.last k)) ∪
+        S.Ω.interval (L.right (Fin.last k)) (L.right 1) ∨
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y ∈ V(L.path j))
+    (hy' : y' ∈ S.Ω.interval (L.left 1) (L.left (Fin.last k)) ∪
+        S.Ω.interval (L.right (Fin.last k)) (L.right 1) ∨
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y' ∈ V(L.path j)) :
+    HasSocietyObstruction S := by
+  apply L.obstruction_of_ordered_central_contacts_with_retained_bump (by omega)
+    hX hY hXY hR hQ hRQ hRint hQint hy hy'
+  intro h
+  let j₂ : Fin (k + 1) := ⟨2, by omega⟩
+  let j₃ : Fin (k + 1) := ⟨3, by omega⟩
+  have h₁ : (1 : Fin (k + 1)).val = 1 := by
+    change 1 % (k + 1) = 1
+    exact Nat.mod_eq_of_lt (by omega)
+  have h₂ : 1 < j₂ ∧ j₂ < Fin.last k := by simp only [Fin.lt_def, h₁, j₂, Fin.val_last]; omega
+  have h₃ : 1 < j₃ ∧ j₃ < Fin.last k := by simp only [Fin.lt_def, h₁, j₃, Fin.val_last]; omega
+  have chooseBump (w : V) : ∃ j, 1 < j ∧ j < Fin.last k ∧ w ∉ V(L.path j) := by
+    by_cases hw : w ∈ V(L.path j₂)
+    · have hne : j₂ ≠ j₃ := fun e => (by decide : (2 : ℕ) ≠ 3) (congrArg Fin.val e)
+      exact ⟨j₃, h₃.1, h₃.2, disjoint_left.mp (L.disjoint hne) hw⟩
+    · exact ⟨j₂, h₂.1, h₂.2, hw⟩
+  rcases not_and_or.mp h with hy | hy'
+  · obtain ⟨j, hi, hj, hn⟩ := chooseBump y'
+    exact ⟨j, hi, hj, fun h => hy ⟨j, hi, hj, h⟩, hn⟩
+  · obtain ⟨j, hi, hj, hn⟩ := chooseBump y
+    exact ⟨j, hi, hj, hn, fun h => hy' ⟨j, hi, hj, h⟩⟩
+
 /-- For a leap of length at least four in an obstruction-free society,
 every two exposure paths to the middle region intersect. -/
 theorem Leap.not_disjoint_central_contacts {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
@@ -1256,5 +1284,32 @@ theorem Leap.not_disjoint_central_contacts {k : ℕ} (L : Leap S k) (hk : 4 ≤ 
   rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact L.obstruction_of_ordered_central_contacts hk hX.symm hY.symm hXY hR hQ hd hRint hQint hy hy'
   · exact L.obstruction_of_ordered_central_contacts hk hY.symm hX.symm hXY.symm hQ hR hd.symm hQint hRint hy' hy
+
+/-- The same disjointness exclusion holds with three ordinary bumps
+when the middle bump avoids both attachment ends. -/
+theorem Leap.not_disjoint_central_contacts_of_retained_bump {k : ℕ} (L : Leap S k) (hk : 3 ≤ k)
+    (hno : ¬ HasSocietyObstruction S) {R Q : Graph V E} {x x' y y' : V}
+    (hx : x ∈ V(L.path 0)) (hx' : x' ∈ V(L.path 0))
+    (hR : IsGraphPathWithEnds S.G R x y) (hQ : IsGraphPathWithEnds S.G Q x' y')
+    (hRint : Disjoint (V(R) \ {x, y}) (S.Ω.bar ∪ ⋃ r, V(L.path r)))
+    (hQint : Disjoint (V(Q) \ {x', y'}) (S.Ω.bar ∪ ⋃ r, V(L.path r)))
+    (hy : y ∈ S.Ω.interval (L.left 1) (L.left (Fin.last k)) ∪
+        S.Ω.interval (L.right (Fin.last k)) (L.right 1) ∨
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y ∈ V(L.path j))
+    (hy' : y' ∈ S.Ω.interval (L.left 1) (L.left (Fin.last k)) ∪
+        S.Ω.interval (L.right (Fin.last k)) (L.right 1) ∨
+      ∃ j, 1 < j ∧ j < Fin.last k ∧ y' ∈ V(L.path j))
+    {j : Fin (k + 1)} (h₁j : 1 < j) (hjk : j < Fin.last k)
+    (hjy : y ∉ V(L.path j)) (hjy' : y' ∉ V(L.path j)) : ¬ Disjoint V(R) V(Q) := by
+  intro hd
+  have hne := neq_of_disjoint_vertices hd hR.left_mem hQ.left_mem
+  obtain ⟨X, Y, _, u, v, huv, hX, hY, _, hXY, _, _⟩ :=
+    path_sections_at_distinct_vertices (L.bump 0).1.1 hx hx' hne
+  apply hno
+  rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact L.obstruction_of_ordered_central_contacts_with_retained_bump hk hX.symm hY.symm hXY
+      hR hQ hd hRint hQint hy hy' (fun _ => ⟨j, h₁j, hjk, hjy, hjy'⟩)
+  · exact L.obstruction_of_ordered_central_contacts_with_retained_bump hk hY.symm hX.symm hXY.symm
+      hQ hR hd.symm hQint hRint hy' hy (fun _ => ⟨j, h₁j, hjk, hjy', hjy⟩)
 
 end Paper2.ExtKNTW18Leaps

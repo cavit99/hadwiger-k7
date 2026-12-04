@@ -22,6 +22,8 @@ theorem shorten_by_sliding_inner_root (A : F.Arcs) (hk : 3 ≤ k + 1)
     (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
     (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hOldWalk : ∀ i, ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2)
     {a c y : V}
     (ha : a ∈ L.augmentationSources) (haB : a ∉ R.targets) (hy : y ∈ R.targets)
@@ -36,12 +38,12 @@ theorem shorten_by_sliding_inner_root (A : F.Arcs) (hk : 3 ≤ k + 1)
       (Λ' : OrderedLinkage S.G M.augmentationSources R'.targets 5),
       M.right 0 = a ∧ (∀ i, i ≠ 0 → M.path i = L.path i) ∧
       M.augmentationSources = L.augmentationSources ∧
-      F'.cycle = F.cycle ∧ F'.tip = F.tip ∧
+      F'.cycle = F.cycle ∧ F'.tip = F.tip ∧ F'.root 2 = F.root 2 ∧
       R'.leftRay = R.leftRay ∧ R'.rightRay = R.rightRay ∧ R'.targets = R.targets ∧
       (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
       Λ'.BridgeChain (F.root 1) y ((F.root 1, c) :: l) ∧
       (∀ i j, Λ'.vertex i j ≠ F.root 1) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
-      (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
+      (∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
         T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   have source₁ : Λ.vertex 1 0 = F.root 1 := by
     apply (R.fromTo hk 1).eq_left_of_mem_X
@@ -298,8 +300,45 @@ theorem shorten_by_sliding_inner_root (A : F.Arcs) (hk : 3 ≤ k + 1)
   refine ⟨M, F', R', ?_⟩
   have hTargets : R'.targets = R.targets := rfl
   rw [hS, hTargets]
-  exact ⟨Λ', hMR, fun i hi => (hrest i hi).1, rfl, rfl, rfl, rfl, rfl, rfl, hΛ',
-    source₁ ▸ hc, fun i j => source₁ ▸ hfree₁ i j, hfree₂, hwalk⟩
+  have hRoot : F'.root 2 = F.root 2 := by
+    change Function.update F.root 1 a 2 = F.root 2
+    exact Function.update_of_ne (by decide : (2 : Fin 3) ≠ 1) _ _
+  refine ⟨Λ', hMR, fun i hi => (hrest i hi).1, rfl, rfl, rfl, hRoot, rfl, rfl, rfl, hΛ',
+    source₁ ▸ hc, fun i j => source₁ ▸ hfree₁ i j, hfree₂, ?_⟩
+  intro i
+  by_cases e : i = 1
+  · subst i
+    obtain ⟨U, hU, _⟩ := exists_walk_walkSubgraph P
+    have hs : U.IsSimple := by change U.support.Nodup; rw [hU]; exact hP
+    have hp : R'.paths 1 = T := by
+      change Function.update F.spoke 1 T 1 = T
+      exact Function.update_self 1 T F.spoke
+    have hr : R'.roots 1 = a := by
+      change Function.update F.root 1 a 1 = a
+      exact Function.update_self 1 a F.root
+    have ht : R'.tips 1 = F.tip 1 := rfl
+    rw [hp, hr, ht, ← hstart, ← hfinish.trans tip₁]
+    exact ⟨U, hs, hU.trans hPorder⟩
+  · have hp : R'.paths i = R.paths i := by
+      fin_cases i
+      · change Function.update F.spoke 1 T 0 = F.spoke 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 1) _ _
+      · exact (e rfl).elim
+      · change Function.update F.spoke 1 T 2 = F.spoke 2
+        exact Function.update_of_ne (by decide : (2 : Fin 3) ≠ 1) _ _
+      · rfl
+      · rfl
+    have hr : R'.roots i = R.roots i := by
+      fin_cases i
+      · change Function.update F.root 1 a 0 = F.root 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 1) _ _
+      · exact (e rfl).elim
+      · exact hRoot
+      · exact hM₁.2.1
+      · exact hM₁.2.2
+    have ht : R'.tips i = R.tips i := by fin_cases i <;> rfl
+    rw [hp, hr, ht, hother i e]
+    exact hOldWalk i
 
 /-- The inner-gap case of the shortest-augmentation reduction. The
 new first bridge misses every ordinary bump after the first one. -/
@@ -307,6 +346,8 @@ theorem shorter_chain_of_source_in_inner_gap (A : F.Arcs) (hk : 3 ≤ k + 1)
     (hno : ¬ HasSocietyObstruction S) (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
     (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hOldWalk : ∀ i, ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2)
     {a b y : V} {l : List (V × V)}
     (ha : a ∈ L.augmentationSources) (haB : a ∉ R.targets) (hy : y ∈ R.targets)
@@ -320,7 +361,7 @@ theorem shorter_chain_of_source_in_inner_gap (A : F.Arcs) (hk : 3 ≤ k + 1)
       (Λ' : OrderedLinkage S.G M.augmentationSources R'.targets 5)
       (c : V) (l' : List (V × V)) (Q : Graph V E),
       ((F.root 1, c) :: l').length < ((a, b) :: l).length ∧
-      F'.cycle = F.cycle ∧ (∀ i, i ≠ 0 → M.path i = L.path i) ∧
+      F'.cycle = F.cycle ∧ F'.root 2 = F.root 2 ∧ (∀ i, i ≠ 0 → M.path i = L.path i) ∧
       F.root 1 ∈ M.augmentationSources ∧ y ∈ R'.targets ∧
       (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
       Λ'.BridgeChain (F.root 1) y ((F.root 1, c) :: l') ∧
@@ -328,7 +369,7 @@ theorem shorter_chain_of_source_in_inner_gap (A : F.Arcs) (hk : 3 ≤ k + 1)
       IsGraphPathWithEnds S.G Q (F.root 1) c ∧
       (∀ z ∈ V(Q), z ≠ F.root 1 → z ≠ c → z ∉ Λ'.frame) ∧
       (∀ i, 1 < i → Disjoint V(Q) V(M.path i)) ∧
-      (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
+      (∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
         T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   have hb := (R.first_bridge_gap_endpoint A hk hno hΛ hc hy hy₁ hfa hfy).2 hg
   rcases l with _ | ⟨⟨s, c⟩, l⟩
@@ -348,15 +389,15 @@ theorem shorter_chain_of_source_in_inner_gap (A : F.Arcs) (hk : 3 ≤ k + 1)
       ((F.root 1, c) :: l).length <
         ((a, Λ.vertex 1 q) :: (Λ.vertex 1 p, c) :: l).length := by simp
   subst b s
-  obtain ⟨M, F', R', Λ', _, hpaths, hS, hC, _, _, _, hB, hΛ', hc', hfa', hfy', hW'⟩ :=
-    R.shorten_by_sliding_inner_root A hk hΛ W hW hinj ha haB hy hg hfa hfy hpq hc hskip
+  obtain ⟨M, F', R', Λ', _, hpaths, hS, hC, _, hRoot, _, _, hB, hΛ', hc', hfa', hfy', hW'⟩ :=
+    R.shorten_by_sliding_inner_root A hk hΛ W hW hOldWalk hinj ha haB hy hg hfa hfy hpq hc hskip
   have hy' : y ∈ R'.targets := hB.symm ▸ hy
   obtain ⟨Q, hQ, hQi⟩ := hc'.paths (F.root 1, c) List.mem_cons_self
   have ha' : F.root 1 ∈ M.augmentationSources := by
     rw [hS, F.root_one]
     rw [L.augmentationSources_eq]
     exact Or.inl (L.bump 0).1.2.2.2
-  refine ⟨M, F', R', Λ', c, l, Q, hlen, hC, hpaths, ha', hy', hΛ', hc', hfa', hfy',
+  refine ⟨M, F', R', Λ', c, l, Q, hlen, hC, hRoot, hpaths, ha', hy', hΛ', hc', hfa', hfy',
     hQ, hQi, ?_, hW'⟩
   intro i hi
   refine Set.disjoint_left.mpr fun z hz hp => ?_

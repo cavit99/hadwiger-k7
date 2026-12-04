@@ -736,7 +736,7 @@ private theorem mirror_last (hk : 3 ≤ k) : mirror (Fin.last k) = 1 := by
 def oppositeFoot (j : Fin (2 * (k + 1))) : Fin (2 * (k + 1)) :=
   ⟨(j.val + (k + 1)) % (2 * (k + 1)), Nat.mod_lt _ (by omega)⟩
 
-private theorem oppositeFoot_left (i : Fin (k + 1)) :
+theorem oppositeFoot_left (i : Fin (k + 1)) :
     oppositeFoot (leapLeft i) = leapRight (mirror i) := by
   apply Fin.ext
   have hil := i.isLt
@@ -748,7 +748,7 @@ private theorem oppositeFoot_left (i : Fin (k + 1)) :
   · rw [Leap.right_val (mirror_ne_zero hi), mirror, Fin.val_neg, ite_eq_right hi]
     omega
 
-private theorem oppositeFoot_right (i : Fin (k + 1)) :
+theorem oppositeFoot_right (i : Fin (k + 1)) :
     oppositeFoot (leapRight i) = leapLeft (mirror i) := by
   apply Fin.ext
   have hil := i.isLt
@@ -1154,6 +1154,43 @@ theorem Arcs.obstruction_of_middle_ray {F : L.CircuitFrame} (A : F.Arcs) (hk : 4
     exact use hP' (fun i => hdis (flipTipIndex i)) ha' (L.flip_middleContact hk₃ hx)
   · exact use hP hdis hal hx
 
+/-- At width three the middle-ray obstruction still applies if both
+attachments avoid the one retained middle bump. -/
+theorem Arcs.obstruction_of_middle_ray_at_width_three {M : Leap S 3}
+    {F : M.CircuitFrame} (A : F.Arcs) {P : Graph V E} {a x : V}
+    (hP : IsFromToPathWithEnds S.G P V(F.cycle) M.ordinaryFrame a x)
+    (hdis : ∀ i, Disjoint V(P) V(F.spoke i)) (hx : M.MiddleContact 1 (Fin.last 3) x)
+    (hroot : F.root 2 ∉ V(M.path 2)) (hx₂ : x ∉ V(M.path 2)) :
+    HasSocietyObstruction S := by
+  have use {N : Leap S 3} {F' : N.CircuitFrame} {A' : F'.Arcs}
+      (hP' : IsFromToPathWithEnds S.G P V(F'.cycle) N.ordinaryFrame a x)
+      (hd' : ∀ i, Disjoint V(P) V(F'.spoke i))
+      (ha' : a ∉ V(A'.left)) (hx' : N.MiddleContact 1 (Fin.last 3) x)
+      (hr' : F'.root 2 ∉ V(N.path 2)) (hx'₂ : x ∉ V(N.path 2)) :
+      HasSocietyObstruction S := by
+    obtain ⟨T, _, Q, H, _, _, _, hpaths, hX, hY, hXY, hQ, hH, hQH, hQf, hHf, hmid⟩ :=
+      A'.right_ordered_attachments (by decide) hP' hd' ha'
+    refine T.obstruction_of_ordered_central_contacts_with_retained_bump (by decide) hY hX hXY.symm
+      hH hQ hQH.symm hHf hQf (hmid _ F'.root_two) (hmid _ hx') (fun _ => ?_)
+    refine ⟨2, by decide, by decide, ?_, ?_⟩
+    · rwa [hpaths 2 (by decide)]
+    · rwa [hpaths 2 (by decide)]
+  by_cases hal : a ∈ V(A.left)
+  · have ha' : a ∉ V((A.flipArcs (by decide)).left) := by
+      intro har
+      have e := A.left_right ⟨hal, har⟩
+      exact Set.disjoint_left.mp (hdis 2) hP.1.left_mem
+        ((show a = F.tip 2 from e).symm ▸ (F.path 2).1.right_mem)
+    have hP' : IsFromToPathWithEnds S.G P V((F.flipFrame (by decide)).cycle) M.flip.ordinaryFrame a x := by
+      rw [M.flip_ordinaryFrame]
+      exact hP
+    have he : M.flip.path 2 = M.path 2 := rfl
+    refine use hP' (fun i => hdis (flipTipIndex i)) ha' (M.flip_middleContact (by decide) hx) ?_ ?_
+    · change F.root 2 ∉ V(M.flip.path 2)
+      rwa [he]
+    · rwa [he]
+  · exact use hP hdis hal hx hroot hx₂
+
 
 /-- Equip a diverse leap with its oriented, indexed circuit frame. -/
 theorem exists_circuitFrame_of_diverse (h : L.IsDiverse) :
@@ -1181,24 +1218,19 @@ theorem exists_circuitFrame_of_diverse (h : L.IsDiverse) :
 /-- A path from the circuit to the ordinary frame, disjoint from the
 three spokes, either meets an extreme bump or reaches one of the two
 boundary intervals beyond the middle region. -/
-theorem extreme_or_boundary_contact (F : L.CircuitFrame) (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S)
-    {Q : Graph V E} {a x : V}
-    (hQ : IsFromToPathWithEnds S.G Q V(F.cycle) L.ordinaryFrame a x)
-    (hdis : ∀ i, Disjoint V(Q) V(F.spoke i)) :
+theorem _root_.Paper2.ExtKNTW18Leaps.Leap.extreme_or_boundary_vertex_of_no_middle
+    (L : Leap S k) (hk : 3 ≤ k) {x : V} (hxF : x ∈ L.ordinaryFrame)
+    (hmid : ¬ L.MiddleContact 1 (Fin.last k) x) :
     x ∈ V(L.path 1) ∨ x ∈ V(L.path (Fin.last k)) ∨
       x ∈ S.Ω.interval (L.right 1) (L.left 1) ∨
       x ∈ S.Ω.interval (L.left (Fin.last k)) (L.right (Fin.last k)) := by
-  obtain ⟨A⟩ := F.exists_arcs
-  have hmid : ¬ L.MiddleContact 1 (Fin.last k) x :=
-    fun hm => hno (A.obstruction_of_middle_ray hk hQ hdis hm)
   by_cases h₁ : x ∈ V(L.path 1)
   · exact Or.inl h₁
   by_cases hk' : x ∈ V(L.path (Fin.last k))
   · exact Or.inr (Or.inl hk')
-  have hk₃ : 3 ≤ k := by omega
-  obtain ⟨h₀₁, h₁k⟩ := first_ordinary_indices hk₃
+  obtain ⟨h₀₁, h₁k⟩ := first_ordinary_indices hk
   have hl₁ : (1 : Fin (k + 1)).val = 1 := Fin.val_one' _ |>.trans (Nat.mod_eq_of_lt (by omega))
-  rcases hQ.right_mem_Y with hx | hx
+  rcases hxF with hx | hx
   · let j := Fin.last k
     have h₀k := h₀₁.trans h₁k
     have clock : S.Ω.IsClockwiseSeq [L.left 1, L.left j, L.right j, L.right 1] :=
@@ -1242,6 +1274,30 @@ theorem extreme_or_boundary_contact (F : L.CircuitFrame) (hk : 4 ≤ k) (hno : �
     have hb := i.val.isLt
     exact (hmid (Or.inr ⟨i.val, by change (1 : Fin (k + 1)).val < i.val.val; omega,
       by change i.val.val < k; omega, hi⟩)).elim
+
+/-- A circuit path with a nonmiddle contact has one of the two
+end placements. -/
+theorem extreme_or_boundary_contact_of_no_middle (F : L.CircuitFrame) (hk : 3 ≤ k)
+    {Q : Graph V E} {a x : V}
+    (hQ : IsFromToPathWithEnds S.G Q V(F.cycle) L.ordinaryFrame a x)
+    (hmid : ¬ L.MiddleContact 1 (Fin.last k) x) :
+    x ∈ V(L.path 1) ∨ x ∈ V(L.path (Fin.last k)) ∨
+      x ∈ S.Ω.interval (L.right 1) (L.left 1) ∨
+      x ∈ S.Ω.interval (L.left (Fin.last k)) (L.right (Fin.last k)) :=
+  L.extreme_or_boundary_vertex_of_no_middle hk hQ.right_mem_Y hmid
+
+/-- The fourth spoke of a diverse leap reaches an extreme ordinary bump
+or one of the two end intervals. -/
+theorem extreme_or_boundary_contact (F : L.CircuitFrame) (hk : 4 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    {Q : Graph V E} {a x : V}
+    (hQ : IsFromToPathWithEnds S.G Q V(F.cycle) L.ordinaryFrame a x)
+    (hdis : ∀ i, Disjoint V(Q) V(F.spoke i)) :
+    x ∈ V(L.path 1) ∨ x ∈ V(L.path (Fin.last k)) ∨
+      x ∈ S.Ω.interval (L.right 1) (L.left 1) ∨
+      x ∈ S.Ω.interval (L.left (Fin.last k)) (L.right (Fin.last k)) := by
+  obtain ⟨A⟩ := F.exists_arcs
+  exact F.extreme_or_boundary_contact_of_no_middle (by omega) hQ
+    (fun h => hno (A.obstruction_of_middle_ray hk hQ hdis h))
 
 /-- The fourth spoke of a diverse leap reaches an extreme ordinary bump
 or one of the two boundary intervals beyond the middle region. -/
@@ -1479,12 +1535,12 @@ private theorem obstruction_of_extreme_connector (N : Leap S 3)
 circuit sections. Retain a middle bump missing the third spoke tip.
 If that tip is a boundary contact, use the side of the connector that
 crosses the retained bump. -/
-theorem Arcs.no_opposite_rays {F : L.CircuitFrame} (A : F.Arcs) (hk : 4 ≤ k)
+theorem Arcs.no_opposite_rays_with_retained_bump {F : L.CircuitFrame} (A : F.Arcs) (hk₃ : 3 ≤ k)
     (hno : ¬ HasSocietyObstruction S) {P Q : Graph V E} {a b x y : V}
     (hP : F.Ray P a x) (hQ : IsFromToPathWithEnds S.G Q V(F.cycle) L.ordinaryFrame b y)
-    (hQdis : ∀ i, Disjoint V(Q) V(F.spoke i)) (hy : y ∈ V(L.path (Fin.last k))) : False := by
+    (hQdis : ∀ i, Disjoint V(Q) V(F.spoke i)) (hy : y ∈ V(L.path (Fin.last k)))
+    {j : Fin (k + 1)} (h₁j : 1 < j) (hjk : j < Fin.last k) (hwj : F.tip 2 ∉ V(L.path j)) : False := by
   apply hno
-  have hk₃ : 3 ≤ k := by omega
   obtain ⟨U, hU, hUc⟩ := A.outside_ray_to_third_tip hk₃ hno hP
   obtain ⟨W, hW, hWc⟩ := A.inside_ray_to_third_tip hk₃ hno hQ hQdis hy
   have ray_clear {J D : Graph V E} {s t : V}
@@ -1529,21 +1585,7 @@ theorem Arcs.no_opposite_rays {F : L.CircuitFrame} (A : F.Arcs) (hk : 4 ≤ k)
     · exact Or.inr (Or.inr (arc_contact hU.le hUc ⟨hz, hf⟩))
     · exact Or.inr (Or.inr (arc_contact hW.le hWc ⟨hz, hf⟩))
     · exact Or.inr (Or.inl (hQ.eq_right_of_mem_Y hz hf))
-  let j₂ : Fin (k + 1) := ⟨2, by omega⟩
-  let j₃ : Fin (k + 1) := ⟨3, by omega⟩
   have h₀₁ := (CircuitFrame.first_ordinary_indices hk₃).1
-  have hv₁ : (1 : Fin (k + 1)).val = 1 := Fin.val_one' _ |>.trans (Nat.mod_eq_of_lt (by omega))
-  have hj₂ : 1 < j₂ ∧ j₂ < Fin.last k := by
-    simp only [Fin.lt_def, j₂, hv₁, Fin.val_last]
-    omega
-  have hj₃ : 1 < j₃ ∧ j₃ < Fin.last k := by
-    simp only [Fin.lt_def, j₃, hv₁, Fin.val_last]
-    omega
-  have hj₂₃ : j₂ ≠ j₃ := fun he => (by decide : (2 : ℕ) ≠ 3) (congrArg Fin.val he)
-  obtain ⟨j, h₁j, hjk, hwj⟩ : ∃ j, 1 < j ∧ j < Fin.last k ∧ F.tip 2 ∉ V(L.path j) := by
-    by_cases hw₂ : F.tip 2 ∈ V(L.path j₂)
-    · exact ⟨j₃, hj₃.1, hj₃.2, Set.disjoint_left.mp (L.disjoint hj₂₃) hw₂⟩
-    · exact ⟨j₂, hj₂.1, hj₂.2, hw₂⟩
   have hw₁ := Set.disjoint_left.mp (F.cycle_disjoint_outside hk₃) (F.path 2).right_mem_Y
   have hwk : F.tip 2 ∉ V(L.path (Fin.last k)) := by
     intro h
@@ -1578,6 +1620,23 @@ theorem Arcs.no_opposite_rays {F : L.CircuitFrame} (A : F.Arcs) (hk : 4 ≤ k)
     ((hNpaths 1 (by decide)).symm ▸ hP.outside) ((hNpaths 3 (by decide)).symm ▸ hy)
     (hN0.symm ▸ hDB) ((hNpaths 1 (by decide)).symm ▸ hw₁) ((hNpaths 2 (by decide)).symm ▸ hwj)
     ((hNpaths 3 (by decide)).symm ▸ hwk) hNframe
+
+/-- In a leap of width at least four one of the second and third bumps
+avoids the third circuit tip. -/
+theorem Arcs.no_opposite_rays {F : L.CircuitFrame} (A : F.Arcs) (hk : 4 ≤ k)
+    (hno : ¬ HasSocietyObstruction S) {P Q : Graph V E} {a b x y : V}
+    (hP : F.Ray P a x) (hQ : IsFromToPathWithEnds S.G Q V(F.cycle) L.ordinaryFrame b y)
+    (hQdis : ∀ i, Disjoint V(Q) V(F.spoke i)) (hy : y ∈ V(L.path (Fin.last k))) : False := by
+  let j₂ : Fin (k + 1) := ⟨2, by omega⟩
+  let j₃ : Fin (k + 1) := ⟨3, by omega⟩
+  have hv₁ : (1 : Fin (k + 1)).val = 1 := Fin.val_one' _ |>.trans (Nat.mod_eq_of_lt (by omega))
+  have hj₂ : 1 < j₂ ∧ j₂ < Fin.last k := by simp only [Fin.lt_def, j₂, hv₁, Fin.val_last]; omega
+  have hj₃ : 1 < j₃ ∧ j₃ < Fin.last k := by simp only [Fin.lt_def, j₃, hv₁, Fin.val_last]; omega
+  by_cases hw₂ : F.tip 2 ∈ V(L.path j₂)
+  · have hne : j₂ ≠ j₃ := fun e => (by decide : (2 : ℕ) ≠ 3) (congrArg Fin.val e)
+    exact A.no_opposite_rays_with_retained_bump (by omega) hno hP hQ hQdis hy
+      hj₃.1 hj₃.2 (disjoint_left.mp (L.disjoint hne) hw₂)
+  · exact A.no_opposite_rays_with_retained_bump (by omega) hno hP hQ hQdis hy hj₂.1 hj₂.2 hw₂
 
 /-- A circuit of at least five vertices gives two distinct ray ends on
 one extreme ordinary bump. Orient the leap so that this bump is the

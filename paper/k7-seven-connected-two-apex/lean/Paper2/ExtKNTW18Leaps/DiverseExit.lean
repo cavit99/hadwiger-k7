@@ -161,6 +161,78 @@ theorem Leap.CircuitFrame.third_root_avoids_later_bumps
       rw [hV]
       simp))
 
+/-- A first bridge from the middle region cannot reach one of the
+crossing spokes. The complementary attachment from the other
+crossing spoke to the third root is disjoint from that bridge. -/
+theorem Leap.CircuitFrame.Arcs.no_middle_bridge_to_crossing_spoke
+    {F : L.CircuitFrame} (A : F.Arcs) (hk : 3 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    (hzero : L.path 0 = A.crossingBump)
+    {Q : Graph V E} {a b : V} (hQ : IsGraphPathWithEnds S.G Q a b)
+    (ha : L.MiddleContact 1 (Fin.last k) a) (haOrd : a ∈ L.ordinaryFrame)
+    (haS : ∀ i, a ∉ V(F.spoke i)) (haRoot : a ≠ F.root 2)
+    (hQi : Disjoint (V(Q) \ {a, b}) (L.ordinaryFrame ∪ V(F.cycle) ∪ ⋃ i, V(F.spoke i)))
+    (hb : b ∈ V(F.spoke 0) ∨ b ∈ V(F.spoke 1))
+    (hreserve : 4 ≤ k ∨ ∃ j, 1 < j ∧ j < Fin.last k ∧
+      a ∉ V(L.path j) ∧ F.root 2 ∉ V(L.path j)) : False := by
+  have frame_split : L.frame ⊆ L.ordinaryFrame ∪ V(A.crossingBump) := by
+    rintro z (hz | h)
+    · exact Or.inl (Or.inl hz)
+    · obtain ⟨i, hi⟩ := mem_iUnion.mp h
+      rcases eq_or_ne i 0 with rfl | hn
+      · exact Or.inr (hzero ▸ hi)
+      · exact Or.inl (Or.inr (mem_iUnion.mpr ⟨⟨i, hn⟩, hi⟩))
+  have hspan : L.frame ⊆ L.ordinaryFrame ∪ V(F.cycle) ∪ ⋃ i, V(F.spoke i) := by
+    apply frame_split.trans
+    rw [A.crossingBump_vertices]
+    rintro z (h | (h | h) | h)
+    · exact Or.inl (Or.inl h)
+    · exact Or.inr (mem_iUnion.mpr ⟨0, h⟩)
+    · exact Or.inl (Or.inr (A.crossing_path.le.vertexSet_mono h))
+    · exact Or.inr (mem_iUnion.mpr ⟨1, h⟩)
+  have use {H C : Graph V E} {i j : Fin 3}
+      (hb : b ∈ V(F.spoke i)) (hj : F.tip j ∈ V(L.path 0))
+      (hi : V(F.spoke i) ⊆ V(L.path 0))
+      (hC : C ≤ F.cycle) (hc : F.tip i ∉ V(C)) (h₂ : i ≠ 2)
+      (hH : IsGraphPathWithEnds S.G H (F.tip j) (F.root 2))
+      (hHV : V(H) ⊆ V(C) ∪ V(F.spoke 2))
+      (hHF : V(H) ∩ (L.ordinaryFrame ∪ V(A.crossingBump)) ⊆ {F.tip j, F.root 2}) : False := by
+    have hQH : Disjoint V(Q) V(H) := by
+      refine disjoint_left.mpr fun z hz hw => ?_
+      by_cases hzA : z = a
+      · rcases hHF ⟨hw, Or.inl (hzA.symm ▸ haOrd)⟩ with e | e
+        · exact haS j ((hzA.symm.trans e).symm ▸ (F.path j).1.right_mem)
+        · exact haRoot (hzA.symm.trans e)
+      by_cases hzB : z = b
+      · rcases hHV hw with h | h
+        · exact hc (((F.path i).eq_right_of_mem_Y (hzB.symm ▸ hb) (hC.vertexSet_mono h)) ▸ h)
+        · exact disjoint_left.mp (F.disjoint h₂) (hzB.symm ▸ hb) h
+      · apply disjoint_left.mp hQi ⟨hz, fun h => h.elim hzA hzB⟩
+        exact (hHV hw).elim (fun h => Or.inl (Or.inr (hC.vertexSet_mono h)))
+          (fun h => Or.inr (mem_iUnion.mpr ⟨2, h⟩))
+    have hH' : Disjoint (V(H) \ {F.tip j, F.root 2}) L.frame :=
+      disjoint_left.mpr fun _ hz hf => hz.2 (hHF ⟨hz.1, frame_split hf⟩)
+    have hQ' : Disjoint (V(Q) \ {b, a}) L.frame := by
+      rw [pair_comm]
+      exact hQi.mono_right hspan
+    rcases hreserve with h₄ | ⟨t, h₁t, htk, hat, hrt⟩
+    · exact L.not_disjoint_central_contacts h₄ hno (hi hb) hj hQ.symm hH hQ' hH'
+        ha F.root_two hQH
+    · exact L.not_disjoint_central_contacts_of_retained_bump hk hno (hi hb) hj hQ.symm hH hQ' hH'
+        ha F.root_two h₁t htk hat hrt hQH
+  have h₀ : V(F.spoke 0) ⊆ V(L.path 0) := by
+    rw [hzero, A.crossingBump_vertices]
+    exact fun _ h => Or.inl (Or.inl h)
+  have h₁ : V(F.spoke 1) ⊆ V(L.path 0) := by
+    rw [hzero, A.crossingBump_vertices]
+    exact subset_union_right
+  rcases hb with h | h
+  · obtain ⟨H, hH, hHV, hHF⟩ := A.rightAttachment
+    exact use h (h₁ (F.path 1).1.right_mem) h₀ A.right_path.le A.first_tip_not_mem_right
+      (by decide) hH hHV hHF
+  · obtain ⟨H, hH, hHV, hHF⟩ := A.leftAttachment
+    exact use h (h₀ (F.path 0).1.right_mem) h₁ A.left_path.le A.second_tip_not_mem_left
+      (by decide) hH hHV hHF
+
 /-- Claims (10) and the final contradiction of KNTW Lemma 4.16.
 The first bridge starts on the innermost bump. If it ends on the second
 spoke, the next bridge must go from that spoke to the outermost bump. -/
