@@ -16,7 +16,7 @@ import Mathlib.Combinatorics.Graph.Simple
 
 namespace Paper2.ExtKNTW18Leaps
 
-open Set Graph GraphMinor.GM09 Paper2.ExtKNTW18
+open Set Graph GraphMinor.GM09 GraphMinor.Surface Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E}
 
@@ -457,5 +457,65 @@ theorem Leap.three_spokes_of_exposed_vertices {k : ℕ} (L : Leap S k) (hk : 4 �
       L.not_disjoint_central_contacts hk hno hx hy hJ hK hJi hKi ha hb hd.symm)
   exact three_spokes_of_intersecting_exposures (L.bump 0).1.1 (Or.inl (L.bump 0).1.2.2.1)
     (Or.inl (L.bump 0).1.2.2.2) hF hJ hK hJP hKP hJF hKF haF hxy hmeet
+
+private theorem circuit_vertex_card_eq_edge_card {G C : Graph V E} (hC : IsGraphCircuit G C) :
+    V(C).ncard = E(C).ncard := by
+  classical
+  obtain ⟨_, u, W, hW, hpos, hV, hE⟩ := hC
+  have card {α : Type} {l : List α} (hl : l.Nodup) : {a | a ∈ l}.ncard = l.length := by
+    have hset : {a | a ∈ l} = (↑l.toFinset : Set α) := by ext a; simp
+    rw [hset, ncard_coe_finset, List.card_toFinset, List.dedup_eq_self.mpr hl]
+  have htail : {x | x ∈ W.support} = {x | x ∈ W.support.tail} := by
+    cases W with
+    | nil => simp [GraphWalk.length] at hpos
+    | cons _ Q =>
+      ext x
+      change x ∈ u :: Q.support ↔ x ∈ Q.support
+      refine ⟨?_, List.mem_cons_of_mem _⟩
+      intro hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact Q.end_mem_support
+      · exact hx
+  rw [hV, htail, card hW.1, hE, card hW.2, List.length_tail,
+    GraphMinor.GM11.length_support, Nat.add_sub_cancel, GraphWalk.length]
+
+/-- The triangle case of the circuit construction is destroyed if one
+of its two exposure edges is deleted and its endpoint still has an
+exposure. The replacement produces a circuit with at least four
+vertices and three frame spokes, as required for a diverse leap. -/
+theorem Leap.diverse_frame_of_replacement_exposure {k : ℕ} (L : Leap S k) (hk : 4 ≤ k)
+    (hsimple : S.G.Simple) (hno : ¬ HasSocietyObstruction S)
+    {J K : Graph V E} {x y w a b : V} {e f : E}
+    (hx : x ∈ V(L.path 0)) (hy : y ∈ V(L.path 0)) (hxy : x ≠ y)
+    (hJ : IsGraphPathWithEnds S.G J x a) (hK : IsGraphPathWithEnds S.G K y b)
+    (hJi : Disjoint (V(J) \ {x, a}) L.frame) (hKi : Disjoint (V(K) \ {y, b}) L.frame)
+    (ha : L.MiddleContact 1 (Fin.last k) a) (hb : L.MiddleContact 1 (Fin.last k) b)
+    (he : J.IsLink e x w) (hf : S.G.IsLink f y w) (hdelete : f ∉ E(K)) :
+    ∃ (C X Y R : Graph V E) (p q w' : V),
+      ((p = L.left 0 ∧ q = L.right 0) ∨ (p = L.right 0 ∧ q = L.left 0)) ∧
+      IsGraphCircuit S.G C ∧ 4 ≤ V(C).ncard ∧ V(C) ∩ L.ordinaryFrame ⊆ {x, y, w'} ∧
+      IsFromToPathWithEnds S.G X L.ordinaryFrame V(C) p x ∧
+      IsFromToPathWithEnds S.G Y L.ordinaryFrame V(C) q y ∧
+      IsFromToPathWithEnds S.G R L.ordinaryFrame V(C) a w' ∧
+      Disjoint V(X) V(Y) ∧ Disjoint V(X) V(R) ∧ Disjoint V(Y) V(R) := by
+  obtain ⟨C, X, Y, R, _, w', p, q, hpq, hC, _, _, hxw, hyw, hCF, _, _,
+    hX, hY, hR, hXY, hXR, hYR, htriangle⟩ :=
+    L.three_spokes_of_exposed_vertices hk hno hx hy hxy hJ hK hJi hKi ha hb
+  refine ⟨C, X, Y, R, p, q, w', hpq, hC, ?_, hCF, hX, hY, hR, hXY, hXR, hYR⟩
+  have hnt : ¬ IsTriangle S.G C := by
+    intro ht
+    obtain ⟨e', f', _, he', hf', _, _, _, _⟩ := htriangle ht
+    have hw : w' = w :=
+      GraphMinor.GM16.path_start_neighbors_subsingleton hJ ⟨e', he'⟩ ⟨e, he⟩
+    exact hdelete ((hsimple.eq_of_isLink (hw ▸ hf'.mono hK.le) hf) ▸ hf'.edge_mem)
+  have hsub : ({x, y, w'} : Set V) ⊆ V(C) := by
+    rintro z (rfl | rfl | rfl)
+    · exact hX.right_mem_Y
+    · exact hY.right_mem_Y
+    · exact hR.right_mem_Y
+  have hcard := ncard_le_ncard hsub (S.finite_V.subset hC.1.vertexSet_mono)
+  rw [ncard_insert_of_notMem (by simp [hxy, hxw]), ncard_pair hyw] at hcard
+  have hne : V(C).ncard ≠ 3 := fun eq => hnt ⟨hC, (circuit_vertex_card_eq_edge_card hC).symm.trans eq⟩
+  omega
 
 end Paper2.ExtKNTW18Leaps
