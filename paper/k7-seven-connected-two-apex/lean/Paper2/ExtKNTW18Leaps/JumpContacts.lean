@@ -875,7 +875,9 @@ private theorem Leap.turtle_frame_subset {k : ℕ} (L : Leap S k) (r s : Fin (k 
   · exact Or.inr (mem_iUnion.mpr ⟨s, h⟩)
   · exact Or.inl h
 
-private theorem Leap.middle_boundary_not_mem_extremes {k : ℕ} (L : Leap S k)
+/-- A vertex in the open strips of the middle region is on the boundary
+and on none of the crossing or two delimiting bumps. -/
+theorem Leap.middle_boundary_not_mem_extremes {k : ℕ} (L : Leap S k)
     {r s : Fin (k + 1)} (hr : 0 < r) (hrs : r < s) {z : V} (hz : z ∈ L.middleBoundary r s) :
     z ∈ S.Ω.bar ∧ z ∉ V(L.path 0) ∧ z ∉ V(L.path r) ∧ z ∉ V(L.path s) := by
   have hzbar := hz.elim (fun h => h.1.1) (fun h => h.1.1)
