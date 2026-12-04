@@ -152,6 +152,98 @@ private theorem clockwise_of_orbit {Ω : CyclicPerm V} {L : List V}
   · intro j hj hj'
     omega
 
+private theorem pair_sublist_iff_indices [DecidableEq V] {L : List V} (hL : L.Nodup)
+    {x y : V} (hx : x ∈ L) (hy : y ∈ L) :
+    ([x, y].Sublist L) ↔ L.idxOf x < L.idxOf y := by
+  constructor
+  · intro h
+    obtain ⟨e, he⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp h
+    have hx' : L[(e 0).val] = x := by simpa using (he 0).symm
+    have hy' : L[(e 1).val] = y := by simpa using (he 1).symm
+    rw [← hx', ← hy', hL.idxOf_getElem, hL.idxOf_getElem]
+    exact e.strictMono (show (0 : Fin [x, y].length) < 1 from Nat.zero_lt_one)
+  · intro h
+    let a : Fin L.length := ⟨L.idxOf x, List.idxOf_lt_length_iff.mpr hx⟩
+    let b : Fin L.length := ⟨L.idxOf y, List.idxOf_lt_length_iff.mpr hy⟩
+    let e : Fin 2 → Fin L.length := ![a, b]
+    have he : StrictMono e := by
+      intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all [e, a, b]
+    rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+    exact ⟨OrderEmbedding.ofStrictMono e he, fun i => by
+      fin_cases i <;> simp [e, a, b]⟩
+
+private theorem reverse_sublist_of_noninterleaving {D : Set V} {L M : List V}
+    (hL : L.Nodup) (hM : M.Nodup) {f g : V → V}
+    (hf : ∀ x ∈ D, f x ∈ L) (hg : ∀ x ∈ D, g x ∈ M)
+    (hfi : InjOn f D) (hgi : InjOn g D)
+    (hno : ∀ x ∈ D, ∀ y ∈ D, ([f x, f y].Sublist L) → ¬ [g x, g y].Sublist M) :
+    ∃ K : List V, {v | v ∈ K} = D ∧ (K.map f).Sublist L ∧ (K.reverse.map g).Sublist M := by
+  classical
+  let F := L.filter (fun a => a ∈ f '' D)
+  let inv (a : V) := if h : ∃ x ∈ D, f x = a then h.choose else a
+  have hpre {a : V} (ha : a ∈ F) : inv a ∈ D ∧ f (inv a) = a := by
+    have h : ∃ x ∈ D, f x = a := by simpa [F] using (List.mem_filter.mp ha).2
+    simpa only [inv, dite_eq_left h] using h.choose_spec
+  let K := F.map inv
+  have hK : {v | v ∈ K} = D := by
+    ext v
+    change v ∈ F.map inv ↔ v ∈ D
+    constructor
+    · rintro h
+      obtain ⟨a, ha, rfl⟩ := List.mem_map.mp h
+      exact (hpre ha).1
+    · intro hv
+      have ha : f v ∈ F := by
+        exact List.mem_filter.mpr ⟨hf v hv, decide_eq_true (mem_image_of_mem f hv)⟩
+      exact List.mem_map.mpr ⟨f v, ha, hfi (hpre ha).1 hv (hpre ha).2⟩
+  have hs : (K.map f).Sublist L := by
+    rw [show K.map f = F from List.map_map.trans (by
+      simpa only [List.map_id, Function.comp_def] using
+        List.map_congr_left (l := F) (g := id) (fun _ ha => (hpre ha).2))]
+    exact List.filter_sublist
+  refine ⟨K, hK, hs, ?_⟩
+  have hget (i : Fin (K.reverse.map g).length) : (K.reverse.map g)[i] ∈ M := by
+    obtain ⟨v, hv, he⟩ := List.mem_map.mp (List.getElem_mem i.isLt : (K.reverse.map g)[i] ∈ _)
+    exact he ▸ hg v (hK ▸ List.mem_reverse.mp hv)
+  let e (i : Fin (K.reverse.map g).length) : Fin M.length :=
+    ⟨M.idxOf (K.reverse.map g)[i], List.idxOf_lt_length_iff.mpr (hget i)⟩
+  have hmono : StrictMono e := by
+    intro i j hij
+    let x := K.reverse[i.val]'(by simpa using i.isLt)
+    let y := K.reverse[j.val]'(by simpa using j.isLt)
+    have hx : x ∈ D := hK ▸ List.mem_reverse.mp (List.getElem_mem _)
+    have hy : y ∈ D := hK ▸ List.mem_reverse.mp (List.getElem_mem _)
+    have hxy : [x, y].Sublist K.reverse := by
+      rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+      let q : Fin 2 → Fin K.reverse.length := ![⟨i.val, by simpa using i.isLt⟩,
+        ⟨j.val, by simpa using j.isLt⟩]
+      have hq : StrictMono q := by
+        intro a b hab
+        fin_cases a <;> fin_cases b <;> simp_all [q]
+      exact ⟨OrderEmbedding.ofStrictMono q hq, fun a => by fin_cases a <;> rfl⟩
+    have hyx : [f y, f x].Sublist L := by
+      apply (List.Sublist.trans _ hs)
+      simpa only [List.reverse_cons, List.reverse_nil, List.nil_append,
+        List.cons_append, List.reverse_reverse, List.map_cons, List.map_nil, List.singleton_append]
+        using hxy.reverse.map f
+    have hne : g x ≠ g y := fun h => (by simpa using hL.sublist hyx : f y ≠ f x)
+      (congrArg f (hgi hx hy h).symm)
+    have hn := hno y hy x hx hyx
+    rw [pair_sublist_iff_indices hM (hg y hy) (hg x hx)] at hn
+    have hneq : M.idxOf (g x) ≠ M.idxOf (g y) := fun h =>
+      hne (by
+        rw [← List.getElem_idxOf (x := g x) (xs := M) (List.idxOf_lt_length_iff.mpr (hg x hx)),
+          ← List.getElem_idxOf (x := g y) (xs := M) (List.idxOf_lt_length_iff.mpr (hg y hy))]
+        exact congrArg M.get (Fin.ext h))
+    change M.idxOf (K.reverse.map g)[i.val] < M.idxOf (K.reverse.map g)[j.val]
+    simp only [List.getElem_map]
+    change M.idxOf (g x) < M.idxOf (g y)
+    omega
+  rw [List.sublist_iff_exists_fin_orderEmbedding_get_eq]
+  exact ⟨OrderEmbedding.ofStrictMono e hmono, fun i =>
+    (List.getElem_idxOf (List.idxOf_lt_length_iff.mpr (hget i))).symm⟩
+
 private theorem exists_split_angles {A B : List V}
     (hL : (A ++ B).Nodup) :
     ∃ θ : V → ℝ, IsValidAngle (A ++ B) θ ∧
@@ -905,9 +997,398 @@ theorem OrderedMinimumBumpRegions.ordered_cap_composition {S T : Society V E}
   exact ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h =>
     (show a ∉ V(A) \ V(R.right i) from (hB ▸ h (hs.1.vertexSet_mono hleft.1)).2) hleft⟩ S.finite_V
 
+/-- A rural side with a split boundary order gives strict descent when
+the interface is linked in that order to the discarded outer interval. -/
+theorem exists_strictly_smaller_ordered_truncation_of_split_rural_cap
+    {S A : Society V E} {B : Graph V E} (hs : IsGraphSeparation S.G A.G B)
+    (hr : A.IsRuralSociety) (hproper : (V(A.G) \ V(B)).Nonempty)
+    {L K M : List V} (houter : S.Ω.IsClockwiseSeq (L ++ M))
+    (houterBar : {v | v ∈ L ++ M} = S.Ω.bar)
+    (hcap : A.Ω.IsClockwiseSeq (L ++ K.reverse))
+    (hcapBar : {v | v ∈ L ++ K.reverse} = A.Ω.bar)
+    (hK : {v | v ∈ K} = V(A.G) ∩ V(B))
+    (hM : {v | v ∈ M} = S.Ω.bar ∩ V(B))
+    (hdisM : Disjoint V(A.G) {v | v ∈ M})
+    {f : V → V} {P : V → Graph V E}
+    (hP : ∀ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar),
+      f v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P v) v (f v) ∧
+        V(P v) ∩ V(B) = {v} ∧ V(P v) ∩ S.Ω.bar = {f v})
+    (hdis : (V(B) ∩ (V(A.G) ∪ S.Ω.bar)).Pairwise (fun v w => Disjoint V(P v) V(P w)))
+    (hmap : (K.map f).Sublist L) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      W.G = B ∧ V(W.G).ncard < V(S.G).ncard := by
+  let Y := V(B) ∩ (V(A.G) ∪ S.Ω.bar)
+  have hY : {v | v ∈ K ++ M} = Y := by
+    ext v
+    change v ∈ K ++ M ↔ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar)
+    simp only [List.mem_append]
+    change v ∈ ({v | v ∈ K} : Set V) ∨ v ∈ ({v | v ∈ M} : Set V) ↔ _
+    rw [hK, hM]
+    constructor
+    · rintro (⟨hA, hB⟩ | ⟨hbar, hB⟩)
+      · exact ⟨hB, Or.inl hA⟩
+      · exact ⟨hB, Or.inr hbar⟩
+    · rintro ⟨hB, hA | hbar⟩
+      · exact Or.inl ⟨hA, hB⟩
+      · exact Or.inr ⟨hbar, hB⟩
+  have hmapM : M.map f = M := by
+    calc
+      M.map f = M.map id := List.map_congr_left fun v hv => by
+        obtain ⟨hvbar, hvB⟩ := (show v ∈ S.Ω.bar ∩ V(B) from hM ▸ hv)
+        have hvP := hP v ⟨hvB, Or.inr hvbar⟩
+        exact (mem_singleton_iff.mp (hvP.2.2.2 ▸ ⟨hvP.2.1.left_mem, hvbar⟩)).symm
+      _ = M := List.map_id M
+  obtain ⟨W, N, hcomp, hlink, hWG, hNG, hbar, horder⟩ :=
+    exists_ordered_cap_composition hs hP hdis
+  have hinner : W.Ω.IsClockwiseSeq (K ++ M) := by
+    apply (horder _ (fun v hv => (show v ∈ Y from hY ▸ hv))).mpr
+    rw [List.map_append, hmapM]
+    exact houter.sublist (hmap.append (List.Sublist.refl M))
+  have hF : Graph.noEdge (S.Ω.bar ∩ V(B)) E ≤ S.G :=
+    noEdge_le_iff.mpr (inter_subset_left.trans S.bar_subset)
+  have hAn : A.G ≤ N.G := hNG.symm ▸ le_subgraphUnion_left hs.1 hF
+  have hN : N.IsRural := by
+    refine rural_neighborhood_of_split_cap hr hAn hcap hcapBar
+      (hcomp.2.1.symm ▸ houter) (houterBar.trans (congrArg CyclicPerm.bar hcomp.2.1.symm))
+      (hcomp.2.2.1.symm ▸ hinner)
+      (hY.trans (hbar.symm.trans (congrArg CyclicPerm.bar hcomp.2.2.1.symm))) ?_ ?_ hdisM
+    · rw [hNG, vertexSet_subgraphUnion, hM]
+      rfl
+    · rw [hNG, edgeSet_subgraphUnion hs.1 hF]
+      exact union_empty _
+  obtain ⟨v, hvA, hvB⟩ := hproper
+  have hlt : V(B).ncard < V(S.G).ncard :=
+    ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h => hvB (h (hs.1.vertexSet_mono hvA))⟩ S.finite_V
+  exact ⟨W, N, isPlanarTruncation_of_composition hcomp hN, hlink, hWG, hWG.symm ▸ hlt⟩
+
+private theorem clean_paths_out_of_minimum_cap {T : Society V E} {A B : Graph V E}
+    {X Y : Set V} (hs : IsGraphSeparation T.G A B) (hX : X ⊆ V(A)) (hY : Y ⊆ V(B))
+    (hYΩ : Y ⊆ T.Ω.bar) (hXY : X ∪ Y = T.Ω.bar)
+    (hKΩ : Disjoint (V(A) ∩ V(B)) T.Ω.bar)
+    (hmin : ∀ G H, IsGraphSeparation T.G G H → X ⊆ V(G) → Y ⊆ V(H) →
+      (V(A) ∩ V(B)).ncard ≤ (V(G) ∩ V(H)).ncard) :
+    ∃ (f : V → V) (P : V → Graph V E),
+      (∀ v ∈ V(A) ∩ V(B), f v ∈ Y ∧
+        IsGraphPathWithEnds T.G (P v) v (f v) ∧ V(P v) ∩ V(A) = {v} ∧
+        V(P v) ∩ T.Ω.bar = {f v}) ∧
+      (V(A) ∩ V(B)).Pairwise (fun v w => Disjoint V(P v) V(P w)) := by
+  classical
+  let K := V(A) ∩ V(B)
+  let U : Society V E := ⟨T.G, T.Ω.restrict Y hYΩ, T.finite_V, T.finite_E,
+    (T.Ω.restrict_bar hYΩ).symm ▸ hYΩ.trans T.bar_subset⟩
+  have hU : U.Ω.bar = Y := T.Ω.restrict_bar hYΩ
+  obtain ⟨g, Q, hQ, hdis⟩ := exterior_linkage_of_minimum_separation
+    (U := U) hs hX hY hU.symm.subset hmin
+  have domain {v : V} (hv : v ∈ K) : v ∈ V(A) ∩ (V(B) ∪ U.Ω.bar) := ⟨hv.1, Or.inl hv.2⟩
+  have hex (v : K) : ∃ u ∈ Y, ∃ P : Graph V E, P ≤ Q v ∧
+      IsGraphPathWithEnds T.G P v u ∧ V(P) ∩ V(A) = {v.val} ∧ V(P) ∩ T.Ω.bar = {u} := by
+    have hq := hQ v (domain v.property)
+    obtain ⟨u, ⟨_, hu⟩, P, hPQ, hP, hb, _⟩ := hq.2.1.exists_first_hit
+      (show (V(Q v) ∩ Y).Nonempty from ⟨g v, hq.2.1.right_mem, hU ▸ hq.1⟩)
+    have hPA : V(P) ∩ V(A) = {v.val} := by
+      refine subset_antisymm (fun w hw => ?_) (singleton_subset_iff.mpr ⟨hP.left_mem, v.property.1⟩)
+      exact hq.2.2 ▸ ⟨hPQ.vertexSet_mono hw.1, hw.2⟩
+    refine ⟨u, hu, P, hPQ, hP.mono hq.2.1.le, hPA, ?_⟩
+    rw [← hXY, inter_union_distrib_left, hb]
+    refine union_eq_right.mpr fun w hw => ?_
+    have h : w = v.val := mem_singleton_iff.mp
+      (hPA ▸ (show w ∈ V(P) ∩ V(A) from ⟨hw.1, hX hw.2⟩))
+    exact (Set.disjoint_left.mp hKΩ v.property (h ▸ hXY ▸ Or.inl hw.2)).elim
+  choose f hf P₀ hsub hpath hmeet hbar using hex
+  let f' (v : V) := if hv : v ∈ K then f ⟨v, hv⟩ else v
+  let P (v : V) := if hv : v ∈ K then P₀ ⟨v, hv⟩ else T.G
+  have get (v : K) : f' v = f v ∧ P v = P₀ v := by simp [f', P, v.property]
+  refine ⟨f', P, ?_, ?_⟩
+  · intro v hv
+    let w : K := ⟨v, hv⟩
+    rw [(get w).1, (get w).2]
+    exact ⟨hf w, hpath w, hmeet w, hbar w⟩
+  · intro v hv w hw hne
+    let a : K := ⟨v, hv⟩
+    let b : K := ⟨w, hw⟩
+    rw [(get a).2, (get b).2]
+    exact (hdis (domain hv) (domain hw) hne).mono (hsub a).vertexSet_mono (hsub b).vertexSet_mono
+
+private theorem extend_clean_interface_linkage {S : Society V E} {A B : Graph V E}
+    (hKΩ : Disjoint (V(A) ∩ V(B)) S.Ω.bar) {f : V → V} {P : V → Graph V E}
+    (hP : ∀ v ∈ V(A) ∩ V(B), f v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P v) v (f v) ∧
+      V(P v) ∩ V(B) = {v} ∧ V(P v) ∩ S.Ω.bar = {f v})
+    (hdis : (V(A) ∩ V(B)).Pairwise (fun v w => Disjoint V(P v) V(P w))) :
+    ∃ (f' : V → V) (P' : V → Graph V E),
+      (∀ v ∈ V(A) ∩ V(B), f' v = f v) ∧
+      (∀ v ∈ V(B) ∩ (V(A) ∪ S.Ω.bar), f' v ∈ S.Ω.bar ∧
+        IsGraphPathWithEnds S.G (P' v) v (f' v) ∧
+        V(P' v) ∩ V(B) = {v} ∧ V(P' v) ∩ S.Ω.bar = {f' v}) ∧
+      (V(B) ∩ (V(A) ∪ S.Ω.bar)).Pairwise (fun v w => Disjoint V(P' v) V(P' w)) := by
+  classical
+  let f' (v : V) := if v ∈ S.Ω.bar then v else f v
+  let P' (v : V) := if hv : v ∈ S.Ω.bar then walkSubgraph (GraphWalk.nil (S.bar_subset hv)) else P v
+  have hsingle {v : V} (hv : v ∈ S.Ω.bar) : V(P' v) = {v} := by
+    simp [P', hv, vertexSet_walkSubgraph, GraphWalk.support]
+  have info (v : V) (hv : v ∈ V(B) ∩ (V(A) ∪ S.Ω.bar)) :
+      f' v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P' v) v (f' v) ∧
+        V(P' v) ∩ V(B) = {v} ∧ V(P' v) ∩ S.Ω.bar = {f' v} := by
+    by_cases h : v ∈ S.Ω.bar
+    · rw [show f' v = v from ite_eq_left h]
+      refine ⟨h, ?_, ?_, ?_⟩
+      · simpa only [P', dite_eq_left h] using
+          (isGraphPathWithEnds_walkSubgraph (W := GraphWalk.nil (S.bar_subset h)) (List.nodup_singleton v))
+      · rw [hsingle h]
+        exact inter_eq_left.mpr (singleton_subset_iff.mpr hv.1)
+      · rw [hsingle h]
+        exact inter_eq_left.mpr (singleton_subset_iff.mpr h)
+    · simpa only [f', P', ite_eq_right h, dite_eq_right h] using hP v ⟨hv.2.resolve_right h, hv.1⟩
+  refine ⟨f', P', fun v hv => ite_eq_right (Set.disjoint_left.mp hKΩ hv), info, ?_⟩
+  intro v hv w hw hne
+  have sing {x y : V} (hx : x ∈ V(B)) (hy : y ∈ V(B) ∩ (V(A) ∪ S.Ω.bar))
+      (hxy : x ≠ y) (hb : x ∈ S.Ω.bar) : Disjoint V(P' x) V(P' y) := by
+    rw [hsingle hb, disjoint_singleton_left]
+    exact fun hxP => hxy (mem_singleton_iff.mp ((info y hy).2.2.1 ▸ ⟨hxP, hx⟩))
+  by_cases hvb : v ∈ S.Ω.bar
+  · exact sing hv.1 hw hne hvb
+  by_cases hwb : w ∈ S.Ω.bar
+  · exact (sing hw.1 hv hne.symm hwb).symm
+  simpa only [P', dite_eq_right hvb, dite_eq_right hwb] using
+    hdis ⟨hv.2.resolve_right hvb, hv.1⟩ ⟨hw.2.resolve_right hwb, hw.1⟩ hne
+
+private theorem cross_free_cap_interface_order {S T : Society V E} {Z : Set V}
+    {A B : Graph V E} (hs : IsGraphSeparation T.G A B)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    {X Y : Set V} (hX : X ⊆ T.Ω.bar) (hY : Y ⊆ T.Ω.bar) (hXY : Disjoint X Y)
+    {L M : List V} (hLM : S.Ω.IsClockwiseSeq (L ++ M))
+    (hL : {v | v ∈ L} = X) (hM : Y ⊆ {v | v ∈ M})
+    {f g : V → V} {P Q : V → Graph V E}
+    (hP : ∀ v ∈ V(A) ∩ V(B), f v ∈ X ∧ IsGraphPathWithEnds T.G (P v) v (f v) ∧
+      V(P v) ∩ V(B) = {v} ∧ V(P v) ∩ T.Ω.bar = {f v})
+    (hQ : ∀ v ∈ V(A) ∩ V(B), g v ∈ Y ∧ IsGraphPathWithEnds T.G (Q v) v (g v) ∧
+      V(Q v) ∩ V(A) = {v} ∧ V(Q v) ∩ T.Ω.bar = {g v})
+    (hdP : (V(A) ∩ V(B)).Pairwise (fun v w => Disjoint V(P v) V(P w)))
+    (hdQ : (V(A) ∩ V(B)).Pairwise (fun v w => Disjoint V(Q v) V(Q w))) :
+    ∃ K : List V, {v | v ∈ K} = V(A) ∩ V(B) ∧ (K.map f).Sublist L ∧ (K.reverse.map g).Sublist M := by
+  let I := V(A) ∩ V(B)
+  let R (v : V) := subgraphUnion T.G (P v) (Q v)
+  have crossMeet {v w x : V} (hv : v ∈ I) (hw : w ∈ I) (hxP : x ∈ V(P v)) (hxQ : x ∈ V(Q w)) :
+      x = v ∧ x = w := by
+    have hB : x ∈ V(B) := by
+      rcases (hs.2.2.1.symm ▸ (hQ w hw).2.1.le.vertexSet_mono hxQ : x ∈ V(A) ∪ V(B)) with h | h
+      · have he : x = w := mem_singleton_iff.mp ((hQ w hw).2.2.1 ▸ ⟨hxQ, h⟩)
+        exact he.symm ▸ hw.2
+      · exact h
+    have exv : x = v := mem_singleton_iff.mp ((hP v hv).2.2.1 ▸ ⟨hxP, hB⟩)
+    exact ⟨exv, mem_singleton_iff.mp ((hQ w hw).2.2.1 ▸ ⟨hxQ, exv.symm ▸ hv.1⟩)⟩
+  have hp (v : V) (hv : v ∈ I) : T.IsOmegaPathWithEnds (R v) (f v) (g v) := by
+    have h := (hP v hv).2.1.symm.subgraphUnion (hQ v hv).2.1
+      (subset_antisymm (fun _ hx => (crossMeet hv hv hx.1 hx.2).1)
+        (singleton_subset_iff.mpr ⟨(hP v hv).2.1.left_mem, (hQ v hv).2.1.left_mem⟩))
+    exact ⟨h, fun he => Set.disjoint_left.mp hXY (hP v hv).1 (he.symm ▸ (hQ v hv).1),
+      hX (hP v hv).1, hY (hQ v hv).1⟩
+  have hRd : I.Pairwise (fun v w => Disjoint V(R v) V(R w)) := by
+    intro v hv w hw hne
+    change Disjoint (V(subgraphUnion T.G (P v) (Q v))) (V(subgraphUnion T.G (P w) (Q w)))
+    rw [vertexSet_subgraphUnion, vertexSet_subgraphUnion, disjoint_union_left,
+      disjoint_union_right, disjoint_union_right]
+    refine ⟨⟨hdP hv hw hne, Set.disjoint_left.mpr fun x hx hy => ?_⟩,
+      ⟨Set.disjoint_left.mpr fun x hx hy => ?_, hdQ hv hw hne⟩⟩
+    · obtain ⟨ex, ey⟩ := crossMeet hv hw hx hy
+      exact hne (ex.symm.trans ey)
+    · obtain ⟨ex, ey⟩ := crossMeet hw hv hy hx
+      exact hne (ey.symm.trans ex)
+  apply reverse_sublist_of_noninterleaving (List.nodup_append.mp hLM.1).1
+    (List.nodup_append.mp hLM.1).2.1 (f := f) (g := g)
+    (fun v hv => (show f v ∈ {a | a ∈ L} from hL.symm ▸ (hP v hv).1)) (fun v hv => hM (hQ v hv).1)
+  · intro v hv w hw he
+    by_contra hne
+    exact Set.disjoint_left.mp (hRd hv hw hne) (hp v hv).1.left_mem (he.symm ▸ (hp w hw).1.left_mem)
+  · intro v hv w hw he
+    by_contra hne
+    exact Set.disjoint_left.mp (hRd hv hw hne) (hp v hv).1.right_mem (he.symm ▸ (hp w hw).1.right_mem)
+  · intro v hv w hw hfw hgw
+    have hne : v ≠ w := fun he => by
+      have hn := (List.nodup_append.mp hLM.1).1.sublist hfw
+      simp [he] at hn
+    have horder : S.Ω.IsClockwiseSeq [f v, f w, g v, g w] := hLM.sublist (hfw.append hgw)
+    have horder' : T.Ω.IsClockwiseSeq [f v, f w, g v, g w] := hΩ.isClockwiseSeq_iff.mpr
+      ⟨by
+        intro a ha
+        simp only [mem_ofPred_eq, List.mem_cons, List.mem_nil_iff, or_false] at ha
+        rcases ha with rfl | rfl | rfl | rfl
+        · exact (hp v hv).2.2.1
+        · exact (hp w hw).2.2.1
+        · exact (hp v hv).2.2.2
+        · exact (hp w hw).2.2.2,
+      horder⟩
+    exact hnc ⟨R v, R w, hRd hv hw hne, f v, g v, f w, g w, hp v hv, hp w hw, Or.inl horder'⟩
+
+/-- A minimum unattached rural cap with an interval of roots and an
+interface off the original boundary gives strict ordered linked descent. -/
+theorem OrderedMinimumBumpRegions.strict_truncation_of_rural_cap_of_disjoint_interface
+    {S T : Society V E} {Z : Set V} {k r : ℕ}
+    (R : OrderedMinimumBumpRegions T k r) (i : Fin r)
+    (hc : S.IsKConnected 6) (hZ : Z ⊆ V(S.G))
+    (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ha : regionInteriorAttachments S (R.left i) (R.right i) Z = ∅)
+    (hk : Disjoint (V(R.left i) ∩ V(R.right i)) S.Ω.bar)
+    {L M : List V} (hLM : S.Ω.IsOrbitList (L ++ M))
+    (hL : {v | v ∈ L} = R.roots i) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      W.G = (deleteVertices S.G (V(R.left i) \ V(R.right i))).deleteEdges E(R.left i) ∧
+      V(W.G).ncard < V(S.G).ncard := by
+  classical
+  let A := R.left i
+  let B := R.right i
+  let C := (deleteVertices S.G (V(A) \ V(B))).deleteEdges E(A)
+  let I := V(A) ∩ V(B)
+  let X := R.roots i
+  let Y := T.Ω.bar \ X
+  have hs := R.separation i
+  have hsc : IsGraphSeparation S.G A C := unattached_cap_separation hTG hs ha
+  have hTC : T.G ≤ S.G := hTG ▸ deleteVertices_le _ _
+  have hCB : V(C) = V(S.G) \ (V(A) \ V(B)) := rfl
+  have hAC : V(A) ∩ V(C) = I := by
+    rw [hCB]
+    ext v
+    exact ⟨fun h => ⟨h.1, by by_contra hn; exact h.2.2 ⟨h.1, hn⟩⟩,
+      fun h => ⟨h.1, hsc.1.vertexSet_mono h.1, fun hv => hv.2 h.2⟩⟩
+  have hX := R.roots_boundary i
+  have hY : Y ⊆ T.Ω.bar := sdiff_subset
+  have hXY : X ∪ Y = T.Ω.bar := by
+    exact (union_subset hX hY).antisymm fun v hv => by
+      by_cases hx : v ∈ X
+      · exact Or.inl hx
+      · exact Or.inr ⟨hv, hx⟩
+  have hkt : Disjoint I T.Ω.bar := hk.mono_right hΩ.bar_subset
+  have ht := clockwise_of_orbit hLM
+  have inL (v : V) : v ∈ L ↔ v ∈ X := by
+    change v ∈ ({v | v ∈ L} : Set V) ↔ v ∈ X
+    rw [hL]
+  have inLM (v : V) : v ∈ L ++ M ↔ v ∈ S.Ω.bar := by
+    change v ∈ ({v | v ∈ L ++ M} : Set V) ↔ _
+    rw [hLM.2.2.1]
+  have hAL : V(A) ∩ S.Ω.bar = X := by
+    refine subset_antisymm ?_ (subset_inter (R.roots_left i) (hX.trans hΩ.bar_subset))
+    rintro v ⟨hvA, hv⟩
+    have hvT : v ∈ T.Ω.bar := hΩ.1.symm ▸ ⟨hv,
+      (show v ∈ V(deleteVertices S.G Z) from hTG ▸ hs.1.vertexSet_mono hvA).2⟩
+    by_contra h
+    exact Set.disjoint_left.mp hk ⟨hvA, R.complement_right i ⟨hvT, h⟩⟩ hv
+  have hM : {v | v ∈ M} = S.Ω.bar ∩ V(C) := by
+    ext v
+    change v ∈ M ↔ _
+    constructor
+    · intro hv
+      have hb := ht.2.1 v (List.mem_append_right _ hv)
+      refine ⟨hb, S.bar_subset hb, fun h => ?_⟩
+      exact (List.nodup_append.mp ht.1).2.2 v ((inL v).mpr (hAL ▸ ⟨h.1, hb⟩)) v hv rfl
+    · rintro ⟨hv, hvC⟩
+      rcases List.mem_append.mp ((inLM v).mpr hv) with hin | hin
+      · have hvI : v ∈ I := hAC ▸ ⟨R.roots_left i ((inL v).mp hin), hvC⟩
+        exact (Set.disjoint_left.mp (show Disjoint I S.Ω.bar from hk) hvI hv).elim
+      · exact hin
+  have hdisM : Disjoint V(A) {v | v ∈ M} := Set.disjoint_left.mpr fun v hvA hvM => by
+    have hv := show v ∈ S.Ω.bar ∩ V(C) from hM ▸ hvM
+    exact Set.disjoint_left.mp (show Disjoint I S.Ω.bar from hk) (hAC ▸ ⟨hvA, hv.2⟩) hv.1
+  obtain ⟨f, P, hP, hdP⟩ := clean_paths_out_of_minimum_cap (IsGraphSeparation.symm hs)
+    (R.complement_right i) (R.roots_left i) hX (by rw [union_comm]; exact hXY)
+    (by rw [inter_comm]; exact hkt) (fun G H hsep hG hH => by
+      rw [inter_comm V(B), inter_comm V(G)]
+      exact R.minimum i H G (IsGraphSeparation.symm hsep) hH hG)
+  rw [inter_comm V(B) V(A)] at hP hdP
+  obtain ⟨g, Q, hQ, hdQ⟩ := clean_paths_out_of_minimum_cap hs (R.roots_left i) (R.complement_right i)
+    hY hXY hkt (R.minimum i)
+  have hYM : Y ⊆ {v | v ∈ M} := by
+    intro v hv
+    exact (List.mem_append.mp ((inLM v).mpr (hΩ.bar_subset hv.1))).resolve_left
+      fun hvL => hv.2 ((inL v).mp hvL)
+  obtain ⟨K, hK, hf, hg⟩ :=
+    cross_free_cap_interface_order hs hΩ hnc hX hY disjoint_sdiff_right ht hL hYM hP hQ hdP hdQ
+  have inK (v : V) : v ∈ K ↔ v ∈ I := by
+    change v ∈ ({v | v ∈ K} : Set V) ↔ _
+    rw [hK]
+  obtain ⟨g', Q', hg', hQ', hdQ'⟩ := extend_clean_interface_linkage
+    (S := T) (A := B) (B := A) (by rw [inter_comm]; exact hkt)
+    (fun v hv => let h := hQ v (inter_comm V(B) V(A) ▸ hv); ⟨hY h.1, h.2⟩)
+    (by rw [inter_comm]; exact hdQ)
+  let D := V(A) ∩ (V(B) ∪ T.Ω.bar)
+  have hcapBar : {v | v ∈ L ++ K.reverse} = D := by
+    ext v
+    change v ∈ L ++ K.reverse ↔ v ∈ _
+    rw [List.mem_append, List.mem_reverse]
+    rw [inL, inK, ← hAL]
+    exact ⟨fun h => h.elim (fun hv => ⟨hv.1, Or.inr
+      (hΩ.1.symm ▸ ⟨hv.2, (show v ∈ V(deleteVertices S.G Z) from hTG ▸ hs.1.vertexSet_mono hv.1).2⟩)⟩)
+      (fun hv => ⟨hv.1, Or.inl hv.2⟩),
+      fun h => h.2.elim (fun hv => Or.inr ⟨h.1, hv⟩)
+        (fun hv => Or.inl ⟨h.1, hΩ.bar_subset hv⟩)⟩
+  have hgi : InjOn g' D := by
+    intro a ha b hb he
+    by_contra hne
+    exact Set.disjoint_left.mp (hdQ' ha hb hne) (hQ' a ha).2.1.right_mem
+      (he.symm ▸ (hQ' b hb).2.1.right_mem)
+  obtain ⟨Ω', hbar, horder⟩ := exists_boundary_pullback T.Ω
+    (T.finite_V.subset (inter_subset_left.trans hs.1.vertexSet_mono)) g' hgi (fun v hv => (hQ' v hv).1)
+  let U : Society V E := ⟨A, Ω', T.finite_V.subset hs.1.vertexSet_mono,
+    T.finite_E.subset hs.1.edgeSet_mono, hbar ▸ inter_subset_left⟩
+  have hr : U.IsRuralSociety := by
+    refine rural_region_of_two_attachments_and_boundary_linkage hc hZ hTG hs ?_
+      (by rw [ha, ncard_empty]; decide) hnc g' Q' (fun v hv => (hQ' v (hbar ▸ hv)).1) ?_
+      (fun v hv => (hQ' v (hbar ▸ hv)).2.1) (fun v hv => (hQ' v (hbar ▸ hv)).2.2.1.subset)
+      (hbar.symm ▸ hdQ')
+    · rintro v ⟨hvA, hvB | hvΩ⟩
+      · exact hbar.symm ▸ ⟨hvA, Or.inl hvB⟩
+      · exact hbar.symm ▸ ⟨hvA, Or.inr (hΩ.1.symm ▸
+          ⟨hvΩ, (show v ∈ V(deleteVertices S.G Z) from hTG ▸ hs.1.vertexSet_mono hvA).2⟩)⟩
+    · intro a b c d h
+      exact h.elim (fun h => Or.inl ((horder _ (fun v hv => hbar ▸ h.2.1 v hv)).mp h))
+        (fun h => Or.inr ((horder _ (fun v hv => hbar ▸ h.2.1 v hv)).mp h))
+  have hcap : U.Ω.IsClockwiseSeq (L ++ K.reverse) := by
+    apply (horder _ (fun v hv => (show v ∈ D from hcapBar ▸ hv))).mpr
+    have hmap : L.map g' = L := by
+      calc
+        L.map g' = L.map id := List.map_congr_left fun v hv => by
+          have hvT := hX ((inL v).mp hv)
+          have hq := hQ' v ⟨R.roots_left i ((inL v).mp hv), Or.inr hvT⟩
+          exact (mem_singleton_iff.mp (hq.2.2.2 ▸ ⟨hq.2.1.left_mem, hvT⟩)).symm
+        _ = L := List.map_id L
+    have hgg : K.reverse.map g' = K.reverse.map g :=
+      List.map_congr_left fun v hv => hg' v (inter_comm V(A) V(B) ▸ ((inK v).mp (List.mem_reverse.mp hv)))
+    rw [List.map_append, hmap, hgg]
+    refine hΩ.isClockwiseSeq_iff.mpr ⟨?_, ht.sublist ((List.Sublist.refl L).append hg)⟩
+    rintro v hv
+    rcases List.mem_append.mp hv with h | h
+    · exact hX ((inL v).mp h)
+    · obtain ⟨x, hx, rfl⟩ := List.mem_map.mp h
+      exact hY (hQ x ((inK x).mp (List.mem_reverse.mp hx))).1
+  have hpS (v : V) (hv : v ∈ I) : f v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P v) v (f v) ∧
+      V(P v) ∩ V(C) = {v} ∧ V(P v) ∩ S.Ω.bar = {f v} := by
+    have h := hP v hv
+    have hmeet : V(P v) ∩ V(C) = {v} := by
+      refine subset_antisymm (fun w hw => ?_)
+        (singleton_subset_iff.mpr ⟨h.2.1.left_mem, inter_subset_right (hAC.symm ▸ hv)⟩)
+      have hwB : w ∈ V(B) := by
+        rcases (hs.2.2.1.symm ▸ h.2.1.le.vertexSet_mono hw.1 : w ∈ V(A) ∪ V(B)) with hA | hB
+        · by_contra hn
+          exact (hCB ▸ hw.2 : w ∈ V(S.G) \ (V(A) \ V(B))).2 ⟨hA, hn⟩
+        · exact hB
+      exact h.2.2.1 ▸ ⟨hw.1, hwB⟩
+    have hb := hΩ.bar_subset (hX h.1)
+    refine ⟨hb, h.2.1.mono hTC, hmeet, subset_antisymm ?_ (singleton_subset_iff.mpr ⟨h.2.1.right_mem, hb⟩)⟩
+    rintro w ⟨hwP, hwΩ⟩
+    exact h.2.2.2 ▸ ⟨hwP, hΩ.1.symm ▸ ⟨hwΩ,
+      (show w ∈ V(deleteVertices S.G Z) from hTG ▸ h.2.1.le.vertexSet_mono hwP).2⟩⟩
+  obtain ⟨f', P', hf', hP', hdP'⟩ := extend_clean_interface_linkage
+    (A := A) (B := C) (hAC.symm ▸ hk) (fun v hv => hpS v (hAC ▸ hv)) (hAC.symm ▸ hdP)
+  have hmap : (K.map f').Sublist L := by
+    rwa [List.map_congr_left fun v hv => hf' v (hAC.symm ▸ ((inK v).mp hv))]
+  obtain ⟨P₀, a, _, hP₀, hP₀A, hP₀B⟩ := R.interior_bump i
+  have haC : a ∉ V(C) := fun h =>
+    h.2 ⟨hP₀A.vertexSet_mono hP₀.1.1.left_mem, Set.disjoint_left.mp hP₀B hP₀.1.1.left_mem⟩
+  exact exists_strictly_smaller_ordered_truncation_of_split_rural_cap hsc hr
+    ⟨a, hP₀A.vertexSet_mono hP₀.1.1.left_mem, haC⟩ ht hLM.2.2.1 hcap
+    (hcapBar.trans hbar.symm) (hK.trans hAC.symm) hM hdisM hP' hdP' hmap
+
 /-- A sole interface vertex off the original boundary can replace the
-interval of outer roots of an unattached rural cap. Its place in the
-inner order follows from the existing ordered linkage. -/
+interval of outer roots of an unattached rural cap. -/
 private theorem OrderedMinimumBumpRegions.strict_truncation_of_drawn_single_gate_cap
     {S T A : Society V E} {Z : Set V} {k r : ℕ}
     (R : OrderedMinimumBumpRegions T k r) (i : Fin r)
@@ -955,17 +1436,6 @@ private theorem OrderedMinimumBumpRegions.strict_truncation_of_drawn_single_gate
       refine ((inLM v).mpr hvbar).resolve_left fun h => ?_
       have hvw : v = w := mem_singleton_iff.mp (hAB ▸ ⟨((inL v).mp h).2, hvB⟩)
       exact hw (hvw ▸ hvbar)
-  have hY : {v | v ∈ w :: M} = Y := by
-    ext v
-    change v ∈ w :: M ↔ _
-    rw [List.mem_cons, inM]
-    constructor
-    · rintro (rfl | ⟨hv, hvB⟩)
-      · exact ⟨hwAB.2, Or.inl hwAB.1⟩
-      · exact ⟨hvB, Or.inr hv⟩
-    · rintro ⟨hvB, hvA | hvbar⟩
-      · exact Or.inl (mem_singleton_iff.mp (hAB ▸ ⟨hvA, hvB⟩))
-      · exact Or.inr ⟨hvbar, hvB⟩
   obtain ⟨f, P, hP, hdis⟩ := R.linkage_across_cap i hTG hΩ
   rw [← hA, ← hB] at hP hdis
   have hP' (v : V) (hv : v ∈ Y) := hP v hv
@@ -976,46 +1446,19 @@ private theorem OrderedMinimumBumpRegions.strict_truncation_of_drawn_single_gate
     have he : f w = w := mem_singleton_iff.mp
       (h.2.2.1 ▸ ⟨h.2.1.right_mem, ((inM (f w)).mp hM).2⟩)
     exact he ▸ h.1
-  have hmap : M.map f = M := by
-    calc
-      M.map f = M.map id := List.map_congr_left fun v hv =>
-        let h := (inM v).mp hv
-        (hP' v ⟨h.2, Or.inr h.1⟩).2.2.2.2 h.1
-      _ = M := List.map_id M
-  obtain ⟨W, N, hcomp, hlink, hWG, hNG, hbar, horder⟩ :=
-    exists_ordered_cap_composition hs (fun v hv => ⟨(hP' v hv).1, (hP' v hv).2.1,
-      (hP' v hv).2.2.1, (hP' v hv).2.2.2.1⟩) hdis
-  have hinner : W.Ω.IsClockwiseSeq (w :: M) := by
-    apply (horder _ (fun v hv => (show v ∈ Y from hY ▸ (show v ∈ {x | x ∈ w :: M} from hv)))).mpr
-    rw [List.map_cons, hmap]
-    exact (clockwise_of_orbit hLM).sublist
-      (List.Sublist.append (List.singleton_sublist.mpr hfw) (List.Sublist.refl M))
-  have hm : {v | v ∈ M} = S.Ω.bar ∩ V(B) := Set.ext inM
-  have hAn : A.G ≤ N.G := hNG.symm ▸ le_subgraphUnion_left hs.1
-    (noEdge_le_iff.mpr (inter_subset_left.trans S.bar_subset))
-  have hN : N.IsRural := by
-    refine rural_neighborhood_of_split_cap hr hAn (L := L) (K := [w]) (M := M) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · simpa using hcap
-    · simpa using hcapBar
-    · exact hcomp.2.1.symm ▸ clockwise_of_orbit hLM
-    · exact hLM.2.2.1.trans (congrArg CyclicPerm.bar hcomp.2.1.symm)
-    · exact hcomp.2.2.1.symm ▸ hinner
-    · exact hY.trans (hbar.symm.trans (congrArg CyclicPerm.bar hcomp.2.2.1.symm))
-    · rw [hNG, vertexSet_subgraphUnion, hm]
-      rfl
-    · rw [hNG, edgeSet_subgraphUnion hs.1 (noEdge_le_iff.mpr (inter_subset_left.trans S.bar_subset))]
-      exact union_empty _
-    · refine Set.disjoint_left.mpr fun v hvA hvM => ?_
-      have hv := (inM v).mp hvM
-      have hvAB : v ∈ V(A.G) ∩ V(B) := ⟨hvA, hv.2⟩
-      exact hw ((mem_singleton_iff.mp (hAB ▸ hvAB)) ▸ hv.1)
   obtain ⟨Q, a, _, hQ, hQA, hQB⟩ := R.interior_bump i
-  have hav : a ∈ V(A.G) \ V(R.right i) :=
-    ⟨hA.symm ▸ hQA.vertexSet_mono hQ.1.1.left_mem, fun h => Set.disjoint_left.mp hQB hQ.1.1.left_mem h⟩
-  refine ⟨W, N, isPlanarTruncation_of_composition hcomp hN, hlink, hWG, ?_⟩
-  rw [hWG]
-  exact ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h =>
-    (show a ∉ V(A.G) \ V(R.right i) from (hB ▸ h (hs.1.vertexSet_mono hav.1)).2) hav⟩ S.finite_V
+  have haA : a ∈ V(A.G) := hA.symm ▸ hQA.vertexSet_mono hQ.1.1.left_mem
+  have haB : a ∉ V(B) := fun h =>
+    h.2 ⟨haA, fun hR => Set.disjoint_left.mp hQB hQ.1.1.left_mem hR⟩
+  have hdisM : Disjoint V(A.G) {v | v ∈ M} := by
+    refine Set.disjoint_left.mpr fun v hvA hvM => ?_
+    have hvAB : v ∈ V(A.G) ∩ V(B) := ⟨hvA, ((inM v).mp hvM).2⟩
+    exact hw ((mem_singleton_iff.mp (hAB ▸ hvAB)) ▸ ((inM v).mp hvM).1)
+  exact exists_strictly_smaller_ordered_truncation_of_split_rural_cap (B := B) hs hr ⟨a, haA, haB⟩
+    (clockwise_of_orbit hLM) hLM.2.2.1 (K := [w]) (by simpa using hcap)
+    (by simpa using hcapBar) (by simpa using hAB.symm) (Set.ext inM) hdisM
+    (fun v hv => ⟨(hP' v hv).1, (hP' v hv).2.1, (hP' v hv).2.2.1, (hP' v hv).2.2.2.1⟩)
+    hdis (List.singleton_sublist.mpr hfw)
 
 /-- In the cross-free deletion, an unattached cap with one nonboundary
 interface vertex and a full interval of outer roots gives a strictly
