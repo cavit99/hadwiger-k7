@@ -135,7 +135,7 @@ private theorem bagBand_adhesion (h : S.IsLinearDecomposition t X)
   exact (ncard_le_ncard hsub ((hfin _).union (hfin _))).trans
     ((ncard_union_le _ _).trans (by have := hcuts l.val; have := hcuts (r.val + 1); omega))
 
-private theorem delete_separation {G A B : Graph V E} (h : IsGraphSeparation G A B) (Z : Set V) :
+theorem delete_separation {G A B : Graph V E} (h : IsGraphSeparation G A B) (Z : Set V) :
     IsGraphSeparation (deleteVertices G Z) (deleteVertices A Z) (deleteVertices B Z) := by
   refine ⟨GraphMinor.GM16.deleteVertices_mono h.1 _, GraphMinor.GM16.deleteVertices_mono h.2.1 _,
     ?_, ?_, ?_⟩

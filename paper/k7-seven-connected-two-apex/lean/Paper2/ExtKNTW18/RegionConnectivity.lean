@@ -1440,6 +1440,53 @@ private theorem select_with_shared_intersections {k r m : ℕ} (F : Fin r → Fi
       have h₂ : x ∈ profile (e j) := (he j).2.symm ▸ hx
       exact Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp h₁).1, (Finset.mem_inter.mp h₂).1⟩
 
+/-- For an uncrossed family of minimum-order regions, one bounded set of
+vertices suffices to remove every overlap in a large subfamily, preserving
+minimality against the restricted boundary sets. -/
+theorem select_uncrossed_regions_for_shared_deletion
+    {k r m : ℕ} (A B : Fin r → Graph V E) (X Y : Fin r → Set V)
+    (hsep : ∀ i, IsGraphSeparation T.G (A i) (B i))
+    (hX : ∀ i, X i ⊆ V(A i)) (hX' : ∀ i, X i ⊆ T.Ω.bar)
+    (hY : ∀ i, Y i ⊆ V(B i)) (hY' : ∀ i, Y i ⊆ T.Ω.bar)
+    (horder : ∀ i, (V(A i) ∩ V(B i)).ncard ≤ k)
+    (hmin : ∀ i G H, IsGraphSeparation T.G G H → X i ⊆ V(G) → Y i ⊆ V(H) →
+      (V(A i) ∩ V(B i)).ncard ≤ (V(G) ∩ V(H)).ncard)
+    (huncross : Pairwise fun i j => V(A i) ∩ V(A j) ⊆ V(B i) ∩ V(B j))
+    (hpos : 0 < m)
+    (hlarge : intersectionSelectionBound k ((m - 1) * 2 ^ k + 1) ≤ r) :
+    ∃ (e : Fin m ↪o Fin r) (Z : Set V), Z ⊆ V(T.G) ∧ Z.ncard ≤ k ∧
+      (∀ i, Z ⊆ V(A (e i)) ∩ V(B (e i))) ∧
+      (Pairwise fun i j => Disjoint (V(A (e i)) \ Z) (V(A (e j)) \ Z)) ∧
+      (∀ i G H, IsGraphSeparation (deleteVertices T.G Z) G H →
+        X (e i) \ Z ⊆ V(G) → Y (e i) \ Z ⊆ V(H) →
+        ((V(A (e i)) ∩ V(B (e i))) \ Z).ncard ≤ (V(G) ∩ V(H)).ncard) := by
+  classical
+  let C (i : Fin r) := V(A i) ∩ V(B i)
+  have hfin (i : Fin r) : (C i).Finite :=
+    T.finite_V.subset (inter_subset_left.trans (hsep i).1.vertexSet_mono)
+  let F (i : Fin r) := (hfin i).toFinset
+  have hc (i : Fin r) : (F i).card ≤ k := by
+    rw [← ncard_coe_finset, show (↑(F i) : Set V) = C i from (hfin i).coe_toFinset]
+    exact horder i
+  obtain ⟨e, K, hK, hi, hd⟩ := select_with_shared_intersections F hc hlarge
+  let Z := (↑K : Set V)
+  have hsub (i : Fin m) : Z ⊆ C (e i) := fun a ha => (hfin _).mem_toFinset.mp (hi i ha)
+  have hz : Z ⊆ V(T.G) := fun x hx =>
+    (hsep (e ⟨0, hpos⟩)).1.vertexSet_mono (hsub ⟨0, hpos⟩ hx).1
+  refine ⟨e, Z, hz, by exact (ncard_coe_finset K).trans_le hK, hsub, ?_, ?_⟩
+  · intro i j hij
+    refine Set.disjoint_left.mpr ?_
+    rintro x ⟨hx, hn⟩ ⟨hy, _⟩
+    obtain ⟨hx', hy'⟩ := huncross (e.injective.ne hij) ⟨hx, hy⟩
+    apply hn
+    have hxi : x ∈ F (e i) := (hfin _).mem_toFinset.mpr ⟨hx, hx'⟩
+    have hxj : x ∈ F (e j) := (hfin _).mem_toFinset.mpr ⟨hy, hy'⟩
+    change x ∈ K
+    exact hd i j hij ▸ (show x ∈ F (e i) ∩ F (e j) from Finset.mem_inter.mpr ⟨hxi, hxj⟩)
+  · intro i G H hG hleft hright
+    exact minimum_separation_after_deleting_shared_vertices (hsep (e i)) (hX (e i))
+      (hX' (e i)) (hY (e i)) (hY' (e i)) (hsub i) (hmin (e i)) hG hleft hright
+
 /-- A large cornered family has a subfamily whose overlaps form one bounded
 subset of every separating interface. Removing that set makes the left
 graphs disjoint and preserves the old minimum-order certificates. -/
@@ -1454,37 +1501,15 @@ theorem CorneredMinimumBumpRegions.select_for_shared_deletion
         R.roots (e i) \ Z ⊆ V(G) →
         (((T.Ω.bar \ R.roots (e i)) ∪ {R.start (e i), R.finish (e i)}) \ Z) ⊆ V(H) →
         ((V(R.left (e i)) ∩ V(R.right (e i))) \ Z).ncard ≤ (V(G) ∩ V(H)).ncard) := by
-  classical
-  let C (i : Fin r) := V(R.left i) ∩ V(R.right i)
-  have hfin (i : Fin r) : (C i).Finite :=
-    T.finite_V.subset (inter_subset_left.trans (R.separation i).1.vertexSet_mono)
-  let F (i : Fin r) := (hfin i).toFinset
-  have hc (i : Fin r) : (F i).card ≤ k := by
-    rw [← ncard_coe_finset, show (↑(F i) : Set V) = C i from (hfin i).coe_toFinset]
-    exact R.order_le i
-  obtain ⟨e, K, hK, hi, hd⟩ := select_with_shared_intersections F hc hlarge
-  let Z := (↑K : Set V)
-  have hsub (i : Fin m) : Z ⊆ C (e i) := fun a ha => (hfin _).mem_toFinset.mp (hi i ha)
-  have hz : Z ⊆ V(T.G) := fun x hx =>
-    (R.separation (e ⟨0, hpos⟩)).1.vertexSet_mono (hsub ⟨0, hpos⟩ hx).1
-  refine ⟨e, Z, hz, by exact (ncard_coe_finset K).trans_le hK, hsub, ?_, ?_⟩
-  · intro i j hij
-    refine Set.disjoint_left.mpr ?_
-    rintro x ⟨hx, hn⟩ ⟨hy, _⟩
-    obtain ⟨hx', hy'⟩ := R.uncrossed (e.injective.ne hij) ⟨hx, hy⟩
-    apply hn
-    have hxi : x ∈ F (e i) := (hfin _).mem_toFinset.mpr ⟨hx, hx'⟩
-    have hxj : x ∈ F (e j) := (hfin _).mem_toFinset.mpr ⟨hy, hy'⟩
-    change x ∈ K
-    exact hd i j hij ▸ (show x ∈ F (e i) ∩ F (e j) from Finset.mem_inter.mpr ⟨hxi, hxj⟩)
-  · intro i G H hsep hG hH
-    exact minimum_separation_after_deleting_shared_vertices (R.separation (e i)) (R.roots_left (e i))
-      (R.roots_boundary (e i)) (R.roots_right (e i)) (by
-        rintro x (hx | hx)
-        · exact hx.1
-        · rcases hx with rfl | rfl
-          · exact R.roots_boundary _ (R.start_root _)
-          · exact R.roots_boundary _ (R.finish_root _)) (hsub i) (R.minimum (e i)) hsep hG hH
+  apply select_uncrossed_regions_for_shared_deletion R.left R.right R.roots
+    (fun i => (T.Ω.bar \ R.roots i) ∪ {R.start i, R.finish i}) R.separation R.roots_left
+    R.roots_boundary R.roots_right ?_ R.order_le R.minimum R.uncrossed hpos hlarge
+  intro i x hx
+  rcases hx with hx | hx
+  · exact hx.1
+  · rcases hx with rfl | rfl
+    · exact R.roots_boundary i (R.start_root i)
+    · exact R.roots_boundary i (R.finish_root i)
 
 private theorem disjoint_closed_reverse {Ω : CyclicPerm V} {u v : V} :
     Disjoint (Ω.interval u v) (closedSocietyInterval Ω v u) := by
@@ -1673,13 +1698,17 @@ private theorem closed_interval_eq_index_image {Ω : CyclicPerm V}
 
 /-- Inside a prescribed linear span, a minimum separation between complementary
 closed intervals can remove every boundary gate other than its two ends.
-The strict interior of the resulting cap still contains the protected bump. -/
-theorem exists_minimum_closed_interval_with_two_boundary_gates
+The strict interior still contains the protected bump, and the cap
+avoids prescribed connected subgraphs anchored outside the span. -/
+theorem exists_minimum_closed_interval_with_two_boundary_gates_avoiding
     {n : ℕ} {t : Fin n → V} (ht : T.Ω.IsClockwiseSeq (List.ofFn t))
     (hbar : range t = T.Ω.bar) (hnc : ¬ ∃ P Q, T.IsCross P Q)
     {l r u v : Fin n} (hlu : l ≤ u) (huv : u < v) (hvr : v ≤ r)
     {A B P : Graph V E} {a b : V} (hP : IsBump T P a b) (hPA : P ≤ A) (hd : Disjoint V(P) V(B))
     (hspan : ∀ i, t i ∈ V(A) → i ∈ Icc l r)
+    {ι : Type} (F : ι → Graph V E)
+    (hF : ∀ i, F i ≤ T.G ∧ IsGraphConnected (F i) ∧ ∃ j ∉ Icc l r, t j ∈ V(F i))
+    (hAF : ∀ i, Disjoint V(A) V(F i))
     (hsep : IsGraphSeparation T.G A B)
     (hL : closedSocietyInterval T.Ω (t u) (t v) ⊆ V(A))
     (hR : closedSocietyInterval T.Ω (t v) (t u) ⊆ V(B))
@@ -1694,6 +1723,7 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
       (V(A') ∩ V(B')).ncard ≤ (V(A) ∩ V(B)).ncard ∧
       (V(A') ∩ V(B')) ∩ T.Ω.bar = {t u', t v'} ∧
       P ≤ A' ∧ Disjoint V(P) V(B') ∧ (∀ i, t i ∈ V(A') → i ∈ Icc l r) ∧
+      (∀ i, Disjoint V(A') V(F i)) ∧
       (∀ G H, IsGraphSeparation T.G G H →
         closedSocietyInterval T.Ω (t u') (t v') ⊆ V(G) →
         closedSocietyInterval T.Ω (t v') (t u') ⊆ V(H) →
@@ -1708,14 +1738,15 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
       closedSocietyInterval T.Ω (t v') (t u') ⊆ V(B') ∧
       (V(A') ∩ V(B')).ncard = k ∧
       P ≤ A' ∧ Disjoint V(P) V(B') ∧ (∀ i, t i ∈ V(A') → i ∈ Icc l r) ∧
+      (∀ i, Disjoint V(A') V(F i)) ∧
       (∀ G H, IsGraphSeparation T.G G H →
         closedSocietyInterval T.Ω (t u') (t v') ⊆ V(G) →
         closedSocietyInterval T.Ω (t v') (t u') ⊆ V(H) →
         (V(A') ∩ V(B')).ncard ≤ (V(G) ∩ V(H)).ncard)
   have hc : cand (V(A) ∩ V(B)).ncard :=
-    ⟨u, v, A, B, hlu, huv, hvr, hsep, hL, hR, rfl, hPA, hd, hspan, hmin⟩
+    ⟨u, v, A, B, hlu, huv, hvr, hsep, hL, hR, rfl, hPA, hd, hspan, hAF, hmin⟩
   let hne : ∃ k, cand k := ⟨_, hc⟩
-  obtain ⟨u', v', A', B', hlu', huv', hvr', hs', hL', hR', hCard, hPA', hd', hspan', hmin'⟩ :=
+  obtain ⟨u', v', A', B', hlu', huv', hvr', hs', hL', hR', hCard, hPA', hd', hspan', hAF', hmin'⟩ :=
     Nat.find_spec hne
   have no_smaller (i j : Fin n) (hli : l ≤ i) (hij : i < j) (hjr : j ≤ r)
       (G H : Graph V E) (hGH : IsGraphSeparation T.G G H)
@@ -1724,34 +1755,61 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
       (hsmall : (V(G) ∩ V(H)).ncard < (V(A') ∩ V(B')).ncard)
       (hPG : P ≤ G) (hPH : Disjoint V(P) V(H))
       (hGspan : ∀ j, t j ∈ V(G) → j ∈ Icc l r)
+      (hGF : ∀ i, Disjoint V(G) V(F i))
       (hnewmin : ∀ A'' B'', IsGraphSeparation T.G A'' B'' →
         closedSocietyInterval T.Ω (t i) (t j) ⊆ V(A'') →
         closedSocietyInterval T.Ω (t j) (t i) ⊆ V(B'') →
         (V(G) ∩ V(H)).ncard ≤ (V(A'') ∩ V(B'')).ncard) : False := by
     have hnew : cand (V(G) ∩ V(H)).ncard :=
-      ⟨i, j, G, H, hli, hij, hjr, hGH, hG, hH, rfl, hPG, hPH, hGspan, hnewmin⟩
+      ⟨i, j, G, H, hli, hij, hjr, hGH, hG, hH, rfl, hPG, hPH, hGspan, hGF, hnewmin⟩
     exact (not_lt_of_ge (Nat.find_min' hne hnew)) (hCard ▸ hsmall)
   have expands (i j : Fin n) (hli : l ≤ i) (hij : i < j) (hjr : j ≤ r)
       (G H : Graph V E) (hGH : IsGraphSeparation T.G G H) (hAG : A' ≤ G) (hHB : H ≤ B')
       (hG : closedSocietyInterval T.Ω (t i) (t j) ⊆ V(G))
       (hH : closedSocietyInterval T.Ω (t j) (t i) ⊆ V(H))
+      {w : V} (hw : w ∈ V(A'))
+      (hkeep : ∀ {J : Graph V E}, J ≤ deleteVertices B' {w} → IsGraphConnected J →
+        (V(J) ∩ (closedSocietyInterval T.Ω (t j) (t i) ∪ V(H))).Nonempty → J ≤ H)
       (hcut : V(G) ∩ V(H) = V(A') ∩ V(H))
       (hsmall : (V(G) ∩ V(H)).ncard < (V(A') ∩ V(B')).ncard)
       (hnewmin : ∀ A'' B'', IsGraphSeparation T.G A'' B'' →
         closedSocietyInterval T.Ω (t i) (t j) ⊆ V(A'') →
         closedSocietyInterval T.Ω (t j) (t i) ⊆ V(B'') →
         (V(G) ∩ V(H)).ncard ≤ (V(A'') ∩ V(B'')).ncard) : False := by
-    refine no_smaller i j hli hij hjr G H hGH hG hH hsmall
-      (hPA'.trans hAG) (hd'.mono_right hHB.vertexSet_mono) ?_ hnewmin
-    intro k hk
     have hcover := closed_intervals_cover_bar (him i) (him j) (hinj.ne hij.ne)
-    rcases (hcover.symm ▸ him k : t k ∈ closedSocietyInterval T.Ω (t i) (t j) ∪
-        closedSocietyInterval T.Ω (t j) (t i)) with hm | hm
-    · rw [closed_interval_eq_index_image ht hbar hij] at hm
-      obtain ⟨p, hp, he⟩ := hm
+    have hwithin (k : Fin n) (hk : t k ∈ closedSocietyInterval T.Ω (t i) (t j)) :
+        k ∈ Icc l r := by
+      rw [closed_interval_eq_index_image ht hbar hij] at hk
+      obtain ⟨p, hp, he⟩ := hk
       exact (hinj he) ▸ ⟨hli.trans hp.1, hp.2.trans hjr⟩
-    · exact hspan' k (show t k ∈ V(A') from
-        (show t k ∈ V(A') ∩ V(H) from hcut ▸ ⟨hk, hH hm⟩).1)
+    refine no_smaller i j hli hij hjr G H hGH hG hH hsmall
+      (hPA'.trans hAG) (hd'.mono_right hHB.vertexSet_mono) ?_ ?_ hnewmin
+    · intro k hk
+      rcases (hcover.symm ▸ him k : t k ∈ closedSocietyInterval T.Ω (t i) (t j) ∪
+          closedSocietyInterval T.Ω (t j) (t i)) with hm | hm
+      · exact hwithin k hm
+      · exact hspan' k (show t k ∈ V(A') from
+          (show t k ∈ V(A') ∩ V(H) from hcut ▸ ⟨hk, hH hm⟩).1)
+    · intro k
+      obtain ⟨hle, hconn, z, hz, hzF⟩ := hF k
+      have hFR : F k ≤ B' := by
+        rw [(Compatible.of_le_le hle hs'.2.1).le_iff]
+        constructor
+        · intro x hx
+          exact (show x ∈ V(A') ∪ V(B') from hs'.2.2.1.symm ▸ hle.vertexSet_mono hx).resolve_left
+            fun h => Set.disjoint_left.mp (hAF' k) h hx
+        · intro e he
+          obtain ⟨x, y, heF⟩ := (F k).exists_isLink_of_mem_edgeSet he
+          exact (show e ∈ E(A') ∪ E(B') from hs'.2.2.2.1.symm ▸ hle.edgeSet_mono he).resolve_left
+            fun h => Set.disjoint_left.mp (hAF' k)
+              ((hs'.1.isLink_iff').mpr ⟨heF.mono hle, h⟩).left_mem heF.left_mem
+      have hFdel : F k ≤ deleteVertices B' {w} := le_deleteVertices hFR
+        (disjoint_singleton_right.mpr fun h => Set.disjoint_left.mp (hAF' k) hw h)
+      have hzR : t z ∈ closedSocietyInterval T.Ω (t j) (t i) :=
+        (hcover.symm ▸ him z).resolve_left fun h => hz (hwithin z h)
+      have hFH := hkeep hFdel hconn ⟨t z, hzF, Or.inl hzR⟩
+      exact Set.disjoint_left.mpr fun x hx hxF => Set.disjoint_left.mp (hAF' k)
+        (show x ∈ V(A') ∩ V(H) from hcut ▸ ⟨hx, hFH.vertexSet_mono hxF⟩).1 hxF
   have shrinks (i j : Fin n) (hli : l ≤ i) (hij : i < j) (hjr : j ≤ r)
       (G H : Graph V E) (hGH : IsGraphSeparation T.G G H) (hGA : G ≤ A')
       (hG : closedSocietyInterval T.Ω (t i) (t j) ⊆ V(G))
@@ -1764,13 +1822,14 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
         closedSocietyInterval T.Ω (t j) (t i) ⊆ V(B'') →
         (V(H) ∩ V(G)).ncard ≤ (V(B'') ∩ V(A'')).ncard) : False := by
     refine no_smaller i j hli hij hjr G H hGH hG hH (by rwa [inter_comm V(H), inter_comm V(B')] at hsmall)
-      hPG ?_ (fun k hk => hspan' k (hGA.vertexSet_mono hk)) (fun P₁ P₂ h hg hh => by
+      hPG ?_ (fun k hk => hspan' k (hGA.vertexSet_mono hk))
+      (fun i => (hAF' i).mono_left hGA.vertexSet_mono) (fun P₁ P₂ h hg hh => by
         simpa only [inter_comm V(H) V(G), inter_comm V(P₂) V(P₁)] using
           hnewmin P₁ P₂ (IsGraphSeparation.symm h) hg hh)
     exact Set.disjoint_left.mpr fun x hx hh => Set.disjoint_left.mp hd' hx
       (show x ∈ V(B') ∩ V(G) from hcut ▸ ⟨hh, hPG.vertexSet_mono hx⟩).1
   refine ⟨u', v', A', B', hlu', huv', hvr', hs', hL', hR',
-    hCard.symm ▸ Nat.find_min' hne hc, ?_, hPA', hd', hspan', hmin'⟩
+    hCard.symm ▸ Nat.find_min' hne hc, ?_, hPA', hd', hspan', hAF', hmin'⟩
   refine subset_antisymm ?_ ?_
   · rintro w ⟨hw, hwbar⟩
     obtain ⟨j, rfl⟩ := (hbar.symm ▸ hwbar : w ∈ range t)
@@ -1778,9 +1837,9 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
     rcases lt_trichotomy j u' with hju | hju | huj
     · have hjI : t j ∈ T.Ω.interval (t v') (t u') :=
         T.Ω.mem_interval_rotate_right ((mem_interval_iff_indices ht (hju.trans huv')).mpr ⟨hju, huv'⟩)
-      obtain ⟨G, H, hGH, hAG, hHB, hG, hH, hcut, hsmall, hmin, _⟩ :=
+      obtain ⟨G, H, hGH, hAG, hHB, hG, hH, hcut, hsmall, hmin, hkeep⟩ :=
         extend_minimum_closed_interval_from_boundary_gate hs' hnc (him u') (him v') hL' hR' hw hjI hmin'
-      exact (expands j v' hjspan.1 (hju.trans huv') hvr' G H hGH hAG hHB hG hH hcut hsmall hmin).elim
+      exact (expands j v' hjspan.1 (hju.trans huv') hvr' G H hGH hAG hHB hG hH hw.1 hkeep hcut hsmall hmin).elim
     · exact Or.inl (congrArg t hju)
     · rcases lt_trichotomy j v' with hjv | hjv | hvj
       · have hjI : t j ∈ T.Ω.interval (t u') (t v') :=
@@ -1819,11 +1878,917 @@ theorem exists_minimum_closed_interval_with_two_boundary_gates
       · exact Or.inr (congrArg t hjv)
       · have hjI : t j ∈ T.Ω.interval (t v') (t u') :=
           T.Ω.mem_interval_rotate_left ((mem_interval_iff_indices ht (huv'.trans hvj)).mpr ⟨huv', hvj⟩)
-        obtain ⟨G, H, hGH, hAG, hHB, hG, hH, hcut, hsmall, hmin, _⟩ :=
+        obtain ⟨G, H, hGH, hAG, hHB, hG, hH, hcut, hsmall, hmin, hkeep⟩ :=
           extend_minimum_closed_interval_to_boundary_gate hs' hnc (him u') (him v') hL' hR' hw hjI hmin'
-        exact (expands u' j hlu' (huv'.trans hvj) hjspan.2 G H hGH hAG hHB hG hH hcut hsmall hmin).elim
+        exact (expands u' j hlu' (huv'.trans hvj) hjspan.2 G H hGH hAG hHB hG hH hw.1 hkeep hcut hsmall hmin).elim
   · rintro x (rfl | rfl)
     · exact ⟨⟨hL' (Or.inl (Or.inl rfl)), hR' (Or.inl (Or.inr rfl))⟩, him _⟩
     · exact ⟨⟨hL' (Or.inl (Or.inr rfl)), hR' (Or.inl (Or.inl rfl))⟩, him _⟩
+
+/-- Inside a prescribed linear span, a minimum separation between complementary
+closed intervals can remove every boundary gate other than its two ends.
+The strict interior of the resulting cap still contains the protected bump. -/
+theorem exists_minimum_closed_interval_with_two_boundary_gates
+    {n : ℕ} {t : Fin n → V} (ht : T.Ω.IsClockwiseSeq (List.ofFn t))
+    (hbar : range t = T.Ω.bar) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    {l r u v : Fin n} (hlu : l ≤ u) (huv : u < v) (hvr : v ≤ r)
+    {A B P : Graph V E} {a b : V} (hP : IsBump T P a b) (hPA : P ≤ A) (hd : Disjoint V(P) V(B))
+    (hspan : ∀ i, t i ∈ V(A) → i ∈ Icc l r)
+    (hsep : IsGraphSeparation T.G A B)
+    (hL : closedSocietyInterval T.Ω (t u) (t v) ⊆ V(A))
+    (hR : closedSocietyInterval T.Ω (t v) (t u) ⊆ V(B))
+    (hmin : ∀ G H, IsGraphSeparation T.G G H →
+      closedSocietyInterval T.Ω (t u) (t v) ⊆ V(G) →
+      closedSocietyInterval T.Ω (t v) (t u) ⊆ V(H) →
+      (V(A) ∩ V(B)).ncard ≤ (V(G) ∩ V(H)).ncard) :
+    ∃ (u' v' : Fin n) (A' B' : Graph V E), l ≤ u' ∧ u' < v' ∧ v' ≤ r ∧
+      IsGraphSeparation T.G A' B' ∧
+      closedSocietyInterval T.Ω (t u') (t v') ⊆ V(A') ∧
+      closedSocietyInterval T.Ω (t v') (t u') ⊆ V(B') ∧
+      (V(A') ∩ V(B')).ncard ≤ (V(A) ∩ V(B)).ncard ∧
+      (V(A') ∩ V(B')) ∩ T.Ω.bar = {t u', t v'} ∧
+      P ≤ A' ∧ Disjoint V(P) V(B') ∧ (∀ i, t i ∈ V(A') → i ∈ Icc l r) ∧
+      (∀ G H, IsGraphSeparation T.G G H →
+        closedSocietyInterval T.Ω (t u') (t v') ⊆ V(G) →
+        closedSocietyInterval T.Ω (t v') (t u') ⊆ V(H) →
+        (V(A') ∩ V(B')).ncard ≤ (V(G) ∩ V(H)).ncard) := by
+  obtain ⟨u', v', A', B', hlu', huv', hvr', hs', hL', hR', hCard, hgate,
+    hPA', hd', hspan', _, hmin'⟩ :=
+    exists_minimum_closed_interval_with_two_boundary_gates_avoiding ht hbar hnc hlu huv hvr
+      hP hPA hd hspan (ι := Empty) (fun i => i.elim) (fun i => i.elim) (fun i => i.elim)
+      hsep hL hR hmin
+  exact ⟨u', v', A', B', hlu', huv', hvr', hs', hL', hR', hCard, hgate, hPA', hd', hspan', hmin'⟩
+
+/-- Minimum separations with fixed boundary traces can be uncrossed while
+keeping a protected subgraph strictly inside each left side. -/
+theorem exists_uncrossed_minimum_regions_preserving_subgraphs {r : ℕ}
+    (A B P : Fin r → Graph V E) (X Y : Fin r → Set V)
+    (hsep : ∀ i, IsGraphSeparation T.G (A i) (B i))
+    (hX : ∀ i, V(A i) ∩ T.Ω.bar = X i) (hY : ∀ i, V(B i) ∩ T.Ω.bar = Y i)
+    (hXY : ∀ i j, i ≠ j → X i ⊆ Y j)
+    (hmin : ∀ i G H, IsGraphSeparation T.G G H → X i ⊆ V(G) → Y i ⊆ V(H) →
+      (V(A i) ∩ V(B i)).ncard ≤ (V(G) ∩ V(H)).ncard)
+    (hP : ∀ i, P i ≤ A i ∧ Disjoint V(P i) V(B i))
+    (havoid : ∀ i j, i ≠ j → Disjoint V(A i) V(P j)) :
+    ∃ G H : Fin r → Graph V E,
+      (∀ i, IsGraphSeparation T.G (G i) (H i) ∧
+        V(G i) ∩ T.Ω.bar = X i ∧ V(H i) ∩ T.Ω.bar = Y i ∧
+        (V(G i) ∩ V(H i)).ncard = (V(A i) ∩ V(B i)).ncard ∧
+        P i ≤ G i ∧ Disjoint V(P i) V(H i) ∧
+        ∀ j, i ≠ j → Disjoint V(G i) V(P j)) ∧
+      Pairwise (fun i j => V(G i) ∩ V(G j) ⊆ V(H i) ∩ V(H j)) := by
+  classical
+  let Good (i : Fin r) (G H : Graph V E) :=
+    IsGraphSeparation T.G G H ∧ V(G) ∩ T.Ω.bar = X i ∧ V(H) ∩ T.Ω.bar = Y i ∧
+      (V(G) ∩ V(H)).ncard = (V(A i) ∩ V(B i)).ncard ∧ P i ≤ G ∧ Disjoint V(P i) V(H) ∧
+      ∀ j, i ≠ j → Disjoint V(G) V(P j)
+  let cand (i : Fin r) (n : ℕ) := ∃ G H, Good i G H ∧ V(G).ncard = n
+  have hpos (i : Fin r) : ∃ n, cand i n :=
+    ⟨_, A i, B i, ⟨hsep i, hX i, hY i, rfl, (hP i).1, (hP i).2, havoid i⟩, rfl⟩
+  choose G H hgood hcard using fun i => Nat.find_spec (hpos i)
+  refine ⟨G, H, hgood, ?_⟩
+  have hkeep {i j : Fin r} (hij : i ≠ j) :
+      V(G i) ∩ V(G j) ⊆ V(H j) := by
+    rcases hgood i with ⟨hi, hiX, hiY, hiC, hiP, hiPH, hiF⟩
+    rcases hgood j with ⟨hj, hjX, hjY, hjC, _, _, hjF⟩
+    let U := subgraphInter T.G (G i) (H j)
+    let W := subgraphUnion T.G (H i) (G j)
+    let U' := subgraphInter T.G (H i) (G j)
+    let W' := subgraphUnion T.G (G i) (H j)
+    have hu : IsGraphSeparation T.G U W :=
+      Society.isGraphSeparation_inter_union hi (IsGraphSeparation.symm hj)
+    have hu' : IsGraphSeparation T.G U' W' :=
+      IsGraphSeparation.symm (Society.isGraphSeparation_union_inter hi (IsGraphSeparation.symm hj))
+    have hUB {i j : Fin r} {G H : Graph V E} (hij : i ≠ j)
+        (hG : V(G) ∩ T.Ω.bar = X i) (hH : V(H) ∩ T.Ω.bar = Y j) :
+        (V(G) ∩ V(H)) ∩ T.Ω.bar = X i := by
+      ext v
+      change (v ∈ V(G) ∧ v ∈ V(H)) ∧ v ∈ T.Ω.bar ↔ v ∈ X i
+      constructor
+      · rintro ⟨⟨hGv, _⟩, hv⟩
+        exact hG ▸ ⟨hGv, hv⟩
+      · intro h
+        exact ⟨⟨(show v ∈ V(G) ∩ T.Ω.bar from hG.symm ▸ h).1,
+          (show v ∈ V(H) ∩ T.Ω.bar from hH.symm ▸ hXY i j hij h).1⟩,
+          (show v ∈ V(G) ∩ T.Ω.bar from hG.symm ▸ h).2⟩
+    have hWB {i j : Fin r} {G H : Graph V E} (hij : i ≠ j)
+        (hG : V(G) ∩ T.Ω.bar = X j) (hH : V(H) ∩ T.Ω.bar = Y i) :
+        (V(H) ∪ V(G)) ∩ T.Ω.bar = Y i := by
+      rw [union_inter_distrib_right, hH, hG, union_eq_left.mpr (hXY j i hij.symm)]
+    have huX : V(U) ∩ T.Ω.bar = X i := hUB hij hiX hjY
+    have huY : V(W) ∩ T.Ω.bar = Y i := hWB hij hjX hiY
+    have huX' : V(U') ∩ T.Ω.bar = X j := by
+      change (V(H i) ∩ V(G j)) ∩ T.Ω.bar = X j
+      rw [inter_comm V(H i)]
+      exact hUB hij.symm hjX hiY
+    have huY' : V(W') ∩ T.Ω.bar = Y j := by
+      change (V(G i) ∪ V(H j)) ∩ T.Ω.bar = Y j
+      rw [union_comm V(G i)]
+      exact hWB hij.symm hiX hjY
+    have hlo := hmin i U W hu (huX.symm.subset.trans inter_subset_left)
+      (huY.symm.subset.trans inter_subset_left)
+    have hlo' := hmin j U' W' hu' (huX'.symm.subset.trans inter_subset_left)
+      (huY'.symm.subset.trans inter_subset_left)
+    have hsum := Society.ncard_separator_inter_union_add_le T.finite_V hi (IsGraphSeparation.symm hj)
+    change (V(U) ∩ V(W)).ncard + (V(W') ∩ V(U')).ncard ≤
+      (V(G i) ∩ V(H i)).ncard + (V(H j) ∩ V(G j)).ncard at hsum
+    rw [inter_comm V(W'), inter_comm V(H j), hiC, hjC] at hsum
+    have heq : (V(U) ∩ V(W)).ncard = (V(A i) ∩ V(B i)).ncard := by omega
+    have hPj : P i ≤ H j := by
+      have hP0 := hiP.trans hi.1
+      rw [(Compatible.of_le_le hP0 hj.2.1).le_iff]
+      refine ⟨?_, ?_⟩
+      · intro x hx
+        exact (show x ∈ V(G j) ∪ V(H j) from hj.2.2.1.symm ▸ hP0.vertexSet_mono hx).resolve_left
+          fun h => Set.disjoint_left.mp (hjF i hij.symm) h hx
+      · intro e he
+        obtain ⟨x, y, heP⟩ := (P i).exists_isLink_of_mem_edgeSet he
+        exact (show e ∈ E(G j) ∪ E(H j) from hj.2.2.2.1.symm ▸ hP0.edgeSet_mono he).resolve_left
+          fun h => Set.disjoint_left.mp (hjF i hij.symm)
+            ((hj.1.isLink_iff').mpr ⟨heP.mono hP0, h⟩).left_mem heP.left_mem
+    have huP : P i ≤ U := le_subgraphInter hi.1 hj.2.1 hiP hPj
+    have huPH : Disjoint V(P i) V(W) := disjoint_union_right.mpr ⟨hiPH, (hjF i hij.symm).symm⟩
+    have huF (k : Fin r) (hik : i ≠ k) : Disjoint V(U) V(P k) :=
+      (hiF k hik).mono_left inter_subset_left
+    have hgoodU : Good i U W := ⟨hu, huX, huY, heq, huP, huPH, huF⟩
+    intro x hx
+    by_contra hnx
+    have hsmall : V(U).ncard < V(G i).ncard :=
+      ncard_lt_ncard (ssubset_of_subset_of_ne (show V(U) ⊆ V(G i) from inter_subset_left)
+        (fun he => by
+          have hU : x ∈ V(U) := he.symm ▸ hx.1
+          exact hnx (show x ∈ V(G i) ∩ V(H j) from hU).2))
+        (T.finite_V.subset hi.1.vertexSet_mono)
+    exact (not_lt_of_ge (Nat.find_min' (hpos i) ⟨U, W, hgoodU, rfl⟩)) (hcard i ▸ hsmall)
+  intro i j hij x hx
+  exact ⟨hkeep hij.symm ⟨hx.2, hx.1⟩, hkeep hij hx⟩
+
+/-- A disjoint family of minimum closed-interval caps with separated boundary
+envelopes admits an uncrossed family with only its two corners as boundary gates.
+Each chosen bump remains strictly inside its cap. -/
+theorem normalize_disjoint_closed_interval_caps {n r k : ℕ}
+    {t : Fin n → V} (ht : T.Ω.IsClockwiseSeq (List.ofFn t)) (hbar : range t = T.Ω.bar)
+    (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (l u v h : Fin r → Fin n)
+    (hends : ∀ i, l i ≤ u i ∧ u i < v i ∧ v i ≤ h i)
+    (hdisI : Pairwise fun i j => Disjoint (Icc (l i) (h i)) (Icc (l j) (h j)))
+    (A B P : Fin r → Graph V E) (a b : Fin r → V)
+    (hdisA : Pairwise fun i j => Disjoint V(A i) V(A j))
+    (hp : ∀ i, IsBump T (P i) (a i) (b i) ∧ P i ≤ A i ∧ Disjoint V(P i) V(B i))
+    (hspan : ∀ i j, t j ∈ V(A i) → j ∈ Icc (l i) (h i))
+    (hsep : ∀ i, IsGraphSeparation T.G (A i) (B i))
+    (hL : ∀ i, closedSocietyInterval T.Ω (t (u i)) (t (v i)) ⊆ V(A i))
+    (hR : ∀ i, closedSocietyInterval T.Ω (t (v i)) (t (u i)) ⊆ V(B i))
+    (horder : ∀ i, (V(A i) ∩ V(B i)).ncard ≤ k)
+    (hmin : ∀ i G H, IsGraphSeparation T.G G H →
+      closedSocietyInterval T.Ω (t (u i)) (t (v i)) ⊆ V(G) →
+      closedSocietyInterval T.Ω (t (v i)) (t (u i)) ⊆ V(H) →
+      (V(A i) ∩ V(B i)).ncard ≤ (V(G) ∩ V(H)).ncard) :
+    ∃ (x y : Fin r → Fin n) (G H : Fin r → Graph V E),
+      (∀ i, l i ≤ x i ∧ x i < y i ∧ y i ≤ h i ∧
+        IsGraphSeparation T.G (G i) (H i) ∧
+        V(G i) ∩ T.Ω.bar = closedSocietyInterval T.Ω (t (x i)) (t (y i)) ∧
+        V(H i) ∩ T.Ω.bar = closedSocietyInterval T.Ω (t (y i)) (t (x i)) ∧
+        (V(G i) ∩ V(H i)).ncard ≤ k ∧ P i ≤ G i ∧ Disjoint V(P i) V(H i) ∧
+        (∀ G' H', IsGraphSeparation T.G G' H' →
+          closedSocietyInterval T.Ω (t (x i)) (t (y i)) ⊆ V(G') →
+          closedSocietyInterval T.Ω (t (y i)) (t (x i)) ⊆ V(H') →
+          (V(G i) ∩ V(H i)).ncard ≤ (V(G') ∩ V(H')).ncard)) ∧
+      Pairwise (fun i j => V(G i) ∩ V(G j) ⊆ V(H i) ∩ V(H j)) := by
+  classical
+  have him (j : Fin n) : t j ∈ T.Ω.bar := hbar ▸ mem_range_self j
+  have hinj := List.nodup_ofFn.mp ht.1
+  have normalize (i : Fin r) := by
+    let F (j : {j : Fin r // j ≠ i}) := P j.val
+    have hF (j : {j : Fin r // j ≠ i}) : F j ≤ T.G ∧ IsGraphConnected (F j) ∧
+        ∃ k' ∉ Icc (l i) (h i), t k' ∈ V(F j) := by
+      obtain ⟨s, hs⟩ := (hbar.symm ▸ (hp j.val).1.1.2.2.2 : b j.val ∈ range t)
+      have hPs : t s ∈ V(F j) := hs.symm ▸ (hp j.val).1.1.1.right_mem
+      have hIs := hspan j.val s ((hp j.val).2.1.vertexSet_mono hPs)
+      exact ⟨(hp j.val).1.1.1.le, (hp j.val).1.1.1.isGraphConnected,
+        s, fun hh => Set.disjoint_left.mp (hdisI j.property) hIs hh, hPs⟩
+    have hAF (j : {j : Fin r // j ≠ i}) : Disjoint V(A i) V(F j) :=
+      (hdisA j.property.symm).mono_right (hp j.val).2.1.vertexSet_mono
+    exact exists_minimum_closed_interval_with_two_boundary_gates_avoiding ht hbar hnc
+      (hends i).1 (hends i).2.1 (hends i).2.2 (hp i).1 (hp i).2.1 (hp i).2.2 (hspan i)
+      F hF hAF (hsep i) (hL i) (hR i) (hmin i)
+  choose x y A' B' hn using normalize
+  let X (i : Fin r) := closedSocietyInterval T.Ω (t (x i)) (t (y i))
+  let Y (i : Fin r) := closedSocietyInterval T.Ω (t (y i)) (t (x i))
+  have hX (i : Fin r) : V(A' i) ∩ T.Ω.bar = X i := by
+    obtain ⟨_, hxy, _, _, hA', hB', _, hgate, _⟩ := hn i
+    refine subset_antisymm ?_ (subset_inter hA' (closed_interval_subset_bar (him _) (him _)))
+    rintro w ⟨hw, hwT⟩
+    rcases (closed_intervals_cover_bar (him _) (him _) (hinj.ne hxy.ne)).symm ▸ hwT with h | h
+    · exact h
+    · exact Or.inl (hgate ▸ ⟨⟨hw, hB' h⟩, hwT⟩)
+  have hY (i : Fin r) : V(B' i) ∩ T.Ω.bar = Y i := by
+    obtain ⟨_, hxy, _, _, hA', hB', _, hgate, _⟩ := hn i
+    refine subset_antisymm ?_ (subset_inter hB' (closed_interval_subset_bar (him _) (him _)))
+    rintro w ⟨hw, hwT⟩
+    rcases (closed_intervals_cover_bar (him _) (him _) (hinj.ne hxy.ne)).symm ▸ hwT with h | h
+    · have hc : w ∈ ({t (x i), t (y i)} : Set V) := hgate ▸ ⟨⟨hA' h, hw⟩, hwT⟩
+      exact Or.inl (pair_comm _ _ ▸ hc)
+    · exact h
+  have hXd : Pairwise fun i j => Disjoint (X i) (X j) := by
+    intro i j hij
+    rcases hn i with ⟨hli, hxyi, hri, _⟩
+    rcases hn j with ⟨hlj, hxyj, hrj, _⟩
+    change Disjoint (closedSocietyInterval T.Ω (t (x i)) (t (y i)))
+      (closedSocietyInterval T.Ω (t (x j)) (t (y j)))
+    rw [closed_interval_eq_index_image ht hbar hxyi, closed_interval_eq_index_image ht hbar hxyj]
+    refine Set.disjoint_left.mpr ?_
+    rintro w ⟨e, he, rfl⟩ ⟨f, hf, hef⟩
+    rcases (hinj hef : f = e) with rfl
+    exact Set.disjoint_left.mp (hdisI hij) ⟨hli.trans he.1, he.2.trans hri⟩ ⟨hlj.trans hf.1, hf.2.trans hrj⟩
+  have hXY (i j : Fin r) (hij : i ≠ j) : X i ⊆ Y j := by
+    intro w hw
+    have hxj := (hn j).2.1
+    have hwT := closed_interval_subset_bar (him (x i)) (him (y i)) hw
+    rcases (closed_intervals_cover_bar (him _) (him _) (hinj.ne hxj.ne)).symm ▸ hwT with h | h
+    · exact (Set.disjoint_left.mp (hXd hij) hw h).elim
+    · exact h
+  have hmin' (i : Fin r) := (hn i).2.2.2.2.2.2.2.2.2.2.2.2
+  obtain ⟨G, H, hGH, hunt⟩ := exists_uncrossed_minimum_regions_preserving_subgraphs
+    A' B' P X Y (fun i => (hn i).2.2.2.1) hX hY hXY hmin'
+    (fun i => ⟨(hn i).2.2.2.2.2.2.2.2.1, (hn i).2.2.2.2.2.2.2.2.2.1⟩)
+    (fun i j hij => (hn i).2.2.2.2.2.2.2.2.2.2.2.1 ⟨j, hij.symm⟩)
+  refine ⟨x, y, G, H, ?_, hunt⟩
+  intro i
+  obtain ⟨hli, hxy, huy, _, _, _, hcard, _, _, _, _, _, _⟩ := hn i
+  obtain ⟨hs, hg, hh, he, hgP, hhd, _⟩ := hGH i
+  exact ⟨hli, hxy, huy, hs, hg, hh, he.le.trans (hcard.trans (horder i)), hgP, hhd,
+    fun G' H' hsep hG hH => he.le.trans (hmin' i G' H' hsep hG hH)⟩
+
+/-- Disjoint, linearly indexed intervals can be transferred to the original
+boundary after discarding at most one interval for each deleted mark. -/
+theorem select_intervals_retained_from_restriction {Ω Ω' : CyclicPerm V} {Z : Set V}
+    {n r m : ℕ} {t : Fin n → V}
+    (hΩ : Ω.IsRestriction Zᶜ Ω') (hZ : Z.Finite)
+    (ht : Ω'.IsClockwiseSeq (List.ofFn t)) (hbar : range t = Ω'.bar)
+    (l u : Fin r → Fin n) (hlu : ∀ i, l i < u i)
+    (hordered : ∀ i j, i < j → u i < l j) (hm : Z.ncard + m ≤ r) :
+    ∃ e : Fin m ↪o Fin r, ∀ i, Ω.interval (t (l (e i))) (t (u (e i))) ⊆ Zᶜ := by
+  classical
+  let X (i : Fin r) := Ω.interval (t (l i)) (t (u i))
+  have hmem (j : Fin n) : t j ∈ Ω'.bar := hbar ▸ mem_range_self j
+  have hinj := List.nodup_ofFn.mp ht.1
+  have hd : Pairwise fun i j => Disjoint (X i) (X j) := by
+    have ordered {i j : Fin r} (hij : i < j) : Disjoint (X i) (X j) := by
+      apply Ω.disjoint_interval_of_not_mem (hΩ.bar_subset (hmem (l i)))
+        (hΩ.bar_subset (hmem (l j))) (hinj.ne (((hlu i).trans (hordered i j hij)).ne))
+      · intro hx
+        have h : t (l i) ∈ Ω'.interval (t (l j)) (t (u j)) :=
+          (hΩ.interval_eq (hmem _) (hmem _)).symm ▸ ⟨hx, hmem _⟩
+        exact (not_lt_of_ge ((hlu i).le.trans (hordered i j hij).le))
+          (((mem_interval_iff_indices ht (hlu j)).mp h).1)
+      · intro hx
+        have h : t (l j) ∈ Ω'.interval (t (l i)) (t (u i)) :=
+          (hΩ.interval_eq (hmem _) (hmem _)).symm ▸ ⟨hx, hmem _⟩
+        exact (not_lt_of_ge (hordered i j hij).le) (((mem_interval_iff_indices ht (hlu i)).mp h).2)
+    intro i j hij
+    exact (lt_or_gt_of_ne hij).elim ordered (fun h => (ordered h).symm)
+  let good := Finset.univ.filter fun i => X i ⊆ Zᶜ
+  let bad := Finset.univ \ good
+  have hbad (i : bad) : ∃ x ∈ X i.val, x ∈ Z := by
+    have h : ¬ X i.val ⊆ Zᶜ :=
+      fun hx => (Finset.mem_sdiff.mp i.property).2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩)
+    by_contra hn
+    apply h
+    intro x hx hz
+    exact hn ⟨x, hx, hz⟩
+  choose f hf hfZ using hbad
+  have hf' : Function.Injective f := by
+    intro i j hij
+    by_contra h
+    exact Set.disjoint_left.mp (hd (fun e => h (Subtype.ext e))) (hf i) (hij.symm ▸ hf j)
+  have hcard := ncard_le_ncard (range_subset_iff.mpr hfZ) hZ
+  rw [ncard_range_of_injective hf', Nat.card_eq_fintype_card, Fintype.card_coe,
+    Finset.card_sdiff_of_subset (Finset.subset_univ good), Finset.card_univ, Fintype.card_fin] at hcard
+  have hm' : m ≤ good.card := by omega
+  let e := good.orderEmbOfCardLe hm'
+  exact ⟨e, fun i => (Finset.mem_filter.mp (good.orderEmbOfCardLe_mem hm' i)).2⟩
+
+private theorem delete_vertices_union {G : Graph V E} {W Z : Set V} :
+    deleteVertices (deleteVertices G W) Z = deleteVertices G (W ∪ Z) := by
+  apply le_antisymm
+  · apply le_deleteVertices ((deleteVertices_le _ _).trans (deleteVertices_le _ _))
+    change Disjoint ((V(G) \ W) \ Z) (W ∪ Z)
+    exact disjoint_union_right.mpr
+      ⟨disjoint_sdiff_left.mono_left sdiff_subset, disjoint_sdiff_left⟩
+  · have h :
+        deleteVertices G (W ∪ Z) ≤ deleteVertices G W :=
+      le_deleteVertices (deleteVertices_le _ _) (disjoint_sdiff_left.mono_right subset_union_left)
+    exact le_deleteVertices h (disjoint_sdiff_left.mono_right subset_union_right)
+
+private theorem restrict_delete_society (T : Society V E) (W : Set V) :
+    ∃ U : Society V E, U.G = deleteVertices T.G W ∧ T.Ω.IsRestriction Wᶜ U.Ω := by
+  let X := T.Ω.bar \ W
+  let Ω := T.Ω.restrict X sdiff_subset
+  have hΩ : T.Ω.IsRestriction Wᶜ Ω :=
+    ⟨T.Ω.restrict_bar sdiff_subset, (T.Ω.isRestriction_restrict sdiff_subset).2⟩
+  refine ⟨⟨deleteVertices T.G W, Ω, T.finite_V.subset sdiff_subset,
+    T.finite_E.subset (deleteVertices_le _ _).edgeSet_mono, ?_⟩, rfl, hΩ⟩
+  rintro x hx
+  exact ⟨T.bar_subset (hΩ.1 ▸ hx).1, (hΩ.1 ▸ hx).2⟩
+
+private theorem composed_restriction {Ω Ω' Ω'' : CyclicPerm V} {W Z : Set V}
+    (h : Ω.IsRestriction Wᶜ Ω') (h' : Ω'.IsRestriction Zᶜ Ω'') :
+    Ω.IsRestriction (W ∪ Z)ᶜ Ω'' := by
+  constructor
+  · rw [h'.1, h.1, compl_union, inter_assoc]
+  · intro x hx
+    exact ((h.firstHitIn_iff h'.bar_subset (h'.bar_subset hx)).mp (h'.2 x hx))
+
+private theorem crossfree_after_boundary_restriction {T U : Society V E} {Z : Set V}
+    (hc : ¬ ∃ P Q, T.IsCross P Q)
+    (hG : U.G = deleteVertices T.G Z) (hΩ : T.Ω.IsRestriction Zᶜ U.Ω) :
+    ¬ ∃ P Q, U.IsCross P Q := by
+  rintro ⟨P, Q, hdis, a, b, c, d, hp, hq, hcross⟩
+  have hle : U.G ≤ T.G := hG ▸ deleteVertices_le _ _
+  exact hc ⟨P, Q, hdis, a, b, c, d,
+    ⟨hp.1.mono hle, hp.2.1, hΩ.bar_subset hp.2.2.1, hΩ.bar_subset hp.2.2.2⟩,
+    ⟨hq.1.mono hle, hq.2.1, hΩ.bar_subset hq.2.2.1, hΩ.bar_subset hq.2.2.2⟩,
+    (hΩ.crosses_iff.mp hcross).2.2.2.2⟩
+
+private theorem bump_after_boundary_restriction {T U : Society V E} {P : Graph V E}
+    {a b : V} {Z : Set V} (hP : IsBump T P a b) (havoid : Disjoint V(P) Z)
+    (hG : U.G = deleteVertices T.G Z) (hΩ : T.Ω.IsRestriction Zᶜ U.Ω) :
+    IsBump U P a b := by
+  refine ⟨⟨hP.1.1.of_le (hG.symm ▸ le_deleteVertices hP.1.1.le havoid), hP.1.2.1, ?_, ?_⟩, ?_⟩
+  · exact hΩ.1.symm ▸ ⟨hP.1.2.2.1, fun h => Set.disjoint_left.mp havoid hP.1.1.left_mem h⟩
+  · exact hΩ.1.symm ▸ ⟨hP.1.2.2.2, fun h => Set.disjoint_left.mp havoid hP.1.1.right_mem h⟩
+  · exact (inter_subset_inter_right _ hΩ.bar_subset).trans hP.2
+
+private theorem cornered_roots_disjoint {k r m : ℕ} (R : CorneredMinimumBumpRegions T k r m) :
+    Pairwise fun i j => Disjoint (R.roots i) (R.roots j) := by
+  classical
+  intro i j hij
+  refine Set.disjoint_left.mpr ?_
+  intro x hi hj
+  let f q := if q = i ∨ q = j then x else R.start q
+  have hf (q : Fin r) : f q ∈ R.roots q := by
+    by_cases h : q = i ∨ q = j
+    · rcases h with rfl | rfl
+      · simpa [f] using hi
+      · simpa [f] using hj
+    · simpa [f, h] using R.start_root q
+  exact hij ((List.nodup_ofFn.mp (R.clockwise f hf).1) (by simp [f]))
+
+private theorem exists_disjoint_subfamily_avoiding {r m : ℕ} (A : Fin r → Set V)
+    (hd : Pairwise fun i j => Disjoint (A i) (A j)) {W : Set V} (hW : W.Finite)
+    (hm : W.ncard + m ≤ r) :
+    ∃ e : Fin m ↪o Fin r, ∀ i, Disjoint (A (e i)) W := by
+  classical
+  let good := Finset.univ.filter fun i => Disjoint (A i) W
+  let bad := Finset.univ \ good
+  have hbad (i : bad) : ∃ x ∈ A i.val, x ∈ W :=
+    Set.not_disjoint_iff.mp
+      (fun hx => (Finset.mem_sdiff.mp i.property).2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩))
+  choose f hf hfW using hbad
+  have hi : Function.Injective f := by
+    intro i j h
+    by_contra hne
+    exact Set.disjoint_left.mp (hd (fun h => hne (Subtype.ext h))) (hf i) (h.symm ▸ hf j)
+  have hcard := ncard_le_ncard (range_subset_iff.mpr hfW) hW
+  rw [ncard_range_of_injective hi, Nat.card_eq_fintype_card, Fintype.card_coe,
+    Finset.card_sdiff_of_subset (Finset.subset_univ good), Finset.card_univ, Fintype.card_fin] at hcard
+  have hm' : m ≤ good.card := by omega
+  exact ⟨good.orderEmbOfCardLe hm', fun i => (Finset.mem_filter.mp (good.orderEmbOfCardLe_mem hm' i)).2⟩
+
+private theorem complementary_closed_interval {Ω : CyclicPerm V} {a b : V}
+    (ha : a ∈ Ω.bar) (hb : b ∈ Ω.bar) (hn : a ≠ b) :
+    closedSocietyInterval Ω b a = (Ω.bar \ closedSocietyInterval Ω a b) ∪ {a, b} := by
+  have hbar := closed_interval_subset_bar (Ω := Ω) hb ha
+  have hd := Ω.disjoint_interval_swap a b
+  have hcov := closed_intervals_cover_bar ha hb hn
+  ext x
+  constructor
+  · intro hx
+    rcases hx with hc | hi
+    · exact Or.inr (pair_comm _ _ ▸ hc)
+    · refine Or.inl ⟨hbar (Or.inr hi), ?_⟩
+      rintro (h | h)
+      · exact hi.1.2 (pair_comm _ _ ▸ h)
+      · exact Set.disjoint_left.mp hd h hi
+  · rintro (h | h)
+    · exact (hcov.symm ▸ h.1).resolve_left h.2
+    · exact Or.inl (pair_comm _ _ ▸ h)
+
+/-- Disjoint caps with true minimum orders between complementary closed
+boundary intervals and a strict interior bump in every cap. -/
+structure DisjointClosedIntervalCaps (T : Society V E) (k r : ℕ) where
+  a : Fin r → V
+  b : Fin r → V
+  a_mem : ∀ i, a i ∈ T.Ω.bar
+  b_mem : ∀ i, b i ∈ T.Ω.bar
+  distinct : ∀ i, a i ≠ b i
+  left : Fin r → Graph V E
+  right : Fin r → Graph V E
+  bump : Fin r → Graph V E
+  bump_start : Fin r → V
+  bump_finish : Fin r → V
+  separation : ∀ i, IsGraphSeparation T.G (left i) (right i)
+  left_boundary : ∀ i, closedSocietyInterval T.Ω (a i) (b i) ⊆ V(left i)
+  right_boundary : ∀ i, closedSocietyInterval T.Ω (b i) (a i) ⊆ V(right i)
+  order_le : ∀ i, (V(left i) ∩ V(right i)).ncard ≤ k
+  minimum : ∀ i A B, IsGraphSeparation T.G A B → closedSocietyInterval T.Ω (a i) (b i) ⊆ V(A) →
+    closedSocietyInterval T.Ω (b i) (a i) ⊆ V(B) →
+    (V(left i) ∩ V(right i)).ncard ≤ (V(A) ∩ V(B)).ncard
+  disjoint_caps : Pairwise fun i j => Disjoint V(left i) V(left j)
+  strict_bump : ∀ i, IsBump T (bump i) (bump_start i) (bump_finish i) ∧
+    bump i ≤ left i ∧ Disjoint V(bump i) V(right i)
+  reaches_root : ∀ i x, x ∈ V(left i) → ∃ y ∈ closedSocietyInterval T.Ω (a i) (b i),
+    ∃ P, IsGraphPathWithEnds (left i) P x y
+
+/-- Select disjoint caps from the cornered family by deleting a bounded
+common part of their interfaces. Caps whose root interval contains a deleted
+mark can be discarded at the cost of one cap per deleted vertex. -/
+theorem CorneredMinimumBumpRegions.disjoint_closed_caps_after_shared_deletion
+    {k r q p m : ℕ} (R : CorneredMinimumBumpRegions T k r q) (hq : 0 < q) (hp : 0 < p)
+    (hm : k + m ≤ p)
+    (hr : intersectionSelectionBound k ((p - 1) * 2 ^ k + 1) ≤ r) :
+    ∃ Z ⊆ V(T.G), Z.ncard ≤ k ∧ ∃ U : Society V E,
+      U.G = deleteVertices T.G Z ∧ T.Ω.IsRestriction Zᶜ U.Ω ∧
+      Nonempty (DisjointClosedIntervalCaps U k m) := by
+  classical
+  obtain ⟨e, Z, hZT, hZc, hsub, hd, hmin⟩ := R.select_for_shared_deletion hp hr
+  obtain ⟨f, hf⟩ := exists_disjoint_subfamily_avoiding (R.roots ∘ e)
+    (fun i j hij => cornered_roots_disjoint R (e.injective.ne hij))
+    (T.finite_V.subset hZT) ((Nat.add_le_add_right hZc m).trans hm)
+  let g := f.trans e
+  obtain ⟨U, hUG, hUΩ⟩ := restrict_delete_society T Z
+  let A (i : Fin m) := deleteVertices (R.left (g i)) Z
+  let B (i : Fin m) := deleteVertices (R.right (g i)) Z
+  have roots (i : Fin m) : Disjoint (R.roots (g i)) Z := hf i
+  have hmU (i : Fin m) : R.start (g i) ∈ U.Ω.bar ∧ R.finish (g i) ∈ U.Ω.bar :=
+    ⟨hUΩ.1.symm ▸ ⟨R.roots_boundary _ (R.start_root _),
+      fun h => Set.disjoint_left.mp (roots i) (R.start_root _) h⟩,
+      hUΩ.1.symm ▸ ⟨R.roots_boundary _ (R.finish_root _),
+      fun h => Set.disjoint_left.mp (roots i) (R.finish_root _) h⟩⟩
+  let L (i : Fin m) := closedSocietyInterval U.Ω (R.start (g i)) (R.finish (g i))
+  let M (i : Fin m) := closedSocietyInterval U.Ω (R.finish (g i)) (R.start (g i))
+  have hL (i : Fin m) : L i = R.roots (g i) := by
+    change closedSocietyInterval _ _ _ = _
+    have h : T.Ω.interval (R.start (g i)) (R.finish (g i)) ⊆ U.Ω.bar := by
+      intro x hx
+      have hxR : x ∈ R.roots (g i) := (R.interval_eq _).symm ▸ Or.inr hx
+      exact hUΩ.1.symm ▸ ⟨hx.1.1, fun hZ => Set.disjoint_left.mp (roots i) hxR hZ⟩
+    rw [R.interval_eq (g i), closedSocietyInterval, closedSocietyInterval,
+      hUΩ.interval_eq (hmU i).1 (hmU i).2, inter_eq_left.mpr h]
+
+  have hM (i : Fin m) : M i = ((T.Ω.bar \ R.roots (g i)) ∪ {R.start (g i), R.finish (g i)}) \ Z := by
+    change closedSocietyInterval _ _ _ = _
+    rw [complementary_closed_interval (hmU i).1 (hmU i).2 (R.distinct_corners _)]
+    change (U.Ω.bar \ L i) ∪ _ = _
+    rw [hUΩ.1, hL i]
+    ext x
+    simp only [mem_union, mem_sdiff, mem_inter_iff, mem_compl_iff]
+    constructor
+    · rintro (⟨⟨hT, hZ⟩, hn⟩ | hx)
+      · exact ⟨Or.inl ⟨hT, hn⟩, hZ⟩
+      · exact ⟨Or.inr hx, fun h => Set.disjoint_left.mp (roots i)
+          (hx.elim (fun e => e.symm ▸ R.start_root _) (fun e => e.symm ▸ R.finish_root _)) h⟩
+    · rintro ⟨⟨hT, hn⟩ | hx, hZ⟩
+      · exact Or.inl ⟨⟨hT, hZ⟩, hn⟩
+      · exact Or.inr hx
+  have hsep (i : Fin m) : IsGraphSeparation U.G (A i) (B i) :=
+    hUG.symm ▸ delete_separation (R.separation (g i)) Z
+  have hLA (i : Fin m) : L i ⊆ V(A i) := by
+    rw [hL]
+    exact subset_sdiff.mpr ⟨R.roots_left _, roots i⟩
+  have hMB (i : Fin m) : M i ⊆ V(B i) :=
+    (hM i).subset.trans (sdiff_subset_sdiff_left (R.roots_right _))
+  have hcut (i : Fin m) : V(A i) ∩ V(B i) = (V(R.left (g i)) ∩ V(R.right (g i))) \ Z := by
+    change (V(R.left (g i)) \ Z) ∩ (V(R.right (g i)) \ Z) = _
+    ext x
+    simp only [mem_inter_iff, mem_sdiff]
+    tauto
+  have hminU (i : Fin m) (G H : Graph V E) (hs : IsGraphSeparation U.G G H)
+      (hG : L i ⊆ V(G)) (hH : M i ⊆ V(H)) : (V(A i) ∩ V(B i)).ncard ≤ (V(G) ∩ V(H)).ncard := by
+    rw [hcut]
+    exact hmin (f i) G H (hUG ▸ hs)
+      ((sdiff_subset.trans (hL i).symm.subset).trans hG) ((hM i).symm.subset.trans hH)
+  have hbump (i : Fin m) : ∃ P a b, IsBump U P a b ∧ P ≤ A i ∧ Disjoint V(P) V(B i) := by
+    obtain ⟨P, _, hP⟩ := R.interior_bumps (g i)
+    obtain ⟨a, b, hp, hPA, hPB⟩ := hP ⟨0, hq⟩
+    have hPZ := hPB.mono_right ((hsub (f i)).trans inter_subset_right)
+    exact ⟨P _, a, b, bump_after_boundary_restriction hp hPZ hUG hUΩ,
+      le_deleteVertices hPA hPZ, hPB.mono_right sdiff_subset⟩
+  choose P a b hP using hbump
+  refine ⟨Z, hZT, hZc, U, hUG, hUΩ, ⟨⟨R.start ∘ g, R.finish ∘ g, fun i => (hmU i).1,
+    fun i => (hmU i).2, fun i => R.distinct_corners _, A, B, P, a, b, hsep, hLA, hMB,
+    ?_, hminU, fun i j hij => hd (f.injective.ne hij), hP, ?_⟩⟩⟩
+  · intro i
+    rw [hcut]
+    exact (ncard_le_ncard sdiff_subset
+      (T.finite_V.subset (inter_subset_left.trans (R.separation _).1.vertexSet_mono))).trans
+      (R.order_le _)
+  · intro i x hx
+    by_cases hB : x ∈ V(B i)
+    · obtain ⟨a, _, P, _, hPa, _, _⟩ := minimum_separation_longitude_halves (hsep i) (hLA i)
+        (closed_interval_subset_bar (hmU i).1 (hmU i).2) (hMB i)
+        (closed_interval_subset_bar (hmU i).2 (hmU i).1) (hminU i)
+      exact ⟨a x, (hPa x ⟨hx, hB⟩).1, P x, (hPa x ⟨hx, hB⟩).2.1.symm⟩
+    · have hx0 : x ∈ V(R.left (g i)) := hx.1
+      have hx1 : x ∉ V(R.right (g i)) := fun h => hB ⟨h, hx.2⟩
+      obtain ⟨y, hy, ⟨W⟩⟩ := R.reaches_root (g i) x ⟨hx0, hx1⟩
+      obtain ⟨P, hp, _, _⟩ := exists_isGraphPathWithEnds_of_walk W
+      have hW : (R.left (g i)).induce (V(R.left (g i)) \ V(R.right (g i))) ≤ A i := by
+        apply le_deleteVertices (induce_le sdiff_subset)
+        exact disjoint_sdiff_left.mono_right ((hsub (f i)).trans inter_subset_right)
+      exact ⟨y, (show y ∈ L i from (hL i).symm ▸ hy), P, hp.mono hW⟩
+
+private theorem exists_boundary_subenumeration {T S : Society V E} {n : ℕ} {t : Fin n → V}
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (hbar : range t = S.Ω.bar)
+    {Z : Set V} (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) :
+    ∃ (f : List V) (e : Fin f.length ↪o Fin n),
+      T.Ω.IsClockwiseSeq (List.ofFn f.get) ∧ range f.get = T.Ω.bar ∧
+      ∀ i, t (e i) = f.get i := by
+  classical
+  let filter := fun v : V => decide (v ∈ T.Ω.bar)
+  let F := (List.ofFn t).filter filter
+  have hmem (v : V) : v ∈ F ↔ v ∈ T.Ω.bar := by
+    simp only [F, filter, List.mem_filter, decide_eq_true_eq]
+    refine and_iff_right_of_imp ?_
+    intro hv
+    exact List.mem_ofFn.mpr (show v ∈ range t from hbar.symm ▸ hΩ.bar_subset hv)
+  obtain ⟨g, hg⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp
+    (List.filter_sublist (p := filter) (l := List.ofFn t))
+  let e : Fin F.length ↪o Fin n := g.trans (Fin.castOrderIso (List.length_ofFn (f := t))).toOrderEmbedding
+  refine ⟨F, e, ?_, ?_, ?_⟩
+  · rw [List.ofFn_get]
+    exact hΩ.isClockwiseSeq_iff.mpr ⟨fun v hv => (hmem v).mp hv, ht.sublist List.filter_sublist⟩
+  · ext v
+    exact List.mem_iff_get.symm.trans (hmem v)
+  · intro i
+    calc
+      t (e i) = (List.ofFn t).get (g i) := by rw [List.get_ofFn]; exact congrArg t (Fin.ext rfl)
+      _ = F.get i := (hg i).symm
+
+private theorem nonwrapping_closed_interval_caps {n r m k : ℕ}
+    (R : DisjointClosedIntervalCaps T k r)
+    {t : Fin n → V} (ht : T.Ω.IsClockwiseSeq (List.ofFn t)) (hb : range t = T.Ω.bar)
+    (hm : m + 1 ≤ r) :
+    ∃ (e : Fin m ↪o Fin r) (x y : Fin m → Fin n), ∀ i,
+      x i < y i ∧ t (x i) = R.a (e i) ∧ t (y i) = R.b (e i) := by
+  classical
+  have hA (i : Fin r) : ∃ x, t x = R.a i := (show R.a i ∈ range t from hb.symm ▸ R.a_mem i)
+  have hB (i : Fin r) : ∃ y, t y = R.b i := (show R.b i ∈ range t from hb.symm ▸ R.b_mem i)
+  choose x hx using hA
+  choose y hy using hB
+  let good := Finset.univ.filter fun i => x i < y i
+  let bad := Finset.univ \ good
+  have hb0 (i : bad) : y i.val < x i.val := by
+    refine lt_of_le_of_ne ?_ ?_
+    · exact le_of_not_gt fun h => (Finset.mem_sdiff.mp i.property).2
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    · intro h
+      exact R.distinct i.val ((hx _).symm.trans ((congrArg t h.symm).trans (hy _)))
+  have hbad : bad.card ≤ 1 := by
+    apply Finset.card_le_one.mpr
+    intro i hi j hj
+    by_contra hn
+    let o : Fin n := ⟨0, Nat.zero_lt_of_lt (x i).isLt⟩
+    have hl (p : bad) : t o ∈ closedSocietyInterval T.Ω (R.a p.val) (R.b p.val) := by
+      rw [← hx, ← hy]
+      rcases (show o ≤ y p.val from Nat.zero_le _).lt_or_eq with h | h
+      · exact Or.inr (T.Ω.mem_interval_rotate_right
+          ((mem_interval_iff_indices ht (h.trans (hb0 p))).mpr ⟨h, hb0 p⟩))
+      · exact Or.inl (Or.inr (congrArg t h))
+    exact Set.disjoint_left.mp (R.disjoint_caps hn)
+      (R.left_boundary i (hl ⟨i, hi⟩)) (R.left_boundary j (hl ⟨j, hj⟩))
+  rw [Finset.card_sdiff_of_subset (Finset.subset_univ good), Finset.card_univ, Fintype.card_fin] at hbad
+  have hm' : m ≤ good.card := by omega
+  let e := good.orderEmbOfCardLe hm'
+  exact ⟨e, x ∘ e, y ∘ e, fun i => ⟨(Finset.mem_filter.mp (good.orderEmbOfCardLe_mem hm' i)).2,
+    hx (e i), hy (e i)⟩⟩
+
+set_option maxHeartbeats 600000 in
+/-- The depth bound separates the full bag spans of enough disjoint caps.
+After this selection, boundary gates can be removed inside their respective
+spans while retaining one strict bump in every cap. -/
+theorem DisjointClosedIntervalCaps.normalize_at_linear_decomposition
+    {S T : Society V E} {Z : Set V} {n r p m d k : ℕ}
+    {t : Fin n → V} {X : Fin n → Graph V E} (R : DisjointClosedIntervalCaps T k r)
+    (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hp : p + 1 ≤ r) (hm : (m - 1) * (2 * d + 1) < p) :
+    ∃ (F : List V) (s : Fin F.length ↪o Fin n)
+      (l u : Fin m → Fin F.length) (A B P : Fin m → Graph V E) (a b : Fin m → V),
+      T.Ω.IsClockwiseSeq (List.ofFn F.get) ∧ range F.get = T.Ω.bar ∧
+      (∀ i, t (s i) = F.get i) ∧
+      (∀ i, l i < u i) ∧ (∀ i j, i < j → u i < l j) ∧
+      (∀ i, IsGraphSeparation T.G (A i) (B i) ∧
+        V(A i) ∩ T.Ω.bar = closedSocietyInterval T.Ω (F.get (l i)) (F.get (u i)) ∧
+        V(B i) ∩ T.Ω.bar = closedSocietyInterval T.Ω (F.get (u i)) (F.get (l i)) ∧
+        (V(A i) ∩ V(B i)).ncard ≤ k ∧
+        IsBump T (P i) (a i) (b i) ∧ P i ≤ A i ∧ Disjoint V(P i) V(B i) ∧
+        (∀ G H, IsGraphSeparation T.G G H →
+          closedSocietyInterval T.Ω (F.get (l i)) (F.get (u i)) ⊆ V(G) →
+          closedSocietyInterval T.Ω (F.get (u i)) (F.get (l i)) ⊆ V(H) →
+          (V(A i) ∩ V(B i)).ncard ≤ (V(G) ∩ V(H)).ncard)) ∧
+      Pairwise (fun i j => V(A i) ∩ V(A j) ⊆ V(B i) ∩ V(B j)) := by
+  classical
+  obtain ⟨F, s, hF, hb, hs⟩ := exists_boundary_subenumeration ht.clockwise_t ht.range_t hΩ
+  obtain ⟨e, l, u, he⟩ := nonwrapping_closed_interval_caps R hF hb hp
+  have hTS : T.G ≤ S.G := hTG ▸ deleteVertices_le _ _
+  let C (i : Fin p) := V(R.left (e i))
+  have hC (i : Fin p) : C i ⊆ V(S.G) := ((R.separation (e i)).1.trans hTS).vertexSet_mono
+  have hroot (i : Fin p) : F.get '' Icc (l i) (u i) =
+      closedSocietyInterval T.Ω (R.a (e i)) (R.b (e i)) := by
+    rw [← (he i).2.1, ← (he i).2.2, closed_interval_eq_index_image hF hb (he i).1]
+  have hrd : Pairwise fun i j => Disjoint (Icc (s (l i)) (s (u i))) (Icc (s (l j)) (s (u j))) := by
+    have ordered {i j : Fin p} (hij : i ≠ j) (hl : l i ≤ l j) : u i < l j := by
+      by_contra hn
+      have hi : l j ∈ Icc (l i) (u i) := ⟨hl, le_of_not_gt hn⟩
+      have hj : l j ∈ Icc (l j) (u j) := ⟨le_rfl, (he j).1.le⟩
+      exact Set.disjoint_left.mp (R.disjoint_caps (e.injective.ne hij))
+        (R.left_boundary _ ((hroot i) ▸ mem_image_of_mem F.get hi))
+        (R.left_boundary _ ((hroot j) ▸ mem_image_of_mem F.get hj))
+    intro i j hij
+    apply Set.disjoint_left.mpr
+    intro x hi hj
+    rcases le_total (l i) (l j) with h | h
+    · exact (not_lt_of_ge (hj.1.trans hi.2)) (s.strictMono (ordered hij h))
+    · exact (not_lt_of_ge (hi.1.trans hj.2)) (s.strictMono (ordered hij.symm h))
+  have hpath (i : Fin p) (v : V) (hv : v ∈ C i) : ∃ j ∈ Icc (s (l i)) (s (u i)),
+      ∃ P, IsGraphPathWithEnds S.G P v (t j) ∧ V(P) ⊆ C i := by
+    obtain ⟨w, hw, P, hP⟩ := R.reaches_root (e i) v hv
+    obtain ⟨j, hj, rfl⟩ := (hroot i).symm ▸ hw
+    exact ⟨s j, ⟨s.monotone hj.1, s.monotone hj.2⟩, P, (hs j).symm ▸
+      hP.mono ((R.separation _).1.trans hTS), hP.le.vertexSet_mono⟩
+  have hne (i : Fin p) : (C i).Nonempty :=
+    ⟨R.a (e i), R.left_boundary _ (Or.inl (Or.inl rfl))⟩
+  have hdisC : Pairwise fun i j => Disjoint (C i) (C j) := fun i j h =>
+    R.disjoint_caps (e.injective.ne h)
+  obtain ⟨f, hf, hfo⟩ := select_separated_rooted_supports ht hd C hC hne
+    hdisC (s ∘ l) (s ∘ u) hrd hpath hm
+  have spans (i : Fin m) := exists_support_span ht (hC (f i)) (hne (f i))
+  choose lo hi hlh hlo hhi hspan using spans
+  have hspanordered (i j : Fin m) (hij : i < j) : hi i < lo j :=
+    hfo i j hij _ _ (hhi i) (hlo j)
+  have hcorner (i : Fin m) (j : Fin F.length) (hj : F.get j ∈ C (f i)) :
+      lo i ≤ s j ∧ s j ≤ hi i :=
+    hspan i (s j) ⟨F.get j, hj, hs j ▸ ht.mem_vertexSet (s j)⟩
+  have hlcorner (i : Fin m) : F.get (l (f i)) ∈ C (f i) :=
+    (he _).2.1.symm ▸ R.left_boundary (e (f i)) (Or.inl (Or.inl rfl))
+  have hucorner (i : Fin m) : F.get (u (f i)) ∈ C (f i) :=
+    (he _).2.2.symm ▸ R.left_boundary (e (f i)) (Or.inl (Or.inr rfl))
+  let I (i : Fin m) := Finset.univ.filter fun j => lo i ≤ s j ∧ s j ≤ hi i
+  have hIm (i : Fin m) (j : Fin F.length) : j ∈ I i ↔ lo i ≤ s j ∧ s j ≤ hi i := by simp [I]
+  have hI (i : Fin m) : (I i).Nonempty := ⟨_, (hIm i _).mpr (hcorner i _ (hlcorner i))⟩
+  let x (i : Fin m) := (I i).min' (hI i)
+  let y (i : Fin m) := (I i).max' (hI i)
+  have hor (i j : Fin m) (hij : i < j) : y i < x j := by
+    apply s.lt_iff_lt.mp
+    exact ((hIm i _).mp ((I i).max'_mem _)).2.trans_lt <|
+      (hspanordered i j hij).trans_le ((hIm j _).mp ((I j).min'_mem _)).1
+  have hIsep : Pairwise fun i j => Disjoint (Icc (x i) (y i)) (Icc (x j) (y j)) := by
+    have one {i j : Fin m} (hij : i < j) : Disjoint (Icc (x i) (y i)) (Icc (x j) (y j)) :=
+      Set.disjoint_left.mpr fun v hv hw => (not_lt_of_ge (hw.1.trans hv.2)) (hor i j hij)
+    intro i j hij
+    exact (lt_or_gt_of_ne hij).elim one (fun h => (one h).symm)
+  let g := e ∘ f
+  have hends (i : Fin m) : x i ≤ l (f i) ∧ l (f i) < u (f i) ∧ u (f i) ≤ y i :=
+    ⟨(I i).min'_le _ ((hIm i _).mpr (hcorner i _ (hlcorner i))), (he _).1,
+      (I i).le_max' _ ((hIm i _).mpr (hcorner i _ (hucorner i)))⟩
+  have hspan' (i : Fin m) (j : Fin F.length) (hj : F.get j ∈ V(R.left (g i))) :
+      j ∈ Icc (x i) (y i) :=
+    ⟨(I i).min'_le _ ((hIm i _).mpr (hcorner i _ hj)),
+      (I i).le_max' _ ((hIm i _).mpr (hcorner i _ hj))⟩
+  have hA (i : Fin m) : closedSocietyInterval T.Ω (F.get (l (f i))) (F.get (u (f i))) ⊆
+      V(R.left (g i)) := by rw [(he _).2.1, (he _).2.2]; exact R.left_boundary _
+  have hB (i : Fin m) : closedSocietyInterval T.Ω (F.get (u (f i))) (F.get (l (f i))) ⊆
+      V(R.right (g i)) := by rw [(he _).2.1, (he _).2.2]; exact R.right_boundary _
+  have hmin (i : Fin m) (A B : Graph V E) (hsep : IsGraphSeparation T.G A B)
+      (hL : closedSocietyInterval T.Ω (F.get (l (f i))) (F.get (u (f i))) ⊆ V(A))
+      (hR : closedSocietyInterval T.Ω (F.get (u (f i))) (F.get (l (f i))) ⊆ V(B)) :
+      (V(R.left (g i)) ∩ V(R.right (g i))).ncard ≤ (V(A) ∩ V(B)).ncard := by
+    rw [(he _).2.1, (he _).2.2] at hL hR
+    exact R.minimum _ _ _ hsep hL hR
+  obtain ⟨L, U, A, B, hAB, hab⟩ := normalize_disjoint_closed_interval_caps hF hb hnc
+    x (l ∘ f) (u ∘ f) y hends hIsep (R.left ∘ g) (R.right ∘ g) (R.bump ∘ g)
+    (R.bump_start ∘ g) (R.bump_finish ∘ g)
+    (fun i j hij => R.disjoint_caps (e.injective.ne (hf.ne hij))) (fun i => R.strict_bump (g i))
+    hspan' (fun i => R.separation (g i)) hA hB (fun i => R.order_le (g i)) hmin
+  refine ⟨F, s, L, U, A, B, R.bump ∘ g, R.bump_start ∘ g, R.bump_finish ∘ g,
+    hF, hb, hs, (fun i => (hAB i).2.1), ?_, ?_, hab⟩
+  · intro i j hij
+    exact (hAB i).2.2.1.trans_lt ((hor i j hij).trans_le (hAB j).1)
+  · intro i
+    obtain ⟨_, _, _, hsep, hAA, hBB, hle, hPA, hPB, hm⟩ := hAB i
+    exact ⟨hsep, hAA, hBB, hle, (R.strict_bump (g i)).1, hPA, hPB, hm⟩
+
+/-- Disjoint normalized caps in a cross-free deletion of the host society.
+Each cap has two shared boundary corners, an original boundary interval
+retained in full, and a minimum separation with a strictly interior bump. -/
+structure NormalizedClosedIntervalCaps (S U : Society V E) (Z : Set V)
+    {n : ℕ} (t : Fin n → V) (k r : ℕ) where
+  lower : Fin r → Fin n
+  upper : Fin r → Fin n
+  corners_ordered : ∀ i, lower i < upper i
+  corners_distinct : ∀ i, t (lower i) ≠ t (upper i)
+  caps_ordered : ∀ i j, i < j → upper i < lower j
+  lower_mem : ∀ i, t (lower i) ∈ U.Ω.bar
+  upper_mem : ∀ i, t (upper i) ∈ U.Ω.bar
+  complete_interval : ∀ i, S.Ω.interval (t (lower i)) (t (upper i)) ⊆ Zᶜ
+  left : Fin r → Graph V E
+  right : Fin r → Graph V E
+  bump : Fin r → Graph V E
+  bump_start : Fin r → V
+  bump_finish : Fin r → V
+  separation : ∀ i, IsGraphSeparation U.G (left i) (right i)
+  left_trace : ∀ i, V(left i) ∩ U.Ω.bar = closedSocietyInterval U.Ω (t (lower i)) (t (upper i))
+  right_trace : ∀ i, V(right i) ∩ U.Ω.bar = closedSocietyInterval U.Ω (t (upper i)) (t (lower i))
+  order_le : ∀ i, (V(left i) ∩ V(right i)).ncard ≤ k
+  minimum : ∀ i A B, IsGraphSeparation U.G A B → closedSocietyInterval U.Ω (t (lower i)) (t (upper i)) ⊆ V(A) →
+    closedSocietyInterval U.Ω (t (upper i)) (t (lower i)) ⊆ V(B) →
+    (V(left i) ∩ V(right i)).ncard ≤ (V(A) ∩ V(B)).ncard
+  disjoint_caps : Pairwise fun i j => Disjoint V(left i) V(left j)
+  strict_bump : ∀ i, IsBump U (bump i) (bump_start i) (bump_finish i) ∧
+    bump i ≤ left i ∧ Disjoint V(bump i) V(right i)
+
+theorem NormalizedClosedIntervalCaps.boundary_gates {T S : Society V E} {Z : Set V}
+    {n k r : ℕ} {t : Fin n → V} (R : NormalizedClosedIntervalCaps S T Z t k r) (i : Fin r) :
+    (V(R.left i) ∩ V(R.right i)) ∩ T.Ω.bar = {t (R.lower i), t (R.upper i)} := by
+  let a := t (R.lower i)
+  let b := t (R.upper i)
+  have hset : (V(R.left i) ∩ V(R.right i)) ∩ T.Ω.bar =
+      (V(R.left i) ∩ T.Ω.bar) ∩ (V(R.right i) ∩ T.Ω.bar) := by
+    ext v
+    simp only [mem_inter_iff]
+    tauto
+  rw [hset, R.left_trace i, R.right_trace i, complementary_closed_interval (R.lower_mem i)]
+  · rw [inter_union_distrib_left]
+    ext v
+    change ((v ∈ closedSocietyInterval T.Ω a b ∧ v ∈ T.Ω.bar ∧
+      v ∉ closedSocietyInterval T.Ω a b) ∨ (v ∈ closedSocietyInterval T.Ω a b ∧ v ∈ ({a, b} : Set V))) ↔ _
+    exact ⟨fun h => h.elim (fun h => (h.2.2 h.1).elim) And.right,
+      fun h => Or.inr ⟨Or.inl h, h⟩⟩
+  · exact R.upper_mem i
+  · exact R.corners_distinct i
+
+set_option maxHeartbeats 750000 in
+/-- The last shared-seam deletion makes the normalized caps disjoint. Since
+their boundary traces are disjoint, it removes no boundary marks of the
+current society. The selected intervals avoid all original deleted marks. -/
+theorem DisjointClosedIntervalCaps.disjoint_normalized_closed_caps
+    {S T : Society V E} {Z : Set V} {n r p q h m d k : ℕ}
+    {t : Fin n → V} {X : Fin n → Graph V E} (R : DisjointClosedIntervalCaps T k r)
+    (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hp : p + 1 ≤ r) (hq : (q - 1) * (2 * d + 1) < p)
+    (hh : intersectionSelectionBound k ((h - 1) * 2 ^ k + 1) ≤ q)
+    (hh₂ : 2 ≤ h) (hm : Z.ncard + m ≤ h) :
+    ∃ W ⊆ V(S.G), W.ncard ≤ Z.ncard + k ∧ ∃ U : Society V E,
+      U.G = deleteVertices S.G W ∧ S.Ω.IsRestriction Wᶜ U.Ω ∧ (¬ ∃ P Q, U.IsCross P Q) ∧
+      Nonempty (NormalizedClosedIntervalCaps S U W t k m) := by
+  classical
+  obtain ⟨F, s, l, u, A, B, P, a, b, hF, hbar, hs, hlu, horder, hAB, huncross⟩ :=
+    R.normalize_at_linear_decomposition hTG hΩ hnc ht hd hp hq
+  let L (i : Fin q) := closedSocietyInterval T.Ω (F.get (l i)) (F.get (u i))
+  let M (i : Fin q) := closedSocietyInterval T.Ω (F.get (u i)) (F.get (l i))
+  obtain ⟨e, W, hWT, hWn, hWsub, hdis, hmin⟩ :=
+    select_uncrossed_regions_for_shared_deletion A B L M (fun i => (hAB i).1)
+      (fun i => (hAB i).2.1.symm.subset.trans inter_subset_left)
+      (fun i => (hAB i).2.1.symm.subset.trans inter_subset_right)
+      (fun i => (hAB i).2.2.1.symm.subset.trans inter_subset_left)
+      (fun i => (hAB i).2.2.1.symm.subset.trans inter_subset_right)
+      (fun i => (hAB i).2.2.2.1) (fun i => (hAB i).2.2.2.2.2.2.2) huncross (by omega) hh
+  have hdW : Disjoint W T.Ω.bar := by
+    refine Set.disjoint_left.mpr ?_
+    intro x hxW hxT
+    let i : Fin h := ⟨0, by omega⟩
+    let j : Fin h := ⟨1, by omega⟩
+    have hij : i < j := Nat.zero_lt_one
+    have hx (p : Fin h) : x ∈ L (e p) := by
+      change x ∈ closedSocietyInterval T.Ω (F.get (l (e p))) (F.get (u (e p)))
+      exact (hAB (e p)).2.1 ▸ ⟨(hWsub p hxW).1, hxT⟩
+    have hx' (p : Fin h) : x ∈ F.get '' Icc (l (e p)) (u (e p)) := by
+      rw [← closed_interval_eq_index_image hF hbar (hlu _)]
+      exact hx p
+    obtain ⟨v, hv, he⟩ := hx' i
+    obtain ⟨w, hw, he'⟩ := hx' j
+    have heq : v = w := (List.nodup_ofFn.mp hF.1) (he.trans he'.symm)
+    exact (not_lt_of_ge (hw.1.trans (heq ▸ hv.2))) (horder _ _ (e.strictMono hij))
+  have hdS : Disjoint W S.Ω.bar := by
+    refine Set.disjoint_left.mpr ?_
+    intro x hxW hxS
+    have hxZ : x ∉ Z := (show x ∈ V(deleteVertices S.G Z) from hTG ▸ hWT hxW).2
+    exact Set.disjoint_left.mp hdW hxW (hΩ.1.symm ▸ ⟨hxS, hxZ⟩)
+  obtain ⟨f, hf⟩ := select_intervals_retained_from_restriction (r := h) hΩ (S.finite_V.subset hZ)
+    hF hbar (l ∘ e) (u ∘ e) (fun i => hlu (e i)) (fun _ _ hij => horder _ _ (e.strictMono hij)) hm
+  let g : Fin m ↪o Fin q := f.trans e
+  let idxL (i : Fin m) := s (l (g i))
+  let idxU (i : Fin m) := s (u (g i))
+  let A' (i : Fin m) := deleteVertices (A (g i)) W
+  let B' (i : Fin m) := deleteVertices (B (g i)) W
+  obtain ⟨U, hU, hUΩ⟩ := restrict_delete_society T W
+  have hG : U.G = deleteVertices S.G (Z ∪ W) := by rw [hU, hTG, delete_vertices_union]
+  have hUbar : U.Ω.bar = T.Ω.bar := by
+    rw [hUΩ.1, inter_eq_left]
+    exact Set.disjoint_left.mp hdW.symm
+  have hUl (i : Fin m) : t (idxL i) ∈ U.Ω.bar := by
+    change t (s (l (g i))) ∈ U.Ω.bar
+    rw [hs, hUbar]
+    exact hbar ▸ mem_range_self _
+  have hUu (i : Fin m) : t (idxU i) ∈ U.Ω.bar := by
+    change t (s (u (g i))) ∈ U.Ω.bar
+    rw [hs, hUbar]
+    exact hbar ▸ mem_range_self _
+  have hInterval (x y : V) (hx : x ∈ U.Ω.bar) (hy : y ∈ U.Ω.bar) :
+      closedSocietyInterval U.Ω x y = closedSocietyInterval T.Ω x y := by
+    rw [closedSocietyInterval, closedSocietyInterval, hUΩ.interval_eq hx hy, hUbar,
+      inter_eq_left.mpr (fun _ h => h.1.1)]
+  have hClosedL (i : Fin m) : closedSocietyInterval U.Ω (t (idxL i)) (t (idxU i)) = L (g i) := by
+    rw [hInterval _ _ (hUl i) (hUu i)]
+    change closedSocietyInterval T.Ω (t (s _)) (t (s _)) = _
+    rw [hs, hs]
+  have hClosedR (i : Fin m) : closedSocietyInterval U.Ω (t (idxU i)) (t (idxL i)) = M (g i) := by
+    rw [hInterval _ _ (hUu i) (hUl i)]
+    change closedSocietyInterval T.Ω (t (s _)) (t (s _)) = _
+    rw [hs, hs]
+  have htrace {C : Graph V E} : V(deleteVertices C W) ∩ U.Ω.bar = V(C) ∩ T.Ω.bar := by
+    rw [hUbar]
+    exact subset_antisymm (inter_subset_inter_left _ sdiff_subset)
+      (fun x hx => ⟨⟨hx.1, fun h => Set.disjoint_left.mp hdW h hx.2⟩, hx.2⟩)
+  have hsep (i : Fin m) : IsGraphSeparation U.G (A' i) (B' i) :=
+    hU.symm ▸ delete_separation (hAB (g i)).1 W
+  have hcut (i : Fin m) : V(A' i) ∩ V(B' i) = (V(A (g i)) ∩ V(B (g i))) \ W := by
+    change (V(A (g i)) \ W) ∩ (V(B (g i)) \ W) = _
+    ext x
+    simp only [mem_inter_iff, mem_sdiff]
+    tauto
+  have hWsubS : W ⊆ V(S.G) := hWT.trans (hTG ▸ deleteVertices_le _ _).vertexSet_mono
+  refine ⟨Z ∪ W, union_subset hZ hWsubS, (ncard_union_le _ _).trans (Nat.add_le_add_left hWn _),
+    U, hG, composed_restriction hΩ hUΩ, crossfree_after_boundary_restriction hnc hU hUΩ,
+    ⟨⟨idxL, idxU, fun i => s.strictMono (hlu (g i)),
+      (fun i => ht.injective_t.ne (s.injective.ne (hlu (g i)).ne)),
+      fun i j hij => s.strictMono (horder _ _ (g.strictMono hij)), hUl, hUu, ?_,
+      A', B', P ∘ g, a ∘ g, b ∘ g, hsep, ?_, ?_, ?_, ?_,
+      fun i j hij => hdis (f.injective.ne hij), ?_⟩⟩⟩
+  · intro i x hx
+    rw [compl_union]
+    refine ⟨?_, fun h => Set.disjoint_left.mp hdS h hx.1.1⟩
+    change x ∈ S.Ω.interval (t (s _)) (t (s _)) at hx
+    rw [hs, hs] at hx
+    exact hf i hx
+  · intro i
+    rw [hClosedL]
+    exact htrace.trans (hAB (g i)).2.1
+  · intro i
+    rw [hClosedR]
+    exact htrace.trans (hAB (g i)).2.2.1
+  · intro i
+    rw [hcut]
+    exact (ncard_le_ncard sdiff_subset
+      (T.finite_V.subset (inter_subset_left.trans (hAB _).1.1.vertexSet_mono))).trans
+      (hAB (g i)).2.2.2.1
+  · intro i G H hsep hG hH
+    rw [hcut]
+    exact hmin (f i) G H (hU ▸ hsep)
+      ((sdiff_subset.trans (hClosedL i).symm.subset).trans hG)
+      ((sdiff_subset.trans (hClosedR i).symm.subset).trans hH)
+  · intro i
+    obtain ⟨_, _, _, _, hP, hPA, hPB, _⟩ := hAB (g i)
+    have hPZ := hPB.mono_right ((hWsub (f i)).trans inter_subset_right)
+    exact ⟨bump_after_boundary_restriction hP hPZ hU hUΩ, le_deleteVertices hPA hPZ,
+      hPB.mono_right sdiff_subset⟩
+
+/-- From a cross-free cornered family in a bounded-depth host, select disjoint
+minimum caps with two shared boundary corners, each carrying a strict bump.
+Both seam deletions have size at most the original separation order. -/
+theorem CorneredMinimumBumpRegions.disjoint_normalized_caps
+    {S T : Society V E} {Z : Set V} {n r p q r₁ r₂ r₃ r₄ m d k : ℕ}
+    {t : Fin n → V} {X : Fin n → Graph V E} (R : CorneredMinimumBumpRegions T k r q)
+    (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hq : 0 < q) (hp : 0 < p) (hr₁ : k + r₁ ≤ p)
+    (hr : intersectionSelectionBound k ((p - 1) * 2 ^ k + 1) ≤ r)
+    (hr₂ : r₂ + 1 ≤ r₁) (hr₃ : (r₃ - 1) * (2 * d + 1) < r₂)
+    (hr₄ : intersectionSelectionBound k ((r₄ - 1) * 2 ^ k + 1) ≤ r₃)
+    (hr₄₂ : 2 ≤ r₄) (hm : Z.ncard + k + m ≤ r₄) :
+    ∃ W ⊆ V(S.G), W.ncard ≤ Z.ncard + k + k ∧ ∃ U : Society V E,
+      U.G = deleteVertices S.G W ∧ S.Ω.IsRestriction Wᶜ U.Ω ∧ (¬ ∃ P Q, U.IsCross P Q) ∧
+      Nonempty (NormalizedClosedIntervalCaps S U W t k m) := by
+  obtain ⟨Z₁, hZ₁T, hZ₁n, T₁, hT₁, hT₁Ω, ⟨R₁⟩⟩ :=
+    R.disjoint_closed_caps_after_shared_deletion hq hp hr₁ hr
+  have hle : T.G ≤ S.G := hTG ▸ deleteVertices_le _ _
+  have hZD : Z ∪ Z₁ ⊆ V(S.G) := union_subset hZ (hZ₁T.trans hle.vertexSet_mono)
+  have hZDn : (Z ∪ Z₁).ncard ≤ Z.ncard + k :=
+    (ncard_union_le _ _).trans (Nat.add_le_add_left hZ₁n _)
+  have hT₁G : T₁.G = deleteVertices S.G (Z ∪ Z₁) := by rw [hT₁, hTG, delete_vertices_union]
+  obtain ⟨W, hW, hWn, U, hU, hUΩ, hUnc, hR⟩ :=
+    R₁.disjoint_normalized_closed_caps hZD hT₁G (composed_restriction hΩ hT₁Ω)
+      (crossfree_after_boundary_restriction hnc hT₁ hT₁Ω) ht hd hr₂ hr₃ hr₄ hr₄₂
+      ((Nat.add_le_add_right hZDn m).trans hm)
+  exact ⟨W, hW, hWn.trans (Nat.add_le_add_right hZDn k), U, hU, hUΩ, hUnc, hR⟩
 
 end Paper2.ExtKNTW18
