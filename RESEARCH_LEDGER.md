@@ -18,12 +18,15 @@ The Norin–Thomas large-graph structural theorem at `t = 7` (every
 seven-connected `K_7`-minor-free graph on at least `N_7` vertices is two-apex,
 with its degree-8 finiteness, Hadwiger `t = 7` finite-order, and sharp
 `5n - 15` extremal corollaries) has a
-[complete 42-page manuscript](paper/k7-seven-connected-two-apex/main.pdf) with
-separate hash-pinned internal audits and a **complete Lean 4 (v4.35.0)
-formalisation** (`34,634` audited declarations via `lean --trust=0
-VerifyIntegrated.lean`, `0` `sorry`s, `0` custom axioms, strictly `[propext,
-Classical.choice, Quot.sound]`: Theorem 1.1 and Corollaries 1.2 & 1.4
-unconditional, Corollary 1.3 conditional only on explicit `h4CT`).
+[complete 44-page manuscript](paper/k7-seven-connected-two-apex/main.pdf) with
+six figures, separate hash-pinned internal audits and a **complete Lean 4
+(v4.35.0) formalisation**. The `lean --trust=0 VerifyIntegrated.lean` audit
+checked `34,647` Paper 2 declarations with `0` `sorry`s, `0` custom
+axioms and dependencies restricted to `[propext, Classical.choice,
+Quot.sound]`. Theorem 1.1 and
+Corollaries 1.2 (strengthened) and 1.4 are unconditional. Corollary 1.3
+assumes only the explicit `h4CT`.
+The local Zenodo/arXiv release bundle has been refreshed for this revision.
 
 OpenAI's general Hadwiger counterexample for large `t` now has a public Lean
 formalisation; its examples have independence number at most two and contain

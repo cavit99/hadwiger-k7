@@ -1,262 +1,221 @@
-# Lean formalisation of Paper 2
+# Referee verification guide: Lean 4 formalisation of Paper 2
 
-The integrated Lean 4 (v4.35.0) formalisation proves
-[Theorem 1.1, Corollary 1.2, and Corollary 1.4](Paper2/Integration/FullPaperAssembly.lean)
-unconditionally with zero external theorem premises, and proves
-[Corollary 1.3](Paper2/Integration/FullPaperAssembly.lean) taking only the
-Four Colour Theorem as an explicit theorem hypothesis (with Mader's
-connectivity theorem proved directly). Running
-`LEAN_NUM_THREADS=2 lake env lean --trust=0 VerifyIntegrated.lean` audits
-**34,634 Paper 2 declarations** (swept by defining module and namespace),
-verifies all four non-vacuity sanity witnesses against the shared top-level
-predicates, and confirms zero `sorry`s and axioms restricted strictly to
-`[propext, Classical.choice, Quot.sound]`.
+This directory contains a complete Lean 4 (`v4.35.0`) formalisation of
+*Large seven-connected graphs with no $K_7$ minor are two-apex*, built on
+Mathlib and the `GraphMinor` library.
 
-[Theorem 1.1](Paper2/Parameters.lean) assembles the high-tangle and
-bounded-treewidth conclusions at the manuscript threshold
-`N₀ (max 1 (3 * θ - 1))`. The treewidth-to-tangle implication is proved using
-Robertson–Seymour's Graph Minors X (5.2) from GraphMinor, which suffices in
-place of the manuscript's application of bramble duality.
+- **Unconditional main results:** `Paper2.Integration.theorem_1_1`
+  (Theorem 1.1), `Paper2.Integration.corollary_1_2_strong` and
+  `Paper2.Integration.corollary_1_2` (Corollary 1.2), and
+  `Paper2.Integration.corollary_1_4` (Corollary 1.4) compile unconditionally
+  with zero external theorem premises.
+- **Conditional corollary:** `Paper2.Integration.corollary_1_3`
+  (Corollary 1.3) takes only the Four Colour Theorem (`h4CT`) as an explicit
+  theorem hypothesis; Mader's connectivity theorem (`Mader1968b`, Satz 6) is
+  proved directly.
+- **Kernel audit:** running
+  `lake env lean --trust=0 VerifyIntegrated.lean` audits **34,647 first-party
+  Paper 2 declarations** (swept by both defining module and namespace) with
+  `warningAsError true`, zero `sorry`s, zero custom axioms, and dependencies
+  restricted strictly to Lean's three standard axioms
+  `[propext, Classical.choice, Quot.sound]`, together with four non-vacuity
+  sanity witnesses checked against the same top-level predicates.
 
-The proofs of [Corollaries 1.2 and 1.3](Paper2/Corollaries.lean) and
-[Corollary 1.4](Paper2/Extremal.lean) take the resulting large-order
-theorem at that same threshold. They prove the degree bound after
-deletion, the colouring extension, and the edge bound and equality case.
-The equality case records the actual two vertices of the join in the
-host and proves five-connectivity of the induced remainder. The
-converse proves seven-connectivity and the exact edge count for the
-join, and extracts a five-bag minor in the remainder from a hypothetical
-seven-bag model. The finite-representative lemma applies to both
-strict order bounds.
+## Pinned environment and reproduction
 
-## Section 5
+All dependency revisions are pinned in [`lake-manifest.json`](lake-manifest.json)
+and [`lean-toolchain`](lean-toolchain):
 
-[Theorem 5.7](Paper2/SectionFive.lean) and both parts of
-[Theorem 5.3](Paper2/CylinderTheorem.lean) use `BoundedTwExternalInputs`.
-The integration supplies a checked proof of every field of that bundle.
+| Component | Pinned revision / version |
+|---|---|
+| Lean 4 | `v4.35.0` |
+| Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
+| `GraphMinor` | [`438ee57351039d9a115ab6df0b7f29e9a6923e92`](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92) |
 
-- [Lemma 5.1](Paper2/AdhesionChain.lean) is proved at the stated order
-  bound. [Bag suppression](Paper2/ReduceLean.lean) preserves leanness,
-  [the branching bound](Paper2/BranchTree.lean) uses the explicit
-  `K₆,₆` minor argument, and [the tree-path bound](Paper2/TreeVolume.lean)
-  supplies the required number of adhesions. The linkage visits the
-  adhesions in order, allowing the same contact at successive
-  adhesions. [Linear sections](Paper2/ChainSections.lean) have the
-  selected adhesions as their actual portals, with both incident sections
-  strictly larger. `boundedTreewidth_of_linked_sections` reduces the exact
-  `N₀(w)` theorem to the closure of these linked sections.
-- [Lemma 5.4 and grouping](Paper2/BoundedWidthSetup.lean) are proved at
-  `N₀(w)` from the published KNTW Lemmas 2.1 and 3.4. [Rail records](Paper2/RailRecords.lean)
-  are the actual advances and unordered bridge pairs of each slab, proved
-  to be unions of fine records. [Normalisation](Paper2/BridgeNormalisation.lean)
-  tracks proper reroutings in disjoint connected sets, rules out unstable
-  pockets using seven-connectivity, and removes the artificial edges.
-  [Stitching](Paper2/NormalisedRailDecomp.lean) preserves the portal contacts
-  and bridge stability through the second homogenisation and grouping into
-  exactly `100 * (w + 2)^2` fine sections per group.
-- The [stationary-neighbour argument](Paper2/HandoffStationary.lean)
-  proves the pocket count and the five-stationary exclusion from
-  disjoint connected slices. [Stationary exclusions](Paper2/RailExclusions.lean)
-  derive those slices from the actual homogeneous rails and rule out an
-  all-stationary chain at the required length. The [section carriers](Paper2/SectionComponents.lean)
-  show that every moving rail has a moving neighbour and derive the
-  flanking blocks from the actual fine sections. [Component bounds](Paper2/ComponentStationary.lean)
-  give at most four stationary neighbours for a whole component and
-  at most three for a proper connected subset, using an actual bypass
-  rail in the latter case.
-- [Lemma 5.5](Paper2/ReturnExact.lean) is proved on the common homogeneous
-  decomposition at the manuscript interval length `4q+4`. The proof
-  classifies actual path pieces, derives the two collars'
-  rail arms and clean even sections, and pushes a proposed separator
-  of size at most one back to the preliminary host linkage. The
-  returned paths use literal edges of the enlarged end graphs and
-  unprotected middle rail segments. The four nominated vertices
-  are the only permitted contacts with the protected middle rails.
-- The [three-handoff model](Paper2/Handoff.lean) handles both return
-  pairings. The [routing lift](Paper2/HandoffRouting.lean) preserves
-  branch-set ownership. Concrete [crossed paths](Paper2/HandoffTwists.lean)
-  and [tunnel detachment](Paper2/HandoffTunnel.lean) supply local routing
-  steps, and [the page count](Paper2/SectionCounts.lean) bounds the sum
-  of leaf lengths of an isolated claw by 22 under the stated edge and
-  degree inequalities. [Three-rail twists](Paper2/RailTwists.lean) build
-  the ordered crossing paths inside the actual rail slabs.
-  The [clean interval lemma](Paper2/CleanInterval.lean) proves the
-  consecutive interval selection at the manuscript constants once
-  the occurrence bound for each obstruction type is established.
-  [Handoff rails](Paper2/HandoffRails.lean) supply the straight
-  handoff edges from the ordered port intervals. The
-  [window assembly](Paper2/HandoffWindows.lean) turns seven local crossings
-  and their contacts into the actual minor on the protected middle
-  rails and the global collar returns. [Occurrence selection](Paper2/HandoffOccurrences.lean)
-  bounds twists for each ordered pair of advancing rails, excludes
-  advancing triangles, and excludes bridges attaching to three
-  advancing rails. [Tunnel crossings](Paper2/TunnelCrossing.lean)
-  give the occurrence bound for each ordered tunnel, and
-  [clean interval selection](Paper2/CleanAdvancingInterval.lean)
-  applies those bounds at the manuscript length. An
-  [outside claw contact](Paper2/ClawCrossing.lean) gives the same
-  three-handoff minor, including when the contact is at the spine. The
-  [claw page separator](Paper2/ClawPage.lean) verifies both dummy-path
-  exclusions and the host cut contradiction for an augmented page.
-  [Page stability](Paper2/ClawStability.lean) applies KNTW Lemma 2.3
-  to the actual augmented graphs. [Exterior fans](Paper2/ClawExteriorFan.lean)
-  use a crosscut and Schoenflies to put both real page rails on the
-  boundary before applying the two Euler inequalities. The resulting
-  [Lemma 5.6](Paper2/GroupedComponentOrder.lean) supplies the clean
-  interval and a path or cycle order on each advancing component, with
-  at least two rails in every component.
-- The endpoint-allowing [section separator](Paper2/SectionSeparator.lean)
-  proves the exact neighbour-set saturation, both cases of the escape
-  argument, and the resulting `K₇` model. It applies to an advancing
-  component with the two-rail attachment property of Lemma 5.6.
-  Lean checks the [three cap-cross models](Paper2/CapModels.lean),
-  the [24-rung Möbius reduction](Paper2/MobiusPinwheel.lean), and the
-  [ordinary 104-rung mould](Paper2/OrdinaryPinwheel.lean). The finite
-  models use kernel-checked proofs and lift by minor composition.
-
-- [The disc and annulus drawings](Paper2/GroupedIntervalDrawing.lean)
-  combine the verified separator with the published drawing alternatives.
-  Localisation applies the alternatives to the entire clean interval.
-  The global annulus has two cuffs. [Rooted rings](Paper2/RootedRings.lean)
-  build the individual cycle minor models on the induced advancing
-  component with both portal contacts. [Annulus cleanup](Paper2/AnnulusCleanup.lean)
-  removes unwanted cuff intersections while fixing the portal points.
-  [Cylindrical portions](Paper2/CylindricalPortion.lean) carry the
-  complementary subgraph, layer minors, and exact seam images. The
-  [cyclic closure](Paper2/GroupedCyclicClosure.lean) constructs this
-  portion from an actual clean grouped interval. It assigns every seam
-  edge to one layer, obtains rooted cycles in those layer graphs and
-  registers the annulus drawings at both cuffs. The
-  [clean-window cyclic branch](Paper2/GroupedCleanWindow.lean) derives
-  the local drawing hypotheses and applies the Theorem 5.3(1) implication
-  at length `L - 2`.
-- The [disc block argument](Paper2/DiscBlocks.lean) derives an interior
-  vertex of degree at most five and counts its actual stationary
-  neighbours. [Path marks](Paper2/GroupedPathMarks.lean) construct
-  the fans in the block drawings and give a fixed literal pair or
-  triple mark in more than `10^4 * (w + 2)^2` separated blocks.
-  For an [extreme-rail triple](Paper2/ExtremeTriple.lean), any additional
-  stationary vertex has neighbours in the strip only on the far extreme
-  rail. The [cap society](Paper2/CapSociety.lean) inherits relative
-  four-connectivity and yields a cross in the non-rural case.
-  The [rural minor](Paper2/RuralStrip.lean) reroutes anchors through an
-  available sector and builds seven disjoint branch sets on the
-  rewired cycles. [Frontier ownership](Paper2/RuralRegion.lean)
-  proves that a drawn edge entering a sector crosses its boundary only
-  at an allowed endpoint.
-- [Marked rungs](Paper2/MarkedRungs.lean) give the interior contact and
-  its connector inside an actual bridge component. [Ordered ladder
-  rails](Paper2/LadderRails.lean) assemble the open ladder and obtain
-  exact returns from the common decomposition. [Pinwheel closure](Paper2/TwistedPinwheel.lean)
-  uses the two-hub mould for the straight pairing and derives a
-  `K₇` minor for the swapped pairing. The
-  [off-side pair theorem](Paper2/InternalRailLadder.lean) derives the
-  complete marked ladder from either of the two recurring pair types.
-
-The proof at `N₀(w)` applies the proved
-Theorem 5.3(1) in the cyclic case and closes both off-side pair cases.
-In the remaining extreme-triple case, [the cap-cross theorem](Paper2/ExtremeStationaryCap.lean)
-constructs the Figure 4 minor from every cross of the actual exterior,
-including a cross that uses the surviving stationary vertex.
-[The rural gluing theorem](Paper2/ExtremeStripClosure.lean) puts the
-marked rail in the frontier of one face of the four-connected planar
-deletion. The returned rims and their 154 marks use the same strip.
-[Facial cycle extraction](Paper2/ExposedFacialRims.lean) applies
-GraphMinor's Whitney face theorem in the sphere and transfers the
-resulting circuit back to the literal rail edges. It moves the face
-to the unbounded side and proves the other rim and rung contacts.
-[Off-face connectivity](Paper2/RuralFacialConnectivity.lean) uses
-the planar facial fan and the alternating (K_5) exclusion.
-[The facial-cycle closure](Paper2/RuralFaceApex.lean) either draws a
-stationary vertex as a star or produces a K₇ minor using the seven
-disjoint sectors.
-
-[Both parts of Theorem 5.3](Paper2/CylinderTheorem.lean) are proved
-from the literature inputs. The drawn case handles zero, one and at
-least three common contacts. The two-contact proof rules out an
-exterior return by an explicit K₇ model and splits the remaining
-graph at its middle rim. A cross in either shore gives another
-K₇ model by routing four bags through the opposite cylinder.
-When both shores are rural, their disc drawings glue to a planar
-drawing of the two-vertex deletion.
-
-## Literature inputs
-
-[ExternalInputs](Paper2/External.lean) contains Euler's planar edge bound
-and its triangulation case (`Euler`), the general bipartite planar
-edge bound (`EulerBipartite`), the planar exclusion of a
-five-clique minor (`Wagner1937`), the Four Colour Theorem (`RSST1997`),
-Mader's Satz 6 for seven colours (`Mader1968b`), and Mader's all-order
-edge bound (`Mader1968a`). The last field records the statement after
-Corollary 1.4. The Section 5 fields are `KNTWbdtw` for the [consecutive
-record unions](Paper2/Homogenisation.lean) of Lemma 3.4,
-`KNTWbdtw_2_1` for the disjoint-path case of Lemma 2.1,
-`KNTWbdtw_2_3` and `KNTWbdtw_2_4` for the disk and cylinder drawing
-alternatives, `KNTWbdtw_2_5` for the society cross theorem,
-`KNTWbdtw_4_1` for the twelve-ring cylinder with two returns,
-`KNTWbdtw_7_3` for the disc order bound and `KNTWbdtw_8_1` for
-the double-crossed cylinder.
-`NT2016` records the two-hub instance of (10.2).
-The integrated proofs discharge all fourteen fields outside `RSST1997`.
-Among Corollaries 1.2–1.4, only Corollary 1.3 requires the Four Colour Theorem.
-[Primary text for the KNTW inputs](https://arxiv.org/pdf/1203.2171v2). The proofs of the corollaries use
-the literature fields for planarity, colouring and connectivity
-together with the large-order theorem.
-
-## Reproduction
-
-The manifest pins GraphMinor at
-`438ee57351039d9a115ab6df0b7f29e9a6923e92`, Mathlib at
-`56a005855ea17e0b0958f73ec801ae140b0a1679`, and Lean at `v4.35.0`.
-From this directory, materialise the pinned packages and download the
-targeted Mathlib cache before building.
+From this directory (`paper/k7-seven-connected-two-apex/lean/`), materialise the
+pinned packages, fetch the targeted Mathlib oleans, build the integrated target,
+and run the `--trust=0` audit:
 
 ```sh
 export LEAN_NUM_THREADS=3
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
-lake --fail-fast build
+lake --fail-fast build Paper2.Integration
+lake env lean --trust=0 VerifyIntegrated.lean
 ```
 
-Lake 5.0.0 rejects `lake build -j 6`. The runtime setting above caps
-the worker threads. The default build targets are `Paper2` and `Verify`.
-[Verify.lean](Verify.lean) includes the [integrated audit](VerifyIntegrated.lean),
-which checks the external inputs, sanity witnesses and integrated theorems
-against the allowlist `propext`, `Classical.choice` and `Quot.sound`.
+*(Lake 5.0.0 rejects `lake build -j`; `LEAN_NUM_THREADS` controls worker
+parallelism. Lake replays upstream linter/deprecation warnings from pinned
+`GraphMinor` sources; all Paper 2 modules are warning-free.)*
 
-## GraphMinor dependency
+Expected final audit line from `VerifyIntegrated.lean`:
 
-The import counts below include each requested root module and its
-transitive GraphMinor source files. Mathlib archives are cached separately.
+```text
+Audited 34647 Paper 2 declarations
+```
 
-| Root | GraphMinor files |
-| --- | ---: |
-| `GraphMinor.Statement` | 1 |
-| `GraphMinor.Minor.Model` | 3 |
-| `GraphMinor.Menger.Basic` | 3 |
-| `GraphMinor.Menger.SimpleGraph` | 2 |
-| `GraphMinor.Thomas.LeanDecomp` | 8 |
-| `GraphMinor.GM10.TreeWidth` | 11 |
-| `GraphMinor.HP25.Web` | 5 |
-| `GraphMinor.Surface.PlaneDisc` | 20 |
-| `GraphMinor.GM14.WhitneyFaces` | 123 |
-| `GraphMinor.Planar.Defs` | 178 |
-| `GraphMinor.Crossing.PlanarEuler` | 253 |
-| `GraphMinor.Wagner.PlanarBridge` | 2,416 |
+followed by `#print axioms` lines listing exclusively
+`[propext, Classical.choice, Quot.sound]` for every audited theorem.
 
-The introduction uses `GM10.TreeWidth` and the topological plane
-embeddings and face definitions of `HP25.Web`. It uses the finite
-hypergraph conversion in `Minor.Model` and defines branch sets directly
-on Mathlib's simple graphs. Section 5 uses the simple-graph Menger theorem and the proved
-Bellenbaum–Diestel lean decomposition theorem. The wider planarity and
-Euler developments and Wagner's planarity bridge have larger transitive
-dependencies, including 19 `Compute` modules in the Euler and Wagner
-closures. The Euler module supplies the bound. The formalisation also
-needs the equality characterisation for Corollary 1.4. The disc topology
-closure supplies the crosscut and Schoenflies theorems for Lemma 5.6.
-The Whitney closure supplies the facial circuits for Theorem 5.7. It
-has zero `Compute` modules and is built selectively, with the Mathlib
-archives retrieved first. Lake replays upstream linter and deprecation
-warnings from the pinned GraphMinor sources. The Paper 2 files are
-warning-free.
-[GraphMinor source](https://github.com/mahdi-jfri/GraphMinor/tree/438ee57351039d9a115ab6df0b7f29e9a6923e92).
+## Exact verified top-level statements
+
+From [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean)
+and checked verbatim by [`VerifyIntegrated.lean`](VerifyIntegrated.lean):
+
+```lean
+theorem theorem_1_1 :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n → IsTwoApex G
+
+theorem corollary_1_2_strong :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
+      ¬ IsKApex 1 G ∧ ∃ a b : Fin n, a ≠ b ∧ IsPlanar (delete G {a, b}) ∧
+        12 ≤ ({v | v ≠ a ∧ v ≠ b ∧ degree G v = 7 ∧ G.Adj v a ∧ G.Adj v b} : Set (Fin n)).ncard
+
+theorem corollary_1_2 :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇
+
+theorem corollary_1_3
+    (h4CT : ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      ¬ HasK7Minor G → MinorMinimalNonSixColourable G → n < N₇
+
+theorem corollary_1_4 :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
+      edgeCount G ≤ 5 * n - 15 ∧
+      (edgeCount G = 5 * n - 15 ↔
+        ∃ S : Set (Fin n), S.ncard = 2 ∧ IsKConnected 5 (delete G S) ∧
+          IsTriangulation (delete G S) ∧ Nonempty (joinTwo (delete G S) ≃g G))
+```
+
+Four non-vacuity sanity witnesses in [`VerifyIntegrated.lean`](VerifyIntegrated.lean)
+confirm that the top-level predicates behave as intended on concrete graphs:
+`sanity_join_icosahedron` ($K_2 \vee I_{12}$ on $14$ vertices with $55$ edges),
+`sanity_K8` ($K_8$ is seven-connected and has a $K_7$ minor), `sanity_K7`
+($K_7$ is not seven-connected and has a $K_7$ minor), and
+`sanity_infinite_family` (an infinite sharp $(5k+14)$-vertex family of
+seven-connected $K_7$-minor-free two-apex graphs with $5n-15$ edges).
+
+## Mathematical-to-Lean definition correspondence
+
+Every predicate in the top-level theorems unfolds directly in
+[`Paper2/Basic.lean`](Paper2/Basic.lean) and [`Paper2/Join.lean`](Paper2/Join.lean):
+
+| Mathematical concept | Lean definition | Unfolded meaning |
+|---|---|---|
+| Finite simple graph on $n$ vertices | `SimpleGraph (Fin n)` | Mathlib symmetric irreflexive relation (no loops, no parallel edges) |
+| Vertex deletion $G - S$ | `delete G S` (`Basic.lean`) | Induced subgraph `G.induce Sᶜ` on `↥Sᶜ` |
+| $k$-connected / $7$-connected | `IsKConnected k G`, `IsSevenConnected G` (`Basic.lean`) | `k < Nat.card V` (so $n \ge 8$ for $k=7$) and every separation `(A, B)` with disjoint nonempty `A, B` and no `A`–`B` edges has `k ≤ (A ∪ B)ᶜ.ncard` |
+| $H$-minor / $K_7$-minor | `IsMinor H G`, `HasK7Minor G` (`Basic.lean`) | Disjoint connected branch sets `bag : W → Set V` in `G` with a host edge witnessing every `H`-edge (`clique 7 = (⊤ : SimpleGraph (Fin 7))`) |
+| Planar graph | `IsPlanar G` (`Basic.lean`) | `Nonempty (GraphMinor.HP25.PlaneEmbedding G Set.univ)` (topological embedding in $\mathbb{R}^2$ with injective arcs meeting only at shared endpoints) |
+| $k$-apex / two-apex | `IsKApex k G`, `IsTwoApex G` (`Basic.lean`) | `∃ S : Set V, S.ncard ≤ k ∧ IsPlanar (delete G S)` |
+| Planar triangulation | `IsTriangulation G` (`Basic.lean`) | A `PlaneEmbedding` of `G` in which every face frontier is the image of a triangle of `G` |
+| Join $K_2 \vee H$ | `joinTwo H` (`Join.lean`) | Simple graph on `Fin 2 ⊕ V` joining the two apex vertices to each other and to every vertex of `H` |
+| Minimum degree $\delta(G) \ge d$ | `MinDegree G d` (`Basic.lean`) | `∀ v, d ≤ (G.neighborSet v).ncard` |
+| Edge count $\|E(G)\|$ | `edgeCount G` (`Basic.lean`) | `G.edgeSet.ncard` |
+| Minor-minimal non-$6$-colourable | `MinorMinimalNonSixColourable G` (`Basic.lean`) | `¬ G.Colorable 6` and every minor `H : SimpleGraph (Fin m)` not isomorphic to `G` satisfies `H.Colorable 6` |
+| Four Colour Theorem premise | `h4CT` (`FullPaperAssembly.lean`) | `∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4` |
+
+## Paper-to-Lean verification map
+
+Theorem and lemma numbers below match the current manuscript:
+
+| Manuscript result | Lean declaration | Defining file |
+|---|---|---|
+| Theorem 1.1 | `Paper2.Integration.theorem_1_1` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Corollary 1.2 | `Paper2.Integration.corollary_1_2_strong`, `corollary_1_2` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Corollary 1.3 | `Paper2.Integration.corollary_1_3` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Corollary 1.4 | `Paper2.Integration.corollary_1_4` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Lemma 2.1 | `Paper2.HighTangle.four_common_neighbours_le`, `low_contact_components` | [`Paper2/HighTangle/MarkedMinor.lean`](Paper2/HighTangle/MarkedMinor.lean) |
+| Lemma 2.2 | `Paper2.HighTangle.annulus` | [`Paper2/HighTangle/AnnulusDrawing.lean`](Paper2/HighTangle/AnnulusDrawing.lean) |
+| Theorem 3.2 | `Paper2.Integration.theorem_3_2_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
+| Corollary 3.4 | `Paper2.Integration.corollary_3_3_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
+| Proposition 3.6 | `Paper2.Surfaces.exists_vortex_cut_of_placed` | [`Paper2/Surfaces/ArrangementVortexCut.lean`](Paper2/Surfaces/ArrangementVortexCut.lean) |
+| Proposition 3.8 | `Paper2.Surfaces.projective_retained_order_bound` | [`Paper2/Surfaces/ProjectiveCoreBound.lean`](Paper2/Surfaces/ProjectiveCoreBound.lean) |
+| Theorem 3.9 | `Paper2.Surfaces.projective_triangulation_exclusion` | [`Paper2/Surfaces/ProjectiveExclusion.lean`](Paper2/Surfaces/ProjectiveExclusion.lean) |
+| Theorem 3.10 | `Paper2.Integration.theorem_3_8_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
+| Theorem 4.2 | `Paper2.HighTangle.two_dispersed_apices` | [`Paper2/HighTangle/WheelTwoDispersed.lean`](Paper2/HighTangle/WheelTwoDispersed.lean) |
+| Proposition 4.4 | `Paper2.HighTangle.one_dispersed_in_cleared_cut` | [`Paper2/HighTangle/ReceiverOneDispersed.lean`](Paper2/HighTangle/ReceiverOneDispersed.lean) |
+| Lemma 4.5 | `Paper2.HighTangle.clean_wall_system_of_one_dispersed` | [`Paper2/HighTangle/CleanDiscThreshold.lean`](Paper2/HighTangle/CleanDiscThreshold.lean) |
+| Lemma 4.6 | `Paper2.HighTangle.short_star_from_clean_guard_bramble` (singleton $d=5$ cover); `exists_plane_torso_with_mixed_facial_cover` (standalone $d=60$ variant) | [`Paper2/HighTangle/ShortStarAssembly.lean`](Paper2/HighTangle/ShortStarAssembly.lean), [`Paper2/HighTangle/TorsoMixedAssembly.lean`](Paper2/HighTangle/TorsoMixedAssembly.lean) |
+| Lemma 4.8 | `Paper2.HighTangle.short_star_from_clean_guard_bramble` | [`Paper2/HighTangle/ShortStarAssembly.lean`](Paper2/HighTangle/ShortStarAssembly.lean) |
+| Lemma 4.9 | `Paper2.HighTangle.SphericalCut.pack_clean_wall_fans` | [`Paper2/HighTangle/CleanWallFanPacking.lean`](Paper2/HighTangle/CleanWallFanPacking.lean) |
+| Lemma 4.10 | `Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans` | [`Paper2/HighTangle/GuardedLadder.lean`](Paper2/HighTangle/GuardedLadder.lean) |
+| Theorem 4.11 | `Paper2.HighTangle.theorem_4_9` | [`Paper2/HighTangle/ReceiverOneDispersed.lean`](Paper2/HighTangle/ReceiverOneDispersed.lean) |
+| Lemma 5.1 | `Paper2.lemma_5_1` | [`Paper2/AdhesionChain.lean`](Paper2/AdhesionChain.lean) |
+| Theorem 5.3 | `Paper2.theorem_5_3_1` (calling helper `theorem_5_3_2`) | [`Paper2/CylinderTheorem.lean`](Paper2/CylinderTheorem.lean) |
+| Lemma 5.4 | `Paper2.normalised_rails_of_large_order` | [`Paper2/BoundedWidthSetup.lean`](Paper2/BoundedWidthSetup.lean) |
+| Lemma 5.5 | `Paper2.ReturnFrame.linkage_exact` | [`Paper2/ReturnExact.lean`](Paper2/ReturnExact.lean) |
+| Lemma 5.6 | `Paper2.GroupedRailSections.lemma_5_6` | [`Paper2/GroupedComponentOrder.lean`](Paper2/GroupedComponentOrder.lean) |
+| Theorem 5.7 | `Paper2.Integration.theorem_5_7_unconditional` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+
+### Internal structural differences between prose and Lean
+
+The top-level statements match the manuscript verbatim; a few internal proof
+steps take a cleaner formal path in Lean:
+
+- **Treewidth-to-tangle split (`Paper2/Basic.lean`):** Uses `GraphMinor`'s
+  verified Robertson–Seymour GM X (5.2) directly rather than bramble duality.
+- **Klein-bottle triangulation (`Theorem 3.2`):** Proves every type-1, type-3,
+  and type-5 enlargement of the explicit 32-vertex mesh $T_4$ contains $K_7$
+  directly, bypassing the flat-metric compactness argument of Lemma 3.1.
+- **Vortex surgery (`Proposition 3.6`):** Uses a rooted torso to suppress
+  ordinary-cell interiors and places disjoint collars around the original
+  vortices, clearing apex-neighbour zones directly without running sequential
+  $t$-extensions.
+- **Receiver planting (`Proposition 4.4`):** Uses a polygonal overlay
+  subdivided at intersections and overlap endpoints and plants the receiver's
+  arbitrary-degree vertices directly as rooted minor bags, avoiding barycentric
+  subcubification.
+- **Torso facial cover (`Lemma 4.6`):** The integrated high-tangle proof in
+  `ShortStarAssembly.lean` uses the same $d=5$ single-vertex facial-cover
+  mechanism (with a two-per-triple reservation and tailored constants); the
+  standalone module `TorsoMixedAssembly.lean` retains the earlier $d=60$ mixed
+  edge/vertex version.
+
+## External literature formalised
+
+All cited external results on the proof path (other than the Four Colour
+Theorem premise `h4CT` of Corollary 1.3) are discharged internally with no
+custom axioms:
+
+- **Formalised in full published generality:** Euler's planar edge bound and
+  triangulation equality, bipartite planar Euler bound, Wagner's $K_5$-minor
+  exclusion for planar graphs, Mader's Satz 6 (`Mader1968b`), Dvořák–Thomas
+  Theorems 23 and 27 and Lemmas 33–34 (`DT2014`), KNTW Lemmas 4.1 and 8.1 and
+  Theorem 7.3 (`KNTWbdtw`), KNTW Theorems 11.1–11.2 (`KNTWlarge`), DeVos–Seymour
+  Theorem 3.1 (`DS2003`), Diestel–Kawarabayashi–Wollan Lemma 5.1 (`DKW2012`),
+  Fabila-Monroy–Wood Theorem 9 (`FMW2013`), and Kawarabayashi–Wollan Theorem 1
+  (`KW2010`).
+- **Formalised in the specialised or corrected forms needed by the $K_7$ proof
+  path:** Hegde–Thomas Theorem 2.1 (`HT2018`) on $T_4$; Thilikos–Wiederrecht
+  Lemmas 28 and 31 (`TW2022`) on clean finite-cell drawn renditions at each
+  fixed grid order $t$ (including $t=18$); Dvořák–Thomas Theorem 28 and Lemma
+  32 on the placed arrangement projection; KNTW Theorem 1.8 (`KNTWlarge`) for
+  simple $(2s+1)$-nested societies at $s \ge 25$; Norin–Thomas Theorem (10.2)
+  (`NT2016`) for two-hub 104-rung ladders; Golovach–Stamoulis–Thilikos
+  Corollary 1 (`GST2022`) at middle-belt width 5; and KNTW Lemma 2.4
+  (`KNTWbdtw`) with cyclic rail adjacency.
+
+## `GraphMinor` dependency profile
+
+The selective import profile keeps build times manageable while reusing
+`GraphMinor`'s verified topological and structural infrastructure. Each count
+includes the root module and its transitive `GraphMinor` source files:
+
+| Root | `GraphMinor` files | Role in Paper 2 |
+|---|---:|---|
+| `GraphMinor.Statement` | 1 | Base graph interfaces |
+| `GraphMinor.Minor.Model` | 3 | Minor conversions |
+| `GraphMinor.Menger.Basic` / `SimpleGraph` | 5 | Simple-graph Menger theorem |
+| `GraphMinor.Thomas.LeanDecomp` | 8 | Bellenbaum–Diestel lean decompositions |
+| `GraphMinor.GM10.TreeWidth` | 11 | Treewidth-to-tangle duality (GM X 5.2) |
+| `GraphMinor.HP25.Web` | 5 | Topological plane embeddings and faces |
+| `GraphMinor.Surface.PlaneDisc` | 20 | Crosscut and Schoenflies theorems |
+| `GraphMinor.GM14.WhitneyFaces` | 123 | Facial circuits in 3-connected plane graphs |
+| `GraphMinor.Planar.Defs` | 178 | Planar embedding combinatorics |
+| `GraphMinor.Crossing.PlanarEuler` | 253 | Euler edge bound and triangulation equality |
+| `GraphMinor.Wagner.PlanarBridge` | 2,416 | Planar $K_5$-minor exclusion |

@@ -2,36 +2,69 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026
+## Exact revision, 4 December 2026 (final polish)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `2f0be7f19ad9a0318d7676112bf968b33d69b60de7e122961b26ed1bc3fb1db4` |
+| [main.tex](main.tex) | `9feedb00bbed439b63b1d46612c7071e4642fd168e2d52d3495baa5d2b0a4e53` |
 | [preliminaries.tex](preliminaries.tex) | `cff4786d4a2ff88e85c9ff56674fbf8038224cc12381715f3537b884ec9761bd` |
-| [surfaces.tex](surfaces.tex) | `aa25b9fa69905e94fbc592511ce1715008deee925de1bd738e791c17b21e65e5` |
-| [high_tangle.tex](high_tangle.tex) | `f529e258b5b90d055b7130a7aff3c3cf34b0dc7d864cf7fe7f58f3527c69229c` |
-| [bounded_tw.tex](bounded_tw.tex) | `4fca3a8280964438593bdd19422985c05aa0cc43111fbf7dc1048b91c494a27c` |
+| [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
+| [high_tangle.tex](high_tangle.tex) | `7aa969eed21e1ac999cfd70c8b31b24e7d980aa513ea462ead6e82dff61d5257` |
+| [bounded_tw.tex](bounded_tw.tex) | `73dd2b280a3b8f3ac675c39179893015c62ffe136141150eccefdcf0f852a199` |
 | [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
-| [main.pdf](main.pdf) | `97c6c44d84e7b6189437b7f628df1b58a55da99082295185b14ac254ee878408` |
+| [main.pdf](main.pdf) | `a26e999eee33c082cae6313fc4b0711c88059fe51ec22c16c1b0664d7a3bc1c1` |
 
-The PDF has 42 A4 pages (balanced across pages 40–42 after adding the standalone
-`Formal verification` section). All modified pages (pp. 1–2, 40–42) were
-rendered and visually inspected. Tectonic and BibTeX report zero errors, zero
-undefined references or citations, zero hyperref warnings, and zero overfull
-horizontal boxes.
+The PDF has 44 A4 pages and six figures. Tectonic and BibTeX report zero
+errors, undefined references or citations, multiply defined labels, hyperref
+warnings or overfull horizontal or vertical boxes. Three underfull vertical
+boxes remain. Figures 1 and 6 (pp. 21 and 42) were rendered and inspected.
+The local Zenodo/arXiv bundle contains a byte-identical PDF and the seven
+source files, including the generated `main.bbl`, at the archive root. A
+build from the extracted archive also produced 44 pages.
+
+### Phase 1–3 manuscript polish and cold re-audits
+
+- Corollary 1.2 now gives exactly two apices and at least twelve degree-seven
+  common neighbours of a planarising pair, yielding the degree-eight finiteness
+  corollary. The introduction clarifies the role of Wagner's graph $V_8$.
+- Section 3 extracts the single-vortex surgery as Lemma 3.5 and stages
+  Proposition 3.6. Section 4 extracts the forest reduction and transfer as
+  Lemma 4.3, stages the receiver construction as Proposition 4.4 with
+  Figure 1, reduces Lemma 4.6 to the $d=5$ case used here, and extracts the
+  Euler surplus calculation as Lemma 4.7. Section 5 drops the unused second
+  assertion of Theorem 5.3, stages Theorem 5.7, adds the arc key to Figure 5,
+  and illustrates the final sector construction in Figure 6.
+- The first cold pass checked the torso, Euler surplus, short stars and
+  bounded-width construction, and found two issues in Lemma 4.3. Part (1)
+  now obtains the $K_6$ minor after prolonging the forest along the nested
+  cylinder, as confirmed on re-audit. Part (2) uses one fixed minor model,
+  stops $F^+$ at $m_1(x)$ so that every $m_2(x)$ belongs to the receiver core,
+  and checks $B\cap R_{\mathrm{disc}}\neq\varnothing$ before transferring an
+  arm. When a transfer is needed, pruning the donor's entire portion of
+  that arm component preserves connectivity and adjacencies through
+  $m_2(x)$, as checked in the second cold pass.
+- Proposition 3.6 now applies the spacing bound to a boundary vertex in
+  both discs. This covers shared boundaries, nesting, and overlap with
+  disjoint boundaries on the sphere. The overview reference `prop:proj-core`
+  resolves to Proposition 3.8. Figure 1 shows the five-cycle belt and the
+  marked subdivisions inside the receiver. Figure 6 distinguishes the open
+  dashed $D$-arc of $B_4$ from the solid detour and places the facial-cycle
+  label clear of the drawing.
 
 ### Companion Lean 4 formalisation audit (4 December 2026)
 
-- **Audited revision:** `18398e8c` (`VerifyIntegrated.lean`, Lean v4.35.0,
+- **Audited revision:** `bb935763` integrates `b75ed96a`, which adds the
+  unconditional `Paper2.Integration.corollary_1_2_strong` (Lean v4.35.0,
   Mathlib + `GraphMinor`).
-- **Command & kernel trust boundary:** `LEAN_NUM_THREADS=2 lake env lean --trust=0 VerifyIntegrated.lean`
-  exited `0`, auditing **34,634 Paper 2 declarations** (swept by both defining
-  module and namespace) with zero `sorry`, zero custom axioms, zero Paper 2
-  warnings, and `#print axioms` strictly `[propext, Classical.choice, Quot.sound]`
+- **Command and kernel trust boundary:** The integration build and
+  `lake env lean --trust=0 VerifyIntegrated.lean` passed at `b75ed96a`.
+  The latter audited **34,647 Paper 2 declarations** by defining module and
+  namespace, with zero `sorry`s, zero custom axioms, zero Paper 2 warnings,
+  and `#print axioms` restricted to `[propext, Classical.choice, Quot.sound]`
   for `Paper2.Integration.theorem_1_1`, `corollary_1_2`, `corollary_1_3`,
-  `corollary_1_4`, `theorem_3_8_unconditional`, `theorem_5_7_unconditional`, and
-  all four non-vacuity sanity witnesses (`K_2 ∨ I_{12}`, `K_8`, `K_7`, and the
-  infinite sharp `5k + 14` family).
+  `corollary_1_2_strong`, `corollary_1_4`, `theorem_3_8_unconditional`,
+  `theorem_5_7_unconditional`, and all four non-vacuity sanity witnesses
+  (`K_2 ∨ I_{12}`, `K_8`, `K_7`, and the infinite sharp `5k + 14` family).
 - **Cold independent trust-boundary review:** Unfolded every top-level
   predicate (`SimpleGraph (Fin n)`, `IsSevenConnected`, `HasK7Minor`,
   `IsPlanar` via `HP25.PlaneEmbedding`, `IsTwoApex`, `MinDegree`,
@@ -41,6 +74,13 @@ horizontal boxes.
   constructs (zero hits in code), confirmed all four sanity witnesses target
   the shared top-level predicates, and verified the exact full-generality vs.
   specialised accounting summarised in `\section*{Formal verification}`.
+- **Referee guide:** The revised [Lean README](lean/README.md) gives the
+  pinned environment, reproduction commands, top-level statements,
+  definition correspondence and scope of the formalised literature inputs.
+  SHA-256 `53cbd30a733648e15c5588ebdff35e7ea0ddbd23f76f53da95da7a0b9ba5100f`.
+
+The preceding 42-page manuscript seal and 34,634-declaration audit at
+Lean revision `18398e8c` are recorded in `b3d32928`.
 
 ### Previous revision, 3 December 2026 (pre-Lean-section archive)
 
@@ -74,8 +114,9 @@ both marked 104-rung subdivisions and its five negative mutations.
 
 ## Proof comparison
 
-The five source revisions match their adjacent cold-audit pins. This review
-reconstructed the manuscript's transfers and the new arguments against those
+The pre-polish review below uses the 3 December manuscript numbering. The
+five source revisions match their adjacent cold-audit pins. The review
+reconstructed the manuscript's transfers and new arguments against those
 revisions and the cited primary texts.
 
 | Source proof | SHA-256 | Transfer checked |

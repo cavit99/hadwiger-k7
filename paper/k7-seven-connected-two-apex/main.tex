@@ -34,31 +34,29 @@ We prove that there exists an absolute constant $N_7$ such that every
 seven-connected graph on at least $N_7$ vertices with no $K_7$ minor becomes
 planar upon deleting at most two vertices. This establishes the seven-clique
 case of the large-graph structural theorem announced by Norin and Thomas, as
-well as Conjecture~8.12 (the large-graph case of Conjecture~8.3) of
-Kawarabayashi and Mohar, without using well-quasi-ordering. As immediate
-consequences, only finitely many seven-connected $K_7$-minor-free graphs have
-minimum degree at least eight; every sufficiently large seven-connected
-$K_7$-minor-free graph has at most $5n-15$ edges, with equality only for the
-join of an edge with a five-connected planar triangulation; and, via the Four
-Colour Theorem, every seven-connected $K_7$-minor-free graph on at least $N_7$
-vertices is six-colourable, so every minor-minimal counterexample to Hadwiger's
-conjecture for $t=7$ has fewer than $N_7$ vertices, giving a
-well-quasi-ordering-free proof of the finiteness in Conjecture~8.4 of
-Kawarabayashi and Mohar with an explicit order bound.
+well as Conjecture~8.12 of Kawarabayashi and Mohar, without using
+well-quasi-ordering. As immediate consequences, every such large graph has at
+least twelve vertices of degree~$7$ adjacent to a common planarising pair (so
+only finitely many seven-connected $K_7$-minor-free graphs have minimum degree
+at least eight); every such graph has at most $5n-15$ edges, with equality only
+for joins $K_2\vee H$ of an edge with a five-connected planar triangulation;
+and, modulo the Four Colour Theorem, every seven-connected $K_7$-minor-free
+graph on at least $N_7$ vertices is six-colourable, yielding a
+well-quasi-ordering-free order bound for minor-minimal counterexamples to
+Hadwiger's conjecture at $t=7$.
 
-The argument splits at a large constant treewidth threshold into two
-complementary parts. For high-order tangles, we first exclude high-representativity
-minors on the Klein bottle and the projective plane, forcing every sufficiently
-rich Dvo\v r\'ak--Thomas tangle arrangement onto the sphere. After disposing of
-dispersed apices, we extract an internally four-connected plane torso whose
-degree surplus under Euler's formula survives arbitrary bounded vertex deletions;
-spider packing and flow augmentation then assemble a circular ladder with interior
-apex attachments, to which the pinwheel theorem of Norin and Thomas applies. For
-bounded treewidth, lean tree-decompositions produce long linked chains whose
-advancing components reduce to drawn cylinders or planar strips, bypassing a
-printed defect in the linear-decomposition hypothesis of Kawarabayashi, Norin,
-Thomas and Wollan via direct bridge normalisation and a self-contained return
-lemma.
+The proof splits at a constant treewidth threshold $3\Theta$ into two
+independent halves. For high-order tangles, we exclude non-spherical surface
+arrangements on the Klein bottle and the projective plane, dispose of dispersed
+apices on the sphere, and use a deletion-robust Euler degree-surplus argument
+to pack local configurations sharing a single apex pair that planarises the
+graph via the pinwheel theorem of Norin and Thomas. For bounded treewidth, we
+extract a long linked lean tree-decomposition, bypass a printed defect in the
+linear-decomposition condition of Kawarabayashi, Norin, Thomas and Wollan, and
+reduce advancing components to cylindrical and planar configurations with an
+explicit order bound $N_0(w)$. The main structural theorem, its corollaries
+(modulo the Four Colour Theorem for six-colourability) and their literature
+dependencies are formally verified in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -72,8 +70,7 @@ $X\subseteq V(G)$ of size at most $k$ such that $G-X$ is planar.
 Classical structure theorems for graphs excluding a small complete minor link
 high connectivity directly to planarity. For $t=5$, Wagner's
 characterisation~\cite{Wagner1937} implies that every four-connected
-$K_5$-minor-free graph is planar unless it is isomorphic to the eight-vertex
-Wagner graph $V_8$. For $t=6$, J\o rgensen~\cite{Jorgensen1994} conjectured
+$K_5$-minor-free graph is planar. For $t=6$, J\o rgensen~\cite{Jorgensen1994} conjectured
 that every six-connected $K_6$-minor-free graph is apex. Robertson, Seymour
 and Thomas~\cite{RST1993} proved that every minor-minimal counterexample to
 Hadwiger's conjecture for $t=6$ is apex, thereby settling the six-clique case
@@ -100,27 +97,37 @@ six-colourability when $K_7$ minus one edge is excluded~\cite{Erginsoy2026}
 Kawarabayashi and Reed~\cite{KR2009} also announced in an extended abstract
 that Hadwiger's conjecture is decidable for each fixed~$t$.
 
-In this paper we give a complete, computation-free proof of the Norin--Thomas
-structural theorem at $t=7$, avoiding well-quasi-ordering.
+In this paper we prove the $t=7$ case of the Norin--Thomas structural theorem
+without using well-quasi-ordering.
 
 \begin{theorem}\label{thm:main}
 There exists an absolute constant $N_7$ such that every seven-connected graph
 with no $K_7$ minor and at least $N_7$ vertices is two-apex.
 \end{theorem}
 
-Three corollaries follow at once from Theorem~\ref{thm:main}.
+Three corollaries follow directly from Theorem~\ref{thm:main}.
 
 \begin{corollary}\label{cor:deg8}
-Every seven-connected graph with no $K_7$ minor and minimum degree at least
-eight has fewer than $N_7$ vertices. In particular, there are only finitely
-many such graphs up to isomorphism.
+Every seven-connected graph $G$ with no $K_7$ minor and at least $N_7$ vertices
+is not $1$-apex, and admits a planarising pair $\{a,b\}\subseteq V(G)$ such that
+at least twelve vertices of $G-\{a,b\}$ have degree exactly~$7$ in~$G$ and are
+adjacent to both $a$ and~$b$. In particular, every seven-connected
+$K_7$-minor-free graph with minimum degree at least eight has fewer than $N_7$
+vertices, so there are only finitely many such graphs up to isomorphism.
 \end{corollary}
 
 \begin{proof}
-If $|V(G)|\geq N_7$, then Theorem~\ref{thm:main} gives a set $X\subseteq V(G)$
-with $|X|\leq2$ such that $G-X$ is planar. Since $\delta(G)\geq8$, the simple
-planar graph $G-X$ has minimum degree at least six, contradicting Euler's
-formula.
+No seven-connected graph $G$ is $1$-apex: deleting at most one vertex leaves a
+simple graph of minimum degree at least~$6$, which cannot be planar by Euler's
+formula. If $|V(G)|\geq N_7$, Theorem~\ref{thm:main} therefore yields a two-element
+planarising set $\{a,b\}\subseteq V(G)$, and $H=G-\{a,b\}$ is a simple planar
+graph with $\delta(H)\geq5$. Euler's inequality gives
+$\sum_{v\in V(H)}(6-d_H(v))\geq12$. Only vertices with $d_H(v)=5$ contribute
+positively, each contributing~$1$, so at least twelve vertices of $H$ have
+degree~$5$ in~$H$. Since $\delta(G)\geq7$ and each vertex of $H$ has at most two
+neighbours in $\{a,b\}$, every such vertex has degree exactly~$7$ in~$G$ and is
+adjacent to both $a$ and~$b$. In particular, no such graph has minimum degree at
+least~$8$.
 \end{proof}
 
 \begin{corollary}\label{cor:hc7}
@@ -128,7 +135,9 @@ Modulo the Four Colour Theorem, every seven-connected $K_7$-minor-free graph on
 at least $N_7$ vertices is six-colourable, and consequently every minor-minimal
 non-six-colourable graph with no $K_7$ minor has fewer than $N_7$ vertices. In
 particular, this gives a well-quasi-ordering-free proof of finiteness
-(cf.~\cite[Conjecture~8.4]{KM2007}) with an explicit order bound.
+(cf.~\cite[Conjecture~8.4]{KM2007}), with an order bound
+$N_7=N_0(\max\{7,3\Theta-1\})$ expressed explicitly in terms of the high-tangle
+threshold~$\Theta$.
 \end{corollary}
 
 \begin{proof}
@@ -177,84 +186,70 @@ most~$15$ has minimum degree at least eight; we do not rely on any computer
 search in this paper.
 
 \subsection*{Overview of the proof}
-Our proof of Theorem~\ref{thm:main} divides along a large constant treewidth
-threshold $3\Theta$ into two independent theorems: Theorem~\ref{thm:high-tangle}
-handles graphs admitting a tangle of order at least~$\Theta$ (in particular,
-those of treewidth at least $3\Theta$), while Theorem~\ref{thm:bounded-tw}
-supplies an explicit bound $N_0(w)$, without well-quasi-ordering, for graphs of
-treewidth at most~$w$. Setting $N_7=N_0(\max\{1,3\Theta-1\})$ combines the two
-halves cleanly.
+Our proof of Theorem~\ref{thm:main} divides along a constant treewidth threshold
+$3\Theta$ into two independent theorems: Theorem~\ref{thm:high-tangle} shows that
+any seven-connected $K_7$-minor-free graph admitting a tangle of order at
+least~$\Theta$ (in particular, of treewidth at least~$3\Theta$) is two-apex,
+while Theorem~\ref{thm:bounded-tw} supplies an explicit order bound $N_0(w)$
+(avoiding well-quasi-ordering) for non-two-apex graphs of treewidth at most~$w$.
+Setting $N_7=N_0(\max\{7,3\Theta-1\})$ combines the two halves immediately.
 
-For the high-tangle half, the surface structure theorem of Dvo\v r\'ak and
+In the high-tangle regime, the surface structure theorem of Dvo\v r\'ak and
 Thomas~\cite[Theorem~28]{DT2014} (which rests on Robertson and Seymour's Graph
 Minors~XVII~\cite{RSGM17} and avoids both well-quasi-ordering and the later
 flat-wall formulation for which Arnon~\cite{Arnon2023} gave a counterexample)
 arranges a sufficiently high-order tangle on a surface where $K_7$ does not
 embed: the sphere $S_0$, the projective plane $N_1$, or the Klein bottle $N_2$.
-In Section~\ref{sec:surfaces} we rule out both non-spherical surfaces purely
-structurally. On the Klein bottle, the disc-system enlargement theorem of Hegde
-and Thomas~\cite{HT2018} combined with Koman's one-crossing drawing of
-$K_7$~\cite{Koman1969} yields a fixed four-connected triangulation $T$ forcing
-$N_2$-embeddability or $K_7$ in every weakly four-connected graph
-(Theorem~\ref{thm:klein-triang}). On the projective plane, we first perform
-tangle-preserving vortex surgery inside disjoint nests via Dvo\v r\'ak--Thomas
-and Thilikos--Wiederrecht~\cite{TW2022} to isolate an induced embedded core
-with bounded exceptional attachments (Proposition~\ref{prop:vortex-cut}); we
-then control pairwise common neighbours via Menger cuts and a M\"obius-band
-rooted $K_5$ construction~\cite{LT2019}, collapsing the projective diameter by
-Euler's formula to obtain a fixed excluded projective triangulation $P$
-(Theorem~\ref{thm:proj-triang}) and forcing all high-order arrangements onto
-the sphere (Theorem~\ref{thm:sphere-only}).
+The first obstacle, addressed in Section~\ref{sec:surfaces}, is to rule out both
+non-spherical surfaces. The two cases require genuinely different mechanisms: on
+the Klein bottle, every Hegde--Thomas enlargement~\cite{HT2018} of a fine
+equilateral mesh forces $K_7$ via Koman's one-crossing drawing~\cite{Koman1969}
+(Theorem~\ref{thm:klein-triang}); on the projective plane, adding one long chord
+to a fine triangulation preserves four-connectivity and $K_7$-minor-freeness, so
+we first remove vortices inside disjoint nests using Thilikos and
+Wiederrecht~\cite{TW2022} (Proposition~\ref{prop:vortex-cut}) and then use
+Euler's formula and M\"obius-band rooted $K_5$ models to collapse the projective
+metric diameter (Proposition~\ref{prop:proj-core} and Theorem~\ref{thm:sphere-only}).
 
-Section~\ref{sec:high-tangle} proves that a high-order spherical tangle already
-forces global two-apex planarity. Two dispersed major apices planarise the graph
-directly via Yu's two-disjoint-paths theorem~\cite{Yu2003}
-(Theorem~\ref{thm:two-dispersed}), and a single dispersed apex closes via the
-six-connected society theorem of Kawarabayashi, Norin, Thomas and
-Wollan~\cite{KNTWlarge}, annular linkage combing~\cite{GST2022}, and a minimal
-annular cut feeding the DeVos--Seymour disc bound~\cite{DS2003}
-(Proposition~\ref{prop:one-dispersed}). After clearing away any remaining
-dispersed apices, we obtain a clean planar disc containing arbitrarily many
-disjoint guarded grids whose vertices see no exceptional vertex. Even when both
-apices have entirely concentrated neighbourhoods (as in $K_2$ joined to the rim
-of an expanding disc), an internally four-connected plane torso augmented by a
-Fabila-Monroy--Wood facial cover~\cite{FMW2013} retains positive degree surplus
-under Euler's formula after \emph{arbitrary} bounded vertex deletions
-(Lemmas~\ref{lem:torso} and~\ref{lem:short-star}). Each deletion-surviving
-deficient vertex has degree five with two apex labels, a genuine short
-five-wheel closed star of order at most~$16$, and a four-fan to the guarded
-grids. Liu--Thomas spider packing~\cite{LT2019} and integral flow augmentation
-extract arbitrarily many vertex-disjoint three-fans sharing a single apex pair
-$\{a_1,a_2\}$ with pairwise disjoint stars (Lemma~\ref{lem:many-fans}). Routing
-these arms through a nested annulus and applying a greedy interval dichotomy
-builds a literal subdivision of the $104$-rung circular ladder in
-$G-\{a_1,a_2\}$ with both apices attached strictly inside alternate rungs; the
-pinwheel theorem of Norin and Thomas~\cite[Theorem~(10.2)]{NT2016} then
-planarises $G-\{a_1,a_2\}$ globally (Lemma~\ref{lem:ladder-pinwheel} and
+Once the tangle lies on the sphere (Section~\ref{sec:high-tangle}), the central
+difficulty is passing from local planarity (away from a bounded exceptional set
+$A$ and bounded vortex attachments) to global two-apex planarity. Two dispersed
+major apices planarise the graph directly via Yu's two-disjoint-paths
+theorem~\cite{Yu2003} (Theorem~\ref{thm:two-dispersed}), and a single dispersed
+apex closes via the six-connected society theorem of Kawarabayashi, Norin,
+Thomas and Wollan~\cite{KNTWlarge} combined with annular linkage
+combing~\cite{GST2022} (Proposition~\ref{prop:one-dispersed}). Clearing away
+all dispersed apices exposes a large unlabelled planar region whose interior
+vertices see no exceptional vertex and therefore retain degree at least~$7$ in
+the plane torso. Even when both apices have entirely concentrated neighbourhoods
+(as in $K_2$ joined to a planar triangulation), Euler's formula forces that
+degree surplus to be paid elsewhere by vertices of degree~$5$ seeing exactly two
+exceptional vertices and carrying small facial neighbourhoods linked back to the
+unlabelled grids. Crucially, this Euler-surplus mechanism survives
+\emph{arbitrary} bounded vertex deletions (Lemmas~\ref{lem:torso}
+and~\ref{lem:short-star}), turning an existence statement into a packing
+statement: spider packing and flow augmentation harvest arbitrarily many
+vertex-disjoint configurations sharing a single pair $\{a_1,a_2\}$, and routing
+them into a circular ladder allows the pinwheel theorem of Norin and
+Thomas~\cite[Theorem~(10.2)]{NT2016} to planarise $G-\{a_1,a_2\}$ globally
+(Lemmas~\ref{lem:many-fans}--\ref{lem:ladder-pinwheel} and
 Theorem~\ref{thm:high-tangle}).
 
-Section~\ref{sec:bounded-tw} treats graphs of treewidth at most~$w$. Following
-the general strategy of~\cite{KNTWbdtw} for $K_6$ and Thomas's outline for
-$K_7$~\cite{ThomasSlides}, a lean tree-decomposition~\cite{BD2002} yields a
-long linked chain of equal adhesions (Lemma~\ref{lem:lean-chain}). Here a
-subtle obstacle arises in the literature: the printed condition~\textnormal{(L6)}
-of~\cite[Theorem~3.8]{KNTWbdtw} triggers on single edges between an advancing
-rail and a stationary vertex, which we show by an explicit seven-connected
-cylindrical join does not satisfy~\textnormal{(L6)} at $p=7$
-(Remark~\ref{rem:L6}). We therefore bypass~\textnormal{(L6)} completely,
-normalising bridges directly after deleting the stationary vertices
-(Lemma~\ref{lem:normalise}) and proving a self-contained Return Lemma
-(Lemma~\ref{lem:returns}) in $(2q+1)$-section collars. A three-handoff
-construction and a planar-bipartite page count on isolated four-rail claws
-reduce every advancing component to a cycle or a path
+Graphs of bounded treewidth (Section~\ref{sec:bounded-tw}) require a separate
+structural argument because they carry no high-order tangle. Following the
+general framework of~\cite{KNTWbdtw} for $K_6$ and Thomas's outline for
+$K_7$~\cite{ThomasSlides}, a lean tree-decomposition~\cite{BD2002} produces a
+long linked chain of equal adhesions (Lemma~\ref{lem:lean-chain}). A genuine
+subtlety arises here: the printed condition~\textnormal{(L6)}
+of~\cite[Theorem~3.8]{KNTWbdtw} fails on a seven-connected cylindrical join with
+$K_2$ (Remark~\ref{rem:L6}). We bypass~\textnormal{(L6)} completely by
+normalising bridges after deleting stationary vertices (Lemma~\ref{lem:normalise})
+and proving a self-contained Return Lemma (Lemma~\ref{lem:returns}), which
+reduces every advancing component to a cycle or a path
 (Lemma~\ref{lem:aux-graph}). Cyclic components yield drawn cylindrical portions
-handled by Theorem~\ref{thm:cylinders} (capturing a second apex outside the
-stationary set when it attaches only to the two end caps), while path
-components close via Norin--Thomas's planar and M\"obius two-pinwheel
-theorems~\cite{NT2016}, three cap-cross minor models (Figure~\ref{fig:caps}),
-and peripheral-cycle sector routing on a facial cycle. Combining
-Theorem~\ref{thm:high-tangle} and Theorem~\ref{thm:bounded-tw} immediately
-yields Theorem~\ref{thm:main}.
+closed by Theorem~\ref{thm:cylinders}, while path components close via
+Norin--Thomas's planar and M\"obius two-pinwheel theorems, three cap-cross minor
+models, and a final facial-cycle sector argument (Theorem~\ref{thm:bounded-tw}).
 
 \input{preliminaries}
 \input{surfaces}
@@ -266,18 +261,19 @@ A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib and
 the \texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
 series, is archived in the companion repository
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
-Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}634$
+Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}647$
 first-party declarations with zero \texttt{sorry}s, zero custom axioms and
 dependencies restricted strictly to Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
 with four non-vacuity sanity witnesses ($K_2\vee I_{12}$, $K_8$, $K_7$, and the
 infinite sharp $(5k+14)$-vertex family) checked directly against the top-level
-graph predicates. Theorem~\ref{thm:main}, Corollary~\ref{cor:deg8} and
+graph predicates. Theorem~\ref{thm:main}, Corollary~\ref{cor:deg8} (both in its
+structural form and its $\delta\geq8$ finiteness form) and
 Corollary~\ref{cor:edges} compile unconditionally with no external theorem
 premises; Corollary~\ref{cor:hc7} takes only the Four Colour Theorem as an
 explicit theorem hypothesis (with Mader's connectivity
 theorem~\cite[Satz~6]{Mader1968b} formalised directly). All other cited
-external results on the proof path are formalised as well: fourteen in full
+external results on the proof path are formalised as well: many in full
 published generality (including the planar Euler bounds,
 \cite[Theorems~23, 27 and Lemmas~33--34]{DT2014},
 \cite[Lemmas~4.1, 8.1 and Theorem~7.3]{KNTWbdtw},

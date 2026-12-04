@@ -199,6 +199,15 @@ vertices embedded on the Klein bottle has at most $3n$ edges, contradicting
 $\delta(G)\geq7$.
 \end{proof}
 
+\begin{remark}
+While Lemma~\ref{lem:ht-enlarge} obtains $j_0\geq4$ conceptually by compactness on
+the flat Klein bottle~$M$, the enlargement conclusion already holds at $j=4$:
+every type-$1$, type-$3$, and type-$5$ enlargement of the $32$-vertex
+triangulation $T_4$ contains a $K_7$ minor (so $T=T_4$ directly witnesses
+Theorem~\ref{thm:klein-triang}), as certified by explicit branch sets in the
+companion Lean~4 formalisation.
+\end{remark}
+
 \begin{corollary}\label{cor:klein-tangle}
 There exists an integer $\theta_{N_2}\geq1$ such that no seven-connected
 $K_7$-minor-free graph contains a minor whose underlying simple graph is the
@@ -246,6 +255,73 @@ preceding closed discs (using the uniqueness of contractible discs on $N_1$, and
 using a single far edge at distance~$\theta$ from the centre via Lemma~26 to fix
 the exterior on~$S_0$).
 
+\begin{lemma}\label{lem:single-vortex-surgery}
+Let $c$ be the universal constant of~\cite[Lemma~31]{TW2022}, let
+$s\geq 12\cdot 18^2+c$ and $p\geq1$, and set $\theta_*=\max\{2s,p,18\}$.
+Suppose $H_0$ is a simple $2$-cell embedded collar in a closed disc $\Delta$
+bounded externally by a cycle $C_s$, with a single inner distinguished face
+containing a society $(G_0,\Omega_0)$ meeting $H_0$ only in $\Omega_0$ and
+having either $|\Omega_0|\leq3$ or Dvo\v r\'ak--Thomas vortex depth at most~$p$,
+and suppose $H_0$ contains $s$ strictly nested cycles $C_1,\dots,C_s$ enclosing
+that inner face. If $G_{\mathrm{disc}}=G_0\cup H_0$ has no $K_7$ minor, then
+there exist a cycle $C'$ of $H_0$ enclosing the inner face and a vertex
+separation $(U,V)$ of order at most $12\theta_*(18-1)$ of the interior subgraph
+$G_{\mathrm{in}}\subseteq G_{\mathrm{disc}}$ (consisting of $G_0$ together with
+all edges of $H_0$ drawn in the closed disc $\Delta'\subseteq\Delta$ bounded by
+$C'$, excluding chords of $C'$ drawn in $\Delta\setminus\Delta'$) such that
+$V(C')\subseteq U$ and the society $(G_{\mathrm{in}}[U\setminus V],\Omega')$,
+where $\Omega'$ inherits the cyclic order of $V(C')\setminus V$ along $C'$,
+admits a vortex-free disc rendition.
+\end{lemma}
+
+\begin{proof}
+If $|\Omega_0|\leq3$, the distinguished inner face is not a vortex: taking
+$C'=C_s$, $U=V(G_{\mathrm{disc}})$, and $V=\varnothing$ already leaves a
+vortex-free disc rendition of $(G_{\mathrm{disc}},V(C_s))$ in which the inner
+face is a single cell of size at most~$3$ and every edge of $H_0$ is a thin
+two-node cell.
+
+Assume now that $|\Omega_0|\geq4$. Represent each edge of $H_0$ by a thin
+two-node cell with its lens on the inside of $C_s$ and route the disc boundary
+trace along the outer side of every $C_s$-edge lens. This gives a cylindrical
+rendition of $(G_{\mathrm{disc}},V(C_s))$ in the sense
+of~\cite[Definitions~12--14, 19 and~25]{TW2022} whose boundary circle meets the
+drawing exactly in $V(C_s)$ in cyclic order, with grounded nested cycles
+$C_1,\dots,C_s$. Moreover, the transaction depth of $(G_0,\Omega_0)$
+in~\cite[\S2.1, after Proposition~17]{TW2022} coincides with its
+Dvo\v r\'ak--Thomas vortex depth (enlarging two disjoint boundary segments to
+complementary intervals gives one inequality, and trimming paths from last
+contact in one interval to first contact in the other gives the reverse), and is
+therefore at most~$p\leq\theta_*$.
+
+Inside the collar, choose an $s$-nest $(C'_1,\dots,C'_s)$ of grounded cycles
+minimising the lexicographic sequence of pairs
+$(\text{closed node count},\text{open node count})$ for the successive discs
+bounded by $C'_1,\dots,C'_s$, specialising~\cite[Theorem~27 and
+Lemma~28]{TW2022} to our literal collar. Changing which side of a thin edge-cell
+lens a trace uses fixes all vertices and crosses no other node or vortex, so
+both closed and open node counts (and nesting) are invariant under lens shifts;
+any inward detour either cuts off a boundary vertex (dropping the closed node
+count) or bypasses a single collar edge via an internal vertex of the simple
+collar (keeping the closed count fixed while strictly reducing the open count).
+Setting $C'=C'_s$ and restricting by edge ownership to the interior society
+$(G_{\mathrm{in}},\Omega)$ inside the closed disc $\Delta'$ bounded by $C'$
+(keeping $C'$-edge lenses inside and all exterior chords outside) therefore
+produces a $\theta_*$-tight rendition: a smaller nest inside $G_{\mathrm{in}}$
+would yield a smaller nest in the original collar.
+
+In~\cite[Definition~1]{TW2022}, the shallow vortex grid $S_r$ consists of
+$P_r\square C_{4r}$ with both diagonals added in each successive disjoint
+four-vertex block of one end cycle, and $K_7\preceq S_{18}$
+by~\cite[\S\S1.3 and~3.4]{TW2022}. Applying~\cite[Lemma~31]{TW2022} to
+$(G_{\mathrm{in}},\Omega)$ (with vortex depth at most $\theta_*$, nest length
+$s\geq 12\cdot 18^2+c$, and $18\leq\theta_*$) therefore cannot produce an
+$S_{18}$ minor, so it yields a vertex separation $(U,V)$ of $G_{\mathrm{in}}$ of
+order at most $12\theta_*(18-1)$ with $V(C')=\Omega\subseteq U$ (equivalently
+$\Omega\cap V\subseteq U\cap V$) such that $(G_{\mathrm{in}}[U\setminus V],\Omega')$
+admits a vortex-free disc rendition.
+\end{proof}
+
 \begin{proposition}\label{prop:vortex-cut}
 Fix the constants $k_0\geq0$ and $p_0\geq1$ of Dvo\v r\'ak--Thomas
 Theorem~28~\cite{DT2014} for $M=K_7$. For every integer $a\geq0$, there exist
@@ -275,20 +351,18 @@ vertices permitted outside).
 \end{proposition}
 
 \begin{proof}
-We may assume $h\geq4$. We invoke the vortex-removal machinery of Thilikos and
-Wiederrecht~\cite{TW2022} with shallow vortex grid order~$18$: in their
-Definition~1, the shallow vortex grid $S_r$ consists of $P_r\square C_{4r}$ with
-both diagonals added in each successive disjoint four-vertex block of one end
-cycle, and $K_7\preceq S_{18}$ by~\cite[\S\S1.3 and~3.4]{TW2022}. Fix an integer
-$s\geq 12\cdot 18^2+c$, where $c$ is the universal constant of~\cite[Lemma~31]{TW2022},
-and set $R=4+7s$ and $b=k_0+2a|E(K_7)|$. Apply Dvo\v r\'ak--Thomas
-Lemma~32~\cite{DT2014} with the spacing function
+We may assume $h\geq4$. Let $c$ be the universal constant
+of~\cite[Lemma~31]{TW2022}, fix $s\geq 12\cdot 18^2+c$, and set $R=4+7s$ and
+$b=k_0+2a|E(K_7)|$. Apply Dvo\v r\'ak--Thomas Lemma~32~\cite{DT2014} with the
+spacing function
 \[
 f(t)=(12t+2)(b+1)+2R+20,
 \]
 and let $t_a\geq2$ bound its output radius parameter across $\Sigma\in\{S_0,N_1\}$.
-Define recursively $p^{(0)}=p_0$, $p^{(j+1)}=3t_a+4p^{(j)}$, and $p_a=p^{(b)}$.
+Define recursively $p^{(0)}=p_0$, $p^{(j+1)}=3t_a+4p^{(j)}$, and $p_a=p^{(b)}$,
+and set $\theta_*=\max\{2s,p_a,18\}$.
 
+\medskip\noindent\emph{Stage~1: Extending vortices and exposing a literal skeleton.}
 In the degenerate case $b=0$ (so $a=k_0=0$), every cell is already linked and no
 extension or surgery is needed; the seven-connectivity check below gives
 $A_1=A_{\mathrm{maj}}=T=\varnothing$, zero designated faces, and $W=V(G)$ with
@@ -310,7 +384,7 @@ $p^{(j)}$-vortices, conformal respectful order at least $18t+20p^{(j)}+2$, and
 spacing greater than $12t+2$; each extension reduces both order and remaining
 spacings by at most $12t+2$, absorbs all small cells within distance $t$ of its
 representative, leaves unchanged cells linked, and produces a vortex of depth at
-most $3t+4p^{(j)}=p^{(j+1)}$. Choosing $b_0(a,h)$ large enough to pay all
+most $3t+4p^{(j)}\leq 3t_a+4p^{(j)}=p^{(j+1)}$. Choosing $b_0(a,h)$ large enough to pay all
 $n\leq b$ losses while remaining above $18t_a+20p_a+2$, we obtain $n$ separated
 vortex faces, each bounded by a cycle and pairwise at tangle distance greater
 than $2R+10$, absorbing all neighbours of non-major apices off~$A_0$.
@@ -327,12 +401,17 @@ represented by itself in the natural linked-cell model. Conformality of the
 respectful tangle of $H$ with $\mathcal T-A_0$ (for the literal inclusion of $H$)
 follows directly from Lemma~35(2) and transitivity.
 
+\medskip\noindent\emph{Stage~2: Clearing disjoint collars and applying single-vortex surgery.}
 About the $i$-th extended vortex face ($1\leq i\leq n$), apply Lemma~33 with
 successive parameters $2,2+7,\dots,2+7s$ to build $s+1$ strictly nested
 cycle-bounded zones with boundary cycles $C_{i,1},\dots,C_{i,s+1}$, where the
 outer disc of $C_{i,s+1}$ is an $R$-zone. These $n$ outer closed discs are
-pairwise disjoint: if two met or nested, a shared boundary vertex would place
-their face centres within distance $2R+8$ by the triangle inequality,
+pairwise disjoint: if two closed discs $\Delta_i$ and $\Delta_j$ met, then
+either their boundary cycles shared a vertex, or else their boundary cycles were
+disjoint and (by connectedness of the two discs and their boundaries) at least
+one boundary cycle lay wholly inside the other closed disc; in either case some
+boundary vertex of one disc lay in the other closed disc, placing their face
+centres within distance $(R+4)+(R+4)=2R+8$ by the triangle inequality and
 contradicting spacing greater than $2R+10$. Clear the $n$ outer $R$-zones from
 $H$ in turn using Lemma~34 (each clearing preserves $R$-zone status of the
 remaining disjoint discs since distances between surviving atoms do not
@@ -341,53 +420,27 @@ order reduced by at most $b(4R+2)$ and still conformal with $\mathcal T-A_0$ via
 literal edges. Choosing $b_0(a,h)$ large enough ensures $Q$ has respectful order
 at least~$h$.
 
-Now perform surgery independently inside each closed disc bounded by $C_{i,s}$
-($1\leq i\leq n$), partitioning edges of $G-A_0$ across $C_{i,s}$ by edge
-ownership. Let the interior graph consist of the $i$-th distinguished vortex
-society together with all literal edges of $H$ drawn inside or on $C_{i,s}$,
-representing each embedded collar edge by a thin two-node cell with its lens on
-the inside of $C_{i,s}$ and routing the disc boundary trace along the outer side
-of every $C_{i,s}$-edge lens; any exterior edge of $H$ whose two endpoints
-happen to lie on $C_{i,s}$ remains in the exterior graph. This yields a
-cylindrical rendition in the sense of~\cite[Definitions~12--14, 19 and~25]{TW2022}
-whose boundary circle meets the drawing exactly in $V(C_{i,s})$ in cyclic order,
-with grounded nested cycles $C_{i,1},\dots,C_{i,s}$. Moreover, the transaction
-depth of the vortex society in~\cite[\S2.1, after Proposition~17]{TW2022} coincides with its
-Dvo\v r\'ak--Thomas vortex depth (enlarging two disjoint boundary segments to
-complementary intervals gives one inequality, and trimming paths from last
-contact in one interval to first contact in the other gives the reverse), and is
-therefore at most~$p_a$. (If a distinguished cell already has at most~$3$
-boundary vertices, it is not a vortex and is kept directly without surgery.)
-
-Set $\theta_*=\max\{2s,p_a,18\}$. Inside the $i$-th collar, choose an $s$-nest
-$(C'_{i,1},\dots,C'_{i,s})$ of grounded cycles minimising the lexicographic
-sequence of pairs $(\text{closed node count},\text{open node count})$ for the
-successive discs bounded by $C'_{i,1},\dots,C'_{i,s}$,
-specialising~\cite[Theorem~27 and Lemma~28]{TW2022} to our literal collar. Changing which side of a thin edge-cell lens a trace uses
-fixes all vertices and crosses no other node or vortex, so both closed and open
-node counts (and nesting) are invariant under lens shifts; any inward detour
-either cuts off a boundary vertex (dropping the closed node count) or bypasses a
-single collar edge via an internal vertex of the simple collar (keeping the closed
-count fixed while strictly reducing the open count). Restricting by edge ownership to the
-society $(G_{\mathrm{in},i},\Omega_i)$ inside the final outer cycle $C'_{i,s}$
-(keeping $C'_{i,s}$-edge lenses inside and all exterior chords outside) therefore
-produces a $\theta_*$-tight rendition: a smaller nest inside $G_{\mathrm{in},i}$
-would yield a smaller nest in the original collar.
-
-Apply~\cite[Lemma~31]{TW2022} to $(G_{\mathrm{in},i},\Omega_i)$ (with vortex
-depth at most $\theta_*$, nest length $s\geq 12\cdot 18^2+c$, and
-$18\leq\theta_*$). Since $K_7\preceq S_{18}$ is excluded from $G$, the lemma
-yields a vertex separation $(U_i,V_i)$ of $G_{\mathrm{in},i}$ of order at most
-$12\theta_*(18-1)$ with $\Omega_i\subseteq U_i$ (equivalently
-$\Omega_i\cap V_i\subseteq U_i\cap V_i$) such that
+Inside each closed disc bounded by $C_{i,s}$ ($1\leq i\leq n$), let $H_{0,i}$ be
+the subgraph of $H$ formed by all literal edges drawn inside or on $C_{i,s}$
+(leaving any exterior chord of $C_{i,s}$ outside), and let $G_{\mathrm{disc},i}$
+be the union of $H_{0,i}$ with the $i$-th distinguished vortex society. Applying
+Lemma~\ref{lem:single-vortex-surgery} independently to each
+$G_{\mathrm{disc},i}$ (with $p=p_a$) produces a nested collar cycle $C'_i$ of
+$H_{0,i}$ enclosing the $i$-th vortex face and a vertex separation $(U_i,V_i)$
+of the interior subgraph $G_{\mathrm{in},i}$ of order at most
+$12\theta_*(18-1)$ such that $V(C'_i)\subseteq U_i$ and
 $(G_{\mathrm{in},i}[U_i\setminus V_i],\Omega'_i)$, where
-$\Omega'_i=\Omega_i\setminus V_i$ inherits its cyclic order from $\Omega_i$,
-admits a vortex-free disc rendition. Glue this vortex-free rendition into the
-disc of $C'_{i,s}$ by a disc homeomorphism matching $\Omega'_i$ in cyclic order
-(reflecting the local disc if necessary), place $U_i\cap V_i$ into $A_1$, and
-discard $V_i\setminus U_i$. Because every modification stays strictly inside the
-discs bounded by $C_{i,s+1}$, every literal edge of $Q$ survives untouched, as
-does every exterior chord of $C'_{i,s}$ joining two vertices of $\Omega'_i$.
+$\Omega'_i$ inherits the cyclic order of $V(C'_i)\setminus V_i$ along $C'_i$,
+admits a vortex-free disc rendition.
+
+\medskip\noindent\emph{Stage~3: Gluing the embedded core and bounding contacts.}
+For each $1\leq i\leq n$, glue the vortex-free rendition of
+$(G_{\mathrm{in},i}[U_i\setminus V_i],\Omega'_i)$ into the closed disc of $C'_i$
+by a disc homeomorphism matching $\Omega'_i$ in cyclic order (reflecting the
+local disc if necessary), place $U_i\cap V_i$ into $A_1$, and discard
+$V_i\setminus U_i$. Because every modification stays strictly inside the discs
+bounded by $C_{i,s+1}$, every literal edge of $Q$ survives untouched, as does
+every exterior chord of $C'_i$ joining two vertices of $\Omega'_i$.
 
 Including $A_0$ in $A_1$, we have
 \[
@@ -395,21 +448,21 @@ Including $A_0$ in $A_1$, we have
 \]
 Let $W$ be the union of the surviving rendition nodes across all glued
 vortex-free discs and all surviving vertices of the exterior drawing (including
-each annulus between $C'_{i,s}$ and $C_{i,s+1}$). Every edge of $G[W]$ is either
-an unchanged exterior edge (drawn outside the discs of $C'_{i,s}$) or an edge of
-some $G_{\mathrm{in},i}[U_i\setminus V_i]$; each edge of the latter type joins
-two nodes of a unique cell of the glued vortex-free rendition, whose boundary
-has at most three nodes and therefore accommodates all actual edges among its
-boundary nodes inside its open cell disc without crossings. Thus $G[W]$ embeds
-in $\Sigma$, extending the $2$-cell embedding of~$Q$. Every component of
-$G-(A_1\cup W)$ lies either strictly inside a single retained cell (so it has at
-most three neighbours in $W$) or inside a discarded strict shore
+each annulus between $C'_i$ and $C_{i,s+1}$). Every edge of $G[W]$ is either an
+unchanged exterior edge (drawn outside the discs of $C'_i$) or an edge of some
+$G_{\mathrm{in},i}[U_i\setminus V_i]$; each edge of the latter type joins two
+nodes of a unique cell of the glued vortex-free rendition, whose boundary has at
+most three nodes and therefore accommodates all actual edges among its boundary
+nodes inside its open cell disc without crossings. Thus $G[W]$ embeds in
+$\Sigma$, extending the $2$-cell embedding of~$Q$, establishing~(1). Every
+component of $G-(A_1\cup W)$ lies either strictly inside a single retained cell
+(so it has at most three neighbours in $W$) or inside a discarded strict shore
 $V_i\setminus U_i$ (which has no neighbour in $W$ because all exterior contacts
-of $G_{\mathrm{in},i}$ lie in $\Omega_i\subseteq U_i$ and
+of $G_{\mathrm{in},i}$ lie in $V(C'_i)\subseteq U_i$ and
 $U_i\cap V_i\subseteq A_1$). Since $Q$ has respectful order at least~$4$,
-$|W|\geq4$. Lemma~\ref{lem:low-contact}(2) now yields a contact set $T\subseteq W$
-of size at most $u_1(a):=291\cdot 2^{a_1(a)}$ establishing~(2). Finally,
-designating the $n\leq b=:b_1(a)$ cleared faces of $Q$ bounded by
+$|W|\geq4$. Lemma~\ref{lem:low-contact}(2) now yields a contact set
+$T\subseteq W$ of size at most $u_1(a):=291\cdot 2^{a_1(a)}$ establishing~(2).
+Finally, designating the $n\leq b=:b_1(a)$ cleared faces of $Q$ bounded by
 $C_{1,s+1},\dots,C_{n,s+1}$ establishes~(3): all non-major apex neighbours, all
 newly deleted vertices $A_1\setminus A_0$, and all vortices and retained/discarded
 cell interiors lie strictly inside those $n$ closed discs, whereas every

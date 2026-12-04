@@ -100,14 +100,8 @@ further intersections with those circles.
 
 \begin{theorem}\label{thm:cylinders}
 Let $G$ be a seven-connected $K_7$-minor-free graph, let $S\subseteq V(G)$ have
-size~$s$, let $t\geq3$, and set $h=1000(t+1)^3$.
-\begin{enumerate}
-\item If $G-S$ has a drawn cylindrical portion of length at least $h^{s+1}s!$,
-then $G$ is two-apex.
-\item If $S=\{a,b\}$ and $G-S$ has a (not necessarily drawn) cylindrical portion
-of length at least~$h$ in which every layer contains both a neighbour of $a$ and
-a neighbour of $b$, then $G-\{a,b\}$ is planar.
-\end{enumerate}
+size~$s$, let $t\geq3$, and set $h=1000(t+1)^3$. If $G-S$ has a drawn
+cylindrical portion of length at least $h^{s+1}s!$, then $G$ is two-apex.
 \end{theorem}
 
 \begin{proof}
@@ -144,17 +138,16 @@ bag. Each pair on its own side has an $XY$ edge on a separate ring, giving a
 $K_4$ model whose four bags can each make excursions on their respective sides of
 the three rings to collect contacts from up to three vertices of~$S$.
 
-Now prove~(1) and~(2). For~(1), record for each layer the subset of $S$ having a
-neighbour in that layer; by the interval lemma of Kawarabayashi, Norin, Thomas
-and Wollan~\cite[Lemma~3.4]{KNTWbdtw}, there exist $h$ consecutive nonempty
-blocks of layers all sharing the same union $A\subseteq S$ of records.
-Amalgamating each block into a single layer and moving $S\setminus A$ together
-with the unused ends of the portion into the exterior yields a drawn cylindrical
-portion of length $h$ in $G-A$ in which every vertex of $A$ sees every layer.
-For~(2), take $A=\{a,b\}$ directly without homogenising. Note that half of the $h$
-layers supplies more than $12(8t+3)+20$ odd ring layers, ample for all excursions
-and transitions below (preserving endpoints by dropping or amalgamating one end
-layer if needed).
+Now record for each layer the subset of $S$ having a neighbour in that layer; by
+the interval lemma of Kawarabayashi, Norin, Thomas and
+Wollan~\cite[Lemma~3.4]{KNTWbdtw}, there exist $h$ consecutive nonempty blocks
+of layers all sharing the same union $A\subseteq S$ of records. Amalgamating
+each block into a single layer and moving $S\setminus A$ together with the
+unused ends of the portion into the exterior yields a drawn cylindrical portion
+of length~$h$ in $G-A$ in which every vertex of $A$ sees every layer. Note that
+half of the $h$ layers supplies more than $12(8t+3)+20$ odd ring layers, ample
+for all excursions and transitions below (preserving endpoints by dropping or
+amalgamating one end layer if needed).
 
 \emph{Case 1: $|A|\geq3$.} Choose three vertices of $A$. Perform the $4$-bag $K_4$
 handoff in the interior, letting each of the four bags collect a contact from all
@@ -190,7 +183,7 @@ the two cross interiors into one endpoint bag apiece to form $K_4$, extend the
 four bags from their four rails (using the fifth vacant rail for excursions) to
 collect contacts from both $a$ and $b$, terminate them against a whole ring as a
 fifth bag, and use a later disjoint ring to realise $ab$ if missing. This gives
-$K_7$, proving~(2) and settling Case~2.
+$K_7$, settling Case~2.
 
 \emph{Case 3: $|A|=0$.} Here we use the annular drawing of $H$. Every vertex of
 $H$ outside $B=D_0\cup D_h$ ($|B|=2t$) retains its full $G$-degree in $H$, at
@@ -747,7 +740,7 @@ impossible over $L$ sections.
 \subsection{Drawn components, path closure and completion of the proof}\label{subsec:path}
 
 \begin{theorem}\label{thm:bounded-tw}
-For every integer $w\geq1$, let $N_0(w)=1$ for $w<7$, and for $w\geq7$ set
+For every integer $w\geq7$, set
 \[
 N_0(w)=1+(w+1)\sum_{i=0}^{M^{w-6}-1}\Bigl(5\binom{w+1}{6}\Bigr)^i,
 \]
@@ -756,86 +749,12 @@ $K_7$-minor-free graph $G$ with $\tw(G)\leq w$ and $|V(G)|\geq N_0(w)$ is
 two-apex.
 \end{theorem}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[scale=0.58, every node/.style={font=\footnotesize}]
-% Helper macro to draw one cell (x,y) with label #3 and fill #4
-\newcommand{\cell}[4]{
-  \fill[#4] (#1,#2) rectangle ++(1,1);
-  \draw[black!60] (#1,#2) rectangle ++(1,1);
-  \node at (#1+0.5,#2+0.5) {#3};
-}
-\newcommand{\rcell}[2]{
-  \fill[white] (#1,#2) rectangle ++(1,1);
-  \draw[very thick] (#1,#2) rectangle ++(1,1);
-  \node at (#1+0.5,#2+0.5) {$R$};
-}
-% Panel 1: Four right ends (4 rows x 6 cols)
-\begin{scope}[xshift=0cm]
-  % Row 4 (top, y=3): . 3 3 3 3 3
-  \cell{0}{3}{$\cdot$}{white} \cell{1}{3}{3}{black!25} \cell{2}{3}{3}{black!25}
-  \cell{3}{3}{3}{black!25} \cell{4}{3}{3}{black!25} \cell{5}{3}{3}{black!25}
-  % Row 3 (y=2): . 3 . 4 4 4
-  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{3}{black!25} \cell{2}{2}{$\cdot$}{white}
-  \cell{3}{2}{4}{black!36} \cell{4}{2}{4}{black!36} \cell{5}{2}{4}{black!36}
-  % Row 2 (y=1): . 3 4 4 3 3
-  \cell{0}{1}{$\cdot$}{white} \cell{1}{1}{3}{black!25} \cell{2}{1}{4}{black!36}
-  \cell{3}{1}{4}{black!36} \cell{4}{1}{3}{black!25} \cell{5}{1}{3}{black!25}
-  % Row 1 (bottom, y=0): R 3 1 2 3 4
-  \rcell{0}{0} \cell{1}{0}{3}{black!25} \cell{2}{0}{1}{black!6}
-  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{4}{black!36}
-  % Cross arcs on right: row1(top)-row3 and row2-row4(bot)
-  \draw[very thick, dashed] (6,3.5) .. controls (7.1,3.5) and (7.1,1.5) .. (6,1.5);
-  \draw[very thick] (6,2.5) .. controls (7.6,2.5) and (7.6,0.5) .. (6,0.5);
-  \node at (3,-0.8) {(a) Four right ends};
-\end{scope}
-
-% Panel 2: Three right ends (3 rows x 6 cols)
-\begin{scope}[xshift=8.6cm, yshift=0.5cm]
-  % Top row (y=2): . . 1 1 1 1
-  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{$\cdot$}{white} \cell{2}{2}{1}{black!6}
-  \cell{3}{2}{1}{black!6} \cell{4}{2}{1}{black!6} \cell{5}{2}{1}{black!6}
-  % Mid row (y=1): 4 . 1 2 2 4
-  \cell{0}{1}{4}{black!36} \cell{1}{1}{$\cdot$}{white} \cell{2}{1}{1}{black!6}
-  \cell{3}{1}{2}{black!15} \cell{4}{1}{2}{black!15} \cell{5}{1}{4}{black!36}
-  % Bot row (y=0): 4 R 1 2 3 3
-  \cell{0}{0}{4}{black!36} \rcell{1}{0} \cell{2}{0}{1}{black!6}
-  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{3}{black!25}
-  % Cross arcs: left-mid to right-mid (over top) and right-top to right-bot
-  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,3.7) .. (3,3.7)
-    .. controls (6.9,3.7) and (6.9,1.5) .. (6,1.5);
-  \draw[very thick, dashed] (6,2.5) .. controls (7.4,2.5) and (7.4,0.5) .. (6,0.5);
-  \node at (3,-1.3) {(b) Three right ends};
-\end{scope}
-
-% Panel 3: Two right ends (2 rows x 6 cols)
-\begin{scope}[xshift=17.2cm, yshift=1.0cm]
-  % Top row (y=1): 4 1 1 1 2 2
-  \cell{0}{1}{4}{black!36} \cell{1}{1}{1}{black!6} \cell{2}{1}{1}{black!6}
-  \cell{3}{1}{1}{black!6} \cell{4}{1}{2}{black!15} \cell{5}{1}{2}{black!15}
-  % Bot row (y=0): 3 3 R 1 2 4
-  \cell{0}{0}{3}{black!25} \cell{1}{0}{3}{black!25} \rcell{2}{0}
-  \cell{3}{0}{1}{black!6} \cell{4}{0}{2}{black!15} \cell{5}{0}{4}{black!36}
-  % Cross arcs: top-left(4) to bot-right(4), bot-left(3) to top-right(2)
-  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,2.9) .. (3,2.9)
-    .. controls (7.1,2.9) and (7.1,0.5) .. (6,0.5);
-  \draw[very thick, dashed] (0,0.5) .. controls (-0.9,0.5) and (-0.9,-0.8) .. (3,-0.8)
-    .. controls (7.0,-0.8) and (7.0,1.5) .. (6,1.5);
-  \node at (3,-1.8) {(c) Two right ends};
-\end{scope}
-\end{tikzpicture}
-\caption{The three cap-cross minor models on the marked strip in the proof of
-Theorem~\ref{thm:bounded-tw}: cells labelled $1,2,3,4$ form four pairwise
-adjacent connected branch sets (using the exterior cross arcs shown), each
-meeting the bottom marked rail $X=P_1$, while the reserved cell~$R$ holds two
-distinct common neighbours of $A=\{a,b,c\}$ completing $A$ to a clique.}\label{fig:caps}
-\end{figure}
-
 \begin{proof}
-For $w<7$ there is nothing to prove, so assume $w\geq7$ and work on the clean
-subinterval of $L$ consecutive sections supplied by Lemmas~\ref{lem:lean-chain},
-\ref{lem:normalise}, and~\ref{lem:aux-graph}. Fix one advancing component of
-$\Gamma$. Notice that inside any block of at most $2q$ fine sections, any
+Work on the clean subinterval of $L$ consecutive sections supplied by
+Lemmas~\ref{lem:lean-chain}, \ref{lem:normalise}, and~\ref{lem:aux-graph}. Fix
+one advancing component of $\Gamma$.
+
+\emph{Stationary bounds and section drawing.} Notice that inside any block of at most $2q$ fine sections, any
 connected subset $U$ of rails in this component can be merged into a single
 connected vertex set seeing every stationary neighbour of $U$ (using separate
 fine sections for a spanning tree of $U$ and for paths into each prescribed
@@ -918,10 +837,10 @@ containing both portals on each rail (realising successive cyclic adjacencies in
 disjoint fine sections), and after deleting the stationary vertices no other
 advancing component attaches to this component in the interior of the interval.
 Thus we have a drawn cylindrical portion of length $L'=L-2>H_*$ in $G-S$
-($|S|\leq w$, $t\leq w$), so Theorem~\ref{thm:cylinders}(1) implies that $G$ is
+($|S|\leq w$, $t\leq w$), so Theorem~\ref{thm:cylinders} implies that $G$ is
 two-apex.
 
-\emph{Path component.} Let the rails in path order be $P_1,\dots,P_t$ ($t\geq2$).
+\emph{Path component: pinwheel pairs.} Let the rails in path order be $P_1,\dots,P_t$ ($t\geq2$).
 We first observe a general pinwheel consequence: if two stationary vertices
 $a,b$ share a common neighbour either on a fixed internal rail $P_i$
 ($1<i<t$) or inside a bridge attaching to a fixed adjacent pair $(P_i,P_{i+1})$
@@ -967,7 +886,7 @@ $10^4(w+2)^2$ separated blocks of a single fixed type. If this fixed type is an
 off-side stationary pair $\{a,b\}$, the pinwheel argument above planarises
 $G-\{a,b\}$.
 
-In the remaining case, a single stationary triple $A=\{a,b,c\}$ has literal
+\emph{Path component: non-rural strip and cap crosses.} In the remaining case, a single stationary triple $A=\{a,b,c\}$ has literal
 common neighbours in more than $10^4(w+2)^2$ separated blocks along one extreme
 rail, say $X=P_1$. Set $J=G-A$, which is four-connected. Because the proper
 connected subpath $P_1,\dots,P_{t-1}$ has at most $3$ stationary neighbours, any
@@ -977,6 +896,72 @@ $P_{t-1}$). Restore $d$ (if present) as a fan vertex on the far side of $P_t$,
 yielding a disc strip in $J$ whose exterior society $J_{\mathrm{ext}}$ meets the
 strip solely at the two end portal sets and (possibly) $d$, in the boundary order
 running down the left portal set, up the right portal set, and through $d$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.58, every node/.style={font=\footnotesize}]
+\newcommand{\cell}[4]{
+  \fill[#4] (#1,#2) rectangle ++(1,1);
+  \draw[black!60] (#1,#2) rectangle ++(1,1);
+  \node at (#1+0.5,#2+0.5) {#3};
+}
+\newcommand{\rcell}[2]{
+  \fill[white] (#1,#2) rectangle ++(1,1);
+  \draw[very thick] (#1,#2) rectangle ++(1,1);
+  \node at (#1+0.5,#2+0.5) {$R$};
+}
+% Panel 1: Four right ends (4 rows x 6 cols)
+\begin{scope}[xshift=0cm]
+  \cell{0}{3}{$\cdot$}{white} \cell{1}{3}{3}{black!25} \cell{2}{3}{3}{black!25}
+  \cell{3}{3}{3}{black!25} \cell{4}{3}{3}{black!25} \cell{5}{3}{3}{black!25}
+  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{3}{black!25} \cell{2}{2}{$\cdot$}{white}
+  \cell{3}{2}{4}{black!36} \cell{4}{2}{4}{black!36} \cell{5}{2}{4}{black!36}
+  \cell{0}{1}{$\cdot$}{white} \cell{1}{1}{3}{black!25} \cell{2}{1}{4}{black!36}
+  \cell{3}{1}{4}{black!36} \cell{4}{1}{3}{black!25} \cell{5}{1}{3}{black!25}
+  \rcell{0}{0} \cell{1}{0}{3}{black!25} \cell{2}{0}{1}{black!6}
+  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{4}{black!36}
+  \draw[very thick, dashed] (6,3.5) .. controls (7.1,3.5) and (7.1,1.5) .. (6,1.5);
+  \draw[very thick] (6,2.5) .. controls (7.6,2.5) and (7.6,0.5) .. (6,0.5);
+  \node at (3,-0.8) {(a) Four right ends};
+\end{scope}
+
+% Panel 2: Three right ends (3 rows x 6 cols)
+\begin{scope}[xshift=8.6cm, yshift=0.5cm]
+  \cell{0}{2}{$\cdot$}{white} \cell{1}{2}{$\cdot$}{white} \cell{2}{2}{1}{black!6}
+  \cell{3}{2}{1}{black!6} \cell{4}{2}{1}{black!6} \cell{5}{2}{1}{black!6}
+  \cell{0}{1}{4}{black!36} \cell{1}{1}{$\cdot$}{white} \cell{2}{1}{1}{black!6}
+  \cell{3}{1}{2}{black!15} \cell{4}{1}{2}{black!15} \cell{5}{1}{4}{black!36}
+  \cell{0}{0}{4}{black!36} \rcell{1}{0} \cell{2}{0}{1}{black!6}
+  \cell{3}{0}{2}{black!15} \cell{4}{0}{3}{black!25} \cell{5}{0}{3}{black!25}
+  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,3.7) .. (3,3.7)
+    .. controls (6.9,3.7) and (6.9,1.5) .. (6,1.5);
+  \draw[very thick, dashed] (6,2.5) .. controls (7.4,2.5) and (7.4,0.5) .. (6,0.5);
+  \node at (3,-1.3) {(b) Three right ends};
+\end{scope}
+
+% Panel 3: Two right ends (2 rows x 6 cols)
+\begin{scope}[xshift=17.2cm, yshift=1.0cm]
+  \cell{0}{1}{4}{black!36} \cell{1}{1}{1}{black!6} \cell{2}{1}{1}{black!6}
+  \cell{3}{1}{1}{black!6} \cell{4}{1}{2}{black!15} \cell{5}{1}{2}{black!15}
+  \cell{0}{0}{3}{black!25} \cell{1}{0}{3}{black!25} \rcell{2}{0}
+  \cell{3}{0}{1}{black!6} \cell{4}{0}{2}{black!15} \cell{5}{0}{4}{black!36}
+  \draw[very thick] (0,1.5) .. controls (-0.9,1.5) and (-0.9,2.9) .. (3,2.9)
+    .. controls (7.1,2.9) and (7.1,0.5) .. (6,0.5);
+  \draw[very thick, dashed] (0,0.5) .. controls (-0.9,0.5) and (-0.9,-0.8) .. (3,-0.8)
+    .. controls (7.0,-0.8) and (7.0,1.5) .. (6,1.5);
+  \node at (3,-1.8) {(c) Two right ends};
+\end{scope}
+\end{tikzpicture}
+\caption{The three cap-cross minor models on the marked strip in
+Theorem~\ref{thm:bounded-tw}: cells labelled $1,2,3,4$ form four pairwise
+adjacent connected branch sets, each meeting the bottom marked rail $X=P_1$,
+while the reserved cell~$R$ holds two distinct common neighbours of
+$A=\{a,b,c\}$ completing $A$ to a clique. Role of the exterior cross arcs: in
+(a), the solid arc unifies bag~$4$ and the dashed arc unifies bag~$3$ (all six
+pair adjacencies lie on grid edges); in (b), the solid arc unifies bag~$4$ and
+the dashed arc supplies the $1$--$3$ adjacency; in (c), the solid arc unifies
+bag~$4$ and the dashed arc supplies the $2$--$3$ adjacency.}\label{fig:caps}
+\end{figure}
 
 Because $J$ is four-connected, $J_{\mathrm{ext}}$ is four-connected relative to
 this boundary. Suppose first that $J_{\mathrm{ext}}$ is non-rural; then
@@ -1005,7 +990,7 @@ the reserve cell $R$ to the bags of $a$ and $b$ (with $\{c\}$ as a singleton)
 completes $A$ to a $K_3$ even when $A$ is independent, yielding $K_7$, a
 contradiction.
 
-Therefore $J_{\mathrm{ext}}$ is rural. Glue its disc drawing to the strip (with
+\emph{Path component: rural strip and facial-cycle sectors.} Therefore $J_{\mathrm{ext}}$ is rural. Glue its disc drawing to the strip (with
 the possible far-side fan~$d$) to obtain a sphere embedding of $J$ in which the
 open side of $X=P_1$ lies in a single face bounded by a facial cycle $C$
 containing $X$ (the boundary is a cycle since $J$ is four-connected). If some
@@ -1044,26 +1029,109 @@ produces three (possibly overlapping) paths from $w_a,w_b,w_c$ to $D$ that
 completely avoid the open interior of $\Sigma_0$ and the open $D$-arc of
 $\Sigma_0$.
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.86, every node/.style={font=\footnotesize}]
+  % Shaded unforbidden sector Sigma_0 inside the annulus between C (r=1.65) and D (r=2.75)
+  \fill[black!6] (18:1.65) arc (18:162:1.65) -- (162:2.75) arc (162:18:2.75) -- cycle;
+
+  % Side rungs bounding Sigma_0
+  \draw[thick, black!55] (18:1.65) -- (18:2.75);
+  \draw[thick, black!55] (162:1.65) -- (162:2.75);
+  \node[black!70] at (154:2.20) {$\Sigma_0$};
+
+  % Outer cycle D: complementary arc (Bag B_4) in thick dashed black, with open gaps
+  % separating it cleanly from the closed solid detour Y-arc (118..144) belonging to B_1
+  \draw[line width=1.6pt, black!75, densely dashed] (149:2.75) arc (149:473:2.75);
+
+  % Inner facial cycle C:
+  % Replaced open X-arc (angles 118 to 144): dotted with 3 freed A-neighbours
+  \draw[thick, dotted, black!60] (118:1.65) arc (118:144:1.65);
+
+  % Cycle C* partitioned into three consecutive solid arcs B_1, B_2, B_3:
+  % B_1: includes detour (144:1.65 -> 144:2.75 -> 118:2.75 -> 118:1.65) and C from 118 to 82
+  % B_2: C from 82 to 54
+  % B_3: C from 54 around lower arc back to 144
+  \draw[line width=1.6pt, black] (144:1.65) -- (144:2.75) arc (144:118:2.75) -- (118:1.65) arc (118:82:1.65);
+  \draw[line width=1.6pt, black!50] (82:1.65) arc (82:54:1.65);
+  \draw[line width=1.6pt, black!85] (54:1.65) arc (54:-216:1.65);
+
+  % Partition tick marks separating B_1, B_2, B_3 along C*
+  \foreach \ang in {144, 82, 54}{
+    \draw[very thick, white] (\ang:1.50) -- (\ang:1.80);
+    \fill[black] (\ang:1.65) circle (1.7pt);
+  }
+
+  % Three freed A-neighbours on replaced open X-arc (angles 124, 131, 138)
+  \foreach \ang in {138, 131, 124}{
+    \fill[white] (\ang:1.65) circle (2.8pt);
+    \draw[thick] (\ang:1.65) circle (2.8pt);
+  }
+
+  % Three marked blocks on unreplaced X-arc inside Sigma_0 (angles 98, 68, 38)
+  % + their internal rung interiors to D (absorbed into Bag B_4, leaving tiny gap at C*)
+  \foreach \ang/\bag in {98/$B_1$, 68/$B_2$, 38/$B_3$}{
+    \fill[black] (\ang:1.65) circle (2.6pt);
+    \draw[line width=1.2pt, black!75, densely dashed] (\ang:1.78) -- (\ang:2.75);
+    \node[font=\footnotesize] at (\ang:1.25) {\bag};
+  }
+
+  % External callouts (zero overlap!)
+  \node[anchor=east, align=right] (Det) at (-3.20, 2.75) {Detour on $D$ \\[-1pt] {\scriptsize($\subset B_1 \subset C^*$)}};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (Det.east) -- (134:2.82);
+
+  \node[anchor=east, align=right] (Freed) at (-3.20, 1.35) {$3$ freed $A$-neighbours \\[-1pt] {\scriptsize(complete $A$ to $K_3$)}};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (Freed.east) -- (135:1.76);
+
+  \node[anchor=west, align=left] (Bag4) at (3.20, 0.30) {$D$ (Bag $B_4$, dashed) \\[-1pt] {\scriptsize plus $3$ internal rungs}};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (Bag4.west) -- (6:2.80);
+
+  % Label empty inner face and C cleanly (C outside on left, zero circle overlap)
+  \node[black!65] at (0,-0.15) {empty face of $C$};
+  \node[anchor=east, align=right] (Clbl) at (-3.20,-1.15) {Facial cycle $C$ \\[-1pt] {\scriptsize(contains $X=P_1$)}};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (Clbl.east) -- (-160:1.70);
+
+  % Three off-C neighbours w_a, w_b, w_c entering Bag B_4 on D outside Sigma_0
+  \foreach \ang/\lbl/\pos in {-145/$w_a$/below left, -90/$w_b$/right, -35/$w_c$/below right}{
+    \coordinate (W\ang) at (\ang:3.45);
+    \draw[line width=1.1pt, black!75, densely dashed] (W\ang) -- (\ang:2.75);
+    \fill[black] (W\ang) circle (2.2pt);
+    \node[\pos] at (W\ang) {\lbl};
+  }
+  \node[font=\scriptsize, black!65] at (0,-4.00) {paths from $w_a,w_b,w_c\notin V(C)$ into $D$ (avoiding $\mathrm{int}(\Sigma_0)$)};
+\end{tikzpicture}
+\caption{The final facial-cycle sector construction in Theorem~\ref{thm:bounded-tw}:
+inside an unforbidden sector $\Sigma_0$ between $C$ and $D$, replacing a short
+marked arc of $X\subseteq C$ by two rungs and a short $Y$-arc on $D$ forms the
+cycle $C^*$ (solid), partitioned into three pairwise adjacent branch sets
+$B_1,B_2,B_3$ each containing a marked block seeing all of $A=\{a,b,c\}$. The
+complementary open arc of $D$ together with the interiors of the three internal
+rungs and the three $w_z$--$D$ paths forms the fourth branch set $B_4$ (dashed),
+disjoint from $C^*$, adjacent to $B_1,B_2,B_3$, and seeing $a,b,c$; the three
+freed common neighbours on the dotted open $X$-arc complete $A$ to a triangle,
+yielding~$K_7$.}\label{fig:sector}
+\end{figure}
+
 Strictly inside $\Sigma_0$, replace a short subarc of $X$ along $C$ containing
 three marked blocks by two fresh rungs and their intervening $Y$-arc on $D$,
-forming a new cycle $C^*$. On the unreplaced part of $X$ strictly inside
-$\Sigma_0$, pick three further consecutive marked blocks, each with its own rung
-to $Y$, and partition $C^*$ into three consecutive arcs containing one of these
-three blocks apiece; these three arcs form a triangle of branch sets each seeing
-all of $A$. Form a fourth branch set from the connected complement in $D$ of the
-removed closed $Y$-arc, together with the three paths from $w_a,w_b,w_c$ to $D$
-and the interiors of the three rungs from the three $C^*$-arcs; this fourth bag
-is disjoint from $C^*$, touches all three $C^*$-bags, and sees $a,b,c$ at
-$w_a,w_b,w_c$. Finally, use the three freed common neighbours of $A$ on the
-replaced open $X$-arc (one for each pair in $A$) to complete the three stationary
-bags $\{a\},\{b\},\{c\}$ to a clique. These seven pairwise disjoint connected
-branch sets yield a $K_7$ minor in $G$, a contradiction. This completes the proof
-of Theorem~\ref{thm:bounded-tw}.
+forming a new cycle $C^*$ (Figure~\ref{fig:sector}). On the unreplaced part of
+$X$ strictly inside $\Sigma_0$, pick three further consecutive marked blocks,
+each with its own rung to $Y$, and partition $C^*$ into three consecutive arcs
+$B_1,B_2,B_3$ containing one of these three blocks apiece; these three arcs form
+a triangle of branch sets each seeing all of $A$. Form a fourth branch set $B_4$
+from the connected complement in $D$ of the removed closed $Y$-arc, together with
+the three paths from $w_a,w_b,w_c$ to $D$ and the interiors of the three rungs
+from $B_1,B_2,B_3$; then $B_4$ is disjoint from $C^*$, touches all three
+$C^*$-bags, and sees $a,b,c$ at $w_a,w_b,w_c$. Finally, use the three freed
+common neighbours of $A$ on the replaced open $X$-arc (one for each pair in $A$)
+to complete the three stationary bags $\{a\},\{b\},\{c\}$ to a clique. These seven
+pairwise disjoint connected branch sets yield a $K_7$ minor in $G$, a
+contradiction. This completes the proof of Theorem~\ref{thm:bounded-tw}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Let $\Theta\geq1$ be the absolute tangle-order threshold of
-Theorem~\ref{thm:high-tangle}, put $w_*=\max\{1,3\Theta-1\}$, and set
+Theorem~\ref{thm:high-tangle}, put $w_*=\max\{7,3\Theta-1\}$, and set
 $N_7=N_0(w_*)$ using Theorem~\ref{thm:bounded-tw}. Let $G$ be any seven-connected
 $K_7$-minor-free graph on at least $N_7$ vertices. If $\tw(G)\geq 3\Theta$, then
 $G$ is two-apex by Theorem~\ref{thm:high-tangle}. Otherwise $\tw(G)\leq w_*$, and

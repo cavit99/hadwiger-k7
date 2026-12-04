@@ -149,6 +149,246 @@ combining the six-connected society theorem of Kawarabayashi, Norin, Thomas and
 Wollan~\cite{KNTWlarge} with annular linkage combing~\cite{GST2022} and a minimal
 annular separator fed into the DeVos--Seymour disc bound~\cite{DS2003}.
 
+We first extract the combinatorial core of the KNTW~\cite{KNTWlarge} boundary
+configurations: each reduces to a small forest with at most five leaves per
+tree, and that five-leaf bound allows us to upgrade any $K_6$ minor formed across
+a labelled receiver disc to a $K_7$ minor by shifting a single branch set down
+one doubly subdivided port arm.
+
+\begin{lemma}\label{lem:kntw-forest}
+Let $L\geq1$ be the absolute nesting constant of~\cite[Theorems~11.1
+and~11.2]{KNTWlarge}.
+\begin{enumerate}
+\item Every planar truncation $(E_*,\Omega_*)$ carrying one of the four boundary
+configurations of~\cite[Theorem~1.8]{KNTWlarge} (\emph{three crossed paths}, a
+\emph{gridlet}, a \emph{separated doublecross}, or a \emph{turtle}) contains a
+witnessing forest $F_0$ with at most $12$ specified boundary toes, at most $5$
+leaves per component tree, and at most $40$ edges after suppressing ordinary
+degree-$2$ vertices, such that attaching a private terminal edge at each toe
+preserves the configuration on the new boundary, and consequently prolonging
+those toes in the same cyclic order across an $(L+2)$-cylinder yields a graph
+containing a $K_6$ minor.
+\item Let $J=G-a$, and suppose $H$ is a minor of $J$ (with a fixed minor model
+in $J$) formed as the union of an outer forest $F_{\mathrm{out}}$ and an inner
+graph $R_{\mathrm{disc}}$ meeting only at a set $P$ of interface vertices
+(\emph{ports}), such that each component tree of $F_{\mathrm{out}}$ meets $P$ in
+at most $5$ ports and each port $x\in P$ enters $R_{\mathrm{disc}}$ via a
+private degree-$2$ path $x m_1(x) m_2(x)$ whose only vertex with neighbours in
+$R_{\mathrm{disc}}\setminus\{x,m_1(x),m_2(x)\}$ is $m_2(x)$. If $H$ contains a
+$K_6$ minor and the branch set in $J$ of every vertex of $R_{\mathrm{disc}}$
+(including $m_1(x)$ and $m_2(x)$ for each $x\in P$) contains a neighbour of~$a$,
+then $G$ contains a $K_7$ minor.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), we inspect each of the four configurations on a cyclic boundary:
+\begin{itemize}
+\item \emph{Three crossed paths and a gridlet:} prolong all toes directly,
+except that in a gridlet where $v_2=u_4$, omit that shared foot from the
+boundary list and concatenate $P_2$ and $P_4$ there to obtain three crossed
+paths with ends $u_1,u_2,u_3,v_1,v_4,v_3$.
+\item \emph{Separated doublecross:} retain the four bumps and their connecting
+path. An endpoint of the connecting path lying on $P_1$ or $P_3$ stays there
+when the bumps are prolonged (even if it was originally a toe), while an
+endpoint off the bumps is prolonged at its own position in its prescribed open
+boundary interval (adding one toe while the bumps retain their two toes apiece).
+Thus the total number of toes is at most $10\leq12$, and any component tree has
+at most $4$ toes.
+\item \emph{Turtle:} retain the two legs and the neck (if a split neck has a
+common intermediate end $x=y$, concatenate the two pieces and drop that end; if
+one piece already joins $u_3$ to $v_3$, keep that bump alone). For the two body
+paths (whose starts lie outside the closed interval $Z$ and off $\{u_3,v_3\}$),
+if they intersect then replace them by a minimal subtree of their union joining
+one valid start to their two distinct ends $q_1,q_2$; otherwise keep both paths.
+Again, any $q_i$ on a leg remains attached to that leg under prolongation, while
+an off-leg $q_i$ is prolonged in its open interval. A tree joining both legs has
+at most the four leg toes plus one body start (at most $5$ leaves), and in the
+disjoint case the definition forbids both body paths from hitting the same leg.
+\end{itemize}
+In every case $F_0$ has at most $12$ toes, at most $5$ leaves per tree, and
+hence at most $40$ edges after suppressing ordinary degree-$2$ vertices;
+prolonging the toes across an $(L+2)$-cylinder produces an $L$-nested society
+carrying the configuration, which has a $K_6$ minor by~\cite[Theorems~11.1
+and~11.2]{KNTWlarge}.
+
+For~(2), take a $K_6$-minor model $(B_1,\dots,B_6)$ in $H$, and let $F^+$ be the
+forest obtained from $F_{\mathrm{out}}$ by adjoining the single pendant vertex
+$m_1(x)$ (and edge $x m_1(x)$) at each port $x\in P$. Because each $m_1(x)$ has
+degree~$2$ in $H$ with neighbours $x$ and $m_2(x)$, the induced subgraph
+$H[V(F^+)]$ is literally the forest $F^+$ (each component tree of which still
+has at most $5$ ports), and the only edges between $F^+$ and
+$R_{\mathrm{core}}:=R_{\mathrm{disc}}\setminus V(F^+)$ (which contains every
+$m_2(x)$) are the edges $m_1(x)m_2(x)$ for $x\in P$. Call a branch set $B_i$
+\emph{unlabelled} if $B_i\subseteq V(F^+)$, that is, if $B_i$ avoids
+$R_{\mathrm{core}}$. There cannot be three unlabelled branch sets, as the
+induced forest $H[V(F^+)]=F^+$ has no triangle minor. If there were two
+unlabelled branch sets, they would be adjacent in $F^+$ and hence lie in the
+same component tree $T$ of $F^+$; each of their four common neighbours in $K_6$
+would need to enter $T$ from $R_{\mathrm{core}}$ to reach both branch sets via
+two distinct edges $m_1(x)m_2(x)$ (since $T$ already contains the unique path
+between the two branch sets), requiring $8$ distinct ports on $T$, contradicting
+that $T$ has at most $5$ ports.
+
+If every branch set meets $R_{\mathrm{core}}$, then all six branch sets lift in
+the fixed minor model of $H$ in $J$ to connected subgraphs meeting $N_G(a)$.
+Suppose instead that precisely one branch set $B$ is unlabelled, lying in a
+component tree $T$ of $F^+$. If $B$ already meets $P$ or contains $m_1(x)$ for
+some $x\in P$ (so $B$ meets $R_{\mathrm{disc}}$), then $B$ again lifts to a
+branch set seeing~$a$ in $J$. Otherwise $B\subseteq V(F_{\mathrm{out}})\setminus P$
+is a connected subtree of $T$, so each component of $T-B$ has a unique edge to
+$B$, and every port $x\in P\cap V(T)$ together with its leaf $m_1(x)$ lies in
+$T-B$. Each of the five neighbours of $B$
+in $K_6$ meets $R_{\mathrm{core}}$ and must therefore reach $B$ through a
+distinct component of $T-B$ containing at least one port of $T$. Since $T$ has
+at most $5$ ports, each of those five components contains a unique port $x$ of
+$T$. Fix one such component $S_x$ and its neighbour $B'$ of $B$. Because the
+only edge between $S_x$ and $H-(V(S_x)\cup B)$ is $m_1(x)m_2(x)$, the connected
+branch set $B'$ must contain both $m_2(x)$ and the entire unique path $Q_x$ in
+$S_x$ from the unique neighbour of $B$ in $S_x$ through $x$ to $m_1(x)$.
+Moreover, no other branch set $B''\notin\{B,B'\}$ can enter $S_x$, as $B''$
+meets $R_{\mathrm{core}}$ and is separated from $S_x$ by
+$B\cup\{m_2(x)\}\subseteq B\cup B'$. Replace $B$ by $\widetilde B:=B\cup Q_x$
+and replace $B'$ by $\widetilde B':=B'\setminus V(S_x)$ (pruning any branches
+of $B'$ inside $S_x$ off $Q_x$ along with $Q_x$). Then $\widetilde B$ and
+$\widetilde B'$ remain disjoint and connected (any path in $B'$ between
+vertices of $\widetilde B'$ visiting $S_x$ enters and leaves through the single
+vertex $m_2(x)$ and shortcuts there), $\widetilde B$ and $\widetilde B'$ remain
+adjacent via $m_1(x)m_2(x)$, $\widetilde B'$ retains every adjacency to all
+other branch sets (none of which enter $S_x$), and $\widetilde B$ now contains
+$m_1(x)$. Lifting all six branch sets through the fixed minor model of $H$ in
+$J$ and adding $\{a\}$ yields a $K_7$ minor in~$G$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\footnotesize}]
+  % Junction-free band annulus shading (r = 2.42 to 3.18)
+  \fill[black!6] (0,0) circle (3.18);
+  \fill[white] (0,0) circle (2.42);
+
+  % Receiver disc (r = 0.84)
+  \fill[blue!10] (0,0) circle (0.84);
+  \draw[blue!65!black, thick] (0,0) circle (0.84);
+  % Tiny crossed chords inside receiver indicating overlaid disc templates
+  \draw[blue!45!black, thin] (30:0.84) -- (210:0.84) (90:0.84) -- (330:0.84) (150:0.84) -- (270:0.84);
+  \node[blue!65!black, font=\scriptsize\bfseries, fill=blue!10, inner sep=1.4pt, rounded corners=2pt] at (0,0) {Receiver};
+
+  % Gateway ring (r = 1.14) and q spokes
+  \draw[black, thick] (0,0) circle (1.14);
+  \foreach \ang in {30,90,150,210,270,330} {
+    \draw[black, thin] (\ang:0.84) -- (\ang:1.14);
+    \fill[blue!65!black] (\ang:0.84) circle (1.3pt);
+    \fill[black] (\ang:1.14) circle (1.7pt);
+  }
+
+  % Protected path P_prot in a spare face inside D (between r=1.14 and 1.50)
+  \draw[blue!70!black, very thick]
+    (224:1.29) -- (234:1.37) -- (244:1.28) -- (254:1.37);
+  \foreach \p in {(224:1.29),(234:1.37),(244:1.28),(254:1.37)} {
+    \fill[blue!70!black] \p circle (1.4pt);
+  }
+
+  % q+1 protective cycles (innermost D at r=1.50, middle dashed 1.68, outer 1.86)
+  \draw[black, semithick] (0,0) circle (1.50);
+  \draw[black!70, dashed] (0,0) circle (1.68);
+  \draw[black, semithick] (0,0) circle (1.86);
+
+  % q planted rails from gateways across the protective cycles
+  \foreach \ang in {30,90,150,210,270,330} {
+    \draw[black!75, semithick] (\ang:1.14) -- (\ang:1.90);
+  }
+
+  % Cut cycle C (r = 2.12)
+  \draw[blue!65!black, very thick] (0,0) circle (2.12);
+
+  % Inside junction-free band: guard cycles at 2.46/2.54,
+  % middle 5-cycle belt (2.68, 2.75, 2.82=C_mid, 2.89, 2.96), and C_0 at 3.18
+  \draw[black!70, thin] (0,0) circle (2.46);
+  \draw[black!55, densely dotted] (0,0) circle (2.54);
+  \draw[red!45!black, very thin] (0,0) circle (2.68);
+  \draw[red!55!black, thin] (0,0) circle (2.75);
+  \draw[red!75!black, very thick] (0,0) circle (2.82);
+  \draw[red!55!black, thin] (0,0) circle (2.89);
+  \draw[red!45!black, very thin] (0,0) circle (2.96);
+  \draw[black, thick] (0,0) circle (3.18);
+
+  % t active rails crossing the middle belt radially (angles 30, 90, 150, 330)
+  % with ports on C_mid, linking paths inward, and marked subdivisions m_1,m_2 inside receiver port arms
+  \foreach \ang in {30,90,150,330} {
+    \draw[red!75!black, thick] (\ang:2.46) -- (\ang:3.38);
+    % Linking path inward from guard zone to protective rails
+    \draw[red!65!black, semithick, densely dashed] (\ang:1.90) -- (\ang:2.46);
+    % Port dot on C_mid
+    \fill[red!75!black] (\ang:2.82) circle (2.1pt);
+    % Two marked subdivision vertices m_1, m_2 just inside the receiver slot arm
+    \fill[white] (\ang:0.71) circle (1.5pt);
+    \draw[red!75!black, semithick] (\ang:0.71) circle (1.5pt);
+    \fill[white] (\ang:0.57) circle (1.5pt);
+    \draw[red!75!black, semithick] (\ang:0.57) circle (1.5pt);
+  }
+  % Inactive rails (210, 270) shown lightly across band
+  \foreach \ang in {210,270} {
+    \draw[black!35, thin] (\ang:1.90) -- (\ang:3.18);
+  }
+
+  % Sketched forest junctions of F_0 strictly outside C_0
+  \coordinate (j1) at (120:3.58);
+  \draw[red!75!black, thick] (90:3.38) .. controls (104:3.57) .. (j1)
+                             (150:3.38) .. controls (136:3.57) .. (j1)
+                             (j1) -- (120:3.84);
+  \fill[red!75!black] (j1) circle (2pt);
+
+  \coordinate (j2) at (0:3.60);
+  \draw[red!75!black, thick] (30:3.38) .. controls (16:3.57) .. (j2)
+                             (330:3.38) .. controls (344:3.57) .. (j2)
+                             (j2) -- (0:3.86);
+  \fill[red!75!black] (j2) circle (2pt);
+
+  % Left-side callouts
+  \node[anchor=east, align=right] (L1) at (-3.75, 2.35) {Receiver ($a$-labelled, \\[-1pt] {\scriptsize with $m_1,m_2$ inside slot arms})};
+  \draw[-{Stealth[length=4pt]}, blue!65!black, thin] (L1.east) -- (124:0.86);
+
+  \node[anchor=east, align=right] (L2) at (-3.75, 1.15) {Gateway ring ($q$ gateways)};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (L2.east) -- (162:1.16);
+
+  \node[anchor=east, align=right] (L3) at (-3.75, 0.15) {Inner protective cycle $D$};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (L3.east) -- (178:1.52);
+
+  \node[anchor=east, align=right] (L4) at (-3.75, -0.95) {Cut cycle $C$ \\[-1pt] {\scriptsize($K$ inside, $(E,\Omega)$ outside)}};
+  \draw[-{Stealth[length=4pt]}, blue!65!black, thin] (L4.east) -- (196:2.14);
+
+  \node[anchor=east, align=right] (L5) at (-3.75, -2.10) {Protected path $P_{\mathrm{prot}}$};
+  \draw[-{Stealth[length=4pt]}, blue!70!black, thin] (L5.east) -- (236:1.37);
+
+  % Right-side callouts
+  \node[anchor=west, align=left] (R1) at (3.75, 2.55) {Forest $F_0$ \\[-1pt] {\scriptsize(junctions outside band)}};
+  \draw[-{Stealth[length=4pt]}, red!75!black, thin] (R1.west) -- (30:3.38);
+
+  \node[anchor=west, align=left] (R2) at (3.75, 1.50) {Band boundary $C_0$};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (R2.west) -- (22:3.20);
+
+  \node[anchor=west, align=left] (R3) at (3.75, 0.65) {Middle cycle $C_{\mathrm{mid}}$ \\[-1pt] {\scriptsize($5$-cycle belt, $t\le q$ ports)}};
+  \draw[-{Stealth[length=4pt]}, red!75!black, thin] (R3.west) -- (14:2.84);
+
+  \node[anchor=west, align=left] (R4) at (3.75, -0.55) {$q$ guard cycles};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (R4.west) -- (348:2.48);
+
+  \node[anchor=west, align=left] (R5) at (3.75, -1.65) {$q+1$ protective cycles \\[-1pt] {\scriptsize and $q$ planted rails}};
+  \draw[-{Stealth[length=4pt]}, black!70, thin] (R5.west) -- (318:1.88);
+\end{tikzpicture}
+\caption{Concentric ring architecture of Proposition~\ref{prop:one-dispersed}.
+The planted $a$-labelled receiver (carrying the marked subdivisions $m_1,m_2$
+inside its slot arms), gateway ring, protected path $P_{\mathrm{prot}}$
+inside~$D$, and $q+1$ protective cycles lie inside the cut cycle~$C$ (defining
+the disc graph~$K$ and exterior society $(E,\Omega)$). Outside~$C$, a
+junction-free annular band bounded by $C_0$ (shaded) isolates all junctions of
+the witnessing forest~$F_0$ from the middle $5$-cycle belt around
+$C_{\mathrm{mid}}$; combing routes the $t\leq q$ active arms radially across
+$C_{\mathrm{mid}}$, and Menger's theorem links their ports across the $q$ guard
+cycles to the gateways of the receiver.}\label{fig:receiver}
+\end{figure}
+
 \begin{proposition}\label{prop:one-dispersed}
 Fix an integer $b\geq0$. There exist constants $m,d\geq1$, depending only on $b$,
 with the following property. Let $G$ be a seven-connected $K_7$-minor-free graph,
@@ -163,71 +403,39 @@ two-apex).
 \begin{proof}
 We recall the society framework of Kawarabayashi, Norin, Thomas and
 Wollan~\cite{KNTWlarge}. For each nesting parameter $s\geq1$, their
-Theorem~1.8 (proved on~\cite[authors' copy, pp.~38--39]{KNTWlarge}, choosing $k=k(s)$ via
-Corollary~5.4) supplies an integer
-$k=k(s)\geq1$ such that every six-connected, $k$-cosmopolitan, $s$-nested society
-either is \emph{nearly rural} (becomes rural after deleting at most one vertex),
-becomes rural on deleting the edges of a triangle, or admits an $s$-nested planar
-truncation containing one of four explicit boundary configurations: \emph{three
-crossed paths}, a \emph{gridlet}, a \emph{separated doublecross}, or a
-\emph{turtle}. Moreover, their Theorems~11.1 and~11.2 give an absolute integer
-$L\geq1$ such that any $L$-nested society containing one of these four
-configurations has a $K_6$ minor.
+Theorem~1.8 (proved on~\cite[authors' copy, pp.~38--39]{KNTWlarge}, choosing
+$k=k(s)$ via Corollary~5.4) supplies an integer $k=k(s)\geq1$ such that every
+six-connected, $k$-cosmopolitan, $s$-nested society either is \emph{nearly
+rural} (becomes rural after deleting at most one vertex), becomes rural on
+deleting the edges of a triangle, or admits an $s$-nested planar truncation
+containing one of the four boundary configurations of
+Lemma~\ref{lem:kntw-forest}(1). Let $L\geq1$ be the absolute nesting constant
+of~\cite[Theorems~11.1 and~11.2]{KNTWlarge}.
 
-We first observe that each of these four configurations on a cyclic boundary
-contains a witnessing forest $F_0$ with at most $12$ specified boundary toes, at
-most $5$ leaves per component tree, and at most $40$ edges after suppressing
-ordinary degree-$2$ vertices, such that attaching a private terminal edge at each
-toe (or prolonging those edges across an $(L+2)$-cylinder in the same cyclic
-order) preserves the configuration on the far rim and therefore yields a $K_6$
-minor:
-\begin{itemize}
-\item \emph{Three crossed paths and a gridlet:} prolong all toes directly, except
-that in a gridlet where $v_2=u_4$, omit that shared foot from the boundary list
-and concatenate $P_2$ and $P_4$ there to obtain three crossed paths with ends
-$u_1,u_2,u_3,v_1,v_4,v_3$.
-\item \emph{Separated doublecross:} retain the four bumps and their connecting
-path. An endpoint of the connecting path lying on $P_1$ or $P_3$ stays there when
-the bumps are prolonged (even if it was originally a toe), while an endpoint off
-the bumps is prolonged at its own position in its prescribed open boundary
-interval (replacing the two toes of a joined bump by one toe). Thus any tree
-joining two bumps has at most $4$ toes.
-\item \emph{Turtle:} retain the two legs and the neck (if a split neck has a
-common intermediate end $x=y$, concatenate the two pieces and drop that end; if
-one piece already joins $u_3$ to $v_3$, keep that bump alone). For the two body
-paths (whose starts lie outside the closed interval $Z$ and off $\{u_3,v_3\}$), if
-they intersect then replace them by a minimal subtree of their union joining one
-valid start to their two distinct ends $q_1,q_2$; otherwise keep both paths.
-Again, any $q_i$ on a leg remains attached to that leg under prolongation, while
-an off-leg $q_i$ is prolonged in its open interval. A tree joining both legs has
-at most the four leg toes plus one body start (at most $5$ leaves), and in the
-disjoint case the definition forbids both body paths from hitting the same leg.
-\end{itemize}
-In every case $F_0$ has at most $12$ toes, at most $5$ leaves per tree, and
-hence at most $40$ edges after suppressing degree-$2$ vertices.
-
-Next we fix the annulus constants in exact dependency order. Set $k_0=40$. Apply
+\medskip\noindent\emph{Stage~1: Constants and receiver planting.}
+We fix the annulus constants in exact dependency order. Set $k_0=40$. Apply
 Corollary~1 of Golovach, Stamoulis and Thilikos~\cite{GST2022} for linkages of
 size at most $k_0$ with odd middle belt width~$5$, choosing an odd integer
-$p\geq f_3(k_0)+5$ and an integer $q\geq\max\{3,\lceil 5f_2(k_0)/2\rceil,f_2(k_0)+1\}$
-(where $f_2$ is the unique-linkage bound~\cite[Theorem~1]{KW2010} and $f_3$ is
-the combing function of~\cite[Corollary~1]{GST2022}): in any
-partially annulus-embedded graph with a $(p,q)$-railed annulus containing no
-linkage terminals, any linkage of size at most $k_0$ can be replaced by an
-equivalent linkage using no new edges outside the annulus and using only rail
-edges inside the middle $5$-cycle belt. Set $s=82(p+2q+15)$ (which partitions
-any $s$-nest into $81$ disjoint closed bands of $p+2q+10$ cycles separated from
-one another and from the ends by spare cycles, so at least one closed band avoids
-all at most $80$ endpoints of the suppressed edges of $F_0$). Now that $s$ is
-fixed, let $k=k(s)\geq1$ be the cosmopolitan integer from~\cite[Theorem~1.8]{KNTWlarge}.
-Write $f_{\mathrm{DS}}(t)=t^2/12+t/2+1$ for the DeVos--Seymour disc
-bound~\cite[Theorem~3.1]{DS2003} (in the rural-society form~\cite[Theorem~2.5]{KNTWlarge}),
-and fix
+$p\geq f_3(k_0)+5$ and an integer
+$q\geq\max\{3,\lceil 5f_2(k_0)/2\rceil,f_2(k_0)+1\}$ (where $f_2$ is the
+unique-linkage bound~\cite[Theorem~1]{KW2010} and $f_3$ is the combing function
+of~\cite[Corollary~1]{GST2022}): in any partially annulus-embedded graph with a
+$(p,q)$-railed annulus containing no linkage terminals, any linkage of size at
+most $k_0$ can be replaced by an equivalent linkage using no new edges outside
+the annulus and using only rail edges inside the middle $5$-cycle belt. Set
+$s=82(p+2q+15)$ (which partitions any $s$-nest into $81$ disjoint closed bands
+of $p+2q+10$ cycles separated from one another and from the ends by spare
+cycles, so at least one closed band avoids all at most $80$ endpoints of the
+suppressed edges of $F_0$). Now that $s$ is fixed, let $k=k(s)\geq1$ be the
+cosmopolitan integer from~\cite[Theorem~1.8]{KNTWlarge}. Write
+$f_{\mathrm{DS}}(t)=t^2/12+t/2+1$ for the DeVos--Seymour disc
+bound~\cite[Theorem~3.1]{DS2003} (in the rural-society
+form~\cite[Theorem~2.5]{KNTWlarge}), and fix
 \[
 P=\bigl\lfloor f_{\mathrm{DS}}(\max\{6k,\,q-1\})\bigr\rfloor+1.
 \]
 
-Now construct a single finite planar \emph{receiver} graph with $q$ slots on its
+Construct a single finite planar \emph{receiver} graph with $q$ slots on its
 outer boundary, before choosing the tangle threshold~$d$. Take every possible
 finite disc template formed as follows: cut a forest on at most $12$ original
 leaves and $40$ suppressed edges at at most $q$ distinct port vertices on a
@@ -242,30 +450,33 @@ general position inside the disc, subdividing all crossings between different
 drawings, to obtain a single finite plane receiver graph containing every
 template at its assigned slots.
 
-Enclose this receiver inside a gateway ring having $q$ gateways joined by
-disjoint inward spokes to the $q$ slots. Around the gateway ring, plant $q+1$
-concentric protective cycles with $q$ disjoint rails running outward from the
-gateways across all $q+1$ protective cycles, and place a connected path $P_{\mathrm{prot}}$
-on $P$ vertices strictly inside the innermost protective cycle $D$ (inside a
-spare face). Surround the outermost protective cycle by a cycle $C$, and outside
-$C$ plant $s+2$ further concentric cycles and a final enclosing cycle. To plant
-this fixed plane graph in $Q$ with every vertex of the receiver carrying a
-private neighbour of~$a$, triangulate the drawing, take its barycentric
-subdivision (so every triangle is facial and non-separating), replace each vertex
-disc by the cycle of its incident half-edges to obtain a subcubic graph, and
-attach a private pendant leaf to each receiver vertex cycle (preserving nesting
-and cyclic orders up to reversal when contracting vertex cycles back). Join $b+1$
-copies of this completed subcubic template on their exterior sides via a subcubic
-tree exactly as in Theorem~\ref{thm:two-dispersed}, prescribing a distinct
-neighbour of $a$ at every receiver leaf. Let $m$ be the total number of marked
-leaves and $d$ be the Dvo\v r\'ak--Thomas Theorem~27 threshold for this template.
-By greedy root selection and Theorem~27, $Q$ contains a rooted subdivision of the
-template, and at least one copy has its entire working disc disjoint from the
-open interiors of all $b$ designated faces. In this clean copy, every vertex of
-the embedded receiver is represented by a connected bag containing a private
-neighbour of $a$, and inside the final enclosing cycle every edge of $J$ incident
-with a strict interior vertex lies in the clean disc drawing.
+Assemble the concentric template sketched in Figure~\ref{fig:receiver}: enclose
+the receiver inside a gateway ring having $q$ gateways joined by disjoint inward
+spokes to the $q$ slots; around the gateway ring, plant $q+1$ concentric
+protective cycles with $q$ disjoint rails running outward from the gateways
+across all $q+1$ protective cycles, and place a connected path
+$P_{\mathrm{prot}}$ on $P$ vertices strictly inside the innermost protective
+cycle $D$ (inside a spare face); surround the outermost protective cycle by a
+cycle $C$, and outside $C$ plant $s+2$ further concentric cycles and a final
+enclosing cycle. To plant this fixed plane graph in $Q$ with every vertex of the
+receiver carrying a private neighbour of~$a$, triangulate the drawing, take its
+barycentric subdivision (so every triangle is facial and non-separating),
+replace each vertex disc by the cycle of its incident half-edges to obtain a
+subcubic graph, and attach a private pendant leaf to each receiver vertex cycle
+(preserving nesting and cyclic orders up to reversal when contracting vertex
+cycles back). Join $b+1$ copies of this completed subcubic template on their
+exterior sides via a subcubic tree exactly as in Theorem~\ref{thm:two-dispersed},
+prescribing a distinct neighbour of $a$ at every receiver leaf. Let $m$ be the
+total number of marked leaves and $d$ be the Dvo\v r\'ak--Thomas Theorem~27
+threshold for this template. By greedy root selection and Theorem~27, $Q$
+contains a rooted subdivision of the template, and at least one copy has its
+entire working disc disjoint from the open interiors of all $b$ designated faces.
+In this clean copy, every vertex of the embedded receiver is represented by a
+connected bag containing a private neighbour of $a$, and inside the final
+enclosing cycle every edge of $J$ incident with a strict interior vertex lies in
+the clean disc drawing.
 
+\medskip\noindent\emph{Stage~2: Applying the six-connected society theorem.}
 Cut $J$ along $C$ into the disc graph $K$ (containing $C$ and all edges drawn on
 the receiver side of $C$) and the complementary graph $E$ (containing all other
 edges of $J$, plus any isolated vertices of $C$), and let $\Omega$ be the cyclic
@@ -294,32 +505,34 @@ If deleting the edges of a triangle makes $(E,\Omega)$ rural, the same gluing
 makes $J$ planar after deleting three edges, giving $|E(J)|\leq 3|V(J)|-3$, which
 contradicts $\delta(J)\geq6$.
 
+\medskip\noindent\emph{Stage~3: Finding $q$ annular rails and combing the forest.}
 In the remaining outcome, $(E,\Omega)$ has an $s$-nested planar truncation
-$(E_*,\Omega_*)$ containing one of the four configurations and hence its pruned
-forest $F_0$ (with at most $12$ toes and $40$ suppressed edges). Inside the
-$s$-nest of $(E_*,\Omega_*)$, select one of the $81$ closed bands of $p+2q+10$
-cycles avoiding all endpoints of the suppressed edges of $F_0$; let $C_0$ be its
-boundary cycle closest to the non-planar side (leaving at least one spare ring on
-its far side).
+$(E_*,\Omega_*)$ containing one of the four configurations and hence its
+witnessing forest $F_0$ from Lemma~\ref{lem:kntw-forest}(1) (with at most $12$
+toes, at most $5$ leaves per tree, and at most $40$ suppressed edges). Inside
+the $s$-nest of $(E_*,\Omega_*)$, select one of the $81$ closed bands of
+$p+2q+10$ cycles avoiding all endpoints of the suppressed edges of $F_0$; let
+$C_0$ be its boundary cycle closest to the non-planar side (leaving at least one
+spare ring on its far side).
 
 We claim there exist $q$ pairwise vertex-disjoint paths in the genuine closed
 annulus between $D$ and $C_0$. Suppose not, and choose an inclusion-minimal
 $D$--$C_0$ separator $Z$ of size at most $q-1$ in that closed annulus (endpoints
 permitted). In the closed disc bounded by $C_0$ on the receiver side, add a new
 exterior vertex $s_0$ adjacent to all of $C_0$, forming a simple plane graph. In
-$J-Z$, the component $U$ containing the connected protected path $P_{\mathrm{prot}}$
-strictly inside $D$ cannot meet $C_0$, for a path from $D$ to $C_0$ would contain
-an annular $D$--$C_0$ segment avoiding $Z$. By the genuine-disc property, every
-edge of $J$ incident with $U$ lies inside this disc, so $T_0:=N_J(U)\subseteq Z$.
-Moreover, every vertex $z\in Z$ is adjacent to the component $H_0$ of $s_0$ after
-deleting $Z$: this is immediate if $z\in V(C_0)$, and otherwise minimality of
-$Z$ gives an annular $D$--$C_0$ path meeting $Z$ only at $z$, whose suffix from
-$z$ to $C_0$ lies in $H_0$. Keeping all edges incident with $U$ and contracting
-$H_0$ to a single vertex (retaining one edge to each vertex of $T_0$), then
-deleting a tapered open neighbourhood of this star, draws $U\cup T_0$ (with all
-edges incident with $U$) in a closed disc with $T_0$ on the boundary and every
-vertex of $U$ retaining its full $J$-degree, at least~$6$. The DeVos--Seymour
-disc bound~\cite[Theorem~3.1]{DS2003} now yields
+$J-Z$, the component $U$ containing the connected protected path
+$P_{\mathrm{prot}}$ strictly inside $D$ cannot meet $C_0$, for a path from $D$
+to $C_0$ would contain an annular $D$--$C_0$ segment avoiding $Z$. By the
+genuine-disc property, every edge of $J$ incident with $U$ lies inside this disc,
+so $T_0:=N_J(U)\subseteq Z$. Moreover, every vertex $z\in Z$ is adjacent to the
+component $H_0$ of $s_0$ after deleting $Z$: this is immediate if $z\in V(C_0)$,
+and otherwise minimality of $Z$ gives an annular $D$--$C_0$ path meeting $Z$
+only at $z$, whose suffix from $z$ to $C_0$ lies in $H_0$. Keeping all edges
+incident with $U$ and contracting $H_0$ to a single vertex (retaining one edge
+to each vertex of $T_0$), then deleting a tapered open neighbourhood of this
+star, draws $U\cup T_0$ (with all edges incident with $U$) in a closed disc with
+$T_0$ on the boundary and every vertex of $U$ retaining its full $J$-degree, at
+least~$6$. The DeVos--Seymour disc bound~\cite[Theorem~3.1]{DS2003} now yields
 \[
 P\leq |U\cup T_0|\leq f_{\mathrm{DS}}(|T_0|)\leq f_{\mathrm{DS}}(q-1)<P,
 \]
@@ -345,41 +558,30 @@ $F_0$ by a subdivision of the same forest using no new edges outside the annulus
 and meeting the middle $5$-cycle belt strictly along rails. Consequently every
 active rail crossing the central ring $C_{\mathrm{mid}}$ of the belt traverses
 the belt once. Cut each active rail at its last vertex on $C_{\mathrm{mid}}$
-towards the receiver, calling these $t\leq q$ vertices \emph{ports}. On the
-non-planar side of these ports, every component of the retained forest is a tree
-with at most $5$ port arms (each exit edge leads to a distinct original leaf of
-$F_0$ in the full tree). On the receiver side of the ports, the remaining forest
-portion together with the formal prolongations to the $(L+2)$-cylinder forms one
-of the finite disc templates embedded in our planted receiver.
+towards the receiver, calling these $t\leq q$ vertices \emph{ports}.
+
+\medskip\noindent\emph{Stage~4: Linking to the receiver and upgrading to $K_7$.}
+On the non-planar side of the $t$ ports, every component of the retained outer
+forest $F_{\mathrm{out}}$ is a tree meeting the port set in at most $5$ ports
+(each exit edge leads to a distinct original leaf of $F_0$ in the full tree). On
+the receiver side of the ports, the remaining forest portion together with the
+formal prolongations to the $(L+2)$-cylinder (and the two successive marked
+subdivision vertices on each port arm) forms one of the finite disc templates
+$R_{\mathrm{disc}}$ embedded in our planted receiver.
 
 By Menger's theorem, the $t$ ports link disjointly to $t$ of the $q$ gateways
 strictly between $C_{\mathrm{mid}}$ and the receiver (any cut of size less than
-$t$ misses an outward rail tail from an active port, one of the $q$ paths to the
+$t$ misses a receiverward rail tail from an active port, one of the $q$ paths to the
 gateways, and one of the $q$ reserved guard cycles connecting them). Disjointness
 in the annulus preserves the cyclic order of the $t$ ports up to reversal and
-cyclic shift. Realising the corresponding disc template inside the planted
-receiver and attaching the $t$ disjoint linking paths produces a minor of $J$
-containing $F_0$ prolonged to the $(L+2)$-cylinder (and hence a $K_6$-minor
-model) in which every vertex of the disc template (including the two successive
-marked subdivision vertices on each port arm) has a connected preimage seeing~$a$.
-
-Finally, upgrade this $K_6$ model in $J$ to a $K_7$ model in $G$. Initially treat
-the two marked subdivision vertices on each port arm as belonging to the forest
-side, and call a branch set of the $K_6$ model \emph{unlabelled} if it avoids the
-remaining disc-template vertices. There cannot be three unlabelled branch sets,
-as a forest has no triangle minor. If there were two unlabelled branch sets, they
-would be adjacent and lie in the same forest tree; each of their four common
-neighbours in $K_6$ would need to reach both bags from outside via two distinct
-ports (since the tree already contains the edge between them), requiring $8$
-distinct ports on a single tree, impossible as each tree has at most $5$ ports.
-If precisely one branch set $B$ is unlabelled, its five neighbours must reach $B$
-along distinct directions in its tree, using all $5$ ports of that tree. Pruning
-any dead twigs, each direction is a simple arm to its port. Extending $B$ down
-one arm to include the first marked subdivision vertex (if $B$ does not already
-contain a marked subdivision vertex) gives $B$ a neighbour of $a$ while leaving
-the second marked subdivision vertex and its continuation into the disc to the
-neighbouring branch set, preserving all adjacencies. Thus all six branch sets see
-$a$, and adding $\{a\}$ yields a $K_7$ minor in $G$, a contradiction.
+cyclic shift. Realising the corresponding disc template $R_{\mathrm{disc}}$
+inside the planted receiver and attaching the $t$ disjoint linking paths produces
+a minor $H=F_{\mathrm{out}}\cup R_{\mathrm{disc}}$ of $J$ containing $F_0$
+prolonged to the $(L+2)$-cylinder (and hence a $K_6$ minor by
+Lemma~\ref{lem:kntw-forest}(1)) in which every vertex of $R_{\mathrm{disc}}$
+(including the two successive marked subdivision vertices on each port arm) has
+a connected preimage in $J$ containing a neighbour of~$a$.
+Lemma~\ref{lem:kntw-forest}(2) now yields a $K_7$ minor in $G$, a contradiction.
 \end{proof}
 
 We now combine Theorem~\ref{thm:two-dispersed} and
@@ -443,27 +645,34 @@ unlabelled clean disc in~$F$.
 
 \subsection{Anchored torsos and deletion-robust short stars}\label{subsec:torso}
 
-In the clean disc of Lemma~\ref{lem:clean-disc}, every vertex of the planted
-grids has zero neighbours in $A$, yet the rest of $F$ may still carry arbitrarily
-many vertices with varying subsets of $A$ as neighbours. To find a clean
-five-wheel structure even after deleting an arbitrary bounded set $H\subseteq V(F)$,
-we first construct an internally four-connected plane torso of $F$ with a bounded
-facial cover for triple-apex incidences.
+The remaining obstruction on the sphere is a pair of concentrated apices whose
+neighbourhoods stay bounded inside a small region of the drawing. Here we turn
+Euler's formula into a global packing engine in four steps: the unlabelled grids
+in the clean disc of Lemma~\ref{lem:clean-disc} have degree at least~$7$ in the
+plane torso, creating an arbitrarily large degree surplus; an internally
+four-connected torso with a bounded marked set and a bounded facial cover
+(Lemma~\ref{lem:torso}) prevents triple-apex incidences from absorbing that
+surplus; a quantitative Euler inequality (Lemma~\ref{lem:euler-surplus}) then
+forces an unmarked degree-$5$ vertex with exactly two apex neighbours and a
+short five-wheel closed star even after deleting an \emph{arbitrary} bounded
+vertex set $H$ (Lemma~\ref{lem:short-star}); and survival under bounded
+deletions lets us pack arbitrarily many disjoint configurations sharing a single
+apex pair in Subsection~\ref{subsec:pinwheel}.
 
 \begin{lemma}\label{lem:torso}
 Let $G$ be a seven-connected $K_7$-minor-free graph, let $F\subseteq G$ be a
 connected induced plane subgraph, and let $T\subseteq V(F)$ and
 $A\subseteq V(G)\setminus V(F)$ satisfy $N_G(F-T)\setminus V(F)\subseteq A$.
-Write $l=|A|$, $t=|T|$, $s=\binom{l}{3}$, $q=\binom{l}{4}$, and fix $d=60$. Set
+Write $l=|A|$, $t=|T|$, $s=\binom{l}{3}$, $q=\binom{l}{4}$, and set
 \[
-r=6s+12q \qquad\text{and}\qquad e=4t+97q+dr+291\cdot 2^{l+t+r}.
+r=3s \qquad\text{and}\qquad e=4t+97q+15s+291\cdot 2^{l+t+3s}.
 \]
 Suppose $n>t+3$ and $F$ contains a subgraph $K$ of treewidth at least $n+r$
 every vertex of which has at most one neighbour in $A$. Then there exist a
 simple $3$-connected plane torso $B$ on a subset of $V(F)$ (obtained as an
 anchored plane minor of $F-R$ for a reserved set $R\subseteq V(F)$ of size at
-most~$r$), a marked set $E\subseteq V(B)$ of size at most $4e+dt+4(d+1)q$, and a
-family $\mathcal F$ of at most $6ds$ faces of $B$, such that:
+most~$r$), a marked set $E\subseteq V(B)$ of size at most $4e$, and a family
+$\mathcal F$ of at most $15s$ faces of $B$, such that:
 \begin{enumerate}
 \item $B$ is internally $4$-connected (every $3$-vertex cut of $B$ has a
 singleton strict shore) and contains at least $n+1$ literal vertices of $K$;
@@ -471,23 +680,17 @@ singleton strict shore) and contains at least $n+1$ literal vertices of $K$;
 actual edges of $F$ in their original cyclic order, has at most three neighbours
 in $A$, and lies in no non-facial triangle of $B$;
 \item writing $L(x)=N_G(x)\cap A$, every vertex $v\in V(B)\setminus E$ with
-$d_F(v)\leq d$ and $|L(v)|\geq3$ lies on the boundary of some face in
-$\mathcal F$, and every actual edge $vw$ of $B$ with $v,w\notin E$,
-$d_F(v),d_F(w)\leq d$, and $|L(v)\cup L(w)|\geq3$ has at least one endpoint on the
-boundary of some face in $\mathcal F$.
+$d_F(v)\leq5$ and $|L(v)|\geq3$ lies on the boundary of some face in
+$\mathcal F$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-For any subset $U\subseteq A$, define a \emph{$U$-support} to be either a single
-vertex $v\in V(F)\setminus T$ with $d_F(v)\leq d$ and $U\subseteq L(v)$, or the
-two endpoints of an edge $vw\in E(F-T)$ with $d_F(v),d_F(w)\leq d$ and
-$U\subseteq L(v)\cup L(w)$. For every $3$-set $U\subseteq A$ greedily choose up
-to $3$ pairwise vertex-disjoint $U$-supports, and for every $4$-set
-$U\subseteq A$ greedily choose up to $6$ pairwise vertex-disjoint $U$-supports
-(stopping only when no further disjoint support exists). Let $R\subseteq V(F)$ be
-the union of all chosen supports across all triples and $4$-sets. Then
-$|R|\leq 6s+12q=r$, at most $dr$ vertices of $F-R$ have a neighbour in $R$, and
+For each $3$-set $U\subseteq A$, greedily choose up to $3$ distinct vertices
+$v\in V(F)\setminus T$ with $d_F(v)\leq5$ and $U\subseteq L(v)$ (stopping only
+when no further such vertex exists), and let $R\subseteq V(F)$ be the union of
+the chosen vertices across all $s$ triples. Then $|R|\leq 3s=r$, at most
+$5r=15s$ vertices of $F-R$ have a neighbour in $R$, and
 $\tw(K-R)\geq\tw(K)-r\geq n$.
 
 Decompose $F-R$ recursively into simple plane torsos as follows. First separate
@@ -506,15 +709,14 @@ two vertices, we claim that $D$ together with $S$ contains a triangle minor
 rooted at $S$: in the block-cut tree of the graph obtained from $D$ and $S$ by
 keeping all $D$--$S$ edges (omitting edges inside $S$) and attaching a pendant
 leaf to each vertex of $S$, the median of the three leaves cannot be a cutvertex
-$c\in V(D)$
-(otherwise $c$ and at most one vertex of $S$ would separate another vertex of $D$
-from the rest of $S$, contradicting $3$-connectivity), so it is a $2$-connected
-block receiving three disjoint links from $S$; taking a cycle through two of the
-three ports and (if needed) a $2$-fan from the third port to that cycle yields a
-rooted triangle minor. Simplifying parallel edges and composing these anchored
-lifts along any branch of the recursion shows that every final torso is an
-anchored plane minor of $F-R$ (fixing each retained vertex inside its own branch
-set) and is internally $4$-connected.
+$c\in V(D)$ (otherwise $c$ and at most one vertex of $S$ would separate another
+vertex of $D$ from the rest of $S$, contradicting $3$-connectivity), so it is a
+$2$-connected block receiving three disjoint links from $S$; taking a cycle
+through two of the three ports and (if needed) a $2$-fan from the third port to
+that cycle yields a rooted triangle minor. Simplifying parallel edges and
+composing these anchored lifts along any branch of the recursion shows that
+every final torso is an anchored plane minor of $F-R$ (fixing each retained
+vertex inside its own branch set) and is internally $4$-connected.
 
 All splits strictly decrease vertex count, and gluing the children's
 tree-decompositions at bags containing their separator cliques gives a
@@ -530,7 +732,7 @@ We now build the marked set $E\subseteq V(B)$. Start with $E_0$ consisting of:
 \item all surviving vertices of $T\cap V(B)$ (at most $t$);
 \item all vertices of $B$ with $|L(v)|\geq4$ (at most $97q$ by
 Lemma~\ref{lem:low-contact}(1));
-\item all neighbours of $R$ in $B$ (at most $dr$); and
+\item all neighbours of $R$ in $B$ (at most $15s$); and
 \item all contacts on $B$ of every component of $(F-R)-V(B)$.
 \end{itemize}
 To bound the last item, each component of $(F-R)-V(B)$ containing a vertex of $T$
@@ -539,71 +741,81 @@ component of $(F-R)-V(B)$ avoids $T$ and is therefore an actual component of
 $G-(A\cup T\cup R\cup (V(B)\setminus T))$ with at most $3$ contacts in
 $V(B)\setminus T$. Since $|V(B)\setminus T|\geq n+1-t\geq4$,
 Lemma~\ref{lem:low-contact}(2) bounds their total contacts in $V(B)\setminus T$
-by $291\cdot 2^{l+t+r}$. Hence $|E_0|\leq 4t+97q+dr+291\cdot 2^{l+t+r}=e$. Every
-vertex $v\in V(B)\setminus E_0$ is incident with no virtual edge and no discarded
-component or vertex of $R$, so it retains its exact $F$-neighbourhood in its
-original cyclic order, has $|L(v)|\leq3$, and satisfies
+by $291\cdot 2^{l+t+r}$. Hence $|E_0|\leq 4t+97q+15s+291\cdot 2^{l+t+3s}=e$.
+Every vertex $v\in V(B)\setminus E_0$ is incident with no virtual edge and no
+discarded component or vertex of $R$, so it retains its exact $F$-neighbourhood
+in its original cyclic order, has $|L(v)|\leq3$, and satisfies
 $d_B(v)=d_F(v)\geq 7-3=4$. In particular, every degree-$3$ vertex of $B$ lies in
-$E_0$. Let $E_1$ be obtained from $E_0$ by adding all torso neighbours of
-degree-$3$ vertices of $B$; then $|E_1|\leq 4e$. Because $B$ is internally
+$E_0$. Let $E$ be obtained from $E_0$ by adding all torso neighbours of
+degree-$3$ vertices of $B$; then $|E|\leq 4e$. Because $B$ is internally
 $4$-connected, any non-facial triangle of $B$ separates a singleton of degree~$3$
-from the rest of $B$, so no non-facial triangle contains any vertex outside~$E_1$.
+from the rest of $B$, so no non-facial triangle contains any vertex outside~$E$.
 
-Next, for each $4$-set $U\subseteq A$, take a maximal packing of vertex-disjoint
-$U$-supports lying wholly in $B-T$ (using actual $F$-edges). If any such support
-exists, it avoided $R$, so $6$ pairwise disjoint $U$-supports were reserved in
-$R$. The packing in $B-T$ has size at most~$2$: otherwise contracting the edges of
-three disjoint supports in $B$ yields a $2$-connected graph (deleting one vertex
-deletes at most two vertices of $B$), which as above contains a triangle minor
-rooted at the three contracted marks; lifting through the anchored minor model of
-$B$ (with each contracted support staying intact inside its branch set) gives
-three adjacent bags in $F-R$ each seeing all of $U$, and assigning a distinct
-reserved $U$-support in $R$ to one endpoint of each missing edge inside $U$
-completes a $K_7$ minor, a contradiction. Thus the maximal packing for $U$ uses
-at most $4$ vertices of $F$-degree at most~$d$. Adding their closed
-$F$-neighbourhoods in $B$ to $E_1$ for all $q$ four-sets, together with all
-$B$-neighbours of vertices of $T$ of $F$-degree at most~$d$, yields a marked set
-$E$ of size at most $4e+dt+4(d+1)q$ containing both endpoints of every
-$4$-set support in $B$.
+Finally, fix a $3$-set $U\subseteq A$ and consider all surviving vertices
+$v\in V(B)\setminus E$ with $d_F(v)\leq5$ and $U\subseteq L(v)$. If any such
+vertex exists, it avoided $R$ and $T$, so $R$ already contains $3$ distinct
+vertices seeing all of $U$. Greedily choose a maximal subset of these unmarked
+vertices in $B$ that are pairwise non-cofacial. We claim at most $3$ vertices
+are chosen. If $4$ were chosen, then since $B$ is a simple $3$-connected plane
+graph, Theorem~9 of Fabila-Monroy and Wood~\cite{FMW2013} would supply a
+$K_4$-minor model in $B$ rooted at those four vertices. Lifting through the
+anchored minor model of $B$ in $F-R$ yields four pairwise adjacent connected
+bags in $F-R$ each seeing all three vertices of $U$; assigning the three
+reserved vertices in $R$ to supply any missing edges among the vertices of $U$
+completes a $K_7$ minor in $G$, a contradiction. By maximality, every surviving
+unmarked vertex $v\in V(B)\setminus E$ with $d_F(v)\leq5$ and $U\subseteq L(v)$
+lies on a face of $B$ incident with one of the at most $3$ chosen vertices.
+Since each chosen vertex lies outside $E$ and has $d_B(v)=d_F(v)\leq5$, it is
+incident with at most $5$ faces of $B$. Collecting these at most $15$ faces over
+all $s=\binom{l}{3}$ triples yields the required family $\mathcal F$ of at most
+$15s$ faces.
+\end{proof}
 
-Finally, fix a $3$-set $U\subseteq A$ and consider all surviving $U$-supports
-avoiding $E$ (consisting of unmarked vertices of $F$-degree at most~$d$, using
-actual edges of $F$). If any such support exists, $3$ pairwise disjoint
-$U$-supports were reserved in $R$. Greedily choose a maximal set of such
-$U$-supports in $B$ so that no face of $B$ contains vertices from two distinct
-chosen supports. We claim at most $3$ supports are chosen. Suppose $4$ are
-chosen, and contract the edge of each $2$-vertex chosen support in the plane
-drawing of $B$ (retaining parallel edges temporarily) to obtain a plane
-multigraph $B'$ with $4$ marked vertices. Then $B'$ is $2$-connected because
-deleting one vertex of $B'$ deletes at most two vertices of $B$. Moreover, $B'$
-has no $2$-cut: a $2$-cut of two original vertices contradicts $3$-connectivity
-of $B$; a $2$-cut of one contracted edge $xy$ and one original vertex $z$ expands
-to a $3$-cut $\{x,y,z\}$ of $B$, forcing a singleton strict shore adjacent to
-$x,y,z$ and hence a degree-$3$ neighbour of $x\notin E$, impossible; and two
-contracted vertices cannot form a $2$-cut because in any $2$-connected plane
-multigraph the two vertices of a $2$-cut are cofacial (starting at a corner
-between distinct bridges at one cutvertex, the facial walk has no repeated vertex
-and must pass through the other cutvertex), contradicting that distinct chosen
-supports are non-cofacial in $B$ (plane contraction substitutes identified ends
-in facial walks without making non-cofacial supports cofacial). Removing duplicate
-edges of empty digons creates no new cofacial pairs, and every duplicate edge
-created by contracting an unmarked edge $xy$ bounds an empty digon because any
-common neighbour $w$ of $x$ and $y$ forms a facial triangle $xyw$ (since
-$x\notin E_1$). Thus the underlying simple plane graph of $B'$ is $3$-connected
-and its four marked vertices are pairwise non-cofacial. By Theorem~9 of
-Fabila-Monroy and Wood~\cite{FMW2013}, $B'$ contains a $K_4$-minor model rooted
-at these four marks. Lifting through the anchored minor model of $B$ (keeping
-each contracted support edge intact in its owner's branch set) gives four
-pairwise adjacent bags in $F-R$, each seeing all three vertices of $U$. Using the
-three reserved $U$-supports in $R$ to supply any missing edges among the three
-vertices of $U$ completes a $K_7$ minor in $G$, a contradiction.
+Before applying Lemma~\ref{lem:torso}, we isolate the underlying Euler-counting
+inequality for a $3$-connected plane graph with bounded markings.
 
-By maximality, every surviving unmarked $U$-support has a vertex on a face of $B$
-incident with one of the at most $3$ chosen supports. Since each endpoint of a
-chosen support lies outside $E$ and has degree at most~$d$, each chosen support
-is incident with at most $2d$ faces of $B$. Collecting these at most $6d$ faces
-over all $s=\binom{l}{3}$ triples produces the required family $\mathcal F$ of at
-most $6ds$ faces.
+\begin{lemma}\label{lem:euler-surplus}
+Let $B$ be a simple $3$-connected plane graph, let $E\subseteq V(B)$, and let
+$\mathcal P$ be a family of $p$ faces of $B$. Suppose every vertex
+$v\in V(B)\setminus E$ has $d_B(v)\geq4$, and every vertex
+$v\in V(B)\setminus E$ lying on no face of $\mathcal P$ has $d_B(v)\geq5$. Let
+$U$ be the set of vertices $x\in V(B)\setminus E$ of degree~$5$ lying on no face
+of $\mathcal P$ such that every face of $B$ incident with $x$ has length at
+most~$5$ and avoids $E$. Writing $\Phi_+=\sum_{v\in V(B)}(d_B(v)-6)^+$ and
+$\Phi_E=\sum_{v\in E}(d_B(v)-6)^+$, we have
+\[
+|U|\geq 12 + \Phi_+ - \Phi_E - 9|E| - 6p.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $d_v=d_B(v)$. Because $B$ is a simple $3$-connected plane graph, every
+face boundary is a simple cycle of length at least~$3$ and Euler's formula gives
+\[
+\sum_{v\in V(B)}(6-d_v)^+ = 12 + \Phi_+ + 2\sum_{f}(|f|-3).
+\]
+On the left-hand side, each $v\in E$ has $d_v\geq3$ and contributes at most~$3$
+(at most $3|E|$ in total). Each $v\notin E$ lying on a face of $\mathcal P$ has
+$d_v\geq4$ (so $(6-d_v)^+\leq2$), contributing at most $2\sum_{f\in\mathcal P}|f|$
+in total. Every remaining deficient vertex $v$ lies outside $E$ and off
+$\mathcal P$, so by hypothesis $d_v=5$ (contributing~$1$). If $v\notin U$, then
+$v$ is either adjacent to $E$ (which includes every unmarked vertex on a
+triangular face meeting $E$), or lies on an unselected face $f\notin\mathcal P$
+of length $|f|\geq6$, or lies on an unselected face $f\notin\mathcal P$ of
+length $|f|\in\{4,5\}$ containing some $u\in E$ without being in $E\cup N_B(E)$.
+The vertices adjacent to $E$ number at most $\sum_{u\in E}d_u\leq 6|E|+\Phi_E$.
+On any unselected face $f$ with $|f|\geq6$, we have $|f|\leq 2(|f|-3)$; on any
+unselected face $f$ with $|f|\in\{4,5\}$ containing $u\in E$, the simple cycle
+$\partial f$ already has $u$ and its two distinct neighbours on $\partial f$ in
+$E\cup N_B(E)$, leaving at most $|f|-3\leq 2(|f|-3)$ further vertices on~$f$.
+Summing these bounds gives
+\[
+\sum_{v\in V(B)}(6-d_v)^+ \leq 3|E| + 2\sum_{f\in\mathcal P}|f| + |U|
++ (6|E|+\Phi_E) + 2\sum_{f\notin\mathcal P}(|f|-3).
+\]
+Comparing with Euler's formula and using
+$2\sum_{f\in\mathcal P}|f|-2\sum_{f\in\mathcal P}(|f|-3)=6p$ yields
+$|U|\geq 12+\Phi_+-\Phi_E-9|E|-6p$.
 \end{proof}
 
 We now show that planting enough disjoint guarded grids inside the clean disc of
@@ -665,47 +877,23 @@ Choosing the grid width $w$ large enough in terms of the uniform upper bounds on
 $|E|$ and $p$, we ensure via Lemma~\ref{lem:torso}(1) that $B$ contains at least
 $n+1$ literal vertices of $K$, where $n>10|E|+6p+j+5$.
 
-We claim $B$ contains a vertex $x\in V(B)\setminus E$ lying on no face of
-$\mathcal P$, of degree~$5$ in $B$ with $|N_G(x)\cap A|=2$, such that every
-face of $B$ incident with $x$ has length at most~$5$ and contains no vertex
-of~$E$. Write $d_v=d_B(v)$, $\Phi_+=\sum_{v\in V(B)}(d_v-6)^+$, and
-$\Phi_E=\sum_{v\in E}(d_v-6)^+$. Euler's formula on the simple plane graph $B$
-gives
+We verify the hypotheses of Lemma~\ref{lem:euler-surplus} on $(B,E,\mathcal P)$.
+By Lemma~\ref{lem:torso}(2), every $v\in V(B)\setminus E$ retains its exact
+$F'$-degree and has at most three neighbours in $A'$, so
+$d_B(v)=d_{F'}(v)\geq 7-3=4$. If in addition $v$ lies on no face of $\mathcal P$
+and $d_B(v)\leq5$, then $v$ has no neighbour in $H$ (as all neighbours of $H$
+lie on $\mathcal P$) and at most two neighbours in $A'$ by
+Lemma~\ref{lem:torso}(3), so $\delta(G)\geq7$ forces $d_B(v)=5$ and
+$|N_G(v)\cap A|=2$. Each of the at least $n+1-|E|$ literal vertices of $K$ in
+$V(B)\setminus E$ has no neighbour in $A'$ and therefore has degree at least~$7$
+in $B$, contributing at least~$1$ to $\Phi_+-\Phi_E$. Thus
+Lemma~\ref{lem:euler-surplus} gives
 \[
-\sum_{v\in V(B)}(6-d_v)^+ = 12 + \Phi_+ + 2\sum_{f}(|f|-3).
+|U|\geq 12 + (n+1-|E|) - 9|E| - 6p > 12,
 \]
-On the left-hand side, each $v\in E$ has $d_v\geq3$ and contributes at most~$3$
-(at most $3|E|$ in total). Each $v\notin E$ has $d_v\geq4$ (so $(6-d_v)^+\leq2$),
-and therefore unmarked vertices lying on faces of $\mathcal P$ contribute at most
-$2\sum_{f\in\mathcal P}|f|$. Every remaining deficient vertex $v$ lies outside
-$E$ and outside all faces of $\mathcal P$; since $d_{F'}(v)=d_B(v)\leq5\leq60$,
-Lemma~\ref{lem:torso}(3) implies that $v$ has at most two neighbours in $A'$
-(all lying in $A$, since neighbours of $H$ lie on $\mathcal P$), so
-$\delta(G)\geq7$ forces $d_v=5$ and $|N_G(v)\cap A|=2$, contributing~$1$.
-
-Suppose for a contradiction that every remaining deficient vertex $v$ is either
-adjacent to $E$, or lies on an unselected face $f\notin\mathcal P$ of length at
-least~$6$, or lies on an unselected face $f\notin\mathcal P$ of length~$4$ or~$5$
-containing some $u\in E$. The vertices adjacent to $E$ number at most
-$\sum_{u\in E}d_u\leq 6|E|+\Phi_E$. On any unselected face $f$ with $|f|\geq6$,
-we have $|f|\leq 2(|f|-3)$; on any unselected face $f$ with $|f|\in\{4,5\}$
-containing $u\in E$, the cycle $\partial f$ has $u$ and its two distinct
-neighbours on $\partial f$ already counted among $E\cup N_B(E)$, leaving at most
-$|f|-3\leq 2(|f|-3)$ further vertices on $f$. Summing these bounds gives
-\[
-\sum_{v\in V(B)}(6-d_v)^+ \leq 3|E| + 2\sum_{f\in\mathcal P}|f| + (6|E|+\Phi_E)
-+ 2\sum_{f\notin\mathcal P}(|f|-3).
-\]
-Comparing with Euler's formula and using
-$2\sum_{f\in\mathcal P}|f|-2\sum_{f\in\mathcal P}(|f|-3)=6p$, we obtain
-\[
-\Phi_+ - \Phi_E \leq 9|E| + 6p - 12.
-\]
-However, each of the at least $n+1-|E|$ literal vertices of $K$ in $V(B)\setminus E$
-has no neighbour in $A'$ and therefore has degree at least~$7$ in $B$,
-contributing at least~$1$ to $\Phi_+-\Phi_E$. Thus
-$\Phi_+-\Phi_E\geq n+1-|E|>9|E|+6p$, a contradiction. Hence the desired unpaid
-vertex $x$ exists in $B$.
+so $U$ contains a vertex $x\in V(B)\setminus E$ lying on no face of $\mathcal P$,
+of degree~$5$ in $B$ with $|N_G(x)\cap A|=2$, such that every face of $B$
+incident with $x$ has length at most~$5$ and avoids~$E$.
 
 Every vertex on the five faces of $B$ incident with $x$ lies outside $E$, so by
 Lemma~\ref{lem:torso}(2) each retains its exact $F'$-edges in their original
