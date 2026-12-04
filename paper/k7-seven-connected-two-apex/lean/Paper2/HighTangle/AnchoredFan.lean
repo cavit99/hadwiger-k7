@@ -12,7 +12,7 @@ open SimpleGraph Set
 
 variable {V W : Type} {H : SimpleGraph V} {G : SimpleGraph W}
 
-private theorem connected_liftSet (M : MinorModel H G) {S : Set V} (hS : (H.induce S).Connected) :
+theorem connected_liftSet (M : MinorModel H G) {S : Set V} (hS : (H.induce S).Connected) :
     (G.induce (M.liftSet S)).Connected := by
   let N : MinorModel (clique 1) H :=
     { bag := fun _ => S

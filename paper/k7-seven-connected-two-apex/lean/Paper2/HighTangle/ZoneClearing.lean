@@ -105,6 +105,12 @@ theorem clear_bounded_diameter_groups (zone : DT2014_zone) (clear : DT2014_clear
           · exact Or.inl hf
         · exact Or.inr (Finset.mem_insert_of_mem hf)
 
+/-- The metric laws on the vertex atoms of a drawing. -/
+def VertexTangleDistance {S : Type} [TopologicalSpace S] (H : Drawing S) (d : Set S → Set S → ℕ) : Prop :=
+  let δ : H.V → H.V → ℕ := fun x y => d {x.val} {y.val}
+  (∀ x, δ x x = 0) ∧ (∀ x y, δ x y = δ y x) ∧
+    ∀ x y z, δ x z ≤ δ x y + δ y z
+
 /-- Clear the neighbourhood of one concentrated apex. Failure to obtain
 `m` dispersed roots bounds the number of new faces by `m - 1` and the
 total order loss by `(m - 1) * (4 * (4 * r + 4) + 2)`. -/
@@ -157,16 +163,15 @@ theorem clear_nondispersed_vertices (zone : DT2014_zone) (clear : DT2014_clear)
     ⟨x, Finset.mem_toList.2 ((Set.toFinite C).mem_toFinset.2 hx), rfl⟩
   exact Set.disjoint_left.1 (hfree (ball x) hg) hv ⟨v, ⟨hvX, hdist⟩, rfl⟩
 
-/-- Mark the surviving designated faces and the new regions created by
-clearing. The marked regions contain the original designated faces and
-the vertices removed from the drawing. -/
-theorem carry_designated_faces {S : Type} [TopologicalSpace S] [T2Space S]
-    {H H' : Drawing S} (hsub : H'.IsSubdrawing H) (original newFaces : Finset (Set S))
-    (horiginal : (original : Set (Set S)) ⊆ H.R)
+/-- The tracked faces cover the old designated faces and every point lost from
+the original drawing, including interiors of deleted edges. -/
+theorem carry_designated_faces_cover {S : Type} [TopologicalSpace S]
+    {H H' : Drawing S} (hsub : H'.IsSubdrawing H)
+    (original newFaces : Finset (Set S)) (horiginal : (original : Set (Set S)) ⊆ H.R)
     (hnew : H'.R ⊆ H.R ∪ (newFaces : Set (Set S))) :
     ∃ F : Finset (Set S), F.card ≤ original.card + newFaces.card ∧
       (F : Set (Set S)) ⊆ H'.R ∧
-      (∀ f ∈ original, ∃ g ∈ F, f ⊆ g) ∧ H.V \ H'.V ⊆ ⋃ f ∈ F, f := by
+      (∀ f ∈ original, ∃ g ∈ F, f ⊆ g) ∧ H.U \ H'.U ⊆ ⋃ f ∈ F, f := by
   classical
   let F := (original ∪ newFaces).filter (fun f => f ∈ H'.R)
   refine ⟨F, (Finset.card_filter_le _ _).trans (Finset.card_union_le _ _),
@@ -182,23 +187,35 @@ theorem carry_designated_faces {S : Type} [TopologicalSpace S] [T2Space S]
     · obtain ⟨y, _, he⟩ := h
       have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hx'⟩
       have hxold : x ∈ connectedComponentIn (univ \ H.U) y := he.symm ▸ hxg
-      have hEq : g = connectedComponentIn (univ \ H.U) x :=
-        he.symm.trans (connectedComponentIn_eq hxold)
+      have hEq : g = connectedComponentIn (univ \ H.U) x := he.symm.trans (connectedComponentIn_eq hxold)
       exact Finset.mem_union_left _ (hEq.symm ▸ hf)
     · exact Finset.mem_union_right _ h
-  · rintro x ⟨hxH, hxH'⟩
-    have hxU : x ∉ H'.U := by
-      intro hxU
-      obtain ⟨e, he, hxE⟩ := H'.exists_edge_of_mem hxU hxH'
-      exact ((hsub.2 he).2.1 hxE).2 hxH
+  · rintro x ⟨hx, hx'⟩
     let g := connectedComponentIn (univ \ H'.U) x
-    have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hxU⟩
-    have hg : g ∈ H'.R := ⟨x, ⟨mem_univ _, hxU⟩, rfl⟩
-    have hgn : g ∉ H.R := by
+    have hxg : x ∈ g := mem_connectedComponentIn ⟨mem_univ _, hx'⟩
+    have hg : g ∈ H'.R := ⟨x, ⟨mem_univ _, hx'⟩, rfl⟩
+    have hn : g ∉ H.R := by
       rintro ⟨v, _, he⟩
-      exact (connectedComponentIn_subset _ v (he.symm ▸ hxg)).2 (H.V_subset_U hxH)
+      exact (connectedComponentIn_subset _ v (he.symm ▸ hxg)).2 hx
     exact mem_iUnion₂.2 ⟨g, Finset.mem_filter.2
-      ⟨Finset.mem_union_right _ ((hnew hg).resolve_left hgn), hg⟩, hxg⟩
+      ⟨Finset.mem_union_right _ ((hnew hg).resolve_left hn), hg⟩, hxg⟩
+
+/-- Mark the surviving designated faces and the new regions created by
+clearing. The marked regions contain the original designated faces and
+the vertices removed from the drawing. -/
+theorem carry_designated_faces {S : Type} [TopologicalSpace S] [T2Space S]
+    {H H' : Drawing S} (hsub : H'.IsSubdrawing H) (original newFaces : Finset (Set S))
+    (horiginal : (original : Set (Set S)) ⊆ H.R)
+    (hnew : H'.R ⊆ H.R ∪ (newFaces : Set (Set S))) :
+    ∃ F : Finset (Set S), F.card ≤ original.card + newFaces.card ∧
+      (F : Set (Set S)) ⊆ H'.R ∧
+      (∀ f ∈ original, ∃ g ∈ F, f ⊆ g) ∧ H.V \ H'.V ⊆ ⋃ f ∈ F, f := by
+  obtain ⟨F, hcard, hfaces, hcarry, hcover⟩ := carry_designated_faces_cover hsub original newFaces horiginal hnew
+  refine ⟨F, hcard, hfaces, hcarry, ?_⟩
+  rintro x ⟨hxH, hxH'⟩
+  refine hcover ⟨H.V_subset_U hxH, fun hU => ?_⟩
+  obtain ⟨e, he, hxe⟩ := H'.exists_edge_of_mem hU hxH'
+  exact ((hsub.2 he).2.1 hxe).2 hxH
 
 /-- The clean-copy count in Theorem 4.2 and Lemma 4.4. A face of the
 drawing that meets a closed disc bounded by the drawing lies on that

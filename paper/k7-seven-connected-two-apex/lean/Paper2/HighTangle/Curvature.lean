@@ -32,6 +32,30 @@ theorem torso_euler_curvature {V F : Type} [Fintype V] [Fintype F]
   rw [Finset.sum_add_distrib, hfconst, hfaces] at hf
   omega
 
+/-- Euler's inequality and the upper bound on edge–face incidences already
+supply the lower bound on total degree deficit needed in the charging proof. -/
+theorem torso_euler_curvature_lower {V F : Type} [Fintype V] [Fintype F]
+    (B : SimpleGraph V) (length : F → ℕ) (hlen : ∀ f, 3 ≤ length f)
+    (heuler : edgeCount B + 2 ≤ Fintype.card V + Fintype.card F)
+    (hfaces : ∑ f, length f ≤ 2 * edgeCount B) :
+    12 + ∑ v, (degree B v - 6) + 2 * ∑ f, (length f - 3) ≤
+      ∑ v, (6 - degree B v) := by
+  have hv : ∑ v, ((6 - degree B v) + degree B v) =
+      ∑ v, (6 + (degree B v - 6)) := by
+    apply Finset.sum_congr rfl
+    intro v _
+    omega
+  have hf : ∑ f, ((length f - 3) + 3) = ∑ f, length f := by
+    apply Finset.sum_congr rfl
+    intro f _
+    have := hlen f
+    omega
+  have hvconst : ∑ _ : V, (6 : ℕ) = Fintype.card V * 6 := by simp
+  have hfconst : ∑ _ : F, (3 : ℕ) = Fintype.card F * 3 := by simp
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_degree B, hvconst] at hv
+  rw [Finset.sum_add_distrib, hfconst] at hf
+  omega
+
 private theorem sum_indicator_const {V : Type} [Fintype V] [DecidableEq V]
     (S : Finset V) (k : ℕ) :
     (∑ v, if v ∈ S then k else 0) = k * S.card := by
@@ -59,7 +83,7 @@ theorem grid_credit_lower_bound {V : Type} [Fintype V] [DecidableEq V] {B : Simp
 
 /-- The charging step of Lemma 4.6. The face hypothesis gives the marked
 vertex and its two distinct cyclic neighbours on each face meeting E. -/
-theorem exists_unpaid_degree_five {V F : Type} [Fintype V] [Fintype F]
+theorem exists_unpaid_degree_five_of_euler_bounds {V F : Type} [Fintype V] [Fintype F]
     [DecidableEq V] [DecidableEq F]
     (B : SimpleGraph V) (face : F → Finset V) (E : Finset V) (P : Finset F)
     (hface : ∀ f, 3 ≤ (face f).card)
@@ -67,8 +91,8 @@ theorem exists_unpaid_degree_five {V F : Type} [Fintype V] [Fintype F]
     (hdeficit : ∀ v ∉ E, (∀ f ∈ P, v ∉ face f) → degree B v < 6 → degree B v = 5)
     (hthree : ∀ f, ((face f) ∩ E).Nonempty →
       3 ≤ ((face f) ∩ (E ∪ E.biUnion (fun v => (Set.toFinite (B.neighborSet v)).toFinset))).card)
-    (heuler : Fintype.card V + Fintype.card F = edgeCount B + 2)
-    (hcount : ∑ f, (face f).card = 2 * edgeCount B)
+    (heuler : edgeCount B + 2 ≤ Fintype.card V + Fintype.card F)
+    (hcount : ∑ f, (face f).card ≤ 2 * edgeCount B)
     (hlarge : 9 * E.card + 6 * P.card < ∑ v ∈ univ \ E, (degree B v - 6)) :
     ∃ v ∉ E, (∀ f ∈ P, v ∉ face f) ∧ degree B v = 5 ∧
       ∀ f, v ∈ face f → (face f).card ≤ 5 ∧ Disjoint (face f) E := by
@@ -81,8 +105,8 @@ theorem exists_unpaid_degree_five {V F : Type} [Fintype V] [Fintype F]
   let rate (f : F) : ℕ := if f ∈ P then 2 else 1
   let deficit (v : V) : ℕ := 6 - degree B v
   let credit (v : V) : ℕ := degree B v - 6
-  have hcurv : ∑ v, deficit v = 12 + ∑ v, credit v + 2 * ∑ f, ((face f).card - 3) :=
-    torso_euler_curvature B (fun f => (face f).card) hface heuler hcount
+  have hcurv : 12 + ∑ v, credit v + 2 * ∑ f, ((face f).card - 3) ≤ ∑ v, deficit v :=
+    torso_euler_curvature_lower B (fun f => (face f).card) hface heuler hcount
   by_contra! hn
   have hpay (v : V) : deficit v ≤
       (if v ∈ E then 3 else 0) + (if v ∈ N then 1 else 0) +
@@ -159,5 +183,22 @@ theorem exists_unpaid_degree_five {V F : Type} [Fintype V] [Fintype F]
   have hcredit := Finset.sum_sdiff (f := credit) (subset_univ E)
   change 9 * E.card + 6 * P.card < ∑ v ∈ univ \ E, credit v at hlarge
   omega
+
+/-- The charging step with the usual Euler and edge-incidence identities. -/
+theorem exists_unpaid_degree_five {V F : Type} [Fintype V] [Fintype F]
+    [DecidableEq V] [DecidableEq F]
+    (B : SimpleGraph V) (face : F → Finset V) (E : Finset V) (P : Finset F)
+    (hface : ∀ f, 3 ≤ (face f).card)
+    (hmin : ∀ v, 3 ≤ degree B v) (hmin' : ∀ v ∉ E, 4 ≤ degree B v)
+    (hdeficit : ∀ v ∉ E, (∀ f ∈ P, v ∉ face f) → degree B v < 6 → degree B v = 5)
+    (hthree : ∀ f, ((face f) ∩ E).Nonempty →
+      3 ≤ ((face f) ∩ (E ∪ E.biUnion (fun v => (Set.toFinite (B.neighborSet v)).toFinset))).card)
+    (heuler : Fintype.card V + Fintype.card F = edgeCount B + 2)
+    (hcount : ∑ f, (face f).card = 2 * edgeCount B)
+    (hlarge : 9 * E.card + 6 * P.card < ∑ v ∈ univ \ E, (degree B v - 6)) :
+    ∃ v ∉ E, (∀ f ∈ P, v ∉ face f) ∧ degree B v = 5 ∧
+      ∀ f, v ∈ face f → (face f).card ≤ 5 ∧ Disjoint (face f) E :=
+  exists_unpaid_degree_five_of_euler_bounds B face E P hface hmin hmin' hdeficit hthree
+    heuler.ge hcount.le hlarge
 
 end Paper2.HighTangle

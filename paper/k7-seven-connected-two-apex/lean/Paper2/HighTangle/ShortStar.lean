@@ -1,9 +1,11 @@
 module
 
+public import Paper2.HighTangle.AnnularPocket
 public import Paper2.HighTangle.Fans
 public import Paper2.HighTangle.DiscRouting
 import Mathlib.Data.Set.Card.Arithmetic
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Nat.Choose.Bounds
 
 @[expose] public section
 
@@ -105,11 +107,47 @@ theorem ShortClosedStar.card_le [Finite W] {d : PlaneEmbedding F univ} {x : W}
   have hle := (ncard_le_ncard hs).trans (ncard_union_le _ _)
   omega
 
+/-- The spokes and incident facial circuits of a closed star form a
+connected subgraph on its vertices. -/
+theorem ShortClosedStar.connected {d : PlaneEmbedding F univ} {x : W}
+    (S : ShortClosedStar d x) : (F.induce S.vertices).Connected := by
+  apply F.induce_connected_of_patches x S.center_mem
+  intro v hv
+  rcases hv with h | hv | hv
+  · change v = x at h
+    subst v
+    exact ⟨{x}, singleton_subset_iff.2 S.center_mem, rfl, rfl, Reachable.refl _⟩
+  · have hsub : ({x, v} : Set W) ⊆ S.vertices := by
+      rintro _ (rfl | rfl)
+      · exact S.center_mem
+      · exact S.neighbor_subset hv
+    exact ⟨{x, v}, hsub, Or.inl rfl, Or.inr rfl, (induce_pair_connected_of_adj hv).preconnected _ _⟩
+  · obtain ⟨i, hi⟩ := mem_iUnion.1 hv
+    let P := S.cycle i
+    have hsub : {v | v ∈ P.support} ⊆ S.vertices :=
+      fun v hv => Or.inr (Or.inr (mem_iUnion.2 ⟨i, hv⟩))
+    exact ⟨_, hsub, P.start_mem_support, hi, P.connected_induce_support.preconnected _ _⟩
+
+/-- A short star centred outside the working region cannot reach it
+across more than sixteen pairwise disjoint buffer cycles. -/
+theorem ShortClosedStar.avoids_buffers [Finite W] {d : PlaneEmbedding F univ} {x : W}
+    (S : ShortClosedStar d x) {k : ℕ} (hk : 16 < k) (ring inside : Fin k → Set W)
+    (apart : Pairwise fun i j => Disjoint (ring i) (ring j))
+    (guards : ∀ i, Paper2.HighTangle.boundary F (inside i) ⊆ ring i) (outside : ∀ i, x ∉ inside i)
+    {Y : Set W} (hY : ∀ i, Y ⊆ inside i) : Disjoint S.vertices Y := by
+  refine Set.disjoint_left.2 ?_
+  intro y hy hyY
+  obtain ⟨i, hi⟩ := exists_disjoint_member_of_small_set apart (S.card_le.trans_lt hk)
+  obtain ⟨v, hV, hR⟩ := boundary_meets_connected_set S.connected
+    ⟨y, hy, hY i hyY⟩ ⟨x, S.center_mem, outside i⟩
+  exact Set.disjoint_left.1 hi (guards i hR) hV
+
 /-- Lemma 4.7 from a fixed plane drawing and the deletion-robust stars
 and four-fans furnished by Lemma 4.6. The selected centres see one
 common two-element subset of the exceptional vertices. -/
-theorem many_fans [Finite W] (lt : LT2019_3_5) (A : Finset V) (u : ℕ) :
-    ∃ h : ℕ, ∀ (d : PlaneEmbedding F univ) (host : W ↪ V) (Y X : Set W)
+theorem many_fans_uniform (lt : LT2019_3_5) (a u : ℕ) :
+    ∃ h : ℕ, ∀ {V W : Type} [Finite W] {G : SimpleGraph V} {F : SimpleGraph W}
+      (A : Finset V) (_ : A.card ≤ a) (d : PlaneEmbedding F univ) (host : W ↪ V) (Y X : Set W)
       (star : ∀ x : X, ShortClosedStar d x.val),
       Disjoint X Y →
       (∀ x : X, {v ∈ (A : Set V) | G.Adj (host x.val) v}.ncard = 2) →
@@ -121,17 +159,20 @@ theorem many_fans [Finite W] (lt : LT2019_3_5) (A : Finset V) (u : ℕ) :
         Pairwise (fun i j => Disjoint (star (center i)).vertices (star (center j)).vertices) ∧
         Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) := by
   classical
-  let L := ↥(A.powersetCard 2)
-  obtain ⟨h, hh⟩ := pack_fans_same_label (V := W) (L := L) lt u
+  obtain ⟨h, hh⟩ := pack_fans_same_label_uniform lt u (2 ^ a)
   refine ⟨h, ?_⟩
-  intro d host Y X star hXY hpair hrobust
+  intro V W _ G F A hA d host Y X star hXY hpair hrobust
+  let L := ↥(A.powersetCard 2)
+  have hL : Nat.card L ≤ 2 ^ a := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_powersetCard]
+    exact (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by decide) hA)
   let S (x : W) := if hx : x ∈ X then (star ⟨x, hx⟩).vertices else ∅
   let label (x : X) : L :=
     ⟨A.filter (fun v => G.Adj (host x.val) v),
       Finset.mem_powersetCard.2 ⟨Finset.filter_subset _ _, by
         rw [← ncard_coe_finset, Finset.coe_filter]
         exact hpair x⟩⟩
-  obtain ⟨center, P, labelPair, hlabel, hS, hP⟩ := hh S label hXY (by
+  obtain ⟨center, P, labelPair, hlabel, hS, hP⟩ := hh hL S label hXY (by
     intro x hx
     simp only [S, hx, dite_true]
     exact ⟨(star ⟨x, hx⟩).center_mem, (star ⟨x, hx⟩).neighbor_subset,
@@ -150,5 +191,20 @@ theorem many_fans [Finite W] (lt : LT2019_3_5) (A : Finset V) (u : ℕ) :
     simp
   · intro i j hij
     simpa [S, (center i).2, (center j).2] using hS hij
+
+theorem many_fans [Finite W] (lt : LT2019_3_5) (A : Finset V) (u : ℕ) :
+    ∃ h : ℕ, ∀ (d : PlaneEmbedding F univ) (host : W ↪ V) (Y X : Set W)
+      (star : ∀ x : X, ShortClosedStar d x.val),
+      Disjoint X Y →
+      (∀ x : X, {v ∈ (A : Set V) | G.Adj (host x.val) v}.ncard = 2) →
+      (∀ Z : Set W, Z.ncard ≤ h →
+        ∃ (x : X) (P : Fan F x.val Y 4), Disjoint (star x).vertices Z ∧ Disjoint P.vertices Z) →
+      ∃ (center : Fin u → X) (P : ∀ i, Fan F (center i).val Y 3) (B : Finset V),
+        B ⊆ A ∧ B.card = 2 ∧
+        (∀ i, {v ∈ (A : Set V) | G.Adj (host (center i).val) v} = (B : Set V)) ∧
+        Pairwise (fun i j => Disjoint (star (center i)).vertices (star (center j)).vertices) ∧
+        Pairwise (fun i j => Disjoint (P i).vertices (P j).vertices) := by
+  obtain ⟨h, hh⟩ := many_fans_uniform lt A.card u
+  exact ⟨h, hh (G := G) A le_rfl⟩
 
 end Paper2.HighTangle

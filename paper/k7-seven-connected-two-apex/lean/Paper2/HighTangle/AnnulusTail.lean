@@ -2,6 +2,7 @@ module
 
 public import GraphMinor.GM09.PlanarNests
 import GraphMinor.Surface.EdgeLoop
+import GraphMinor.Surface.Fan
 public import Paper2.HighTangle.AnnulusExcursion
 
 @[expose] public section
@@ -67,6 +68,71 @@ theorem path_meets_at_start {H P C : Drawing S} (hP : P.IsSubdrawing H) (hC : C.
     rw [hm] at hx hy
     exact not_isLink_self_of_mem_edges_of_isSimple W hW hw (mem_singleton_iff.1 hx ▸ mem_singleton_iff.1 hy ▸ hxy')
   rw [GraphMinor.GM14.U_inter_of_disjoint (walkDrawing_isSubdrawing H W) hC he, hm]
+
+/-- Split a crossing path at its first boundary vertex, keeping both
+subdrawings and their exact union. The initial segment lies in the disc. -/
+theorem split_at_first_drawn_disc_contact {X : Type} [TopologicalSpace X] [T2Space X]
+    {H P C : Drawing X} (hP : P.IsSubdrawing H) (hC : C.IsSubdrawing H)
+    {A : Set X} (hA : IsClosed A) (hbd : frontier A = C.U)
+    {a b : X} (hp : P.IsPathBetween a b) (ha : a ∈ interior A) (hb : b ∉ A) :
+    ∃ z ∈ C.V, ∃ Q T : Drawing X, Q.IsSubdrawing P ∧ Q.IsPathBetween a z ∧
+      Q.U ⊆ A ∧ Q.U ∩ C.U = {z} ∧ T.IsSubdrawing P ∧ T.IsPathBetween z b ∧
+      P.U = Q.U ∪ T.U := by
+  obtain ⟨W, hW, hWD⟩ := walkDrawing_of_path hP hp
+  have hit : ∃ z, z ∈ W.support ∧ z ∈ C.V := by
+    by_contra! hn
+    have hV : Disjoint P.V C.V := Set.disjoint_left.2 fun z hz => hn z (by
+      rwa [hWD, walkDrawing_V] at hz)
+    have hE := disjoint_E_of_disjoint_V hP hC hV
+    have hedge : Disjoint P.U (frontier A) := by
+      rw [hbd, Set.disjoint_iff_inter_eq_empty, GM14.U_inter_of_disjoint hP hC hE]
+      exact Set.disjoint_iff_inter_eq_empty.1 hV
+    rcases GM14.subset_or_disjoint_of_frontier hA (IsDrawingPath.isPreconnected_U ⟨a, b, hp⟩) hedge with h | h
+    · exact hb (h (P.V_subset_U (path_start_mem (Drawing.IsPathBetween.symm hp))))
+    · exact Set.disjoint_left.1 h (P.V_subset_U (path_start_mem hp)) (interior_subset ha)
+  obtain ⟨z, hz, L, R, hsplit, hfirst⟩ := exists_first_hit_split W hit
+  have hL := (isSimple_of_append (hsplit ▸ hW)).1
+  let Q := walkDrawing H L
+  have hPQ : P = walkDrawing H (L.append R) := hWD.trans (congrArg (walkDrawing H) hsplit)
+  have hQP : Q.IsSubdrawing P := hPQ.symm ▸ (subdrawing_append L R).1
+  have hPath := walkDrawing_isPathBetween H hL
+  have hContactV : Q.V ∩ C.V = {z} := by
+    change (walkDrawing H L).V ∩ C.V = {z}
+    rw [walkDrawing_V]
+    exact Set.ext fun w => ⟨fun hw => hfirst w hw.1 hw.2, fun h => by
+      obtain rfl : w = z := h
+      exact ⟨L.end_mem_support, hz⟩⟩
+  have hContact := path_meets_at_start (hQP.trans hP) hC (Drawing.IsPathBetween.symm hPath) hContactV
+  have hzA : z ∈ frontier A := hbd.symm ▸ C.V_subset_U hz
+  have hne : a ≠ z := fun h => hzA.2 (h ▸ ha)
+  have hoff : Disjoint (Q.U \ {z}) (frontier A) := by
+    rw [hbd]
+    exact Set.disjoint_left.2 fun w hw hc => hw.2 (hContact ▸ (show w ∈ Q.U ∩ C.U from ⟨hw.1, hc⟩))
+  have hsmall : Q.U \ {z} ⊆ A := by
+    rcases GM14.subset_or_disjoint_of_frontier hA
+      (GM14.isLine_of_isPathBetween hPath hne).isPreconnected_diff_right hoff with h | h
+    · exact h
+    · exact False.elim (Set.disjoint_left.1 h ⟨Q.V_subset_U (path_start_mem hPath), hne⟩ (interior_subset ha))
+  let T := walkDrawing H R
+  refine ⟨z, hz, Q, T, hQP, hPath, fun w hw => ?_, hContact, hPQ.symm ▸ (subdrawing_append L R).2,
+    walkDrawing_isPathBetween H (isSimple_of_append (hsplit ▸ hW)).2, ?_⟩
+  · by_cases h : w = z
+    · exact h.symm ▸ hA.frontier_subset hzA
+    · exact hsmall ⟨hw, h⟩
+  · rw [hPQ, walkDrawing_append_U]
+
+/-- A path from the interior to the exterior of a drawn boundary has a
+prefix that ends on its first boundary vertex and lies on the closed side
+containing its starting point. -/
+theorem first_drawn_disc_contact {X : Type} [TopologicalSpace X] [T2Space X]
+    {H P C : Drawing X} (hP : P.IsSubdrawing H) (hC : C.IsSubdrawing H)
+    {A : Set X} (hA : IsClosed A) (hbd : frontier A = C.U)
+    {a b : X} (hp : P.IsPathBetween a b) (ha : a ∈ interior A) (hb : b ∉ A) :
+    ∃ z ∈ C.V, ∃ Q : Drawing X, Q.IsSubdrawing P ∧ Q.IsPathBetween a z ∧
+      Q.U ⊆ A ∧ Q.U ∩ C.U = {z} := by
+  obtain ⟨z, hz, Q, _, sub, path, inside, touch, _, _, _⟩ :=
+    split_at_first_drawn_disc_contact hP hC hA hbd hp ha hb
+  exact ⟨z, hz, Q, sub, path, inside, touch⟩
 
 /-- Trim a path at its last visit to the initial boundary. If the original
 intersection was a path, the part removed lies on the boundary itself. -/

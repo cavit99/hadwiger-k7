@@ -103,4 +103,19 @@ theorem retain_nonconflicting_fans {V ι : Type} [Finite V] [Fintype ι]
   have hne : (e i).val ≠ (e j).val := (Subtype.val_injective.comp e.injective).ne hij
   exact (hd (hQ (e i).2) (hQ (e j).2) hne).1 ⟨hne, hb⟩
 
+/-- Thinning also keeps the assembled routings disjoint, since each uses
+only its own fan and its own short closed star. -/
+theorem retain_disjoint_fan_routings {V ι : Type} [Finite V] [Fintype ι]
+    (star fan route : ι → Set V) (hs : ∀ i, (star i).ncard ≤ 16)
+    (hstars : Pairwise fun i j => Disjoint (star i) (star j))
+    (hfans : Pairwise fun i j => Disjoint (fan i) (fan j))
+    (hroute : ∀ i, route i ⊆ star i ∪ fan i)
+    (N : ℕ) (hsize : 33 * N ≤ Fintype.card ι) :
+    ∃ e : Fin N ↪ ι, Pairwise fun i j => Disjoint (route (e i)) (route (e j)) := by
+  obtain ⟨e, hcross⟩ := retain_nonconflicting_fans star fan hs hfans N hsize
+  refine ⟨e, fun i j hij => ?_⟩
+  have hne := e.injective.ne hij
+  exact (((hstars hne).union_right (hcross hij)).union_left
+    ((hcross hij.symm).symm.union_right (hfans hne))).mono (hroute _) (hroute _)
+
 end Paper2.HighTangle
