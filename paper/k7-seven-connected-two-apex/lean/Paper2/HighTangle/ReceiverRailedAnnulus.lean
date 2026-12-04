@@ -176,11 +176,18 @@ theorem receiver_railed_annulus_of_plane_band {L T : Graph V (Sym2 V)} (Γ : Gra
       (∀ v : A.compass.verts, ∃ hv : v.val ∈ L.vertexSet,
         A.drawing.pt v.val = (Γ.iso.vertexEquiv ⟨v.val, hv⟩).val) ∧
       (∀ u v, A.compass.Adj u v → A.drawing.line u v = closure (graphDrawingEdgeSet Γ s(u, v))) ∧
-      A.start = start ∧ A.finish = finish := by
+      A.start = start ∧ A.finish = finish ∧
+      (∀ i : Fin p, 0 < i.val → ∀ v : L.vertexSet,
+        (Γ.iso.vertexEquiv v).val ∈ interior (D i) →
+        v.val ∈ A.interiorPart.verts ∪
+          {u ∈ A.compass.verts | A.drawing.pt u ∈ inner (A.drawing.cycleImage (A.ring i).support.dropLast)}) ∧
+      (∀ i : Fin p, i.val < p - 1 → ∀ v ∈ A.interiorPart.verts ∪
+          {u ∈ A.compass.verts | A.drawing.pt u ∈ inner (A.drawing.cycleImage (A.ring i).support.dropLast)},
+        ∃ h : v ∈ L.vertexSet, (Γ.iso.vertexEquiv ⟨v, h⟩).val ∈ interior (D i)) ∧ receiverLabelSubgraph A.compass ≤ L := by
   let lo : Fin p := ⟨0, by omega⟩
   let hi : Fin p := ⟨p - 1, by omega⟩
   have lt : lo < hi := by change 0 < p - 1; omega
-  obtain ⟨O, C, I, cL, oL, iL, coverV, coverE, shoreApart, contactO, contactI, _, _, _,
+  obtain ⟨O, C, I, cL, oL, iL, coverV, coverE, shoreApart, contactO, contactI, _, _, exteriorBand,
     compassBand, innerBand, retain⟩ :=
     receiver_split_at_two_complex_rings Γ (inL lo) (inL hi) (discs lo) (discs hi) (nest lo hi lt)
       (rim lo) (rim hi)
@@ -271,10 +278,38 @@ theorem receiver_railed_annulus_of_plane_band {L T : Graph V (Sym2 V)} (Γ : Gra
       exterior_contact := borders, interior_contact := contactI
       start := start, finish := finish, rail := rail, rail_path := path, rail_embedded := rails
       rail_disjoint := apart, segment := segments }
-  refine ⟨A, fun _ => rfl, fun _ => rfl, domain, ?_, ?_, rfl, rfl⟩
+  refine ⟨A, fun _ => rfl, fun _ => rfl, domain, ?_, ?_, rfl, rfl, ?_, ?_, ?_⟩
   · exact fun v => ⟨cL.vertexSet_mono v.2, (points v).trans (loc v)⟩
   · intro u v h
     exact (lines u v).trans (congrArg closure (edge _ (show C.IsLink s(u,v) u v from h).edge_mem))
+
+  · intro i hi₀ v inside
+    have outside : v.val ∉ O.vertexSet := by
+      intro hv
+      have onO : (Γ.iso.vertexEquiv v).val ∈ graphDrawingSubgraphU Γ O :=
+        graphDrawingVertexSet_subset_subgraphU_of_mem Γ hv ⟨v.2, rfl⟩
+      exact exteriorBand onO (nest lo i hi₀ (interior_subset inside))
+    rcases (show v.val ∈ O.vertexSet ∪ C.vertexSet ∪ I.vertexSet from coverV.symm ▸ v.2) with h | h
+    · have hc := h.resolve_left outside
+      exact Or.inr ⟨hc, (domain i).2.symm ▸ ((points ⟨v.val, hc⟩).trans (loc ⟨v.val, hc⟩)).symm ▸ inside⟩
+    · exact Or.inl h
+
+  · intro i hi' v hv
+    rcases hv with h | ⟨hc, hin⟩
+    · let hL := iL.vertexSet_mono h
+      have onI : (Γ.iso.vertexEquiv ⟨v, hL⟩).val ∈ graphDrawingSubgraphU Γ I :=
+        graphDrawingVertexSet_subset_subgraphU_of_mem Γ h ⟨hL, rfl⟩
+      exact ⟨hL, nest i hi hi' (innerBand onI)⟩
+    · let hL := cL.vertexSet_mono hc
+      have eq := (points ⟨v, hc⟩).trans (loc ⟨v, hc⟩)
+      exact ⟨hL, eq ▸ ((domain i).2 ▸ hin)⟩
+
+  · apply (Compatible.of_le_le (receiverLabelSubgraph_le A.compass) host).le_iff.2
+    refine ⟨cL.vertexSet_mono, ?_⟩
+    rw [receiverLabelSubgraph_edgeSet]
+    change (receiverHostSubgraph (cL.trans host)).edgeSet ⊆ L.edgeSet
+    rw [receiverHostSubgraph_edgeSet]
+    exact cL.edgeSet_mono
 
 /-- The literal cycles and rails obtained on the glued surface give
 the partially plane host graph required by linkage combing. -/
@@ -307,7 +342,14 @@ theorem receiver_railed_annulus_of_surface_band {S : Type} [TopologicalSpace S] 
         inner (A.drawing.cycleImage (A.ring i).support.dropLast) = e '' interior (interior (D i))ᶜ) ∧
       (∀ v : A.compass.verts, ∃ hv : v.val ∈ L.vertexSet,
         A.drawing.pt v.val = e (Γ.iso.vertexEquiv ⟨v.val, hv⟩).val) ∧
-      A.start = start ∧ A.finish = finish ∧ InjOn e (interior B)ᶜ := by
+      A.start = start ∧ A.finish = finish ∧ InjOn e (interior B)ᶜ ∧
+      (∀ i : Fin p, 0 < i.val → ∀ v : L.vertexSet,
+        (Γ.iso.vertexEquiv v).val ∈ interior (interior (D i))ᶜ →
+        v.val ∈ A.interiorPart.verts ∪
+          {u ∈ A.compass.verts | A.drawing.pt u ∈ inner (A.drawing.cycleImage (A.ring i).support.dropLast)}) ∧
+      (∀ i : Fin p, i.val < p - 1 → ∀ v ∈ A.interiorPart.verts ∪
+          {u ∈ A.compass.verts | A.drawing.pt u ∈ inner (A.drawing.cycleImage (A.ring i).support.dropLast)},
+        ∃ h : v ∈ L.vertexSet, (Γ.iso.vertexEquiv ⟨v, h⟩).val ∈ interior (interior (D i))ᶜ) ∧ receiverLabelSubgraph A.compass ≤ L := by
   obtain ⟨γ, e, Δ, _, inj, shape, nested, pos, trace⟩ := receiver_plane_coordinates_of_rural_band
     surface sphere Γ hole clear D (fun i => receiverLabelSubgraph (ring i).toSubgraph) discs rim holes nest
   let lo : Fin p := ⟨0, by omega⟩
@@ -328,14 +370,26 @@ theorem receiver_railed_annulus_of_surface_band {S : Type} [TopologicalSpace S] 
     rintro ⟨x, hx, eq⟩
     have hv' := clear (Γ.drawing.V_subset_U (Γ.iso.vertexEquiv v).property)
     exact hx (inj (chartDomain lo hx) hv' eq ▸ holes lo (shared v hv))
-  obtain ⟨A, rings, rails, domains, atPoint, _, startEq, finishEq⟩ := receiver_railed_annulus_of_plane_band γ host rest allV allE
+  obtain ⟨A, rings, rails, domains, atPoint, _, startEq, finishEq, side, sound, compassLe⟩ := receiver_railed_annulus_of_plane_band γ host rest allV allE
     hp hq odd Δ (fun i => (shape i).1) nested base ring cycle inL (fun i => (shape i).2.1)
     start finish rail path railL apart segments newBand restOutside
   refine ⟨A, e, rings, rails, fun i => ⟨(domains i).1.trans (shape i).2.2.1,
-    (domains i).2.trans (shape i).2.2.2⟩, ?_, startEq, finishEq, inj⟩
-  intro v
-  obtain ⟨hv, eq⟩ := atPoint v
-  exact ⟨hv, eq.trans (pos ⟨v.val, hv⟩)⟩
+    (domains i).2.trans (shape i).2.2.2⟩, ?_, startEq, finishEq, inj, ?_, ?_, compassLe⟩
+  · intro v
+    obtain ⟨hv, eq⟩ := atPoint v
+    exact ⟨hv, eq.trans (pos ⟨v.val, hv⟩)⟩
+  · intro i hi v location
+    apply side i hi v
+    rw [pos, (shape i).2.2.2]
+    exact mem_image_of_mem e location
+
+  · intro i hi v hv
+    obtain ⟨hL, location⟩ := sound i hi v hv
+    rw [pos, (shape i).2.2.2] at location
+    obtain ⟨s, hs, eq⟩ := location
+    have sChart := chartDomain i (interior_subset hs)
+    have vChart := clear (Γ.drawing.V_subset_U (Γ.iso.vertexEquiv ⟨v, hL⟩).property)
+    exact ⟨hL, inj sChart vChart eq ▸ hs⟩
 
 /-- In the drawn compass, membership of a ring is exactly membership
 of its Jordan curve at a vertex's registered point. -/

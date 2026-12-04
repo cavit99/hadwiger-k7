@@ -21,8 +21,9 @@ theorem WallRectangle.receiverShell_gateways (R : WallRectangle n)
       (P : ∀ i, R.receiverShell.Walk (R.receiverGatewayEmbedding a right i) (endpoint i)),
       (∀ i, (P i).IsPath ∧ (endpoint i).val.2 = top) ∧
       Pairwise (fun i j => Disjoint (walkVertices (P i)) (walkVertices (P j))) ∧
-      ∀ i v, v ∈ walkVertices (P i) →
-        a i ≤ v.val.1.val ∧ v.val.1.val ≤ a i + 1 ∧ R.top ≤ v.val.2 ∧ v.val.2 ≤ top := by
+      (∀ i v, v ∈ walkVertices (P i) →
+        a i ≤ v.val.1.val ∧ v.val.1.val ≤ a i + 1 ∧ R.top ≤ v.val.2 ∧ v.val.2 ≤ top) ∧
+      (∀ i, a i + 1 < R.right) ∧ (∀ i j : Fin q, i < j → a i + 1 < a j) := by
   have start : ∃ b, R.left + 2 ≤ b ∧ b ≤ R.left + 3 ∧ ¬ Even (b + R.top.val) := by
     by_cases h : Even (R.left + 2 + R.top.val)
     · refine ⟨R.left + 3, by omega, le_rfl, ?_⟩
@@ -56,6 +57,10 @@ theorem WallRectangle.receiverShell_gateways (R : WallRectangle n)
     change b + 2 * i.val + 1 < b + 2 * j.val ∨ b + 2 * j.val + 1 < b + 2 * i.val
     omega
   obtain ⟨z, P, hP, hdis, hband⟩ := R.receiverShell_strips a (fun _ => 0) top above bound apart
-  exact ⟨a, l, r, parity, z, P, hP, hdis, hband⟩
+  refine ⟨a, l, r, parity, z, P, hP, hdis, hband, cap, ?_⟩
+  intro i j lt
+  change i.val < j.val at lt
+  change b + 2 * i.val + 1 < b + 2 * j.val
+  omega
 
 end Paper2.HighTangle

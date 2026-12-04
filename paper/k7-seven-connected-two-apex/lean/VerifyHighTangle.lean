@@ -722,6 +722,50 @@ import Lean
 #print axioms Paper2.HighTangle.receiver_comb_and_split_at_inward_ports
 #print axioms Paper2.HighTangle.receiver_plant_protected_catalogue
 #print axioms Paper2.HighTangle.receiver_cut_component_ports_le
+#print axioms Paper2.HighTangle.indexed_path_segment_with_edges
+#print axioms Paper2.HighTangle.ReceiverCutPieces.retains_junctions
+#print axioms Paper2.HighTangle.ReceiverCutPieces.replay_matched
+#print axioms Paper2.HighTangle.receiver_cut_exterior_forest
+#print axioms Paper2.HighTangle.receiver_cut_below_drawn_graph
+#print axioms Paper2.HighTangle.receiver_cut_below_new_collar
+#print axioms Paper2.HighTangle.receiver_draw_cut_shore
+#print axioms Paper2.HighTangle.receiver_draw_combed_shore
+#print axioms Paper2.HighTangle.receiver_enumerate_cyclic_set
+#print axioms Paper2.HighTangle.receiver_enumerate_toes
+#print axioms Paper2.HighTangle.SphericalCut.cleared_core_in_apex_deletion
+#print axioms Paper2.HighTangle.SphericalCut.cleared_core_in_apex_deletion_injective
+#print axioms Paper2.HighTangle.receiver_selected_catalogue_in_host
+#print axioms Paper2.HighTangle.receiver_realize_matched_catalogue
+#print axioms Paper2.HighTangle.ReceiverWitnessChains.replay_incidence
+#print axioms Paper2.HighTangle.receiver_obstruction_paths
+#print axioms Paper2.HighTangle.receiver_turtle_obstruction_paths
+#print axioms Paper2.HighTangle.receiver_replay_turtle
+#print axioms Paper2.HighTangle.ReceiverObstructionPaths.literalChains
+#print axioms Paper2.HighTangle.ReceiverObstructionPaths.replayForest
+#print axioms Paper2.HighTangle.ReceiverObstructionPaths.combed_forest
+#print axioms Paper2.HighTangle.receiver_obstruction_order_of_triples
+#print axioms Paper2.HighTangle.receiver_obstruction_order_of_enumeration
+#print axioms Paper2.HighTangle.receiver_transport_toe_circle
+#print axioms Paper2.HighTangle.receiver_registered_toe_crosses
+#print axioms Paper2.HighTangle.receiver_template_glue_cylinder
+#print axioms Paper2.HighTangle.receiver_join_compact_cylinder
+#print axioms Paper2.HighTangle.receiver_template_vertex_card
+#print axioms Paper2.HighTangle.receiver_fin_plane_drawing
+#print axioms Paper2.HighTangle.receiver_clockwise_transport_from_zero
+#print axioms Paper2.HighTangle.receiver_label_cylinder_neighborhood
+#print axioms Paper2.HighTangle.receiver_join_cylinder_of_near_bar
+#print axioms Paper2.HighTangle.receiver_polygonal_registration_of_matched_boundary
+#print axioms Paper2.HighTangle.receiver_polygonal_registration_of_cyclic_order
+#print axioms Paper2.HighTangle.receiver_registered_reference_cylinder_neighborhood
+#print axioms Paper2.HighTangle.receiver_cylinder_finish_index_order
+#print axioms Paper2.HighTangle.receiver_cylinder_relabelled_orientation
+#print axioms Paper2.HighTangle.receiver_reconstruct_obstruction
+#print axioms Paper2.HighTangle.receiver_guard_cycle_of_circuit
+#print axioms Paper2.HighTangle.receiver_gateway_bank
+#print axioms Paper2.HighTangle.receiver_gateway_slot_boundary
+#print axioms Paper2.HighTangle.receiver_gateway_polygonal_registration
+#print axioms Paper2.HighTangle.one_dispersed_in_cleared_cut
+#print axioms Paper2.HighTangle.theorem_4_9
 
 open Lean Elab Command in
 run_cmd do
@@ -1445,7 +1489,51 @@ run_cmd do
       ``Paper2.HighTangle.receiver_neighbor_of_strict_band_vertex,
       ``Paper2.HighTangle.receiver_comb_and_split_at_inward_ports,
       ``Paper2.HighTangle.receiver_plant_protected_catalogue,
-      ``Paper2.HighTangle.receiver_cut_component_ports_le] do
+      ``Paper2.HighTangle.receiver_cut_component_ports_le,
+      ``Paper2.HighTangle.indexed_path_segment_with_edges,
+      ``Paper2.HighTangle.ReceiverCutPieces.retains_junctions,
+      ``Paper2.HighTangle.ReceiverCutPieces.replay_matched,
+      ``Paper2.HighTangle.receiver_cut_exterior_forest,
+      ``Paper2.HighTangle.receiver_cut_below_drawn_graph,
+      ``Paper2.HighTangle.receiver_cut_below_new_collar,
+      ``Paper2.HighTangle.receiver_draw_cut_shore,
+      ``Paper2.HighTangle.receiver_draw_combed_shore,
+      ``Paper2.HighTangle.receiver_enumerate_cyclic_set,
+      ``Paper2.HighTangle.receiver_enumerate_toes,
+      ``Paper2.HighTangle.SphericalCut.cleared_core_in_apex_deletion,
+      ``Paper2.HighTangle.SphericalCut.cleared_core_in_apex_deletion_injective,
+      ``Paper2.HighTangle.receiver_selected_catalogue_in_host,
+      ``Paper2.HighTangle.receiver_realize_matched_catalogue,
+      ``Paper2.HighTangle.ReceiverWitnessChains.replay_incidence,
+      ``Paper2.HighTangle.receiver_obstruction_paths,
+      ``Paper2.HighTangle.receiver_turtle_obstruction_paths,
+      ``Paper2.HighTangle.receiver_replay_turtle,
+      ``Paper2.HighTangle.ReceiverObstructionPaths.literalChains,
+      ``Paper2.HighTangle.ReceiverObstructionPaths.replayForest,
+      ``Paper2.HighTangle.ReceiverObstructionPaths.combed_forest,
+      ``Paper2.HighTangle.receiver_obstruction_order_of_triples,
+      ``Paper2.HighTangle.receiver_obstruction_order_of_enumeration,
+      ``Paper2.HighTangle.receiver_transport_toe_circle,
+      ``Paper2.HighTangle.receiver_registered_toe_crosses,
+      ``Paper2.HighTangle.receiver_template_glue_cylinder,
+      ``Paper2.HighTangle.receiver_join_compact_cylinder,
+      ``Paper2.HighTangle.receiver_template_vertex_card,
+      ``Paper2.HighTangle.receiver_fin_plane_drawing,
+      ``Paper2.HighTangle.receiver_clockwise_transport_from_zero,
+      ``Paper2.HighTangle.receiver_label_cylinder_neighborhood,
+      ``Paper2.HighTangle.receiver_join_cylinder_of_near_bar,
+      ``Paper2.HighTangle.receiver_polygonal_registration_of_matched_boundary,
+      ``Paper2.HighTangle.receiver_polygonal_registration_of_cyclic_order,
+      ``Paper2.HighTangle.receiver_registered_reference_cylinder_neighborhood,
+      ``Paper2.HighTangle.receiver_cylinder_finish_index_order,
+      ``Paper2.HighTangle.receiver_cylinder_relabelled_orientation,
+      ``Paper2.HighTangle.receiver_reconstruct_obstruction,
+      ``Paper2.HighTangle.receiver_guard_cycle_of_circuit,
+      ``Paper2.HighTangle.receiver_gateway_bank,
+      ``Paper2.HighTangle.receiver_gateway_slot_boundary,
+      ``Paper2.HighTangle.receiver_gateway_polygonal_registration,
+      ``Paper2.HighTangle.one_dispersed_in_cleared_cut,
+      ``Paper2.HighTangle.theorem_4_9] do
     for axiomName in ← liftCoreM (collectAxioms theoremName) do
       unless allowed.contains axiomName do
         throwError m!"{theoremName} depends on disallowed axiom {axiomName}"

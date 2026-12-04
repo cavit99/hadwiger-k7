@@ -22,7 +22,7 @@ open Set SimpleGraph Graph GraphMinor GraphMinor.GM09 GraphMinor.GM09.PlanarNest
 variable {V S : Type} [TopologicalSpace S] [T2Space S]
 
 omit [T2Space S] in
-private theorem vertex_on_registered_rim {X R : Graph V (Sym2 V)} (Γ : GraphDrawing X S)
+theorem vertex_on_registered_rim {X R : Graph V (Sym2 V)} (Γ : GraphDrawing X S)
     (sub : R ≤ X) {v : X.vertexSet} :
     (Γ.iso.vertexEquiv v).val ∈ graphDrawingSubgraphU Γ R ↔ v.val ∈ R.vertexSet := by
   refine ⟨fun h => mem_vertexSet_of_graphDrawingVertexSet_subset_subgraphU Γ sub v.2 ?_,
@@ -224,7 +224,7 @@ theorem receiver_link_protected_disc_rims [Finite V] [Nonempty S] {G : SimpleGra
   · exact (stays i v hv).1 (mem_image_of_mem _ hi)
 
 omit [T2Space S] in
-private theorem receiver_vertex_of_agreeing_subgraph_traces {K X : Graph V (Sym2 V)}
+theorem receiver_vertex_of_agreeing_subgraph_traces {K X : Graph V (Sym2 V)}
     (Γ : GraphDrawing K S) (Δ : GraphDrawing X S) (sub : K ≤ X)
     (trace : ∀ R ≤ K, graphDrawingSubgraphU Δ R = graphDrawingSubgraphU Γ R)
     (v : K.vertexSet) :

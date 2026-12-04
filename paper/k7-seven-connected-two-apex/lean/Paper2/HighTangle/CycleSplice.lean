@@ -145,6 +145,19 @@ theorem indexed_path_segment {a b : V} (C : G.Walk a b) (hC : C.IsPath) {i j : �
   rw [Walk.isPath_def, walkSegment, Walk.support_copy]
   exact ((hC.take j).drop i).support_nodup
 
+/-- An indexed segment uses only edges of the original path. -/
+theorem indexed_path_segment_with_edges {a b : V} (C : G.Walk a b) (hC : C.IsPath) {i j : ℕ}
+    (hij : i ≤ j) (hj : j ≤ C.length) :
+    ∃ A : G.Walk (C.getVert i) (C.getVert j), A.IsPath ∧
+      walkVertices A = C.getVert '' Icc i j ∧ A.edgeSet ⊆ C.edgeSet := by
+  refine ⟨walkSegment C hij, ?_, walkSegment_vertices C hij hj, ?_⟩
+  · rw [Walk.isPath_def, walkSegment, Walk.support_copy]
+    exact ((hC.take j).drop i).support_nodup
+  · intro e he
+    change e ∈ (walkSegment C hij).edges at he
+    rw [walkSegment, Walk.edges_copy, Walk.edges_drop, Walk.edges_take] at he
+    exact List.mem_of_mem_take (List.mem_of_mem_drop he)
+
 /-- The increasing arc between two cycle positions keeps the relative
 indices of all its vertices. -/
 theorem indexed_cycle_arc {v : V} (C : G.Walk v v) (hC : C.IsCycle) {i j : ℕ}

@@ -60,7 +60,9 @@ theorem receiver_draw_chosen_truncation [Finite V] {G : SimpleGraph V}
       (∀ v : L.vertexSet, (joint.iso.vertexEquiv v).val = μ v.val) ∧
       ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧ MapsTo f P.Δ B ∧
       (∀ R ≤ K, graphDrawingSubgraphU joint R = graphDrawingSubgraphU inside R) ∧
-      (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) := by
+      (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) ∧
+      (∀ z ∈ graphDrawingSubgraphU joint N.G ∩ discBd B,
+        ∃ v ∈ E.Ω.bar, z ∈ graphDrawingVertexSet joint v) := by
   classical
   intro L
   obtain ⟨left, right, host, noCommon, shared, newRim, newV, newE, _, _⟩ :=
@@ -94,7 +96,7 @@ theorem receiver_draw_chosen_truncation [Finite V] {G : SimpleGraph V}
   have hV : K.vertexSet ∪ N.G.vertexSet = L.vertexSet := (vertexSet_subgraphUnion ..).symm
   have hEdges : K.edgeSet ∪ N.G.edgeSet = L.edgeSet := (edgeSet_subgraphUnion hK (nE.trans hE)).symm
   obtain ⟨_, joint, f, _, support, _, cont, inj, range, outerTrace, vertices, traceK,
-    traceN, g, invCont, inv⟩ := receiver_glue_registered_presentation_with_traces
+    traceN, traceRim, g, invCont, inv⟩ := receiver_glue_registered_presentation_with_traces
       inside P clean left right hV hEdges noCommon shared A disc drawn meet e registered align
   let D := f '' P.Δ₀
   have contained : D ⊆ B := image_subset_iff.2 (range.mono_left P.Δ₀_subset_Δ)
@@ -150,7 +152,7 @@ theorem receiver_draw_chosen_truncation [Finite V] {G : SimpleGraph V}
       (hψ _).trans ((congrArg f hy).trans (μPos ⟨y, N.bar₀_subset bars.2.1⟩).symm),
       (hψ _).trans ((congrArg f hz).trans (μPos ⟨z, N.bar₀_subset bars.2.2.1⟩).symm)⟩
   refine ⟨joint, f, ψ, μ, host, uHost, newV, newE, cutApart, newRim, hD, clear, orderU ▸ horder,
-    ?_, cont, inj, range, traceK, traceN⟩
+    ?_, cont, inj, range, traceK, traceN, fun z hz => by simpa only [orderN] using traceRim z hz⟩
   rintro ⟨v, hv⟩
   change _ = (if h : v ∈ L.vertexSet then (joint.iso.vertexEquiv ⟨v, h⟩).val
     else Classical.choice (inferInstance : Nonempty S))
@@ -209,7 +211,9 @@ theorem receiver_draw_nested_truncation [Finite V] {G : SimpleGraph V}
         (∀ v : L.vertexSet, (joint.iso.vertexEquiv v).val = μ v.val) ∧
         ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧ MapsTo f P.Δ B ∧
         (∀ R ≤ K, graphDrawingSubgraphU joint R = graphDrawingSubgraphU inside R) ∧
-        (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) := by
+        (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) ∧
+        (∀ z ∈ graphDrawingSubgraphU joint N.G ∩ discBd B,
+          ∃ v ∈ E.Ω.bar, z ∈ graphDrawingVertexSet joint v) := by
   obtain ⟨U, N, trunc, P, C, innerDisc, nest⟩ := nested
   obtain ⟨W, trunc', _, _, edgeApart⟩ := receiver_assign_truncation_edges_to_neighborhood trunc
   obtain ⟨P', ρ, _, innerImage, ρcont, ρinj, ρrange, clean, traces⟩ :=
@@ -217,7 +221,7 @@ theorem receiver_draw_nested_truncation [Finite V] {G : SimpleGraph V}
   have innerDisc' : IsClosedDisc P'.Δ₀ := innerImage.symm ▸
     (innerDisc.image_injOn (ρcont.mono P.Δ₀_subset_Δ) (ρinj.mono P.Δ₀_subset_Δ)).1
   obtain ⟨joint, f, ψ, μ, host, wHost, coverV, coverE, disj, overlap, cap, clear, horder,
-    pos, cont, inj, rng, traceK, traceN⟩ := receiver_draw_chosen_truncation surface degree trunc'
+    pos, cont, inj, rng, traceK, traceN, traceRim⟩ := receiver_draw_chosen_truncation surface degree trunc'
       edgeApart P' innerDisc' clean inside hK hE allV allE apart rim A disc drawn meet registered order
   have imageInner : (f ∘ ρ) '' P.Δ₀ = f '' P'.Δ₀ := by rw [innerImage, image_image]; rfl
   let ψ' : Circle ≃ₜ discBd ((f ∘ ρ) '' P.Δ₀) :=
@@ -225,7 +229,7 @@ theorem receiver_draw_nested_truncation [Finite V] {G : SimpleGraph V}
   have same (z : Circle) : (ψ' z).val = (ψ z).val := rfl
   refine ⟨W, N, P, C, joint, f ∘ ρ, ψ', μ, trunc', innerDisc, nest,
     host, wHost, coverV, coverE, disj, overlap, imageInner.symm ▸ cap, imageInner.symm ▸ clear,
-    ?_, pos, cont.comp ρcont ρrange, inj.comp ρinj ρrange, rng.comp ρrange, traceK, ?_⟩
+    ?_, pos, cont.comp ρcont ρrange, inj.comp ρinj ρrange, rng.comp ρrange, traceK, ?_, traceRim⟩
   · refine ⟨fun v hv => imageInner.symm ▸ horder.1 v hv, ?_⟩
     intro x y z cw
     obtain ⟨a, b, c, hab, hbc, hca, hx, hy, hz⟩ := horder.2 x y z cw
@@ -268,7 +272,13 @@ theorem receiver_draw_obstructed_truncation [Finite V] {G : SimpleGraph V}
         (∀ v ∈ U.Ω.bar, graphDrawingVertexSet drawing v ⊆ discBd A₀) ∧
         ContinuousOn f P.Δ ∧ InjOn f P.Δ ∧
         (∀ R ≤ K, graphDrawingSubgraphU drawing R = graphDrawingSubgraphU inside R) ∧
-        (∀ R ≤ N.G, graphDrawingSubgraphU drawing R = f '' graphDrawingSubgraphU P.Γ R) := by
+        (∀ R ≤ N.G, graphDrawingSubgraphU drawing R = f '' graphDrawingSubgraphU P.Γ R) ∧
+        (∀ z ∈ graphDrawingSubgraphU drawing N.G ∩ discBd A₀,
+          ∃ v ∈ U.Ω.bar, z ∈ graphDrawingVertexSet drawing v) ∧
+        ∃ (μ₀ : V → S) (ξ₀ : Circle ≃ₜ discBd A₀),
+          AgreesWithOArcHomeo μ₀ U.Ω (discBd A₀) ξ₀ ∧
+          (∀ v ∈ U.Ω.bar, graphDrawingVertexSet drawing v = {μ₀ v}) ∧
+          Disjoint (graphDrawingSubgraphU drawing L₀) (interior A₀) := by
   obtain ⟨first, clean, _, _⟩ := truncation.2.2.2.2.2.2.exists_clean
   have firstInner : IsClosedDisc first.Δ₀ := by
     rcases first.agrees_Δ₀ with ⟨_, empty⟩ | ⟨closed, _, _, _⟩
@@ -276,15 +286,16 @@ theorem receiver_draw_obstructed_truncation [Finite V] {G : SimpleGraph V}
       exact False.elim (Set.not_nonempty_empty (emptyU ▸ nonempty))
     · exact closed
   obtain ⟨middle, g, ξ, η, host₀, uHost, allV₀, allE₀, apart₀, rim₀, hA₀, empty, order₀, reg₀,
-    _, _, firstMaps, oldTrace, _⟩ := receiver_draw_chosen_truncation surface degree truncation edgeApart
+    _, _, firstMaps, oldTrace, _, _⟩ := receiver_draw_chosen_truncation surface degree truncation edgeApart
       first firstInner clean inside hK hE allV allE apart rim A disc drawn meet registered order
   let A₀ := g '' first.Δ₀
+  let L₀ := subgraphUnion (Graph.ofSimpleGraph G) K M.G
   have meet₀ : (interior A₀)ᶜ ∩ A₀ ⊆ discBd A₀ := by
     intro x hx
     rw [← GM14.IsClosedDisc.frontier_eq_discBd surface hA₀]
     exact ⟨subset_closure hx.2, hx.1⟩
   obtain ⟨W, N, P, C, joint, f, ψ, μ, truncated, _, nest, host, rest, allV', allE', _, rim', closed,
-    clear, order', loc, cont, inj, stays, middleTrace, nestTrace⟩ :=
+    clear, order', loc, cont, inj, stays, middleTrace, nestTrace, nestRim⟩ :=
       receiver_draw_nested_truncation surface degree nested middle host₀ uHost allV₀ allE₀ apart₀ rim₀
         (interior A₀)ᶜ hA₀ empty meet₀ reg₀ order₀
   have left := le_subgraphUnion_left hK (truncation.2.1.trans hE)
@@ -300,7 +311,7 @@ theorem receiver_draw_obstructed_truncation [Finite V] {G : SimpleGraph V}
     exact ((GM14.IsClosedDisc.frontier_eq_discBd surface disc).symm ▸ bd : x ∈ frontier B).2 (interior_mono sub h)
   refine ⟨W, N, P, C, joint, f, A₀, truncated, nest, left.trans middleL, collar,
     host, uHost, rest, allV', allE', rim', ?_, closed, clear, hA₀, sub, protectedSide, stays, ?_, cont, inj,
-    retained, nestTrace⟩
+    retained, nestTrace, nestRim, η, ξ, order₀, ?_, ?_⟩
   · intro v hv
     exact (loc v).symm ▸ discBd_subset _ (order'.1 _ (rim' ▸ ⟨v.2, hv⟩))
   · intro v hv
@@ -311,5 +322,13 @@ theorem receiver_draw_obstructed_truncation [Finite V] {G : SimpleGraph V}
       simpa [graphDrawingSubgraphU] using eq
     rw [hpoint, graphDrawingVertexSet_eq_singleton middle hv₀, singleton_subset_iff, reg₀ ⟨v, hv₀⟩]
     exact order₀.1 v hv
+  · intro v hv
+    have hv₀ := (show v ∈ L₀.vertexSet ∩ U.G.vertexSet from rim₀.symm ▸ hv).1
+    have hpoint : graphDrawingVertexSet joint v = graphDrawingVertexSet middle v := by
+      have eq := middleTrace (singleVertexSubgraph L₀ v) (singleVertexSubgraph_le hv₀)
+      simpa [graphDrawingSubgraphU] using eq
+    rw [hpoint, graphDrawingVertexSet_eq_singleton middle hv₀, reg₀ ⟨v, hv₀⟩]
+  · rw [middleTrace L₀ le_rfl]
+    exact disjoint_left.2 fun _ hx hi => empty (graphDrawingSubgraphU_subset_drawing_U middle L₀ hx) hi
 
 end Paper2.HighTangle

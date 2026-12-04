@@ -1,6 +1,17 @@
 module
 
 public import Paper2.HighTangle.ReceiverCutTemplate
+public import Paper2.HighTangle.ReceiverCutDrawing
+public import Paper2.HighTangle.ReceiverMatchedReplay
+public import Paper2.HighTangle.ReceiverObstructionChains
+public import Paper2.HighTangle.ReceiverCombedObstruction
+public import Paper2.HighTangle.ReceiverCompactCut
+public import Paper2.HighTangle.ReceiverReplayOrder
+public import Paper2.HighTangle.ReceiverToeGeometry
+public import Paper2.HighTangle.ReceiverReconstructedObstruction
+public import Paper2.HighTangle.ReceiverGatewayBank
+public import Paper2.HighTangle.ReceiverOneDispersed
+public import Paper2.HighTangle.ReceiverTemplateCylinder
 public import Paper2.HighTangle.AnchoredFan
 public import Paper2.HighTangle.AnnularBridgeComponent
 public import Paper2.HighTangle.AnnularCross
@@ -123,6 +134,7 @@ public import Paper2.HighTangle.ReceiverShellProtection
 public import Paper2.HighTangle.ReceiverManyClean
 public import Paper2.HighTangle.ReceiverModelBoundary
 public import Paper2.HighTangle.ReceiverModelGluing
+public import Paper2.HighTangle.ReceiverCatalogueMinor
 public import Paper2.HighTangle.ReceiverNestedCut
 public import Paper2.HighTangle.ReceiverManyCatalogue
 public import Paper2.HighTangle.ReceiverManyLayout

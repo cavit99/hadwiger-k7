@@ -2,6 +2,7 @@ module
 
 public import Paper2.HighTangle.ReceiverCatalogue
 public import Paper2.HighTangle.BoundaryAlignment
+public import Paper2.HighTangle.ReceiverBoundary
 import Paper2.HighTangle.WheelSubdivisionTransfer
 import GraphMinor.HP25.Embedding
 import GraphMinor.LRPlanarity.PolygonalizationMiddle
@@ -16,7 +17,7 @@ import Mathlib.Analysis.Convex.Topology
 
 namespace Paper2.HighTangle
 
-open Set Metric SimpleGraph GraphMinor.HP25 GraphMinor.Surface GraphMinor.LRPlanarity
+open Set Metric SimpleGraph GraphMinor.GM09 GraphMinor.HP25 GraphMinor.Surface GraphMinor.LRPlanarity
 
 /-- Use the vertex discs and radial tails from polygonalization, choosing
 the middle neighbourhoods inside the convex region. All original vertex
@@ -252,29 +253,23 @@ theorem receiver_polygonal_registration_of_topological_drawing {n q : ℕ}
     rw [same]
     exact register i v hv
 
-/-- Transport the topological drawing from any closed plane disc to the
-convex receiver disc. The two circle charts register the same ordered
-ports. Unused slots may occur anywhere on the receiver boundary. -/
-theorem receiver_polygonal_registration_of_ordered_disc {n q k : ℕ} {G : SimpleGraph (Fin n)}
+/-- Transport the topological drawing to the convex receiver disc along a
+boundary homeomorphism that sends the marked vertices to their slots. -/
+theorem receiver_polygonal_registration_of_matched_boundary {n q : ℕ} {G : SimpleGraph (Fin n)}
+    {I : Type}
     {A B : Set ℂ} (hA : IsClosedDisc A) (hB : IsClosedDisc B) (convex : Convex ℝ B)
     (drawing : PlaneEmbedding G univ) (slot : Fin q → ℂ) (ports : Fin q → Option (Fin n))
-    (mark : Fin k → Fin n) (gate : Fin k → Fin q)
+    (mark : I → Fin n) (gate : I → Fin q)
     (registered : ∀ i v, ports i = some v → ∃ j, gate j = i ∧ mark j = v)
     (inside : drawing.U ⊆ interior A ∪ range (fun j => drawing.pt (mark j)))
-    (α : Circle ≃ₜ discBd A) (β : Circle ≃ₜ discBd B) (s t : Fin k → ℝ)
-    (hs : StrictMono s) (ht : StrictMono t) (hs₀ : ∀ j, s j ∈ Ioo 0 1)
-    (ht₀ : ∀ j, t j ∈ Ioo 0 1)
-    (atSource : ∀ j, drawing.pt (mark j) = (α (ee (s j))).val)
-    (atTarget : ∀ j, slot (gate j) = (β (ee (t j))).val) :
+    (θ : discBd A ≃ₜ discBd B)
+    (atSource : ∀ j, drawing.pt (mark j) ∈ discBd A)
+    (atTarget : ∀ j, (θ ⟨drawing.pt (mark j), atSource j⟩).val = slot (gate j)) :
     HasPolygonalRegistration (interior B ∪ range slot) slot G ports := by
   have inDisc : drawing.U ⊆ A := by
     apply inside.trans (union_subset interior_subset ?_)
     rintro _ ⟨j, rfl⟩
-    change drawing.pt (mark j) ∈ A
-    rw [atSource]
-    exact discBd_subset A (α (ee (s j))).property
-  obtain ⟨σ, _, matchAngles⟩ := circle_match_ordered s t hs ht hs₀ ht₀
-  let θ := α.symm.trans (σ.trans β)
+    exact discBd_subset A (atSource j)
   obtain ⟨f, continuous, injective, maps, boundary⟩ := extend_disc_boundary_homeo hA hB θ
   have frontA : frontier A = discBd A :=
     (GraphMinor.Surface.subBd_eq_frontier A).symm.trans (subBd_eq_discBd_complex hA)
@@ -290,10 +285,8 @@ theorem receiver_polygonal_registration_of_ordered_disc {n q k : ℕ} {G : Simpl
     have hy := injective (discBd_subset A y.property) (interior_subset hx) eq
     have hfront : y.val ∈ frontier A := frontA.symm ▸ y.property
     exact hfront.2 (hy.symm ▸ hx)
-  have aligned (j : Fin k) : f (drawing.pt (mark j)) = slot (gate j) := by
-    rw [atSource, boundary]
-    change (β (σ (α.symm (α (ee (s j)))))).val = slot (gate j)
-    rw [α.symm_apply_apply, matchAngles, atTarget]
+  have aligned (j : I) : f (drawing.pt (mark j)) = slot (gate j) :=
+    (boundary ⟨drawing.pt (mark j), atSource j⟩).trans (atTarget j)
   obtain ⟨placed, points, image⟩ := plane_drawing_image drawing f (continuous.mono inDisc)
     (injective.mono inDisc)
   have positions (v : Fin n) : placed.pt v ∈ B := by
@@ -319,5 +312,50 @@ theorem receiver_polygonal_registration_of_ordered_disc {n q k : ℕ} {G : Simpl
     obtain ⟨j, hj, hmark⟩ := registered i v hv
     rw [← hmark, ← hj, same, points, Function.comp_apply]
     exact aligned j
+
+/-- Transport the topological drawing from any closed plane disc to the
+convex receiver disc. The two circle charts register the same ordered
+ports. Unused slots may occur anywhere on the receiver boundary. -/
+theorem receiver_polygonal_registration_of_ordered_disc {n q k : ℕ} {G : SimpleGraph (Fin n)}
+    {A B : Set ℂ} (hA : IsClosedDisc A) (hB : IsClosedDisc B) (convex : Convex ℝ B)
+    (drawing : PlaneEmbedding G univ) (slot : Fin q → ℂ) (ports : Fin q → Option (Fin n))
+    (mark : Fin k → Fin n) (gate : Fin k → Fin q)
+    (registered : ∀ i v, ports i = some v → ∃ j, gate j = i ∧ mark j = v)
+    (inside : drawing.U ⊆ interior A ∪ range (fun j => drawing.pt (mark j)))
+    (α : Circle ≃ₜ discBd A) (β : Circle ≃ₜ discBd B) (s t : Fin k → ℝ)
+    (hs : StrictMono s) (ht : StrictMono t) (hs₀ : ∀ j, s j ∈ Ioo 0 1)
+    (ht₀ : ∀ j, t j ∈ Ioo 0 1)
+    (atSource : ∀ j, drawing.pt (mark j) = (α (ee (s j))).val)
+    (atTarget : ∀ j, slot (gate j) = (β (ee (t j))).val) :
+    HasPolygonalRegistration (interior B ∪ range slot) slot G ports := by
+  obtain ⟨σ, _, matchAngles⟩ := circle_match_ordered s t hs ht hs₀ ht₀
+  let θ := α.symm.trans (σ.trans β)
+  have atBd (j : Fin k) : drawing.pt (mark j) ∈ discBd A := (atSource j).symm ▸ (α (ee (s j))).property
+  refine receiver_polygonal_registration_of_matched_boundary hA hB convex drawing slot ports mark gate
+    registered inside θ atBd (fun j => ?_)
+  have same : (⟨drawing.pt (mark j), atBd j⟩ : discBd A) = α (ee (s j)) := Subtype.ext (atSource j)
+  rw [same]
+  change (β (σ (α.symm (α (ee (s j)))))).val = slot (gate j)
+  rw [α.symm_apply_apply, matchAngles, atTarget]
+
+/-- Use the common cyclic order witnessed by the source marks and the
+destination slots. This also applies when there are fewer than three ports. -/
+theorem receiver_polygonal_registration_of_cyclic_order {n q : ℕ} {G : SimpleGraph (Fin n)}
+    {I : Type} {A B : Set ℂ} (hA : IsClosedDisc A) (hB : IsClosedDisc B) (convex : Convex ℝ B)
+    (drawing : PlaneEmbedding G univ) (slot : Fin q → ℂ) (ports : Fin q → Option (Fin n))
+    (mark : I ↪ Fin n) (gate : I ↪ Fin q) (distinctSlots : Function.Injective slot)
+    (registered : ∀ i v, ports i = some v → ∃ j, gate j = i ∧ mark j = v)
+    (inside : drawing.U ⊆ interior A ∪ range (fun j => drawing.pt (mark j)))
+    (Ω : CyclicPerm I) (all : Ω.bar = univ) (α : Circle ≃ₜ discBd A) (β : Circle ≃ₜ discBd B)
+    (source : AgreesWithOArcHomeo (drawing.pt ∘ mark) Ω (discBd A) α)
+    (target : AgreesWithOArcHomeo (slot ∘ gate) Ω (discBd B) β) :
+    HasPolygonalRegistration (interior B ∪ range slot) slot G ports := by
+  have sourceInj : Function.Injective (drawing.pt ∘ mark) := fun _ _ eq =>
+    mark.injective (drawing.injOn (mem_univ _) (mem_univ _) eq)
+  obtain ⟨θ, hθ⟩ := receiver_match_society_boundaries source target sourceInj.injOn
+    (distinctSlots.comp gate.injective).injOn
+  have markIn (i : I) : i ∈ Ω.bar := all.symm ▸ mem_univ i
+  exact receiver_polygonal_registration_of_matched_boundary hA hB convex drawing slot ports mark gate
+    registered inside θ (fun i => source.1 i (markIn i)) (fun i => hθ i (markIn i))
 
 end Paper2.HighTangle

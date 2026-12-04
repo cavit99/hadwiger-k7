@@ -35,8 +35,9 @@ theorem receiver_comb_chain_family (gst : GST2022_middleFive) (k : ℕ) :
             (∀ i, (W i).IsPath) ∧ (∀ i ∉ active, W i = P i) ∧
             (∀ i, walkVertices (W i) ∩ (range a ∪ range b) = {a i, b i}) ∧
             (∀ i j, i ≠ j → walkVertices (W i) ∩ walkVertices (W j) ⊆ {a i, b i} ∩ {a j, b j}) ∧
-            A.image (⨆ i, (W i).toSubgraph) ∩ A.middleFive (hp₀.trans hp) ⊆
-              ⋃ j, A.image (A.rail j).toSubgraph := by
+            (A.image (⨆ i, (W i).toSubgraph) ∩ A.middleFive (hp₀.trans hp) ⊆
+              ⋃ j, A.image (A.rail j).toSubgraph) ∧
+            (⨆ i, (W i).toSubgraph) ≤ (⨆ i, (P i).toSubgraph) ⊔ A.compass := by
   obtain ⟨p₀, q₀, hp₀, hq₀, comb⟩ := receiver_comb_stripped_chains gst k
   refine ⟨p₀, q₀, hp₀, hq₀, ?_⟩
   intro I V _ _ G p q hp hq A a b P size simple ne meet outside active frozen padded
@@ -84,7 +85,7 @@ theorem receiver_comb_chain_family (gst : GST2022_middleFive) (k : ℕ) :
   have limits (i : active) : 1 ≤ (P i.val).length - 1 ∧ (P i.val).length - 1 ≤ (P i.val).length := by
     have := length i
     omega
-  choose Q path support using fun i : active => indexed_path_segment (P i.val) (simple i.val)
+  choose Q path support qEdges using fun i : active => indexed_path_segment_with_edges (P i.val) (simple i.val)
     (limits i).1 (limits i).2
   have qIn (i : active) {v : V} (h : v ∈ (Q i).support) :
       ∃ n : ℕ, 0 < n ∧ n < (P i.val).length ∧ (P i.val).getVert n = v := by
@@ -155,7 +156,7 @@ theorem receiver_comb_chain_family (gst : GST2022_middleFive) (k : ℕ) :
     rw [show (P (e.symm x).val).length - 1 + 1 = (P (e.symm x).val).length by omega,
       Walk.getVert_length] at h
     exact h
-  obtain ⟨R, U, _, _, belt, pathU, supportU, avoidU, _, edgeU⟩ :=
+  obtain ⟨R, U, _, carried, belt, pathU, supportU, avoidU, _, edgeU, uEdges⟩ :=
     comb hp hq A L sizeX disjointXY outsideXY J F outsideJF outsideL
       (a ∘ Subtype.val ∘ e.symm) (b ∘ Subtype.val ∘ e.symm)
       (fun i => Or.inl (mem_range_self (e.symm i).val)) (fun i => Or.inr (mem_range_self (e.symm i).val))
@@ -202,7 +203,7 @@ theorem receiver_comb_chain_family (gst : GST2022_middleFive) (k : ℕ) :
     · exact (avoidU _ _ (fresh j hj hx.2) (Or.inr (mem_iUnion.2 ⟨⟨i, hi⟩,
         (dite_eq_right hi : W i = P i) ▸ hx.1⟩))).elim
     · exact meet i j hij ⟨(dite_eq_right hi : W i = P i) ▸ hx.1, (dite_eq_right hj : W j = P j) ▸ hx.2⟩
-  refine ⟨W, ?_, fun i hi => dite_eq_right hi, endpoints, pair, ?_⟩
+  refine ⟨W, ?_, fun i hi => dite_eq_right hi, endpoints, pair, ?_, ?_⟩
   · intro i
     by_cases hi : i ∈ active
     · have h : (lifted i hi).IsPath := (Walk.isPath_copy _ _ _).2 (pathU (e ⟨i, hi⟩))
@@ -235,5 +236,50 @@ theorem receiver_comb_chain_family (gst : GST2022_middleFive) (k : ℕ) :
           ⟨⟨Subgraph.iSup_adj.2 ⟨e ⟨i, hi⟩, new⟩, eA⟩, onLine⟩⟩⟩)
       · have hs := Walk.mem_support_of_adj_toSubgraph ei
         exact (disjoint_left.1 (frozen i hi) ((dite_eq_right hi : W i = P i) ▸ hs) (A.compass.edge_vert eA)).elim
+  · refine iSup_le fun i => ?_
+    by_cases hi : i ∈ active
+    · let j := e ⟨i, hi⟩
+      have endEq : (e.symm j).val = i := congrArg (fun x : active => x.val) (e.symm_apply_apply ⟨i, hi⟩)
+      refine (Walk.toSubgraph_le_iff ((W i).not_nil_of_ne (ne i))).2 fun ed hed => ?_
+      by_cases hc : ed ∈ A.compass.edgeSet
+      · exact Subgraph.edgeSet_mono le_sup_right hc
+      have hu : ed ∈ (U j).edgeSet := by
+        change ed ∈ (W i).edges at hed
+        change ed ∈ (U j).edges
+        simpa only [W, dite_eq_left hi, lifted, j, Walk.edges_copy] using hed
+      have old : ed ∈ (⨆ i, (P i).toSubgraph).edgeSet := by
+        rcases uEdges j ed hu with h | h | h
+        · have hs := (carried ⟨Subgraph.edgeSet_mono
+              (le_iSup (fun k : X => (R.walk k).toSubgraph) j)
+              (Walk.edgeSet_toSubgraph _ ▸ h), hc⟩).1
+          rw [SourceLinkage.carrier, Subgraph.edgeSet_iSup] at hs
+          obtain ⟨k, hk⟩ := mem_iUnion.1 hs
+          have onQ : ed ∈ (Q (e.symm k)).edgeSet := by
+            rw [Walk.edgeSet_toSubgraph] at hk
+            change ed ∈ ((Q (e.symm k)).copy (f_eq k) rfl).edges at hk
+            change ed ∈ (Q (e.symm k)).edges
+            simpa only [Walk.edges_copy] using hk
+          exact Subgraph.edgeSet_mono (le_iSup (fun i => (P i).toSubgraph) (e.symm k).val)
+            (Walk.edgeSet_toSubgraph _ ▸ qEdges (e.symm k) onQ)
+        · have h' : ed = s(a i, (P i).getVert 1) := by
+            rw [← f_eq j] at h
+            change ed = s(a (e.symm j).val, (P (e.symm j).val).getVert 1) at h
+            exact h.trans (congrArg (fun k : I => s(a k, (P k).getVert 1)) endEq)
+          exact Subgraph.edgeSet_mono (le_iSup (fun i => (P i).toSubgraph) i)
+            (h'.symm ▸ Subgraph.mem_edgeSet.2
+              (show (P i).toSubgraph.Adj (a i) ((P i).getVert 1) by
+                simpa only [Walk.getVert_zero, Nat.zero_add] using
+                  (P i).toSubgraph_adj_getVert (i := 0) (by have := padded i hi; omega)))
+        · have h' : ed = s((P i).getVert ((P i).length - 1), b i) := by
+            change ed = s((P (e.symm j).val).getVert ((P (e.symm j).val).length - 1), b (e.symm j).val) at h
+            exact h.trans (congrArg (fun k : I => s((P k).getVert ((P k).length - 1), b k)) endEq)
+          have he := (P i).toSubgraph_adj_getVert (i := (P i).length - 1) (by have := padded i hi; omega)
+          rw [Nat.sub_add_cancel (show 1 ≤ (P i).length by have := padded i hi; omega),
+            Walk.getVert_length] at he
+          exact Subgraph.edgeSet_mono (le_iSup (fun i => (P i).toSubgraph) i)
+            (h'.symm ▸ Subgraph.mem_edgeSet.2 he)
+      exact Subgraph.edgeSet_mono le_sup_left old
+    · rw [show W i = P i from dite_eq_right hi]
+      exact (le_iSup (fun i => (P i).toSubgraph) i).trans le_sup_left
 
 end Paper2.HighTangle

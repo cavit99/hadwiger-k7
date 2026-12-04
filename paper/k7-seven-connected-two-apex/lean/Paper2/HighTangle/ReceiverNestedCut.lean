@@ -346,9 +346,14 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
         f u ∈ K.vertexSet \ E.G.vertexSet) ∧
       (∀ u (hu : f u ∈ K.vertexSet), (Γ.iso.vertexEquiv ⟨f u, hu⟩).val = cut.coreDrawing.vertexPoint u) ∧
       (∀ ⦃e u v⦄, u ∈ K.vertexSet \ E.G.vertexSet → (Graph.ofSimpleGraph G).IsLink e u v → K.IsLink e u v) ∧
-      ∀ {u : cut.coreVertices} (W : cut.coreGraph.Walk u u), W.IsCycle → cut.coreDrawing.walkTrace W ⊆ A →
+      (∀ {u : cut.coreVertices} (W : cut.coreGraph.Walk u u), W.IsCycle → cut.coreDrawing.walkTrace W ⊆ A →
         ∃ R, IsGraphCircuit K R ∧ graphDrawingSubgraphU Γ R = cut.coreDrawing.walkTrace W ∧
-          R.vertexSet = f '' {v | v ∈ W.support} := by
+          R.vertexSet = f '' {v | v ∈ W.support}) ∧
+      ∀ ⦃u v : cut.coreVertices⦄ (e : cut.coreGraph.Adj u v),
+        closure (cut.coreDrawing.edge ⟨s(u, v), e⟩).val ⊆ A →
+        ∃ h : K.IsLink s(f u, f v) (f u) (f v),
+          closure (Γ.iso.edgeEquiv ⟨s(f u, f v), h.edge_mem⟩).val =
+            closure (cut.coreDrawing.edge ⟨s(u, v), e⟩).val := by
   intro V G O
   let : Nonempty cut.coreVertices := ⟨x⟩
   have sub := inside.trans interior_subset
@@ -393,7 +398,7 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
   obtain ⟨discO, bdO⟩ := sphere_exterior_disc sphereSpace_isClosedSurface sphereSpace_isSphere hA
   let ν := cut.coreDrawing.vertexPoint ∘ Function.invFun f
   refine ⟨L.portion, E, Γ, ν, φ, f, hK, eHost, meetV, allV, allE, apart, discO, ?_, ?_, ?_, order, nest, hf,
-    ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_⟩
   · rw [supp]
     rintro _ ⟨w, hw, rfl⟩
     exact L.drawing_inside hw
@@ -442,5 +447,12 @@ theorem SphericalCut.receiver_nested_exterior_after_clearing
       have label : (⟨e.val, e.2⟩ : ((Graph.ofSimpleGraph L.graph).induce L.vertices).edgeSet) =
         ⟨s(f v', f w'), h'.edge_mem⟩ := Subtype.ext same
       exact ⟨t, same.symm, (congrArg (fun z => closure (Γ.iso.edgeEquiv z).val) label).trans eq⟩
+
+  · intro u v e stay
+    let link := L.portion_link e stay
+    refine ⟨link, ?_⟩
+    have registered := edge _ _ link
+    rw [L.line_position u v e, image_preimage_eq_of_subset (stay.trans L.disc_in_range)] at registered
+    exact registered
 
 end Paper2.HighTangle

@@ -44,8 +44,10 @@ theorem receiver_comb_stripped_chains (gst : GST2022_middleFive) (k : ℕ) :
           (∀ i w, w ∈ (R.walk i).support → w ∉ J ∪ F) ∧
           (∀ i j, i ≠ j → ∀ w, w ∈ (Q i).support → w ∈ (Q j).support →
             (w = first i ∨ w = last i) ∧ (w = first j ∨ w = last j)) ∧
-          ∀ i ⦃u v⦄, (Q i).toSubgraph.Adj u v → u ∉ J → v ∉ J →
-            (R.walk i).toSubgraph.Adj u v := by
+          (∀ i ⦃u v⦄, (Q i).toSubgraph.Adj u v → u ∉ J → v ∉ J →
+            (R.walk i).toSubgraph.Adj u v) ∧
+          ∀ i e, e ∈ (Q i).edgeSet →
+            e ∈ (R.walk i).edgeSet ∨ e = s(first i, i.val) ∨ e = s(L.finish i, last i) := by
   obtain ⟨p₀, q₀, hp₀, hq₀, hcomb⟩ := gst k
   refine ⟨p₀, q₀, hp₀, hq₀, ?_⟩
   intro V _ G p q hp hq A X Y L size apart outside J F avoidCompass avoidOld first last firstJ lastJ
@@ -69,7 +71,7 @@ theorem receiver_comb_stripped_chains (gst : GST2022_middleFive) (k : ℕ) :
     change w ∈ ((Walk.cons (firstEdge i) (R.walk i)).concat (tailEdge i)).support ↔ _
     rw [Walk.support_concat, List.mem_append, Walk.support_cons, List.mem_cons, List.mem_singleton]
     tauto
-  refine ⟨R, Q, hr, hedges, hbelt, simple, support, avoids, ?_, ?_⟩
+  refine ⟨R, Q, hr, hedges, hbelt, simple, support, avoids, ?_, ?_, ?_⟩
   · intro i j h w hi hj
     have step {i j : X} (h : i ≠ j) (hi : w ∈ (Q i).support) (hj : w ∈ (Q j).support) :
         w = first i ∨ w = last i := by
@@ -93,5 +95,13 @@ theorem receiver_comb_stripped_chains (gst : GST2022_middleFive) (k : ℕ) :
     · rcases Sym2.eq_iff.1 finish with ⟨_, eq⟩ | ⟨_, eq⟩
       · exact (hv (eq ▸ lastJ i)).elim
       · exact (hu (eq ▸ lastJ i)).elim
+  · intro i e he
+    change e ∈ ((Walk.cons (firstEdge i) (R.walk i)).concat (tailEdge i)).edges at he
+    rw [Walk.edges_concat, Walk.edges_cons, List.concat_eq_append, List.mem_append,
+      List.mem_cons, List.mem_singleton] at he
+    rcases he with (h | h) | h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (h.trans (congrArg (fun v => s(v, last i)) (congrFun hr i))))
 
 end Paper2.HighTangle

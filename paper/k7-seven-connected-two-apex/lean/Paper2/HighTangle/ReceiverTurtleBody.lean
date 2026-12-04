@@ -15,7 +15,7 @@ variable {V E : Type}
 /-- The body of a registered turtle is either two disjoint paths or a
 path with one arm attached. In the latter case both body ends can still
 be reached through paths from the first allowed start. -/
-theorem receiver_turtle_body_disjoint_or_fork (S : Society V E)
+theorem receiver_turtle_body_disjoint_or_retained_fork (S : Society V E)
     (u v : Fin 3 → V) (P : Fin 2 → Graph V E) (L : Graph V E) (Z : Set V)
     (a b : Fin 2 → V) (Q : Fin 2 → Graph V E)
     (order : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
@@ -27,7 +27,8 @@ theorem receiver_turtle_body_disjoint_or_fork (S : Society V E)
     Disjoint V(Q 0) V(Q 1) ∨
     ∃ (c : V) (R T : Graph V E), R ≤ Q 1 ∧ IsGraphPathWithEnds S.G R c (b 1) ∧
       V(Q 0) ∩ V(R) = {c} ∧ T ≤ subgraphUnion S.G (Q 0) R ∧ IsGraphPathWithEnds S.G T (a 0) (b 1) ∧
-      Disjoint (V(T) \ {a 0, b 1}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar) := by
+      Disjoint (V(T) \ {a 0, b 1}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar) ∧
+      c ≠ b 0 ∧ Disjoint (V(R) \ {c, b 1}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar) := by
   classical
   by_cases h : Disjoint V(Q 0) V(Q 1)
   · exact Or.inl h
@@ -77,7 +78,27 @@ theorem receiver_turtle_body_disjoint_or_fork (S : Society V E)
     · exact Or.inr ((S.Ω.interval_subset_bar _ _) (h.resolve_left (fun e => (hends 0).2 (e.elim Or.inr Or.inl))))
   have hcF : a 1 ∈ F := Or.inr ((S.Ω.interval_subset_bar _ _) (hQ 1).1.1)
   have hne : b 0 ≠ a 1 := fun e => endOutside (e.symm ▸ (hQ 1).1.1)
-  exact receiver_prune_intersecting_turtle_body (hQ 0).2.1 (hQ 1).2.1
+  exact receiver_prune_intersecting_turtle_body_arm (hQ 0).2.1 (hQ 1).2.1
     (Set.not_disjoint_iff_nonempty_inter.1 h) F hbF hcF hne hd (hQ 0).2.2 (hQ 1).2.2
+
+/-- The retained body paths either have separate starts or share the
+first start through their single fork. -/
+theorem receiver_turtle_body_disjoint_or_fork (S : Society V E)
+    (u v : Fin 3 → V) (P : Fin 2 → Graph V E) (L : Graph V E) (Z : Set V)
+    (a b : Fin 2 → V) (Q : Fin 2 → Graph V E)
+    (order : S.Ω.IsClockwiseSeq [u 0, u 1, v 0, v 1, u 2, v 2])
+    (hP₀ : IsBump S (P 0) (u 0) (v 0)) (hP₁ : IsBump S (P 1) (u 1) (v 1))
+    (hends : ∀ i, b i ∈ (V(P 0) ∪ V(P 1) ∪ closedSocietyInterval S.Ω (v 2) (u 2)) \ {u 2, v 2})
+    (hd : b 0 ≠ b 1)
+    (hQ : ∀ i, a i ∈ S.Ω.interval (u 2) (v 2) \ Z ∧ IsGraphPathWithEnds S.G (Q i) (a i) (b i) ∧
+      Disjoint (V(Q i) \ {a i, b i}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar)) :
+    Disjoint V(Q 0) V(Q 1) ∨
+    ∃ (c : V) (R T : Graph V E), R ≤ Q 1 ∧ IsGraphPathWithEnds S.G R c (b 1) ∧
+      V(Q 0) ∩ V(R) = {c} ∧ T ≤ subgraphUnion S.G (Q 0) R ∧ IsGraphPathWithEnds S.G T (a 0) (b 1) ∧
+      Disjoint (V(T) \ {a 0, b 1}) (V(P 0) ∪ V(P 1) ∪ V(L) ∪ S.Ω.bar) := by
+  rcases receiver_turtle_body_disjoint_or_retained_fork S u v P L Z a b Q order hP₀ hP₁ hends hd hQ with
+    h | ⟨c, R, T, sub, path, inter, cover, reaches, avoid, _, _⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨c, R, T, sub, path, inter, cover, reaches, avoid⟩
 
 end Paper2.HighTangle

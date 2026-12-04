@@ -26,10 +26,13 @@ structure ReceiverWitnessChains [Fintype I] (P : I → Graph V E) (a b : I → V
   last : index → V
   path : ∀ j, IsGraphPathWithEnds (P (parent j)) (chain j) (first j) (last j)
   nontrivial : ∀ j, first j ≠ last j
+  endLabels : ∀ j, first j ∈ marks (parent j) ∪ {a (parent j), b (parent j)} ∧
+    last j ∈ marks (parent j) ∪ {a (parent j), b (parent j)}
   inside : ∀ j, (chain j).vertexSet ∩ (marks (parent j) ∪ {a (parent j), b (parent j)}) ⊆
     {first j, last j}
   meetings : ∀ j k, j ≠ k → (chain j).vertexSet ∩ (chain k).vertexSet ⊆
     {first j, last j} ∩ {first k, last k}
+  edgeApartWithinParent : ∀ j k, j ≠ k → parent j = parent k → Disjoint (chain j).edgeSet (chain k).edgeSet
   vertices : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (chain j).vertexSet) = (P i).vertexSet
   edges : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (chain j).edgeSet) = (P i).edgeSet
   count : Nat.card index ≤ ∑ i, ((marks i).ncard + 1)
@@ -72,13 +75,17 @@ theorem receiver_witness_chains [Finite V] [Fintype I] {G : Graph V E}
       exact mem_iUnion.2 ⟨⟨i, j⟩, mem_iUnion.2 ⟨rfl, hx⟩⟩
   refine ⟨⟨J, inferInstance, Sigma.fst, chain, (fun j => (R j.1).first j.2),
     (fun j => (R j.1).last j.2), (fun j => (R j.1).path j.2),
-    (fun j => (R j.1).nontrivial j.2), (fun j => (R j.1).inside j.2), ?_, ?_, ?_, ?_, ?_⟩⟩
+    (fun j => (R j.1).nontrivial j.2), (fun j => (R j.1).end_labels j.2),
+    (fun j => (R j.1).inside j.2), ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · rintro ⟨i, j⟩ ⟨k, l⟩ h x ⟨hx, hx'⟩
     by_cases eq : i = k
     · subst k
       exact (R i).meetings j l (fun e => h (congrArg (Sigma.mk i) e)) ⟨hx, hx'⟩
     · obtain ⟨hleft, hright⟩ := meet i k eq ⟨hc ⟨i, j⟩ hx, hc ⟨k, l⟩ hx'⟩
       exact ⟨(R i).inside j ⟨hx, hleft⟩, (R k).inside l ⟨hx', hright⟩⟩
+  · rintro ⟨i, j⟩ ⟨k, l⟩ h (eq : i = k)
+    subst k
+    exact (R i).edgeApart (fun e => h (congrArg (Sigma.mk i) e))
   · intro i
     exact (union (fun j => (chain j).vertexSet) i).trans (R i).vertices
   · intro i

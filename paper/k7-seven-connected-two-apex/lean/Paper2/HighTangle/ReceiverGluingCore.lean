@@ -55,6 +55,8 @@ theorem receiver_glue_registered_presentation_with_traces {K J : Graph V E} {N :
         f (vertexPt P.Γ v.val)) ∧
       (∀ R ≤ K, graphDrawingSubgraphU joint R = graphDrawingSubgraphU inside R) ∧
       (∀ R ≤ N.G, graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R) ∧
+      (∀ z ∈ graphDrawingSubgraphU joint N.G ∩ discBd B,
+        ∃ v ∈ N.Ω.bar, z ∈ graphDrawingVertexSet joint v) ∧
       ∃ g : S → EuclideanPlane, ContinuousOn g B ∧ LeftInvOn g f P.Δ := by
   classical
   have νinj : InjOn ν V(K) := by
@@ -148,19 +150,28 @@ theorem receiver_glue_registered_presentation_with_traces {K J : Graph V E} {N :
   have noArc {G : Graph V E} (Γ : GraphDrawing G S) {e : E} (h : e ∉ E(G)) :
       graphDrawingEdgeSet Γ e = ∅ := by
     simp [graphDrawingEdgeSet, h]
-  refine ⟨outside, joint, f, hout_B, hj, inPos, hc, f_inj, hf, hout,
-    fun v => (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (τN v.val v.2), ?_, ?_, ?_⟩
-  · intro R hR
-    apply receiver_trace_eq_of_arc_eq joint inside (hR.trans hK) hR
-      (fun v => inPos ⟨v.val, hR.vertexSet_mono v.2⟩)
-    intro e heR
-    rw [hjedges e, noArc outside (disjoint_left.1 hd (hR.edgeSet_mono heR)), union_empty]
-  · intro R hR
+  have traceN (R : Graph V E) (hR : R ≤ N.G) :
+      graphDrawingSubgraphU joint R = f '' graphDrawingSubgraphU P.Γ R := by
     rw [← hout_trace R]
     apply receiver_trace_eq_of_arc_eq joint outside (hR.trans hN) hR
       (fun v => outPos ⟨v.val, hR.vertexSet_mono v.2⟩)
     intro e heR
     rw [hjedges e, noArc inside (disjoint_right.1 hd (hR.edgeSet_mono heR)), empty_union]
+  refine ⟨outside, joint, f, hout_B, hj, inPos, hc, f_inj, hf, hout,
+    fun v => (hjregister ⟨v.val, hN.vertexSet_mono v.2⟩).trans (τN v.val v.2), ?_, traceN, ?_, ?_⟩
+  · intro R hR
+    apply receiver_trace_eq_of_arc_eq joint inside (hR.trans hK) hR
+      (fun v => inPos ⟨v.val, hR.vertexSet_mono v.2⟩)
+    intro e heR
+    rw [hjedges e, noArc outside (disjoint_left.1 hd (hR.edgeSet_mono heR)), union_empty]
+  · rintro z ⟨hz, hb⟩
+    have hz' : z ∈ outside.drawing.U := hout.symm ▸ image_mono
+      (graphDrawingSubgraphU_subset_drawing_U P.Γ N.G) (traceN N.G le_rfl ▸ hz)
+    obtain ⟨v, hv, eq⟩ := hout_bd hz' hb
+    let hvJ := hK.vertexSet_mono (bar_K hv)
+    refine ⟨v, hv, ?_⟩
+    rw [graphDrawingVertexSet_eq_singleton joint hvJ, mem_singleton_iff]
+    exact eq.symm.trans (((inPos ⟨v, bar_K hv⟩).trans (hregister ⟨v, bar_K hv⟩)).symm)
   · let g (x : S) : EuclideanPlane := if hx : x ∈ B then (F.symm ⟨x, hx⟩).val else 0
     have gval (x : B) : g x.val = (F.symm x).val := dite_eq_left x.2
     refine ⟨g, ?_, ?_⟩

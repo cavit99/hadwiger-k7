@@ -84,6 +84,8 @@ structure ReceiverCutPieces {a b : I → V} (W : ∀ i, G.Walk (a i) (b i))
   edges : ∀ i, (⋃ j, ⋃ (_ : parent j = i), (walk j).edgeSet) = (W i).edgeSet
   shore : ∀ j, (walk j).toSubgraph ≤ out ∨ (walk j).toSubgraph ≤ inside
   noInteriorPort : ∀ j, walkVertices (walk j) ∩ ports ⊆ {first j, last j}
+  noInteriorMarked : ∀ j, walkVertices (walk j) ∩ (ports ∪ {a (parent j), b (parent j)}) ⊆
+    {first j, last j}
   count : Nat.card index ≤ Nat.card I + ports.ncard
   replay : ∀ {U F : Type} (H : Graph U F) (f : V → U), InjOn f (ports ∪ (range a ∪ range b)) →
     ∀ Q : index → Graph U F,
@@ -93,6 +95,26 @@ structure ReceiverCutPieces {a b : I → V} (W : ∀ i, G.Walk (a i) (b i))
     ∀ i, ∃ R, IsGraphPathWithEnds H R (f (a i)) (f (b i)) ∧
       R.vertexSet = (⋃ j, ⋃ (_ : parent j = i), (Q j).vertexSet) ∧
       R.edgeSet = (⋃ j, ⋃ (_ : parent j = i), (Q j).edgeSet)
+
+/-- Every original junction is retained on one of the two shores.
+An inward junction appears among the labels of the compact witnesses. -/
+theorem ReceiverCutPieces.retains_junctions {a b : I → V} {W : ∀ i, G.Walk (a i) (b i)}
+    {out inner : G.Subgraph} {ports : Set V} (C : ReceiverCutPieces W out inner ports)
+    {X : Set V}
+    (compact : ∀ j, (C.walk j).toSubgraph ≤ inner → C.first j ∈ X ∧ C.last j ∈ X) :
+    range a ∪ range b ⊆ out.verts ∪ X := by
+  intro x hx
+  obtain ⟨i, xOn, marked⟩ : ∃ i, x ∈ walkVertices (W i) ∧ x ∈ ({a i, b i} : Set V) := by
+    rcases hx with ⟨i, rfl⟩ | ⟨i, rfl⟩
+    · exact ⟨i, (W i).start_mem_support, Or.inl rfl⟩
+    · exact ⟨i, (W i).end_mem_support, Or.inr rfl⟩
+  obtain ⟨j, hj⟩ := mem_iUnion.1 ((C.vertices i).symm ▸ xOn)
+  obtain ⟨eq, hOn⟩ := mem_iUnion.1 hj
+  rcases C.shore j with h | h
+  · exact Or.inl (h.1 ((C.walk j).mem_verts_toSubgraph.2 hOn))
+  · have ends := compact j h
+    exact Or.inr ((C.noInteriorMarked j ⟨hOn, Or.inr (eq ▸ marked)⟩).elim
+      (fun e => e.symm ▸ ends.1) (fun e => e.symm ▸ ends.2))
 
 /-- Split the actual combed paths at the active ports. Since the ports
 avoid the original junctions, each adds at most one piece in total. -/
@@ -150,7 +172,8 @@ theorem receiver_split_combed_witness [Finite I] [Finite V] {a b : I → V}
       (hm : v ∈ ports ∪ {a j.1, b j.1}) : v ∈ ({first j, last j} : Set V) :=
     (R j.1).inside j.2 ⟨qv j ▸ hv, hm.imp (fun h => ⟨(below j).vertexSet_mono (qv j ▸ hv), h⟩) id⟩
   refine ⟨⟨J, inferInstance, Sigma.fst, first, last, Q, simple, (fun j => (R j.1).nontrivial j.2),
-    ?_, ?_, ?_, ?_, ?_, ?_, (fun j _ h => marked j h.1 (Or.inl h.2)), ?_, ?_⟩⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, (fun j _ h => marked j h.1 (Or.inl h.2)),
+    (fun j _ h => marked j h.1 h.2), ?_, ?_⟩⟩
   · intro j
     exact ((R j.1).end_labels j.2).imp (fun h => h.imp And.right id) (fun h => h.imp And.right id)
   · intro j k h v hv

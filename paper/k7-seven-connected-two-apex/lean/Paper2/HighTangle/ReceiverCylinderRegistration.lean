@@ -1,8 +1,11 @@
 module
 
 public import Paper2.HighTangle.ReceiverCylinderDrawing
+public import Paper2.HighTangle.ReceiverCylinderRings
 public import Paper2.HighTangle.RegisteredBoundary
 import GraphMinor.GM06.Section4Subarc
+import GraphMinor.GM09.Section9
+import GraphMinor.GM14.AnnulusRural
 import GraphMinor.GM16.RectangularLines
 import GraphMinor.GM16.LineImageEmbedding
 import GraphMinor.HP25.GlueTools
@@ -13,9 +16,10 @@ import GraphMinor.Surface.PushOff
 
 namespace Paper2.HighTangle
 
-open Set SimpleGraph GraphMinor GraphMinor.GM16 GraphMinor.HP25 GraphMinor.Surface
+open Set SimpleGraph GraphMinor GraphMinor.GM09 GraphMinor.GM16 GraphMinor.HP25 GraphMinor.Surface
 
-private theorem receiver_cross_along_boundary_line {F L : Set ℂ} {a b c d : ℂ}
+/-- Points on opposite open arcs of a circle cut at two points alternate. -/
+theorem receiver_cross_along_boundary_line {F L : Set ℂ} {a b c d : ℂ}
     (circle : IsOArc F) (line : IsLineWithEnds L a c) (sub : L ⊆ F)
     (hb : b ∈ L \ {a, c}) (hd : d ∈ F) (outside : d ∉ L) : PairsCrossOn F a c b d := by
   obtain ⟨f, g, arcs, hf, h0, h1, cover⟩ := exists_arcs_of_line circle line sub
@@ -109,6 +113,119 @@ theorem receiver_cylinder_toe_alternation (r k : ℕ) (i j l : Fin (k + 3))
     exact (order hjl).not_ge le
   exact receiver_cross_along_boundary_line disc.1.isOArc_discBd line sub hiL
     (disc.2.symm ▸ receiver_cylinder_toe_on_rim r q l) outside
+
+noncomputable def receiverCylinderFinishPoint (r : ℕ) {q : ℕ} (i : Fin q) : ℂ :=
+  receiverComplexCoordinates (rectangularGridPoint (receiverCylinderFinish r i))
+
+/-- The rail finishes alternate in their literal index order on the innermost ring. -/
+theorem receiver_cylinder_finish_alternation (r k : ℕ) (i j l : Fin (k + 3))
+    (hi : 0 < i) (hij : i < j) (hjl : j < l) :
+    PairsCrossOn (discBd (receiverCylinderRingDisc (k + 3) (0 : Fin (r + 1))))
+      (receiverCylinderFinishPoint (r + 1) (0 : Fin (k + 3))) (receiverCylinderFinishPoint (r + 1) j)
+      (receiverCylinderFinishPoint (r + 1) i) (receiverCylinderFinishPoint (r + 1) l) := by
+  let m := r + 1
+  let q := k + 3
+  let B := receiverCylinderRingDisc q (0 : Fin m)
+  let x (i : Fin q) : ℝ := (m + 2 * i.val + 1 : ℕ)
+  let y : ℝ := (m + 2 : ℕ)
+  let p (i : Fin q) := receiverCylinderFinishPoint m i
+  have coordinates (i : Fin q) : p i = receiverComplexCoordinates (x i, y) := rfl
+  have order : StrictMono x := by
+    intro a b hab
+    have h : a.val < b.val := hab
+    unfold x
+    exact_mod_cast (show m + 2 * a.val + 1 < m + 2 * b.val + 1 by omega)
+  have injective : Function.Injective p := by
+    intro a b eq
+    exact order.injective (congrArg Prod.fst (receiverComplexCoordinates.injective
+      ((coordinates a).symm.trans (eq.trans (coordinates b)))))
+  have bounds (i : Fin q) : x i ∈ Icc (m : ℝ) ((m + 2 * q + 2 : ℕ) : ℝ) := by
+    have h := i.isLt
+    exact ⟨by unfold x; exact_mod_cast (show m ≤ m + 2 * i.val + 1 by omega),
+      by unfold x; exact_mod_cast (show m + 2 * i.val + 1 ≤ m + 2 * q + 2 by omega)⟩
+  have rectangular : B = Icc (m : ℝ) ((m + 2 * q + 2 : ℕ) : ℝ) ×ℂ Icc (m : ℝ) y := by
+    rfl
+  have disc := receiver_cylinder_ring_is_disc q (0 : Fin m)
+  have top (z : ℂ) (hz : z.re ∈ Icc (m : ℝ) ((m + 2 * q + 2 : ℕ) : ℝ)) (hy : z.im = y) :
+      z ∈ discBd B := by
+    have boundary : discBd B = frontier B := disc.2
+    rw [boundary, rectangular]
+    exact top_subset_frontier_rect hz hy (by unfold y; exact_mod_cast (show m ≤ m + 2 by omega))
+  let L := receiverComplexCoordinates '' (Icc (x 0) (x j) ×ˢ {y})
+  have line : IsLineWithEnds L (p 0) (p j) := by
+    rw [coordinates 0, coordinates j]
+    exact isLineWithEnds_image_embedding receiverComplexCoordinates.isEmbedding
+      (horizontal_interval_isLine (order (hi.trans hij)) y)
+  have sub : L ⊆ discBd B := by
+    rintro z ⟨w, hw, rfl⟩
+    exact top _ ⟨(bounds 0).1.trans hw.1.1, hw.1.2.trans (bounds j).2⟩ hw.2
+  have hiL : p i ∈ L \ {p 0, p j} := by
+    refine ⟨⟨(x i, y), ⟨⟨(order hi).le, (order hij).le⟩, rfl⟩, (coordinates i).symm⟩, ?_⟩
+    exact fun h => h.elim (fun eq => hi.ne' (injective eq)) (fun eq => hij.ne (injective eq))
+  have outside : p l ∉ L := by
+    rintro ⟨w, hw, he⟩
+    have eq := congrArg Prod.fst (receiverComplexCoordinates.injective (he.trans (coordinates l)))
+    change w.1 = x l at eq
+    have le : w.1 ≤ x j := hw.1.2
+    rw [eq] at le
+    exact (order hjl).not_ge le
+  have on : p l ∈ discBd B := by rw [coordinates]; exact top _ (bounds l) rfl
+  exact receiver_cross_along_boundary_line disc.1.isOArc_discBd line sub hiL on outside
+
+/-- The cyclic order of registered points with increasing alternation is
+the index order, in one of the two orientations. -/
+theorem receiver_clockwise_or_reverse_of_alternation {V X : Type} [TopologicalSpace X]
+    {Ω : CyclicPerm V} {D : Set X} {ν : V → X} {φ : Circle ≃ₜ D}
+    (agree : AgreesWithOArcHomeo ν Ω D φ) (injective : InjOn ν Ω.bar)
+    {k : ℕ} (a : Fin (k + 3) ↪ V) (rim : ∀ i, a i ∈ Ω.bar)
+    (cross : ∀ i j l, 0 < i → i < j → j < l →
+      PairsCrossOn D (ν (a 0)) (ν (a j)) (ν (a i)) (ν (a l))) :
+    (∀ i j, 0 < i → i < j → Ω.IsClockwise3 (a 0) (a i) (a j)) ∨
+    (∀ i j, 0 < i → i < j → Ω.reverse.IsClockwise3 (a 0) (a i) (a j)) := by
+  let z (i : Fin (k + 3)) := φ.symm ⟨ν (a i), agree.1 _ (rim i)⟩
+  have hz (i : Fin (k + 3)) : (φ (z i)).val = ν (a i) := by simp [z]
+  have unique : Function.Injective z := by
+    intro i j eq
+    exact a.injective (injective (rim i) (rim j) ((hz i).symm.trans
+      ((congrArg (fun w : Circle => (φ w).val) eq).trans (hz j))))
+  let p (i : Fin (k + 3)) := (z 0).angleDiff (z i)
+  have pinj : Function.Injective p := (circleCoordFrom (z 0)).injective.comp unique
+  have between i j l (hi : 0 < i) (hij : i < j) (hjl : j < l) :
+      p i < p j ∧ p j < p l ∨ p l < p j ∧ p j < p i := by
+    have hc := (GM06.crossesOn_oArcMap_iff φ).1 (show
+      GM06.CrossesOn D (GM06.oArcMap φ (z 0)) (GM06.oArcMap φ (z j))
+        (GM06.oArcMap φ (z i)) (GM06.oArcMap φ (z l)) from by
+      simpa only [GM06.oArcMap, Function.comp_apply, hz, GM06.CrossesOn, PairsCrossOn]
+        using cross i j l hi hij hjl)
+    have h := (GM06.crossesOn_univ_iff_angleDiff.1 hc).2.2.2.2.2.2
+    by_cases hij' : p i < p j
+    · exact Or.inl ⟨hij', lt_of_le_of_ne (not_lt.1 (h.1 hij')) (pinj.ne hjl.ne)⟩
+    · by_cases hlj : p l < p j
+      · exact Or.inr ⟨hlj, lt_of_le_of_ne (not_lt.1 hij') (pinj.ne hij.ne.symm)⟩
+      · exact (hij' (h.2 hlj)).elim
+  have angle (i j : Fin (k + 3)) (h : Ω.IsClockwise3 (a 0) (a i) (a j)) : p i < p j := by
+    obtain ⟨t₀, t₁, t₂, h01, h12, h20, ht₀, ht₁, ht₂⟩ := agree.2 _ _ _ h
+    have ze (u : Fin (k + 3)) {w : ℝ} (hw : (φ (Circle.exp w)).val = ν (a u)) : z u = Circle.exp w :=
+      φ.injective (Subtype.ext ((hz u).trans hw.symm))
+    change (z 0).angleDiff (z i) < (z 0).angleDiff (z j)
+    rw [ze 0 ht₀, ze i ht₁, ze j ht₂, angleDiff_exp_of_lt h01 (h12.trans h20),
+      angleDiff_exp_of_lt (h01.trans h12) h20]
+    linarith
+  have firstLast : p 1 ≠ p (Fin.last (k + 2)) := pinj.ne (by
+    intro eq
+    have same := congrArg Fin.val eq
+    simp at same)
+  rcases chain_of_between p between firstLast with forward | backward
+  · refine Or.inl fun i j hi hij => ?_
+    rcases Ω.isClockwise3_trichotomy (rim 0) (rim i) (rim j) (a.injective.ne hi.ne)
+      (a.injective.ne (hi.trans hij).ne) (a.injective.ne hij.ne) with h | h
+    · exact h.1
+    · exact ((forward hi (hi.trans hij) hij).asymm (angle j i h.1)).elim
+  · refine Or.inr fun i j hi hij => GM14.isClockwise3_reverse_iff.2 ?_
+    rcases Ω.isClockwise3_trichotomy (rim 0) (rim i) (rim j) (a.injective.ne hi.ne)
+      (a.injective.ne (hi.trans hij).ne) (a.injective.ne hij.ne) with h | h
+    · exact ((backward hi (hi.trans hij) hij).asymm (angle i j h.1)).elim
+    · exact h.1
 
 /-- Move the reference cylinder into an arbitrary old toe disc. The
 whole-disc map sends each toe to its cyclically registered old point and

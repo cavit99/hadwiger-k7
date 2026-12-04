@@ -24,7 +24,7 @@ open Set Topology Graph GraphMinor GraphMinor.GM09 GraphMinor.GM16 GraphMinor.HP
 /-- View a drawn cylinder from its capped end. The attachment circle
 becomes the inner boundary of its rural neighbourhood, and the circles of
 the original drawing give a nest in reverse order. -/
-theorem receiver_cylinder_presentation_from_sphere {X V E : Type} [TopologicalSpace X]
+theorem receiver_cylinder_registered_presentation_from_sphere {X V E : Type} [TopologicalSpace X]
     [T2Space X] [CompactSpace X] [Nonempty X] (surface : IsClosedSurface X) (sphere : IsSphere X)
     {K : Graph V E} (Γ : GraphDrawing K X) {A B : Set X}
     (outer : IsClosedDisc A) (inner : IsClosedDisc B) (contained : B ⊆ A)
@@ -36,7 +36,11 @@ theorem receiver_cylinder_presentation_from_sphere {X V E : Type} [TopologicalSp
     ∃ (N : Neighborhood V E) (P : Presentation N),
       N.G = K ∧ IsClosedDisc P.Δ₀ ∧ N.IsNest P C ∧
       N.Ω.bar = {v | ∃ hv : v ∈ K.vertexSet, (Γ.iso.vertexEquiv ⟨v, hv⟩).val ∈ discBd B} ∧
-      N.Ω₀.bar = {v | ∃ hv : v ∈ K.vertexSet, (Γ.iso.vertexEquiv ⟨v, hv⟩).val ∈ discBd A} := by
+      N.Ω₀.bar = {v | ∃ hv : v ∈ K.vertexSet, (Γ.iso.vertexEquiv ⟨v, hv⟩).val ∈ discBd A} ∧
+      ∃ (ν : V → X) (φ : Circle ≃ₜ discBd B),
+        (∀ v : K.vertexSet, ν v.val = (Γ.iso.vertexEquiv v).val) ∧
+        AgreesWithOArcHomeo ν N.Ω (discBd B) φ := by
+  classical
   let A' := (interior B)ᶜ
   let B' := (interior A)ᶜ
   let D' (i : Fin r) := (interior (D i))ᶜ
@@ -50,7 +54,7 @@ theorem receiver_cylinder_presentation_from_sphere {X V E : Type} [TopologicalSp
     have front : x ∈ frontier A := ⟨subset_closure (drawing hx).1, outside⟩
     rw [GM14.IsClosedDisc.frontier_eq_discBd surface outer] at front
     exact noBoundary (boundaryB.symm ▸ front)
-  obtain ⟨Ω, Ψ, hΩ, hΨ, P, f, _, orderA, orderB, _, _, _, _, imageA, imageB, _, coords, trace⟩ :=
+  obtain ⟨Ω, Ψ, hΩ, hΨ, P, f, _, orderA, orderB, cont, injective, _, _, imageA, imageB, pos, coords, trace⟩ :=
     receiver_annular_presentation Γ closedA closedB reversed drawing'
   have discs (i : Fin r) := sphere_exterior_disc surface sphere (closed i)
   have between' (i : Fin r) : B' ⊆ D' i ∧ D' i ⊆ A' :=
@@ -59,9 +63,63 @@ theorem receiver_cylinder_presentation_from_sphere {X V E : Type} [TopologicalSp
     (fun i => (discs i).1) (fun i => (discs i).2.trans (boundaries i)) between'
     (fun _ _ h => compl_subset_compl.2 (interior_mono (nested h)))
   let N : Neighborhood V E := ⟨K, Ω, Ψ, Γ.finite_V, Γ.finite_E, hΩ, hΨ⟩
-  refine ⟨N, P, rfl, imageB.symm ▸ (coords B' reversed closedB).1, nest, ?_, ?_⟩
+  refine ⟨N, P, rfl, imageB.symm ▸ (coords B' reversed closedB).1, nest, ?_, ?_, ?_⟩
   · exact orderA.trans (by rw [boundaryA])
   · exact orderB.trans (by rw [boundaryB])
+  · have boundary : subBd P.Δ = f '' discBd B := by
+      rw [imageA, (coords A' Subset.rfl closedA).2, boundaryA]
+    have boundaryIn : discBd B ⊆ A' := fun z hz => discBd_subset A' (boundaryA.symm ▸ hz)
+    let F (z : discBd B) : subBd P.Δ := ⟨f z.val, boundary.symm ▸ mem_image_of_mem f z.2⟩
+    have Fcont : Continuous F := (cont.comp continuous_subtype_val).subtype_mk _
+    have Finj : Function.Injective F := fun x y eq => Subtype.ext
+      (injective (boundaryIn x.2) (boundaryIn y.2) (congrArg Subtype.val eq))
+    have Fsurj : Function.Surjective F := by
+      intro y
+      have atBoundary : y.val ∈ f '' discBd B := boundary ▸ y.2
+      obtain ⟨x, hx, eq⟩ := atBoundary
+      exact ⟨⟨x, hx⟩, Subtype.ext eq⟩
+    have compact : IsCompact (discBd B) := by
+      rw [← GM14.IsClosedDisc.frontier_eq_discBd surface inner]
+      exact isClosed_frontier.isCompact
+    let : CompactSpace ↥(discBd B) := isCompact_iff_compactSpace.1 compact
+    let E := (Equiv.ofBijective F ⟨Finj, Fsurj⟩).toHomeomorphOfContinuousClosed Fcont Fcont.isClosedMap
+    obtain ⟨φ, _, agree⟩ := P.agrees_Δ
+    let ψ := φ.trans E.symm
+    let ν (v : V) : X := if hv : v ∈ K.vertexSet then (Γ.iso.vertexEquiv ⟨v, hv⟩).val else Classical.choice ‹Nonempty X›
+    have registered (v : K.vertexSet) : ν v.val = (Γ.iso.vertexEquiv v).val := dite_eq_left v.2
+    have oldOn (v : V) (hv : v ∈ Ω.bar) : ν v ∈ discBd B := by
+      obtain ⟨hvK, atBd⟩ := orderA ▸ hv
+      exact (registered ⟨v, hvK⟩).symm ▸ (boundaryA ▸ atBd)
+    have point (v : V) (hv : v ∈ Ω.bar) {z : Circle}
+        (hz : (φ z).val ∈ graphDrawingVertexSet P.Γ v) : (ψ z).val = ν v := by
+      have hvK := hΩ hv
+      have he : f (ψ z).val = (φ z).val := congrArg Subtype.val (E.apply_symm_apply (φ z))
+      rw [graphDrawingVertexSet_eq_singleton P.Γ hvK, mem_singleton_iff, pos,
+        ← registered ⟨v, hvK⟩] at hz
+      exact injective (boundaryIn (ψ z).2) (boundaryIn (oldOn v hv)) (he.trans hz)
+    refine ⟨ν, ψ, registered, oldOn, ?_⟩
+    intro v₁ v₂ v₃ clockwise
+    obtain ⟨t₁, t₂, t₃, h₁, h₂, h₃, at₁, at₂, at₃⟩ := agree.2 _ _ _ clockwise
+    exact ⟨t₁, t₂, t₃, h₁, h₂, h₃, point v₁ (clockwise.2.1 _ (by simp)) at₁,
+      point v₂ (clockwise.2.1 _ (by simp)) at₂, point v₃ (clockwise.2.1 _ (by simp)) at₃⟩
+
+/-- The capped drawing displays the same nest, with its two rims interchanged. -/
+theorem receiver_cylinder_presentation_from_sphere {X V E : Type} [TopologicalSpace X]
+    [T2Space X] [CompactSpace X] [Nonempty X] (surface : IsClosedSurface X) (sphere : IsSphere X)
+    {K : Graph V E} (Γ : GraphDrawing K X) {A B : Set X}
+    (outer : IsClosedDisc A) (inner : IsClosedDisc B) (contained : B ⊆ A)
+    (drawing : Γ.drawing.U ⊆ A \ interior B)
+    {r : ℕ} (C : Fin r → Graph V E) (D : Fin r → Set X)
+    (circuits : ∀ i, IsGraphCircuit K (C i)) (apart : Pairwise fun i j => Disjoint (C i).vertexSet (C j).vertexSet)
+    (closed : ∀ i, IsClosedDisc (D i)) (boundaries : ∀ i, discBd (D i) = graphDrawingSubgraphU Γ (C i))
+    (between : ∀ i, B ⊆ D i ∧ D i ⊆ A) (nested : Antitone D) :
+    ∃ (N : Neighborhood V E) (P : Presentation N),
+      N.G = K ∧ IsClosedDisc P.Δ₀ ∧ N.IsNest P C ∧
+      N.Ω.bar = {v | ∃ hv : v ∈ K.vertexSet, (Γ.iso.vertexEquiv ⟨v, hv⟩).val ∈ discBd B} ∧
+      N.Ω₀.bar = {v | ∃ hv : v ∈ K.vertexSet, (Γ.iso.vertexEquiv ⟨v, hv⟩).val ∈ discBd A} := by
+  obtain ⟨N, P, graph, disc, nest, far, near, _⟩ := receiver_cylinder_registered_presentation_from_sphere
+    surface sphere Γ outer inner contained drawing C D circuits apart closed boundaries between nested
+  exact ⟨N, P, graph, disc, nest, far, near⟩
 
 private theorem receiver_cylinder_walk_circuit {V X : Type} [TopologicalSpace X]
     {H : SimpleGraph V} {S : Set V} {j : ℂ → X}
@@ -133,7 +191,7 @@ private theorem receiver_interior_sph_image (D : Set ℂ) :
 capped end. Its original attachment vertices are exactly the inner rim;
 the first ring is the outer rim, and the other rings form the required
 nest. Each rail has just its own toe and finish at the two rims. -/
-theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
+theorem receiver_registered_reference_cylinder_neighborhood (r q : ℕ) :
     let V := ReceiverCylinderVertex (r + 1) q
     ∃ (S : (receiverCylinderGrid (r + 1) q).Subgraph)
       (d : PlaneEmbedding S.spanningCoe S.verts)
@@ -147,8 +205,10 @@ theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
       (∀ v, d.pt v = receiverComplexCoordinates (rectangularGridPoint v)) ∧
       d.U ⊆ interior (receiverCylinderOuter (r + 1) q) ∪ range (fun i => d.pt (receiverCylinderToe (r + 1) i)) ∧
       Pairwise (fun i j => Disjoint (walkVertices (P i)) (walkVertices (P j))) ∧
-      ∀ i, (P i).IsPath ∧ walkVertices (P i) ∩ N.Ω₀.bar = {receiverCylinderToe (r + 1) i} ∧
-        walkVertices (P i) ∩ N.Ω.bar = {receiverCylinderFinish (r + 1) i} := by
+      (∀ i, (P i).IsPath ∧ walkVertices (P i) ∩ N.Ω₀.bar = {receiverCylinderToe (r + 1) i} ∧
+        walkVertices (P i) ∩ N.Ω.bar = {receiverCylinderFinish (r + 1) i}) ∧
+      ∃ φ : Circle ≃ₜ discBd (receiverCylinderRingDisc q (0 : Fin (r + 1))),
+        AgreesWithOArcHomeo d.pt N.Ω (discBd (receiverCylinderRingDisc q (0 : Fin (r + 1)))) φ := by
   classical
   intro V
   let m := r + 1
@@ -264,7 +324,8 @@ theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
     intro i j ne
     rw [jV, jV]
     exact apartC (fun h => ne (Fin.rev_injective (Fin.succ_injective _ h)))
-  obtain ⟨N, R, graph, closed, nest, far, near⟩ := receiver_cylinder_presentation_from_sphere
+  obtain ⟨N, R, graph, closed, nest, far, near, ν, chart, chartPoint, agree⟩ :=
+    receiver_cylinder_registered_presentation_from_sphere
     surface sphere Γ imgA.1 (imgD 0).1
     (image_mono ((receiver_cylinder_ring_disc_nested q 0).1.trans interior_subset)) annulus
     (J ∘ index) (D' ∘ index) (fun i => hJ (index i)) apartJ (fun i => (imgD (index i)).1)
@@ -304,8 +365,28 @@ theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
       refine ⟨keepC 0 hv, ?_⟩
       rw [register, (imgD 0).2]
       exact mem_image_of_mem _ (onBoundary 0 hv)
+  have oldPoint (v : V) (hv : v ∈ N.Ω.bar) : ν v = sph (d.pt v) := by
+    obtain ⟨hvK, _⟩ := far ▸ hv
+    exact (chartPoint ⟨v, hvK⟩).trans (register ⟨v, hvK⟩)
+  let transport : discBd (D 0) ≃ₜ discBd (D' 0) :=
+    (isOpenEmbedding_sph.isEmbedding.homeomorphImage _).trans (Homeomorph.setCongr (imgD 0).2.symm)
+  let φ := chart.trans transport.symm
+  have transported (z : Circle) : sph (φ z).val = (chart z).val :=
+    congrArg Subtype.val (transport.apply_symm_apply (chart z))
+  have agree' : AgreesWithOArcHomeo d.pt N.Ω (discBd (D 0)) φ := by
+    refine ⟨fun v hv => ?_, ?_⟩
+    · have place := agree.1 v hv
+      rw [oldPoint v hv, (imgD 0).2] at place
+      exact isOpenEmbedding_sph.injective.mem_set_image.1 place
+    · intro v₁ v₂ v₃ clockwise
+      obtain ⟨t₁, t₂, t₃, h₁, h₂, h₃, at₁, at₂, at₃⟩ := agree.2 v₁ v₂ v₃ clockwise
+      have aligned (v : V) (hv : v ∈ N.Ω.bar) (t : ℝ) (eq : (chart (Circle.exp t)).val = ν v) :
+          (φ (Circle.exp t)).val = d.pt v :=
+        isOpenEmbedding_sph.injective ((transported _).trans (eq.trans (oldPoint v hv)))
+      refine ⟨t₁, t₂, t₃, h₁, h₂, h₃, aligned v₁ (clockwise.2.1 _ (by simp)) _ at₁,
+        aligned v₂ (clockwise.2.1 _ (by simp)) _ at₂, aligned v₃ (clockwise.2.1 _ (by simp)) _ at₃⟩
   refine ⟨S, d, P, N, R, graph, closed, ⟨J ∘ index, nest⟩, nearBar, farBar,
-    points, support, apartP, ?_⟩
+    points, support, apartP, ?_, φ, agree'⟩
   intro i
   refine ⟨rails i, ?_, ?_⟩
   · rw [nearBar]
@@ -323,6 +404,27 @@ theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
       exact hv.symm ▸ ⟨(P i).start_mem_support, mem_range_self i⟩
   · rw [farBar, ← (rings 0).2, contacts]
     rfl
+
+/-- The reference cylinder has the prescribed exact rims, rails and nest. -/
+theorem receiver_reference_cylinder_neighborhood (r q : ℕ) :
+    let V := ReceiverCylinderVertex (r + 1) q
+    ∃ (S : (receiverCylinderGrid (r + 1) q).Subgraph)
+      (d : PlaneEmbedding S.spanningCoe S.verts)
+      (P : ∀ i : Fin q, S.spanningCoe.Walk (receiverCylinderToe (r + 1) i)
+        (receiverCylinderFinish (r + 1) i))
+      (N : Neighborhood V (Sym2 V)) (R : Presentation N),
+      N.G = (Graph.ofSimpleGraph S.spanningCoe).induce S.verts ∧
+      IsClosedDisc R.Δ₀ ∧ (∃ C : Fin r → Graph V (Sym2 V), N.IsNest R C) ∧
+      N.Ω₀.bar = range (receiverCylinderToe (r + 1) (q := q)) ∧
+      N.Ω.bar = receiverCylinderRingVertices q (0 : Fin (r + 1)) ∧
+      (∀ v, d.pt v = receiverComplexCoordinates (rectangularGridPoint v)) ∧
+      d.U ⊆ interior (receiverCylinderOuter (r + 1) q) ∪ range (fun i => d.pt (receiverCylinderToe (r + 1) i)) ∧
+      Pairwise (fun i j => Disjoint (walkVertices (P i)) (walkVertices (P j))) ∧
+      ∀ i, (P i).IsPath ∧ walkVertices (P i) ∩ N.Ω₀.bar = {receiverCylinderToe (r + 1) i} ∧
+        walkVertices (P i) ∩ N.Ω.bar = {receiverCylinderFinish (r + 1) i} := by
+  obtain ⟨S, d, Rail, N, P, graph, inner, nest, near, far, atPoint, drawn, apart, rail, _⟩ :=
+    receiver_registered_reference_cylinder_neighborhood r q
+  exact ⟨S, d, Rail, N, P, graph, inner, nest, near, far, atPoint, drawn, apart, rail⟩
 
 private theorem receiver_relabel_circuit {V E W F : Type} (f : V ↪ W) (g : E ↪ F)
     {K C : Graph V E} (cycle : IsGraphCircuit K C) :
@@ -408,27 +510,37 @@ theorem receiver_relabel_cylinder_presentation {V E W F : Type} (f : V ↪ W) (g
   · intro i
     exact ⟨(disc i).1, (disc i).2.trans (receiver_relabel_subgraph_trace f g P.Γ (circuits i).1).symm⟩
 
-/-- Realise the concrete reference cylinder on its chosen graph labels.
-The rail path witnesses keep their exact contacts with both rims. -/
-theorem receiver_labelled_reference_cylinder (r q : ℕ) {W : Type}
-    (f : ReceiverCylinderVertex (r + 1) q ↪ W) :
+/-- Relabel the given reference cylinder and its rails while retaining their
+exact contacts with both rims. -/
+theorem receiver_label_cylinder_neighborhood {r q : ℕ} {W : Type}
+    (f : ReceiverCylinderVertex (r + 1) q ↪ W)
+    (S : (receiverCylinderGrid (r + 1) q).Subgraph)
+    (W₀ : ∀ i : Fin q, S.spanningCoe.Walk (receiverCylinderToe (r + 1) i)
+      (receiverCylinderFinish (r + 1) i))
+    {N : Neighborhood (ReceiverCylinderVertex (r + 1) q) (Sym2 (ReceiverCylinderVertex (r + 1) q))}
+    (P : Presentation N) (C : Fin r → Graph (ReceiverCylinderVertex (r + 1) q) (Sym2 (ReceiverCylinderVertex (r + 1) q)))
+    (graph : N.G = (Graph.ofSimpleGraph S.spanningCoe).induce S.verts)
+    (inner : IsClosedDisc P.Δ₀) (nest : N.IsNest P C)
+    (near : N.Ω₀.bar = range (receiverCylinderToe (r + 1) (q := q)))
+    (far : N.Ω.bar = receiverCylinderRingVertices q (0 : Fin (r + 1)))
+    (apart : Pairwise (fun i j => Disjoint (walkVertices (W₀ i)) (walkVertices (W₀ j))))
+    (rails : ∀ i, (W₀ i).IsPath ∧ walkVertices (W₀ i) ∩ N.Ω₀.bar = {receiverCylinderToe (r + 1) i} ∧
+      walkVertices (W₀ i) ∩ N.Ω.bar = {receiverCylinderFinish (r + 1) i}) :
     let m := r + 1
     let g : Sym2 (ReceiverCylinderVertex m q) ↪ Sym2 W := ⟨Sym2.map f, Sym2.map.injective f.injective⟩
-    ∃ (S : (receiverCylinderGrid m q).Subgraph)
-      (N : Neighborhood W (Sym2 W)) (P : Presentation N) (C : Fin r → Graph W (Sym2 W))
+    ∃ (M : Neighborhood W (Sym2 W)) (P : Presentation M) (C : Fin r → Graph W (Sym2 W))
       (R : Fin q → Graph W (Sym2 W)),
-      N.G = relabelGraph f g ((Graph.ofSimpleGraph S.spanningCoe).induce S.verts) ∧
-      IsClosedDisc P.Δ₀ ∧ N.IsNest P C ∧
-      N.Ω₀.bar = range (f ∘ receiverCylinderToe m (q := q)) ∧
-      N.Ω.bar = f '' receiverCylinderRingVertices q (0 : Fin m) ∧
-      Disjoint N.Ω₀.bar N.Ω.bar ∧
+      M.G = relabelGraph f g ((Graph.ofSimpleGraph S.spanningCoe).induce S.verts) ∧
+      M.Ω₀ = relabelCyclicPerm f N.Ω₀ ∧ M.Ω = relabelCyclicPerm f N.Ω ∧
+      IsClosedDisc P.Δ₀ ∧ M.IsNest P C ∧
+      M.Ω₀.bar = range (f ∘ receiverCylinderToe m (q := q)) ∧
+      M.Ω.bar = f '' receiverCylinderRingVertices q (0 : Fin m) ∧
+      Disjoint M.Ω₀.bar M.Ω.bar ∧
       Pairwise (fun i j => Disjoint (R i).vertexSet (R j).vertexSet) ∧
-      ∀ i, IsGraphPathWithEnds N.G (R i) (f (receiverCylinderToe m i)) (f (receiverCylinderFinish m i)) ∧
-        (R i).vertexSet ∩ N.Ω₀.bar = {f (receiverCylinderToe m i)} ∧
-        (R i).vertexSet ∩ N.Ω.bar = {f (receiverCylinderFinish m i)} := by
+      ∀ i, IsGraphPathWithEnds M.G (R i) (f (receiverCylinderToe m i)) (f (receiverCylinderFinish m i)) ∧
+        (R i).vertexSet ∩ M.Ω₀.bar = {f (receiverCylinderToe m i)} ∧
+        (R i).vertexSet ∩ M.Ω.bar = {f (receiverCylinderFinish m i)} := by
   intro m g
-  obtain ⟨S, d, W₀, N, P, graph, inner, ⟨C, nest⟩, near, far, _, _, apart, rails⟩ :=
-    receiver_reference_cylinder_neighborhood r q
   have subset (i : Fin q) : walkVertices (W₀ i) ⊆ S.verts := by
     intro v hv
     by_cases eq : v = receiverCylinderFinish m i
@@ -456,8 +568,8 @@ theorem receiver_labelled_reference_cylinder (r q : ℕ) {W : Type}
   obtain ⟨M, Q, graph', outer', inner', hQ, hNest⟩ := receiver_relabel_cylinder_presentation f g P inner C nest
   have hNear : M.Ω₀.bar = f '' N.Ω₀.bar := congrArg CyclicPerm.bar inner'
   have hFar : M.Ω.bar = f '' N.Ω.bar := congrArg CyclicPerm.bar outer'
-  refine ⟨S, M, Q, relabelGraph f g ∘ C, relabelGraph f g ∘ R,
-    graph'.trans (congrArg (relabelGraph f g) graph), hQ, hNest, ?_,
+  refine ⟨M, Q, relabelGraph f g ∘ C, relabelGraph f g ∘ R,
+    graph'.trans (congrArg (relabelGraph f g) graph), inner', outer', hQ, hNest, ?_,
     hFar.trans (congrArg (image f) far), ?_, ?_, ?_⟩
   · rw [hNear, near, range_comp]
   · rw [hNear, hFar]
@@ -487,6 +599,30 @@ theorem receiver_labelled_reference_cylinder (r q : ℕ) {W : Type}
       rw [hNear, ← Set.image_inter f.injective, vertices, (rails i).2.1, image_singleton]
     · change (f '' (R i).vertexSet) ∩ M.Ω.bar = _
       rw [hFar, ← Set.image_inter f.injective, vertices, (rails i).2.2, image_singleton]
+
+/-- Realise the concrete reference cylinder on its chosen graph labels. -/
+theorem receiver_labelled_reference_cylinder (r q : ℕ) {W : Type}
+    (f : ReceiverCylinderVertex (r + 1) q ↪ W) :
+    let m := r + 1
+    let g : Sym2 (ReceiverCylinderVertex m q) ↪ Sym2 W := ⟨Sym2.map f, Sym2.map.injective f.injective⟩
+    ∃ (S : (receiverCylinderGrid m q).Subgraph)
+      (N : Neighborhood W (Sym2 W)) (P : Presentation N) (C : Fin r → Graph W (Sym2 W))
+      (R : Fin q → Graph W (Sym2 W)),
+      N.G = relabelGraph f g ((Graph.ofSimpleGraph S.spanningCoe).induce S.verts) ∧
+      IsClosedDisc P.Δ₀ ∧ N.IsNest P C ∧
+      N.Ω₀.bar = range (f ∘ receiverCylinderToe m (q := q)) ∧
+      N.Ω.bar = f '' receiverCylinderRingVertices q (0 : Fin m) ∧
+      Disjoint N.Ω₀.bar N.Ω.bar ∧
+      Pairwise (fun i j => Disjoint (R i).vertexSet (R j).vertexSet) ∧
+      ∀ i, IsGraphPathWithEnds N.G (R i) (f (receiverCylinderToe m i)) (f (receiverCylinderFinish m i)) ∧
+        (R i).vertexSet ∩ N.Ω₀.bar = {f (receiverCylinderToe m i)} ∧
+        (R i).vertexSet ∩ N.Ω.bar = {f (receiverCylinderFinish m i)} := by
+  intro m g
+  obtain ⟨S, _, W₀, N, P, graph, inner, ⟨C, nest⟩, near, far, _, _, apart, rails⟩ :=
+    receiver_reference_cylinder_neighborhood r q
+  obtain ⟨M, Q, D, R, graph', _, _, rest⟩ :=
+    receiver_label_cylinder_neighborhood f S W₀ P C graph inner nest near far apart rails
+  exact ⟨S, M, Q, D, R, graph', rest⟩
 
 private theorem receiver_clockwise_seq_of_triples {V : Type} {Ω Ψ : CyclicPerm V} {f : V → V}
     (bar : MapsTo f Ω.bar Ψ.bar) (inj : InjOn f Ω.bar)
@@ -536,12 +672,12 @@ private theorem receiver_clockwise_seq_of_triples {V : Type} {Ω Ψ : CyclicPerm
       hx hy same).1 (cw.2.2 i hi)) before hz
 
 /-- Glue a registered cylinder to the retained obstruction on the same
-labels. Exact contacts make the cylinder rails a boundary prolongation,
-so the full joined graph is both nested and obstructed. -/
-theorem receiver_join_registered_cylinder {V E I : Type} [Finite V] [Finite E]
+labels. The truncation can use the cylinder's inner order. The obstruction
+uses the order at the other ends of the prolongations. -/
+theorem receiver_join_cylinder_of_near_bar {V E I : Type} [Finite V] [Finite E]
     {S : Society V E} {N : Neighborhood V E} (P : Presentation N) (inner : IsClosedDisc P.Δ₀)
     (G : Graph V E) (left : S.G ≤ G) (right : N.G ≤ G)
-    (union : subgraphUnion G S.G N.G = G) (innerOrder : N.Ω₀ = S.Ω)
+    (union : subgraphUnion G S.G N.G = G) (innerBar : N.Ω₀.bar = S.Ω.bar)
     (shared : S.G.vertexSet ∩ N.G.vertexSet = S.Ω.bar) (rims : Disjoint N.Ω₀.bar N.Ω.bar)
     {r : ℕ} (C : Fin r → Graph V E) (nest : N.IsNest P C)
     (a b : I ↪ V) (aRange : range a = S.Ω.bar)
@@ -585,7 +721,7 @@ theorem receiver_join_registered_cylinder {V E I : Type} [Finite V] [Finite E]
           have claim : z ∈ S.Ω.bar :=
             shared ▸ ⟨core, (path (index ⟨x, hx⟩)).1.vertexSet_mono hz⟩
           have contact : z ∈ (rail (index ⟨x, hx⟩)).vertexSet ∩ N.Ω₀.bar :=
-            ⟨hz, innerOrder.symm ▸ claim⟩
+            ⟨hz, innerBar.symm ▸ claim⟩
           have eq : z = a (index ⟨x, hx⟩) := mem_singleton_iff.1 (near (index ⟨x, hx⟩) ▸ contact)
           exact mem_singleton_iff.2 (eq.trans (base ⟨x, hx⟩))
         · rintro z hz
@@ -598,7 +734,7 @@ theorem receiver_join_registered_cylinder {V E I : Type} [Finite V] [Finite E]
         rw [hQ ⟨x, hx⟩, hQ ⟨y, hy⟩]
         exact apart (fun eq => ne ((base ⟨x, hx⟩).symm.trans ((congrArg a eq).trans (base ⟨y, hy⟩))))
       rimDisjoint := disjoint_left.2 fun z hz rim =>
-        disjoint_left.1 rims (innerOrder.symm ▸ (shared ▸ ⟨hz, N.bar_subset rim⟩)) rim
+        disjoint_left.1 rims (innerBar.symm ▸ (shared ▸ ⟨hz, N.bar_subset rim⟩)) rim
       order := fun _ seq =>
         receiver_clockwise_seq_of_triples (fun _ hx => hT ⟨_, hx⟩) hInj (by
           intro x y z cw
@@ -609,7 +745,27 @@ theorem receiver_join_registered_cylinder {V E I : Type} [Finite V] [Finite E]
           apply order
           simpa only [base] using cw) seq }
   refine ⟨U, rfl, rfl, ?_, prolong.extend_obstruction obstruction⟩
-  exact receiver_nested_of_exact_presentation P inner left right union rfl innerOrder shared C nest
+  let T : Society V E := ⟨S.G, N.Ω₀, S.finite_V, S.finite_E, innerBar.symm ▸ S.bar_subset⟩
+  exact receiver_nested_of_exact_presentation (T := T) P inner left right union rfl rfl
+    (shared.trans innerBar.symm) C nest
+
+/-- Glue a registered cylinder whose inner order is the given society order. -/
+theorem receiver_join_registered_cylinder {V E I : Type} [Finite V] [Finite E]
+    {S : Society V E} {N : Neighborhood V E} (P : Presentation N) (inner : IsClosedDisc P.Δ₀)
+    (G : Graph V E) (left : S.G ≤ G) (right : N.G ≤ G)
+    (union : subgraphUnion G S.G N.G = G) (innerOrder : N.Ω₀ = S.Ω)
+    (shared : S.G.vertexSet ∩ N.G.vertexSet = S.Ω.bar) (rims : Disjoint N.Ω₀.bar N.Ω.bar)
+    {r : ℕ} (C : Fin r → Graph V E) (nest : N.IsNest P C)
+    (a b : I ↪ V) (aRange : range a = S.Ω.bar)
+    (rail : I → Graph V E) (path : ∀ i, IsGraphPathWithEnds N.G (rail i) (a i) (b i))
+    (near : ∀ i, (rail i).vertexSet ∩ N.Ω₀.bar = {a i})
+    (far : ∀ i, (rail i).vertexSet ∩ N.Ω.bar = {b i})
+    (apart : Pairwise fun i j => Disjoint (rail i).vertexSet (rail j).vertexSet)
+    (order : ∀ i j k, S.Ω.IsClockwise3 (a i) (a j) (a k) → N.Ω.IsClockwise3 (b i) (b j) (b k))
+    (obstruction : HasSocietyObstruction S) :
+    ∃ U : Society V E, U.G = G ∧ U.Ω = N.Ω ∧ IsNestedSociety U r ∧ HasSocietyObstruction U :=
+  receiver_join_cylinder_of_near_bar P inner G left right union (congrArg CyclicPerm.bar innerOrder)
+    shared rims C nest a b aRange rail path near far apart order obstruction
 
 section ObstructionRelabel
 

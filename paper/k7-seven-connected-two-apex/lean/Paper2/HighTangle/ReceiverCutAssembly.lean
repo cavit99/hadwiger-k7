@@ -29,8 +29,17 @@ theorem receiver_comb_and_split_at_inward_ports (gst : GST2022_middleFive) (k : 
         ∃ (W : ∀ i, G.Walk (a i) (b i)) (out inside : G.Subgraph) (ports : Set V),
           (∀ i, (W i).IsPath) ∧ out ⊔ inside = (⨆ i, (W i).toSubgraph) ∧
           out.verts ∩ inside.verts = ports ∧ ports.ncard ≤ q ∧ Nonempty (ReceiverCutPieces W out inside ports) ∧
-          ∃ rail : ports ↪ Fin q, ∀ x : ports, ∃ y ∉ out.verts, (A.rail (rail x)).toSubgraph.Adj x.val y ∧
-            ∀ z, inside.Adj x.val z ↔ z = y := by
+          (∀ i, walkVertices (W i) ∩ (range a ∪ range b) = {a i, b i}) ∧
+          (∀ i j, i ≠ j → walkVertices (W i) ∩ walkVertices (W j) ⊆ {a i, b i} ∩ {a j, b j}) ∧
+          let middle : Fin p := ⟨p / 2, by have := A.rings_ge; omega⟩
+          let F := A.drawing.cycleImage (A.ring middle).support.dropLast
+          let side := A.interiorPart.verts ∪ {v ∈ A.compass.verts | A.drawing.pt v ∈ Surface.inner F}
+          Disjoint out.edgeSet inside.edgeSet ∧ ports ⊆ (A.ring middle).toSubgraph.verts ∧
+          Disjoint out.verts side ∧ inside.verts ⊆ side ∪ ports ∧
+          ((⨆ i, (W i).toSubgraph) ≤ (⨆ i, (P i).toSubgraph) ⊔ A.compass) ∧
+          (∀ ⦃u v⦄, inside.Adj u v → u ∈ side ∨ v ∈ side) ∧
+          ∃ rail : ports ↪ Fin q, ∀ x : ports, ∃ y ∉ out.verts, y ∈ side \ (A.ring middle).toSubgraph.verts ∧
+            (A.rail (rail x)).toSubgraph.Adj x.val y ∧ ∀ z, inside.Adj x.val z ↔ z = y := by
   obtain ⟨p₀, q₀, hp₀, hq₀, comb⟩ := receiver_comb_chain_family gst k
   refine ⟨p₀, q₀, hp₀, hq₀, ?_⟩
   intro I V _ _ G p q hp hq A a b P count path ne ends meet clear pad start finish
@@ -56,7 +65,7 @@ theorem receiver_comb_and_split_at_inward_ports (gst : GST2022_middleFive) (k : 
     have n1 : n ≠ 1 := fun h => h₁ (h ▸ hc)
     have nlast : n ≠ (P i).length := fun h => (endpoint i).2 ((h ▸ (P i).getVert_length) ▸ hc)
     exact ⟨by omega, h₁, h₂⟩
-  obtain ⟨W, simple, _, _, intersections, combed⟩ := comb hp hq A a b P count path ne meet clear active
+  obtain ⟨W, simple, _, registered, intersections, combed, contained⟩ := comb hp hq A a b P count path ne meet clear active
     (fun _ hi => Classical.not_not.1 hi) padding
   have edgeApart : Pairwise fun i j => Disjoint (W i).edgeSet (W j).edgeSet := by
     intro i j hij
@@ -80,16 +89,30 @@ theorem receiver_comb_and_split_at_inward_ports (gst : GST2022_middleFive) (k : 
   let F := A.drawing.cycleImage (A.ring middle).support.dropLast
   let side := A.interiorPart.verts ∪ {v ∈ A.compass.verts | A.drawing.pt v ∈ Surface.inner F}
   let ports := {v | v ∉ side ∧ ∃ w ∈ side, (⨆ i, (W i).toSubgraph).Adj v w}
-  obtain ⟨out, inside, cover, _, exterior, _, common, rim, bound, rail, next⟩ :=
+  obtain ⟨out, inside, cover, cutApart, exterior, interior, common, rim, bound, rail, next⟩ :=
     A.cut_combed_middle_ring (hp₀.trans hp) combed start finish
   have off : Disjoint (range a ∪ range b) ports := clear.mono_right (rim.trans (A.ring_embedded middle).1)
   obtain ⟨pieces⟩ := receiver_split_combed_witness W simple ne intersections edgeApart out inside ports
     common off cover.ge
-  refine ⟨W, out, inside, ports, simple, cover, common, bound, ⟨pieces⟩, rail, ?_⟩
-  intro x
-  obtain ⟨y, hy, edge, unique⟩ := next x
-  exact ⟨y, fun h => (show y ∈ (⨆ i, (W i).toSubgraph).verts \ side from exterior ▸ h).2 hy.1,
-    edge, unique⟩
+  refine ⟨W, out, inside, ports, simple, cover, common, bound, ⟨pieces⟩, registered, intersections,
+    cutApart, rim, ?_, ?_, contained, ?_, rail, ?_⟩
+  · exact disjoint_left.2 (fun v hv hs => (exterior ▸ hv).2 hs)
+  · rw [interior]
+    exact union_subset_union inter_subset_right Subset.rfl
+  · intro u v e
+    by_cases hu : u ∈ side
+    · exact Or.inl hu
+    have hp : u ∈ ports := by
+      have h := inside.edge_vert e
+      rw [interior] at h
+      exact h.resolve_left (fun h' => hu h'.2)
+    obtain ⟨y, hy, _, unique⟩ := next ⟨u, hp⟩
+    exact Or.inr (((unique v).1 e).symm ▸ hy.1)
+  ·
+    intro x
+    obtain ⟨y, hy, edge, unique⟩ := next x
+    exact ⟨y, fun h => (show y ∈ (⨆ i, (W i).toSubgraph).verts \ side from exterior ▸ h).2 hy.1,
+      hy, edge, unique⟩
 
 /-- The inward neighbours of ports in one exterior component are
 distinct in the full witness forest. Its leaf bound therefore controls
@@ -136,5 +159,37 @@ theorem receiver_cut_component_ports_le {V : Type} [Finite V] {G : SimpleGraph V
   have fromRoot : L.Reachable x.val u :=
     (connFull.preconnected x ⟨u, hu⟩).map (SimpleGraph.Embedding.induce W).toHom
   exact ⟨(ConnectedComponent.sound (fromRoot.trans reach)).symm, deg⟩
+
+/-- The literal exterior of the combed forest provides precisely the
+acyclicity and per-component port bound used by the marked model. -/
+theorem receiver_cut_exterior_forest {V : Type} [Finite V] {G : SimpleGraph V}
+    {B out : G.Subgraph} (outLe : out ≤ B) (forest : B.spanningCoe.IsAcyclic)
+    (leaves : ∀ C : B.spanningCoe.ConnectedComponent,
+      {v ∈ C.supp | Paper2.degree B.spanningCoe v = 1}.ncard ≤ 5)
+    {ports : Set V} (onOut : ports ⊆ out.verts)
+    (next : ports → V) (away : ∀ i, next i ∉ out.verts) (edge : ∀ i, B.Adj i.val (next i)) :
+    let l : ports ↪ out.verts :=
+      ⟨fun x => ⟨x.val, onOut x.2⟩,
+        fun _ _ h => Subtype.ext (congrArg (fun x : out.verts => x.val) h)⟩
+    out.coe.IsAcyclic ∧
+    ∀ C : out.coe.ConnectedComponent, {i | out.coe.connectedComponentMk (l i) = C}.ncard ≤ 5 := by
+  intro l
+  let f : out.coe →g B.spanningCoe := ⟨Subtype.val, fun h => outLe.2 h⟩
+  refine ⟨forest.comap f Subtype.val_injective, fun C => ?_⟩
+  let W := Subtype.val '' C.supp
+  have sub : W ⊆ out.verts := by rintro _ ⟨x, _, rfl⟩; exact x.2
+  let g : out.coe.induce C.supp →g out.spanningCoe.induce W :=
+    ⟨fun x => ⟨x.val.val, mem_image_of_mem _ x.2⟩, fun h => h⟩
+  have conn : (out.spanningCoe.induce W).Connected :=
+    C.maximal_connected_induce_supp.1.map g (by rintro ⟨_, x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩)
+  have identify : {i | out.coe.connectedComponentMk (l i) = C} = {i : ports | i.val ∈ W} := by
+    ext i
+    constructor
+    · intro h
+      exact ⟨l i, h, rfl⟩
+    · rintro ⟨x, hx, h⟩
+      exact (congrArg out.coe.connectedComponentMk (Subtype.ext h)).symm.trans hx
+  rw [identify]
+  exact receiver_cut_component_ports_le outLe forest leaves sub conn next away edge
 
 end Paper2.HighTangle

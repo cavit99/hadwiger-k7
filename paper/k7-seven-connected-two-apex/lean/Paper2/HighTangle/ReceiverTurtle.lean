@@ -16,7 +16,7 @@ variable {V E : Type}
 start. Keep the first path, and keep only the segment of the other
 end's path up to its first contact with the first path. The resulting
 body consists of a path with one arm attached at a single vertex. -/
-theorem receiver_prune_intersecting_turtle_body {G P Q : Graph V E} {a b c d : V}
+theorem receiver_prune_intersecting_turtle_body_arm {G P Q : Graph V E} {a b c d : V}
     (hP : IsGraphPathWithEnds G P a b) (hQ : IsGraphPathWithEnds G Q c d)
     (meet : (P.vertexSet ∩ Q.vertexSet).Nonempty)
     (F : Set V) (hb : b ∈ F) (hc : c ∈ F) (hbc : b ≠ c) (hbd : b ≠ d)
@@ -25,7 +25,7 @@ theorem receiver_prune_intersecting_turtle_body {G P Q : Graph V E} {a b c d : V
     ∃ (s : V) (R T : Graph V E),
       R ≤ Q ∧ IsGraphPathWithEnds G R s d ∧ P.vertexSet ∩ R.vertexSet = {s} ∧
       T ≤ subgraphUnion G P R ∧ IsGraphPathWithEnds G T a d ∧
-      Disjoint (T.vertexSet \ {a, d}) F := by
+      Disjoint (T.vertexSet \ {a, d}) F ∧ s ≠ b ∧ Disjoint (R.vertexSet \ {s, d}) F := by
   classical
   obtain ⟨hQG, W, hW, hV, _⟩ := hQ.symm
   obtain ⟨x, hxP, hxQ⟩ := meet
@@ -64,7 +64,22 @@ theorem receiver_prune_intersecting_turtle_body {G P Q : Graph V E} {a b c d : V
   have hTR : T ≤ subgraphUnion G P R := by
     apply (subgraphUnion_le_iff (hp₁.mono hP.le).le hR.le PRG).2
     exact ⟨p₁P.trans (le_subgraphUnion_left hP.le hR.le), le_subgraphUnion_right hP.le hR.le⟩
-  refine ⟨s, R, T, rQ, hR, interPR, hTR, hT, disjoint_left.2 ?_⟩
+  have firstStart {z : V} (hz : z ∈ R.vertexSet) (h : z = c) : z = s := by
+    subst z
+    have hleft : c ∈ A.support := inA hz
+    have hright : c ∈ B.support := B.end_mem_support
+    rw [B.support_eq_cons, List.mem_cons] at hright
+    rcases hright with eq | htail
+    · exact eq
+    · have hnodup : (A.support ++ B.support.tail).Nodup := by
+        change (A.append B).support.Nodup at hAB
+        rwa [Surface.GraphWalk.support_append] at hAB
+      exact ((List.nodup_append.1 hnodup).2.2 c hleft c (by rwa [B.support_eq_cons]) rfl).elim
+  have retainedAway : Disjoint (R.vertexSet \ {s, d}) F := by
+    refine disjoint_left.2 fun z ⟨hz, hn⟩ hf => ?_
+    exact disjoint_left.1 avoidQ ⟨rQ.vertexSet_mono hz,
+      fun h => hn (h.elim (fun eq => Or.inl (firstStart hz eq)) Or.inr)⟩ hf
+  refine ⟨s, R, T, rQ, hR, interPR, hTR, hT, disjoint_left.2 ?_, hsne, retainedAway⟩
   rintro z ⟨hz, hn⟩ hF
   have hza : z ≠ a := fun e => hn (Or.inl e)
   have hzd : z ≠ d := fun e => hn (Or.inr e)
@@ -74,18 +89,25 @@ theorem receiver_prune_intersecting_turtle_body {G P Q : Graph V E} {a b c d : V
     exact disjoint_left.1 avoidP ⟨p₁P.vertexSet_mono hz, fun h => h.elim hza hzb⟩ hF
   · have hzc : z ≠ c := by
       intro e
-      have eq : c = s := by
-        have hleft : c ∈ A.support := e ▸ inA hz
-        have hright : c ∈ B.support := B.end_mem_support
-        rw [B.support_eq_cons, List.mem_cons] at hright
-        rcases hright with eq | htail
-        · exact eq
-        · have hnodup : (A.support ++ B.support.tail).Nodup := by
-            change (A.append B).support.Nodup at hAB
-            rwa [Surface.GraphWalk.support_append] at hAB
-          exact ((List.nodup_append.1 hnodup).2.2 c hleft c (by rwa [B.support_eq_cons]) rfl).elim
+      have eq : c = s := e.symm.trans (firstStart hz e)
       have hcP : c ∈ P.vertexSet := eq.symm ▸ hsP
       exact disjoint_left.1 avoidP ⟨hcP, fun hh => hh.elim (fun h => hza (e.trans h)) hbc.symm⟩ hc
     exact disjoint_left.1 avoidQ ⟨rQ.vertexSet_mono hz, fun h => h.elim hzc hzd⟩ hF
+
+/-- Intersecting turtle body paths can be pruned to a path and a single
+attached arm while retaining a path to the second body end. -/
+theorem receiver_prune_intersecting_turtle_body {G P Q : Graph V E} {a b c d : V}
+    (hP : IsGraphPathWithEnds G P a b) (hQ : IsGraphPathWithEnds G Q c d)
+    (meet : (P.vertexSet ∩ Q.vertexSet).Nonempty)
+    (F : Set V) (hb : b ∈ F) (hc : c ∈ F) (hbc : b ≠ c) (hbd : b ≠ d)
+    (avoidP : Disjoint (P.vertexSet \ {a, b}) F)
+    (avoidQ : Disjoint (Q.vertexSet \ {c, d}) F) :
+    ∃ (s : V) (R T : Graph V E),
+      R ≤ Q ∧ IsGraphPathWithEnds G R s d ∧ P.vertexSet ∩ R.vertexSet = {s} ∧
+      T ≤ subgraphUnion G P R ∧ IsGraphPathWithEnds G T a d ∧
+      Disjoint (T.vertexSet \ {a, d}) F := by
+  obtain ⟨s, R, T, sub, path, shared, cover, reaches, avoid, _, _⟩ :=
+    receiver_prune_intersecting_turtle_body_arm hP hQ meet F hb hc hbc hbd avoidP avoidQ
+  exact ⟨s, R, T, sub, path, shared, cover, reaches, avoid⟩
 
 end Paper2.HighTangle

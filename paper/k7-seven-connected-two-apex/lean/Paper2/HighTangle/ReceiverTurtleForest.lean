@@ -277,7 +277,8 @@ theorem receiver_acyclic_sup_path_at_contact {G B : SimpleGraph V} {a b c : V}
     exact hx' (shared hU hx)
 
 open SimpleGraph in
-private theorem receiver_acyclic_sup_path_at_most_one_contact {G B : SimpleGraph V} {a b : V}
+/-- A path attached at at most one vertex preserves acyclicity. -/
+theorem receiver_acyclic_sup_path_at_most_one_contact {G B : SimpleGraph V} {a b : V}
     (P : G.Walk a b) (path : P.IsPath) (base : B.IsAcyclic)
     (contact : ∀ x ∈ P.support, ∀ y ∈ P.support,
       (∃ u, B.Adj x u) → (∃ v, B.Adj y v) → x = y) :
