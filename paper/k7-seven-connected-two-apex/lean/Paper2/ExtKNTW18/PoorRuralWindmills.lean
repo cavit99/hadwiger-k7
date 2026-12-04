@@ -511,6 +511,34 @@ theorem windmill_or_fan_of_exiting_bump_transversal {n q m d k : ℕ} {x : V}
       · exact Set.disjoint_left.mp (hdisL hne) ⟨hu, fun h => hn (Or.inr h)⟩
           ⟨hu', fun h => hn' (Or.inr h)⟩
 
+private theorem classify_large_interior_fan {y z : V}
+    {u v : Fin 102 → V} {L J : Fin 102 → Graph V E}
+    (hc : S.IsKConnected 6) (hf : IsFan S y z u v L J)
+    (hy : y ∉ S.Ω.bar) (hz : z ∉ S.Ω.bar) :
+    IsNearlyRural S ∨ HasSocietyObstruction S := by
+  by_cases hcross : ∃ A B, ((S.deleteBarVertex y).deleteBarVertex z).IsCross A B
+  · exact Or.inr (Or.inl (hasTurtle_of_large_interior_fan_of_cross_avoiding_hubs
+      hf (by decide) hy hz hcross))
+  have hyG := (hf.2.2.1 0).1.le.vertexSet_mono (hf.2.2.1 0).1.left_mem
+  have hzG := (hf.2.2.1 0).2.1.le.vertexSet_mono (hf.2.2.1 0).2.1.left_mem
+  have hr := rural_of_no_cross (connected_after_deleting_vertex
+    (show z ∈ V((S.deleteBarVertex y).G) from ⟨hzG, hf.1.symm⟩)
+    (connected_after_deleting_vertex hyG hc)) hcross
+  exact (nearlyRural_or_turtle_of_large_interior_fan hf hc le_rfl hy hz hr).imp id Or.inl
+
+/-- Either hub placement of a large fan gives the classification in a
+nested society. -/
+theorem nearlyRural_or_obstruction_of_large_nested_fan {s : ℕ} {x y : V}
+    {u v : Fin 102 → V} {P Q : Fin 102 → Graph V E} (hs : 8 ≤ s) (hn : IsNestedSociety S s)
+    (hc : S.IsKConnected 6) (h : IsFan S x y u v P Q) : IsNearlyRural S ∨ HasSocietyObstruction S := by
+  by_cases hx : x ∈ S.Ω.bar
+  · exact nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by decide)
+      (fun j hj => hc j (by omega)) hn h (Or.inl hx)
+  by_cases hy : y ∈ S.Ω.bar
+  · exact nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by decide)
+      (fun j hj => hc j (by omega)) hn h (Or.inr hy)
+  exact classify_large_interior_fan hc h hx hy
+
 /-- The transversal construction for a 6-connected society classifies
 the windmill and interior-hub fan outcomes. A boundary hub gives the
 boundary-fan alternative with the same number of blades. -/
@@ -538,15 +566,7 @@ theorem classification_or_boundary_fan_of_exiting_bump_transversal {n q d k : �
   · exact Or.inr ⟨y, z, u, v, L, J, hf, Or.inl hy⟩
   by_cases hz : z ∈ S.Ω.bar
   · exact Or.inr ⟨y, z, u, v, L, J, hf, Or.inr hz⟩
-  by_cases hcross : ∃ A B, ((S.deleteBarVertex y).deleteBarVertex z).IsCross A B
-  · exact Or.inl (Or.inr (Or.inl (hasTurtle_of_large_interior_fan_of_cross_avoiding_hubs
-      hf (by decide) hy hz hcross)))
-  have hyG := (hf.2.2.1 0).1.le.vertexSet_mono (hf.2.2.1 0).1.left_mem
-  have hzG := (hf.2.2.1 0).2.1.le.vertexSet_mono (hf.2.2.1 0).2.1.left_mem
-  have hr := rural_of_no_cross (connected_after_deleting_vertex
-    (show z ∈ V((S.deleteBarVertex y).G) from ⟨hzG, hf.1.symm⟩)
-    (connected_after_deleting_vertex hyG hc)) hcross
-  exact Or.inl ((nearlyRural_or_turtle_of_large_interior_fan hf hc le_rfl hy hz hr).imp id Or.inl)
+  exact Or.inl (classify_large_interior_fan hc hf hy hz)
 
 /-- For ordered source blocks and cyclic triples, the unresolved output
 after both packing arguments is a family of disjoint backwards exits. -/
