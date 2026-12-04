@@ -24,6 +24,7 @@ public import Paper2.ExtKNTW18.FanPlacement
 public import Paper2.ExtKNTW18.RuralChords
 public import Paper2.ExtKNTW18.FanExterior
 public import Paper2.ExtKNTW18.NestedFans
+public import Paper2.ExtKNTW18.BoundaryHubFans
 public import Paper2.ExtKNTW18.OrderedRegionClassification
 public import Paper2.ExtKNTW18.BoundaryFanExample
 public import Paper2.ExtKNTW18.CrossReroute
