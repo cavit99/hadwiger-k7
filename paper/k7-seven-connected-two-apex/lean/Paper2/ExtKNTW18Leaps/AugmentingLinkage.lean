@@ -24,23 +24,23 @@ namespace OrderedLinkage
 
 variable {G : Graph V E} {A B : Set V} {n : ℕ}
 
-private theorem last_support {a b : V} (W : GraphWalk G a b) :
+theorem last_support {a b : V} (W : GraphWalk G a b) :
     W.support.getLast W.support_ne_nil = b := by
   induction W with
   | nil => simp
   | cons _ W ih => simpa [List.getLast_cons W.support_ne_nil] using ih
 
-/-- The order certificates come from the actual path walks, and the
-positions collectively enumerate the vertex sets of the linkage. -/
-theorem of_disjoint_paths {P : Fin n → Graph V E} {a b : Fin n → V}
+/-- Index the supplied walks in their traversal order. -/
+theorem of_disjoint_walks {P F : Fin n → Graph V E} {a b : Fin n → V}
+    (W : ∀ i, GraphWalk (F i) (a i) (b i))
     (hP : ∀ i, IsFromToPathWithEnds G (P i) A B (a i) (b i))
+    (hsimple : ∀ i, (W i).IsSimple)
+    (hverts : ∀ i, V(P i) = {v | v ∈ (W i).support})
     (hdis : Pairwise fun i j => Disjoint V(P i) V(P j)) :
     ∃ R : OrderedLinkage G A B n,
       (∀ i, range (R.vertex i) = V(P i)) ∧
-      (∀ i, ∃ W : GraphWalk (P i) (a i) (b i),
-        W.IsSimple ∧ List.ofFn (R.vertex i) = W.support) ∧
+      (∀ i, List.ofFn (R.vertex i) = (W i).support) ∧
       Function.Injective (fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2) := by
-  choose W hsimple hverts _ using fun i => (hP i).1.2
   let pos (i : Fin n) (j : Fin ((W i).length + 1)) :=
     (W i).support.get (Fin.cast (GraphMinor.GM11.length_support (W i)).symm j)
   have hpos (i : Fin n) (j : Fin ((W i).length + 1)) : pos i j ∈ V(P i) := by
@@ -76,7 +76,7 @@ theorem of_disjoint_paths {P : Fin n → Graph V E} {a b : Fin n → V}
     obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hx
     exact ⟨Fin.cast (GraphMinor.GM11.length_support (W i)) j, by simp [R, pos]⟩
   · intro i
-    refine ⟨W i, hsimple i, List.ext_get ?_ ?_⟩
+    refine List.ext_get ?_ ?_
     · simp [R, GraphMinor.GM11.length_support]
     · intro k hk hk'
       rw [List.get_ofFn]
@@ -89,6 +89,20 @@ theorem of_disjoint_paths {P : Fin n → Graph V E} {a b : Fin n → V}
     subst k
     cases inj i h
     rfl
+
+/-- The order certificates come from the actual path walks, and the
+positions collectively enumerate the vertex sets of the linkage. -/
+theorem of_disjoint_paths {P : Fin n → Graph V E} {a b : Fin n → V}
+    (hP : ∀ i, IsFromToPathWithEnds G (P i) A B (a i) (b i))
+    (hdis : Pairwise fun i j => Disjoint V(P i) V(P j)) :
+    ∃ R : OrderedLinkage G A B n,
+      (∀ i, range (R.vertex i) = V(P i)) ∧
+      (∀ i, ∃ W : GraphWalk (P i) (a i) (b i),
+        W.IsSimple ∧ List.ofFn (R.vertex i) = W.support) ∧
+      Function.Injective (fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2) := by
+  choose W hsimple hverts _ using fun i => (hP i).1.2
+  obtain ⟨R, hrange, horder, hinj⟩ := of_disjoint_walks W hP hsimple hverts hdis
+  exact ⟨R, hrange, fun i => ⟨W i, hsimple i, horder i⟩, hinj⟩
 
 /-- Forward steps use graph edges or pass through unused vertices.
 A backward step traverses a nonempty segment of a linkage path. -/
