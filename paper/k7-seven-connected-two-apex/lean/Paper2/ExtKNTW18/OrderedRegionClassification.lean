@@ -435,14 +435,15 @@ theorem bounded_depth_classification_of_poor_rural_regions
 /-- It suffices to classify the poor rural regions of a minimum ordered
 linked truncation. Turtle and fan configurations lift to the original
 society, where the given nest is available for the fan case. -/
-theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
+theorem bounded_depth_classification_of_vertex_edge_minimum_linked_poor_rural_regions
     (classify : ∀ d : ℕ, ∃ n k₀ : ℕ, ∀ {V E : Type} {s : ℕ}
       (S U T : Society V E) (N : Neighborhood V E) (Z : Set V),
       25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s →
       IsPlanarTruncation S U N → HasOrderedTruncationLinkage S U →
       U.IsKConnected 6 → IsCosmopolitan U k₀ → U.HasLinearDecompositionOfDepthLE d →
       (∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
-        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard) →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard ∧
+          (V(U.G).ncard = V(W.G).ncard → E(U.G).ncard ≤ E(W.G).ncard)) →
       Z ⊆ V(U.G) → Z.ncard ≤ 8 * d → T.G = deleteVertices U.G Z → U.Ω.IsRestriction Zᶜ T.Ω →
       (¬ ∃ P Q, T.IsCross P Q) → ∀ R : OrderedMinimumBumpRegions T (4 * d) n,
       (∀ i, (regionInteriorAttachments U (R.left i) (R.right i) Z).ncard ≤ 1 ∧
@@ -460,7 +461,7 @@ theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
   have hk : 1 ≤ max k₀ k := (show 1 ≤ k from Nat.succ_pos _).trans (le_max_right _ _)
   refine ⟨max k₀ k, hk, ?_⟩
   intro V E s S hs hc hcos hn hd
-  obtain ⟨U, N, htr, hlink, hmin⟩ := exists_minimum_ordered_linked_planarTruncation hcos hk
+  obtain ⟨U, N, htr, hlink, hmin⟩ := exists_vertex_edge_minimum_ordered_linked_planarTruncation hcos hk
   have hcU := htr.connected hc
   have hcosU := hcos.truncation hk htr
   have hcos₀ : IsCosmopolitan U k₀ := fun W I hWI => (le_max_left _ _).trans (hcosU W I hWI)
@@ -483,5 +484,28 @@ theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
     · exact ht h
     · exact hf ⟨x, y, u, v, P, Q, hfan⟩
     · exact hclassify S U T N Z hs hc hn htr hlink hcU hcos₀ hdU hmin hZ hz hTG hΩ hnc (R.select e) he
+
+/-- The same reduction when the closing argument uses only vertex minimality. -/
+theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
+    (classify : ∀ d : ℕ, ∃ n k₀ : ℕ, ∀ {V E : Type} {s : ℕ}
+      (S U T : Society V E) (N : Neighborhood V E) (Z : Set V),
+      25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s →
+      IsPlanarTruncation S U N → HasOrderedTruncationLinkage S U →
+      U.IsKConnected 6 → IsCosmopolitan U k₀ → U.HasLinearDecompositionOfDepthLE d →
+      (∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard) →
+      Z ⊆ V(U.G) → Z.ncard ≤ 8 * d → T.G = deleteVertices U.G Z → U.Ω.IsRestriction Zᶜ T.Ω →
+      (¬ ∃ P Q, T.IsCross P Q) → ∀ R : OrderedMinimumBumpRegions T (4 * d) n,
+      (∀ i, (regionInteriorAttachments U (R.left i) (R.right i) Z).ncard ≤ 1 ∧
+        ∃ A : Society V E, A.G = R.left i ∧
+          A.Ω.bar = V(R.left i) ∩ (V(R.right i) ∪ T.Ω.bar) ∧ A.IsRuralSociety) →
+      IsNearlyRural S ∨ HasSocietyObstruction S) : BoundedDepthCosmopolitanClassification := by
+  apply bounded_depth_classification_of_vertex_edge_minimum_linked_poor_rural_regions
+  intro d
+  obtain ⟨n, k₀, h⟩ := classify d
+  refine ⟨n, k₀, ?_⟩
+  intro V E s S U T N Z hs hc hn htr hlink hcU hcos hd hmin hZ hz hTG hΩ hnc R hpoor
+  exact h S U T N Z hs hc hn htr hlink hcU hcos hd
+    (fun W I ht hl => (hmin W I ht hl).1) hZ hz hTG hΩ hnc R hpoor
 
 end Paper2.ExtKNTW18

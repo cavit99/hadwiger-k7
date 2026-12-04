@@ -981,14 +981,17 @@ private theorem exists_minimum_ordered_linked_planarTruncation_satisfying {k : �
     (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) (P : Society V E → Prop) (hP : P S) :
     ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
       P U ∧ ∀ (W : Society V E) (I : Neighborhood V E), P W → IsPlanarTruncation U W I →
-        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard := by
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard ∧
+          (V(U.G).ncard = V(W.G).ncard → E(U.G).ncard ≤ E(W.G).ncard) := by
   classical
-  let candidate (v : ℕ) := ∃ U : Society V E, ∃ N,
-    IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧ P U ∧ V(U.G).ncard = v
-  have hex : ∃ v, candidate v := by
+  let candidate (v e : ℕ) := ∃ U : Society V E, ∃ N,
+    IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧ P U ∧
+      V(U.G).ncard = v ∧ E(U.G).ncard = e
+  have hex : ∃ v, ∃ e, candidate v e := by
     obtain ⟨N, hN⟩ := exists_reflexive_planarTruncation S
-    exact ⟨_, S, N, hN, HasOrderedTruncationLinkage.refl S, hP, rfl⟩
-  obtain ⟨U, N, hN, hlink, hPU, he⟩ := Nat.find_spec hex
+    exact ⟨_, _, S, N, hN, HasOrderedTruncationLinkage.refl S, hP, rfl, rfl⟩
+  have hminv : ∃ e, candidate (Nat.find hex) e := Nat.find_spec hex
+  obtain ⟨U, N, hN, hlink, hPU, hv, he⟩ := Nat.find_spec hminv
   refine ⟨U, N, hN, hlink, hPU, fun W I hPW hI hlink' => ?_⟩
   have hne : U.Ω.bar.Nonempty := by
     rcases U.Ω.bar.eq_empty_or_nonempty with hbar | hbar
@@ -997,8 +1000,23 @@ private theorem exists_minimum_ordered_linked_planarTruncation_satisfying {k : �
       omega
     · exact hbar
   obtain ⟨J, hJ⟩ := hN.trans hI hne
+  have hl := hlink.trans hlink' hN hI.1
+  refine ⟨hv.symm ▸ Nat.find_min' hex ⟨_, W, J, hJ, hl, hPW, rfl, rfl⟩, ?_⟩
+  intro h
   rw [he]
-  exact Nat.find_min' hex ⟨W, J, hJ, hlink.trans hlink' hN hI.1, hPW, rfl⟩
+  exact Nat.find_min' hminv ⟨W, J, hJ, hl, hPW, h.symm.trans hv, rfl⟩
+
+/-- Among the smallest ordered-linked planar truncations, an edge-minimal
+one also admits no further ordered-linked descent preserving vertex count. -/
+theorem exists_vertex_edge_minimum_ordered_linked_planarTruncation {k : ℕ}
+    (hcos : IsCosmopolitan S k) (hk : 1 ≤ k) :
+    ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
+      ∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard ∧
+          (V(U.G).ncard = V(W.G).ncard → E(U.G).ncard ≤ E(W.G).ncard) := by
+  obtain ⟨U, N, hN, hlink, _, hmin⟩ :=
+    exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun _ => True) trivial
+  exact ⟨U, N, hN, hlink, fun W I => hmin W I trivial⟩
 
 /-- There is a smallest planar truncation among those with an ordered
 linkage of their full boundary. Any further planar truncation carrying
@@ -1008,9 +1026,8 @@ theorem exists_minimum_ordered_linked_planarTruncation {k : ℕ}
     ∃ U : Society V E, ∃ N, IsPlanarTruncation S U N ∧ HasOrderedTruncationLinkage S U ∧
       ∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
         HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard := by
-  obtain ⟨U, N, hN, hlink, _, hmin⟩ :=
-    exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun _ => True) trivial
-  exact ⟨U, N, hN, hlink, fun W I => hmin W I trivial⟩
+  obtain ⟨U, N, hN, hlink, hmin⟩ := exists_vertex_edge_minimum_ordered_linked_planarTruncation hcos hk
+  exact ⟨U, N, hN, hlink, fun W I ht hl => (hmin W I ht hl).1⟩
 
 /-- Minimising among ordered linked truncations of fixed nest depth
 permits descent by any further truncation that retains that depth. -/
@@ -1020,6 +1037,9 @@ theorem exists_minimum_nested_ordered_linked_planarTruncation {k s : ℕ}
       IsNestedSociety U s ∧ ∀ (W : Society V E) (I : Neighborhood V E), IsNestedSociety W s →
         IsPlanarTruncation U W I → HasOrderedTruncationLinkage U W →
         V(U.G).ncard ≤ V(W.G).ncard :=
-  exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun U => IsNestedSociety U s) hn
+  by
+    obtain ⟨U, N, ht, hl, hUn, hmin⟩ :=
+      exists_minimum_ordered_linked_planarTruncation_satisfying hcos hk (fun U => IsNestedSociety U s) hn
+    exact ⟨U, N, ht, hl, hUn, fun W I hn ht hl => (hmin W I hn ht hl).1⟩
 
 end Paper2.ExtKNTW18

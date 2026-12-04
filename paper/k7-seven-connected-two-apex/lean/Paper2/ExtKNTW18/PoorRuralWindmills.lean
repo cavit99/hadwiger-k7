@@ -546,6 +546,115 @@ theorem windmill_or_fan_of_exiting_bump_transversal {n q m d k : ℕ} {x : V}
       · exact Set.disjoint_left.mp (hdisL hne) ⟨hu, fun h => hn (Or.inr h)⟩
           ⟨hu', fun h => hn' (Or.inr h)⟩
 
+private theorem clockwise_rev_of_first_hits {Ω Ψ : CyclicPerm V} {L : List V}
+    (hbar : Ψ.bar = Ω.bar)
+    (hswap : ∀ {Y : Set V} {x y : V}, x ∈ Ω.bar → x ∈ Y →
+      Ω.FirstHitIn Y x y → Ψ.FirstHitIn Y y x)
+    (h : Ω.IsClockwiseSeq L) : Ψ.IsClockwiseSeq L.reverse := by
+  refine ⟨List.nodup_reverse.mpr h.1, fun w hw => hbar.symm ▸ h.2.1 w (List.mem_reverse.mp hw), ?_⟩
+  intro i hi
+  have hin : i < L.length := by simpa using hi
+  let j := L.length - 1 - i
+  let k := L.length - 1 - (i + 1) % L.length
+  have hj : j < L.length := by dsimp [j]; omega
+  have hk : k < L.length := by
+    have := Nat.mod_lt (i + 1) (by omega : 0 < L.length)
+    dsimp [k]
+    omega
+  have he : (k + 1) % L.length = j := by
+    by_cases hnext : i + 1 < L.length
+    · simp only [k, j, Nat.mod_eq_of_lt hnext]
+      rw [Nat.mod_eq_of_lt (by omega)]
+      omega
+    · have hi' : i + 1 = L.length := by omega
+      rw [show j = 0 by dsimp [j]; omega, show k + 1 = L.length by simp [k, hi']; omega,
+        Nat.mod_self]
+  have hnext : Ω.FirstHitIn {v | v ∈ L} L[k] L[j] := by simpa only [he] using h.2.2 k hk
+  have hr := hswap (h.2.1 _ (List.getElem_mem hk)) (List.getElem_mem hk) hnext
+  simpa only [List.length_reverse, List.getElem_reverse, List.mem_reverse, j, k] using hr
+
+private theorem ofFn_fin_rev {α : Type*} {n : ℕ} (a : Fin n → α) :
+    List.ofFn (a ∘ Fin.rev) = (List.ofFn a).reverse := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi hj
+    simp [List.getElem_ofFn, List.getElem_reverse, Fin.rev]
+    congr 1
+    apply Fin.ext
+    simp only
+    omega
+
+/-- The bump transversal construction also works when the spoke precedes
+its local bump foot in each boundary interval. -/
+theorem windmill_or_fan_of_leftward_bump_transversal {n q m d k : ℕ} {x : V}
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hm : 0 < m) (hq : m * (k + (m - 1) * (2 * d)) < q)
+    (a b c : Fin q → Fin n) (P Q : Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (hca : ∀ i, c i < a i) (hac : ∀ i j, i < j → a i < c j)
+    (hP : ∀ i, IsBump S (P i) (t (a i)) (t (b i)))
+    (hQ : ∀ i, t (c i) ≠ x ∧ IsGraphPathWithEnds S.G (Q i) x (t (c i)) ∧
+      V(Q i) ∩ S.Ω.bar ⊆ {x, t (c i)})
+    (hdis : ∀ i j, Disjoint V(P i) V(Q j))
+    (hQdis : Pairwise fun i j => Disjoint (V(Q i) \ {x}) (V(Q j) \ {x}))
+    {K : Set V} (hK : K ⊆ V(S.G)) (hk : K.ncard ≤ k) (hhit : ∀ i, (V(P i) ∩ K).Nonempty) :
+    (∃ (u z v : Fin m → V) (L J : Fin m → Graph V E), IsWindmill S x u z v L J) ∨ HasFan S m := by
+  let U : Society V E := { S with Ω := S.Ω.reverse }
+  let t' := t ∘ (Fin.rev : Fin n → Fin n)
+  let X' := X ∘ (Fin.rev : Fin n → Fin n)
+  have ht' : U.IsLinearDecomposition t' X' := by
+    refine ⟨ht.injective_t.comp Fin.rev_injective, (Fin.rev_surjective.range_comp t).trans ht.range_t, ?_,
+      fun i => ht.le_G i.rev, ?_, ?_, fun i => ht.mem_vertexSet i.rev, ?_⟩
+    · rw [show List.ofFn t' = _ from ofFn_fin_rev t]
+      exact clockwise_rev_of_first_hits (Ω := S.Ω) (Ψ := U.Ω)
+        rfl GraphMinor.GM14.firstHitIn_reverse_of_firstHitIn ht.clockwise_t
+    · change subgraphSUnion S.G (range (X ∘ Fin.rev)) = S.G
+      rw [Fin.rev_surjective.range_comp, ht.union_eq]
+    · intro i j hij
+      exact (ht.edge_disjoint _ _ (Fin.rev_lt_rev.mpr hij)).symm
+    · intro i j l hij hjl
+      change subgraphInter S.G (X i.rev) (X l.rev) ≤ X j.rev
+      rw [subgraphInter_comm (ht.le_G i.rev) (ht.le_G l.rev)]
+      exact ht.inter_le _ _ _ (Fin.rev_le_rev.mpr hjl) (Fin.rev_le_rev.mpr hij)
+  have hd' : ∀ i j : Fin n, i < j → (V(X' i) ∩ V(X' j)).ncard ≤ d := by
+    intro i j hij
+    change (V(X i.rev) ∩ V(X j.rev)).ncard ≤ d
+    rw [inter_comm]
+    exact hd _ _ (Fin.rev_lt_rev.mpr hij)
+  let a' (i : Fin q) := (a i.rev).rev
+  let b' (i : Fin q) := (b i.rev).rev
+  let c' (i : Fin q) := (c i.rev).rev
+  have ea (i : Fin q) : t' (a' i) = t (a i.rev) := by simp [a', t']
+  have eb (i : Fin q) : t' (b' i) = t (b i.rev) := by simp [b', t']
+  have ec (i : Fin q) : t' (c' i) = t (c i.rev) := by simp [c', t']
+  rcases windmill_or_fan_of_exiting_bump_transversal ht' hd' hm hq a' b' c'
+    (P ∘ Fin.rev) (Q ∘ Fin.rev) hx (fun i => Fin.rev_lt_rev.mpr (hca i.rev))
+    (fun i j hij => Fin.rev_lt_rev.mpr (hac _ _ (Fin.rev_lt_rev.mpr hij)))
+    (fun i => by rw [ea, eb]; exact hP i.rev)
+    (fun i => by rw [ec]; exact hQ i.rev) (fun i j => hdis i.rev j.rev)
+    (fun _ _ h => hQdis (Fin.rev_injective.ne h)) hK hk (fun i => hhit i.rev) with
+    ⟨u, v, w, L, J, hw⟩ | ⟨u, v, a, b, P', Q', hf⟩
+  · let e : Fin m → Fin m := Fin.rev
+    refine Or.inl ⟨w ∘ e, v ∘ e, u ∘ e, L ∘ e, J ∘ e, hw.1, ?_, ?_, fun _ _ h =>
+      hw.2.2.2 (Fin.rev_injective.ne h)⟩
+    · have ho := clockwise_rev_of_first_hits (Ω := S.Ω.reverse) (Ψ := S.Ω)
+        rfl (fun hv hy h => GraphMinor.GM14.firstHitIn_of_firstHitIn_reverse hv hy h) hw.2.1
+      rw [List.reverse_flatten, List.map_ofFn, ← ofFn_fin_rev] at ho
+      exact ho
+    · intro i
+      have hp := hw.2.2.1 (e i)
+      have hb : IsBump S (L (e i)) (u (e i)) (w (e i)) := hp.1
+      exact ⟨⟨hb.1.symm S, pair_comm _ _ ▸ hb.2⟩, hp.2⟩
+  · let e : Fin m → Fin m := Fin.rev
+    refine Or.inr ⟨u, v, a ∘ e, b ∘ e, P' ∘ e, Q' ∘ e, hf.1, ?_,
+      fun i => hf.2.2.1 (e i), fun _ _ h => hf.2.2.2 (Fin.rev_injective.ne h)⟩
+    intro c hc
+    have h' (i : Fin m) : (c ∘ e) i = a i ∨ (c ∘ e) i = b i := by
+      simpa only [Function.comp_apply, e, Fin.rev_rev] using hc (e i)
+    have ho := clockwise_rev_of_first_hits (Ω := S.Ω.reverse) (Ψ := S.Ω)
+      rfl (fun hv hy h => GraphMinor.GM14.firstHitIn_of_firstHitIn_reverse hv hy h) (hf.2.1 (c ∘ e) h')
+    simpa only [e, ofFn_fin_rev, List.reverse_reverse] using ho
+
 private theorem classify_large_interior_fan {y z : V}
     {u v : Fin 102 → V} {L J : Fin 102 → Graph V E}
     (hc : S.IsKConnected 6) (hf : IsFan S y z u v L J)
@@ -692,6 +801,64 @@ theorem classification_or_backward_exits {s n q p d : ℕ} {x : V}
       (fun j hj => hc j (by omega)) hn hf hhub)
   · exact Or.inr hb
 
+/-- Two inward choices can share the same outer exit. The choice on the
+right is used for the bump transversal, and either choice can be used in
+the packing, where disjointness must survive the switch. -/
+theorem windmill_or_fan_of_ordered_exit_choices {n q d : ℕ} {x : V}
+    {t : Fin n → V} {X : Fin n → Graph V E} (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (hq : 102 * ((34 * d + 101) * (2 * d)) < q)
+    (a c : Bool → Fin q → Fin n) (b : Fin q → Fin n)
+    (P Q : Bool → Fin q → Graph V E) (hx : x ∈ V(S.G))
+    (hside : ∀ i, c false i < a false i ∧ a true i < c true i)
+    (horder : ∀ i j, i < j → c true i < a true j)
+    (hexit : ∀ i, b i < c false i ∨ c true i < b i)
+    (hP : ∀ ε i, IsBump S (P ε i) (t (a ε i)) (t (b i)))
+    (hQ : ∀ ε i, t (c ε i) ≠ x ∧ IsGraphPathWithEnds S.G (Q ε i) x (t (c ε i)) ∧
+      V(Q ε i) ∩ S.Ω.bar ⊆ {x, t (c ε i)})
+    (hdis : ∀ ε δ i j, Disjoint V(P ε i) V(Q δ j))
+    (htransfer : ∀ i j, i ≠ j → Disjoint V(P true i) V(P true j) →
+      ∀ ε δ, Disjoint V(P ε i) V(P δ j))
+    (hQdis : ∀ i j, i ≠ j → ∀ ε δ, Disjoint (V(Q ε i) \ {x}) (V(Q δ j) \ {x})) :
+    (∃ m : ℕ, 18 ≤ m ∧ ∃ (u z v : Fin m → V) (L J : Fin m → Graph V E),
+      IsWindmill S x u z v L J) ∨ HasFan S 102 := by
+  let m := 34 * d + 1
+  rcases ordered_exits_or_small_transversal (m := m) ht hd (a true) b (P true) (hP true) with
+    ⟨g, hg, _, hPg⟩ | ⟨Z, hZ, hZcard, hhit⟩
+  · let e (i : Fin q) : Bool := if c true i < b i then true else false
+    have aligned (i : Fin q) : min (a (e i) i) (b i) < c (e i) i ∧
+        c (e i) i < max (a (e i) i) (b i) := by
+      by_cases h : c true i < b i
+      · have h' := (hside i).2.trans h
+        simpa [e, h, min_eq_left h'.le, max_eq_right h'.le] using And.intro (hside i).2 h
+      · have h' := (hexit i).resolve_right h
+        have hb := h'.trans (hside i).1
+        simpa [e, h, min_eq_right hb.le, max_eq_left hb.le] using And.intro h' (hside i).1
+    have bump (i : Fin q) : IsBump S (P (e i) i) (t (min (a (e i) i) (b i))) (t (max (a (e i) i) (b i))) := by
+      rcases le_total (a (e i) i) (b i) with h | h
+      · simpa only [min_eq_left h, max_eq_right h] using hP (e i) i
+      · simpa only [min_eq_right h, max_eq_left h] using
+          (show IsBump S (P (e i) i) (t (b i)) (t (a (e i) i)) from
+            ⟨(hP (e i) i).1.symm S, by simpa only [pair_comm] using (hP (e i) i).2⟩)
+    obtain ⟨_, hw⟩ := windmill_of_disjoint_spokes_between_bump_ends ht hd (Nat.lt_succ_self _)
+      (fun i => min (a (e (g i)) (g i)) (b (g i))) (fun i => max (a (e (g i)) (g i)) (b (g i)))
+      (fun i => c (e (g i)) (g i)) (fun i => P (e (g i)) (g i)) (fun i => Q (e (g i)) (g i)) hx
+      (fun i => aligned (g i)) (fun i => ⟨bump (g i), fun h =>
+        Set.disjoint_left.mp (hdis (e (g i)) true (g i) (g i)) h (hQ true (g i)).2.1.left_mem⟩)
+      (fun i => hQ (e (g i)) (g i)) (fun i j => hdis (e (g i)) (e (g j)) (g i) (g j))
+      (fun i j h => hQdis _ _ (hg.ne h) (e (g i)) (e (g j)))
+      (fun i j h => htransfer _ _ (hg.ne h) (hPg h) _ _)
+    exact Or.inl ⟨18, le_rfl, _, _, _, _, _, hw⟩
+  · have hq' : 102 * ((m - 1) * (2 * d) + 101 * (2 * d)) < q := by
+      rw [← add_mul, show m - 1 = 34 * d by simp [m]]
+      exact hq
+    rcases windmill_or_fan_of_exiting_bump_transversal ht hd (m := 102) (by decide) hq'
+        (a true) b (c true) (P true) (Q true) hx (fun i => (hside i).2) horder (hP true) (hQ true)
+        (hdis true true) (fun i j h => hQdis i j h true true) hZ hZcard hhit with
+      ⟨u, z, v, L, J, hw⟩ | hf
+    · exact Or.inl ⟨102, by decide, u, z, v, L, J, hw⟩
+    · exact Or.inr hf
+
 /-- Spokes on both sides of each source bracket the exits in either
 direction. If the bumps have a small transversal, the right spokes
 suffice for the windmill or fan construction. -/
@@ -711,41 +878,8 @@ theorem windmill_or_fan_of_two_sided_exits {n q d : ℕ} {x : V}
     (hQdis : ∀ i j, i ≠ j → ∀ ε δ, Disjoint (V(Q ε i) \ {x}) (V(Q δ j) \ {x})) :
     (∃ m : ℕ, 18 ≤ m ∧ ∃ (u z v : Fin m → V) (L J : Fin m → Graph V E),
       IsWindmill S x u z v L J) ∨ HasFan S 102 := by
-  let m := 34 * d + 1
-  rcases ordered_exits_or_small_transversal (m := m) ht hd a b P hP with
-    ⟨g, hg, _, hPg⟩ | ⟨Z, hZ, hZcard, hhit⟩
-  · let right (i : Fin q) : Bool := if a i < b i then true else false
-    have bracket (i : Fin q) : min (a i) (b i) < c (right i) i ∧
-        c (right i) i < max (a i) (b i) := by
-      rcases hexit i with hl | hr
-      · have h := hl.trans (hside i).1
-        simpa [right, not_lt_of_ge h.le, min_eq_right h.le, max_eq_left h.le] using
-          And.intro hl (hside i).1
-      · have h := (hside i).2.trans hr
-        simpa [right, h, min_eq_left h.le, max_eq_right h.le] using And.intro (hside i).2 hr
-    have bump (i : Fin q) : IsBump S (P i) (t (min (a i) (b i))) (t (max (a i) (b i))) := by
-      rcases le_total (a i) (b i) with h | h
-      · simpa only [min_eq_left h, max_eq_right h] using hP i
-      · simpa only [min_eq_right h, max_eq_left h] using
-          (show IsBump S (P i) (t (b i)) (t (a i)) from
-            ⟨(hP i).1.symm S, by simpa only [pair_comm] using (hP i).2⟩)
-    obtain ⟨_, hw⟩ := windmill_of_disjoint_spokes_between_bump_ends ht hd (Nat.lt_succ_self _)
-      (fun i => min (a (g i)) (b (g i))) (fun i => max (a (g i)) (b (g i)))
-      (fun i => c (right (g i)) (g i)) (P ∘ g) (fun i => Q (right (g i)) (g i)) hx
-      (fun i => bracket (g i)) (fun i => ⟨bump (g i), fun h =>
-        Set.disjoint_left.mp (hdis true (g i) (g i)) h (hQ true (g i)).2.1.left_mem⟩)
-      (fun i => hQ (right (g i)) (g i)) (fun i j => hdis (right (g j)) (g i) (g j))
-      (fun i j h => hQdis _ _ (hg.ne h) (right (g i)) (right (g j))) hPg
-    exact Or.inl ⟨18, le_rfl, _, _, _, _, _, hw⟩
-  · have hq' : 102 * ((m - 1) * (2 * d) + 101 * (2 * d)) < q := by
-      rw [← add_mul, show m - 1 = 34 * d by simp [m]]
-      exact hq
-    rcases windmill_or_fan_of_exiting_bump_transversal ht hd (m := 102) (by decide) hq'
-        a b (c true) P (Q true) hx (fun i => (hside i).2) horder hP (hQ true)
-        (hdis true) (fun i j h => hQdis i j h true true) hZ hZcard hhit with
-      ⟨u, z, v, L, J, hw⟩ | hf
-    · exact Or.inl ⟨102, by decide, u, z, v, L, J, hw⟩
-    · exact Or.inr hf
+  exact windmill_or_fan_of_ordered_exit_choices ht hd hq (fun _ => a) c b (fun _ => P) Q hx
+    hside horder hexit (fun _ => hP) hQ (fun _ => hdis) (fun _ _ _ h _ _ => h) hQdis
 
 /-- The large configuration from two-sided exits gives near-rurality or
 an obstruction in the nested society. -/
