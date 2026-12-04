@@ -393,7 +393,7 @@ private theorem exposure_joins_disjoint {F : Set V} {X Y R Q I J : Graph V E}
   · exact (exposure_disjoint_of_ends hQint hIF (fun hz => Set.disjoint_left.mp hIY hz hY.right_mem)
       (fun hz => Set.disjoint_left.mp hIJ hz hJ.left_mem)).symm
 
-private theorem separated_doublecross_of_free_connector
+theorem separated_doublecross_of_free_connector
     {Ω : CyclicPerm V} (hΩ : Ω = S.Ω ∨ Ω = S.Ω.reverse)
     {A B C D K : Graph V E} {a b c d e f g h x y : V}
     (horder : Ω.IsClockwiseSeq [a, b, c, d, e, f, g, h])

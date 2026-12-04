@@ -410,7 +410,7 @@ def Leap.StubSide {k : ℕ} (L : Leap S k) (i : Fin (k + 1)) (a b x : V) : Prop 
   ∃ P z, L.JumpStub P x z ∧ Disjoint V(P) V(L.path 0) ∧
     Disjoint V(P) V(L.path i) ∧ z ∈ S.Ω.interval a b
 
-private theorem Leap.frame_contact_has_side_stub {k : ℕ} (L : Leap S k)
+theorem Leap.frame_contact_has_side_stub {k : ℕ} (L : Leap S k)
     {i : Fin (k + 1)} (hi : i ≠ 0) {x : V}
     (hx : x ∈ L.frame) (hx₀ : x ∉ V(L.path 0)) (hxi : x ∉ V(L.path i)) :
     L.StubSide i (L.right i) (L.left i) x ∨ L.StubSide i (L.left i) (L.right i) x := by
