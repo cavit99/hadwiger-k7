@@ -26,6 +26,10 @@ public import Paper2.ExtKNTW18Leaps.JumpContacts
 public import Paper2.ExtKNTW18Leaps.ExposureContacts
 public import Paper2.ExtKNTW18Leaps.StableTransaction
 public import Paper2.ExtKNTW18Leaps.FirstBridge
+public import Paper2.ExtKNTW18Leaps.NearRural
+public import Paper2.ExtKNTW18Leaps.DiverseExit
+public import Paper2.ExtKNTW18Leaps.FrameShortening
+public import Paper2.ExtKNTW18Leaps.TerminalExchange
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section
