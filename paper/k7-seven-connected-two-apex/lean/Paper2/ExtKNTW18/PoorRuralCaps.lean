@@ -11,6 +11,9 @@ import GraphMinor.GM09.RuralClean
 import GraphMinor.GM09.Restriction
 import GraphMinor.GM09.Section7
 import GraphMinor.GM09.Section10
+import GraphMinor.GM09.Section11b
+import GraphMinor.GM21.Section6Disc
+import GraphMinor.Surface.Crossing
 import GraphMinor.GM19.FeatureOrient
 import GraphMinor.Surface.PolyMoves
 
@@ -1229,6 +1232,149 @@ theorem exists_strictly_smaller_ordered_truncation_of_split_rural_cap
   · simpa using hcapBar
   · simpa using hK
   · simpa using hM
+
+section
+
+variable {C : Society V E} {z : V}
+
+private theorem path_le_delete_attachment {H P : Graph V E} (hP : P ≤ H) (hz : z ∉ V(P)) :
+    P ≤ deleteVertices H {z} := by
+  refine ⟨fun _ hv => ⟨hP.vertexSet_mono hv, fun he => hz (he ▸ hv)⟩, ?_⟩
+  intro e x y he
+  exact (deleteVertices_isLink _ _).mpr ⟨he.mono hP,
+    fun h => hz (h ▸ he.left_mem), fun h => hz (h ▸ he.right_mem)⟩
+
+private theorem path_after_first_hub_edge {H P : Graph V E} {a : V}
+    (hp : IsGraphPathWithEnds H P z a) (ha : z ≠ a) :
+    ∃ y, H.Adj z y ∧ ∃ R ≤ P, IsGraphPathWithEnds (deleteVertices H {z}) R y a := by
+  obtain ⟨hp, W, hW, _, _⟩ := hp
+  cases W with
+  | nil _ => exact (ha rfl).elim
+  | @cons _ y _ e he W =>
+      have hsep : z ∉ W.support ∧ W.support.Nodup := List.nodup_cons.mp hW
+      let R := walkSubgraph W
+      have hR : R ≤ P := walkSubgraph_le W
+      have hzR : z ∉ V(R) := vertexSet_walkSubgraph W ▸ hsep.1
+      exact ⟨y, ⟨e, he.mono hp⟩, R, hR,
+        (isGraphPathWithEnds_walkSubgraph hsep.2).of_le (path_le_delete_attachment (hR.trans hp) hzR)⟩
+
+private theorem rural_of_no_shortened_cross (hc : C.IsKConnected 4) (hz : z ∈ C.Ω.bar)
+    (hnc : ¬ ∃ P Q, (C.deleteBarVertex z).IsCross P Q)
+    (hshort : ∀ {y a b c : V} {R Q : Graph V E}, C.G.Adj z y → C.Ω.Crosses z a b c →
+      IsGraphPathWithEnds (C.deleteBarVertex z).G R y a →
+      IsGraphPathWithEnds (C.deleteBarVertex z).G Q b c → ¬ Disjoint V(R) V(Q)) :
+    C.IsRuralSociety := by
+  apply rural_of_no_cross hc
+  rintro ⟨P, Q, hd, a, b, c, d, hP, hQ, hcross⟩
+  obtain ⟨P', _, Q', _, a', b', c', d', hp, hq, hd', ho⟩ :=
+    ExtLinkages.exists_clean_cross_subpaths hP hQ hd hcross
+  have hz' : z ∈ V(P') ∪ V(Q') := by
+    by_contra hz'
+    exact hnc ⟨P', Q', isCross_deleteBarVertex_iff.mpr
+      ⟨⟨hd', a', b', c', d', hp.1, hq.1, ho⟩, hz'⟩⟩
+  have obstruct {P Q : Graph V E} {a b c : V}
+      (hp : C.IsOmegaPathWithEnds P z a) (hq : C.IsOmegaPathWithEnds Q b c)
+      (hd : Disjoint V(P) V(Q)) (ho : C.Ω.Crosses z a b c) : False := by
+    obtain ⟨y, hy, R, hRP, hR⟩ := path_after_first_hub_edge hp.1 hp.2.1
+    have hQ' : Q ≤ (C.deleteBarVertex z).G := path_le_delete_attachment hq.1.le
+      (Set.disjoint_left.mp hd hp.1.left_mem)
+    exact hshort hy ho hR (hq.1.of_le hQ') (hd.mono_left hRP.vertexSet_mono)
+  have findHub {P Q : Graph V E} {a b c d : V}
+      (hP : ExtLinkages.IsCleanBoundaryPath C P a b) (hQ : C.IsOmegaPathWithEnds Q c d)
+      (hd : Disjoint V(P) V(Q)) (ho : C.Ω.Crosses a b c d) (h : z ∈ V(P)) : False := by
+    rcases (hP.2 ▸ ⟨h, hz⟩ : z ∈ ({a, b} : Set V)) with he | he
+    · exact obstruct (he.symm ▸ hP.1) hQ hd (he.symm ▸ ho)
+    · exact obstruct (he.symm ▸ hP.1.symm C) hQ hd (he.symm ▸ ho.swap_left)
+  exact hz'.elim (findHub hp hq.1 hd' ho) (findHub hq hp.1 hd'.symm ho.symm)
+
+/-- In a cap drawing, the neighbours of the restored vertex can be
+unmarked boundary points. Alternation after replacing the hub's mark by
+such a point rules out a cross and establishes rurality. -/
+private theorem rural_of_neighbour_points_in_disc (hc : C.IsKConnected 4) (hz : z ∈ C.Ω.bar)
+    {D : Set EuclideanPlane} {φ : Circle ≃ₜ subBd D}
+    (Γ : GraphDrawing (C.deleteBarVertex z).G EuclideanPlane)
+    (hD : IsClosedDisc D) (hU : Γ.drawing.U ⊆ D)
+    (hagrees : DrawingAgreesWithOArcHomeo Γ (C.deleteBarVertex z).Ω (subBd D) φ)
+    (hmarks : ∀ {y a b c : V} {p q r s : EuclideanPlane}, C.G.Adj z y → C.Ω.Crosses z a b c → y ≠ b → y ≠ c →
+      p ∈ graphDrawingVertexSet Γ y → q ∈ graphDrawingVertexSet Γ a →
+      r ∈ graphDrawingVertexSet Γ b → s ∈ graphDrawingVertexSet Γ c →
+      PairsCrossOn (subBd D) p q r s) : C.IsRuralSociety := by
+  have drawn (P : Graph V E) : graphDrawingSubgraphU Γ P ⊆ D :=
+    (graphDrawingSubgraphU_subset_U' Γ P).trans hU
+  apply rural_of_no_shortened_cross hc hz
+  · rintro ⟨P, Q, hd, a, b, c, d, hP, hQ, hx⟩
+    obtain ⟨x, hxP, hxQ⟩ := nonempty_inter_of_crosses_in_disc hD hagrees hP.1 hQ.1 (drawn P) (drawn Q) hx
+    exact Set.disjoint_left.mp hd hxP hxQ
+  · intro y a b c R Q hy ho hR hQ hd
+    obtain ⟨hRc, hRconn, ⟨p, hp, hpR⟩, ⟨q, hq, hqR⟩⟩ :=
+      isCompact_and_isConnected_subgraphU_of_isGraphPathWithEnds hD hR (drawn R)
+    obtain ⟨hQc, hQconn, ⟨r, hr, hrQ⟩, ⟨s, hs, hsQ⟩⟩ :=
+      isCompact_and_isConnected_subgraphU_of_isGraphPathWithEnds hD hQ (drawn Q)
+    have hyb : y ≠ b := fun he => Set.disjoint_left.mp hd hR.left_mem (he.symm ▸ hQ.left_mem)
+    have hyc : y ≠ c := fun he => Set.disjoint_left.mp hd hR.left_mem (he.symm ▸ hQ.right_mem)
+    have hx : PairsCrossOn (discBd D) p q r s := discBd_eq_subBd hD ▸ hmarks hy ho hyb hyc hp hq hr hs
+    have hi := disc_crossing D (graphDrawingSubgraphU Γ R) (graphDrawingSubgraphU Γ Q)
+      p q r s hD (drawn R) (drawn Q) hRc hQc hRconn hQconn hpR hqR hrQ hsQ hx
+    obtain ⟨x, hxR, hxQ⟩ := nonempty_inter_vertexSet_of_nonempty_inter_subgraphU' Γ hR.le hQ.le hi
+    exact Set.disjoint_left.mp hd hxR hxQ
+
+/-- In angular coordinates cut at the hub's intended position, its
+neighbours may precede all the old marks or follow all of them. Both
+ends of the same gap may be used. -/
+theorem rural_of_neighbours_in_disc_gap (hc : C.IsKConnected 4) (hz : z ∈ C.Ω.bar)
+    {D : Set EuclideanPlane} {φ : Circle ≃ₜ subBd D}
+    (Γ : GraphDrawing (C.deleteBarVertex z).G EuclideanPlane)
+    (hD : IsClosedDisc D) (hU : Γ.drawing.U ⊆ D)
+    (hagrees : DrawingAgreesWithOArcHomeo Γ (C.deleteBarVertex z).Ω (subBd D) φ)
+    (θ : V → ℝ)
+    (hangle : ∀ v ∈ C.Ω.bar \ {z}, 0 ≤ θ v ∧ θ v < 2 * Real.pi ∧
+      (φ (Circle.exp (θ v))).val ∈ graphDrawingVertexSet Γ v)
+    (horder : ∀ {a b}, C.Ω.IsClockwise3 z a b → θ a < θ b)
+    (hgap : ∀ y, C.G.Adj z y → (φ (Circle.exp (θ y))).val ∈ graphDrawingVertexSet Γ y ∧
+      ((0 ≤ θ y ∧ ∀ v ∈ C.Ω.bar \ {z}, θ y ≤ θ v) ∨
+        (θ y < 2 * Real.pi ∧ ∀ v ∈ C.Ω.bar \ {z}, θ v ≤ θ y))) : C.IsRuralSociety := by
+  apply rural_of_neighbour_points_in_disc hc hz Γ hD hU hagrees
+  intro y a b c p q r s hy ho hyb hyc hp hq hr hs
+  obtain ⟨hyPt, hyGap⟩ := hgap y hy
+  have finish {b c r s} (h : C.Ω.IsClockwiseSeq [z, b, a, c]) (hyb : y ≠ b) (hyc : y ≠ c)
+      (hr : r ∈ graphDrawingVertexSet Γ b) (hs : s ∈ graphDrawingVertexSet Γ c) :
+      PairsCrossOn (subBd D) p q r s := by
+    have hold {v : V} (hv : v ∈ [b, a, c]) : v ∈ C.Ω.bar \ {z} := by
+      refine ⟨h.2.1 v (List.mem_cons_of_mem _ hv), ?_⟩
+      rintro rfl
+      exact (List.nodup_cons.mp h.1).1 hv
+    have ha := hangle a (hold (by simp))
+    have hb := hangle b (hold (by simp))
+    have hc := hangle c (hold (by simp))
+    have hab := horder (show C.Ω.IsClockwise3 z b a from h.sublist (by simp))
+    have hac := horder (show C.Ω.IsClockwise3 z a c from h.sublist (by simp))
+    have heq {v : V} {u : EuclideanPlane} (hu : u ∈ graphDrawingVertexSet Γ v)
+        (hv : (φ (Circle.exp (θ v))).val ∈ graphDrawingVertexSet Γ v) :
+        GraphMinor.GM19.cuffPoint φ (θ v) = u := hv.2.symm.trans hu.2
+    have hp' := heq hp hyPt
+    have hq' := heq hq ha.2.2
+    have hr' := heq hr hb.2.2
+    have hs' := heq hs hc.2.2
+    rcases hyGap with ⟨hy0, hmin⟩ | ⟨hyP, hmax⟩
+    · have hlt : θ y < θ b := lt_of_le_of_ne (hmin b (hold (by simp))) (fun he =>
+        hyb (graphDrawingVertexSet_inj Γ hyPt (he.symm ▸ hb.2.2)))
+      have hh := GraphMinor.GM21.pairsCrossOn_of_angles φ hlt hab hac (by linarith [hc.2.1])
+      rwa [hp', hq', hr', hs'] at hh
+    · have hlt : θ c < θ y := lt_of_le_of_ne (hmax c (hold (by simp))) (fun he =>
+        hyc (graphDrawingVertexSet_inj Γ hyPt (he ▸ hc.2.2)))
+      have hh := GraphMinor.GM21.pairsCrossOn_of_angles φ
+        (show θ y < θ b + 2 * Real.pi by linarith [hb.1])
+        (show θ b + 2 * Real.pi < θ a + 2 * Real.pi by linarith)
+        (show θ a + 2 * Real.pi < θ c + 2 * Real.pi by linarith) (by linarith)
+      rwa [GraphMinor.GM17.cuffPoint_add_two_pi, GraphMinor.GM17.cuffPoint_add_two_pi,
+        GraphMinor.GM17.cuffPoint_add_two_pi, hp', hq', hr', hs'] at hh
+  rcases ho with ho | ho
+  · exact finish ho hyb hyc hr hs
+  · have ho' : C.Ω.IsClockwiseSeq ([c, a, b] ++ [z]) := ho
+    obtain ⟨hp, hs, hq, hr, hpq, hsr, hps, hpr, hqs, hqr, hh⟩ := finish ho'.append_comm hyc hyb hs hr
+    exact ⟨hp, hr, hq, hs, hpq, hsr.symm, hpr, hps, hqr, hqs, hh.symm⟩
+
+end
 
 private theorem clean_paths_out_of_minimum_cap {T : Society V E} {A B : Graph V E}
     {X Y : Set V} (hs : IsGraphSeparation T.G A B) (hX : X ⊆ V(A)) (hY : Y ⊆ V(B))
