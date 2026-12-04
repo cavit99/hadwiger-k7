@@ -31,7 +31,7 @@ and its two internal audits remain unchanged.
 by Cavit Erginsoy, with [source](k7-seven-connected-two-apex/main.tex),
 [separate manuscript audit](k7-seven-connected-two-apex/main_audit.md),
 [build and verification instructions](k7-seven-connected-two-apex/README.md),
-and [Lean 4 referee verification guide](k7-seven-connected-two-apex/lean/README.md).
+and [Lean 4 verification guide](k7-seven-connected-two-apex/lean/README.md).
 Its 44 pages and six figures establish the $t=7$ case of the large-graph
 structural theorem announced by Norin and Thomas (settling Conjecture 8.12 of
 Kawarabayashi and Mohar without well-quasi-ordering) and give structural

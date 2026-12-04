@@ -260,6 +260,29 @@ $m_1(x)$. Lifting all six branch sets through the fixed minor model of $H$ in
 $J$ and adding $\{a\}$ yields a $K_7$ minor in~$G$.
 \end{proof}
 
+\begin{proposition}\label{prop:one-dispersed}
+Fix an integer $b\geq0$. There exist constants $m,d\geq1$, depending only on $b$,
+with the following property. Let $G$ be a seven-connected $K_7$-minor-free graph,
+let $a\in V(G)$, set $J=G-a$, and let $Q\subseteq J$ be a connected $2$-cell
+embedded sphere graph satisfying the genuine-disc hypothesis of
+Theorem~\ref{thm:two-dispersed} in $J$ with at most $b$ designated faces. If $Q$
+has respectful tangle order at least~$d$ and $a$ has $m$ neighbours in $Q$
+pairwise at tangle distance at least $2d+1$, then $J$ is apex (and hence $G$ is
+two-apex).
+\end{proposition}
+
+\begin{proof}
+We recall the society framework of Kawarabayashi, Norin, Thomas and
+Wollan~\cite{KNTWlarge}. For each nesting parameter $s\geq1$, their
+Theorem~1.8 (proved on~\cite[authors' copy, pp.~38--39]{KNTWlarge}, choosing
+$k=k(s)$ via Corollary~5.4) supplies an integer $k=k(s)\geq1$ such that every
+six-connected, $k$-cosmopolitan, $s$-nested society either is \emph{nearly
+rural} (becomes rural after deleting at most one vertex), becomes rural on
+deleting the edges of a triangle, or admits an $s$-nested planar truncation
+containing one of the four boundary configurations of
+Lemma~\ref{lem:kntw-forest}(1). Let $L\geq1$ be the absolute nesting constant
+of~\cite[Theorems~11.1 and~11.2]{KNTWlarge}.
+
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[scale=0.84, every node/.style={font=\footnotesize}]
@@ -388,29 +411,6 @@ $C_{\mathrm{mid}}$; combing routes the $t\leq q$ active arms radially across
 $C_{\mathrm{mid}}$, and Menger's theorem links their ports across the $q$ guard
 cycles to the gateways of the receiver.}\label{fig:receiver}
 \end{figure}
-
-\begin{proposition}\label{prop:one-dispersed}
-Fix an integer $b\geq0$. There exist constants $m,d\geq1$, depending only on $b$,
-with the following property. Let $G$ be a seven-connected $K_7$-minor-free graph,
-let $a\in V(G)$, set $J=G-a$, and let $Q\subseteq J$ be a connected $2$-cell
-embedded sphere graph satisfying the genuine-disc hypothesis of
-Theorem~\ref{thm:two-dispersed} in $J$ with at most $b$ designated faces. If $Q$
-has respectful tangle order at least~$d$ and $a$ has $m$ neighbours in $Q$
-pairwise at tangle distance at least $2d+1$, then $J$ is apex (and hence $G$ is
-two-apex).
-\end{proposition}
-
-\begin{proof}
-We recall the society framework of Kawarabayashi, Norin, Thomas and
-Wollan~\cite{KNTWlarge}. For each nesting parameter $s\geq1$, their
-Theorem~1.8 (proved on~\cite[authors' copy, pp.~38--39]{KNTWlarge}, choosing
-$k=k(s)$ via Corollary~5.4) supplies an integer $k=k(s)\geq1$ such that every
-six-connected, $k$-cosmopolitan, $s$-nested society either is \emph{nearly
-rural} (becomes rural after deleting at most one vertex), becomes rural on
-deleting the edges of a triangle, or admits an $s$-nested planar truncation
-containing one of the four boundary configurations of
-Lemma~\ref{lem:kntw-forest}(1). Let $L\geq1$ be the absolute nesting constant
-of~\cite[Theorems~11.1 and~11.2]{KNTWlarge}.
 
 \medskip\noindent\emph{Stage~1: Constants and receiver planting.}
 We fix the annulus constants in exact dependency order. Set $k_0=40$. Apply

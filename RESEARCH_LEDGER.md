@@ -31,7 +31,7 @@ commit `5fd651dd`, `lake env lean --trust=0 VerifyIntegrated.lean` audited
 axioms and dependencies restricted to `[propext, Classical.choice, Quot.sound]`.
 `leanchecker` replayed the four-colour bridge and final assembly in 21.96 s.
 [Manuscript audit](paper/k7-seven-connected-two-apex/main_audit.md) ·
-[Lean referee guide](paper/k7-seven-connected-two-apex/lean/README.md).
+[Lean verification guide](paper/k7-seven-connected-two-apex/lean/README.md).
 The local Zenodo/arXiv release bundle has been refreshed for this revision.
 
 OpenAI's general Hadwiger counterexample for large `t` now has a public Lean

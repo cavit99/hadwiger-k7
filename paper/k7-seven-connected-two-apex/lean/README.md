@@ -1,4 +1,4 @@
-# Referee verification guide: Lean 4 formalisation of *Large seven-connected graphs with no $K_7$ minor are two-apex*
+# Verification guide: Lean 4 formalisation of *Large seven-connected graphs with no $K_7$ minor are two-apex*
 
 This directory contains a complete, 100% unconditional Lean 4 (`v4.35.0`)
 formalisation of *Large seven-connected graphs with no $K_7$ minor are

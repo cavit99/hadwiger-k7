@@ -40,7 +40,7 @@ least twelve vertices of degree~$7$ adjacent to a common planarising pair (so
 only finitely many seven-connected $K_7$-minor-free graphs have minimum degree
 at least eight); every such graph has at most $5n-15$ edges, with equality only
 for joins $K_2\vee H$ of an edge with a five-connected planar triangulation;
-and, modulo the Four Colour Theorem, every seven-connected $K_7$-minor-free
+and, by the Four Colour Theorem, every seven-connected $K_7$-minor-free
 graph on at least $N_7$ vertices is six-colourable, yielding a
 well-quasi-ordering-free order bound for minor-minimal counterexamples to
 Hadwiger's conjecture at $t=7$.
@@ -131,10 +131,10 @@ least~$8$.
 \end{proof}
 
 \begin{corollary}\label{cor:hc7}
-Modulo the Four Colour Theorem, every seven-connected $K_7$-minor-free graph on
-at least $N_7$ vertices is six-colourable, and consequently every minor-minimal
-non-six-colourable graph with no $K_7$ minor has fewer than $N_7$ vertices. In
-particular, this gives a well-quasi-ordering-free proof of finiteness
+Every seven-connected $K_7$-minor-free graph on at least $N_7$ vertices is
+six-colourable, and consequently every minor-minimal non-six-colourable graph
+with no $K_7$ minor has fewer than $N_7$ vertices. In particular, this gives a
+well-quasi-ordering-free proof of finiteness
 (cf.~\cite[Conjecture~8.4]{KM2007}), with an order bound
 $N_7=N_0(\max\{7,3\Theta-1\})$ expressed explicitly in terms of the high-tangle
 threshold~$\Theta$.
@@ -151,6 +151,18 @@ contraction-critical in the sense of Mader~\cite{Mader1968b}. Since
 $G\not\cong K_7$, Mader's connectivity theorem~\cite[Satz~6]{Mader1968b} implies
 that $G$ is seven-connected, whence $|V(G)|<N_7$.
 \end{proof}
+
+\medskip\noindent\emph{Algorithmic remark.}
+Combining Theorem~\ref{thm:main} with Kawarabayashi's linear-time algorithm for
+finding a planarising set of bounded size~\cite[Theorem~1.1]{Kawarabayashi2009}
+and the linear-time planar four-colouring algorithm of Inoue, Kawarabayashi,
+Miyashita, Mohar, Thomassen and Thorup~\cite{IKMMTT2026} immediately yields a
+linear-time ($O(n)$ on the word RAM) algorithm to six-colour every sufficiently
+large seven-connected $K_7$-minor-free graph, without requiring a numerical
+value of~$N_7$. (This algorithmic observation composes Theorem~\ref{thm:main}
+with those two external algorithms and is not part of the Lean~4 formalisation
+below.)
+\medskip
 
 \begin{corollary}\label{cor:edges}
 Every seven-connected graph $G$ on $n\geq N_7$ vertices with no $K_7$ minor
@@ -255,29 +267,33 @@ three cap-cross minor models, and a final facial-cycle sector argument
 \input{bounded_tw}
 
 \section*{Formal verification}
-A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib, the
-\texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
-series, and the pinned Lean~4 formalisation \texttt{FourColorPlanarity} of
-Gonthier's proof of the Four Colour Theorem (bridged to \texttt{GraphMinor}'s
-plane embeddings via a half-star distance-cell transfer), is archived in the
-companion repository
-\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
-(together with a version-pinned referee guide and result-to-declaration map in
-\texttt{lean/README.md}). Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}945$
-first-party declarations with zero \texttt{sorry}s, zero custom axioms and
-dependencies restricted strictly to Lean's three standard axioms
+A complete, unconditional Lean~4 (v4.35.0) formalisation of
+Theorem~\ref{thm:main} and all three corollaries (Corollary~\ref{cor:deg8} in
+both its structural and $\delta\geq8$ finiteness forms,
+Corollary~\ref{cor:hc7} with both the Four Colour Theorem and Mader's
+connectivity theorem~\cite[Satz~6]{Mader1968b} discharged internally, and
+Corollary~\ref{cor:edges}) compiles with zero external theorem premises. The
+development builds on Mathlib, the \texttt{GraphMinor} formalisation of
+Robertson and Seymour's Graph Minors series, and the pinned Lean~4
+formalisation \texttt{FourColorPlanarity} of Gonthier's proof of the Four
+Colour Theorem (\texttt{RBarish-UTokyo/FourColorTheorem-Lean4}, revision
+\texttt{20fa3459}), with a verified transfer to the plane-embedding definitions
+used here.
+
+The complete formalisation, together with a version-pinned verification guide
+and result-to-declaration map in \texttt{lean/README.md}, is archived at
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
+Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits
+$34{,}945$ first-party declarations with zero \texttt{sorry}s, zero custom
+axioms and dependencies restricted strictly to Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
 with four non-vacuity sanity witnesses ($K_2\vee I_{12}$, $K_8$, $K_7$, and the
 infinite sharp $(5k+14)$-vertex family) checked directly against the top-level
 graph predicates; the bundled \texttt{leanchecker} independently replays the
-four-colour bridge and final assembly. Theorem~\ref{thm:main} and all three
-corollaries (Corollary~\ref{cor:deg8} in both its structural and $\delta\geq8$
-finiteness forms, Corollary~\ref{cor:hc7} with both the Four Colour Theorem and
-Mader's connectivity theorem~\cite[Satz~6]{Mader1968b} discharged internally,
-and Corollary~\ref{cor:edges}) compile unconditionally with no external theorem
-premises. All other cited
-external results on the proof path are formalised as well: many in full
-published generality (including the planar Euler bounds,
+four-colour bridge and final assembly.
+
+All other cited external results on the proof path are formalised as well: many
+in full published generality (including the planar Euler bounds,
 \cite[Theorems~23, 27 and Lemmas~33--34]{DT2014},
 \cite[Lemmas~4.1, 8.1 and Theorem~7.3]{KNTWbdtw},
 \cite[Theorems~11.1--11.2]{KNTWlarge}, \cite[Theorem~3.1]{DS2003},
@@ -293,8 +309,8 @@ the explicit $32$-vertex Klein-bottle triangulation $T_4$;
 \cite[Lemma~2.4]{KNTWbdtw} with cyclic rail adjacency).
 
 \section*{Use of AI and companion verification code}
-During the preparation of this work the author used OpenAI Astra~6.2,
-OpenAI Sol~6.2 and Gemini~4 Carbon to explore proof strategies, check primary
+During the preparation of this work the author used OpenAI Astra~6.2 and
+Google Gemini~4 Neon to explore proof strategies, check primary
 literature hypotheses, perform independent adversarial audits, develop the
 Lean~4 formalisation and assist with exposition; the author reviewed the
 arguments and takes full responsibility for the mathematical correctness of the

@@ -2,37 +2,47 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (Norin–Thomas wording)
+## Exact revision, 4 December 2026 (editorial reseal)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `1015a9eabf8351f87881e2f18a20b220f07629f6a314834fd7ff6775c098496a` |
+| [main.tex](main.tex) | `0560a20af79f27e45a4487213a83f8c3cf331b1be3cf81e0bd40723213207eeb` |
 | [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
 | [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
-| [high_tangle.tex](high_tangle.tex) | `f64f5a9ae94930bc54b571e139b6b1b1e36e11e2e7aefeca9d5b7b09b0d0810d` |
+| [high_tangle.tex](high_tangle.tex) | `02deb40a58f324bdecd51a544f5ab4df55a1da561927afb5855032fbbc09651d` |
 | [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
-| [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
-| [main.pdf](main.pdf) | `14a68446270d3313329c25cd7cd9343e65cbcd387fe29dda30ab599d809f32b7` |
-| [Lean referee guide](lean/README.md) | `2bac511ee59bc06f8fab3b6eec6f6197a462373ab4f2c6003d3e615776c8ea9c` |
+| [references.bib](references.bib) | `05c027f7d4e79fd70f6c080064b1c666f9438912fb3b241f46491db9e1e59248` |
+| [main.pdf](main.pdf) | `b2a9a65a9fe8c31af20d927ec5400a30bd173bcc28638b349067b9a4bfff8493` |
+| [Lean verification guide](lean/README.md) | `d9da535d914e9fed6b8d9679891c369dd9438bae570b88321c0cf2c8134f5689` |
 
-This reseal clarifies the structural announcement and the attribution of the
-two-pinwheel theorems in the introduction. The Four Colour integration is
-recorded at `4847f296`. The mathematical audit below records the review at
-`71a67cf0`. The subsequent prose and figure polish is recorded at `d7a14418`.
+The abstract and Corollary 1.3 now state the six-colourability conclusion
+unconditionally. The unnumbered algorithmic remark combines Theorem 1.1 with
+Kawarabayashi's Theorem 1.1 for a planarising set of size at most two and
+Inoue et al.'s Theorem 1 for the planar four-colouring.
+[Kawarabayashi, author's copy](https://research.nii.ac.jp/~k_keniti/focsfinal.pdf#page=2)
+· [Inoue et al., arXiv:2610.39753v1](https://arxiv.org/html/2610.39753v1).
+
+The formal verification section now has three paragraphs, and the AI
+disclosure lists OpenAI Astra 6.2 and Google Gemini 4 Neon. Figure 1 is placed
+within the proof of Proposition 4.4 in the source and floats to the top of
+the same page in the PDF. The preceding seal clarified the structural
+announcement and the attribution of the two-pinwheel theorems at `d97d754a`.
+The Four Colour integration is recorded at `4847f296`, the mathematical
+review at `71a67cf0` and the earlier prose and figure polish at `d7a14418`.
 
 The PDF has 44 A4 pages and six figures. The final Tectonic and BibTeX logs
 show zero errors, undefined references or citations, multiply defined labels,
-hyperref warnings or overfull horizontal or vertical boxes. The four underfull
-vertical box diagnostics match the preceding build. All 44 pages were
-rendered. Pages 2 and 3 changed relative to the preceding seal and were
-inspected. The other 42 rendered pages were identical. The referee guide's
-26 verification map entries were checked at `4847f296`.
+hyperref warnings or overfull horizontal or vertical boxes. The final log
+has four underfull vertical box diagnostics. Pages 1, 2, 21 and 43 were
+rendered at 140 dpi and visually inspected. Both algorithmic citations
+resolved, and all 26 verification map entries matched the auxiliary file,
+including Corollary 1.4 on page 2.
 
 The local Zenodo/arXiv bundle contains a byte-identical PDF and seven files
 at the archive root, including the generated `main.bbl`. A standalone build
 from the extracted archive produced 44 pages with matching extracted text,
 auxiliary file and bibliography. The source archive's SHA-256 is
-`1fffa56913a3313655cf0ecf8d1c64cbb6ed3d9ad9ae4cef230330c15219951e`.
+`ff7ffeb274fa982802965640dd33006d6ff7e1712bf2754f2558a017df55be86`.
 
 ### Phase 1–3 manuscript polish and cold re-audits
 
@@ -80,7 +90,7 @@ warnings, zero `sorry`s, zero custom axioms and dependencies restricted to
 `[propext, Classical.choice, Quot.sound]`. Its four non-vacuity witnesses
 use the same top-level predicates. `leanchecker` replayed the four-colour
 bridge and final assembly in 21.96 s. The reseal records those runs at
-`5fd651dd`. The [Lean referee guide](lean/README.md) gives the pinned
+`5fd651dd`. The [Lean verification guide](lean/README.md) gives the pinned
 environment, reproduction commands, statements and definition correspondence.
 
 The preceding 34,647-declaration audit and independent review of the
