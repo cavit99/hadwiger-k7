@@ -56,6 +56,16 @@ theorem corollary_1_2 :
       IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇ :=
   corollary_1_2_of_kntw18 kntwlarge_1_8_unconditional
 
+theorem corollary_1_2_strong :
+    ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+      IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
+      ¬ IsKApex 1 G ∧ ∃ a b : Fin n, a ≠ b ∧ IsPlanar (delete G {a, b}) ∧
+        12 ≤ ({v | v ≠ a ∧ v ≠ b ∧ degree G v = 7 ∧ G.Adj v a ∧ G.Adj v b} : Set (Fin n)).ncard := by
+  obtain ⟨N₇, main⟩ := theorem_1_1
+  exact ⟨N₇, fun G hc hf hn =>
+    ⟨not_one_apex_of_sevenConnected ExtBridges.euler hc,
+      twelve_deg_seven_of_twoApex ExtBridges.euler hc (main G hc hf hn)⟩⟩
+
 theorem corollary_1_3
     (h4CT : ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) :
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),

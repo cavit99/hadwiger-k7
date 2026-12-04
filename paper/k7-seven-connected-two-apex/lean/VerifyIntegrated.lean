@@ -19,6 +19,15 @@ open Paper2 SimpleGraph
   ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
     IsSevenConnected G → ¬ HasK7Minor G → MinDegree G 8 → n < N₇)
 
+#check (Integration.corollary_1_2_strong :
+  ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
+    IsSevenConnected G → ¬ HasK7Minor G → N₇ ≤ n →
+    ¬ IsKApex 1 G ∧ ∃ a b : Fin n, a ≠ b ∧ IsPlanar (delete G {a, b}) ∧
+      12 ≤ ({v | v ≠ a ∧ v ≠ b ∧ Paper2.degree G v = 7 ∧ G.Adj v a ∧ G.Adj v b} : Set (Fin n)).ncard)
+
+#check (not_one_apex_of_sevenConnected :
+  PlanarEulerBound → ∀ {n} {G : SimpleGraph (Fin n)}, IsSevenConnected G → ¬ IsKApex 1 G)
+
 #check (Integration.corollary_1_3 :
   (∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanar G → G.Colorable 4) →
     ∃ N₇ : ℕ, ∀ {n} (G : SimpleGraph (Fin n)),
@@ -63,6 +72,7 @@ run_cmd do
           throwError "{name} depends on unexpected axiom {axiomName}"
       count := count + 1
   for name in [``Paper2.Integration.theorem_1_1, ``Paper2.Integration.corollary_1_2,
+      ``Paper2.Integration.corollary_1_2_strong,
       ``Paper2.Integration.corollary_1_3, ``Paper2.Integration.corollary_1_4] do
     let axioms ← collectAxioms name
     for axiomName in allowed do
@@ -100,6 +110,8 @@ run_cmd do
 
 #print axioms Paper2.Integration.theorem_1_1
 #print axioms Paper2.Integration.corollary_1_2
+#print axioms Paper2.Integration.corollary_1_2_strong
+#print axioms Paper2.not_one_apex_of_sevenConnected
 #print axioms Paper2.Integration.corollary_1_3
 #print axioms Paper2.Integration.corollary_1_4
 
