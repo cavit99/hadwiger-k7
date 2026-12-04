@@ -13,7 +13,7 @@
 | [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
 | [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
 | [main.pdf](main.pdf) | `14a68446270d3313329c25cd7cd9343e65cbcd387fe29dda30ab599d809f32b7` |
-| [Lean referee guide](lean/README.md) | `9d9d792c279ab4aa681d5bc95f65eefd74cd3bf5c6db24103cddb56a796d9a45` |
+| [Lean referee guide](lean/README.md) | `2bac511ee59bc06f8fab3b6eec6f6197a462373ab4f2c6003d3e615776c8ea9c` |
 
 This reseal clarifies the structural announcement and the attribution of the
 two-pinwheel theorems in the introduction. The Four Colour integration is

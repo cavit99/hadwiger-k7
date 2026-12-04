@@ -1,10 +1,12 @@
-# Referee verification guide: Lean 4 formalisation of Paper 2
+# Referee verification guide: Lean 4 formalisation of *Large seven-connected graphs with no $K_7$ minor are two-apex*
 
 This directory contains a complete, 100% unconditional Lean 4 (`v4.35.0`)
 formalisation of *Large seven-connected graphs with no $K_7$ minor are
 two-apex*, built on Mathlib, the `GraphMinor` library, and the pinned
 `FourColorPlanarity` formalisation of Gonthier's proof of the Four Colour
-Theorem.
+Theorem. *(In the `hadwiger-k7` repository, the Lean library uses the
+namespace `Paper2` because this is the second manuscript in the repository,
+following `paper/k7minus-six-colour/`.)*
 
 - **Unconditional end-to-end main results:** `Paper2.Integration.theorem_1_1`
   (Theorem 1.1), `Paper2.Integration.corollary_1_2_strong` and
@@ -15,7 +17,7 @@ Theorem.
   **unconditionally with zero external theorem premises**.
 - **Kernel audit and replay:** running
   `lake env lean --trust=0 VerifyIntegrated.lean` audits **34,945 first-party
-  Paper 2 declarations** (swept by both defining module and namespace, and
+  declarations** (swept by both defining module and `Paper2` namespace, and
   explicitly forbidding import of the upstream `Challenge` module) with
   `warningAsError true`, zero `sorry`s, zero custom axioms, zero
   `native_decide` / `Lean.ofReduceBool`, and dependencies restricted strictly
@@ -56,7 +58,7 @@ lake env lean --trust=0 VerifyIntegrated.lean
 
 *(Lake 5.0.0 rejects `lake build -j`; `LEAN_NUM_THREADS` controls worker
 parallelism. Lake replays upstream linter/deprecation warnings from pinned
-upstream sources; all Paper 2 modules are warning-free.)*
+upstream sources; all first-party `Paper2` modules are warning-free.)*
 
 Expected final audit line from `VerifyIntegrated.lean`:
 
@@ -225,7 +227,7 @@ The selective import profile keeps build times manageable while reusing
 `GraphMinor`'s verified topological and structural infrastructure. Each count
 includes the root module and its transitive `GraphMinor` source files:
 
-| Root | `GraphMinor` files | Role in Paper 2 |
+| Root | `GraphMinor` files | Role in this formalisation |
 |---|---:|---|
 | `GraphMinor.Statement` | 1 | Base graph interfaces |
 | `GraphMinor.Minor.Model` | 3 | Minor conversions |
