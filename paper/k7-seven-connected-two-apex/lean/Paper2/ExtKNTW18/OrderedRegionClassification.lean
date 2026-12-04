@@ -9,11 +9,14 @@ public import GraphMinor.GM09.Section6b
 import Paper2.ExtKNTW18.BoundaryHubFans
 import Paper2.ExtKNTW18.FanRegions
 import Paper2.ExtKNTW18.FanPlacement
+import Paper2.ExtKNTW18.PoorRuralCaps
+import Paper2.ExtKNTW18.PoorRuralRegions
 import Paper2.ExtKNTW18.RuralLift
 import Paper2.ExtKNTW18.WindmillPlacement
 import Paper2.ExtKNTW18.PoorRuralWindmills
 import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Restriction
+import Mathlib.Combinatorics.Pigeonhole
 
 @[expose] public section
 
@@ -178,109 +181,6 @@ theorem OrderedMinimumBumpRegions.rural_of_two_attachments {k r : ℕ}
   exact rural_region_of_minimum_separation_and_two_attachments hc hZ hUG hΩ.1.symm
     (R.separation i) (R.roots_left i) (R.complement_right i) sdiff_subset (R.minimum i) hattach hnc
 
-/-- An attachment in the strict interior reaches an outer root without
-meeting a simultaneous linkage from the interface to the outer roots. -/
-theorem OrderedMinimumBumpRegions.spoke_and_interface_linkage {k r : ℕ}
-    (R : OrderedMinimumBumpRegions U k r) (i : Fin r)
-    {Z : Set V} (hUG : U.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ U.Ω)
-    {z : V} (hz : z ∈ regionInteriorAttachments S (R.left i) (R.right i) Z) :
-    ∃ (a : V) (L : Graph V E) (P : V → Graph V E),
-      a ∈ R.roots i ∧ IsGraphPathWithEnds S.G L z a ∧ V(L) ∩ S.Ω.bar ⊆ {z, a} ∧
-      V(L) \ {z} ⊆ V(R.left i) \ V(R.right i) ∧
-      (∀ w ∈ V(R.left i) ∩ V(R.right i), (∃ b ∈ R.roots i,
-        IsFromToPathWithEnds (R.left i) (P w) (R.roots i) (V(R.left i) ∩ V(R.right i)) b w) ∧
-        Disjoint V(L) V(P w)) ∧
-      (V(R.left i) ∩ V(R.right i)).Pairwise fun w v => Disjoint V(P w) V(P v) := by
-  classical
-  obtain ⟨hzZ, v, hv, e, he⟩ := hz
-  let A := R.left i
-  let B := R.right i
-  let K := V(A) ∩ V(B)
-  let J := insert v K
-  have hvK : v ∉ K := fun h => hv.2 h.2
-  have hA : A ≤ S.G := (R.separation i).1.trans (hUG ▸ deleteVertices_le _ _)
-  have hAZ : V(A) ⊆ V(S.G) \ Z := (R.separation i).1.vertexSet_mono.trans (by rw [hUG]; rfl)
-  obtain ⟨P, hd, hp⟩ := interior_linkage_of_minimal_region
-    (R.separation i) (R.roots_left i) (R.complement_right i) (R.minimum i) (R.minimal_left i) hv
-  choose a b hab using hp
-  have ha (j : Fin (K.ncard + 1)) := (hab j).left_mem_X
-  have hb (j : Fin (K.ncard + 1)) : b j ∈ J := (hab j).right_mem_Y
-  have hbinj : Function.Injective b := by
-    intro p q h
-    by_contra hne
-    exact Set.disjoint_left.mp (hd hne) (hab p).1.right_mem (h ▸ (hab q).1.right_mem)
-  have hKfinite : K.Finite := S.finite_V.subset (inter_subset_left.trans hA.vertexSet_mono)
-  have hrange : Set.range b = J := by
-    apply eq_of_subset_of_ncard_le (range_subset_iff.mpr hb) _ (hKfinite.insert _)
-    rw [ncard_range_of_injective hbinj, Nat.card_fin, show J.ncard = K.ncard + 1 from
-      ncard_insert_of_notMem hvK hKfinite]
-  let idx (w : V) (hw : w ∈ J) := (show w ∈ Set.range b from hrange.symm ▸ hw).choose
-  have hidx (w : V) (hw : w ∈ J) : b (idx w hw) = w :=
-    (show w ∈ Set.range b from hrange.symm ▸ hw).choose_spec
-  let j := idx v (mem_insert v K)
-  have hj : b j = v := hidx v (mem_insert v K)
-  have hpath : IsGraphPathWithEnds A (P j) (a j) v := hj ▸ (hab j).1
-  have hmeet : V(P j) ∩ J = {v} := hj ▸ (hab j).2.2
-  have hstrict : V(P j) ⊆ V(A) \ V(B) := by
-    intro w hw
-    refine ⟨hpath.le.vertexSet_mono hw, fun hwB => ?_⟩
-    have hwJ : w ∈ J := Or.inr ⟨hpath.le.vertexSet_mono hw, hwB⟩
-    have hwv := mem_singleton_iff.mp (hmeet ▸ (show w ∈ V(P j) ∩ J from ⟨hw, hwJ⟩))
-    exact hv.2 (hwv ▸ hwB)
-  let D := walkSubgraph (GraphWalk.cons he.symm (GraphWalk.nil he.left_mem))
-  have hD : IsGraphPathWithEnds S.G D z v := by
-    apply isGraphPathWithEnds_walkSubgraph
-    change [z, v].Nodup
-    simpa [GraphWalk.support, ne_comm] using (show v ≠ z from fun h => (hAZ hv.1).2 (h ▸ hzZ))
-  have hDV : V(D) = {z, v} := by
-    ext w
-    simp [D, vertexSet_walkSubgraph, GraphWalk.support]
-  have hDP : V(D) ∩ V(P j) = {v} := by
-    rw [hDV]
-    refine Subset.antisymm ?_ (singleton_subset_iff.mpr ⟨Or.inr rfl, hpath.right_mem⟩)
-    rintro w ⟨rfl | rfl, hw⟩
-    · exact ((hAZ (hstrict hw).1).2 hzZ).elim
-    · rfl
-  let L := subgraphUnion S.G D (P j)
-  have hL : IsGraphPathWithEnds S.G L z (a j) := hD.subgraphUnion (hpath.mono hA).symm hDP
-  have hLV : V(L) = insert z V(P j) := by
-    rw [vertexSet_subgraphUnion, hDV, insert_union, singleton_union, insert_eq_of_mem hpath.right_mem]
-  let Q (w : V) := if hw : w ∈ K then P (idx w (Or.inr hw)) else A
-  have hQ (w : V) (hw : w ∈ K) : Q w = P (idx w (Or.inr hw)) := dite_eq_left hw
-  have hjne {w : V} (hw : w ∈ K) : j ≠ idx w (Or.inr hw) := by
-    intro h
-    exact hvK ((hj.symm.trans ((congrArg b h).trans (hidx w (Or.inr hw)))).symm ▸ hw)
-  refine ⟨a j, L, Q, ha j, hL, ?_, ?_, ?_, ?_⟩
-  · rw [hLV]
-    rintro w ⟨rfl | hw, hwbar⟩
-    · exact Or.inl rfl
-    · have hwU : w ∈ U.Ω.bar := hΩ.1.symm ▸ ⟨hwbar, (hAZ (hstrict hw).1).2⟩
-      have hwX : w ∈ R.roots i := by
-        by_contra hx
-        exact (hstrict hw).2 (R.complement_right i ⟨hwU, hx⟩)
-      exact Or.inr ((hab j).eq_left_of_mem_X hw hwX)
-  · rw [hLV]
-    exact fun _ h => hstrict (h.1.resolve_left h.2)
-  · intro w hw
-    rw [hQ w hw]
-    let l := idx w (Or.inr hw)
-    have hwl : b l = w := hidx w (Or.inr hw)
-    have hlw := (congrArg (fun q => IsGraphPathWithEnds A (P l) (a l) q) hwl).mp (hab l).1
-    have hset : V(P l) ∩ J = {w} := (hab l).2.2.trans (congrArg singleton hwl)
-    refine ⟨⟨a l, ha l, hlw, (hab l).2.1, ?_⟩, ?_⟩
-    · refine Subset.antisymm (fun t ht => hset ▸ ?_)
-        (singleton_subset_iff.mpr ⟨hlw.right_mem, hw⟩)
-      exact ⟨ht.1, Or.inr ht.2⟩
-    · rw [hLV]
-      refine Set.disjoint_left.mpr fun t ht htl => ?_
-      rcases ht with rfl | ht
-      · exact (hAZ ((hab l).1.le.vertexSet_mono htl)).2 hzZ
-      · exact Set.disjoint_left.mp (hd (hjne hw)) ht htl
-  · intro w hw t ht hwt
-    rw [hQ w hw, hQ t ht]
-    exact hd (fun h => hwt ((hidx w (Or.inr hw)).symm.trans
-      ((congrArg b h).trans (hidx t (Or.inr ht)))))
-
 /-- Two attachments in each of sufficiently many minimum regions give a
 fan whose blades stay in distinct strict interiors, apart from the hubs. -/
 theorem OrderedMinimumBumpRegions.fan_of_two_attachments {k r m : ℕ}
@@ -321,43 +221,6 @@ theorem OrderedMinimumBumpRegions.fan_of_two_attachments {k r m : ℕ}
     exact ⟨x, hx.1, y, hy.1, hne.symm, hx.2, hy.2⟩
   exact fan_in_many_disjoint_rooted_regions hm A (S.finite_V.subset hZ) hmany hA hreach hav
     R.disjoint_interiors hbar horder hpick
-
-/-- Restrict a family of minimum regions to an ordered subfamily. -/
-noncomputable def OrderedMinimumBumpRegions.select {k n r : ℕ}
-    (R : OrderedMinimumBumpRegions U k r) (e : Fin n ↪o Fin r) : OrderedMinimumBumpRegions U k n where
-  roots := R.roots ∘ e
-  left := R.left ∘ e
-  right := R.right ∘ e
-  roots_boundary i := R.roots_boundary (e i)
-  clockwise f hf := by
-    classical
-    have hroot (i : Fin r) : (R.roots i).Nonempty := by
-      obtain ⟨P, a, b, hb, hPA, hPB⟩ := R.interior_bump i
-      refine ⟨a, ?_⟩
-      by_contra h
-      exact Set.disjoint_left.mp hPB hb.1.1.left_mem (R.complement_right i ⟨hb.1.2.2.1, h⟩)
-    choose g hg using hroot
-    let w := Function.extend e f g
-    have hw (i : Fin n) : w (e i) = f i := e.injective.extend_apply f g i
-    have hwsub (j : Fin r) : w j ∈ R.roots j := by
-      by_cases hj : ∃ i, e i = j
-      · obtain ⟨i, rfl⟩ := hj
-        rw [hw]
-        exact hf i
-      · rw [show w j = g j from Function.extend_apply' f g j hj]
-        exact hg j
-    have hcw := clockwise_sublist_of_strictMono (R.clockwise w hwsub) e.strictMono
-    rwa [show w ∘ e = f from funext hw] at hcw
-  separation i := R.separation (e i)
-  roots_left i := R.roots_left (e i)
-  complement_right i := R.complement_right (e i)
-  order_le i := R.order_le (e i)
-  minimum i := R.minimum (e i)
-  reaches_root i := R.reaches_root (e i)
-  minimal_left i := R.minimal_left (e i)
-  disjoint_interiors _ _ h := R.disjoint_interiors (e.injective.ne h)
-  interior_bump i := R.interior_bump (e i)
-  roots_fence i := R.roots_fence (e i)
 
 /-- A common pair of attachments to many minimum regions gives a turtle or
 a fan with a boundary hub or a rural two-hub deletion. Otherwise many
@@ -556,5 +419,123 @@ theorem bounded_depth_classification_of_minimum_linked_poor_rural_regions
   intro V E s S U T N Z hs hc hn htr hlink hcU hcos hd hmin hZ hz hTG hΩ hnc R hpoor
   exact h S U T N Z hs hc hn htr hlink hcU hcos hd
     (fun W I ht hl => (hmin W I ht hl).1) hZ hz hTG hΩ hnc R hpoor
+
+/-- Bounded-depth classification reduces to disjoint normalized caps with
+the same sole attachment. Each cap retains its two boundary corners and
+a packing of strict bumps larger than its interface. -/
+theorem bounded_depth_classification_of_attached_normalized_caps
+    (classify : ∀ d : ℕ, ∃ m k₀ : ℕ, ∀ {V E : Type} {s n : ℕ}
+      (S U T : Society V E) (N : Neighborhood V E) (Z : Set V)
+      (t : Fin n → V) (X : Fin n → Graph V E),
+      25 ≤ s → S.IsKConnected 6 → IsNestedSociety S s →
+      IsPlanarTruncation S U N → HasOrderedTruncationLinkage S U →
+      IsCosmopolitan U k₀ → U.IsLinearDecomposition t X →
+      (∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d) →
+      (∀ (W : Society V E) (I : Neighborhood V E), IsPlanarTruncation U W I →
+        HasOrderedTruncationLinkage U W → V(U.G).ncard ≤ V(W.G).ncard ∧
+          (V(U.G).ncard = V(W.G).ncard → E(U.G).ncard ≤ E(W.G).ncard)) →
+      Z ⊆ V(U.G) → Z.ncard ≤ 8 * d + (4 * d + 2) + (4 * d + 2) →
+      T.G = deleteVertices U.G Z → U.Ω.IsRestriction Zᶜ T.Ω → (¬ ∃ P Q, T.IsCross P Q) →
+      ∀ R : NormalizedClosedIntervalCaps U T Z t (4 * d + 2) m,
+      ∀ z ∈ Z, (∀ i, regionInteriorAttachments U (R.left i) (R.right i) Z = {z}) →
+      (∀ i, HasStrictBumpPacking T (R.left i) (R.right i) (4 * d + 4)) →
+      (∀ i v, v ∈ V(R.left i) \ V(R.right i) → ∃ x ∈ T.Ω.bar,
+        Nonempty (GraphWalk ((R.left i).induce (V(R.left i) \ V(R.right i))) v x)) →
+      IsNearlyRural S ∨ HasSocietyObstruction S) : BoundedDepthCosmopolitanClassification := by
+  classical
+  intro d
+  let D := 2 * d
+  obtain ⟨m, k₀, hclassify⟩ := classify D
+  let c := 4 * D + 2
+  let z₀ := 8 * D
+  let z := z₀ + c + c
+  let q₁ := z * (m - 1) + 1
+  let a := 101 * (z * z) + q₁
+  let r₄ := z₀ + c + a + 2
+  let r₃ := intersectionSelectionBound c ((r₄ - 1) * 2 ^ c + 1)
+  let r₂ := (r₃ - 1) * (2 * D + 1) + 1
+  let r₁ := r₂ + 1
+  let p := c + r₁
+  let r := max 2 (intersectionSelectionBound c ((p - 1) * 2 ^ c + 1))
+  let bumps := 4 * D + 4
+  let reserve := (bumps - 1) * 2 ^ c + 1
+  let q := 12 * D + 2 + reserve
+  let b := intersectionSelectionBound (4 * D) (2 * r)
+  let w := 4 * D + (b * q - 1) * (4 * D)
+  let k := w + 101 * (w * w) + 1
+  have hk : 1 ≤ max k₀ k := (show 1 ≤ k from Nat.succ_pos _).trans (le_max_right _ _)
+  refine ⟨max k₀ k, hk, ?_⟩
+  intro V E s S hs hc hcos hn hd
+  obtain ⟨U, N, htr, hlink, hmin⟩ := exists_vertex_edge_minimum_ordered_linked_planarTruncation hcos hk
+  have hcU := htr.connected hc
+  have hcosU := hcos.truncation hk htr
+  have hcos₀ : IsCosmopolitan U k₀ := fun W I hWI => (le_max_left _ _).trans (hcosU W I hWI)
+  have hcos' : IsCosmopolitan U k := fun W I hWI => (le_max_right _ _).trans (hcosU W I hWI)
+  have hdU : U.HasLinearDecompositionOfDepthLE D := hlink.depth htr hcos hk hd
+  have finishFan (h : HasFan U 102) : IsNearlyRural S ∨ HasSocietyObstruction S := by
+    obtain ⟨x, y, u, v, P, Q, hf⟩ := hlink.lift_fan htr h
+    exact nearlyRural_or_obstruction_of_large_nested_fan (by omega) hn hc hf
+  rcases turtle_or_fan_or_cross_free_cornered_minimum_bump_regions
+      (m := 102) (r := r) (q := q) (N := b) (p := reserve) (by decide) (le_max_left _ _)
+      (fun j hj => hcU j (by omega)) hcos' hdU le_rfl le_rfl (Nat.lt_succ_self _) with
+    h | h | ⟨Z₀, hZ₀, hZ₀n, T₀, hT₀, hΩ₀, hnc₀, ⟨R₀⟩⟩
+  · exact Or.inr (Or.inl (hlink.lift_turtle htr h))
+  · exact finishFan h
+  obtain ⟨n, t, X, ht, hXd⟩ := hdU
+  have hbumps : 0 < bumps := by dsimp [bumps]; omega
+  obtain ⟨Z, hZ, hZn, T, hTG, hΩ, hnc, R, hRp⟩ :=
+    R₀.disjoint_normalized_caps_with_bumps
+      (p := p) (r₁ := r₁) (r₂ := r₂) (r₃ := r₃) (r₄ := r₄) (m := a)
+      hZ₀ hT₀ hΩ₀ hnc₀ ht hXd (Nat.succ_pos _) (by dsimp [p, r₁]; omega) le_rfl
+      (le_max_right _ _) le_rfl (Nat.lt_succ_self _) le_rfl (by dsimp [r₄]; omega)
+      (by dsimp [r₄, z₀]; omega) hbumps le_rfl
+  have hz : Z.ncard ≤ z := by dsimp [z, z₀, c]; omega
+  have hfam : (102 - 1) * (Z.ncard * Z.ncard) + q₁ ≤ a :=
+    Nat.add_le_add_right (Nat.mul_le_mul_left 101 (Nat.mul_le_mul hz hz)) q₁
+  rcases R.fan_or_poor_caps_with_bumps hZ hTG hΩ ht.clockwise_t ht.range_t (by decide) hfam
+      hbumps hRp with hf | ⟨R', hpoor, hpack, hreach⟩
+  · exact finishFan hf
+  by_cases hu : ∃ i, regionInteriorAttachments U (R'.left i) (R'.right i) Z = ∅
+  · obtain ⟨i, hi⟩ := hu
+    obtain ⟨W, I, hWI, hWlink, hlt⟩ := R'.strict_truncation_of_unattached_cap i hcU hZ hTG hΩ hnc hi
+    exact (not_lt_of_ge (hmin W I hWI hWlink).1 hlt).elim
+  have hZfin := U.finite_V.subset hZ
+  have sole (i : Fin q₁) : ∃ u, regionInteriorAttachments U (R'.left i) (R'.right i) Z = {u} := by
+    have hfin := hZfin.subset
+      (show regionInteriorAttachments U (R'.left i) (R'.right i) Z ⊆ Z from fun _ h => h.1)
+    exact Set.ncard_eq_one.mp ((hpoor i).antisymm
+      ((Set.ncard_pos hfin).mpr (Set.nonempty_iff_ne_empty.mpr fun hi => hu ⟨i, hi⟩)))
+  choose u hu' using sole
+  have huZ (i : Fin q₁) : u i ∈ Z :=
+    (show u i ∈ regionInteriorAttachments U (R'.left i) (R'.right i) Z from
+      (hu' i).symm ▸ mem_singleton _).1
+  have hp : hZfin.toFinset.card * (m - 1) < (Finset.univ : Finset (Fin q₁)).card := by
+    rw [← Set.ncard_eq_toFinset_card Z hZfin, Finset.card_univ, Fintype.card_fin]
+    exact (Nat.mul_le_mul_right (m - 1) hz).trans_lt (Nat.lt_succ_self _)
+  obtain ⟨v, hv, hvcard⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to
+    (fun i _ => hZfin.mem_toFinset.mpr (huZ i)) hp
+  let J := (Finset.univ : Finset (Fin q₁)).filter fun i => u i = v
+  have hJ : m ≤ J.card := by change m - 1 < J.card at hvcard; omega
+  let e := J.orderEmbOfCardLe hJ
+  refine hclassify S U T N Z t X hs hc hn htr hlink hcos₀ ht hXd hmin hZ hz hTG hΩ hnc
+    (R'.select e) v (hZfin.mem_toFinset.mp hv) ?_ (fun i => hpack (e i)) (fun i => hreach (e i))
+  intro i
+  have hue := (Finset.mem_filter.mp (J.orderEmbOfCardLe_mem hJ i)).2
+  exact (hu' (e i)).trans (congrArg singleton hue)
+
+/-- A sufficiently cosmopolitan nested society of bounded depth is
+nearly rural or contains a society obstruction. -/
+theorem bounded_depth_classification : BoundedDepthCosmopolitanClassification := by
+  apply bounded_depth_classification_of_attached_normalized_caps
+  intro d
+  refine ⟨18 + 36 * d + 6 * (102 * (36 * d + 101 * (2 * d)) + 1), 0, ?_⟩
+  intro V E s n S U T N Z t X hs hc hn htr hlink _hcos ht hd hmin hZ _hZn hTG hΩ hnc
+    R z hz ha hpack hreach
+  rcases R.windmill_or_fan_of_sole_attachment (htr.connected hc) hmin hZ hTG hΩ hnc ht hd le_rfl
+      hz ha hpack (by omega) (by omega) hreach with ⟨m, hm, a, c, b, P, Q, hw⟩ | hf
+  · exact nearlyRural_or_obstruction_of_windmill_in_linked_truncation hlink htr
+      (fun j hj => hc j (by omega)) hw hm
+  · obtain ⟨_, _, _, _, _, _, hf'⟩ := hlink.lift_fan htr hf
+    exact nearlyRural_or_obstruction_of_large_nested_fan (by omega) hn hc hf'
 
 end Paper2.ExtKNTW18

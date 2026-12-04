@@ -290,6 +290,268 @@ theorem planar_exterior_fan_of_rural_with_boundary_edges
     · exact (P.U_subset (hνU u u.property)).1
     · exact (P.U_subset (hνU v v.property)).1
 
+/-- With interior degree at least six, adding consecutive boundary edges
+leaves a boundary vertex of degree at most three outside any two prescribed
+marks, provided every boundary vertex has degree at least two. -/
+theorem exists_low_degree_boundary_vertex_away_from_two_marks
+    {C : Society V E} (hr : C.IsRuralSociety) (h3 : 3 ≤ C.Ω.bar.ncard)
+    {K : SimpleGraph V(C.G)}
+    (hadj : ∀ x y, K.Adj x y → C.G.toSimpleGraph.Adj x y ∨ IsConsec C.Ω x y ∨ IsConsec C.Ω y x)
+    (a b : V(C.G)) (ha : a.val ∈ C.Ω.bar) (hb : b.val ∈ C.Ω.bar) (hab : a ≠ b)
+    (hB : ∀ v : V(C.G), v.val ∈ C.Ω.bar → 2 ≤ (K.neighborSet v).ncard)
+    (hI : ∀ v : V(C.G), v.val ∉ C.Ω.bar → 6 ≤ (K.neighborSet v).ncard) :
+    ∃ v : V(C.G), v.val ∈ C.Ω.bar ∧ v ≠ a ∧ v ≠ b ∧ (K.neighborSet v).ncard ≤ 3 := by
+  classical
+  let H := V(C.G)
+  let : Finite H := C.finite_V
+  let : Fintype H := Fintype.ofFinite H
+  let : DecidableRel K.Adj := Classical.decRel _
+  let A : Set H := {v | v.val ∈ C.Ω.bar}
+  let D := A.toFinset
+  let I := Aᶜ.toFinset
+  let F := ClawAugmentation.exteriorFan K A
+  let : DecidableRel F.Adj := Classical.decRel _
+  have hFv : Fintype.card (H ⊕ Unit) = H.ncard + 1 := by
+    rw [Fintype.card_sum, Fintype.card_unit, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
+  have hsize : I.card + D.card = H.ncard := by
+    rw [← ncard_eq_toFinset_card', ← ncard_eq_toFinset_card', ← Nat.card_coe_set_eq H]
+    exact ncard_compl_add_ncard A
+  have hbound := GraphMinor.Crossing.planar_edge_bound_univ
+    (planar_exterior_fan_of_rural_with_boundary_edges hr h3 hadj) (by
+      have hn := ncard_le_ncard C.bar_subset C.finite_V
+      rw [hFv]
+      change C.Ω.bar.ncard ≤ H.ncard at hn
+      omega)
+  change F.edgeFinset.card ≤ _ at hbound
+  have hbound' : edgeCount F ≤ 3 * (H.ncard + 1) - 6 := by
+    rw [edgeCount, ncard_eq_toFinset_card', ← hFv]
+    exact hbound
+  rw [show edgeCount F = edgeCount K + A.ncard from ClawAugmentation.exteriorFan_edge_count K A,
+    ncard_eq_toFinset_card' A] at hbound'
+  change edgeCount K + D.card ≤ 3 * (H.ncard + 1) - 6 at hbound'
+  have hdeg (v : H) : K.degree v = (K.neighborSet v).ncard := by
+    rw [SimpleGraph.degree, ← ncard_coe_finset, SimpleGraph.coe_neighborFinset]
+  by_contra! hn
+  let J := ({a, b} : Finset H)
+  have hJD : J ⊆ D := by
+    intro v hv
+    rcases Finset.mem_insert.mp hv with rfl | hv
+    · exact Set.mem_toFinset.mpr ha
+    · exact Finset.mem_singleton.mp hv ▸ Set.mem_toFinset.mpr hb
+  have hJc : J.card = 2 := Finset.card_pair hab
+  have hDsum : D.card = (D \ J).card + 2 := by
+    have hle := Finset.card_le_card hJD
+    rw [Finset.card_sdiff_of_subset hJD, hJc]
+    omega
+  have hDs : 4 * D.card ≤ (∑ v ∈ D, K.degree v) + 4 := by
+    have hJsum : 2 * J.card ≤ ∑ v ∈ J, K.degree v := by
+      rw [Nat.mul_comm, ← Finset.sum_const_nat (fun _ _ => rfl)]
+      exact Finset.sum_le_sum fun v hv =>
+        (hdeg v).symm ▸ hB v (show v ∈ A from Set.mem_toFinset.mp (hJD hv))
+    have hrest : 4 * (D \ J).card ≤ ∑ v ∈ D \ J, K.degree v := by
+      rw [Nat.mul_comm, ← Finset.sum_const_nat (fun _ _ => rfl)]
+      refine Finset.sum_le_sum fun v hv => ?_
+      obtain ⟨hD, hnJ⟩ := Finset.mem_sdiff.mp hv
+      rw [hdeg]
+      exact hn v (show v ∈ A from Set.mem_toFinset.mp hD) (fun h => hnJ (Finset.mem_insert.mpr (Or.inl h)))
+        (fun h => hnJ (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr h))))
+    rw [← Finset.sum_sdiff hJD]
+    omega
+  have hIs : 6 * I.card ≤ ∑ v ∈ I, K.degree v := by
+    rw [Nat.mul_comm, ← Finset.sum_const_nat (fun _ _ => rfl)]
+    exact Finset.sum_le_sum fun v hv => (hdeg v).symm ▸ hI v (Set.mem_toFinset.mp hv)
+  have hID : Disjoint I D := by
+    rw [Set.disjoint_toFinset]
+    exact disjoint_compl_left
+  have hIDv : I ∪ D = Finset.univ := by
+    ext v
+    simp only [I, D, Finset.mem_union, Set.mem_toFinset, Set.mem_compl_iff, Finset.mem_univ, iff_true]
+    exact em _ |>.symm
+  have hsum := SimpleGraph.sum_degrees_eq_twice_card_edges K
+  have hKe : K.edgeFinset.card = edgeCount K := by
+    rw [edgeCount, ncard_eq_toFinset_card']
+    rfl
+  rw [← hIDv, Finset.sum_union hID, hKe] at hsum
+  omega
+
+private theorem consecutive_neighbours_on_boundary_arc
+    {Ω : CyclicPerm V} {a b v : V} {L M : List V}
+    (horder : Ω.IsClockwiseSeq (a :: (L ++ b :: M)))
+    (hbar : {w | w ∈ a :: (L ++ b :: M)} = Ω.bar)
+    (hv : v ∈ L) :
+    ∃ p q, p ∈ a :: (L ++ [b]) ∧ q ∈ a :: (L ++ [b]) ∧
+      p ≠ q ∧ IsConsec Ω p v ∧ IsConsec Ω v q := by
+  obtain ⟨X, Y, hL⟩ := List.append_of_mem hv
+  obtain ⟨p, X', hp⟩ := List.exists_cons_of_ne_nil (l := (a :: X).reverse) (by simp)
+  obtain ⟨q, Y', hq⟩ := List.exists_cons_of_ne_nil (l := Y ++ [b]) (by simp)
+  have hp' : a :: X = X'.reverse ++ [p] := by
+    rw [← List.reverse_reverse (a :: X), hp, List.reverse_cons]
+  have hpL : p ∈ a :: (L ++ [b]) := by
+    have h : p ∈ a :: X := by rw [hp']; simp
+    rcases List.mem_cons.mp h with h | h
+    · exact List.mem_cons.mpr (Or.inl h)
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (hL.symm ▸ List.mem_append_left _ h))
+  have hqL : q ∈ a :: (L ++ [b]) := by
+    have h : q ∈ Y ++ [b] := hq.symm ▸ List.mem_cons_self
+    rw [hL, List.append_assoc, List.cons_append]
+    exact List.mem_cons_of_mem _ (List.mem_append_right X (List.mem_cons_of_mem v h))
+  have hsplit : a :: (L ++ b :: M) = X'.reverse ++ (p :: v :: q :: (Y' ++ M)) := by
+    calc
+      a :: (L ++ b :: M) = (a :: X) ++ (v :: ((Y ++ [b]) ++ M)) := by simp [hL, List.append_assoc]
+      _ = _ := by rw [hp', hq]; simp [List.append_assoc]
+  let G := Y' ++ M ++ X'.reverse
+  have hrot : Ω.IsClockwiseSeq (p :: v :: q :: G) := by
+    have h : Ω.IsClockwiseSeq (X'.reverse ++ (p :: v :: q :: (Y' ++ M))) := hsplit ▸ horder
+    simpa only [G, List.cons_append] using h.append_comm
+  have hrotbar : {w | w ∈ p :: v :: q :: G} = Ω.bar := by
+    rw [← hbar, hsplit]
+    ext w
+    simp only [G, mem_ofPred_eq, List.mem_append, List.mem_cons]
+    tauto
+  have hpv : p ≠ v := fun he => (List.nodup_cons.mp hrot.1).1 (he ▸ List.mem_cons_self)
+  have hvq : v ≠ q := fun he => (List.nodup_cons.mp (List.nodup_cons.mp hrot.1).2).1
+    (he ▸ List.mem_cons_self)
+  have hpq : p ≠ q := fun he => (List.nodup_cons.mp hrot.1).1
+    (he ▸ List.mem_cons_of_mem _ List.mem_cons_self)
+  have hpv' : Ω.FirstHitIn Ω.bar p v := by
+    have hm : (0 + 1) % (p :: v :: q :: G).length = 1 := Nat.mod_eq_of_lt (by simp)
+    have h := hrot.2.2 0 (by simp)
+    change Ω.FirstHitIn _ p _ at h
+    simpa only [hrotbar, hm, List.getElem_cons_zero, List.getElem_cons_succ] using
+      h
+  have hvq' : Ω.FirstHitIn Ω.bar v q := by
+    have hm : (1 + 1) % (p :: v :: q :: G).length = 2 := Nat.mod_eq_of_lt (by simp)
+    have h := hrot.2.2 1 (by simp)
+    change Ω.FirstHitIn _ v _ at h
+    simpa only [hrotbar, hm, List.getElem_cons_zero, List.getElem_cons_succ] using
+      h
+  have mk {x y : V} (hx : x ∈ Ω.bar) (hy : y ∈ Ω.bar) (hne : x ≠ y)
+      (hh : Ω.FirstHitIn Ω.bar x y) : IsConsec Ω x y := by
+    refine ⟨hx, hy, hne, eq_empty_iff_forall_notMem.mpr fun w hw => ?_⟩
+    exact Set.disjoint_left.mp ((Ω.firstHitIn_iff_disjoint_interval Subset.rfl hx hy hne).mp hh)
+      hw hw.1.1
+  exact ⟨p, q, hpL, hqL, hpq,
+    mk (hrot.2.1 _ (by simp)) (hrot.2.1 _ (by simp)) hpv hpv',
+    mk (hrot.2.1 _ (by simp)) (hrot.2.1 _ (by simp)) hvq hvq'⟩
+
+/-- A long chordless boundary arc in a rural society forces a vertex on
+the complementary arc with at most one neighbour off that arc. -/
+theorem exists_boundary_peel_vertex_of_chordless_arc
+    {C : Society V E} (hr : C.IsRuralSociety) (h3 : 3 ≤ C.Ω.bar.ncard)
+    {a b : V} (L M : List V) (horder : C.Ω.IsClockwiseSeq (a :: (L ++ b :: M)))
+    (hbar : {v | v ∈ a :: (L ++ b :: M)} = C.Ω.bar)
+    (hchord : ∀ x ∈ a :: (L ++ [b]), ∀ y ∈ a :: (L ++ [b]), x ≠ y → ¬ C.G.Adj x y)
+    (hB : ∀ v : V(C.G), v.val ∈ L → 2 ≤ (C.G.toSimpleGraph.neighborSet v).ncard)
+    (hI : ∀ v : V(C.G), v.val ∉ C.Ω.bar → 6 ≤ (C.G.toSimpleGraph.neighborSet v).ncard) :
+    ∃ v ∈ M, ∃ Y : Set V, Y.ncard ≤ 1 ∧ Y ⊆ V(C.G) ∧
+      ∀ x, x ≠ v → C.G.Adj v x → x ∈ ({a, b} ∪ {w | w ∈ M}) ∪ Y := by
+  classical
+  let : Finite V(C.G) := C.finite_V.to_subtype
+  let J := C.G.toSimpleGraph
+  let G : SimpleGraph V(C.G) :=
+    { Adj := fun x y => J.Adj x y ∨ IsConsec C.Ω x y ∨ IsConsec C.Ω y x
+      symm := ⟨fun _ _ h => h.elim (fun h => Or.inl h.symm) (fun h => Or.inr (h.elim Or.inr Or.inl))⟩
+      loopless := ⟨fun _ h =>
+        h.elim J.irrefl (fun h => h.elim (fun h => h.2.2.1 rfl) (fun h => h.2.2.1 rfl))⟩ }
+  have hmono (v : V(C.G)) : J.neighborSet v ⊆ G.neighborSet v := fun _ h => Or.inl h
+  have ha : a ∈ C.Ω.bar := horder.2.1 _ List.mem_cons_self
+  have hb : b ∈ C.Ω.bar := horder.2.1 _ (List.mem_cons_of_mem _ (List.mem_append_right _ List.mem_cons_self))
+  have hab : a ≠ b := fun h => (List.nodup_cons.mp horder.1).1
+    (h.symm ▸ List.mem_append_right _ List.mem_cons_self)
+  have prevnext (v : V(C.G)) (hv : v.val ∈ C.Ω.bar) :
+      ∃ p q : V(C.G), p ≠ q ∧ IsConsec C.Ω p v ∧ IsConsec C.Ω v q := by
+    obtain ⟨p, hp, hpv⟩ := C.Ω.bijOn.surjOn hv
+    let q := C.Ω v
+    have hq : q ∈ C.Ω.bar := C.Ω.bijOn.mapsTo hv
+    have cons {x y : V} (hx : x ∈ C.Ω.bar) (hy : y ∈ C.Ω.bar) (he : C.Ω x = y) :
+        IsConsec C.Ω x y := by
+      have hit : C.Ω.FirstHitIn C.Ω.bar x y := ⟨1, le_rfl, he, hy, by omega⟩
+      have hn : x ≠ y := by
+        intro h
+        obtain ⟨w, hw, hne⟩ : ∃ w ∈ C.Ω.bar, w ≠ x := by
+          by_contra! hno
+          have hsub : C.Ω.bar ⊆ ({x} : Set V) := fun w hw => hno w hw
+          have hc := ncard_le_ncard hsub (finite_singleton x)
+          simp at hc
+          omega
+        exact C.Ω.not_firstHitIn_self hx hw hw hne (h.symm ▸ hit)
+      exact ⟨hx, hy, hn, eq_empty_iff_forall_notMem.mpr fun w hw =>
+        Set.disjoint_left.mp ((C.Ω.firstHitIn_iff_disjoint_interval Subset.rfl hx hy hn).mp hit) hw hw.1.1⟩
+    have h₁ := cons hp hv hpv
+    have h₂ := cons hv hq rfl
+    refine ⟨⟨p, C.bar_subset hp⟩, ⟨q, C.bar_subset hq⟩, ?_, h₁, h₂⟩
+    intro h
+    have he : p = q := congrArg Subtype.val h
+    exact h₁.not_swap h3 (he.symm ▸ h₂)
+  have floor (v : V(C.G)) (hv : v.val ∈ C.Ω.bar) : 2 ≤ (G.neighborSet v).ncard := by
+    obtain ⟨p, q, hpq, hp, hq⟩ := prevnext v hv
+    rw [← ncard_pair hpq]
+    exact ncard_le_ncard (pair_subset (Or.inr (Or.inr hp)) (Or.inr (Or.inl hq))) (Set.toFinite _)
+  obtain ⟨v, hv, hva, hvb, hdeg⟩ :=
+    exists_low_degree_boundary_vertex_away_from_two_marks hr h3 (K := G) (fun _ _ h => h)
+      ⟨a, C.bar_subset ha⟩ ⟨b, C.bar_subset hb⟩ ha hb (fun he => hab (congrArg Subtype.val he))
+      floor (fun v hv => (hI v hv).trans (ncard_le_ncard (hmono v) (Set.toFinite _)))
+  have hva' : v.val ≠ a := fun h => hva (Subtype.ext h)
+  have hvb' : v.val ≠ b := fun h => hvb (Subtype.ext h)
+  have hvL : v.val ∉ L := by
+    intro hvL
+    obtain ⟨p, q, hp, hq, hne, hpv, hvq⟩ := consecutive_neighbours_on_boundary_arc horder hbar hvL
+    let x : V(C.G) := ⟨p, C.bar_subset hpv.1⟩
+    let y : V(C.G) := ⟨q, C.bar_subset hvq.2.1⟩
+    have hd : Disjoint (J.neighborSet v) ({x, y} : Set V(C.G)) := by
+      refine Set.disjoint_left.mpr ?_
+      rintro w hw (rfl | rfl)
+      · exact hchord _ (List.mem_cons_of_mem _ (List.mem_append_left _ hvL)) _ hp hpv.2.2.1.symm hw.2
+      · exact hchord _ (List.mem_cons_of_mem _ (List.mem_append_left _ hvL)) _ hq hvq.2.2.1 hw.2
+    have hsub : J.neighborSet v ∪ ({x, y} : Set V(C.G)) ⊆ G.neighborSet v :=
+      union_subset (hmono v) (pair_subset (Or.inr (Or.inr hpv)) (Or.inr (Or.inl hvq)))
+    have hcard := ncard_le_ncard hsub (Set.toFinite _)
+    rw [ncard_union_eq hd, ncard_pair (fun hc => hne (congrArg Subtype.val hc))] at hcard
+    have hJ : 2 ≤ (J.neighborSet v).ncard := hB v hvL
+    omega
+  have hvM : v.val ∈ M := by
+    rcases List.mem_cons.mp (hbar.symm ▸ hv) with h | h
+    · exact (hva' h).elim
+    rcases List.mem_append.mp h with h | h
+    · exact (hvL h).elim
+    exact (List.mem_cons.mp h).resolve_left hvb'
+  have hrot : C.Ω.IsClockwiseSeq (b :: (M ++ a :: L)) := by
+    simpa only [List.cons_append, List.append_assoc] using
+      (show C.Ω.IsClockwiseSeq ((a :: L) ++ (b :: M)) by simpa only [List.cons_append] using horder).append_comm
+  have hrotbar : {w | w ∈ b :: (M ++ a :: L)} = C.Ω.bar := by
+    rw [← hbar]
+    ext w
+    simp only [mem_ofPred_eq, List.mem_cons, List.mem_append]
+    tauto
+  obtain ⟨p, q, hp, hq, hpq, hpv, hvq⟩ :=
+    consecutive_neighbours_on_boundary_arc hrot hrotbar hvM
+  let x : V(C.G) := ⟨p, C.bar_subset hpv.1⟩
+  let y : V(C.G) := ⟨q, C.bar_subset hvq.2.1⟩
+  let Y := G.neighborSet v \ {x, y}
+  have hxy : ({x, y} : Set V(C.G)) ⊆ G.neighborSet v :=
+    pair_subset (Or.inr (Or.inr hpv)) (Or.inr (Or.inl hvq))
+  refine ⟨v, hvM, Subtype.val '' Y, ?_, ?_, ?_⟩
+  · have hcard := ncard_sdiff_add_ncard_of_subset hxy (Set.toFinite _)
+    rw [ncard_pair (fun he => hpq (congrArg Subtype.val he))] at hcard
+    rw [ncard_image_of_injective _ Subtype.val_injective]
+    change Y.ncard + 2 = (G.neighborSet v).ncard at hcard
+    omega
+  · rintro _ ⟨w, _, rfl⟩
+    exact w.property
+  · intro w hw hwv
+    have memarc {u : V} (hu : u ∈ b :: (M ++ [a])) :
+        u ∈ ({a, b} ∪ {w | w ∈ M} : Set V) := by
+      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hu
+      exact hu.elim (fun h => Or.inl (Or.inr h)) (fun h => h.elim Or.inr (fun h => Or.inl (Or.inl h)))
+    let w' : V(C.G) := ⟨w, hwv.right_mem⟩
+    by_cases h : w' ∈ ({x, y} : Set V(C.G))
+    · rcases h with he | he
+      · have e : w = p := congrArg Subtype.val he
+        exact Or.inl (memarc (e.symm ▸ hp))
+      · have e : w = q := congrArg Subtype.val he
+        exact Or.inl (memarc (e.symm ▸ hq))
+    · exact Or.inr ⟨w', ⟨Or.inl ⟨fun he => hw (congrArg Subtype.val he).symm, hwv⟩, h⟩, rfl⟩
+
 /-- Interior degree six and boundary degree two force a link between two
 nonexceptional marks of a rural cap. -/
 theorem exists_boundary_chord_of_rural_minimum_degrees

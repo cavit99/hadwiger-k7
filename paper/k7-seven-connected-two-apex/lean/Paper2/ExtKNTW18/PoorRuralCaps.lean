@@ -6,6 +6,7 @@ public import Paper2.ExtKNTW18.RegionConnectivity
 import Paper2.ExtKNTW18.RuralLift
 import Paper2.ExtKNTW18.BoundaryAlignment
 import Paper2.ExtKNTW18.WindmillPlacement
+import Paper2.ExtKNTW18.FanRegions
 import GraphMinor.GM07.Section8
 import GraphMinor.GM09.RuralClean
 import GraphMinor.GM09.Restriction
@@ -3299,5 +3300,334 @@ theorem strict_truncation_of_unattached_retained_closed_cap
     exact hΩ.1.symm ▸ ⟨hx.1.1, hretain hx⟩
   exact strict_truncation_of_unattached_closed_cap hc hZ hTG hΩ hsep hnc
     hu hv hneq hXA hYB hmin hK hproper ha hcS hLS (hL.trans hI.symm)
+
+/-- An unattached normalized cap gives strict ordered-linked descent. -/
+theorem NormalizedClosedIntervalCaps.strict_truncation_of_unattached_cap
+    {S T : Society V E} {Z : Set V} {n k r : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r) (i : Fin r)
+    (hc : S.IsKConnected 6) (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ha : regionInteriorAttachments S (R.left i) (R.right i) Z = ∅) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      V(W.G).ncard < V(S.G).ncard := by
+  obtain ⟨hP, hPA, hPB⟩ := R.strict_bump i
+  exact strict_truncation_of_unattached_retained_closed_cap hc hZ hTG hΩ (R.separation i) hnc
+    (R.lower_mem i) (R.upper_mem i) (R.corners_distinct i)
+    ((R.left_trace i).symm.subset.trans inter_subset_left)
+    ((R.right_trace i).symm.subset.trans inter_subset_left) (R.minimum i) (R.boundary_gates i)
+    ⟨R.bump_start i, hPA.vertexSet_mono hP.1.1.left_mem,
+      Set.disjoint_left.mp hPB hP.1.1.left_mem⟩ ha (R.complete_interval i)
+
+/-- An unattached minimum subcap with the same closed base gives ordered
+descent after removing its extra boundary gates. -/
+theorem NormalizedClosedIntervalCaps.strict_truncation_of_unattached_minimum_subcap
+    {S T : Society V E} {Z : Set V} {n k r : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r) (i : Fin r)
+    (hc : S.IsKConnected 6) (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z)
+    (hΩ : S.Ω.IsRestriction Zᶜ T.Ω) (hnc : ¬ ∃ P Q, T.IsCross P Q)
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (hb : range t = S.Ω.bar)
+    {A B P : Graph V E} {a b : V} (hsep : IsGraphSeparation T.G A B)
+    (hA : A ≤ R.left i)
+    (hL : closedSocietyInterval T.Ω (t (R.lower i)) (t (R.upper i)) ⊆ V(A))
+    (hR : closedSocietyInterval T.Ω (t (R.upper i)) (t (R.lower i)) ⊆ V(B))
+    (hmin : ∀ G H, IsGraphSeparation T.G G H →
+      closedSocietyInterval T.Ω (t (R.lower i)) (t (R.upper i)) ⊆ V(G) →
+      closedSocietyInterval T.Ω (t (R.upper i)) (t (R.lower i)) ⊆ V(H) →
+      (V(A) ∩ V(B)).ncard ≤ (V(G) ∩ V(H)).ncard)
+    (ha : regionInteriorAttachments S A B Z = ∅)
+    (hP : IsBump T P a b) (hPA : P ≤ A) (hPB : Disjoint V(P) V(B)) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      V(W.G).ncard < V(S.G).ncard := by
+  obtain ⟨F, e, hF, hFbar, he⟩ := exists_boundary_subenumeration ht hb hΩ
+  obtain ⟨l, hl⟩ := (show t (R.lower i) ∈ range F.get from hFbar.symm ▸ R.lower_mem i)
+  obtain ⟨u, hu⟩ := (show t (R.upper i) ∈ range F.get from hFbar.symm ▸ R.upper_mem i)
+  have hinj := List.nodup_ofFn.mp ht.1
+  have el : e l = R.lower i := hinj ((he l).trans hl)
+  have eu : e u = R.upper i := hinj ((he u).trans hu)
+  have hlu : l < u := e.lt_iff_lt.mp (el.symm ▸ eu.symm ▸ R.corners_ordered i)
+  have htrace : V(A) ∩ T.Ω.bar = closedSocietyInterval T.Ω (t (R.lower i)) (t (R.upper i)) :=
+    ((inter_subset_inter_left _ hA.vertexSet_mono).trans (R.left_trace i).subset).antisymm
+      (subset_inter hL (closed_interval_subset_bar (R.lower_mem i) (R.upper_mem i)))
+  have hL' : V(A) ∩ T.Ω.bar = closedSocietyInterval T.Ω (F.get l) (F.get u) := by
+    simpa only [hl, hu] using htrace
+  have hR' : closedSocietyInterval T.Ω (F.get u) (F.get l) ⊆ V(B) := by
+    simpa only [hl, hu] using hR
+  have hmin' (G H : Graph V E) (h : IsGraphSeparation T.G G H)
+      (hG : closedSocietyInterval T.Ω (F.get l) (F.get u) ⊆ V(G))
+      (hH : closedSocietyInterval T.Ω (F.get u) (F.get l) ⊆ V(H)) :
+      (V(A) ∩ V(B)).ncard ≤ (V(G) ∩ V(H)).ncard :=
+    hmin G H h (by simpa only [hl, hu] using hG) (by simpa only [hl, hu] using hH)
+  obtain ⟨p, q, C, D, hp, hpq, hq, hsep', hCA, hBD, hC, hD, hgate, hPC, hPD, hminD⟩ :=
+    exists_shrinking_minimum_closed_interval_with_two_boundary_gates hF hFbar hnc
+      hlu hsep hL' hR' hmin' hP hPA hPB
+  have hretain : S.Ω.interval (F.get p) (F.get q) ⊆ Zᶜ := by
+    intro v hv
+    obtain ⟨j, rfl⟩ := (hb.symm ▸ hv.1.1 : v ∈ range t)
+    have heu : R.lower i ≤ e p := el ▸ e.monotone hp
+    have hev : e q ≤ R.upper i := eu ▸ e.monotone hq
+    have h := (mem_interval_iff_indices ht (e.strictMono hpq)).mp
+      (by simpa only [he] using hv)
+    exact R.complete_interval i ((mem_interval_iff_indices ht (R.corners_ordered i)).mpr
+      ⟨heu.trans_lt h.1, h.2.trans_le hev⟩)
+  have hno : regionInteriorAttachments S C D Z = ∅ := by
+    refine eq_empty_iff_forall_notMem.mpr ?_
+    rintro v ⟨hv, w, hw, e, he⟩
+    have h : v ∈ regionInteriorAttachments S A B Z :=
+      ⟨hv, w, ⟨hCA.vertexSet_mono hw.1, fun hb => hw.2 (hBD.vertexSet_mono hb)⟩, e, he⟩
+    exact notMem_empty _ (ha ▸ h)
+  exact strict_truncation_of_unattached_retained_closed_cap hc hZ hTG hΩ hsep' hnc
+    (hFbar ▸ mem_range_self p) (hFbar ▸ mem_range_self q) ((List.nodup_ofFn.mp hF.1).ne hpq.ne)
+    (hC.symm.subset.trans inter_subset_left) hD hminD hgate
+    ⟨a, hPC.vertexSet_mono hP.1.1.left_mem, Set.disjoint_left.mp hPD hP.1.1.left_mem⟩ hno hretain
+
+/-- The strict interiors of normalized caps can be reduced so that every
+strict vertex reaches the old boundary there. The prescribed bump packing survives. -/
+theorem NormalizedClosedIntervalCaps.exists_rooted_strict_interiors_with_bumps
+    {S T : Society V E} {Z : Set V} {n k r p : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r) (hp : 0 < p)
+    (hpack : ∀ i, HasStrictBumpPacking T (R.left i) (R.right i) p) :
+    ∃ R' : NormalizedClosedIntervalCaps S T Z t k r,
+      (∀ i, V(R'.left i) ⊆ V(R.left i)) ∧
+      (∀ i, V(R'.left i) ∩ V(R'.right i) = V(R.left i) ∩ V(R.right i)) ∧
+      (∀ i, HasStrictBumpPacking T (R'.left i) (R'.right i) p) ∧
+      ∀ i v, v ∈ V(R'.left i) \ V(R'.right i) → ∃ x ∈ T.Ω.bar,
+        Nonempty (GraphWalk ((R'.left i).induce (V(R'.left i) \ V(R'.right i))) v x) := by
+  classical
+  let : Finite V(T.G) := T.finite_V.to_subtype
+  have trim (i : Fin r) : ∃ A B : Graph V E,
+      IsGraphSeparation T.G A B ∧ V(A) ⊆ V(R.left i) ∧
+      V(A) ∩ V(B) = V(R.left i) ∩ V(R.right i) ∧
+      V(A) ∩ T.Ω.bar = closedSocietyInterval T.Ω (t (R.lower i)) (t (R.upper i)) ∧
+      V(B) ∩ T.Ω.bar = closedSocietyInterval T.Ω (t (R.upper i)) (t (R.lower i)) ∧
+      HasStrictBumpPacking T A B p ∧
+      ∀ v, v ∈ V(A) \ V(B) → ∃ x ∈ T.Ω.bar,
+        Nonempty (GraphWalk (A.induce (V(A) \ V(B))) v x) := by
+    let L := closedSocietyInterval T.Ω (t (R.lower i)) (t (R.upper i))
+    let M := closedSocietyInterval T.Ω (t (R.upper i)) (t (R.lower i))
+    let K := V(R.left i) ∩ V(R.right i)
+    obtain ⟨P, a, b, hPd, hP⟩ := hpack i
+    let X := (L ∪ ⋃ j, V(P j)) ∪ K
+    let Y := V(R.right i)
+    have hX : X ⊆ V(R.left i) := union_subset
+      (union_subset ((R.left_trace i).symm.subset.trans inter_subset_left)
+        (iUnion_subset fun j => (hP j).2.1.vertexSet_mono)) inter_subset_left
+    have hpmax (m : ℕ) (Q : Fin m → Graph V E) (hd : Pairwise fun i j => Disjoint V(Q i) V(Q j))
+        (hQ : ∀ i, IsFromToPath T.G (Q i) X Y) : m ≤ K.ncard := by
+      choose a b hab using hQ
+      exact ncard_inter_ge_of_disjoint_paths (R.separation i) hX Subset.rfl hd
+        (fun j => ⟨(hab j).1, (hab j).left_mem_X, (hab j).right_mem_Y⟩)
+    obtain ⟨q, A, B, hq, hsep, hA, hB, hcard, _, hmin⟩ :=
+      T.exists_minimal_menger_separation (hX.trans (R.separation i).1.vertexSet_mono)
+        (R.separation i).2.1.vertexSet_mono hpmax
+    have hLA : L ⊆ V(A) := fun _ h => hA (Or.inl (Or.inl h))
+    have hMB : M ⊆ V(B) := ((R.right_trace i).symm.subset.trans inter_subset_left).trans hB
+    have hK : V(A) ∩ V(B) = K := by
+      have hsub : K ⊆ V(A) ∩ V(B) := fun _ hv => ⟨hA (Or.inr hv), hB hv.2⟩
+      refine (eq_of_subset_of_ncard_le hsub ?_
+        (T.finite_V.subset (inter_subset_left.trans hsep.1.vertexSet_mono))).symm
+      simpa only [hcard] using hq
+    have hAsub : V(A) ⊆ V(R.left i) := by
+      intro v hv
+      rcases (show v ∈ V(R.left i) ∪ V(R.right i) from (R.separation i).2.2.1.symm ▸
+        hsep.1.vertexSet_mono hv) with h | h
+      · exact h
+      · exact (show v ∈ K from hK ▸ ⟨hv, hB h⟩).1
+    have hAtrace : V(A) ∩ T.Ω.bar = L :=
+      ((inter_subset_inter_left _ hAsub).trans (R.left_trace i).subset).antisymm
+        (subset_inter hLA (closed_interval_subset_bar (R.lower_mem i) (R.upper_mem i)))
+    have hBtrace : V(B) ∩ T.Ω.bar = M := by
+      refine subset_antisymm ?_ (subset_inter hMB (closed_interval_subset_bar (R.upper_mem i) (R.lower_mem i)))
+      rintro v ⟨hv, hvΩ⟩
+      rcases (closed_intervals_cover_bar (R.lower_mem i) (R.upper_mem i)
+        (R.corners_distinct i)).symm ▸ hvΩ with h | h
+      · exact (R.right_trace i).subset ⟨(show v ∈ K from hK ▸ ⟨hLA h, hv⟩).2, hvΩ⟩
+      · exact h
+    have hbA (j : Fin p) : V(P j) ⊆ V(A) :=
+      fun _ h => hA (Or.inl (Or.inr (mem_iUnion.mpr ⟨j, h⟩)))
+    have hPB' (j : Fin p) : Disjoint V(P j) V(B) := by
+      refine Set.disjoint_left.mpr fun v hv hvB => ?_
+      exact Set.disjoint_left.mp (hP j).2.2 hv (show v ∈ K from hK ▸ ⟨hbA j hv, hvB⟩).2
+    have hPA' (j : Fin p) : P j ≤ A := by
+      have hPT := (hP j).1.1.1.le
+      rw [(Compatible.of_le_le hPT hsep.1).le_iff]
+      refine ⟨hbA j, fun e he => ?_⟩
+      obtain ⟨a, b, hab⟩ := (P j).exists_isLink_of_mem_edgeSet he
+      exact (show e ∈ E(A) ∪ E(B) from hsep.2.2.2.1.symm ▸ hPT.edgeSet_mono he).resolve_right
+        (fun heB => Set.disjoint_left.mp (hPB' j) hab.left_mem ((hsep.2.1.isLink_iff heB).mpr
+          (hab.mono hPT)).left_mem)
+    refine ⟨A, B, hsep, hAsub, hK, hAtrace, hBtrace,
+      ⟨P, a, b, hPd, fun j => ⟨(hP j).1, hPA' j, hPB' j⟩⟩, fun v hv => ?_⟩
+    obtain ⟨w, hw, ⟨W⟩⟩ := interior_reaches_roots_of_minimal_region hsep hA hB
+      (fun G H hGH hG hH he => hmin G H hGH hG hH (he.trans hcard)) hv
+    rcases hw with (hw | hw) | hw
+    · exact ⟨w, closed_interval_subset_bar (R.lower_mem i) (R.upper_mem i) hw, ⟨W⟩⟩
+    · obtain ⟨j, hw⟩ := mem_iUnion.mp hw
+      have hj := (hP j).1
+      have hPsub : V(P j) ⊆ V(A) \ V(B) := subset_sdiff.mpr ⟨hbA j, hPB' j⟩
+      have hPind : P j ≤ A.induce (V(A) \ V(B)) :=
+        ⟨hPsub, fun _ _ _ he => ⟨he.mono (hPA' j), hPsub he.left_mem, hPsub he.right_mem⟩⟩
+      obtain ⟨W', _⟩ := exists_walk_up_of_le hPind
+        (hj.1.1.isGraphConnected.2 w hw (a j) hj.1.1.left_mem).some
+      exact ⟨a j, hj.1.2.2.1, ⟨W.append W'⟩⟩
+    · exact ((W.mem_vertexSet_of_mem_support W.end_mem_support).2 (hB hw.2)).elim
+  choose A B hsep hA hK hL hM hpack' hreach using trim
+  choose P a b hPd hP using hpack'
+  let j : Fin p := ⟨0, hp⟩
+  refine ⟨{ R with
+    left := A
+    right := B
+    bump := fun i => P i j
+    bump_start := fun i => a i j
+    bump_finish := fun i => b i j
+    separation := hsep
+    left_trace := hL
+    right_trace := hM
+    order_le := fun i => (hK i).symm ▸ R.order_le i
+    minimum := fun i G H hGH hG hH => (hK i).symm ▸ R.minimum i G H hGH hG hH
+    disjoint_caps := fun i j hij => (R.disjoint_caps hij).mono (hA i) (hA j)
+    strict_bump := fun i => hP i j }, hA, hK, fun i => ⟨P i, a i, b i, hPd i, hP i⟩, hreach⟩
+
+private theorem NormalizedClosedIntervalCaps.one_strict_bump_packing
+    {S T : Society V E} {Z : Set V} {n k r : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r) (i : Fin r) :
+    HasStrictBumpPacking T (R.left i) (R.right i) 1 :=
+  ⟨fun _ => R.bump i, fun _ => R.bump_start i, fun _ => R.bump_finish i,
+    fun j l h => (h (Subsingleton.elim j l)).elim, fun _ => R.strict_bump i⟩
+
+/-- The strict interiors of normalized caps can be reduced so that every
+strict vertex still reaches the old boundary within its strict interior. -/
+theorem NormalizedClosedIntervalCaps.exists_rooted_strict_interiors
+    {S T : Society V E} {Z : Set V} {n k r : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r) :
+    ∃ R' : NormalizedClosedIntervalCaps S T Z t k r,
+      (∀ i, V(R'.left i) ⊆ V(R.left i)) ∧
+      (∀ i, V(R'.left i) ∩ V(R'.right i) = V(R.left i) ∩ V(R.right i)) ∧
+      ∀ i v, v ∈ V(R'.left i) \ V(R'.right i) → ∃ x ∈ T.Ω.bar,
+        Nonempty (GraphWalk ((R'.left i).induce (V(R'.left i) \ V(R'.right i))) v x) := by
+  obtain ⟨R', hA, hK, _, hreach⟩ :=
+    R.exists_rooted_strict_interiors_with_bumps (p := 1) (by decide) R.one_strict_bump_packing
+  exact ⟨R', hA, hK, hreach⟩
+
+/-- Restrict normalized caps to an ordered subfamily. -/
+def NormalizedClosedIntervalCaps.select {S T : Society V E} {Z : Set V} {n k r p : ℕ}
+    {t : Fin n → V} (R : NormalizedClosedIntervalCaps S T Z t k r) (e : Fin p ↪o Fin r) :
+    NormalizedClosedIntervalCaps S T Z t k p where
+  lower := R.lower ∘ e
+  upper := R.upper ∘ e
+  corners_ordered i := R.corners_ordered (e i)
+  corners_distinct i := R.corners_distinct (e i)
+  caps_ordered _ _ hij := R.caps_ordered _ _ (e.strictMono hij)
+  lower_mem i := R.lower_mem (e i)
+  upper_mem i := R.upper_mem (e i)
+  complete_interval i := R.complete_interval (e i)
+  left := R.left ∘ e
+  right := R.right ∘ e
+  bump := R.bump ∘ e
+  bump_start := R.bump_start ∘ e
+  bump_finish := R.bump_finish ∘ e
+  separation i := R.separation (e i)
+  left_trace i := R.left_trace (e i)
+  right_trace i := R.right_trace (e i)
+  order_le i := R.order_le (e i)
+  minimum i := R.minimum (e i)
+  disjoint_caps _ _ hij := R.disjoint_caps (e.injective.ne hij)
+  strict_bump i := R.strict_bump (e i)
+
+private theorem NormalizedClosedIntervalCaps.fan_of_two_attachments
+    {S T : Society V E} {Z : Set V} {n k r m : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r)
+    (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (hbar : range t = S.Ω.bar)
+    (hm : 1 ≤ m) (hr : (m - 1) * (Z.ncard * Z.ncard) < r)
+    (ha : ∀ i, 2 ≤ (regionInteriorAttachments S (R.left i) (R.right i) Z).ncard)
+    (hreach : ∀ i v, v ∈ V(R.left i) \ V(R.right i) → ∃ x ∈ T.Ω.bar,
+      Nonempty (GraphWalk ((R.left i).induce (V(R.left i) \ V(R.right i))) v x)) :
+    HasFan S m := by
+  let A (i : Fin r) := (R.left i).induce (V(R.left i) \ V(R.right i))
+  have hAU (i : Fin r) : A i ≤ T.G := (induce_le sdiff_subset).trans (R.separation i).1
+  have hA (i : Fin r) : A i ≤ S.G := (hAU i).trans (hTG ▸ deleteVertices_le _ _)
+  have hav (i : Fin r) : Disjoint V(A i) Z := Set.disjoint_left.mpr fun v hv =>
+    (show v ∈ V(deleteVertices S.G Z) from hTG ▸ (hAU i).vertexSet_mono hv).2
+  have hdis : Pairwise fun i j => Disjoint V(A i) V(A j) :=
+    fun i j hij => (R.disjoint_caps hij).mono sdiff_subset sdiff_subset
+  have hb (i : Fin r) : (S.Ω.bar ∩ V(A i)).Nonempty := by
+    obtain ⟨hP, hPA, hPD⟩ := R.strict_bump i
+    exact ⟨R.bump_start i, hΩ.bar_subset hP.1.2.2.1, hPA.vertexSet_mono hP.1.1.left_mem,
+      Set.disjoint_left.mp hPD hP.1.1.left_mem⟩
+  have horder (f : Fin r → V) (hf : ∀ i, f i ∈ S.Ω.bar ∩ V(A i)) :
+      S.Ω.IsClockwiseSeq (List.ofFn f) := by
+    choose j hj using fun i => show f i ∈ range t from hbar.symm ▸ (hf i).1
+    have hspan (i : Fin r) : j i ∈ Icc (R.lower i) (R.upper i) := by
+      have hTi : f i ∈ T.Ω.bar := hΩ.1.symm ▸ ⟨(hf i).1, Set.disjoint_left.mp (hav i) (hf i).2⟩
+      have htrace := (R.left_trace i).subset ⟨(hf i).2.1, hTi⟩
+      have hinj := List.nodup_ofFn.mp ht.1
+      rcases htrace with (h | h) | h
+      · exact (hinj ((hj i).trans h)).symm ▸ ⟨le_rfl, (R.corners_ordered i).le⟩
+      · exact (hinj ((hj i).trans h)).symm ▸ ⟨(R.corners_ordered i).le, le_rfl⟩
+      · have hI := hj i ▸ (hΩ.interval_eq (R.lower_mem i) (R.upper_mem i) ▸ h).1
+        obtain ⟨hl, hu⟩ := (mem_interval_iff_indices ht (R.corners_ordered i)).mp hI
+        exact ⟨hl.le, hu.le⟩
+    have hjmono : StrictMono j := fun i l hil =>
+      (hspan i).2.trans_lt ((R.caps_ordered i l hil).trans_le (hspan l).1)
+    exact (show t ∘ j = f from funext hj) ▸ clockwise_sublist_of_strictMono ht hjmono
+  have hpick (i : Fin r) : ∃ x ∈ Z, ∃ y ∈ Z, x ≠ y ∧
+      (∃ a ∈ V(A i), S.G.Adj a x) ∧ ∃ b ∈ V(A i), S.G.Adj b y := by
+    let C := regionInteriorAttachments S (R.left i) (R.right i) Z
+    have hC : 2 ≤ C.ncard := ha i
+    obtain ⟨x, hx⟩ := nonempty_of_ncard_ne_zero (show C.ncard ≠ 0 by omega)
+    obtain ⟨y, hy, hne⟩ := exists_ne_of_one_lt_ncard hC x
+    exact ⟨x, hx.1, y, hy.1, hne.symm, hx.2, hy.2⟩
+  obtain ⟨_, x, y, u, v, P, Q, _, _, hfan, _⟩ :=
+    fan_in_many_disjoint_rooted_regions hm A (S.finite_V.subset hZ) hr hA
+      (fun i v hv => by
+        obtain ⟨x, hx, hW⟩ := hreach i v hv
+        exact ⟨x, hΩ.bar_subset hx, hW⟩) hav hdis hb horder hpick
+  exact ⟨x, y, u, v, P, Q, hfan⟩
+
+/-- A long family of normalized caps has a large fan or a subfamily whose
+strict interiors each have at most one attachment and retain their bump packing. -/
+theorem NormalizedClosedIntervalCaps.fan_or_poor_caps_with_bumps
+    {S T : Society V E} {Z : Set V} {n k r m p b : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r)
+    (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (hbar : range t = S.Ω.bar)
+    (hm : 1 ≤ m) (hr : (m - 1) * (Z.ncard * Z.ncard) + p ≤ r)
+    (hb : 0 < b) (hpack : ∀ i, HasStrictBumpPacking T (R.left i) (R.right i) b) :
+    HasFan S m ∨ ∃ R' : NormalizedClosedIntervalCaps S T Z t k p,
+      (∀ i, (regionInteriorAttachments S (R'.left i) (R'.right i) Z).ncard ≤ 1) ∧
+      (∀ i, HasStrictBumpPacking T (R'.left i) (R'.right i) b) ∧
+      ∀ i v, v ∈ V(R'.left i) \ V(R'.right i) → ∃ x ∈ T.Ω.bar,
+        Nonempty (GraphWalk ((R'.left i).induce (V(R'.left i) \ V(R'.right i))) v x) := by
+  classical
+  obtain ⟨R', _, _, hpack', hreach⟩ := R.exists_rooted_strict_interiors_with_bumps hb hpack
+  let rich := Finset.univ.filter fun i : Fin r =>
+    2 ≤ (regionInteriorAttachments S (R'.left i) (R'.right i) Z).ncard
+  by_cases hrich : (m - 1) * (Z.ncard * Z.ncard) < rich.card
+  · let e := rich.orderEmbOfCardLe (le_rfl : rich.card ≤ rich.card)
+    exact Or.inl ((R'.select e).fan_of_two_attachments hZ hTG hΩ ht hbar hm hrich
+      (fun i => (Finset.mem_filter.mp (rich.orderEmbOfCardLe_mem le_rfl i)).2)
+      (fun i => hreach (e i)))
+  · let poor := Finset.univ \ rich
+    have hpoor : p ≤ poor.card := by
+      simp only [poor, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
+      omega
+    let e := poor.orderEmbOfCardLe hpoor
+    refine Or.inr ⟨R'.select e, (fun i => ?_), (fun i => hpack' (e i)), fun i => hreach (e i)⟩
+    have hni := (Finset.mem_sdiff.mp (poor.orderEmbOfCardLe_mem hpoor i)).2
+    by_contra! h
+    exact hni (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+
+/-- A long family of normalized caps has a large fan or a subfamily whose
+strict interiors each have at most one attachment. -/
+theorem NormalizedClosedIntervalCaps.fan_or_poor_caps
+    {S T : Society V E} {Z : Set V} {n k r m p : ℕ} {t : Fin n → V}
+    (R : NormalizedClosedIntervalCaps S T Z t k r)
+    (hZ : Z ⊆ V(S.G)) (hTG : T.G = deleteVertices S.G Z) (hΩ : S.Ω.IsRestriction Zᶜ T.Ω)
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) (hbar : range t = S.Ω.bar)
+    (hm : 1 ≤ m) (hr : (m - 1) * (Z.ncard * Z.ncard) + p ≤ r) :
+    HasFan S m ∨ ∃ R' : NormalizedClosedIntervalCaps S T Z t k p,
+      ∀ i, (regionInteriorAttachments S (R'.left i) (R'.right i) Z).ncard ≤ 1 := by
+  exact (R.fan_or_poor_caps_with_bumps hZ hTG hΩ ht hbar hm hr (b := 1) (by decide)
+    R.one_strict_bump_packing).imp_right (fun ⟨R', hpoor, _, _⟩ => ⟨R', hpoor⟩)
 
 end Paper2.ExtKNTW18
