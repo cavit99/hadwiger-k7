@@ -1,0 +1,25 @@
+import Paper2.ExtKNTW18Nest
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
+
+open Lean Elab Command
+
+elab "#audit_ext_kntw18_nest" : command => do
+  let env ← getEnv
+  let proofs := env.constants.toList.filterMap fun (name, constant) =>
+    if !name.toString.startsWith "Paper2.ExtKNTW18Nest." || isPrivateName name ||
+        name.isInternal then none
+    else match constant with
+      | .thmInfo _ => some name
+      | _ => none
+  if proofs.isEmpty then
+    throwError "No public proofs found in Paper2.ExtKNTW18Nest"
+  let trusted := [`propext, `Classical.choice, `Quot.sound]
+  for name in proofs.toArray.qsort (fun a b => a.toString < b.toString) do
+    for axiomName in ← collectAxioms name do
+      unless trusted.contains axiomName do
+        throwError "{name} depends on unexpected axiom {axiomName}"
+    elabCommand (← `(command| #print axioms $(mkIdent name)))
+  logInfo m!"Audited {proofs.length} public KNTW nest proofs"
+
+#audit_ext_kntw18_nest
