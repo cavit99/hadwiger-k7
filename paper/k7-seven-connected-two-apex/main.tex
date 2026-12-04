@@ -51,12 +51,11 @@ arrangements on the Klein bottle and the projective plane, dispose of dispersed
 apices on the sphere, and use a deletion-robust Euler degree-surplus argument
 to pack local configurations sharing a single apex pair that planarises the
 graph via the pinwheel theorem of Norin and Thomas. For bounded treewidth, we
-extract a long linked lean tree-decomposition, bypass a printed defect in the
-linear-decomposition condition of Kawarabayashi, Norin, Thomas and Wollan, and
-reduce advancing components to cylindrical and planar configurations with an
-explicit order bound $N_0(w)$. The main structural theorem, its corollaries
-(modulo the Four Colour Theorem for six-colourability) and their literature
-dependencies are formally verified in Lean~4.
+extract a long linked chain from a lean tree-decomposition, normalise bridges
+across stationary vertices, and reduce advancing components to cylindrical and
+planar configurations with an explicit order bound $N_0(w)$. The main structural
+theorem, its corollaries (modulo the Four Colour Theorem for six-colourability)
+and their literature dependencies are formally verified in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -195,21 +194,19 @@ while Theorem~\ref{thm:bounded-tw} supplies an explicit order bound $N_0(w)$
 Setting $N_7=N_0(\max\{7,3\Theta-1\})$ combines the two halves immediately.
 
 In the high-tangle regime, the surface structure theorem of Dvo\v r\'ak and
-Thomas~\cite[Theorem~28]{DT2014} (which rests on Robertson and Seymour's Graph
-Minors~XVII~\cite{RSGM17} and avoids both well-quasi-ordering and the later
-flat-wall formulation for which Arnon~\cite{Arnon2023} gave a counterexample)
-arranges a sufficiently high-order tangle on a surface where $K_7$ does not
-embed: the sphere $S_0$, the projective plane $N_1$, or the Klein bottle $N_2$.
-The first obstacle, addressed in Section~\ref{sec:surfaces}, is to rule out both
-non-spherical surfaces. The two cases require genuinely different mechanisms: on
-the Klein bottle, every Hegde--Thomas enlargement~\cite{HT2018} of a fine
-equilateral mesh forces $K_7$ via Koman's one-crossing drawing~\cite{Koman1969}
-(Theorem~\ref{thm:klein-triang}); on the projective plane, adding one long chord
-to a fine triangulation preserves four-connectivity and $K_7$-minor-freeness, so
-we first remove vortices inside disjoint nests using Thilikos and
-Wiederrecht~\cite{TW2022} (Proposition~\ref{prop:vortex-cut}) and then use
-Euler's formula and M\"obius-band rooted $K_5$ models to collapse the projective
-metric diameter (Proposition~\ref{prop:proj-core} and Theorem~\ref{thm:sphere-only}).
+Thomas~\cite[Theorem~28]{DT2014} arranges a sufficiently high-order tangle on a
+surface where $K_7$ does not embed: the sphere $S_0$, the projective plane
+$N_1$, or the Klein bottle $N_2$. The first obstacle, addressed in
+Section~\ref{sec:surfaces}, is to rule out both non-spherical surfaces. The two
+cases require genuinely different mechanisms: on the Klein bottle, every
+Hegde--Thomas enlargement~\cite{HT2018} of a fine equilateral mesh forces $K_7$
+via Koman's one-crossing drawing~\cite{Koman1969} (Theorem~\ref{thm:klein-triang});
+on the projective plane, adding one long chord to a fine triangulation preserves
+four-connectivity and $K_7$-minor-freeness, so we first remove vortices inside
+disjoint nests using Thilikos and Wiederrecht~\cite{TW2022}
+(Proposition~\ref{prop:vortex-cut}) and then use Euler's formula and
+M\"obius-band rooted $K_5$ models to collapse the projective metric diameter
+(Proposition~\ref{prop:proj-core} and Theorem~\ref{thm:sphere-only}).
 
 Once the tangle lies on the sphere (Section~\ref{sec:high-tangle}), the central
 difficulty is passing from local planarity (away from a bounded exceptional set
@@ -221,19 +218,18 @@ Thomas and Wollan~\cite{KNTWlarge} combined with annular linkage
 combing~\cite{GST2022} (Proposition~\ref{prop:one-dispersed}). Clearing away
 all dispersed apices exposes a large unlabelled planar region whose interior
 vertices see no exceptional vertex and therefore retain degree at least~$7$ in
-the plane torso. Even when both apices have entirely concentrated neighbourhoods
-(as in $K_2$ joined to a planar triangulation), Euler's formula forces that
-degree surplus to be paid elsewhere by vertices of degree~$5$ seeing exactly two
-exceptional vertices and carrying small facial neighbourhoods linked back to the
-unlabelled grids. Crucially, this Euler-surplus mechanism survives
-\emph{arbitrary} bounded vertex deletions (Lemmas~\ref{lem:torso}
-and~\ref{lem:short-star}), turning an existence statement into a packing
-statement: spider packing and flow augmentation harvest arbitrarily many
-vertex-disjoint configurations sharing a single pair $\{a_1,a_2\}$, and routing
-them into a circular ladder allows the pinwheel theorem of Norin and
-Thomas~\cite[Theorem~(10.2)]{NT2016} to planarise $G-\{a_1,a_2\}$ globally
-(Lemmas~\ref{lem:many-fans}--\ref{lem:ladder-pinwheel} and
-Theorem~\ref{thm:high-tangle}).
+the plane torso. Even when both apices have entirely concentrated
+neighbourhoods, Euler's formula forces that degree surplus to be paid elsewhere
+by vertices of degree~$5$ seeing exactly two exceptional vertices and carrying
+small facial neighbourhoods linked back to the unlabelled grids. Crucially, this
+Euler-surplus mechanism survives \emph{arbitrary} bounded vertex deletions
+(Lemmas~\ref{lem:torso} and~\ref{lem:short-star}), turning an existence
+statement into a packing statement: spider packing and flow augmentation obtain
+arbitrarily many vertex-disjoint configurations sharing a single pair
+$\{a_1,a_2\}$, and routing them into a circular ladder allows the pinwheel
+theorem of Norin and Thomas~\cite[Theorem~(10.2)]{NT2016} to planarise
+$G-\{a_1,a_2\}$ globally (Lemmas~\ref{lem:many-fans}--\ref{lem:ladder-pinwheel}
+and Theorem~\ref{thm:high-tangle}).
 
 Graphs of bounded treewidth (Section~\ref{sec:bounded-tw}) require a separate
 structural argument because they carry no high-order tangle. Following the
@@ -260,8 +256,9 @@ models, and a final facial-cycle sector argument (Theorem~\ref{thm:bounded-tw}).
 A complete Lean~4 (v4.35.0) formalisation of this paper, built on Mathlib and
 the \texttt{GraphMinor} formalisation of Robertson and Seymour's Graph Minors
 series, is archived in the companion repository
-\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
-Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}647$
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
+(together with a version-pinned referee guide and result-to-declaration map in
+\texttt{lean/README.md}). Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits $34{,}647$
 first-party declarations with zero \texttt{sorry}s, zero custom axioms and
 dependencies restricted strictly to Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
@@ -295,7 +292,7 @@ OpenAI Sol~6.2 and Gemini~4 Carbon to explore proof strategies, check primary
 literature hypotheses, perform independent adversarial audits, develop the
 Lean~4 formalisation and assist with exposition; the author reviewed the
 arguments and takes full responsibility for the mathematical correctness of the
-manuscript. All proofs in this paper are human-readable and computation-free.
+manuscript. The proofs in this paper do not rely on computer verification.
 Optional Python verification scripts checking explicit small instances of the
 Klein-bottle and projective-plane templates, collar and pinwheel subdivisions,
 cylindrical handoffs, cap-cross minor models and the $n\leq14$ finite census

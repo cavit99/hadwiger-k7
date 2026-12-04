@@ -2,25 +2,34 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (final polish)
+## Exact revision, 4 December 2026 (final micro-polish)
 
 | File | SHA-256 |
 |---|---|
-| [main.tex](main.tex) | `9feedb00bbed439b63b1d46612c7071e4642fd168e2d52d3495baa5d2b0a4e53` |
-| [preliminaries.tex](preliminaries.tex) | `cff4786d4a2ff88e85c9ff56674fbf8038224cc12381715f3537b884ec9761bd` |
+| [main.tex](main.tex) | `97d01b382cb67cfe2822319d890caae1a0b90afc871241bcc09e4dbd884549e3` |
+| [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
 | [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
-| [high_tangle.tex](high_tangle.tex) | `7aa969eed21e1ac999cfd70c8b31b24e7d980aa513ea462ead6e82dff61d5257` |
-| [bounded_tw.tex](bounded_tw.tex) | `73dd2b280a3b8f3ac675c39179893015c62ffe136141150eccefdcf0f852a199` |
+| [high_tangle.tex](high_tangle.tex) | `f64f5a9ae94930bc54b571e139b6b1b1e36e11e2e7aefeca9d5b7b09b0d0810d` |
+| [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
 | [references.bib](references.bib) | `588e939ddd7f92d72aeb04d4a51c5d1ac7602f0c310a24feab391626b4807f8f` |
-| [main.pdf](main.pdf) | `a26e999eee33c082cae6313fc4b0711c88059fe51ec22c16c1b0664d7a3bc1c1` |
+| [main.pdf](main.pdf) | `675b1bd95c530ed83ec78a60a286daf6436b270d1853be69278775d7e079a33f` |
+
+The final micro-polish edits the abstract, introduction and proof exposition,
+points readers to the Lean referee guide, and scales Figure 1 to fit comfortably
+within the text width. The mathematical audit below records the review at
+`71a67cf0`. The final reseal checked the build, numbering and release files.
 
 The PDF has 44 A4 pages and six figures. Tectonic and BibTeX report zero
 errors, undefined references or citations, multiply defined labels, hyperref
 warnings or overfull horizontal or vertical boxes. Three underfull vertical
-boxes remain. Figures 1 and 6 (pp. 21 and 42) were rendered and inspected.
-The local Zenodo/arXiv bundle contains a byte-identical PDF and the seven
-source files, including the generated `main.bbl`, at the archive root. A
-build from the extracted archive also produced 44 pages.
+boxes remain. Figure 1 (p. 21) was rendered at 140 dpi and inspected for
+margin clearance. All 26 entries in the Lean referee guide's verification map
+match the final `main.aux`.
+
+The local Zenodo/arXiv bundle contains a byte-identical PDF and seven files
+at the archive root, including the generated `main.bbl`. The extracted source
+archive rebuilt independently to 44 pages. Its SHA-256 is
+`d5ea589b80c7ec5e23979796041740ac71e28def3949bfb0bb8721a496b8d08c`.
 
 ### Phase 1–3 manuscript polish and cold re-audits
 
