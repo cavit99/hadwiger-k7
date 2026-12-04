@@ -228,25 +228,205 @@ theorem separated_doublecross_of_distinct_middle_contacts
     · exact (hdis (show i ≠ 1 by omega)).mono_left (sdiff_subset.trans hI.vertexSet_mono)
 
 private theorem stub_to_boundary {P : Graph V E} {a b x : V}
-    (hP : IsBump S P a b) (hx : x ∈ V(P)) :
-    ∃ T z, z ∈ ({a, b} : Set V) ∧ IsGraphPathWithEnds P T x z ∧
-      V(T) ∩ S.Ω.bar ⊆ {z} := by
-  obtain ⟨L, R, hL, hR, hLa, hRb, _, hLR, _⟩ := hP.1.1.exists_split_at hx
-  by_cases hxb : x = b
-  · refine ⟨R, b, Or.inr rfl, hRb, fun z hz => ?_⟩
-    rcases hP.2 ⟨hR.vertexSet_mono hz.1, hz.2⟩ with he | he
-    · have hm : z ∈ ({x} : Set V) := hLR ▸ ⟨he.symm ▸ hLa.left_mem, hz.1⟩
-      exact hxb ▸ hm
-    · exact he
-  · refine ⟨L, a, Or.inl rfl, hLa.symm, fun z hz => ?_⟩
-    rcases hP.2 ⟨hL.vertexSet_mono hz.1, hz.2⟩ with he | he
-    · exact he
-    · have hm : z ∈ ({x} : Set V) := hLR ▸ ⟨hz.1, he.symm ▸ hRb.right_mem⟩
-      exact (hxb (hm.symm.trans he)).elim
+    (hP : IsBump S P a b) (hx : x ∈ V(P)) (hxb : x ≠ b) :
+    ∃ T, IsGraphPathWithEnds P T x a ∧ V(T) ∩ S.Ω.bar ⊆ {a} := by
+  obtain ⟨L, R, hL, _, hLa, hRb, _, hLR, _⟩ := hP.1.1.exists_split_at hx
+  refine ⟨L, hLa.symm, fun z hz => ?_⟩
+  rcases hP.2 ⟨hL.vertexSet_mono hz.1, hz.2⟩ with he | he
+  · exact he
+  · have hm : z ∈ ({x} : Set V) := hLR ▸ ⟨hz.1, he.symm ▸ hRb.right_mem⟩
+    exact (hxb (hm.symm.trans he)).elim
 
-/-- A path from the two extreme ordinary bumps that avoids the
-crossing bump and all the middle bumps gives a forbidden jump.
-The contacts may be at boundary feet or in the interiors of the bumps. -/
+private theorem swap_bump {P : Graph V E} {a b : V} (h : IsBump S P a b) :
+    IsBump S P b a :=
+  ⟨h.1.symm S, h.2.trans (pair_comm _ _).subset⟩
+
+private theorem join_boundary_stubs
+    {A B C D R : Graph V E} {a a' b b' x y : V}
+    (hB : IsBump S B a a') (hD : IsBump S D b b')
+    (hBA : Disjoint V(B) V(A)) (hBC : Disjoint V(B) V(C))
+    (hDA : Disjoint V(D) V(A)) (hDC : Disjoint V(D) V(C))
+    (hBD : Disjoint V(B) V(D))
+    (hR : IsGraphPathWithEnds S.G R x y) (hx : x ∈ V(B)) (hy : y ∈ V(D))
+    (hxa' : x ≠ a') (hyb' : y ≠ b')
+    (hRA : Disjoint V(R) V(A)) (hRC : Disjoint V(R) V(C))
+    (hRbar : V(R) ∩ S.Ω.bar ⊆ {x, y}) :
+    ∃ Q, IsBump S Q a b ∧ Disjoint V(Q) V(A) ∧ Disjoint V(Q) V(C) := by
+  obtain ⟨X, hX, hXbar⟩ := stub_to_boundary hB hx hxa'
+  obtain ⟨Y, hY, hYbar⟩ := stub_to_boundary hD hy hyb'
+  obtain ⟨M, hM, hMsub⟩ :=
+    Society.exists_path_subset_union_of_paths (hX.symm.mono hB.1.1.le) hR
+  obtain ⟨Q, hQ, hQsub⟩ :=
+    Society.exists_path_subset_union_of_paths hM (hY.mono hD.1.1.le)
+  have hsub := hQsub.trans (union_subset_union hMsub Subset.rfl)
+  have hab : a ≠ b := fun e =>
+    Set.disjoint_left.mp hBD hB.1.1.left_mem (e.symm ▸ hD.1.1.left_mem)
+  refine ⟨Q, isBump_of_graphPath hQ hB.1.2.2.1 hD.1.2.2.1 hab ?_, ?_, ?_⟩
+  · intro z hz
+    rcases hsub hz.1 with (h | h) | h
+    · exact Or.inl (hXbar ⟨h, hz.2⟩)
+    · rcases hRbar ⟨h, hz.2⟩ with (rfl | rfl)
+      · exact Or.inl (hXbar ⟨hX.left_mem, hz.2⟩)
+      · exact Or.inr (hYbar ⟨hY.left_mem, hz.2⟩)
+    · exact Or.inr (hYbar ⟨h, hz.2⟩)
+  · exact ((hBA.mono_left hX.le.vertexSet_mono).union_left hRA |>.union_left
+      (hDA.mono_left hY.le.vertexSet_mono)).mono_left hsub
+  · exact ((hBC.mono_left hX.le.vertexSet_mono).union_left hRC |>.union_left
+      (hDC.mono_left hY.le.vertexSet_mono)).mono_left hsub
+
+private theorem gridlet_at_shared_foot
+    {A B C D : Graph V E} {a b c d e f g : V}
+    (hc : S.Ω.IsClockwiseSeq [a, b, c, d, e, f, g])
+    (hA : IsBump S A a e) (hB : IsBump S B b d)
+    (hC : IsBump S C c g) (hD : IsBump S D d f)
+    (hAB : Disjoint V(A) V(B)) (hAC : Disjoint V(A) V(C)) (hAD : Disjoint V(A) V(D))
+    (hBC : Disjoint V(B) V(C)) (hCD : Disjoint V(C) V(D)) (hBD : V(B) ∩ V(D) ⊆ {d}) :
+    HasSocietyObstruction S := by
+  refine Or.inr (Or.inr (Or.inl ⟨![a,b,c,d], ![e,d,g,f], ![A,B,C,D],
+    Or.inr (Or.inr ⟨rfl, hc⟩), ?_, ?_⟩))
+  · intro i
+    fin_cases i <;> assumption
+  · intro i j hij z hz
+    fin_cases i <;> fin_cases j
+    all_goals first
+      | exact (hij rfl).elim
+      | exact (Set.disjoint_left.mp hAB hz.1 hz.2).elim
+      | exact (Set.disjoint_left.mp hAC hz.1 hz.2).elim
+      | exact (Set.disjoint_left.mp hAD hz.1 hz.2).elim
+      | exact (Set.disjoint_left.mp hBC hz.1 hz.2).elim
+      | exact (Set.disjoint_left.mp hCD hz.1 hz.2).elim
+      | exact (Set.disjoint_left.mp hAB hz.2 hz.1).elim
+      | exact (Set.disjoint_left.mp hAC hz.2 hz.1).elim
+      | exact (Set.disjoint_left.mp hAD hz.2 hz.1).elim
+      | exact (Set.disjoint_left.mp hBC hz.2 hz.1).elim
+      | exact (Set.disjoint_left.mp hCD hz.2 hz.1).elim
+      | exact ⟨hBD hz, hBD hz, Or.inl ⟨rfl, rfl⟩⟩
+      | exact ⟨hBD ⟨hz.2, hz.1⟩, hBD ⟨hz.2, hz.1⟩, Or.inr ⟨rfl, rfl⟩⟩
+
+/-- Joining the outside and inside ordinary bumps past a retained middle
+bump yields three crossed paths or a gridlet. If both contacts are feet on
+the same side of the crossing bump, the gridlet has a shared foot. -/
+theorem obstruction_of_bridge_past_middle_bump
+    {A B C D R : Graph V E} {u₀ u₁ u₂ u₃ v₀ v₃ v₂ v₁ x y : V}
+    (hc : S.Ω.IsClockwiseSeq [u₀, u₁, u₂, u₃, v₀, v₃, v₂, v₁])
+    (hA : IsBump S A u₀ v₀) (hB : IsBump S B u₁ v₁)
+    (hC : IsBump S C u₂ v₂) (hD : IsBump S D u₃ v₃)
+    (hd : Pairwise fun i j : Fin 4 => Disjoint V((![A, B, C, D] : Fin 4 → Graph V E) i)
+      V((![A, B, C, D] : Fin 4 → Graph V E) j))
+    (hR : IsGraphPathWithEnds S.G R x y)
+    (hx : V(R) ∩ V(B) = {x}) (hy : V(R) ∩ V(D) = {y})
+    (hRA : Disjoint V(R) V(A)) (hRC : Disjoint V(R) V(C))
+    (hRbar : V(R) ∩ S.Ω.bar ⊆ {x, y}) :
+    HasSocietyObstruction S := by
+  have hxB : x ∈ V(B) := (show x ∈ V(R) ∩ V(B) from hx.symm ▸ mem_singleton x).2
+  have hyD : y ∈ V(D) := (show y ∈ V(R) ∩ V(D) from hy.symm ▸ mem_singleton y).2
+  have hAB : Disjoint V(A) V(B) := hd (by decide : (0 : Fin 4) ≠ 1)
+  have hAC : Disjoint V(A) V(C) := hd (by decide : (0 : Fin 4) ≠ 2)
+  have hAD : Disjoint V(A) V(D) := hd (by decide : (0 : Fin 4) ≠ 3)
+  have hBC : Disjoint V(B) V(C) := hd (by decide : (1 : Fin 4) ≠ 2)
+  have hBD : Disjoint V(B) V(D) := hd (by decide : (1 : Fin 4) ≠ 3)
+  have hCD : Disjoint V(C) V(D) := hd (by decide : (2 : Fin 4) ≠ 3)
+  have cross {P Q T : Graph V E} {a b c d e f : V}
+      (hP : IsBump S P a d) (hQ : IsBump S Q b e) (hT : IsBump S T c f)
+      (hpq : Disjoint V(P) V(Q)) (hpt : Disjoint V(P) V(T)) (hqt : Disjoint V(Q) V(T))
+      (h : S.Ω.IsClockwiseSeq [a,b,c,d,e,f]) : HasSocietyObstruction S := by
+    refine Or.inr (Or.inl ⟨![a,b,c], ![d,e,f], ![P,Q,T], h, ?_, ?_⟩)
+    · intro i
+      fin_cases i <;> assumption
+    · intro i j hij
+      fin_cases i <;> fin_cases j
+      all_goals first
+        | exact (hij rfl).elim
+        | exact hpq | exact hpt | exact hqt
+        | exact hpq.symm | exact hpt.symm | exact hqt.symm
+  classical
+  by_cases hup : x ≠ v₁ ∧ y ≠ u₃
+  · obtain ⟨Q, hQ, hQA, hQC⟩ := join_boundary_stubs hB (swap_bump hD)
+      hAB.symm hBC hAD.symm hCD.symm hBD hR hxB hyD hup.1 hup.2 hRA hRC hRbar
+    exact cross hA hQ hC hQA.symm hAC hQC (hc.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+  by_cases hdown : x ≠ u₁ ∧ y ≠ v₃
+  · obtain ⟨Q, hQ, hQA, hQC⟩ := join_boundary_stubs (swap_bump hB) hD
+      hAB.symm hBC hAD.symm hCD.symm hBD hR hxB hyD hdown.1 hdown.2 hRA hRC hRbar
+    have h := hc.sublist (M := [u₀,u₂,u₃,v₀,v₂,v₁]) (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    exact cross (swap_bump hA) (swap_bump hC) hQ hAC hQA.symm hQC.symm
+      (h.append_comm (L₁ := [u₀,u₂,u₃]) (L₂ := [v₀,v₂,v₁]))
+  simp only [not_and_or, not_not] at hup hdown
+  rcases hup with hxv | hyu
+  · have hyv : y = v₃ := hdown.resolve_left fun e => hB.1.2.1 (e.symm.trans hxv)
+    subst x y
+    have h := hc.sublist (M := [u₀,u₁,u₂,v₀,v₃,v₂,v₁]) (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+    exact gridlet_at_shared_foot
+      (h.append_comm (L₁ := [u₀,u₁,u₂]) (L₂ := [v₀,v₃,v₂,v₁])) (swap_bump hA)
+      (swap_bump (isBump_of_graphPath hR hB.1.2.2.2 hD.1.2.2.2
+        (fun e => Set.disjoint_left.mp hBD hxB (e.symm ▸ hyD)) hRbar))
+      (swap_bump hC) (swap_bump hB) hRA.symm hAC hAB hRC hBC.symm hx.subset
+  · have hxu : x = u₁ := hdown.resolve_right fun e => hD.1.2.1 (hyu.symm.trans e)
+    subst x y
+    exact gridlet_at_shared_foot (hc.sublist (by
+      repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
+      hA (isBump_of_graphPath hR hB.1.2.2.1 hD.1.2.2.1
+        (fun e => Set.disjoint_left.mp hBD hxB (e.symm ▸ hyD)) hRbar)
+      hC hD hRA.symm hAC hAD hRC hCD hy.subset
+
+/-- The final obstruction in KNTW Lemma 4.16. After the crossing bump
+has been rerouted on one arc of the circuit, the other arc joins the ray
+from the outside ordinary bump to the third spoke. The first forward path
+then completes a bridge to the inside ordinary bump. -/
+theorem Leap.obstruction_of_circuit_exit {k : ℕ} (L : Leap S k)
+    {i j l : Fin (k + 1)} (hi : 0 < i) (hij : i < j) (hjl : j < l)
+    {Ray Arc Spoke Q : Graph V E} {a c d z b : V}
+    (hRay : IsGraphPathWithEnds S.G Ray a c)
+    (hArc : IsGraphPathWithEnds S.G Arc c d)
+    (hSpoke : IsGraphPathWithEnds S.G Spoke d z)
+    (hQ : IsGraphPathWithEnds S.G Q z b)
+    (ha : a ∈ V(L.path i)) (hb : b ∈ V(L.path l))
+    (havoid : Disjoint (V(Ray) ∪ V(Arc) ∪ V(Spoke) ∪ V(Q)) (V(L.path 0) ∪ V(L.path j)))
+    (hleft : (V(Ray) ∪ V(Arc) ∪ V(Spoke) ∪ V(Q)) ∩ V(L.path i) ⊆ {a})
+    (hright : (V(Ray) ∪ V(Arc) ∪ V(Spoke) ∪ V(Q)) ∩ V(L.path l) ⊆ {b})
+    (hbar : (V(Ray) ∪ V(Arc) ∪ V(Spoke) ∪ V(Q)) ∩ S.Ω.bar ⊆ {a, b}) :
+    HasSocietyObstruction S := by
+  obtain ⟨T, hT, hTsub⟩ := Society.exists_path_subset_union_of_paths hRay hArc
+  obtain ⟨U, hU, hUsub⟩ := Society.exists_path_subset_union_of_paths hT hSpoke
+  obtain ⟨R, hR, hRsub⟩ := Society.exists_path_subset_union_of_paths hU hQ
+  have hsub := hRsub.trans
+    (union_subset_union (hUsub.trans (union_subset_union hTsub Subset.rfl)) Subset.rfl)
+  have hcc : S.Ω.IsClockwiseSeq
+      [L.left 0, L.left i, L.left j, L.left l, L.right 0, L.right l, L.right j, L.right i] :=
+    clockwise_map_of_increasing L.clockwise
+      (I := [leapLeft 0, leapLeft i, leapLeft j, leapLeft l,
+        leapRight 0, leapRight l, leapRight j, leapRight i])
+      (List.isChain_iff_pairwise.mp (by
+        simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
+        have hj := hi.trans hij
+        have hl := hj.trans hjl
+        have hbound := l.isLt
+        simp only [Fin.lt_def, Leap.left_val, Leap.right_zero, Leap.right_val hi.ne',
+          Leap.right_val hj.ne', Leap.right_val hl.ne', Fin.val_zero] at *
+        omega))
+  let ix : Fin 4 → Fin (k + 1) := ![0, i, j, l]
+  have hix : StrictMono ix := by
+    intro m n hmn
+    fin_cases m <;> fin_cases n
+    all_goals first
+      | exact (by decide : ¬ _ < _) hmn |>.elim
+      | exact hi | exact hi.trans hij | exact hi.trans (hij.trans hjl)
+      | exact hij | exact hij.trans hjl | exact hjl
+  exact obstruction_of_bridge_past_middle_bump hcc (L.bump 0) (L.bump i) (L.bump j) (L.bump l)
+    (by
+      intro m n h
+      fin_cases m <;> fin_cases n <;> exact L.disjoint (hix.injective.ne h)) hR
+    (subset_antisymm (fun _ hv => hleft ⟨hsub hv.1, hv.2⟩)
+      (singleton_subset_iff.mpr ⟨hR.left_mem, ha⟩))
+    (subset_antisymm (fun _ hv => hright ⟨hsub hv.1, hv.2⟩)
+      (singleton_subset_iff.mpr ⟨hR.right_mem, hb⟩))
+    (havoid.mono hsub subset_union_left) (havoid.mono hsub subset_union_right)
+    (fun _ hv => hbar ⟨hsub hv.1, hv.2⟩)
+
+/-- A bridge between the extreme bumps of a clean leap, avoiding the
+crossing bump and the middle bumps, yields a society obstruction. -/
 theorem obstruction_of_bridge_between_extremes
     {t : Fin 12 → V} {P : Fin 6 → Graph V E} {R : Graph V E} {x y : V}
     (hc : S.Ω.IsClockwiseSeq (List.ofFn t))
@@ -258,82 +438,15 @@ theorem obstruction_of_bridge_between_extremes
     (hR : ∀ k, k ≠ (1 : Fin 6) → k ≠ 5 → Disjoint V(R) V(P k))
     (hRbar : V(R) ∩ S.Ω.bar ⊆ {x, y}) :
     HasSocietyObstruction S := by
-  let u : Fin 6 → Fin 12 := ![0, 1, 2, 3, 4, 5]
-  let v : Fin 6 → Fin 12 := ![6, 11, 10, 9, 8, 7]
-  have hB (k : Fin 6) : IsBump S (P k) (t (u k)) (t (v k)) := ⟨(hp k).1, (hp k).2.subset⟩
-  have hmem (k : Fin 12) : t k ∈ S.Ω.bar := hc.2.1 _ (List.mem_ofFn.mpr ⟨k, rfl⟩)
-  obtain ⟨X, a, ha, hXa, hXbar⟩ := stub_to_boundary (hB 1)
-    (show x ∈ V(R) ∩ V(P 1) from hx.symm ▸ mem_singleton x).2
-  obtain ⟨Y, b, hb, hYb, hYbar⟩ := stub_to_boundary (hB 5)
-    (show y ∈ V(R) ∩ V(P 5) from hy.symm ▸ mem_singleton y).2
-  have hxR : V(X) ∩ V(R) = {x} := subset_antisymm
-    (fun _ hz => hx ▸ ⟨hz.2, hXa.le.vertexSet_mono hz.1⟩)
-    (singleton_subset_iff.mpr ⟨hXa.left_mem, hr.left_mem⟩)
-  have hyR : V(R) ∩ V(Y) = {y} := subset_antisymm
-    (fun _ hz => hy ▸ ⟨hz.1, hYb.le.vertexSet_mono hz.2⟩)
-    (singleton_subset_iff.mpr ⟨hr.right_mem, hYb.left_mem⟩)
-  have hXY := (hdis (show (1 : Fin 6) ≠ 5 by decide)).mono
-    hXa.le.vertexSet_mono hYb.le.vertexSet_mono
-  let Q := subgraphUnion S.G (subgraphUnion S.G X R) Y
-  have hQ : IsGraphPathWithEnds S.G Q a b := by
-    apply ((hXa.symm.mono (hB 1).1.1.le).subgraphUnion hr hxR).subgraphUnion
-      (hYb.mono (hB 5).1.1.le)
-    rw [vertexSet_subgraphUnion, union_inter_distrib_right, hXY.inter_eq, empty_union, hyR]
-  have hQa : a ∈ S.Ω.bar := by
-    rcases ha with he | he
-    · exact he.symm ▸ hmem 1
-    · exact he.symm ▸ hmem 11
-  have hQb : b ∈ S.Ω.bar := by
-    rcases hb with he | he
-    · exact he.symm ▸ hmem 5
-    · exact he.symm ▸ hmem 7
-  have hRclean : V(R) ∩ S.Ω.bar ⊆ {a, b} := by
-    intro z hz
-    rcases hRbar hz with hx' | hy'
-    · exact Or.inl (hXbar ⟨hx'.symm ▸ hXa.left_mem, hz.2⟩)
-    · exact Or.inr (hYbar ⟨hy'.symm ▸ hYb.left_mem, hz.2⟩)
-  have hQbump : IsBump S Q a b := by
-    apply isBump_of_graphPath hQ hQa hQb
-      (fun he => Set.disjoint_left.mp hXY hXa.right_mem (he.symm ▸ hYb.right_mem))
-    dsimp only [Q]
-    rw [vertexSet_subgraphUnion, vertexSet_subgraphUnion, union_inter_distrib_right,
-      union_inter_distrib_right]
-    exact union_subset (union_subset (fun _ h => Or.inl (hXbar h)) hRclean)
-      (fun _ h => Or.inr (hYbar h))
-  have hQd (k : Fin 6) (hk1 : k ≠ 1) (hk5 : k ≠ 5) : Disjoint V(Q) V(P k) := by
-    change Disjoint (V(X) ∪ V(R) ∪ V(Y)) _
-    exact (((hdis hk1.symm).mono_left hXa.le.vertexSet_mono).union_left (hR k hk1 hk5)).union_left
-      ((hdis hk5.symm).mono_left hYb.le.vertexSet_mono)
-  have hhit (k : Fin 6) (hk : ¬ Disjoint V(Q) V(P k)) : a ∈ V(P k) ∨ b ∈ V(P k) := by
-    by_cases h1 : k = 1
-    · subst k
-      exact Or.inl (hXa.le.vertexSet_mono hXa.right_mem)
-    by_cases h5 : k = 5
-    · subst k
-      exact Or.inr (hYb.le.vertexSet_mono hYb.right_mem)
-    exact (hk (hQd k h1 h5)).elim
-  have cc {p q r : Fin 12} (hpq : p < q) (hqr : q < r) :
-      S.Ω.IsClockwise3 (t p) (t q) (t r) :=
-    clockwise_map_of_increasing hc (I := [p, q, r]) (by simp [hpq, hqr, hpq.trans hqr])
-  have hinj := List.nodup_ofFn.mp hc.1
-  have interval_of_clockwise {p q r : Fin 12} (hne₁ : q ≠ p) (hne₂ : q ≠ r)
-      (h : S.Ω.IsClockwise3 (t p) (t q) (t r)) : t q ∈ S.Ω.interval (t p) (t r) :=
-    ⟨⟨hmem _, fun he => he.elim (hinj.ne hne₁) (hinj.ne hne₂)⟩, h⟩
-  have hai : a ∈ S.Ω.interval (t 10) (t 2) := by
-    rcases ha with he | he
-    · have h := cc (p := 1) (q := 2) (r := 10) (by decide) (by decide)
-      exact he.symm ▸ interval_of_clockwise (by decide) (by decide)
-        (S.Ω.isClockwise3_rotate (S.Ω.isClockwise3_rotate h))
-    · have h := cc (p := 2) (q := 10) (r := 11) (by decide) (by decide)
-      exact he.symm ▸ interval_of_clockwise (by decide) (by decide) (S.Ω.isClockwise3_rotate h)
-  have hbi : b ∈ S.Ω.interval (t 2) (t 10) := by
-    rcases hb with he | he
-    · exact he.symm ▸ interval_of_clockwise (by decide) (by decide)
-        (cc (p := 2) (q := 5) (r := 10) (by decide) (by decide))
-    · exact he.symm ▸ interval_of_clockwise (by decide) (by decide)
-        (cc (p := 2) (q := 7) (r := 10) (by decide) (by decide))
-  exact obstruction_of_coterminal_jump hc hp hdis hQbump (hQd 0 (by decide) (by decide))
-    hhit (i := 2) (by decide) (hQd 2 (by decide) (by decide))
-    (S.Ω.crosses_iff_interval.mpr (Or.inr ⟨hbi, hai⟩))
+  have hB (k : Fin 6) : IsBump S (P k)
+      (t (![0, 1, 2, 3, 4, 5] k)) (t (![6, 11, 10, 9, 8, 7] k)) :=
+    ⟨(hp k).1, (hp k).2.subset⟩
+  exact obstruction_of_bridge_past_middle_bump
+    (clockwise_map_of_increasing hc (I := [0,1,2,5,6,7,10,11]) (by decide))
+    (hB 0) (hB 1) (hB 2) (hB 5) (by
+      intro i j hij
+      fin_cases i <;> fin_cases j
+      all_goals first | exact (hij rfl).elim | exact hdis (by decide))
+    hr hx hy (hR 0 (by decide) (by decide)) (hR 2 (by decide) (by decide)) hRbar
 
 end Paper2.ExtKNTW18Leaps

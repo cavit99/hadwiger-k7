@@ -16,5 +16,6 @@ public import Paper2.ExtKNTW18Leaps.Exposure
 public import Paper2.ExtKNTW18Leaps.CutDepth
 public import Paper2.ExtKNTW18Leaps.SourceSlide
 public import Paper2.ExtKNTW18Leaps.TargetSlide
+public import Paper2.ExtKNTW18Leaps.LeapRerouting
 public import Paper2.ExtKNTW18Leaps.RingConvexity
 import Paper2.ExtKNTW18Leaps.EndpointExample

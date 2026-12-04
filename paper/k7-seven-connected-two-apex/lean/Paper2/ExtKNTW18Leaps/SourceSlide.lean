@@ -71,7 +71,7 @@ theorem reroute_from_unused_source
     (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
     (hinj : Function.Injective fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2)
-    (hAB : Disjoint A B) {a : V} (ha : a ∈ A) (hfree : ∀ i j, R.vertex i j ≠ a)
+    {a : V} (ha : a ∈ A) (haB : a ∉ B) (hfree : ∀ i j, R.vertex i j ≠ a)
     {k : Fin n} {q : Fin (R.length k + 1)} (hq : 0 < q)
     {Q : Graph V E} (hQ : IsGraphPathWithEnds G Q a (R.vertex k q))
     (hclean : ∀ v ∈ V(Q), v ≠ a → v ≠ R.vertex k q → v ∉ R.frame) :
@@ -113,7 +113,6 @@ theorem reroute_from_unused_source
     by_contra! hn
     exact hclean _ (hQJ _ hv) hn.1 hn.2 hm
   have hbA : b ∉ A := fun hu => hq.ne' ((R.mem_source k q).mp hu)
-  have haB : a ∉ B := fun hu => Set.disjoint_left.mp hAB ha hu
   have hsame {i j : Fin n} {p : Fin (R.length i + 1)} {r : Fin (R.length j + 1)}
       (he : R.vertex i p = R.vertex j r) : i = j :=
     congrArg Sigma.fst (hinj (a₁ := ⟨i, p⟩) (a₂ := ⟨j, r⟩) he)
@@ -226,7 +225,7 @@ theorem shorten_first_backward_to_source
     (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
     (hinj : Function.Injective fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2)
-    (hAB : Disjoint A B) {a y c : V} (ha : a ∈ A) (hy : y ∈ B)
+    {a y c : V} (ha : a ∈ A) (haB : a ∉ B) (hy : y ∈ B)
     (hfa : ∀ i j, R.vertex i j ≠ a) (hfy : ∀ i j, R.vertex i j ≠ y)
     {k : Fin n} {q : Fin (R.length k + 1)} (hq : 0 < q) {tail : List (V × V)}
     (hchain : R.BridgeChain a y ((a, R.vertex k q) :: (R.vertex k 0, c) :: tail))
@@ -245,7 +244,7 @@ theorem shorten_first_backward_to_source
   have hl : R.BridgeChain a y ((a, b) :: l) := hchain
   obtain ⟨Q, hQ, hQc⟩ := hl.paths (a, b) List.mem_cons_self
   obtain ⟨R', lead, leftEnd, rightEnd, hlead, hnew, hother, hwalk⟩ :=
-    reroute_from_unused_source W hW hinj hAB ha hfa hq hQ hQc
+    reroute_from_unused_source W hW hinj ha haB hfa hq hQ hQc
   have old_frame {i : Fin n} {p : Fin (R.length i + 1)} : R.vertex i p ∈ R.frame :=
     Or.inr (mem_iUnion.mpr ⟨i, mem_range_self p⟩)
   have hsource : R.vertex k 0 ∈ R.frame := old_frame
@@ -268,7 +267,7 @@ theorem shorten_first_backward_to_source
     rcases used_exact hp with hz | ⟨j, _, rfl⟩
     · exact Or.inr (hlead _ hz)
     · exact Or.inl old_frame
-  have hya : y ≠ a := fun h => Set.disjoint_left.mp hAB ha (h ▸ hy)
+  have hya : y ≠ a := fun h => haB (h ▸ hy)
   have hzero_ne : R.vertex k 0 ≠ b := by
     intro he
     have eq : (⟨k, (0 : Fin (R.length k + 1))⟩ : (i : Fin n) × Fin (R.length i + 1)) =

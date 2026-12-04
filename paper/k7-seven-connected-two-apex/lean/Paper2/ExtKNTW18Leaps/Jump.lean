@@ -13,6 +13,52 @@ open Set Graph GraphMinor.GM09 Paper2.ExtKNTW18
 
 variable {V E : Type} {S : Society V E}
 
+/-- Positions of the two feet of a bump in the clockwise list of a leap. -/
+def leapLeft {k : ℕ} (i : Fin (k + 1)) : Fin (2 * (k + 1)) :=
+  ⟨i.val, by have := i.isLt; omega⟩
+
+def leapRight {k : ℕ} (i : Fin (k + 1)) : Fin (2 * (k + 1)) :=
+  ⟨if i = 0 then k + 1 else 2 * (k + 1) - i.val, by
+    split
+    · omega
+    · have hi : 0 < i.val := Nat.pos_of_ne_zero fun h => by
+        rename_i hne
+        exact hne (Fin.ext h)
+      omega⟩
+
+/-- A leap of length `k` consists of a crossing bump at index zero and
+`k` ordinary bumps with pairwise nested feet. -/
+structure Leap (S : Society V E) (k : ℕ) where
+  feet : Fin (2 * (k + 1)) → V
+  path : Fin (k + 1) → Graph V E
+  clockwise : S.Ω.IsClockwiseSeq (List.ofFn feet)
+  bump : ∀ i, IsBump S (path i) (feet (leapLeft i)) (feet (leapRight i))
+  disjoint : Pairwise fun i j => Disjoint V(path i) V(path j)
+
+namespace Leap
+
+variable {k : ℕ}
+
+abbrev left (L : Leap S k) (i : Fin (k + 1)) : V := L.feet (leapLeft i)
+abbrev right (L : Leap S k) (i : Fin (k + 1)) : V := L.feet (leapRight i)
+
+theorem left_val (i : Fin (k + 1)) : (leapLeft i).val = i.val := rfl
+
+theorem right_zero : (leapRight (0 : Fin (k + 1))).val = k + 1 := by
+  simp [leapRight]
+
+theorem right_val {i : Fin (k + 1)} (hi : i ≠ 0) :
+    (leapRight i).val = 2 * (k + 1) - i.val := by
+  simp [leapRight, hi]
+
+theorem ofFive (h : ExtLinkages.LeapOfFive S) : Nonempty (Leap S 5) := by
+  obtain ⟨t, P, ht, hP, hd⟩ := h
+  refine ⟨⟨t, P, ht, ?_, hd⟩⟩
+  intro i
+  fin_cases i <;> exact ⟨(hP _).1, (hP _).2.subset⟩
+
+end Leap
+
 theorem clockwise_map_of_increasing {n : ℕ} {t : Fin n → V}
     (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) {I : List (Fin n)}
     (hI : I.Pairwise (· < ·)) : S.Ω.IsClockwiseSeq (I.map t) := by
@@ -59,6 +105,106 @@ private theorem between_iff {n : ℕ} {t : Fin n → V}
   · rintro ⟨hab, hbc⟩
     exact ⟨⟨ht.2.1 _ (List.mem_ofFn.mpr ⟨b, rfl⟩), by simp [hinj.ne hab.ne.symm, hinj.ne hbc.ne]⟩,
       clockwise_triple_of_increasing ht hab hbc⟩
+
+private theorem strict_indices_of_clockwise {n m : ℕ} {t : Fin n → V}
+    (ht : S.Ω.IsClockwiseSeq (List.ofFn t)) {f : Fin m → Fin n} (hm : 0 < m)
+    (hzero : (f ⟨0, hm⟩).val = 0) (h : S.Ω.IsClockwiseSeq (List.ofFn (t ∘ f))) :
+    StrictMono f := by
+  intro i j hij
+  let z : Fin m := ⟨0, hm⟩
+  have hz : ∀ i : Fin m, z ≤ i := fun _ => Nat.zero_le _
+  have hp : f z < f j := by
+    have hfj : f j ≠ f z := fun e => ((hz i).trans_lt hij).ne'
+      (List.nodup_ofFn.mp h.1 (congrArg t e))
+    have hne := Fin.val_ne_of_ne hfj
+    change (f z).val < (f j).val
+    change (f z).val = 0 at hzero
+    rw [hzero] at hne ⊢
+    exact Nat.pos_of_ne_zero hne
+  by_cases hi : i = z
+  · simpa only [hi] using hp
+  · have hin : t (f i) ∈ S.Ω.interval (t (f z)) (t (f j)) := by
+      have hj : j.val < (List.ofFn (t ∘ f)).length := by simp
+      simpa only [List.getElem_ofFn, Function.comp_apply] using
+        S.Ω.mem_interval_of_lt h (lt_of_le_of_ne (hz i) (fun e => hi (Fin.ext e.symm))) hij hj
+    exact ((between_iff ht hp).mp hin).2
+
+/-- A foot may be moved anywhere in the open interval between its two
+neighbours, including when this interval crosses the starting point of
+the clockwise list. -/
+theorem clockwise_replace_between {p x q y : V} {L M : List V}
+    (hc : S.Ω.IsClockwiseSeq (L ++ p :: x :: q :: M))
+    (hy : y ∈ S.Ω.interval p q) :
+    S.Ω.IsClockwiseSeq (L ++ p :: y :: q :: M) := by
+  classical
+  have hp := hy.1.1
+  have hc' : S.Ω.IsClockwiseSeq (p :: x :: q :: (M ++ L)) := by
+    simpa only [List.cons_append] using hc.append_comm
+  have hpbar : p ∈ S.Ω.bar := hc'.2.1 p (by simp)
+  obtain ⟨B, _, hBset, hBfirst, hB⟩ :=
+    S.Ω.exists_isClockwiseSeq_of_subset_bar (W := S.Ω.bar) Subset.rfl hpbar
+  let t : Fin B.length → V := fun i => B[i]
+  have ht : S.Ω.IsClockwiseSeq (List.ofFn t) := List.ofFn_getElem.symm ▸ hB
+  have exists_index (z : V) (hz : z ∈ S.Ω.bar) : ∃ i, t i = z := by
+    have hzB : z ∈ B := by
+      change z ∈ ({v | v ∈ B} : Set V)
+      rwa [hBset]
+    obtain ⟨i, hi, hz'⟩ := List.mem_iff_getElem.mp hzB
+    exact ⟨⟨i, hi⟩, hz'⟩
+  have hpos : 0 < B.length := (exists_index p hpbar).elim fun i _ => Nat.zero_lt_of_lt i.isLt
+  let rank (z : V) : Fin B.length :=
+    if h : z ∈ S.Ω.bar then (exists_index z h).choose else ⟨0, hpos⟩
+  have at_rank {z : V} (hz : z ∈ S.Ω.bar) : t (rank z) = z := by
+    simpa only [rank, dite_eq_left hz] using (exists_index z hz).choose_spec
+  have rp : (rank p).val = 0 := by
+    have hfirst : t ⟨0, hpos⟩ = p := hBfirst hpos
+    have he := (List.nodup_ofFn.mp ht.1) ((at_rank hpbar).trans hfirst.symm)
+    exact congrArg Fin.val he
+  let I := (p :: x :: q :: (M ++ L)).map rank
+  have map_rank (Z : List V) (hZ : ∀ z ∈ Z, z ∈ S.Ω.bar) :
+      (Z.map rank).map t = Z := by
+    rw [List.map_map]
+    induction Z with
+    | nil => rfl
+    | cons a tail ih =>
+      rw [List.map_cons, ih (fun z hz => hZ z (List.mem_cons_of_mem _ hz))]
+      rw [Function.comp_apply, at_rank (hZ _ (by simp))]
+  have hI : I.Pairwise (· < ·) := by
+    let f : Fin I.length → Fin B.length := fun i => I[i]
+    have hf : List.ofFn (t ∘ f) = p :: x :: q :: (M ++ L) := by
+      exact (List.ofFn_getElem_eq_map I t).trans (map_rank _ hc'.2.1)
+    have hm := strict_indices_of_clockwise ht (f := f) (by simp [I]) (by simpa [I, f] using rp)
+      (hf.symm ▸ (show S.Ω.IsClockwiseSeq (p :: x :: q :: (M ++ L)) from hc'))
+    simpa only [show List.ofFn f = I from List.ofFn_getElem] using
+      (List.pairwise_ofFn.mpr hm : (List.ofFn f).Pairwise (· < ·))
+  have hI' : List.Pairwise (· < ·) (rank p :: rank y :: rank q :: (M ++ L).map rank) := by
+    have hi := List.pairwise_cons.mp hI
+    have hq := (List.pairwise_cons.mp hi.2).2
+    have hpq : rank p < rank q := hi.1 _ (by simp)
+    have hqbar := hc'.2.1 q (by simp)
+    have hyq : t (rank y) ∈ S.Ω.interval (t (rank p)) (t (rank q)) := by
+      simpa only [at_rank hp, at_rank hpbar, at_rank hqbar] using hy
+    obtain ⟨hpy, hyq⟩ := (between_iff ht hpq).mp hyq
+    refine List.pairwise_cons.mpr ⟨?_, List.pairwise_cons.mpr ⟨?_, hq⟩⟩
+    · intro z hz
+      rcases List.mem_cons.mp hz with rfl | hz
+      · exact hpy
+      · exact hi.1 _ (List.mem_cons_of_mem _ hz)
+    · intro z hz
+      rcases List.mem_cons.mp hz with rfl | hz
+      · exact hyq
+      · exact hyq.trans ((List.pairwise_cons.mp hq).1 z hz)
+  have hm := clockwise_map_of_increasing ht hI'
+  have he := map_rank (p :: y :: q :: (M ++ L)) (fun z hz => by
+    rcases List.mem_cons.mp hz with rfl | hz
+    · exact hpbar
+    rcases List.mem_cons.mp hz with rfl | hz
+    · exact hp
+    exact hc'.2.1 z (List.mem_cons_of_mem p (List.mem_cons_of_mem x hz)))
+  simp only [List.map_cons] at he
+  simp only [List.map_cons] at hm
+  rw [he] at hm
+  exact (show S.Ω.IsClockwiseSeq ((p :: y :: q :: M) ++ L) from hm).append_comm
 
 private theorem swap_bump {P : Graph V E} {a b : V} (h : IsBump S P a b) :
     IsBump S P b a :=
@@ -373,43 +519,37 @@ private theorem exists_unused_bump {P : Fin 6 → Graph V E} {Q : Graph V E} {x 
   have := hF y
   omega
 
-private theorem obstruction_of_ordered_jump
-    {t : Fin 12 → V} {P : Fin 6 → Graph V E} {Q : Graph V E} {x y : V}
-    (hc : S.Ω.IsClockwiseSeq (List.ofFn t))
-    (hp : ∀ i, ExtLinkages.IsCleanBoundaryPath S (P i)
-      (t (![0, 1, 2, 3, 4, 5] i)) (t (![6, 11, 10, 9, 8, 7] i)))
-    (hd : Pairwise fun i j => Disjoint V(P i) V(P j))
-    {i j : Fin 6} (hi : 0 < i) (hij : i < j)
-    (hQ : IsBump S Q x y) (h₀ : Disjoint V(Q) V(P 0))
-    (hᵢ : Disjoint V(Q) V(P i)) (hⱼ : Disjoint V(Q) V(P j))
-    (hcr : S.Ω.Crosses (t (![0, 1, 2, 3, 4, 5] i)) (t (![6, 11, 10, 9, 8, 7] i)) x y ∨
-      S.Ω.Crosses (t (![0, 1, 2, 3, 4, 5] j)) (t (![6, 11, 10, 9, 8, 7] j)) x y) :
+/-- A jump that avoids the crossing bump, the ordinary bump it crosses
+and one other ordinary bump yields an obstruction. Only these three
+bumps are retained, so the result also applies after dropping a bump. -/
+theorem Leap.obstruction_of_jump {k : ℕ} (L : Leap S k)
+    {Q : Graph V E} {x y : V} {i j : Fin (k + 1)} (hi : 0 < i) (hij : i < j)
+    (hQ : IsBump S Q x y) (h₀ : Disjoint V(Q) V(L.path 0))
+    (hᵢ : Disjoint V(Q) V(L.path i)) (hⱼ : Disjoint V(Q) V(L.path j))
+    (hcr : S.Ω.Crosses (L.left i) (L.right i) x y ∨
+      S.Ω.Crosses (L.left j) (L.right j) x y) :
     HasSocietyObstruction S := by
-  let u : Fin 6 → Fin 12 := ![0, 1, 2, 3, 4, 5]
-  let v : Fin 6 → Fin 12 := ![6, 11, 10, 9, 8, 7]
-  have hu (k : Fin 6) : (u k).val = k.val := by fin_cases k <;> rfl
-  have hv (k : Fin 6) (hk : 0 < k) : (v k).val = 12 - k.val := by
-    fin_cases k <;> first | exact (lt_irrefl _ hk).elim | rfl
-  have hcc : S.Ω.IsClockwiseSeq [t 0, t (u i), t (u j), t 6, t (v j), t (v i)] := by
-    have hvj := hv j (hi.trans hij)
-    have hvi := hv i hi
-    have hux := hu i
-    have huy := hu j
-    exact clockwise_map_of_increasing hc
-      (I := [0, u i, u j, 6, v j, v i])
-      (List.isChain_iff_pairwise.mp (by simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]; omega))
-  have hB (k : Fin 6) : IsBump S (P k) (t (u k)) (t (v k)) := ⟨(hp k).1, (hp k).2.subset⟩
-  apply obstruction_of_jump_and_two_bumps hcc (hB 0) (hB i) (hB j) hQ _ hcr
+  have hcc : S.Ω.IsClockwiseSeq [L.left 0, L.left i, L.left j, L.right 0, L.right j, L.right i] :=
+    clockwise_map_of_increasing L.clockwise
+      (I := [leapLeft 0, leapLeft i, leapLeft j, leapRight 0, leapRight j, leapRight i])
+      (List.isChain_iff_pairwise.mp (by
+        simp only [List.isChain_cons_cons, List.isChain_singleton, and_true]
+        have hj := hi.trans hij
+        have hbound := j.isLt
+        simp only [Fin.lt_def, Leap.left_val, Leap.right_zero,
+          Leap.right_val hi.ne', Leap.right_val hj.ne', Fin.val_zero] at *
+        omega))
+  apply obstruction_of_jump_and_two_bumps hcc (L.bump 0) (L.bump i) (L.bump j) hQ _ hcr
   intro a b hab
   fin_cases a <;> fin_cases b
   all_goals first
     | exact (hab rfl).elim
-    | exact hd hi.ne
-    | exact hd hi.ne.symm
-    | exact hd (hi.trans hij).ne
-    | exact hd (hi.trans hij).ne.symm
-    | exact hd hij.ne
-    | exact hd hij.ne.symm
+    | exact L.disjoint hi.ne
+    | exact L.disjoint hi.ne.symm
+    | exact L.disjoint (hi.trans hij).ne
+    | exact L.disjoint (hi.trans hij).ne.symm
+    | exact L.disjoint hij.ne
+    | exact L.disjoint hij.ne.symm
     | exact h₀
     | exact h₀.symm
     | exact hᵢ
@@ -431,10 +571,19 @@ theorem obstruction_of_coterminal_jump {t : Fin 12 → V} {P : Fin 6 → Graph V
     {i : Fin 6} (hi : 0 < i) (hᵢ : Disjoint V(Q) V(P i))
     (hcr : S.Ω.Crosses (t (![0, 1, 2, 3, 4, 5] i)) (t (![6, 11, 10, 9, 8, 7] i)) x y) :
     HasSocietyObstruction S := by
+  have hleft (i : Fin 6) : leapLeft i = (![0, 1, 2, 3, 4, 5] : Fin 6 → Fin 12) i := by
+    fin_cases i <;> rfl
+  have hright (i : Fin 6) : leapRight i = (![6, 11, 10, 9, 8, 7] : Fin 6 → Fin 12) i := by
+    fin_cases i <;> rfl
+  let L : Leap S 5 := ⟨t, P, hc, fun i => by
+    rw [hleft, hright]
+    exact ⟨(hp i).1, (hp i).2.subset⟩, hd⟩
+  have he : S.Ω.Crosses (L.left i) (L.right i) x y := by
+    simpa only [Leap.left, Leap.right, L, hleft, hright] using hcr
   obtain ⟨j, hj, hji, hⱼ⟩ := exists_unused_bump hd hmeet i
   have hj₀ : 0 < j := lt_of_le_of_ne (Fin.zero_le j) hj.symm
   rcases lt_or_gt_of_ne hji with hlt | hgt
-  · exact obstruction_of_ordered_jump hc hp hd hj₀ hlt hQ h₀ hⱼ hᵢ (Or.inr hcr)
-  · exact obstruction_of_ordered_jump hc hp hd hi hgt hQ h₀ hᵢ hⱼ (Or.inl hcr)
+  · exact L.obstruction_of_jump hj₀ hlt hQ h₀ hⱼ hᵢ (Or.inr he)
+  · exact L.obstruction_of_jump hi hgt hQ h₀ hᵢ hⱼ (Or.inl he)
 
 end Paper2.ExtKNTW18Leaps

@@ -224,7 +224,7 @@ def BridgeBack (R : OrderedLinkage G A B n) (x y : V) : Prop :=
 strict backward steps. Free source and target contacts can be removed
 from the interior of each frame path. -/
 theorem bridge_walk_of_residual_walk (R : OrderedLinkage G A B n)
-    (hAB : Disjoint A B) {a b : V} (ha : a ∈ A) (hb : b ∈ B)
+    {a b : V} (ha : a ∈ A) (hb : b ∈ B) (hbG : b ∈ V(G))
     (hfa : ∀ i j, R.vertex i j ≠ a) (hfb : ∀ i j, R.vertex i j ≠ b)
     (h : Relation.ReflTransGen R.ResidualStep (a, true) (b, true)) :
     ∃ x ∈ A, ∃ y ∈ B, (∀ i j, R.vertex i j ≠ x) ∧ (∀ i j, R.vertex i j ≠ y) ∧
@@ -294,13 +294,35 @@ theorem bridge_walk_of_residual_walk (R : OrderedLinkage G A B n)
   · exact hd
   · obtain ⟨x, hx, _, hc⟩ := hclosed
     rcases hc.cases_tail with rfl | ⟨z, _, i, p, q, hpq, hP, he⟩
-    · exact (Set.disjoint_left.mp hAB hx hb).elim
+    · exact finish hb hfb ⟨b, ⟨b, hx, hfb, .refl⟩, .nil hbG, by simp⟩
     · exact (hfb i p he.symm).elim
   · exact (havoid (Or.inl (Or.inr hb))).elim
 
 end OrderedLinkage
 
 open OrderedLinkage
+
+/-- A separation of order at most the size of a prescribed linkage is the
+only obstruction to a residual augmentation. A vertex common to both
+terminal sets can support a trivial path. -/
+theorem bridge_augmentation_or_separation {G : Graph V E} {A B : Set V} {n : ℕ}
+    {P : Fin n → Graph V E} {a b : Fin n → V}
+    (hP : ∀ i, IsFromToPathWithEnds G (P i) A B (a i) (b i))
+    (hdis : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (hA : A ⊆ V(G)) (hB : B ⊆ V(G)) :
+    (∃ R : OrderedLinkage G A B n, (∀ i, range (R.vertex i) = V(P i)) ∧
+      (∀ i, ∃ W : GraphWalk (P i) (a i) (b i),
+        W.IsSimple ∧ List.ofFn (R.vertex i) = W.support) ∧
+      Function.Injective (fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2) ∧
+      ∃ x ∈ A, ∃ y ∈ B, (∀ i j, R.vertex i j ≠ x) ∧ (∀ i j, R.vertex i j ≠ y) ∧
+        ∃ z, Relation.ReflTransGen R.BridgeBack x z ∧ R.Bridge z y) ∨
+    ∃ L M, IsGraphSeparation G L M ∧ A ⊆ V(L) ∧ B ⊆ V(M) ∧
+      (V(L) ∩ V(M)).ncard ≤ n := by
+  obtain ⟨R, hR, horder, hinj⟩ := of_disjoint_paths hP hdis
+  rcases R.residual_walk_or_separation hA hB hinj with
+    ⟨x, hx, y, hy, hfx, hfy, hw⟩ | hsep
+  · exact Or.inl ⟨R, hR, horder, hinj, R.bridge_walk_of_residual_walk hx hy (hB hy) hfx hfy hw⟩
+  · exact Or.inr hsep
 
 /-- Society connectivity supplies an augmentation when the source set
 contains the boundary and the target set is larger than the linkage.
@@ -309,17 +331,16 @@ theorem bridge_augmentation_of_connected {S : Society V E} {A B : Set V} {n : �
     {P : Fin n → Graph V E} {a b : Fin n → V}
     (hP : ∀ i, IsFromToPathWithEnds S.G (P i) A B (a i) (b i))
     (hdis : Pairwise fun i j => Disjoint V(P i) V(P j))
-    (hAB : Disjoint A B) (hA : A ⊆ V(S.G)) (hB : B ⊆ V(S.G)) (hΩ : S.Ω.bar ⊆ A)
+    (_hAB : Disjoint A B) (hA : A ⊆ V(S.G)) (hB : B ⊆ V(S.G)) (hΩ : S.Ω.bar ⊆ A)
     (hconnect : S.IsKConnected (n + 1)) (hsize : n < B.ncard) :
     ∃ R : OrderedLinkage S.G A B n, (∀ i, range (R.vertex i) = V(P i)) ∧
       (∀ i, ∃ W : GraphWalk (P i) (a i) (b i),
         W.IsSimple ∧ List.ofFn (R.vertex i) = W.support) ∧
       ∃ x ∈ A, ∃ y ∈ B, (∀ i j, R.vertex i j ≠ x) ∧ (∀ i j, R.vertex i j ≠ y) ∧
         ∃ z, Relation.ReflTransGen R.BridgeBack x z ∧ R.Bridge z y := by
-  obtain ⟨R, hR, horder, hinj⟩ := of_disjoint_paths hP hdis
-  rcases R.residual_walk_or_separation hA hB hinj with
-    ⟨x, hx, y, hy, hfx, hfy, hw⟩ | ⟨L, M, hsep, hAL, hBM, hcard⟩
-  · exact ⟨R, hR, horder, R.bridge_walk_of_residual_walk hAB hx hy hfx hfy hw⟩
+  rcases bridge_augmentation_or_separation hP hdis hA hB with
+    ⟨R, hR, horder, _, haug⟩ | ⟨L, M, hsep, hAL, hBM, hcard⟩
+  · exact ⟨R, hR, horder, haug⟩
   have hproper : V(L) ≠ V(S.G) := by
     intro he
     have hf : (V(L) ∩ V(M)).Finite :=

@@ -226,3 +226,42 @@ theorem disjoint_off_frame_of_no_shortcut {x y : V} {l m r : List (V × V)}
     hno (bridge_of_intersecting_interiors hP hQ hv₁.1 hv₂.1 hv₁.2 ha hb hPframe hQframe)
 
 end Paper2.ExtKNTW18Leaps.OrderedLinkage
+
+namespace Paper2.ExtKNTW18Leaps
+
+open Set Graph GraphMinor.Surface GraphMinor.GM06 GraphMinor.GM09 OrderedLinkage
+
+/-- When the common terminals already belong to the prescribed linkage,
+a shortest residual augmentation starts and ends at distinct unused
+terminals. This permits trivial spokes at common terminals while keeping
+all the forward paths nontrivial. -/
+theorem nontrivial_augmentation_or_separation {V E : Type} {G : Graph V E} {A B : Set V} {n : ℕ}
+    {P : Fin n → Graph V E} {a b : Fin n → V}
+    (hP : ∀ i, IsFromToPathWithEnds G (P i) A B (a i) (b i))
+    (hdis : Pairwise fun i j => Disjoint V(P i) V(P j))
+    (hA : A ⊆ V(G)) (hB : B ⊆ V(G)) (hcommon : A ∩ B ⊆ ⋃ i, V(P i)) :
+    (∃ R : OrderedLinkage G A B n, (∀ i, range (R.vertex i) = V(P i)) ∧
+      (∀ i, ∃ W : GraphWalk (P i) (a i) (b i), W.IsSimple ∧ List.ofFn (R.vertex i) = W.support) ∧
+      Function.Injective (fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2) ∧
+      ∃ x ∈ A \ B, ∃ y ∈ B \ A, (∀ i j, R.vertex i j ≠ x) ∧ (∀ i j, R.vertex i j ≠ y) ∧
+        ∃ l, R.BridgeChain x y l ∧ (∀ p ∈ l, p.1 ≠ p.2) ∧
+          ∀ l₁ l₂ l₃ u v, l = l₁ ++ (u :: l₂) ++ (v :: l₃) →
+            (¬ R.Bridge u.1 v.2) ∧ (l₂ ≠ [] → ¬ R.Back u.2 v.1)) ∨
+    ∃ L M, IsGraphSeparation G L M ∧ A ⊆ V(L) ∧ B ⊆ V(M) ∧
+      (V(L) ∩ V(M)).ncard ≤ n := by
+  rcases bridge_augmentation_or_separation hP hdis hA hB with
+    ⟨R, hrange, horder, hinj, x, hx, y, hy, hfx, hfy, z, hz, hzy⟩ | hsep
+  · have separate {v : V} (hv : v ∈ A ∩ B) (hf : ∀ i j, R.vertex i j ≠ v) : False := by
+      obtain ⟨i, hi⟩ := mem_iUnion.mp (hcommon hv)
+      obtain ⟨j, hj⟩ := (hrange i).symm ▸ hi
+      exact hf i j hj
+    have hxB : x ∉ B := fun h => separate ⟨hx, h⟩ hfx
+    have hyA : y ∉ A := fun h => separate ⟨h, hy⟩ hfy
+    obtain ⟨l, hl, hshort⟩ := exists_chain_without_shortcuts hz hzy
+    exact Or.inl ⟨R, hrange, horder, hinj, x, ⟨hx, hxB⟩, y, ⟨hy, hyA⟩,
+      hfx, hfy, l, hl, fun p hp => ne_ends_of_chain_without_shortcuts hl
+        (fun e => hxB (e.symm ▸ hy)) hfx hfy hinj
+        (fun l₁ l₂ l₃ u v he => (hshort l₁ l₂ l₃ u v he).2) hp, hshort⟩
+  · exact Or.inr hsep
+
+end Paper2.ExtKNTW18Leaps

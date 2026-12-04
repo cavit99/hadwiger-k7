@@ -126,7 +126,7 @@ theorem shorten_last_backward_from_target {R : OrderedLinkage G A B n}
     (W : ∀ i, GraphWalk G (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (R.vertex i))
     (hinj : Function.Injective fun p : (i : Fin n) × Fin (R.length i + 1) => R.vertex p.1 p.2)
-    (hAB : Disjoint A B) {a b c : V} (ha : a ∈ A) (hb : b ∈ B)
+    {a b c : V} (ha : a ∈ A) (hb : b ∈ B) (hbA : b ∉ A)
     (hfa : ∀ i j, R.vertex i j ≠ a) (hfb : ∀ i j, R.vertex i j ≠ b)
     {k : Fin n} {p : Fin (R.length k + 1)} (hp : p < Fin.last (R.length k))
     {pre : List (V × V)}
@@ -163,7 +163,7 @@ theorem shorten_last_backward_from_target {R : OrderedLinkage G A B n}
   have hrp : 0 < p.rev := by simpa using Fin.rev_lt_rev.mpr hp
   obtain ⟨Q, hQ, hQs, hQt, hfree₁, hfree₂, hother, hwalk⟩ :=
     shorten_first_backward_to_source (R := R.reverse)
-      (fun i => reverseWalk i (W i)) hrW hrinj hAB.symm hb ha
+      (fun i => reverseWalk i (W i)) hrW hrinj hb hbA ha
       (fun i j => hfb i j.rev) (fun i j => hfa i j.rev)
       hrp (hshape ▸ reverse_chain hchain) (hshape ▸ reverse_skip hskip)
   have hQchain := reverse_chain hQ
