@@ -38,3 +38,4 @@ public import Paper2.ExtKNTW18Nest.RetainedEarWeights
 public import Paper2.ExtKNTW18Nest.ExteriorEar
 public import Paper2.ExtKNTW18Nest.Maximisation
 public import Paper2.ExtKNTW18Nest.CompatibleStart
+public import Paper2.ExtKNTW18Nest.SplitNestRestoration

@@ -87,30 +87,6 @@ abbrev UniformCut (d : ℕ) :=
   WeightedCut S K.core K.presentation (Fin.elim0 : Fin 0 → Graph V E)
     (Fin.elim0 : Fin 0 → Set EuclideanPlane) d
 
-private theorem initial_uniform_cut :
-    ∃ W : K.UniformCut 79, W.disc = K.presentation.Δ₀ := by
-  have hz (z : Sym2 V) :
-      ringWeight K.presentation K.ring K.ringDisc K.cut.disc z = 0 := by
-    classical
-    unfold ringWeight
-    apply Nat.eq_zero_of_le_zero
-    apply Finset.sup_le
-    intro i hi
-    obtain ⟨u, v, e, _, _, he, hfront, _⟩ := (Finset.mem_filter.mp hi).2
-    have heN := (K.nest.1 i).1.edgeSet_mono he.edge_mem
-    obtain ⟨x, hx⟩ := (graphDrawingEdgeSet_mem K.presentation.Γ heN).2.2.1.isConnected.nonempty
-    have hi' : x ∈ interior (K.ringDisc i) := (K.encloses i).1
-      (K.cut_eq ▸ K.cut.closedDisc.isCompact.isClosed.frontier_subset (hfront hx))
-    rw [interior_eq_discInt_plane (K.discs i).1] at hi'
-    exact (hi'.2 ((K.discs i).2.symm ▸
-      graphDrawingEdgeSet_subset_subgraphU_of_mem K.presentation.Γ he.edge_mem hx)).elim
-  let W : K.UniformCut 79 := {K.cut with
-    gap := fun j => by
-      have h := K.cut.gap j
-      rw [hz, Nat.mul_zero, Nat.add_zero] at h
-      exact h.trans (Nat.le_add_right _ _)}
-  exact ⟨W, K.cut_eq⟩
-
 /-- A uniform increase of two at each annulus suffices to restore the
 whole nest by successive expansions in the fixed presentation. -/
 theorem restore_of_annular_expansion
@@ -127,7 +103,7 @@ theorem restore_of_annular_expansion
         by_cases h : i.val = 0
         · have hd : 79 + 2 * i.val = 79 := by omega
           rw [hd, innerBank, dite_eq_left h]
-          exact K.initial_uniform_cut
+          exact K.initial_cut_with_rings
         · let j : Fin s := ⟨i.val - 1, by omega⟩
           have hj : j < i := by change i.val - 1 < i.val; omega
           have hv : j.val + 1 = i.val := by change i.val - 1 + 1 = i.val; omega
@@ -142,7 +118,7 @@ theorem restore_of_annular_expansion
     · obtain ⟨W, _⟩ : ∃ W : K.UniformCut (79 + 2 * s), W.disc = K.presentation.Δ₀ := by
         have hd : 79 + 2 * s = 79 := by omega
         rw [hd]
-        exact K.initial_uniform_cut
+        exact K.initial_cut_with_rings
       refine ⟨W, fun j => ?_⟩
       exact (not_lt_of_ge (Nat.zero_le j.val) (hs ▸ j.isLt)).elim
     · let i : Fin s := ⟨s - 1, by omega⟩

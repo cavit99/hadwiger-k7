@@ -5,6 +5,8 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command
 
 #check Paper2.ExtKNTW18Nest.compatible_start_kntw_lemma_9_3
+#check Paper2.ExtKNTW18Nest.split_nest_obstruction_or_leap_or_nested_bounded_depth
+#check Paper2.ExtKNTW18Nest.kntwlarge_1_8_simple_of_two_s_plus_one
 
 elab "#audit_ext_kntw18_nest" : command => do
   let env ← getEnv

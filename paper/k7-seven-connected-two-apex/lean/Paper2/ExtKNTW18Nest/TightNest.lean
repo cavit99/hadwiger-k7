@@ -230,21 +230,18 @@ theorem no_internal_chord_avoiding_cut (P : Presentation N) (h₀ : IsClosedDisc
     (hdis (interior_subset.trans hK₀) (interior_mono (hcontain i)))
     (fun j hj => hdis (hK j hj) (horder j i hj))
 
-/-- In a tight nest, a path drawn inside a ring disc and disjoint from the
-cuff and earlier disc interiors cannot be a chord joining two ring vertices.
-Here disjointness includes the boundaries of the earlier discs. -/
-theorem exists_nest_without_internal_chords (P : Presentation N) (h₀ : IsClosedDisc P.Δ₀)
+/-- Tighten the rings in the same presentation, allowing a competing
+ring disc to meet the cuff. -/
+theorem exists_tight_presented_nest (P : Presentation N)
     {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C) :
     ∃ (J : Fin s → Graph V E) (D : Fin s → Set EuclideanPlane),
       N.IsNest P J ∧
       (∀ i, IsClosedDisc (D i) ∧ discBd (D i) = graphDrawingSubgraphU P.Γ (J i)) ∧
       (∀ i, P.Δ₀ ⊆ D i ∧ D i ⊆ P.Δ) ∧
       (∀ i j, i < j → D i ⊆ interior (D j)) ∧
-      ∀ (i : Fin s) {Q : Graph V E} {u v : V}, IsGraphPathWithEnds N.G Q u v →
-        u ≠ v → V(Q) ∩ V(J i) = {u, v} → Disjoint E(Q) E(J i) →
-        graphDrawingSubgraphU P.Γ Q ⊆ D i →
-        Disjoint P.Δ₀ (graphDrawingSubgraphU P.Γ Q) →
-        (∀ j < i, Disjoint (D j) (graphDrawingSubgraphU P.Γ Q)) → False := by
+      ∀ (i : Fin s) (Q : Graph V E) (B : Set EuclideanPlane),
+        IsGraphCircuit N.G Q → IsClosedDisc B → discBd B = graphDrawingSubgraphU P.Γ Q →
+        P.Δ₀ ⊆ B → B ⊆ D i → (∀ j < i, D j ⊆ interior B) → B = D i := by
   obtain ⟨J, D, hJ, hcontain, horder, hmin⟩ := exists_tight_nest P hC
   have hdisc (i : Fin s) := (hJ i).2.1
   have hbd (i : Fin s) := (hJ i).2.2
@@ -265,12 +262,31 @@ theorem exists_nest_without_internal_chords (P : Presentation N) (h₀ : IsClose
     · exact (forward j i h).symm
   refine ⟨J, D, ⟨fun i => (hJ i).1, hdisj, D,
     fun i => ⟨hdisc i, (subBd_eq_discBd_plane (hdisc i)).trans (hbd i)⟩,
-    hcontain, fun i j h => ?_⟩, fun i => ⟨hdisc i, hbd i⟩, hcontain, horder, ?_⟩
-  · rcases lt_or_eq_of_le h with h | rfl
-    · exact (horder i j h).trans interior_subset
-    · exact Subset.rfl
-  · intro i Q u v hQ huv hV hE hQD hKdisj hprior
-    exact no_internal_chord_of_tight_nest P h₀ hdisc (fun j => (hcontain j).1) horder (hJ i).1
-      (hbd i) (hmin i) hQ huv hV hE hQD (hKdisj.mono_left interior_subset) hprior
+    hcontain, fun i j h => ?_⟩, fun i => ⟨hdisc i, hbd i⟩, hcontain, horder, hmin⟩
+  rcases lt_or_eq_of_le h with h | rfl
+  · exact (horder i j h).trans interior_subset
+  · exact Subset.rfl
+
+/-- In a tight nest, a path drawn inside a ring disc and disjoint from the
+cuff and earlier disc interiors cannot be a chord joining two ring vertices.
+Here disjointness includes the boundaries of the earlier discs. -/
+theorem exists_nest_without_internal_chords (P : Presentation N) (h₀ : IsClosedDisc P.Δ₀)
+    {s : ℕ} {C : Fin s → Graph V E} (hC : N.IsNest P C) :
+    ∃ (J : Fin s → Graph V E) (D : Fin s → Set EuclideanPlane),
+      N.IsNest P J ∧
+      (∀ i, IsClosedDisc (D i) ∧ discBd (D i) = graphDrawingSubgraphU P.Γ (J i)) ∧
+      (∀ i, P.Δ₀ ⊆ D i ∧ D i ⊆ P.Δ) ∧
+      (∀ i j, i < j → D i ⊆ interior (D j)) ∧
+      ∀ (i : Fin s) {Q : Graph V E} {u v : V}, IsGraphPathWithEnds N.G Q u v →
+        u ≠ v → V(Q) ∩ V(J i) = {u, v} → Disjoint E(Q) E(J i) →
+        graphDrawingSubgraphU P.Γ Q ⊆ D i →
+        Disjoint P.Δ₀ (graphDrawingSubgraphU P.Γ Q) →
+        (∀ j < i, Disjoint (D j) (graphDrawingSubgraphU P.Γ Q)) → False := by
+  obtain ⟨J, D, hJ, hdisc, hcontain, horder, hmin⟩ := exists_tight_presented_nest P hC
+  refine ⟨J, D, hJ, hdisc, hcontain, horder, ?_⟩
+  intro i Q u v hQ huv hV hE hQD hKdisj hprior
+  exact no_internal_chord_of_tight_nest P h₀ (fun j => (hdisc j).1) (fun j => (hcontain j).1)
+    horder (hJ.1 i) (hdisc i).2 (hmin i) hQ huv hV hE hQD
+    (hKdisj.mono_left interior_subset) hprior
 
 end Paper2.ExtKNTW18Nest

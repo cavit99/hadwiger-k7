@@ -249,6 +249,33 @@ structure StrictStartingCut (S : Society V E) (s : ℕ) where
   cut : WeightedCut S core presentation ring ringDisc 79
   cut_eq : cut.disc = presentation.Δ₀
 
+/-- The cuff lies inside every original ring, so its gap bound is
+uniform and can be used with any replacement rings. -/
+theorem StrictStartingCut.initial_cut_with_rings {s r : ℕ} (K : StrictStartingCut S s)
+    {C : Fin r → Graph V E} {R : Fin r → Set EuclideanPlane} :
+    ∃ W : WeightedCut S K.core K.presentation C R 79, W.disc = K.presentation.Δ₀ := by
+  have hz (z : Sym2 V) :
+      ringWeight K.presentation K.ring K.ringDisc K.cut.disc z = 0 := by
+    classical
+    unfold ringWeight
+    apply Nat.eq_zero_of_le_zero
+    apply Finset.sup_le
+    intro i hi
+    obtain ⟨u, v, e, _, _, he, hfront, _⟩ := (Finset.mem_filter.mp hi).2
+    have heN := (K.nest.1 i).1.edgeSet_mono he.edge_mem
+    obtain ⟨x, hx⟩ := (graphDrawingEdgeSet_mem K.presentation.Γ heN).2.2.1.isConnected.nonempty
+    have hi' : x ∈ interior (K.ringDisc i) := (K.encloses i).1
+      (K.cut_eq ▸ K.cut.closedDisc.isCompact.isClosed.frontier_subset (hfront hx))
+    rw [interior_eq_discInt_plane (K.discs i).1] at hi'
+    exact (hi'.2 ((K.discs i).2.symm ▸
+      graphDrawingEdgeSet_subset_subgraphU_of_mem K.presentation.Γ he.edge_mem hx)).elim
+  let W : WeightedCut S K.core K.presentation C R 79 := {K.cut with
+    gap := fun j => by
+      have h := K.cut.gap j
+      rw [hz, Nat.mul_zero, Nat.add_zero] at h
+      exact h.trans (Nat.le_add_right _ _)}
+  exact ⟨W, K.cut_eq⟩
+
 /-- Cut a nest of depth `2 * s + 1` at its middle ring. The inner half
 supplies the configuration theorem. In the bounded-depth case its rural
 neighbourhood fits inside the middle cuff, retaining the outer half. -/
