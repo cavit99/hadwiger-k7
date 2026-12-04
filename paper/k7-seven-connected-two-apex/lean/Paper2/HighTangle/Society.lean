@@ -101,12 +101,12 @@ def HasTurtle (S : Society V E) : Prop :=
 def HasSocietyObstruction (S : Society V E) : Prop :=
   HasTurtle S ∨ HasThreeCrossedPaths S ∨ HasGridlet S ∨ HasSeparatedDoublecross S
 
-/-- The deep-nest form of Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8
-of *K₆ minors in large 6-connected graphs*. The nesting parameter is
-fixed before the cosmopolitan bound (authors' copy, pp. 38–39). -/
+/-- The simple-graph form of Kawarabayashi–Norin–Thomas–Wollan, Theorem 1.8
+of *K₆ minors in large 6-connected graphs*. A nest of depth `2 * s + 1`
+supplies a nest of depth `s` in the obstruction outcome. -/
 def KNTWlarge_1_8 : Prop :=
   ∀ s : ℕ, 25 ≤ s → ∃ k : ℕ, 1 ≤ k ∧ ∀ {V E : Type} (S : Society V E),
-    S.IsKConnected 6 → IsCosmopolitan S k → IsNestedSociety S s →
+    S.G.Simple → S.IsKConnected 6 → IsCosmopolitan S k → IsNestedSociety S (2 * s + 1) →
     IsNearlyRural S ∨
       (∃ (C : Graph V E) (U : Society V E), IsTriangle S.G C ∧
         U.G = S.G.deleteEdges E(C) ∧ U.Ω = S.Ω ∧ U.IsRuralSociety) ∨

@@ -45,7 +45,7 @@ theorem receiver_reduce_protected_nested_society {D : ArrangementProjection}
         (_registered : ∀ v : K.vertexSet, (inside.iso.vertexEquiv v).val = ν v.val)
         (_order : AgreesWithOArcHomeo ν E.Ω (discBd B) φ)
         (P : ℕ), P ≤ K.vertexSet.ncard → 3 ≤ P →
-          (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * P → IsNestedSociety E s →
+          (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * P → IsNestedSociety E (2 * s + 1) →
           IsKApex 1 G ∨ ∃ U N, IsPlanarTruncation E U N ∧ U.Ω.bar.Nonempty ∧
             IsNestedSociety U s ∧ HasSocietyObstruction U := by
   obtain ⟨k, hk, reduction⟩ := receiver_reduce_to_nested_obstruction ext s depth

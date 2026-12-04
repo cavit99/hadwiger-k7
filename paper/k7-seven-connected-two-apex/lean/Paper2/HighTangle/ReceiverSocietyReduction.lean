@@ -30,14 +30,19 @@ theorem receiver_reduce_to_nested_obstruction {D : ArrangementProjection}
         {ν : V → S} {φ : Circle ≃ₜ discBd B}
         (_hν : ∀ v : V(K), (inside.iso.vertexEquiv v).val = ν v.val)
         (_agree : AgreesWithOArcHomeo ν E.Ω (discBd B) φ),
-        IsCosmopolitan E k → IsNestedSociety E s →
+        IsCosmopolitan E k → IsNestedSociety E (2 * s + 1) →
         IsKApex 1 G ∨ ∃ U N, IsPlanarTruncation E U N ∧ IsNestedSociety U s ∧ HasSocietyObstruction U := by
   obtain ⟨k, hk, casesE⟩ := ext.KNTWlarge s depth
   refine ⟨k, hk, ?_⟩
   intro V S FV tS t₂ nonempty G hG hS sphere K E inside hK hE hcoverV hcoverE hdis rim strict
     A B hB hinside hmeet ν φ hν agree cosmo nest
   have hconn := receiver_cut_isKConnected 6 hG E hK hE rim hcoverV hcoverE strict
-  rcases casesE E hconn cosmo nest with near | triangle | obstruction
+  have hsimple : E.G.Simple :=
+    { not_isLoopAt := fun _ v h => by
+        obtain ⟨rfl, he⟩ := hE.isLink_mono h
+        exact G.loopless.irrefl v (G.mem_edgeSet.mp he)
+      eq_of_isLink := fun {_ _ _ _} h h' => (h.mono hE).1.trans (h'.mono hE).1.symm }
+  rcases casesE E hsimple hconn cosmo nest with near | triangle | obstruction
   · exact Or.inl (receiver_apex_of_nearly_rural_exterior hS sphere E inside hK hE hcoverV
       hcoverE hdis rim A hB hinside hmeet hν agree near)
   · obtain ⟨T, U, hT, hU, hΩ, rural⟩ := triangle

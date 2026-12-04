@@ -63,11 +63,12 @@ theorem one_dispersed_in_cleared_cut {D : ArrangementProjection}
   obtain ⟨p₀, q₀, hp₀, hq₀, comb⟩ := receiver_comb_and_split_at_inward_ports ext.GST2022 40
   let p := 2 * p₀ + 1
   let q := q₀ + 1
-  let rings := 82 * (p + 2 * q + 15)
+  let obstructionRings := 82 * (p + 2 * q + 15)
   have pLarge : 5 ≤ p := by omega
   have qLarge : 3 ≤ q := by omega
-  have ringsLarge : 25 ≤ rings := by dsimp [rings]; omega
-  obtain ⟨k, _, reduce⟩ := receiver_reduce_selected_cut ext rings ringsLarge
+  have ringsLarge : 25 ≤ obstructionRings := by dsimp [obstructionRings]; omega
+  obtain ⟨k, _, reduce⟩ := receiver_reduce_selected_cut ext obstructionRings ringsLarge
+  let rings := 2 * obstructionRings + 1
   let slots := q₀ * q₀ + 1
   let guards := slots + 1
   let protectedSize := ((6 * k) ^ 2 + 6 * (6 * k) + 12) + ((q - 1) ^ 2 + 6 * (q - 1) + 12) + 3

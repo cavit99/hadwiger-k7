@@ -7,7 +7,7 @@ import Paper2.Surfaces
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
-open Lean Elab Command in
+open Lean Elab Command Paper2.Integration in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut count : Nat := 0
@@ -20,6 +20,12 @@ run_cmd do
         unless allowed.contains axiomName do
           throwError "{name} depends on unexpected axiom {axiomName}"
       count := count + 1
+  for name in [``theorem_1_1_of_bounded, ``corollary_1_2_of_bounded, ``corollary_1_3_of_bounded,
+      ``corollary_1_4_of_bounded] do
+    let axioms ← collectAxioms name
+    for axiomName in allowed do
+      unless axioms.contains axiomName do
+        throwError "{name} is missing expected axiom {axiomName}"
   logInfo m!"Audited {count} Paper 2 declarations"
 
 #print axioms Paper2.Surfaces.theorem_3_8
@@ -49,3 +55,8 @@ run_cmd do
 #print axioms Paper2.Integration.corollary_1_2_of_kntw18
 #print axioms Paper2.Integration.corollary_1_3_of_kntw18
 #print axioms Paper2.Integration.corollary_1_4_of_kntw18
+
+#print axioms Paper2.Integration.theorem_1_1_of_bounded
+#print axioms Paper2.Integration.corollary_1_2_of_bounded
+#print axioms Paper2.Integration.corollary_1_3_of_bounded
+#print axioms Paper2.Integration.corollary_1_4_of_bounded

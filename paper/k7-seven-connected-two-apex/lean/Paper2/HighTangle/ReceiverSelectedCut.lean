@@ -282,7 +282,7 @@ theorem receiver_reduce_selected_cut {D : ArrangementProjection} (ext : HighTang
           (∀ v : K.vertexSet, (Γ.iso.vertexEquiv v).val = ν v.val) →
           AgreesWithOArcHomeo ν E.Ω (discBd O) φ →
           ∀ p : ℕ, 3 ≤ p → (6 * k) ^ 2 + 6 * (6 * k) + 12 < 12 * p →
-          p ≤ (K.vertexSet \ E.G.vertexSet).ncard → IsNestedSociety E r →
+          p ≤ (K.vertexSet \ E.G.vertexSet).ncard → IsNestedSociety E (2 * r + 1) →
           IsTwoApex G ∨ ∃ U N, IsPlanarTruncation E U N ∧
             Disjoint N.G.edgeSet U.G.edgeSet ∧ U.Ω.bar.Nonempty ∧
             IsNestedSociety U r ∧ HasSocietyObstruction U := by
