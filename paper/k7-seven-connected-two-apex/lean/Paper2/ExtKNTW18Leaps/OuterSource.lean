@@ -11,7 +11,34 @@ namespace Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
 
 open Set Graph GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18
 
-variable {V E : Type} {S : Society V E} {k : ℕ} {L : Leap S (k + 1)} {F : L.CircuitFrame}
+variable {V E : Type} {S : Society V E}
+
+private theorem walks_after_source_spoke_replacement {m : ℕ}
+    {L M : Leap S m} {F : L.CircuitFrame} {F' : M.CircuitFrame}
+    (R : F.RayPair) {R' : F'.RayPair} {A B A' B' : Set V}
+    {Λ : OrderedLinkage S.G A B 5} {Λ' : OrderedLinkage S.G A' B' 5}
+    {a b : V} {j : Fin 5} (P : GraphWalk S.G a b) (hP : P.IsSimple)
+    (hnew : P.support = List.ofFn (Λ'.vertex j))
+    (hp : R'.paths j = walkSubgraph P) (ha : a = R'.roots j) (hb : b = R'.tips j)
+    (hpaths : ∀ i, i ≠ j → R'.paths i = R.paths i)
+    (hroots : ∀ i, i ≠ j → R'.roots i = R.roots i)
+    (htips : ∀ i, i ≠ j → R'.tips i = R.tips i)
+    (hother : ∀ i, i ≠ j → List.ofFn (Λ'.vertex i) = List.ofFn (Λ.vertex i))
+    (hW : ∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) :
+    ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+      T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i) := by
+  intro i
+  rcases eq_or_ne i j with rfl | e
+  · rw [hp, ← ha, ← hb]
+    obtain ⟨T, hs, _⟩ := exists_walk_walkSubgraph P
+    refine ⟨T, ?_, hs.trans hnew⟩
+    change T.support.Nodup
+    rwa [hs]
+  · rw [hpaths i e, hroots i e, htips i e, hother i e]
+    exact hW i
+
+variable {k : ℕ} {L : Leap S (k + 1)} {F : L.CircuitFrame}
 variable (R : F.RayPair)
 variable {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
 
@@ -41,7 +68,11 @@ theorem shorten_by_sliding_outer_root (A : F.Arcs) (hk : 3 ≤ k + 1)
       Λ'.BridgeChain (F.root 0) y ((F.root 0, c) :: l) ∧
       (∀ i j, Λ'.vertex i j ≠ F.root 0) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
       (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
-        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) ∧
+      ((∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   have source₀ : Λ.vertex 0 0 = F.root 0 := by
     apply (R.fromTo hk 0).eq_left_of_mem_X
     · exact (hΛ 0) ▸ mem_range_self 0
@@ -286,9 +317,27 @@ theorem shorten_by_sliding_outer_root (A : F.Arcs) (hk : 3 ≤ k + 1)
   refine ⟨M, F', R', ?_⟩
   have hTargets : R'.targets = R.targets := rfl
   rw [hS, hTargets]
-  exact ⟨Λ', hML, fun i hi => (hrest i hi).1, rfl, rfl, rfl,
+  refine ⟨Λ', hML, fun i hi => (hrest i hi).1, rfl, rfl, rfl,
     Function.update_of_ne (by decide : (2 : Fin 3) ≠ 0) a F.root, rfl, rfl, rfl, hΛ',
-    source₀ ▸ hc, fun i j => source₀ ▸ hfree₁ i j, hfree₂, hwalk⟩
+    source₀ ▸ hc, fun i j => source₀ ▸ hfree₁ i j, hfree₂, hwalk, ?_⟩
+  refine R.walks_after_source_spoke_replacement P hP hPorder rfl
+    (hstart.trans (Function.update_self 0 a F.root).symm) (hfinish.trans tip₀) ?_ ?_ ?_ hother
+  · intro i e
+    fin_cases i
+    · exact (e rfl).elim
+    · exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 0) T F.spoke
+    · exact Function.update_of_ne (by decide : (2 : Fin 3) ≠ 0) T F.spoke
+    · rfl
+    · rfl
+  · intro i e
+    fin_cases i
+    · exact (e rfl).elim
+    · exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 0) a F.root
+    · exact Function.update_of_ne (by decide : (2 : Fin 3) ≠ 0) a F.root
+    · exact hM₁.2.1
+    · exact hM₁.2.2
+  · intro i _
+    fin_cases i <;> rfl
 
 /-- An outer-gap bridge into the first circuit spoke gives a strictly
 shorter chain whose new source is the original crossing foot. -/
@@ -315,7 +364,11 @@ theorem shorter_chain_of_outer_gap_to_crossing_spoke (A : F.Arcs) (hk : 3 ≤ k 
       Λ'.BridgeChain (F.root 0) y ((F.root 0, c) :: l') ∧
       (∀ i j, Λ'.vertex i j ≠ F.root 0) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
       (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
-        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) ∧
+      ((∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   rcases l with _ | ⟨⟨s, c⟩, l⟩
   · have e : b = y := by simpa using hc.last
     exact (Set.disjoint_left.mp (F.spoke_disjoint_outside hk 0) hb (e.symm ▸ hy₁)).elim
@@ -329,13 +382,13 @@ theorem shorter_chain_of_outer_gap_to_crossing_spoke (A : F.Arcs) (hk : 3 ≤ k 
   have ej : q = j := eq_of_heq (Sigma.mk.inj_iff.mp
     (hinj (a₁ := ⟨0, q⟩) (a₂ := ⟨0, j⟩) (hbq.symm.trans hj.symm))).2
   subst j b s
-  obtain ⟨M, F', R', Λ', _, hpaths, hS, hC, _, hroot, _, _, hB, hΛ', hc', hfa', hfy', hW'⟩ :=
+  obtain ⟨M, F', R', Λ', _, hpaths, hS, hC, _, hroot, _, _, hB, hΛ', hc', hfa', hfy', hW', hWA'⟩ :=
     R.shorten_by_sliding_outer_root A hk hΛ W hW hinj ha haB hy hg hfa hfy hpq hc hskip
   have ha' : F.root 0 ∈ M.augmentationSources := by
     rw [hS, F.root_zero, L.augmentationSources_eq]
     exact Or.inl (L.bump 0).1.2.2.1
   exact ⟨M, F', R', Λ', c, l, by simp, hC, hroot, hpaths, ha', hB.symm ▸ hy,
-    hΛ', hc', hfa', hfy', hW'⟩
+    hΛ', hc', hfa', hfy', hW', hWA'⟩
 
 end Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
 
@@ -492,7 +545,8 @@ theorem frame_of_slid_right_outer_section (hk : 3 ≤ k)
     ∃ (M : Leap S k) (F' : M.CircuitFrame) (R' : F'.RayPair),
       (∀ i, i ≠ 1 → M.path i = L.path i) ∧ M.augmentationSources = L.augmentationSources ∧
       F'.cycle = F.cycle ∧ F'.root = F.root ∧ R'.targets = R.targets ∧
-      (∀ i, i ≠ (4 : Fin 5) → R'.paths i = R.paths i) ∧ R'.paths 4 = T := by
+      (∀ i, i ≠ (4 : Fin 5) → R'.paths i = R.paths i) ∧ R'.paths 4 = T ∧
+      (∀ i, i ≠ (4 : Fin 5) → R'.roots i = R.roots i) ∧ R'.roots 4 = a ∧ R'.tips = R.tips := by
   have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
     intro e
     have h := congrArg Fin.val e
@@ -629,9 +683,11 @@ theorem frame_of_slid_right_outer_section (hk : 3 ≤ k)
       sections_disjoint := (hTD 3 (by decide)).symm
       left_inter := R.left_inter
       right_inter := fun _ hz => hTB ⟨hz.2,Or.inr hz.1⟩ }
-  refine ⟨M, F', R', hpath, hS, rfl, rfl, rfl, ?_, rfl⟩
-  intro i hi
-  fin_cases i <;> first | rfl | exact (hi rfl).elim
+  refine ⟨M,F',R',hpath,hS,rfl,rfl,rfl,?_,rfl,?_,hright,rfl⟩
+  · intro i hi
+    fin_cases i <;> first | rfl | exact (hi rfl).elim
+  · intro i hi
+    fin_cases i <;> first | rfl | exact hleft 1 | exact (hi rfl).elim
 
 /-- Sliding the right foot of the outermost ordinary bump over the
 first bridge removes that bridge from the chain. The old foot becomes
@@ -663,7 +719,11 @@ theorem shorten_by_sliding_right_outer_section
       Λ'.BridgeChain (L.right 1) y ((L.right 1,c) :: l) ∧
       (∀ i j, Λ'.vertex i j ≠ L.right 1) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
       (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
-        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) ∧
+      ((∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   have haS : a ∈ L.augmentationSources := L.augmentationSources_eq.symm ▸ Or.inl ha.1.1
   have source : Λ.vertex 4 0 = L.right 1 :=
     (R.fromTo hk 4).eq_left_of_mem_X (hΛ 4 ▸ mem_range_self 0) ((Λ.mem_source 4 0).mpr rfl)
@@ -713,7 +773,7 @@ theorem shorten_by_sliding_right_outer_section
     have hzC := A.crossing_path.le.vertexSet_mono hc'
     have e : z = R.rightEnd := hTB ⟨hz, Or.inl (Or.inl (Or.inl hzC))⟩
     exact Set.disjoint_left.mp (F.cycle_disjoint_outside hk) hzC (e.symm ▸ R.right_ray.outside)
-  obtain ⟨M, F', R', hp, hs, hC, hR, hB, hpath, hpath₄⟩ := R.frame_of_slid_right_outer_section
+  obtain ⟨M,F',R',hp,hs,hC,hR,hB,hpath,hpath₄,hroots,hroot₄,htips⟩ := R.frame_of_slid_right_outer_section
     hk ha (fun e => hfa 4 0 (source.trans e.symm)) hT hTS hTB hTD hT₀ haD hroot
   have hΛ' (i : Fin 5) : range (Λ'.vertex i) = V(R'.paths i) := by
     rcases eq_or_ne i 4 with rfl | e
@@ -723,8 +783,10 @@ theorem shorten_by_sliding_right_outer_section
       exact List.mem_ofFn.symm.trans (by rw [hother i e]; exact List.mem_ofFn)
   refine ⟨M, F', R', ?_⟩
   rw [hs, hB]
-  exact ⟨Λ', hp, rfl, hC, hR, rfl, hΛ', source ▸ hc, fun i j => source ▸ hfree₁ i j,
-    hfree₂, hwalk⟩
+  refine ⟨Λ',hp,rfl,hC,hR,rfl,hΛ',source ▸ hc,fun i j => source ▸ hfree₁ i j,hfree₂,hwalk,?_⟩
+  exact R.walks_after_source_spoke_replacement P hP hPorder hpath₄
+    (hstart.trans hroot₄.symm) (hfinish.trans (tip.trans (congrFun htips 4).symm))
+    hpath hroots (fun i _ => congrFun htips i) hother
 
 /-- A first bridge from the boundary arc before the crossing foot into
 the right section of the outside bump permits a one-bridge shortening. -/
@@ -752,7 +814,11 @@ theorem shorter_chain_of_outer_gap_to_right_section
       Λ'.BridgeChain (L.right 1) y ((L.right 1,c) :: l') ∧
       (∀ i j, Λ'.vertex i j ≠ L.right 1) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
       (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
-        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) ∧
+      ((∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
   have hv₁ : (1 : Fin (k + 1)).val = 1 := Fin.val_one' _ |>.trans (Nat.mod_eq_of_lt (by omega))
   have hv₂ : (2 : Fin (k + 1)).val = 2 := by
     change 2 % (k + 1) = 2
@@ -822,11 +888,11 @@ theorem shorter_chain_of_outer_gap_to_right_section
   have ej : q = j := eq_of_heq (Sigma.mk.inj_iff.mp
     (hinj (a₁ := ⟨4,q⟩) (a₂ := ⟨4,j⟩) (hbq.symm.trans hj.symm))).2
   subst j b s
-  obtain ⟨M, F', R', Λ', hpath, hs, hC, hr, hB, hΛ', hc, hxs, hys, hwalk⟩ :=
+  obtain ⟨M,F',R',Λ',hpath,hs,hC,hr,hB,hΛ',hc,hxs,hys,hwalk,hactual⟩ :=
     R.shorten_by_sliding_right_outer_section A hcan hk hΛ W hW hinj hsoba haB hy hD hroot
       hfa hfy hpq hchain hskip
   exact ⟨M,F',R',Λ',c,l,by simp,hpath,hC,hr,hs.symm ▸ (R.fromTo hk 4).left_mem_X,
-    hB.symm ▸ hy,hΛ',hc,hxs,hys,hwalk⟩
+    hB.symm ▸ hy,hΛ',hc,hxs,hys,hwalk,hactual⟩
 
 end Leap.CircuitFrame.RayPair
 
@@ -1155,8 +1221,8 @@ private theorem outer_bump_of_bridge_off_right_section (hk : 3 ≤ k)
 /-- A bridge from the boundary arc before the crossing foot to the
 outside bump, missing its right section at the arrival, yields a
 separated doublecross. The unused right section supplies the outer exit. -/
-theorem outer_gap_bridge_obstruction_of_arrival_off_right_section
-    (A : F.Arcs) (hk : 3 ≤ k) (hno : ¬ HasSocietyObstruction S)
+private theorem outer_gap_bridge_obstruction_with_ray_on_left
+    (A : F.Arcs) (hk : 3 ≤ k) (hleft : R.rightContact ∈ V(A.left))
     {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
     (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
     {a b : V} (ha : a ∈ S.Ω.interval (L.right 1) (L.left 0))
@@ -1227,7 +1293,7 @@ theorem outer_gap_bridge_obstruction_of_arrival_off_right_section
   have hUL := hU.le
   let O := subgraphUnion S.G U Q
   obtain ⟨C,T,hC,_,hCp,hTp,_,hCT,_⟩ :=
-    A.left_path.exists_split_at (A.outside_ray_on_left hk hno R.right_ray)
+    A.left_path.exists_split_at hleft
   have hc₂ : R.rightContact ≠ F.tip 2 := fun e =>
     Set.disjoint_left.mp (R.right_ray.disjoint 2) R.right_ray.path.1.left_mem (e.symm ▸ (F.path 2).1.right_mem)
   have hc₂' : F.tip 2 ∉ V(C) := by
@@ -1349,7 +1415,7 @@ theorem outer_gap_bridge_obstruction_of_arrival_off_right_section
       · exact Set.disjoint_left.mp (R.right_ray.disjoint 1) hx hy'
       · rcases hHs hy' with h | h
         · have he := R.right_ray.path.eq_left_of_mem_X hx (A.right_path.le.vertexSet_mono h)
-          exact hc₂ (A.left_right ⟨A.outside_ray_on_left hk hno R.right_ray,he ▸ h⟩)
+          exact hc₂ (A.left_right ⟨hleft,he ▸ h⟩)
         · exact Set.disjoint_left.mp (R.right_ray.disjoint 2) hx h
     · exact Set.disjoint_left.mp hYR hy' (R.right_path.le.vertexSet_mono hx)
   exact L.outer_gap_doublecross_of_middle_contact hk ha hXb hOb (F.root_one ▸ hY)
@@ -1689,3 +1755,564 @@ theorem inner_gap_bridge_obstruction_of_arrival_off_right_section
 end Leap.CircuitFrame.RayPair
 
 end Paper2.ExtKNTW18Leaps
+
+namespace Paper2.ExtKNTW18Leaps
+
+open Set Graph GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18
+
+variable {V E : Type} {S : Society V E} {k : ℕ}
+
+private noncomputable def reverseBoundary (S : Society V E) : Society V E :=
+  { S with Ω := S.Ω.reverse }
+
+private theorem clockwise_double_reverse (Ω : CyclicPerm V) {L : List V}
+    (h : Ω.reverse.reverse.IsClockwiseSeq L) : Ω.IsClockwiseSeq L := by
+  have hmap {x : V} (hx : x ∈ Ω.bar) : Ω.reverse.reverse.toFun x = Ω.toFun x := by
+    apply Ω.reverse.bijOn.injOn
+      (Ω.reverse.reverse.bijOn.mapsTo hx) (Ω.bijOn.mapsTo hx)
+    exact (Ω.reverse.toFun_invFunBar hx).trans (Ω.invFunBar_toFun hx).symm
+  have hiter {x : V} (hx : x ∈ Ω.bar) (i : ℕ) :
+      (Ω.reverse.reverse.toFun^[i]) x = (Ω.toFun^[i]) x := by
+    induction i with
+    | zero => rfl
+    | succ i ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+      exact hmap (Ω.iterate_mem _ hx)
+  refine ⟨h.1,h.2.1,fun i hi => ?_⟩
+  obtain ⟨n,hn,hr,hmem,hmin⟩ := h.2.2 i hi
+  have hx := h.2.1 _ (List.getElem_mem hi)
+  exact ⟨n,hn,(hiter hx n).symm.trans hr,hmem,fun j hj hjn => hiter hx j ▸ hmin j hj hjn⟩
+
+private theorem clockwise_unreverse (Ω : CyclicPerm V) {L : List V}
+    (h : Ω.reverse.IsClockwiseSeq L) : Ω.IsClockwiseSeq L.reverse :=
+  clockwise_double_reverse Ω (clockwise_reverse Ω.reverse h)
+
+private def reflectFoot (p : Fin (2 * (k + 1))) : Fin (2 * (k + 1)) :=
+  ⟨if p.val = 0 then 0 else 2 * (k + 1) - p.val, by have := p.isLt; split <;> omega⟩
+
+private theorem reflectFoot_left_zero :
+    reflectFoot (leapLeft (0 : Fin (k + 1))) = leapLeft 0 := by
+  apply Fin.ext
+  simp [reflectFoot, Leap.left_val]
+
+private theorem reflectFoot_right_zero :
+    reflectFoot (leapRight (0 : Fin (k + 1))) = leapRight 0 := by
+  apply Fin.ext
+  simp [reflectFoot, Leap.right_zero]; omega
+
+private theorem reflectFoot_left {i : Fin (k + 1)} (hi : i ≠ 0) :
+    reflectFoot (leapLeft i) = leapRight i := by
+  apply Fin.ext
+  change (if i.val = 0 then 0 else 2 * (k + 1) - i.val) = (leapRight i).val
+  have hv : i.val ≠ 0 := Fin.val_ne_of_ne hi
+  rw [ite_eq_right hv, Leap.right_val hi]
+
+private theorem reflectFoot_right {i : Fin (k + 1)} (hi : i ≠ 0) :
+    reflectFoot (leapRight i) = leapLeft i := by
+  apply Fin.ext
+  have := i.isLt
+  have hp : (leapRight i).val ≠ 0 := by
+    rw [Leap.right_val hi]
+    omega
+  change (if (leapRight i).val = 0 then 0 else 2 * (k + 1) - (leapRight i).val) = i.val
+  rw [ite_eq_right hp, Leap.right_val hi]
+  omega
+
+private theorem ofFn_reflectFoot (t : Fin (2 * (k + 1)) → V) :
+    List.ofFn (t ∘ reflectFoot) = t 0 :: (List.ofFn t).tail.reverse := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi hi'
+    rw [List.getElem_ofFn]
+    cases i with
+    | zero => rfl
+    | succ i =>
+      simp only [Function.comp_apply,List.getElem_cons_succ,List.getElem_reverse,
+        List.length_tail,List.length_ofFn,List.getElem_tail,List.getElem_ofFn]
+      apply congrArg t
+      apply Fin.ext
+      simp only [reflectFoot,Nat.succ_ne_zero,ite_false]
+      simp only [List.length_ofFn,List.length_cons,List.length_reverse,List.length_tail] at hi hi'
+      omega
+
+private theorem Leap.reflect_between {U : Society V E} (L : Leap S k)
+    (hG : U.G = S.G) (hbar : U.Ω.bar = S.Ω.bar)
+    (hc : ∀ {K}, S.Ω.IsClockwiseSeq K → U.Ω.IsClockwiseSeq K.reverse) :
+    ∃ M : Leap U k, M.path = L.path ∧
+      M.left 0 = L.left 0 ∧ M.right 0 = L.right 0 ∧
+      (∀ i, i ≠ 0 → M.left i = L.right i ∧ M.right i = L.left i) ∧
+      M.ordinaryFrame = L.ordinaryFrame ∧ M.augmentationSources = L.augmentationSources := by
+  let f := L.feet ∘ reflectFoot
+  have hL₀ : f (leapLeft 0) = L.left 0 := congrArg L.feet reflectFoot_left_zero
+  have hR₀ : f (leapRight 0) = L.right 0 := congrArg L.feet reflectFoot_right_zero
+  have hL (i : Fin (k + 1)) (hi : i ≠ 0) : f (leapLeft i) = L.right i :=
+    congrArg L.feet (reflectFoot_left hi)
+  have hR (i : Fin (k + 1)) (hi : i ≠ 0) : f (leapRight i) = L.left i :=
+    congrArg L.feet (reflectFoot_right hi)
+  have hC : U.Ω.IsClockwiseSeq (List.ofFn f) := by
+    rw [ofFn_reflectFoot]
+    have h : List.ofFn L.feet = L.feet 0 :: (List.ofFn L.feet).tail := by rw [List.ofFn_succ]; rfl
+    have hr := hc L.clockwise
+    rw [h,List.reverse_cons] at hr
+    exact (hr.append_comm (L₂ := [L.feet 0]))
+  have keep {P : Graph V E} {x y : V} (h : IsBump S P x y) : IsBump U P x y :=
+    ⟨⟨hG.symm ▸ h.1.1,h.1.2.1,hbar.symm ▸ h.1.2.2.1,hbar.symm ▸ h.1.2.2.2⟩,hbar.symm ▸ h.2⟩
+  let M : Leap U k :=
+    { feet := f
+      path := L.path
+      clockwise := hC
+      bump := fun i => by
+        rcases eq_or_ne i 0 with rfl | hi
+        · rw [hL₀,hR₀]; exact keep (L.bump 0)
+        · rw [hL i hi,hR i hi]; exact keep (reverse_bump (L.bump i))
+      disjoint := L.disjoint }
+  refine ⟨M,rfl,hL₀,hR₀,fun i hi => ⟨hL i hi,hR i hi⟩,?_,?_⟩
+  · unfold Leap.ordinaryFrame
+    rw [hbar]
+  · rw [M.augmentationSources_eq,L.augmentationSources_eq,hbar]
+
+private def reflectIndex : Fin 5 ≃ Fin 5 := Equiv.swap 3 4
+
+private theorem reflectIndex_involutive : Function.Involutive reflectIndex := Equiv.swap_apply_self _ _
+
+private theorem reflect_ray_pair {U : Society V E} {L : Leap S k} {M : Leap U k}
+    {F : L.CircuitFrame} (R : F.RayPair) (hk : 3 ≤ k)
+    (hG : U.G = S.G)
+    (hinterval : ∀ a b, U.Ω.interval a b = S.Ω.interval b a)
+    (hp : M.path = L.path) (hO : M.ordinaryFrame = L.ordinaryFrame)
+    (hL₀ : M.left 0 = L.left 0) (hR₀ : M.right 0 = L.right 0)
+    (hf : ∀ i, i ≠ 0 → M.left i = L.right i ∧ M.right i = L.left i) :
+    ∃ (F' : M.CircuitFrame) (R' : F'.RayPair),
+      F'.cycle = F.cycle ∧ F'.spoke = F.spoke ∧ F'.root = F.root ∧ F'.tip = F.tip ∧
+      R'.leftRay = R.rightRay ∧ R'.rightRay = R.leftRay ∧
+      R'.leftContact = R.rightContact ∧ R'.rightContact = R.leftContact ∧
+      R'.targets = R.targets ∧ (∀ i, R'.paths i = R.paths (reflectIndex i)) ∧
+      (∀ i, R'.roots i = R.roots (reflectIndex i)) ∧ (∀ i, R'.tips i = R.tips (reflectIndex i)) := by
+  have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
+    intro e
+    have h := congrArg Fin.val e
+    change 1 % (k + 1) = 0 at h
+    rw [Nat.mod_eq_of_lt (by omega)] at h
+    omega
+  have hk₀ : (Fin.last k : Fin (k + 1)) ≠ 0 := fun e => by
+    have he := congrArg Fin.val e
+    simp only [Fin.val_last,Fin.val_zero] at he
+    omega
+  let F' : M.CircuitFrame :=
+    { cycle := F.cycle
+      spoke := F.spoke
+      root := F.root
+      tip := F.tip
+      circuit := hG.symm ▸ F.circuit
+      path := fun i => by rw [hG,hO]; exact F.path i
+      disjoint := F.disjoint
+      root_zero := F.root_zero.trans hL₀.symm
+      root_one := F.root_one.trans hR₀.symm
+      root_two := by
+        rcases F.root_two with h | ⟨i,hi,hik,hr⟩
+        · left
+          simpa only [Leap.middleBoundary,(hf 1 h₁).1,(hf 1 h₁).2,(hf _ hk₀).1,
+            (hf _ hk₀).2,hinterval,union_comm] using h
+        · exact Or.inr ⟨i,hi,hik,by rw [hp]; exact hr⟩
+      cycle_contact := by rw [hO]; exact F.cycle_contact }
+  have reflect_ray {Q : Graph V E} {c x : V} (h : F.Ray Q c x) : F'.Ray Q c x := by
+    refine ⟨?_,h.disjoint,?_⟩
+    · change IsFromToPathWithEnds U.G Q V(F.cycle) M.ordinaryFrame c x
+      rw [hG,hO]
+      exact h.path
+    · rw [hp]
+      exact h.outside
+  let R' : F'.RayPair :=
+    { leftRay := R.rightRay
+      rightRay := R.leftRay
+      leftContact := R.rightContact
+      rightContact := R.leftContact
+      leftEnd := R.rightEnd
+      rightEnd := R.leftEnd
+      left_ray := reflect_ray R.right_ray
+      right_ray := reflect_ray R.left_ray
+      distinct_ends := R.distinct_ends.symm
+      leftSection := R.rightSection
+      rightSection := R.leftSection
+      middleSection := R.middleSection
+      left_path := by rw [hp,(hf 1 h₁).1]; exact R.right_path
+      right_path := by rw [hp,(hf 1 h₁).2]; exact R.left_path
+      middle_path := by rw [hp]; exact R.middle_path.symm
+      sections_disjoint := R.sections_disjoint.symm
+      left_inter := R.right_inter
+      right_inter := R.left_inter }
+  refine ⟨F',R',rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,?_,?_,?_,?_⟩
+  · change V(F.cycle) ∪ V(R.rightRay) ∪ V(R.leftRay) ∪ V(R.middleSection) =
+      V(F.cycle) ∪ V(R.leftRay) ∪ V(R.rightRay) ∪ V(R.middleSection)
+    ac_rfl
+  · intro i
+    fin_cases i <;> rfl
+  · intro i
+    fin_cases i
+    · rfl
+    · rfl
+    · rfl
+    · exact (hf 1 h₁).1
+    · exact (hf 1 h₁).2
+  · intro i
+    fin_cases i <;> rfl
+
+private def reflectLinkage {G : Graph V E} {A B : Set V} (Λ : OrderedLinkage G A B 5) :
+    OrderedLinkage G A B 5 where
+  length i := Λ.length (reflectIndex i)
+  vertex i := Λ.vertex (reflectIndex i)
+  mem_graph i := Λ.mem_graph (reflectIndex i)
+  mem_source i := Λ.mem_source (reflectIndex i)
+  mem_target i := Λ.mem_target (reflectIndex i)
+
+private theorem reflectLinkage_frame {G : Graph V E} {A B : Set V} (Λ : OrderedLinkage G A B 5) :
+    (reflectLinkage Λ).frame = Λ.frame := by
+  suffices (⋃ i, range ((reflectLinkage Λ).vertex i)) = ⋃ i, range (Λ.vertex i) by
+    unfold OrderedLinkage.frame
+    rw [this]
+  ext z
+  simp only [mem_iUnion]
+  constructor
+  · rintro ⟨i,hi⟩
+    exact ⟨reflectIndex i,hi⟩
+  · rintro ⟨i,hi⟩
+    obtain ⟨j,rfl⟩ := reflectIndex.surjective i
+    exact ⟨j,hi⟩
+
+private theorem reflectLinkage_back {G : Graph V E} {A B : Set V} (Λ : OrderedLinkage G A B 5)
+    {x y : V} : (reflectLinkage Λ).Back x y ↔ Λ.Back x y := by
+  constructor
+  · rintro ⟨i,p,q,hpq,hp,hq⟩
+    exact ⟨reflectIndex i,p,q,hpq,hp,hq⟩
+  · rintro ⟨i,p,q,hpq,hp,hq⟩
+    obtain ⟨j,rfl⟩ := reflectIndex.surjective i
+    exact ⟨j,p,q,hpq,hp,hq⟩
+
+private theorem reflectLinkage_bridge {G : Graph V E} {A B : Set V} (Λ : OrderedLinkage G A B 5)
+    {x y : V} : (reflectLinkage Λ).Bridge x y ↔ Λ.Bridge x y := by
+  unfold OrderedLinkage.Bridge
+  rw [reflectLinkage_frame]
+
+private theorem reflectLinkage_chain {G : Graph V E} {A B : Set V} (Λ : OrderedLinkage G A B 5)
+    {x y : V} {l : List (V × V)} : (reflectLinkage Λ).BridgeChain x y l ↔ Λ.BridgeChain x y l := by
+  constructor
+  · intro h
+    exact ⟨h.first,h.last,fun _ hp => (reflectLinkage_bridge Λ).mp (h.paths _ hp),
+      h.backwards.imp (fun _ _ => (reflectLinkage_back Λ).mp)⟩
+  · intro h
+    exact ⟨h.first,h.last,fun _ hp => (reflectLinkage_bridge Λ).mpr (h.paths _ hp),
+      h.backwards.imp (fun _ _ => (reflectLinkage_back Λ).mpr)⟩
+
+private theorem reflect_ordered_linkage {U : Society V E} {L : Leap S k} {M : Leap U k}
+    {F : L.CircuitFrame} {F' : M.CircuitFrame} {R : F.RayPair} {R' : F'.RayPair}
+    {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
+    (hG : U.G = S.G) (hA : M.augmentationSources = L.augmentationSources)
+    (hB : R'.targets = R.targets) (hp : ∀ i, R'.paths i = R.paths (reflectIndex i))
+    (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    (hwalk : ∀ i, ∃ W : GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))),
+      W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
+    {x y : V} (hxf : ∀ i j, Λ.vertex i j ≠ x) (hyf : ∀ i j, Λ.vertex i j ≠ y) :
+    ∃ Λ' : OrderedLinkage U.G M.augmentationSources R'.targets 5,
+      (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
+      (∀ i, ∃ W : GraphWalk U.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
+        W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex i)) ∧
+      (∀ i j, Λ'.vertex i j ≠ x) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
+      (∀ a b, Λ'.Bridge a b ↔ Λ.Bridge a b) ∧ (∀ a b, Λ'.Back a b ↔ Λ.Back a b) ∧
+      (∀ a b l, Λ'.BridgeChain a b l ↔ Λ.BridgeChain a b l) ∧
+      ((Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2) →
+        Function.Injective fun z : (i : Fin 5) × Fin (Λ'.length i + 1) => Λ'.vertex z.1 z.2) ∧
+      ((∀ i, R'.roots i = R.roots (reflectIndex i)) → (∀ i, R'.tips i = R.tips (reflectIndex i)) →
+        (∀ i, ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+          W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ W : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex i)) := by
+  rw [hG,hA,hB]
+  refine ⟨reflectLinkage Λ,fun i => (hΛ (reflectIndex i)).trans
+    (congrArg Graph.vertexSet (hp i)).symm,fun i => hwalk (reflectIndex i),
+    fun i => hxf (reflectIndex i),fun i => hyf (reflectIndex i),
+    fun a b => reflectLinkage_bridge Λ,fun a b => reflectLinkage_back Λ,
+    fun a b l => reflectLinkage_chain Λ,?_,?_⟩
+  · intro hinj u v he
+    obtain ⟨i,p⟩ := u
+    obtain ⟨j,q⟩ := v
+    have h : (⟨reflectIndex i,p⟩ : (i : Fin 5) × Fin (Λ.length i + 1)) = ⟨reflectIndex j,q⟩ := hinj he
+    have e : i = j := reflectIndex.injective (congrArg Sigma.fst h)
+    subst j
+    have e' := eq_of_heq (Sigma.mk.inj_iff.mp h).2
+    subst q
+    rfl
+  · intro hr ht hw i
+    rw [hp,hr,ht]
+    exact hw (reflectIndex i)
+
+private def reflect_arcs {U : Society V E} {L : Leap S k} {M : Leap U k} {F : L.CircuitFrame}
+    {F' : M.CircuitFrame} (A : F.Arcs) (hC : F'.cycle = F.cycle) (ht : F'.tip = F.tip) : F'.Arcs where
+  crossing := A.crossing
+  left := A.left
+  right := A.right
+  crossing_path := by rw [hC,ht]; exact A.crossing_path
+  left_path := by rw [hC,ht]; exact A.left_path
+  right_path := by rw [hC,ht]; exact A.right_path
+  crossing_left := by rw [ht]; exact A.crossing_left
+  crossing_right := by rw [ht]; exact A.crossing_right
+  left_right := by rw [ht]; exact A.left_right
+  cover := hC.symm ▸ A.cover
+
+private theorem separated_of_reverseBoundary (h : HasSeparatedDoublecross (reverseBoundary S)) :
+    HasSeparatedDoublecross S := by
+  obtain ⟨Ω,u,v,P,Q,a,b,hΩ,hcw,hP,hD,hQ,ha,hb,havoid⟩ := h
+  rcases hΩ with hΩ | hΩ
+  · exact ⟨Ω,u,v,P,Q,a,b,Or.inr hΩ,hcw,hP,hD,hQ,ha,hb,havoid⟩
+  · subst Ω
+    have hInt (x y : V) : S.Ω.reverse.reverse.interval x y = S.Ω.interval x y := by
+      calc
+        S.Ω.reverse.reverse.interval x y = S.Ω.reverse.interval y x :=
+          GraphMinor.GM14.interval_reverse S.Ω.reverse _ _
+        _ = _ := GraphMinor.GM14.interval_reverse S.Ω _ _
+    refine ⟨S.Ω,u,v,P,Q,a,b,Or.inl rfl,clockwise_double_reverse S.Ω hcw,hP,hD,hQ,?_,?_,havoid⟩
+    · simpa only [reverseBoundary,closedSocietyInterval,hInt] using ha
+    · simpa only [reverseBoundary,closedSocietyInterval,hInt] using hb
+
+namespace Leap.CircuitFrame.RayPair
+
+variable {L : Leap S k} {F : L.CircuitFrame} (R : F.RayPair)
+
+theorem outer_gap_bridge_obstruction_of_arrival_off_right_section
+    (A : F.Arcs) (hk : 3 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
+    (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    {a b : V} (ha : a ∈ S.Ω.interval (L.right 1) (L.left 0))
+    (haf : ∀ i j, Λ.vertex i j ≠ a)
+    (hb : b ∈ V(L.path 1)) (hbR : b ∉ V(R.rightSection))
+    (hbridge : Λ.Bridge a b) :
+    HasSeparatedDoublecross S :=
+  R.outer_gap_bridge_obstruction_with_ray_on_left A hk
+    (A.outside_ray_on_left hk hno R.right_ray) hΛ ha haf hb hbR hbridge
+
+/-- Reflect the outer-gap obstruction when the source lies after the
+left crossing foot and misses the left section at arrival. -/
+theorem outer_gap_bridge_obstruction_of_arrival_off_left_section
+    (A : F.Arcs) (hk : 3 ≤ k) (hno : ¬ HasSocietyObstruction S)
+    {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
+    (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    {a b : V} (ha : a ∈ S.Ω.interval (L.left 0) (L.left 1))
+    (haf : ∀ i j, Λ.vertex i j ≠ a)
+    (hb : b ∈ V(L.path 1)) (hbL : b ∉ V(R.leftSection))
+    (hbridge : Λ.Bridge a b) :
+    HasSeparatedDoublecross S := by
+  let U := reverseBoundary S
+  have hG : U.G = S.G := rfl
+  have hI (x y : V) : U.Ω.interval x y = S.Ω.interval y x :=
+    GraphMinor.GM14.interval_reverse S.Ω x y
+  obtain ⟨M,hp,hL,hR,hf,hO,hS⟩ := L.reflect_between (U := U) hG rfl (clockwise_reverse S.Ω)
+  obtain ⟨F',R',hC,_,_,ht,_,_,_,hc,hB,hpaths,_,_⟩ :=
+    reflect_ray_pair R hk hG hI hp hO hL hR hf
+  let Λ' := reflectLinkage Λ
+  have hΛ' (i : Fin 5) : range (Λ'.vertex i) = V(R'.paths i) := by
+    rw [hpaths]
+    exact hΛ _
+  let A' := reflect_arcs A hC ht
+  have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
+    intro e
+    have h := congrArg Fin.val e
+    change 1 % (k + 1) = 0 at h
+    rw [Nat.mod_eq_of_lt (by omega)] at h
+    omega
+  have ha' : a ∈ U.Ω.interval (M.right 1) (M.left 0) := by
+    rw [(hf 1 h₁).2,hL,hI]
+    exact ha
+  apply separated_of_reverseBoundary
+  have htransport : ∃ D : OrderedLinkage U.G M.augmentationSources R'.targets 5,
+      (∀ i, range (D.vertex i) = V(R'.paths i)) ∧
+      (∀ i j, D.vertex i j ≠ a) ∧ D.Bridge a b := by
+    rw [hG,hS,hB]
+    exact ⟨Λ',hΛ',fun i => haf (reflectIndex i),(reflectLinkage_bridge Λ).mpr hbridge⟩
+  obtain ⟨D,hD,haf',hbr⟩ := htransport
+  exact R'.outer_gap_bridge_obstruction_with_ray_on_left A' hk
+    (hc.symm ▸ A.outside_ray_on_left hk hno R.left_ray) hD ha' haf'
+    ((congrFun hp _).symm ▸ hb) (fun h => hbL ((show R'.rightSection = R.leftSection from hpaths 4) ▸ h)) hbr
+
+end Leap.CircuitFrame.RayPair
+
+end Paper2.ExtKNTW18Leaps
+
+namespace Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
+
+open Set Graph GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18
+
+variable {V E : Type} {S : Society V E} {k : ℕ} {L : Leap S k} {F : L.CircuitFrame}
+variable (R : F.RayPair)
+
+/-- A bridge from just after the left crossing foot into the left
+section of the outside bump gives a shorter chain at the vacated foot. -/
+theorem shorter_chain_of_outer_gap_to_left_section
+    (A : F.Arcs) (hcan : L.path 0 = A.crossingBump) (hk : 3 ≤ k)
+    {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
+    (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
+    (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hinj : Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2)
+    {a b y : V} {l : List (V × V)}
+    (ha : a ∈ S.Ω.interval (L.left 0) (L.left 1))
+    (haB : a ∉ R.targets) (hy : y ∈ R.targets) (hb : b ∈ V(R.leftSection))
+    (hfa : ∀ i j, Λ.vertex i j ≠ a) (hfy : ∀ i j, Λ.vertex i j ≠ y)
+    (hchain : Λ.BridgeChain a y ((a,b) :: l))
+    (hskip : ∀ l₁ l₂ l₃ u v, (a,b) :: l = l₁ ++ (u :: l₂) ++ (v :: l₃) →
+      (¬ Λ.Bridge u.1 v.2) ∧ (l₂ ≠ [] → ¬ Λ.Back u.2 v.1)) :
+    ∃ (M : Leap S k) (F' : M.CircuitFrame) (R' : F'.RayPair)
+      (Λ' : OrderedLinkage S.G M.augmentationSources R'.targets 5)
+      (c : V) (l' : List (V × V)),
+      ((L.left 1,c) :: l').length < ((a,b) :: l).length ∧
+      (∀ i, i ≠ 1 → M.path i = L.path i) ∧
+      F'.cycle = F.cycle ∧ F'.root = F.root ∧ L.left 1 ∈ M.augmentationSources ∧ y ∈ R'.targets ∧
+      (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
+      Λ'.BridgeChain (L.left 1) y ((L.left 1,c) :: l') ∧
+      (∀ i j, Λ'.vertex i j ≠ L.left 1) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
+      (∀ i, ∃ T : GraphWalk S.G (Λ'.vertex i 0) (Λ'.vertex i (Fin.last (Λ'.length i))),
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) ∧
+      ((∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i)) →
+        ∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+          T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+  let U := reverseBoundary S
+  have hG : U.G = S.G := rfl
+  have hI (x y : V) : U.Ω.interval x y = S.Ω.interval y x :=
+    GraphMinor.GM14.interval_reverse S.Ω x y
+  obtain ⟨M,hp,hL,hR,hf,hO,hS⟩ := L.reflect_between (U := U) hG rfl (clockwise_reverse S.Ω)
+  obtain ⟨F',R',hC,hspokes,hroots,ht,_,_,_,_,hB,hpaths,hactualR,hactualT⟩ :=
+    reflect_ray_pair R hk hG hI hp hO hL hR hf
+  let A' := reflect_arcs A hC ht
+  have hcan' : M.path 0 = A'.crossingBump := by
+    rw [hp,hcan]
+    unfold Leap.CircuitFrame.Arcs.crossingBump
+    rw [hspokes]
+    rfl
+  have h₁ : (1 : Fin (k + 1)) ≠ 0 := by
+    intro e
+    have h := congrArg Fin.val e
+    change 1 % (k + 1) = 0 at h
+    rw [Nat.mod_eq_of_lt (by omega)] at h
+    omega
+  have ha' : a ∈ U.Ω.interval (M.right 1) (M.left 0) := by
+    rw [(hf 1 h₁).2,hL,hI]
+    exact ha
+  have hwalk (i : Fin 5) : ∃ T : GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))),
+      T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i) := by
+    refine ⟨W i,?_,hW i⟩
+    change (W i).support.Nodup
+    rw [hW i]
+    exact List.nodup_ofFn.mpr fun p q e => eq_of_heq ((Sigma.mk.inj_iff.mp
+      (hinj (a₁ := ⟨i,p⟩) (a₂ := ⟨i,q⟩) e)).2)
+  obtain ⟨D,hD,hwD,haf',hyf',hbridge',hback',hchain',hinj',hactualD⟩ :=
+    reflect_ordered_linkage hG hS hB hpaths hΛ hwalk hfa hfy
+  choose W' _ hW' using hwD
+  have hskip' (l₁ l₂ l₃ : List (V × V)) (u v : V × V)
+      (he : (a,b) :: l = l₁ ++ (u :: l₂) ++ (v :: l₃)) : (¬ D.Bridge u.1 v.2) ∧
+      (l₂ ≠ [] → ¬ D.Back u.2 v.1) :=
+    ⟨fun h => (hskip _ _ _ _ _ he).1 ((hbridge' _ _).mp h),
+      fun hl h => (hskip _ _ _ _ _ he).2 hl ((hback' _ _).mp h)⟩
+  obtain ⟨N,G,Rₙ,T,c,l',hshort,hPN,hCₙ,hRₙ,hsrc,hyt,hT,hl,hfv,hfyₙ,hwalkₙ,hactualN⟩ :=
+    R'.shorter_chain_of_outer_gap_to_right_section A' hcan' hk hD W' hW' (hinj' hinj)
+      ha' (hB.symm ▸ haB) (hB.symm ▸ hy) ((show R'.rightSection = R.leftSection from hpaths 4).symm ▸ hb)
+      haf' hyf' ((hchain' _ _ _).mpr hchain) hskip'
+  obtain ⟨P,hPN',hLP,hRP,hfP,hOP,hSP⟩ :=
+    N.reflect_between (U := S) hG.symm rfl (clockwise_unreverse S.Ω)
+  obtain ⟨H,Rₚ,hCP,_,hRP',_,_,_,_,_,hBP,hpathP,hrootP,htipP⟩ :=
+    reflect_ray_pair Rₙ hk hG.symm (fun p q => (hI q p).symm) hPN' hOP hLP hRP hfP
+  obtain ⟨D',hD',hW'',hfv',hfy',_,_,hchain'',_,hactualP⟩ :=
+    reflect_ordered_linkage hG.symm hSP hBP hpathP hT hwalkₙ hfv hfyₙ
+  have hs : M.right 1 = L.left 1 := (hf 1 h₁).2
+  exact ⟨P,H,Rₚ,D',c,l',hs ▸ hshort,fun i hi => (congrFun hPN' i).trans ((hPN i hi).trans (congrFun hp i)),
+    hCP.trans (hCₙ.trans hC),hRP'.trans (hRₙ.trans hroots),hSP.symm ▸ hs ▸ hsrc,hBP.symm ▸ hyt,hD',
+    hs ▸ (hchain'' _ _ _).mpr hl,fun i j => hs ▸ hfv' i j,hfy',hW'',
+    fun hW => hactualP hrootP htipP (hactualN (hactualD hactualR hactualT hW))⟩
+
+/-- A source in the outer boundary gap can be replaced by a vacated
+crossing or outer bump foot. The middle root and every other ordinary
+bump survive, and the new source avoids each of those bumps. -/
+theorem shorter_chain_of_outer_gap_source
+    (A : F.Arcs) (hcan : L.path 0 = A.crossingBump) (hk : 3 ≤ k)
+    (hno : ¬ HasSocietyObstruction S)
+    {Λ : OrderedLinkage S.G L.augmentationSources R.targets 5}
+    (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
+    (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
+    (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hActual : ∀ i, ∃ T : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      T.IsSimple ∧ T.support = List.ofFn (Λ.vertex i))
+    (hinj : Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2)
+    {a b y : V} {l : List (V × V)}
+    (ha : a ∈ S.Ω.interval (L.right 1) (L.left 1))
+    (haB : a ∉ R.targets) (hy : y ∈ R.targets) (hy₁ : y ∈ V(L.path 1))
+    (hfa : ∀ i j, Λ.vertex i j ≠ a) (hfy : ∀ i j, Λ.vertex i j ≠ y)
+    (hchain : Λ.BridgeChain a y ((a,b) :: l))
+    (hskip : ∀ l₁ l₂ l₃ u v, (a,b) :: l = l₁ ++ (u :: l₂) ++ (v :: l₃) →
+      (¬ Λ.Bridge u.1 v.2) ∧ (l₂ ≠ [] → ¬ Λ.Back u.2 v.1)) :
+    ∃ (M : Leap S k) (F' : M.CircuitFrame) (R' : F'.RayPair)
+      (Λ' : OrderedLinkage S.G M.augmentationSources R'.targets 5)
+      (x c : V) (l' : List (V × V)),
+      ((x,c) :: l').length < ((a,b) :: l).length ∧
+      (∀ i, 1 < i → M.path i = L.path i) ∧
+      F'.cycle = F.cycle ∧ F'.root 2 = F.root 2 ∧
+      x ∈ M.augmentationSources ∧ x ∈ S.Ω.bar ∧ (∀ i, 1 < i → x ∉ V(M.path i)) ∧
+      y ∈ R'.targets ∧ (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
+      Λ'.BridgeChain x y ((x,c) :: l') ∧
+      (∀ i j, Λ'.vertex i j ≠ x) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
+      (∀ i, ∃ T : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+        T.IsSimple ∧ T.support = List.ofFn (Λ'.vertex i)) := by
+  cases k with
+  | zero => omega
+  | succ k =>
+    have h₁ : (0 : Fin (k + 1 + 1)) < 1 := by
+      change 0 < 1 % (k + 1 + 1)
+      rw [Nat.mod_eq_of_lt (by omega)]
+      decide
+    have hne (i : Fin (k + 1 + 1)) (hi : 1 < i) : i ≠ 0 := (h₁.trans hi).ne'
+    have hpos := (R.first_bridge_gap_endpoint A hk hno hΛ hchain hy hy₁ hfa hfy).1 ha
+    rcases hpos with hb₁ | hb₀
+    · have hclock : S.Ω.IsClockwiseSeq [L.left 0,L.left 1,L.right 1] := by
+        apply clockwise_map_of_increasing L.clockwise (I := [leapLeft 0,leapLeft 1,leapRight 1])
+        apply List.isChain_iff_pairwise.mp
+        simp only [List.isChain_cons_cons,List.isChain_singleton,and_true,Fin.lt_def,
+          Leap.left_val,Leap.right_val h₁.ne',Fin.val_zero,Fin.val_one]
+        omega
+      have hmid : L.left 0 ∈ S.Ω.interval (L.right 1) (L.left 1) :=
+        S.Ω.mem_interval_rotate_right (S.Ω.mem_interval_of_lt hclock
+          (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by simp))
+      have ha' := ha
+      rw [S.Ω.interval_eq_union_of_mem hmid] at ha'
+      have hbridge := hchain.paths (a,b) List.mem_cons_self
+      rcases ha' with (hab | hab) | hab
+      · by_cases he : b ∈ V(R.rightSection)
+        · obtain ⟨M,F',R',Λ',c,l',hlt,hM,hC,hr,hsrc,hyt,hΛ',hc,hxf,hyf,_,hw⟩ :=
+            R.shorter_chain_of_outer_gap_to_right_section A hcan hk hΛ W hW hinj hab haB hy he
+              hfa hfy hchain hskip
+          refine ⟨M,F',R',Λ',L.right 1,c,l',hlt,fun i hi => hM i hi.ne',hC,congrFun hr 2,
+            hsrc,(L.bump 1).1.2.2.2,?_,hyt,hΛ',hc,hxf,hyf,hw hActual⟩
+          intro i hi h
+          exact Set.disjoint_left.mp (L.disjoint hi.ne) (L.bump 1).1.1.right_mem (hM i hi.ne' ▸ h)
+        · exact (hno (Or.inr (Or.inr (Or.inr
+            (R.outer_gap_bridge_obstruction_of_arrival_off_right_section A hk hno hΛ hab hfa hb₁ he hbridge))))).elim
+      · have hf : Λ.vertex 0 0 = F.root 0 :=
+          (R.fromTo hk 0).eq_left_of_mem_X (hΛ 0 ▸ mem_range_self 0) ((Λ.mem_source 0 0).mpr rfl)
+        exact (hfa 0 0 (hf.trans (F.root_zero.trans (show a = L.left 0 from hab).symm))).elim
+      · by_cases he : b ∈ V(R.leftSection)
+        · obtain ⟨M,F',R',Λ',c,l',hlt,hM,hC,hr,hsrc,hyt,hΛ',hc,hxf,hyf,_,hw⟩ :=
+            R.shorter_chain_of_outer_gap_to_left_section A hcan hk hΛ W hW hinj hab haB hy he
+              hfa hfy hchain hskip
+          refine ⟨M,F',R',Λ',L.left 1,c,l',hlt,fun i hi => hM i hi.ne',hC,congrFun hr 2,
+            hsrc,(L.bump 1).1.2.2.1,?_,hyt,hΛ',hc,hxf,hyf,hw hActual⟩
+          intro i hi h
+          exact Set.disjoint_left.mp (L.disjoint hi.ne) (L.bump 1).1.1.left_mem (hM i hi.ne' ▸ h)
+        · exact (hno (Or.inr (Or.inr (Or.inr
+            (R.outer_gap_bridge_obstruction_of_arrival_off_left_section A hk hno hΛ hab hfa hb₁ he hbridge))))).elim
+    · obtain ⟨M,F',R',Λ',c,l',hlt,hC,hr,hM,hsrc,hyt,hΛ',hc,hxf,hyf,_,hw⟩ :=
+        R.shorter_chain_of_outer_gap_to_crossing_spoke A hk hΛ W hW hinj
+          (L.augmentationSources_eq.symm ▸ Or.inl ha.1.1) haB hy hy₁ ha hb₀ hfa hfy hchain hskip
+      refine ⟨M,F',R',Λ',F.root 0,c,l',hlt,fun i hi => hM i (hne i hi),hC,hr,
+        hsrc,F.root_zero ▸ (L.bump 0).1.2.2.1,?_,hyt,hΛ',hc,hxf,hyf,hw hActual⟩
+      intro i hi h
+      have hf : F.root 0 ∈ V(L.path i) := hM i (hne i hi) ▸ h
+      exact Set.disjoint_left.mp (L.disjoint (hne i hi).symm)
+        (L.bump 0).1.1.left_mem (by change L.left 0 ∈ V(L.path i); rw [← F.root_zero]; exact hf)
+
+end Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
