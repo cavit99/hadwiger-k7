@@ -1,62 +1,60 @@
-module
-
-public import Paper2.Extremal
-public import Paper2.ChainSections
-public import Paper2.Returns
-public import Paper2.Handoff
-public import Paper2.HandoffStationary
-public import Paper2.HandoffTwists
-public import Paper2.HandoffTunnel
-public import Paper2.CapModels
-public import Paper2.MobiusPinwheel
-public import Paper2.SectionCounts
-public import Paper2.ReturnSplitting
-public import Paper2.BridgeEscape
-public import Paper2.BoundedWidthSetup
-public import Paper2.ComponentStationary
-public import Paper2.CleanInterval
-public import Paper2.RailTwists
-public import Paper2.ReturnExact
-public import Paper2.ClawPage
-public import Paper2.ComponentOrder
-public import Paper2.HandoffRails
-public import Paper2.RootedRings
-public import Paper2.RuralRegion
-public import Paper2.GroupedIntervalDrawing
-public import Paper2.AnnulusCleanup
-public import Paper2.CylindricalPortion
-public import Paper2.MarkedRungs
-public import Paper2.LadderRails
-public import Paper2.TwistedPinwheel
-public import Paper2.HandoffOccurrences
-public import Paper2.GroupedCyclicClosure
-public import Paper2.GroupedCleanWindow
-public import Paper2.ClawEuler
-public import Paper2.GroupedPathMarks
-public import Paper2.CapDiscCleanup
-public import Paper2.CylinderCrosses
-public import Paper2.CylinderTail
-public import Paper2.ExtremeTriple
-public import Paper2.GroupedComponentOrder
-public import Paper2.StripGluing
-public import Paper2.CylinderCapGluing
-public import Paper2.CylinderBagPartition
-public import Paper2.CapGridCells
-public import Paper2.PathRailRouting
-public import Paper2.RuralMarkedRims
-public import Paper2.HexagonK33
-public import Paper2.ExposedStripFace
-public import Paper2.CapCrossArms
-public import Paper2.CapPortalArms
-public import Paper2.CylinderHandoff
-public import Paper2.CylinderContactCompletion
-public import Paper2.CylinderTwoCapSplit
-public import Paper2.ExtremeStripClosure
-public import Paper2.ExtremeCapReindex
-public import Paper2.CapStationaryArm
-public import Paper2.RestoredStripFan
-public import Paper2.CrossedRuralRims
-public import Paper2.RuralFacialRims
-public import Paper2.RuralSectorBoundary
-public import Paper2.SectionFive
-public import Paper2.Integration
+import Paper2.Extremal
+import Paper2.ChainSections
+import Paper2.Returns
+import Paper2.Handoff
+import Paper2.HandoffStationary
+import Paper2.HandoffTwists
+import Paper2.HandoffTunnel
+import Paper2.CapModels
+import Paper2.MobiusPinwheel
+import Paper2.SectionCounts
+import Paper2.ReturnSplitting
+import Paper2.BridgeEscape
+import Paper2.BoundedWidthSetup
+import Paper2.ComponentStationary
+import Paper2.CleanInterval
+import Paper2.RailTwists
+import Paper2.ReturnExact
+import Paper2.ClawPage
+import Paper2.ComponentOrder
+import Paper2.HandoffRails
+import Paper2.RootedRings
+import Paper2.RuralRegion
+import Paper2.GroupedIntervalDrawing
+import Paper2.AnnulusCleanup
+import Paper2.CylindricalPortion
+import Paper2.MarkedRungs
+import Paper2.LadderRails
+import Paper2.TwistedPinwheel
+import Paper2.HandoffOccurrences
+import Paper2.GroupedCyclicClosure
+import Paper2.GroupedCleanWindow
+import Paper2.ClawEuler
+import Paper2.GroupedPathMarks
+import Paper2.CapDiscCleanup
+import Paper2.CylinderCrosses
+import Paper2.CylinderTail
+import Paper2.ExtremeTriple
+import Paper2.GroupedComponentOrder
+import Paper2.StripGluing
+import Paper2.CylinderCapGluing
+import Paper2.CylinderBagPartition
+import Paper2.CapGridCells
+import Paper2.PathRailRouting
+import Paper2.RuralMarkedRims
+import Paper2.HexagonK33
+import Paper2.ExposedStripFace
+import Paper2.CapCrossArms
+import Paper2.CapPortalArms
+import Paper2.CylinderHandoff
+import Paper2.CylinderContactCompletion
+import Paper2.CylinderTwoCapSplit
+import Paper2.ExtremeStripClosure
+import Paper2.ExtremeCapReindex
+import Paper2.CapStationaryArm
+import Paper2.RestoredStripFan
+import Paper2.CrossedRuralRims
+import Paper2.RuralFacialRims
+import Paper2.RuralSectorBoundary
+import Paper2.SectionFive
+import Paper2.Integration

@@ -189,8 +189,16 @@ alternatives, `KNTWbdtw_2_5` for the society cross theorem,
 `KNTWbdtw_7_3` for the disc order bound and `KNTWbdtw_8_1` for
 the double-crossed cylinder.
 `NT2016` records the two-hub instance of (10.2).
-The integrated proofs discharge all fourteen fields outside `RSST1997`.
-Among Corollaries 1.2–1.4, only Corollary 1.3 requires the Four Colour Theorem.
+The integrated proofs discharge all fifteen fields. Corollary 1.3 uses the
+[finite graph Four Colour Theorem](Paper2/ExtBridges/FourColorGraphBridge.lean).
+The graph-to-map transfer adapts [Dunpeng Cai's FourColorStudy](https://github.com/DunpengCai/FourColorStudy/tree/aef0979891997ebd3be6a6b8de81eba5ae83a4e5)
+under [Apache-2.0](Paper2/ExtBridges/FourColor/LICENSE), with its
+[NOTICE](Paper2/ExtBridges/FourColor/NOTICE). The real-plane theorem comes
+from [Robert D. Barish's Lean port](https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4/tree/20fa34599f5189dd569d96dd22f306c94ab1c446)
+of Gonthier and collaborators' Coq proof. The pinned dependency carries
+its Apache-2.0 licence, NOTICE and the original CeCILL-B attribution.
+Both pinned proof libraries provide a module named `Solution`, so the bridge
+imports `FourColor.FourColorThm` and applies Barish's final compactness step.
 [Primary text for the KNTW inputs](https://arxiv.org/pdf/1203.2171v2). The proofs of the corollaries use
 the literature fields for planarity, colouring and connectivity
 together with the large-order theorem.
@@ -199,22 +207,25 @@ together with the large-order theorem.
 
 The manifest pins GraphMinor at
 `438ee57351039d9a115ab6df0b7f29e9a6923e92`, Mathlib at
-`56a005855ea17e0b0958f73ec801ae140b0a1679`, and Lean at `v4.35.0`.
-From this directory, materialise the pinned packages and download the
-targeted Mathlib cache before building.
+`56a005855ea17e0b0958f73ec801ae140b0a1679`, and `FourColorPlanarity` at
+`20fa34599f5189dd569d96dd22f306c94ab1c446`. The toolchain is Lean `v4.35.0`.
+From this directory, Lake materialises the pinned packages when fetching
+the targeted Mathlib cache.
 
 ```sh
 export LEAN_NUM_THREADS=3
-MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build
+lake --fail-fast build Paper2.ExtKNTW18Nest Paper2.ExtKNTW18Nest.StartingCutAnnulus Paper2.ExtTW2022
+lake env lean --trust=0 VerifyIntegrated.lean
 ```
 
 Lake 5.0.0 rejects `lake build -j 6`. The runtime setting above caps
 the worker threads. The default build targets are `Paper2` and `Verify`.
-[Verify.lean](Verify.lean) includes the [integrated audit](VerifyIntegrated.lean),
-which checks the external inputs, sanity witnesses and integrated theorems
+The [integrated audit](VerifyIntegrated.lean) checks all Paper 2 modules
 against the allowlist `propext`, `Classical.choice` and `Quot.sound`.
+It also checks that each headline theorem and both forms of the Four Colour
+Theorem use exactly those three axioms.
 
 ## GraphMinor dependency
 

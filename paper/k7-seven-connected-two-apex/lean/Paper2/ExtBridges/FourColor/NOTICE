@@ -1,0 +1,18 @@
+Paper 2 adapts the graph-to-map transfer from Dunpeng Cai's FourColorStudy at
+revision aef0979891997ebd3be6a6b8de81eba5ae83a4e5 and depends on the same
+revision of Barish's proof described in the original notice below.
+
+FourColorStudy is a Windows reproduction and audit project.
+
+Upstream source is stored under upstream/fourcolor, pinned to Git commit
+20fa34599f5189dd569d96dd22f306c94ab1c446 of
+https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4.
+
+The upstream LICENSE, NOTICE and LICENSES/CeCILL-B.txt remain with that source.
+The upstream notice credits Claude Opus 5.5 under the direction of Robert D.
+Barish, Gonthier and collaborators' Rocq formalization, and the configuration
+and discharging work of Robertson, Sanders, Seymour and Thomas.
+
+Local project source is provided under Apache-2.0. See LICENSE.
+
+OpenAI Codex assisted with the local graph transfer, tooling, and documentation.

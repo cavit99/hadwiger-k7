@@ -7,6 +7,11 @@ name = "GraphMinor"
 git = "https://github.com/mahdi-jfri/GraphMinor.git"
 rev = "438ee57351039d9a115ab6df0b7f29e9a6923e92"
 
+[[require]]
+name = "FourColorPlanarity"
+git = "https://github.com/RBarish-UTokyo/FourColorTheorem-Lean4.git"
+rev = "20fa34599f5189dd569d96dd22f306c94ab1c446"
+
 [[lean_lib]]
 name = "Paper2"
 
