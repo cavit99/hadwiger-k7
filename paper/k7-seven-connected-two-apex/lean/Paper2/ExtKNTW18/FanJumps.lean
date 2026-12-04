@@ -160,4 +160,35 @@ theorem hasTurtle_of_fan_with_two_ordered_jumps {x y : V} {u v : Fin 4 → V}
   exact turtle_of_fan_legs_and_neck h hx hy (horder.sublist (by jump_sublist))
     hneck (hLV ▸ hdis) hsZ htZ hR hT (hLV ▸ hRdis) (hLV ▸ hTdis)
 
+/-- The two neck paths of a turtle may have a common inner end. -/
+theorem hasTurtle_of_fan_with_jumps_at_common_end {x y : V} {u v : Fin 4 → V}
+    {P Q : Fin 4 → Graph V E} (h : IsFan S x y u v P Q)
+    (hx : x ∉ S.Ω.bar) (hy : y ∉ S.Ω.bar)
+    {C D R T : Graph V E} {a s p t b : V}
+    (horder : S.Ω.IsClockwiseSeq [u 0, v 1, u 2, v 3, a, s, p, t, b])
+    (hC : IsBump S C a p) (hD : IsBump S D p b) (hCD : V(C) ∩ V(D) ⊆ {p})
+    (hdis : Disjoint (V(C) ∪ V(D)) (⋃ i, V(P i) ∪ V(Q i)))
+    (hR : IsGraphPathWithEnds S.G R s x) (hT : IsGraphPathWithEnds S.G T t y)
+    (hRdis : Disjoint (V(R) \ {s, x}) ((⋃ i, V(P i) ∪ V(Q i)) ∪ (V(C) ∪ V(D)) ∪ S.Ω.bar))
+    (hTdis : Disjoint (V(T) \ {t, y}) ((⋃ i, V(P i) ∪ V(Q i)) ∪ (V(C) ∪ V(D)) ∪ S.Ω.bar)) :
+    HasTurtle S := by
+  classical
+  let L := subgraphUnion S.G C D
+  have hLV : V(L) = V(C) ∪ V(D) := vertexSet_subgraphUnion _ _ _
+  have hp : p ∈ S.Ω.interval a b := in_interval (horder.sublist (by jump_sublist))
+  have hneck : IsTurtleNeck S a b L {p} := by
+    right
+    refine ⟨p, p, C, D, Or.inr hp, Or.inr hp, hC,
+      ⟨Society.IsOmegaPathWithEnds.symm S hD.1, hD.2.trans (pair_comm _ _).subset⟩,
+      fun w hw => ?_, rfl, by simp⟩
+    have he : w = p := hCD hw
+    exact he.symm ▸ ⟨Or.inr rfl, Or.inr rfl⟩
+  have hsp : s ≠ p := (S.Ω.isClockwise3_iff.mp
+    (show S.Ω.IsClockwise3 a s p from horder.sublist (by jump_sublist))).2.2.1
+  have htp : t ≠ p := (S.Ω.isClockwise3_iff.mp
+    (show S.Ω.IsClockwise3 a p t from horder.sublist (by jump_sublist))).2.2.1.symm
+  exact turtle_of_fan_legs_and_neck h hx hy (horder.sublist (by jump_sublist)) hneck (hLV ▸ hdis)
+    ⟨in_interval (horder.sublist (by jump_sublist)), hsp⟩
+    ⟨in_interval (horder.sublist (by jump_sublist)), htp⟩ hR hT (hLV ▸ hRdis) (hLV ▸ hTdis)
+
 end Paper2.ExtKNTW18

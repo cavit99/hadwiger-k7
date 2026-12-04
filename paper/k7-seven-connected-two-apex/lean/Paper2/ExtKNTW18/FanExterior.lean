@@ -8,6 +8,7 @@ import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Section6
 import GraphMinor.GM09.Section6b
 import GraphMinor.GM09.Section3a
+import GraphMinor.GM09.Section2c
 import GraphMinor.GM09.Section7
 import GraphMinor.GM09.Section10e
 import GraphMinor.GM16.PathEndSubpath
@@ -224,13 +225,11 @@ private theorem ExteriorFanJump.chord_avoids_hubs {x y a b : V} {F : Set V}
   · exact Set.disjoint_left.mp J.disjoint_chord hz J.arm_path.left_mem
   · exact J.avoids_other_hub (Or.inl hz)
 
-/-- In the absence of a cross avoiding both hubs, an arm inside its own
-chord cannot reach a disjoint chord with an endpoint on the other side.
-Such a meeting would give a path from the arm foot to that endpoint. -/
-theorem ExteriorFanJump.arm_disjoint_chord_of_outside_endpoint {x y a b : V} {F : Set V}
+private theorem ExteriorFanJump.arm_disjoint_path_of_outside_endpoint {x y a b : V} {F : Set V}
     (J : ExteriorFanJump S x y a b F)
     (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
-    {D : Graph V E} {d e : V} (hD : IsBump S D d e) (hd : d ∈ S.Ω.interval J.right J.left)
+    {D : Graph V E} {d e : V} (hD : IsGraphPathWithEnds S.G D d e)
+    (hd : d ∈ S.Ω.interval J.right J.left)
     (hDxy : Disjoint V(D) ({x, y} : Set V)) (hJD : Disjoint V(J.chord) V(D)) :
     Disjoint V(J.arm) V(D) := by
   apply Set.disjoint_left.mpr
@@ -243,10 +242,10 @@ theorem ExteriorFanJump.arm_disjoint_chord_of_outside_endpoint {x y a b : V} {F 
       (show x ∈ V(R) ∩ ({x, J.foot} : Set V) from ⟨hxR, Or.inl rfl⟩)
     exact he.elim (fun he => J.foot_ne_hub he.symm) (fun he => hwx he.symm)
   let K := subgraphUnion S.G R D
-  have hKle : K ≤ S.G := subgraphUnion_le hR.le hD.1.1.le
-  have hconn : IsGraphConnected K := isGraphConnected_subgraphUnion hR.le hD.1.1.le
-    hR.isGraphConnected hD.1.1.isGraphConnected ⟨w, hR.right_mem, hwD⟩
-  obtain ⟨W⟩ := hconn.2 J.foot (Or.inl hR.left_mem) d (Or.inr hD.1.1.left_mem)
+  have hKle : K ≤ S.G := subgraphUnion_le hR.le hD.le
+  have hconn : IsGraphConnected K := isGraphConnected_subgraphUnion hR.le hD.le
+    hR.isGraphConnected hD.isGraphConnected ⟨w, hR.right_mem, hwD⟩
+  obtain ⟨W⟩ := hconn.2 J.foot (Or.inl hR.left_mem) d (Or.inr hD.left_mem)
   obtain ⟨T, hT, _, _⟩ := exists_isGraphPathWithEnds_of_walk W
   have hTK : V(T) ⊆ V(R) ∪ V(D) := hT.le.vertexSet_mono
   have hLT : Disjoint V(J.chord) V(T) := (disjoint_union_right.mpr
@@ -264,6 +263,94 @@ theorem ExteriorFanJump.arm_disjoint_chord_of_outside_endpoint {x y a b : V} {F 
     S.Ω.crosses_iff_interval.mpr (Or.inl ⟨J.foot_in_interval, hd⟩)⟩
   obtain ⟨z, hz, hxy⟩ := hcover _ _ hcr
   exact Set.disjoint_left.mp (disjoint_union_left.mpr ⟨J.chord_avoids_hubs, htxy⟩) hz hxy
+
+/-- An arm inside its own chord cannot reach a disjoint chord with an
+endpoint on the other side when every cross meets one of the hubs. -/
+theorem ExteriorFanJump.arm_disjoint_chord_of_outside_endpoint {x y a b : V} {F : Set V}
+    (J : ExteriorFanJump S x y a b F)
+    (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+    {D : Graph V E} {d e : V} (hD : IsBump S D d e) (hd : d ∈ S.Ω.interval J.right J.left)
+    (hDxy : Disjoint V(D) ({x, y} : Set V)) (hJD : Disjoint V(J.chord) V(D)) :
+    Disjoint V(J.arm) V(D) :=
+  J.arm_disjoint_path_of_outside_endpoint hcover hD.1.1 hd hDxy hJD
+
+private theorem ExteriorFanJump.arm_disjoint_path_to_chord {x y a b : V} {F : Set V}
+    (J : ExteriorFanJump S x y a b F)
+    (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+    {D : Graph V E} {d e : V} (hD : IsGraphPathWithEnds S.G D d e)
+    (hd : d ∈ S.Ω.interval J.right J.left) (he : e ∈ V(J.chord))
+    (hDxy : Disjoint V(D) ({x, y} : Set V)) (hJD : V(J.chord) ∩ V(D) ⊆ {e}) :
+    Disjoint V(J.arm) V(D) := by
+  apply Set.disjoint_left.mpr
+  intro w hwA hwD
+  have hwe : w ≠ e := fun h => Set.disjoint_left.mp J.disjoint_chord he (h ▸ hwA)
+  have hde : d ≠ e := by
+    rintro rfl
+    exact hd.1.2 ((pair_comm J.left J.right) ▸ J.bump.2 ⟨he, hd.1.1⟩)
+  obtain ⟨T, hTD, _, hT⟩ := hD.exists_subpath hD.left_mem hwD
+  have hJT : Disjoint V(J.chord) V(T) := by
+    apply Set.disjoint_left.mpr
+    intro v hvJ hvT
+    have hv : v = e := hJD ⟨hvJ, hTD.vertexSet_mono hvT⟩
+    subst v
+    exact (GM16.subpath_inter_ends_subset hD hT hTD ⟨hvT, Or.inr rfl⟩).elim
+      (fun h => hde h.symm) (fun h => hwe h.symm)
+  exact Set.disjoint_left.mp
+    (J.arm_disjoint_path_of_outside_endpoint hcover hT hd (hDxy.mono_left hTD.vertexSet_mono) hJT)
+    hwA hT.right_mem
+
+private theorem ExteriorFanJump.extend_chord_or_touch {x y a b : V} {F : Set V}
+    (J : ExteriorFanJump S x y a b F) (K : ExteriorFanJump S y x a b F)
+    (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+    {d e q r : V} (hD : IsGraphPathWithEnds S.G K.chord d e)
+    (hDb : V(K.chord) ∩ S.Ω.bar ⊆ {d, e})
+    (hJ : IsGraphPathWithEnds S.G J.chord q r) (hq : q ∈ S.Ω.bar) (hr : r ∈ S.Ω.bar)
+    (hJb : V(J.chord) ∩ S.Ω.bar ⊆ {q, r})
+    (hd : d ∈ S.Ω.interval J.right J.left) (hMeet : (V(K.chord) ∩ V(J.chord)).Nonempty) :
+    (∃ C, IsBump S C d r ∧ Disjoint V(C) V(J.arm) ∧ V(C) ⊆ V(J.chord) ∪ V(K.chord)) ∨
+      (e = q ∧ V(K.chord) ∩ V(J.chord) = {q}) := by
+  have hdJ : d ∉ V(J.chord) := by
+    intro hm
+    exact hd.1.2 ((pair_comm J.left J.right) ▸ J.bump.2 ⟨hm, hd.1.1⟩)
+  obtain ⟨z, hz, R, hRK, hR, hRv, _⟩ := hD.exists_first_hit hMeet
+  have hRS := hR.mono hD.le
+  have hRd : Disjoint V(J.arm) V(R) :=
+    J.arm_disjoint_path_to_chord hcover hRS hd hz.2
+      (((pair_comm y x) ▸ K.chord_avoids_hubs : Disjoint V(K.chord) ({x, y} : Set V)).mono_left
+        hRK.vertexSet_mono) (by rw [inter_comm, hRv])
+  by_cases hzq : z = q
+  · subst q
+    have hez : e = z := (hDb ⟨hz.1, hq⟩).elim
+      (fun he => (hdJ (he ▸ hz.2)).elim) Eq.symm
+    have hEq : R = K.chord :=
+      ((hez.symm ▸ hD : IsGraphPathWithEnds S.G K.chord d z).eq_of_le_of_same_ends hRS hRK)
+    exact Or.inr ⟨hez, hEq ▸ hRv⟩
+  obtain ⟨T, hTJ, _, hT⟩ := hJ.exists_subpath hz.2 hJ.right_mem
+  have hRT : V(R) ∩ V(T) = {z} := by
+    refine ((inter_subset_inter_right _ hTJ.vertexSet_mono).trans_eq hRv).antisymm ?_
+    rintro w rfl
+    exact ⟨hRS.right_mem, hT.left_mem⟩
+  let C := subgraphUnion S.G R T
+  have hV : V(C) = V(R) ∪ V(T) := vertexSet_subgraphUnion _ _ _
+  have hCv : V(C) ⊆ V(J.chord) ∪ V(K.chord) :=
+    hV.symm ▸ union_subset (hRK.vertexSet_mono.trans subset_union_right)
+      (hTJ.vertexSet_mono.trans subset_union_left)
+  have hCr : Disjoint V(C) V(J.arm) := hV.symm ▸ disjoint_union_left.mpr
+    ⟨hRd.symm, J.disjoint_chord.mono_left hTJ.vertexSet_mono⟩
+  refine Or.inl ⟨C, ⟨⟨hRS.subgraphUnion hT hRT, fun he => hdJ (he.symm ▸ hJ.right_mem), hd.1.1, hr⟩,
+    ?_⟩, hCr, hCv⟩
+  rw [hV]
+  rintro w ⟨(hw | hw), hwb⟩
+  · rcases GM16.subpath_inter_ends_subset hD hRS hRK ⟨hw, hDb ⟨hRK.vertexSet_mono hw, hwb⟩⟩
+      with he | he
+    · exact Or.inl he
+    · have hze := hJb ⟨hz.2, he ▸ hwb⟩
+      exact Or.inr (he.trans (hze.resolve_left hzq))
+  · rcases hJb ⟨hTJ.vertexSet_mono hw, hwb⟩ with he | he
+    · rcases GM16.subpath_inter_ends_subset hJ hT hTJ ⟨hw, Or.inl he⟩ with he' | he'
+      · exact (hzq (he'.symm.trans he)).elim
+      · exact Or.inr he'
+    · exact Or.inr he
 
 private theorem ExteriorFanJump.arm_interior_disjoint {x y a b : V} {F K : Set V}
     (J : ExteriorFanJump S x y a b F) (hK : Disjoint V(J.arm) K) :
@@ -474,9 +561,395 @@ theorem hasTurtle_of_disjoint_exterior_fan_jumps {x y a b : V} {u v : Fin 4 → 
     exact finish (swap_fan h) hy hx (fun A B h => (pair_comm x y) ▸ hcover A B h)
       (K.restrict hF.subset) (J.restrict hF.subset) hJK.symm hfan' hl
 
+/-- When the two exterior chords meet in a connected subgraph off the
+boundary, their exterior prefixes and the common subgraph supply one neck.
+In particular this applies to a single internal point of intersection. -/
+theorem hasTurtle_of_connected_exterior_chord_intersection {x y a b : V} {u v : Fin 4 → V}
+    {P Q : Fin 4 → Graph V E} (h : IsFan S x y u v P Q)
+    (hx : x ∉ S.Ω.bar) (hy : y ∉ S.Ω.bar)
+    (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+    (J : ExteriorFanJump S x y a b (⋃ j, V(P j) ∪ V(Q j)))
+    (K : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j)))
+    (hconn : IsGraphConnected (subgraphInter S.G J.chord K.chord))
+    (hinterior : Disjoint (V(J.chord) ∩ V(K.chord)) S.Ω.bar)
+    (hfan : S.Ω.IsClockwiseSeq [a, u 0, v 1, u 2, v 3, b]) : HasTurtle S := by
+  classical
+  let F := ⋃ j, V(P j) ∪ V(Q j)
+  let I := subgraphInter S.G J.chord K.chord
+  have hIV : V(I) = V(J.chord) ∩ V(K.chord) := vertexSet_subgraphInter _ _ _
+  have hIne : (V(J.chord) ∩ V(K.chord)).Nonempty := hIV ▸ hconn.1
+  obtain ⟨n, t, ht, hbar, hzero⟩ := clockwise_enum_from (hfan.2.1 a (by simp))
+  let rank (w : V) : Fin (n + 1) := if hw : w ∈ S.Ω.bar then
+    (show w ∈ range t from hbar.symm ▸ hw).choose else 0
+  have at_rank {w : V} (hw : w ∈ S.Ω.bar) : t (rank w) = w := by
+    unfold rank
+    rw [dite_eq_left hw]
+    exact (show w ∈ range t from hbar.symm ▸ hw).choose_spec
+  have step {p q : V} (ho : S.Ω.IsClockwise3 a p q) : rank p < rank q := by
+    apply zero_index_clockwise_lt ht
+    rwa [hzero, at_rank (ho.2.1 _ (by simp)), at_rank (ho.2.1 _ (by simp))]
+  have between {p q r : V} (hp : p ∈ S.Ω.bar) (hq : q ∈ S.Ω.bar) (hr : r ∈ S.Ω.bar)
+      (hpq : rank p < rank q) (hqr : rank q < rank r) : q ∈ S.Ω.interval p r := by
+    have hm := (mem_interval_iff_indices ht (hpq.trans hqr)).mpr ⟨hpq, hqr⟩
+    rwa [at_rank hp, at_rank hq, at_rank hr] at hm
+  have jump_ranks {x y : V} (D : ExteriorFanJump S x y a b F) :
+      rank b < rank D.left ∧ rank D.left < rank D.foot ∧ rank D.foot < rank D.right := by
+    have ho : S.Ω.IsClockwiseSeq [a, b, D.left, D.foot, D.right] :=
+      D.clockwise.append_comm (L₁ := [b, D.left, D.foot, D.right]) (L₂ := [a])
+    exact ⟨step (ho.sublist (by exterior_sublist)), step (ho.sublist (by exterior_sublist)),
+      step (ho.sublist (by exterior_sublist))⟩
+  have hj := jump_ranks J
+  have hk := jump_ranks K
+  have hbarJ (v : V) (hv : v ∈ [J.left, J.foot, J.right]) : v ∈ S.Ω.bar :=
+    J.clockwise.2.1 _ (List.mem_cons_of_mem _ (List.mem_append_left [a] hv))
+  have hbarK (v : V) (hv : v ∈ [K.left, K.foot, K.right]) : v ∈ S.Ω.bar :=
+    K.clockwise.2.1 _ (List.mem_cons_of_mem _ (List.mem_append_left [a] hv))
+  have ne {p q : V} (hpJ : p ∈ V(J.chord)) (hqK : q ∈ V(K.chord))
+      (hp : p ∈ S.Ω.bar) (hq : q ∈ S.Ω.bar) : rank p ≠ rank q := by
+    intro he
+    have hpq : p = q := by rw [← at_rank hp, ← at_rank hq, he]
+    exact Set.disjoint_left.mp hinterior ⟨hpJ, hpq ▸ hqK⟩ hp
+  have hleft := ne J.bump.1.1.left_mem K.bump.1.1.left_mem J.bump.1.2.2.1 K.bump.1.2.2.1
+  have hright := ne J.bump.1.1.right_mem K.bump.1.1.right_mem J.bump.1.2.2.2 K.bump.1.2.2.2
+  have hxy (A B : Graph V E) (hAB : S.IsCross A B) :
+      ((V(A) ∪ V(B)) ∩ ({y, x} : Set V)).Nonempty := pair_comm x y ▸ hcover _ _ hAB
+  let W := V(J.chord) ∪ V(K.chord)
+  let Arms := V(J.arm) ∪ V(K.arm)
+  have exteriorPrefix {x y d e : V} (A : ExteriorFanJump S x y a b F) (B : ExteriorFanJump S y x a b F)
+      (hc : ∀ X Y, S.IsCross X Y → ((V(X) ∪ V(Y)) ∩ ({y, x} : Set V)).Nonempty)
+      (hD : IsGraphPathWithEnds S.G A.chord d e) (hDb : V(A.chord) ∩ S.Ω.bar ⊆ {d, e})
+      (hd : d ∈ S.Ω.interval B.right B.left)
+      (hn : (V(A.chord) ∩ V(B.chord)).Nonempty) :
+      ∃ z ∈ V(A.chord) ∩ V(B.chord), ∃ R : Graph V E,
+        IsGraphPathWithEnds S.G R d z ∧ R ≤ A.chord ∧
+        Disjoint V(R) (V(A.arm) ∪ V(B.arm)) ∧ V(R) ∩ S.Ω.bar ⊆ {d, z} := by
+    obtain ⟨z, hz, R, hRA, hR, hRb, _⟩ := hD.exists_first_hit hn
+    refine ⟨z, hz, R, hR.mono hD.le, hRA,
+      disjoint_union_right.mpr ⟨A.disjoint_chord.mono_left hRA.vertexSet_mono, ?_⟩, ?_⟩
+    · apply Disjoint.symm
+      apply B.arm_disjoint_path_to_chord hc (hR.mono hD.le) hd hz.2
+        (((pair_comm x y) ▸ A.chord_avoids_hubs : Disjoint V(A.chord) ({y, x} : Set V)).mono_left
+          hRA.vertexSet_mono)
+      rw [inter_comm, hRb]
+    · rintro w ⟨hwR, hw⟩
+      exact GM16.subpath_inter_ends_subset hD (hR.mono hD.le) hRA
+        ⟨hwR, hDb ⟨hRA.vertexSet_mono hwR, hw⟩⟩
+  have select_left : ∃ l ∈ S.Ω.bar, rank b < rank l ∧ rank l < rank J.foot ∧ rank l < rank K.foot ∧
+      ∃ z ∈ V(I), ∃ R : Graph V E, IsGraphPathWithEnds S.G R l z ∧
+        V(R) ⊆ W ∧ Disjoint V(R) Arms ∧ V(R) ∩ S.Ω.bar ⊆ {l, z} := by
+    rcases lt_or_gt_of_ne hleft with hl | hl
+    · have hgap := between J.bump.1.2.2.1 K.bump.1.2.2.1 K.bump.1.2.2.2 hl (hk.2.1.trans hk.2.2)
+      obtain ⟨z, hz, R, hR, hRJ, hdis, hbd⟩ := exteriorPrefix J K hxy J.bump.1.1 J.bump.2
+        (S.Ω.mem_interval_rotate_right hgap) hIne
+      exact ⟨J.left, J.bump.1.2.2.1, hj.1, hj.2.1, hl.trans hk.2.1, z, hIV.symm ▸ hz, R, hR,
+        hRJ.vertexSet_mono.trans subset_union_left, hdis, hbd⟩
+    · have hgap := between K.bump.1.2.2.1 J.bump.1.2.2.1 J.bump.1.2.2.2 hl (hj.2.1.trans hj.2.2)
+      obtain ⟨z, hz, R, hR, hRK, hdis, hbd⟩ := exteriorPrefix K J hcover K.bump.1.1 K.bump.2
+        (S.Ω.mem_interval_rotate_right hgap) (inter_comm _ _ ▸ hIne)
+      exact ⟨K.left, K.bump.1.2.2.1, hk.1, hl.trans hj.2.1, hk.2.1, z,
+        hIV.symm ▸ ⟨hz.2, hz.1⟩, R, hR, hRK.vertexSet_mono.trans subset_union_right,
+        by simpa only [Arms, union_comm (V(K.arm)) (V(J.arm))] using hdis, hbd⟩
+  have select_right : ∃ r ∈ S.Ω.bar, rank J.foot < rank r ∧ rank K.foot < rank r ∧
+      ∃ z ∈ V(I), ∃ R : Graph V E, IsGraphPathWithEnds S.G R r z ∧
+        V(R) ⊆ W ∧ Disjoint V(R) Arms ∧ V(R) ∩ S.Ω.bar ⊆ {r, z} := by
+    rcases lt_or_gt_of_ne hright with hr | hr
+    · have hgap := between J.bump.1.2.2.1 J.bump.1.2.2.2 K.bump.1.2.2.2 (hj.2.1.trans hj.2.2) hr
+      obtain ⟨z, hz, R, hR, hRK, hdis, hbd⟩ := exteriorPrefix K J hcover K.bump.1.1.symm
+        (K.bump.2.trans (pair_comm _ _).subset) (S.Ω.mem_interval_rotate_left hgap)
+        (inter_comm _ _ ▸ hIne)
+      exact ⟨K.right, K.bump.1.2.2.2, hj.2.2.trans hr, hk.2.2, z, hIV.symm ▸ ⟨hz.2, hz.1⟩, R, hR,
+        hRK.vertexSet_mono.trans subset_union_right, by simpa only [Arms, union_comm (V(K.arm)) (V(J.arm))] using hdis, hbd⟩
+    · have hgap := between K.bump.1.2.2.1 K.bump.1.2.2.2 J.bump.1.2.2.2 (hk.2.1.trans hk.2.2) hr
+      obtain ⟨z, hz, R, hR, hRJ, hdis, hbd⟩ := exteriorPrefix J K hxy J.bump.1.1.symm
+        (J.bump.2.trans (pair_comm _ _).subset) (S.Ω.mem_interval_rotate_left hgap) hIne
+      exact ⟨J.right, J.bump.1.2.2.2, hj.2.2, hk.2.2.trans hr, z, hIV.symm ▸ hz, R, hR,
+        hRJ.vertexSet_mono.trans subset_union_left, hdis, hbd⟩
+  obtain ⟨l, hl, hbl, hlj, hlk, z, hz, L, hL, hLW, hLA, hLbar⟩ := select_left
+  obtain ⟨r, hr, hjr, hkr, w, hw, R, hR, hRW, hRA, hRbar⟩ := select_right
+  have hi : I ≤ S.G := (subgraphInter_le_left J.bump.1.1.le K.bump.1.1.le).trans J.bump.1.1.le
+  let A := subgraphUnion S.G L I
+  let B := subgraphUnion S.G A R
+  have hAle : A ≤ S.G := subgraphUnion_le hL.le hi
+  have hBle : B ≤ S.G := subgraphUnion_le hAle hR.le
+  have hA : IsGraphConnected A := isGraphConnected_subgraphUnion hL.le hi
+    hL.isGraphConnected hconn ⟨z, hL.right_mem, hz⟩
+  have hB : IsGraphConnected B := isGraphConnected_subgraphUnion hAle hR.le hA
+    hR.isGraphConnected ⟨w, Or.inr hw, hR.right_mem⟩
+  obtain ⟨Wlr⟩ := hB.2 l (Or.inl (Or.inl hL.left_mem)) r (Or.inr hR.left_mem)
+  obtain ⟨N, hN, _, _⟩ := exists_isGraphPathWithEnds_of_walk Wlr
+  have hNV : V(N) ⊆ (V(L) ∪ V(I)) ∪ V(R) := hN.le.vertexSet_mono
+  have hNbar : V(N) ∩ S.Ω.bar ⊆ {l, r} := by
+    rintro p ⟨hp, hb⟩
+    rcases hNV hp with (hp | hp) | hp
+    · rcases hLbar ⟨hp, hb⟩ with he | he
+      · exact Or.inl he
+      · exact (Set.disjoint_left.mp hinterior (hIV ▸ hz) (he ▸ hb)).elim
+    · exact (Set.disjoint_left.mp hinterior (hIV ▸ hp) hb).elim
+    · rcases hRbar ⟨hp, hb⟩ with he | he
+      · exact Or.inr he
+      · exact (Set.disjoint_left.mp hinterior (hIV ▸ hw) (he ▸ hb)).elim
+  have hNW : V(N) ⊆ W := hNV.trans
+    (union_subset (union_subset hLW (hIV.symm ▸ inter_subset_left.trans subset_union_left)) hRW)
+  have hNA : Disjoint V(N) Arms := by
+    have hIA : Disjoint V(I) Arms := disjoint_union_right.mpr
+      ⟨J.disjoint_chord.mono_left (hIV.symm ▸ inter_subset_left),
+        K.disjoint_chord.mono_left (hIV.symm ▸ inter_subset_right)⟩
+    exact (disjoint_union_left.mpr ⟨disjoint_union_left.mpr ⟨hLA, hIA⟩, hRA⟩).mono_left hNV
+  have hNF : Disjoint V(N) F := (disjoint_union_left.mpr
+    ⟨J.avoids_fan.mono_left subset_union_left, K.avoids_fan.mono_left subset_union_left⟩).mono_left hNW
+  have h₀₁ := step (hfan.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (u 0) (v 1))
+  have h₁₂ := step (hfan.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (v 1) (u 2))
+  have h₂₃ := step (hfan.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (u 2) (v 3))
+  have h₃b := step (hfan.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (v 3) b)
+  let T : List V := [u 0, v 1, u 2, v 3, l, r]
+  have horder : T.Pairwise (fun p q => rank p < rank q) := by
+    apply List.IsChain.pairwise
+    simp only [T, List.isChain_cons_cons, List.isChain_singleton, and_true]
+    exact ⟨h₀₁, h₁₂, h₂₃, h₃b.trans hbl, hlj.trans hjr⟩
+  have hT (p : V) (hp : p ∈ T) : p ∈ S.Ω.bar := by
+    simp only [T, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
+    exacts [hfan.2.1 _ (by simp), hfan.2.1 _ (by simp), hfan.2.1 _ (by simp),
+      hfan.2.1 _ (by simp), hl, hr]
+  let f (i : Fin T.length) := rank (T.get i)
+  have hf : StrictMono f := fun i j hij => List.pairwise_iff_getElem.mp horder _ _ i.isLt j.isLt hij
+  have hf' (i : Fin T.length) : t (f i) = T.get i := at_rank (hT _ (List.get_mem T i))
+  have ho : S.Ω.IsClockwiseSeq T := by
+    simpa only [Function.comp_def, hf', List.ofFn_get] using clockwise_sublist_of_strictMono ht hf
+  have hlr : l ≠ r := fun he => (hlj.trans hjr).ne (congrArg rank he)
+  exact hasTurtle_of_fan_with_exterior_bump_and_two_arms h hx hy ho
+    ⟨⟨hN.mono hBle, hlr, hl, hr⟩, hNbar⟩ hNF
+    (between hl (hbarJ _ (by simp)) hr hlj hjr) (between hl (hbarK _ (by simp)) hr hlk hkr)
+    J.arm_path.symm K.arm_path.symm
+    (J.arm_interior_disjoint (disjoint_union_right.mp hNA).1.symm)
+    (K.arm_interior_disjoint (disjoint_union_right.mp hNA).2.symm)
+
+/-- An intersection permits extending the two chords to common boundary
+ends while keeping the two hub arms. A single meeting at the boundary
+between the two intervals gives a split neck instead. -/
+theorem hasTurtle_or_common_exterior_jump_ends {x y a b : V} {u v : Fin 4 → V}
+    {P Q : Fin 4 → Graph V E} (h : IsFan S x y u v P Q)
+    (hx : x ∉ S.Ω.bar) (hy : y ∉ S.Ω.bar)
+    (hcover : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+    (J : ExteriorFanJump S x y a b (⋃ j, V(P j) ∪ V(Q j)))
+    (K : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j)))
+    (hMeet : (V(J.chord) ∩ V(K.chord)).Nonempty)
+    (hfan : S.Ω.IsClockwiseSeq [a, u 0, v 1, u 2, v 3, b])
+    (hfan' : S.Ω.IsClockwiseSeq [a, v 0, u 1, v 2, u 3, b]) :
+    HasTurtle S ∨ ∃ (J' : ExteriorFanJump S x y a b (⋃ j, V(P j) ∪ V(Q j)))
+      (K' : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j))),
+      J'.left = K'.left ∧ J'.right = K'.right ∧ J'.chord ≠ K'.chord := by
+  classical
+  obtain ⟨n, t, ht, hbar, hzero⟩ := clockwise_enum_from (hfan.2.1 a (by simp))
+  let rank (w : V) : Fin (n + 1) := if hw : w ∈ S.Ω.bar then
+    (show w ∈ range t from hbar.symm ▸ hw).choose else 0
+  have at_rank {w : V} (hw : w ∈ S.Ω.bar) : t (rank w) = w := by
+    unfold rank
+    rw [dite_eq_left hw]
+    exact (show w ∈ range t from hbar.symm ▸ hw).choose_spec
+  have inj {p q : V} (hp : p ∈ S.Ω.bar) (hq : q ∈ S.Ω.bar) (he : rank p = rank q) : p = q := by
+    rw [← at_rank hp, ← at_rank hq, he]
+  have step {p q : V} (ho : S.Ω.IsClockwise3 a p q) : rank p < rank q := by
+    apply zero_index_clockwise_lt ht
+    rwa [hzero, at_rank (ho.2.1 _ (by simp)), at_rank (ho.2.1 _ (by simp))]
+  have between {p q r : V} (hp : p ∈ S.Ω.bar) (hq : q ∈ S.Ω.bar) (hr : r ∈ S.Ω.bar)
+      (hpq : rank p < rank q) (hqr : rank q < rank r) : q ∈ S.Ω.interval p r := by
+    have hm := (mem_interval_iff_indices ht (hpq.trans hqr)).mpr ⟨hpq, hqr⟩
+    rwa [at_rank hp, at_rank hq, at_rank hr] at hm
+  have clock {L : List V} (hL : ∀ w ∈ L, w ∈ S.Ω.bar)
+      (ho : L.Pairwise (fun p q => rank p < rank q)) : S.Ω.IsClockwiseSeq L := by
+    let f (i : Fin L.length) := rank (L.get i)
+    have hf : StrictMono f := fun i j hij => List.pairwise_iff_getElem.mp ho _ _ i.isLt j.isLt hij
+    have hv (i : Fin L.length) : t (f i) = L.get i := at_rank (hL _ (List.get_mem L i))
+    simpa only [Function.comp_def, hv, List.ofFn_get] using clockwise_sublist_of_strictMono ht hf
+  have ranks {x y : V} {F : Set V} (D : ExteriorFanJump S x y a b F) :
+      rank b < rank D.left ∧ rank D.left < rank D.foot ∧ rank D.foot < rank D.right := by
+    have ho : S.Ω.IsClockwiseSeq [a, b, D.left, D.foot, D.right] :=
+      D.clockwise.append_comm (L₁ := [b, D.left, D.foot, D.right]) (L₂ := [a])
+    exact ⟨step (ho.sublist (by exterior_sublist)), step (ho.sublist (by exterior_sublist)),
+      step (ho.sublist (by exterior_sublist))⟩
+  have foot_bar {x y : V} {F : Set V} (D : ExteriorFanJump S x y a b F) : D.foot ∈ S.Ω.bar :=
+    D.clockwise.2.1 _ (by simp)
+  have ha := hfan.2.1 a (by simp)
+  have hb := hfan.2.1 b (by simp)
+  have hzero' : rank a = 0 := (List.nodup_ofFn.mp ht.1) ((at_rank ha).trans hzero.symm)
+  have hab : rank a < rank b := by
+    rw [hzero']
+    exact lt_of_le_of_ne (Fin.zero_le _) (fun he => by
+      have he' := inj ha hb (hzero'.trans he)
+      exact (List.nodup_cons.mp hfan.1).1 (he' ▸ List.mem_cons_of_mem _ (by simp) :
+        a ∈ [u 0, v 1, u 2, v 3, b]))
+  have update {x y : V} {F : Set V} (A : ExteriorFanJump S x y a b F) (B : ExteriorFanJump S y x a b F)
+      {C : Graph V E} {l r : V} (hC : IsBump S C l r) (hCA : Disjoint V(C) V(A.arm))
+      (hCv : V(C) ⊆ V(A.chord) ∪ V(B.chord))
+      (hbl : rank b < rank l) (hlf : rank l < rank A.foot) (hfr : rank A.foot < rank r) :
+      ∃ A' : ExteriorFanJump S x y a b F, A'.left = l ∧ A'.right = r ∧ A'.chord = C := by
+    have ho : S.Ω.IsClockwiseSeq [a, b, l, A.foot, r] := by
+      apply clock
+      · intro w hw
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+        rcases hw with rfl | rfl | rfl | rfl | rfl
+        exacts [ha, hb, hC.1.2.2.1, foot_bar A, hC.1.2.2.2]
+      · apply List.IsChain.pairwise
+        simpa only [List.isChain_cons_cons, List.isChain_singleton, and_true] using
+          And.intro hab (And.intro hbl (And.intro hlf hfr))
+    let A' : ExteriorFanJump S x y a b F :=
+      { A with
+        left := l
+        right := r
+        chord := C
+        bump := hC
+        clockwise := ho.append_comm (L₁ := [a]) (L₂ := [b, l, A.foot, r])
+        disjoint_chord := hCA
+        avoids_other_hub := ?_
+        avoids_fan := ?_ }
+    refine ⟨A', rfl, rfl, rfl⟩
+    · rintro (hyC | hyA)
+      · have hy' : Disjoint (V(A.chord) ∪ V(B.chord)) ({x, y} : Set V) := disjoint_union_left.mpr
+          ⟨A.chord_avoids_hubs, pair_comm y x ▸ B.chord_avoids_hubs⟩
+        exact Set.disjoint_left.mp hy' (hCv hyC) (Or.inr rfl)
+      · exact A.avoids_other_hub (Or.inr hyA)
+    · apply disjoint_union_left.mpr
+      exact ⟨(disjoint_union_left.mpr ⟨A.avoids_fan.mono_left subset_union_left,
+        B.avoids_fan.mono_left subset_union_left⟩).mono_left hCv,
+        A.avoids_fan.mono_left subset_union_right⟩
+  have place {u v : Fin 4 → V} {L : List V}
+      (hf : S.Ω.IsClockwiseSeq [a, u 0, v 1, u 2, v 3, b])
+      (hL : ∀ w ∈ L, w ∈ S.Ω.bar) (ho : L.IsChain (fun p q => rank p < rank q))
+      (hbL : ∀ w ∈ L, rank b < rank w) :
+      S.Ω.IsClockwiseSeq ([u 0, v 1, u 2, v 3] ++ L) := by
+    apply clock
+    · intro w hw
+      rcases List.mem_append.mp hw with hw | hw
+      · exact hf.2.1 _ (List.mem_cons_of_mem _ (List.mem_append_left [b] hw))
+      · exact hL _ hw
+    · apply List.IsChain.pairwise
+      have h₀₁ := step (hf.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (u 0) (v 1))
+      have h₁₂ := step (hf.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (v 1) (u 2))
+      have h₂₃ := step (hf.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (u 2) (v 3))
+      have h₃b := step (hf.sublist (by exterior_sublist) : S.Ω.IsClockwise3 a (v 3) b)
+      cases L with
+      | nil =>
+        simpa only [List.append_nil, List.isChain_cons_cons, List.isChain_singleton, and_true] using
+          And.intro h₀₁ (And.intro h₁₂ h₂₃)
+      | cons w L =>
+        exact List.isChain_cons_cons.mpr ⟨h₀₁, List.isChain_cons_cons.mpr ⟨h₁₂,
+          List.isChain_cons_cons.mpr ⟨h₂₃, List.isChain_cons_cons.mpr ⟨h₃b.trans (hbL _ (by simp)), ho⟩⟩⟩⟩
+  have leftward {x y : V} {u v : Fin 4 → V} {P Q : Fin 4 → Graph V E}
+      (h : IsFan S x y u v P Q) (hx : x ∉ S.Ω.bar) (hy : y ∉ S.Ω.bar)
+      (hc : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+      (A : ExteriorFanJump S x y a b (⋃ j, V(P j) ∪ V(Q j)))
+      (B : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j)))
+      (hm : (V(A.chord) ∩ V(B.chord)).Nonempty) (hl : rank A.left < rank B.left)
+      (hf : S.Ω.IsClockwiseSeq [a, u 0, v 1, u 2, v 3, b]) :
+      HasTurtle S ∨ ∃ B' : ExteriorFanJump S y x a b (⋃ j, V(P j) ∪ V(Q j)),
+        B'.left = A.left ∧ B'.right = B.right := by
+    have hA := ranks A
+    have hB := ranks B
+    have al := A.bump.1.2.2.1
+    have ar := A.bump.1.2.2.2
+    have bl := B.bump.1.2.2.1
+    have br := B.bump.1.2.2.2
+    have hd := S.Ω.mem_interval_rotate_right (between al bl br hl (hB.2.1.trans hB.2.2))
+    have hc' (U W : Graph V E) (hUV : S.IsCross U W) :
+      ((V(U) ∪ V(W)) ∩ ({y, x} : Set V)).Nonempty := pair_comm x y ▸ hc _ _ hUV
+    rcases B.extend_chord_or_touch A hc' A.bump.1.1 A.bump.2 B.bump.1.1 bl br B.bump.2 hd hm with
+      ⟨C, hC, hCA, hCv⟩ | ⟨he, hi⟩
+    · obtain ⟨B', hl', hr', _⟩ := update B A hC hCA hCv hA.1 (hl.trans hB.2.1) hB.2.2
+      exact Or.inr ⟨B', hl', hr'⟩
+    · have hgap := between al ar br (hA.2.1.trans hA.2.2) (he ▸ hB.2.1.trans hB.2.2)
+      have hd' : B.right ∈ S.Ω.interval A.right A.left := S.Ω.mem_interval_rotate_left hgap
+      have hAd : Disjoint V(A.arm) V(B.chord) :=
+        A.arm_disjoint_path_to_chord hc B.bump.1.1.symm hd'
+          (he ▸ A.bump.1.1.right_mem)
+          (pair_comm y x ▸ B.chord_avoids_hubs) (hi ▸ subset_rfl)
+      have hBd : Disjoint V(B.arm) V(A.chord) :=
+        B.arm_disjoint_path_to_chord hc' A.bump.1.1 hd (he.symm ▸ B.bump.1.1.left_mem)
+          (pair_comm x y ▸ A.chord_avoids_hubs) (by rw [inter_comm, hi, he])
+      have ho : S.Ω.IsClockwiseSeq [u 0, v 1, u 2, v 3, A.left, A.foot, A.right, B.foot, B.right] := by
+        apply place (L := [A.left, A.foot, A.right, B.foot, B.right]) hf
+        · intro w hw
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+          rcases hw with rfl | rfl | rfl | rfl | rfl
+          exacts [al, foot_bar A, ar, foot_bar B, br]
+        · simpa only [List.isChain_cons_cons, List.isChain_singleton, and_true] using
+            And.intro hA.2.1 (And.intro hA.2.2
+              (And.intro (show rank A.right < rank B.foot from he ▸ hB.2.1) hB.2.2))
+        · intro w hw
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+          rcases hw with rfl | rfl | rfl | rfl | rfl
+          exacts [hA.1, hA.1.trans hA.2.1, hA.1.trans (hA.2.1.trans hA.2.2),
+            hB.1.trans hB.2.1, hB.1.trans (hB.2.1.trans hB.2.2)]
+      left
+      apply hasTurtle_of_fan_with_jumps_at_common_end h hx hy ho A.bump (he.symm ▸ B.bump)
+        (by rw [hi, he])
+        (disjoint_union_left.mpr ⟨A.avoids_fan.mono_left subset_union_left,
+          B.avoids_fan.mono_left subset_union_left⟩) A.arm_path.symm B.arm_path.symm
+      · exact A.arm_interior_disjoint (disjoint_union_right.mpr ⟨A.disjoint_chord.symm, hAd⟩)
+      · exact B.arm_interior_disjoint (disjoint_union_right.mpr ⟨hBd, B.disjoint_chord.symm⟩)
+  have rightward {x y : V} {F : Set V}
+      (hc : ∀ A B, S.IsCross A B → ((V(A) ∪ V(B)) ∩ ({x, y} : Set V)).Nonempty)
+      (A : ExteriorFanJump S x y a b F) (B : ExteriorFanJump S y x a b F)
+      (hl : A.left = B.left) (hr : rank B.right < rank A.right) :
+      ∃ B' : ExteriorFanJump S y x a b F, B'.left = A.left ∧ B'.right = A.right := by
+    have hA := ranks A
+    have hB := ranks B
+    have hd := S.Ω.mem_interval_rotate_left (between B.bump.1.2.2.1 B.bump.1.2.2.2 A.bump.1.2.2.2
+      (hB.2.1.trans hB.2.2) hr)
+    have hm : (V(A.chord) ∩ V(B.chord)).Nonempty :=
+      ⟨A.left, A.bump.1.1.left_mem, hl.symm ▸ B.bump.1.1.left_mem⟩
+    rcases B.extend_chord_or_touch A (fun U V hUV => pair_comm x y ▸ hc U V hUV)
+      A.bump.1.1.symm (A.bump.2.trans (pair_comm _ _).subset)
+      B.bump.1.1.symm B.bump.1.2.2.2 B.bump.1.2.2.1 (B.bump.2.trans (pair_comm _ _).subset)
+      hd hm with ⟨C, hC, hCA, hCv⟩ | ⟨he, _⟩
+    · have hC' : IsBump S C B.left A.right :=
+        ⟨Society.IsOmegaPathWithEnds.symm S hC.1, hC.2.trans (pair_comm _ _).subset⟩
+      obtain ⟨B', hl', hr', _⟩ := update B A hC' hCA hCv hB.1 hB.2.1 (hB.2.2.trans hr)
+      exact ⟨B', hl'.trans hl.symm, hr'⟩
+    · exact (B.bump.1.2.1 (hl.symm.trans he)).elim
+  have hc' (U W : Graph V E) (hUV : S.IsCross U W) :
+      ((V(U) ∪ V(W)) ∩ ({y, x} : Set V)).Nonempty := pair_comm x y ▸ hcover _ _ hUV
+  let F := ⋃ j, V(P j) ∪ V(Q j)
+  obtain hturtle | ⟨A, B, hAB⟩ : HasTurtle S ∨ ∃ (A : ExteriorFanJump S x y a b F)
+      (B : ExteriorFanJump S y x a b F), A.left = B.left := by
+    rcases lt_trichotomy (rank J.left) (rank K.left) with hl | hl | hl
+    · rcases leftward h hx hy hcover J K hMeet hl hfan with ht | ⟨K', hK', _⟩
+      · exact Or.inl ht
+      · exact Or.inr ⟨J, K', hK'.symm⟩
+    · exact Or.inr ⟨J, K, inj J.bump.1.2.2.1 K.bump.1.2.2.1 hl⟩
+    · have he : (⋃ j, V(Q j) ∪ V(P j)) = F := by simp only [F, union_comm]
+      rcases leftward (swap_fan h) hy hx hc' (K.restrict he.subset) (J.restrict he.subset)
+        (inter_comm _ _ ▸ hMeet) hl hfan' with ht | ⟨J', hJ', _⟩
+      · exact Or.inl ht
+      · exact Or.inr ⟨J'.restrict he.symm.subset, K, hJ'⟩
+  · exact Or.inl hturtle
+  obtain ⟨A, B, hl, hr⟩ : ∃ (A : ExteriorFanJump S x y a b F)
+      (B : ExteriorFanJump S y x a b F), A.left = B.left ∧ A.right = B.right := by
+    rcases lt_trichotomy (rank A.right) (rank B.right) with hr | hr | hr
+    · obtain ⟨A', hl', hr'⟩ := rightward hc' B A hAB.symm hr
+      exact ⟨A', B, hl', hr'⟩
+    · exact ⟨A, B, hAB, inj A.bump.1.2.2.2 B.bump.1.2.2.2 hr⟩
+    · obtain ⟨B', hl', hr'⟩ := rightward hcover A B hAB hr
+      exact ⟨A, B', hl'.symm, hr'.symm⟩
+  by_cases hsame : A.chord = B.chord
+  · have hA := ranks A
+    have ho : S.Ω.IsClockwiseSeq [u 0, v 1, u 2, v 3, A.left, A.right] := by
+      apply place (L := [A.left, A.right]) hfan
+      · intro w hw
+        rcases List.mem_cons.mp hw with rfl | hw
+        · exact A.bump.1.2.2.1
+        · simpa only [List.mem_singleton.mp hw] using A.bump.1.2.2.2
+      · simpa only [List.isChain_cons_cons, List.isChain_singleton, and_true] using hA.2.1.trans hA.2.2
+      · intro w hw
+        rcases List.mem_cons.mp hw with rfl | hw
+        · exact hA.1
+        · simpa only [List.mem_singleton.mp hw] using hA.1.trans (hA.2.1.trans hA.2.2)
+    exact Or.inl (hasTurtle_of_common_exterior_chord h hx hy A B hsame hl hr ho)
+  · exact Or.inr ⟨A, B, hl, hr, hsame⟩
+
 /-- In the rural two-hub deletion case, a large interior fan yields a
-classification outcome or two intersecting exterior chords, with a
-clean attachment to a different hub for each chord. -/
+classification outcome or two distinct exterior chords with the same ends.
+Each chord avoids the attachment path to its own hub. -/
 theorem nearlyRural_or_turtle_or_intersecting_exterior_fan_jumps
     {m : ℕ} {x y : V} {u v : Fin m → V} {P Q : Fin m → Graph V E}
     (h : IsFan S x y u v P Q) (hc : S.IsKConnected 6)
@@ -488,23 +961,31 @@ theorem nearlyRural_or_turtle_or_intersecting_exterior_fan_jumps
         S.Ω.IsClockwiseSeq ([a] ++ List.ofFn f ++ [b])) ∧
       ∃ (J : ExteriorFanJump S x y a b (⋃ j, V(P (e j)) ∪ V(Q (e j))))
         (K : ExteriorFanJump S y x a b (⋃ j, V(P (e j)) ∪ V(Q (e j)))),
-        (V(J.chord) ∩ V(K.chord)).Nonempty := by
+        J.left = K.left ∧ J.right = K.right ∧ J.chord ≠ K.chord := by
   rcases nearlyRural_or_two_exterior_fan_jumps (p := 4) h hc hm hx hy hr with
     hnr | ⟨e, a, b, hf, ho, ⟨J⟩, ⟨K⟩⟩
   · exact Or.inl hnr
+  let i : Fin m := ⟨0, by omega⟩
+  have hx' := (h.2.2.1 i).1.le.vertexSet_mono (h.2.2.1 i).1.left_mem
+  have hy' := (h.2.2.1 i).2.1.le.vertexSet_mono (h.2.2.1 i).2.1.left_mem
+  have hcover := (rural_delete_two_iff_hits_crosses hc hx' hy' h.1).mp hr
+  have hfan : S.Ω.IsClockwiseSeq [a, u (e 0), v (e 1), u (e 2), v (e 3), b] := by
+    simpa [List.ofFn_succ] using ho ![u (e 0), v (e 1), u (e 2), v (e 3)] (by
+      intro j
+      fin_cases j <;> simp)
+  have hfan' : S.Ω.IsClockwiseSeq [a, v (e 0), u (e 1), v (e 2), u (e 3), b] := by
+    simpa [List.ofFn_succ] using ho ![v (e 0), u (e 1), v (e 2), u (e 3)] (by
+      intro j
+      fin_cases j <;> simp)
   by_cases hdis : Disjoint V(J.chord) V(K.chord)
-  · let i : Fin m := ⟨0, by omega⟩
-    have hx' := (h.2.2.1 i).1.le.vertexSet_mono (h.2.2.1 i).1.left_mem
-    have hy' := (h.2.2.1 i).2.1.le.vertexSet_mono (h.2.2.1 i).2.1.left_mem
-    have hcover := (rural_delete_two_iff_hits_crosses hc hx' hy' h.1).mp hr
-    have hfan := ho ![u (e 0), v (e 1), u (e 2), v (e 3)] (by
-      intro j
-      fin_cases j <;> simp)
-    have hfan' := ho ![v (e 0), u (e 1), v (e 2), u (e 3)] (by
-      intro j
-      fin_cases j <;> simp)
-    exact Or.inr (Or.inl (hasTurtle_of_disjoint_exterior_fan_jumps hf hx hy hcover J K hdis
-      (by simpa [List.ofFn_succ] using hfan) (by simpa [List.ofFn_succ] using hfan')))
-  · exact Or.inr (Or.inr ⟨e, a, b, hf, ho, J, K, Set.not_disjoint_iff_nonempty_inter.mp hdis⟩)
+  · exact Or.inr (Or.inl (hasTurtle_of_disjoint_exterior_fan_jumps hf hx hy hcover J K hdis hfan hfan'))
+  by_cases hconn : IsGraphConnected (subgraphInter S.G J.chord K.chord) ∧
+      Disjoint (V(J.chord) ∩ V(K.chord)) S.Ω.bar
+  · exact Or.inr (Or.inl (hasTurtle_of_connected_exterior_chord_intersection
+      hf hx hy hcover J K hconn.1 hconn.2 hfan))
+  rcases hasTurtle_or_common_exterior_jump_ends hf hx hy hcover J K
+      (Set.not_disjoint_iff_nonempty_inter.mp hdis) hfan hfan' with ht | hJ
+  · exact Or.inr (Or.inl ht)
+  · exact Or.inr (Or.inr ⟨e, a, b, hf, ho, hJ⟩)
 
 end Paper2.ExtKNTW18
