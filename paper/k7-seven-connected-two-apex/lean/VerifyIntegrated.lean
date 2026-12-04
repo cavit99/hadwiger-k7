@@ -48,10 +48,14 @@ open Paper2 SimpleGraph
 open Lean Elab Command in
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let env ← getEnv
   let mut count : Nat := 0
-  for (name, info) in (← getEnv).constants.toList do
+  for (name, info) in env.constants.toList do
+    let inPaper2Mod := match env.getModuleIdxFor? name with
+      | some idx => (`Paper2).isPrefixOf (env.header.moduleNames[idx.toNat]!)
+      | none => false
     let userName := privateToUserName name
-    if (`Paper2).isPrefixOf userName then
+    if (`Paper2).isPrefixOf userName || inPaper2Mod then
       if let .axiomInfo _ := info then
         throwError "Unexpected axiom declaration {name}"
       for axiomName in ← collectAxioms name do
