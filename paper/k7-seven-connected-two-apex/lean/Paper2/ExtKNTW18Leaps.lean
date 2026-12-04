@@ -37,6 +37,7 @@ public import Paper2.ExtKNTW18Leaps.GapSlide
 public import Paper2.ExtKNTW18Leaps.TriangleCrossElimination
 public import Paper2.ExtKNTW18Leaps.ShortestChain
 public import Paper2.ExtKNTW18Leaps.OuterSource
+public import Paper2.ExtKNTW18Leaps.HighContactStrip
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section

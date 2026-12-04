@@ -2268,6 +2268,37 @@ theorem clockwise_refine_interval_between (Ω : CyclicPerm V)
     simpa only [List.append_assoc] using hfull
   simpa only [List.append_assoc] using hr.append_comm
 
+/-- In four consecutive selected positions of a closed boundary interval,
+the middle two are strict interior positions of the interval. -/
+theorem middle_feet_of_closed_interval_sublist (Ω : CyclicPerm V)
+    {v u a b c d : V} (hv : v ∈ Ω.bar) (hu : u ∈ Ω.bar) (hvu : v ≠ u)
+    (h : [a,b,c,d] <+ [v] ++ Ω.intervalList hv hu ++ [u]) :
+    b ∈ Ω.interval v u ∧ c ∈ Ω.interval v u := by
+  obtain ⟨f, hf⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp h
+  let I := Ω.intervalList hv hu
+  have inner (i : Fin 4) (hi : 0 < i) (hi' : i < 3) :
+      ([v] ++ I ++ [u]).get (f i) ∈ Ω.interval v u := by
+    have hl := f.strictMono hi
+    have hr := f.strictMono hi'
+    have hflen : (f 3).val < ([v] ++ I ++ [u]).length := (f 3).isLt
+    have h₀ : 1 ≤ (f i).val := by
+      change (f 0).val < (f i).val at hl
+      omega
+    have hI : (f i).val - 1 < I.length := by
+      change (f i).val < (f 3).val at hr
+      simp only [List.length_append, List.length_singleton] at hflen
+      omega
+    apply (Ω.mem_intervalList_iff hv hu hvu _).mp
+    have hget : ([v] ++ I ++ [u]).get (f i) = I[(f i).val - 1] := by
+      simp only [List.get_eq_getElem]
+      rw [List.getElem_append_left (by simp only [List.length_append, List.length_singleton]; omega)]
+      exact List.getElem_append_right h₀
+    rw [hget]
+    exact List.getElem_mem hI
+  have hb : b = ([v] ++ I ++ [u]).get (f 1) := hf 1
+  have hc : c = ([v] ++ I ++ [u]).get (f 2) := hf 2
+  exact ⟨hb.symm ▸ inner 1 (by decide) (by decide), hc.symm ▸ inner 2 (by decide) (by decide)⟩
+
 /-- Equal cyclic permutations give equal lists of their open intervals. -/
 theorem intervalList_congr {Ω Ω' : CyclicPerm V} (h : Ω = Ω')
     {a b : V} {ha : a ∈ Ω.bar} {hb : b ∈ Ω.bar}

@@ -3,6 +3,8 @@ module
 public import Paper2.ExtKNTW18Leaps.DiverseLinkage
 public import Paper2.ExtKNTW18Leaps.NearRural
 public import Paper2.ExtKNTW18Leaps.RegionLocalization
+public import Paper2.ExtKNTW18Leaps.MiddleStrip
+public import Paper2.ExtKNTW18Leaps.HighContactStrip
 import Paper2.ExtKNTW18.Triangle
 import GraphMinor.GM09.NestUncrossing
 import GraphMinor.GM09.Section2c
@@ -1573,35 +1575,6 @@ private theorem no_triangle_deleted_outer_cross_of_side_access
         (hz.elim (fun e => Or.inr (Or.inr e)) (fun hz => hz.elim (fun e => Or.inr (Or.inl e)) Or.inl))⟩)
       (sw hQj) (sw hPj) (sw hJH) (sw hJk)
 
-private theorem middle_feet_of_closed_interval_sublist (Ω : CyclicPerm V)
-    {v u a b c d : V} (hv : v ∈ Ω.bar) (hu : u ∈ Ω.bar) (hvu : v ≠ u)
-    (h : [a,b,c,d] <+ [v] ++ Ω.intervalList hv hu ++ [u]) :
-    b ∈ Ω.interval v u ∧ c ∈ Ω.interval v u := by
-  obtain ⟨f, hf⟩ := List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp h
-  let I := Ω.intervalList hv hu
-  have inner (i : Fin 4) (hi : 0 < i) (hi' : i < 3) :
-      ([v] ++ I ++ [u]).get (f i) ∈ Ω.interval v u := by
-    have hl := f.strictMono hi
-    have hr := f.strictMono hi'
-    have hflen : (f 3).val < ([v] ++ I ++ [u]).length := (f 3).isLt
-    have h₀ : 1 ≤ (f i).val := by
-      change (f 0).val < (f i).val at hl
-      omega
-    have hI : (f i).val - 1 < I.length := by
-      change (f i).val < (f 3).val at hr
-      simp only [List.length_append, List.length_singleton] at hflen
-      omega
-    apply (Ω.mem_intervalList_iff hv hu hvu _).mp
-    have hget : ([v] ++ I ++ [u]).get (f i) = I[(f i).val - 1] := by
-      simp only [List.get_eq_getElem]
-      rw [List.getElem_append_left (by simp only [List.length_append, List.length_singleton]; omega)]
-      exact List.getElem_append_right h₀
-    rw [hget]
-    exact List.getElem_mem hI
-  have hb : b = ([v] ++ I ++ [u]).get (f 1) := hf 1
-  have hc : c = ([v] ++ I ++ [u]).get (f 2) := hf 2
-  exact ⟨hb.symm ▸ inner 1 (by decide) (by decide), hc.symm ▸ inner 2 (by decide) (by decide)⟩
-
 /-- An exterior cross with a terminal stub on the bordering bump is
 still excluded after triangle deletion. The two middle feet in the
 closed exterior boundary arc give access to the cross off that bump. -/
@@ -2244,4 +2217,115 @@ theorem Leap.CircuitFrame.Arcs.localize_triangle_deleted_cross_with_end_contact_
       exact (congrArg rim he) ▸ hRim
     exact A.three_inner_bump_contacts_of_triangle_deleted_cross hk hC hs hL hno hnd hG hΩ hT hTbar
       hd hOrb hcross
+
+/-- The middle strips of the triangle-deleted society have no cross
+whose two paths avoid every ordinary bump. -/
+theorem Leap.CircuitFrame.Arcs.no_triangle_deleted_strict_middle_strip_cross
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hC : IsTriangle S.G F.cycle) (hs : S.G.Simple)
+    (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {U T : Society V E} (hG : U.G = S.G.deleteEdges E(F.cycle))
+    (hT : T.G ≤ U.G) (hTbar : S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar)
+    (i : Fin 3)
+    (hRim : T.Ω.IsOrbitList (stripOrbitBetween (fun j : Fin 4 => L.bump j.succ) i.castSucc i.succ))
+    {P Q : Graph V E} (hcross : T.IsCross P Q)
+    (hPord : ∀ j, j ≠ 0 → Disjoint V(P) V(L.path j))
+    (hQord : ∀ j, j ≠ 0 → Disjoint V(Q) V(L.path j)) : False := by
+  obtain ⟨C,hC'⟩ := RimCross.of_cross_in_orbit hT hRim hcross
+  obtain ⟨_, _, _, _, _, hp, hq, _⟩ := hcross
+  have hCsub : V(C.P) ∪ V(C.Q) ⊆ V(T.G) := by
+    rcases hC' with ⟨hP,hQ⟩ | ⟨hP,hQ⟩
+    · exact union_subset (hP.trans hp.1.le).vertexSet_mono (hQ.trans hq.1.le).vertexSet_mono
+    · exact union_subset (hP.trans hq.1.le).vertexSet_mono (hQ.trans hp.1.le).vertexSet_mono
+  have hCdP (j : Fin 5) (hj : j ≠ 0) : Disjoint V(C.P) V(L.path j) :=
+    hC'.elim (fun h => (hPord j hj).mono_left h.1.vertexSet_mono)
+      (fun h => (hQord j hj).mono_left h.1.vertexSet_mono)
+  have hCdQ (j : Fin 5) (hj : j ≠ 0) : Disjoint V(C.Q) V(L.path j) :=
+    hC'.elim (fun h => (hQord j hj).mono_left h.2.vertexSet_mono)
+      (fun h => (hPord j hj).mono_left h.2.vertexSet_mono)
+  have noCrossingBump {B : Graph V E} {a b : V}
+      (hB : IsGraphPathWithEnds U.G B a b) (ha : a ∈ [C.a,C.b,C.c,C.d])
+      (hBord : ∀ j, j ≠ 0 → Disjoint V(B) V(L.path j)) : Disjoint V(B) V(L.path 0) := by
+    have hside := C.strict_middle_foot_sides L i hCdP hCdQ ha
+    have noExposure : ∀ Y a b, Y ≤ S.G.deleteEdges E(F.cycle) → ¬ L.IsExposurePath Y a b :=
+      fun _ _ _ hY => A.no_exposure_after_triangle_deletion (by decide) hC hs hL hno (hnd L) hY
+    refine Set.disjoint_left.mpr fun x hx h0 => ?_
+    obtain ⟨R, hR, _, hR'⟩ := hB.exists_subpath hB.left_mem hx
+    rw [triangle_crossing_cover A hC hL] at h0
+    rcases h0 with h0 | h0
+    · exact A.no_triangle_deleted_path_across_ordinary_bump (by decide) hC hs hL hnd hno noExposure
+        (by decide : (1 : Fin 5) ≠ 0) (hG ▸ hR'.symm)
+        ((hBord 1 (by decide)).mono_left hR.vertexSet_mono) (Or.inl h0) (Or.inr hside.1)
+    · exact A.no_triangle_deleted_path_across_ordinary_bump (by decide) hC hs hL hnd hno noExposure
+        (by decide : Fin.last 4 ≠ 0) (hG ▸ hR')
+        ((hBord (Fin.last 4) (by decide)).mono_left hR.vertexSet_mono) (Or.inr hside.2) (Or.inl h0)
+  have hP₀ := noCrossingBump C.pathP (by simp) hCdP
+  have hQ₀ := noCrossingBump C.pathQ (by simp) hCdQ
+  have hU : U.G ≤ S.G := hG.symm ▸ deleteEdges_le
+  let D : RimCross S.G (stripOrbitBetween (fun j : Fin 4 => L.bump j.succ) i.castSucc i.succ) :=
+    ⟨C.P,C.Q,C.a,C.b,C.c,C.d,C.pathP.mono hU,C.pathQ.mono hU,C.disjoint,C.ordered,C.cleanP,C.cleanQ⟩
+  exact hno (L.obstruction_of_strict_middle_strip_cross i D hRim.1
+    (fun x hx => hRim.2.2.1.symm ▸ hTbar ⟨hx.2,hCsub hx.1⟩)
+    (fun j => if hj : j = 0 then hj.symm ▸ hP₀ else hCdP j hj)
+    (fun j => if hj : j = 0 then hj.symm ▸ hQ₀ else hCdQ j hj))
+
+
+/-- For a length-four leap, a cross surviving triangle deletion has
+three contacts with a bordering bump in an end strip, or at least
+one contact with a bordering bump in a middle strip. -/
+theorem Leap.CircuitFrame.Arcs.localize_triangle_deleted_cross_with_border_contacts
+    {L : Leap S 4} {F : L.CircuitFrame} (A : F.Arcs)
+    (hc : S.IsKConnected 6) (hC : IsTriangle S.G F.cycle) (hs : S.G.Simple)
+    (hL : L.path 0 = A.crossingBump)
+    (hno : ¬ HasSocietyObstruction S) (hnd : ∀ M : Leap S 4, ¬ M.IsDiverse)
+    {U : Society V E} (hG : U.G = S.G.deleteEdges E(F.cycle)) (hΩ : U.Ω = S.Ω)
+    (hnr : ¬ U.IsRuralSociety) :
+    ∃ (i : Fin 5) (T : Society V E) (P Q : Graph V E),
+      T.G ≤ U.G ∧ T.IsKConnected 4 ∧ S.Ω.bar ∩ V(T.G) ⊆ T.Ω.bar ∧
+      T.Ω.IsOrbitList (stripOrbit (fun j : Fin 4 => L.bump j.succ) i) ∧
+      (∀ j : Fin 4, i ≠ j.castSucc → i ≠ j.succ → Disjoint V(T.G) V(L.path j.succ)) ∧
+      T.IsCross P Q ∧
+      ((i = 0 ∧ 3 ≤ ((V(P) ∪ V(Q)) ∩ V(L.path 1)).ncard) ∨
+        (i = Fin.last 4 ∧ 3 ≤ ((V(P) ∪ V(Q)) ∩ V(L.path (Fin.last 4))).ncard) ∨
+        (i ≠ 0 ∧ i ≠ Fin.last 4 ∧ ∃ j : Fin 4, (i = j.castSucc ∨ i = j.succ) ∧
+          ((V(P) ∪ V(Q)) ∩ V(L.path j.succ)).Nonempty)) := by
+  obtain ⟨i,T,P,Q,hT,hTc,hTbar,hRim,hTo,hcross,hout,hin⟩ :=
+    A.localize_triangle_deleted_cross_with_end_contact_bounds (by decide) hc hC hs hL hno hnd hG hΩ hnr
+  refine ⟨i,T,P,Q,hT,hTc,hTbar,hRim,hTo,hcross,?_⟩
+  by_cases h0 : i = 0
+  · exact Or.inl ⟨h0,hout h0⟩
+  by_cases hk : i = Fin.last 4
+  · exact Or.inr (Or.inl ⟨hk,hin hk⟩)
+  refine Or.inr (Or.inr ⟨h0,hk,?_⟩)
+  by_contra! hEmpty
+  obtain ⟨_,_,_,_,_,hP,hQ,_⟩ := (show T.IsCross P Q from hcross)
+  have hRim' : ∃ j : Fin 3, T.Ω.IsOrbitList
+      (stripOrbitBetween (fun r : Fin 4 => L.bump r.succ) j.castSucc j.succ) := by
+    have h0v : i.val ≠ 0 := fun h => h0 (Fin.ext h)
+    have h4v : i.val ≠ 4 := fun h => hk (Fin.ext h)
+    let j : Fin 3 := ⟨i.val - 1, by have := i.isLt; omega⟩
+    have he : (⟨i.val - 1, by have := i.isLt; omega⟩ : Fin 4) = j.castSucc := rfl
+    have he' : (⟨i.val, by have := i.isLt; omega⟩ : Fin 4) = j.succ := by
+      apply Fin.ext
+      change i.val = i.val - 1 + 1
+      omega
+    refine ⟨j,?_⟩
+    rw [stripOrbit, dite_eq_right (by decide : (4 : ℕ) ≠ 0), dite_eq_right h0v, dite_eq_right h4v,
+      he, he'] at hRim
+    exact hRim
+  obtain ⟨j,hj⟩ := hRim'
+  have hDis (r : Fin 5) (hr : r ≠ 0) : Disjoint (V(P) ∪ V(Q)) V(L.path r) := by
+    have hrv : 0 < r.val := Nat.pos_of_ne_zero fun h => hr (Fin.ext h)
+    let l : Fin 4 := ⟨r.val - 1, by have := r.isLt; omega⟩
+    have he : l.succ = r := Fin.ext (by change r.val - 1 + 1 = r.val; omega)
+    rw [← he]
+    by_cases hl : i = l.castSucc ∨ i = l.succ
+    · exact Set.disjoint_iff_inter_eq_empty.mpr (hEmpty l hl)
+    · push Not at hl
+      exact (hTo l hl.1 hl.2).mono_left (union_subset hP.1.le.vertexSet_mono hQ.1.le.vertexSet_mono)
+  exact A.no_triangle_deleted_strict_middle_strip_cross hC hs hL hno hnd hG hT hTbar j hj hcross
+    (fun r hr => (hDis r hr).mono_left subset_union_left)
+    (fun r hr => (hDis r hr).mono_left subset_union_right)
+
 end Paper2.ExtKNTW18Leaps
