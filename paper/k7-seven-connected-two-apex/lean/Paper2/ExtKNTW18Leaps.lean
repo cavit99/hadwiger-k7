@@ -35,6 +35,7 @@ public import Paper2.ExtKNTW18Leaps.FinalOuterExchange
 public import Paper2.ExtKNTW18Leaps.CircuitExchange
 public import Paper2.ExtKNTW18Leaps.GapSlide
 public import Paper2.ExtKNTW18Leaps.TriangleCrossElimination
+public import Paper2.ExtKNTW18Leaps.ShortestChain
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section

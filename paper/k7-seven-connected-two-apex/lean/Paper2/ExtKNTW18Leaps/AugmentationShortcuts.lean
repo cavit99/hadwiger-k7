@@ -56,7 +56,7 @@ private theorem exists_chain {x z y : V} (h : Relation.ReflTransGen R.BridgeBack
         · exact hchain.paths _ hs
       · exact .cons_cons ⟨i, p, q, hpq, rfl, ha⟩ hchain.backwards
 
-private theorem paths_of_chain_shortcut {x y : V} {l m r : List (V × V)} {a b : V × V}
+theorem paths_of_chain_shortcut {x y : V} {l m r : List (V × V)} {a b : V × V}
     (h : R.BridgeChain x y (l ++ (a :: m) ++ (b :: r)))
     (hbridge : R.Bridge a.1 b.2) :
     R.BridgeChain x y (l ++ ((a.1, b.2) :: r)) := by
@@ -84,7 +84,7 @@ private theorem paths_of_chain_shortcut {x y : V} {l m r : List (V × V)} {a b :
     subst q
     exact hchain.2.2 p hp a rfl
 
-private theorem paths_of_chain_back_shortcut {x y : V} {l m r : List (V × V)} {a b : V × V}
+theorem paths_of_chain_back_shortcut {x y : V} {l m r : List (V × V)} {a b : V × V}
     (h : R.BridgeChain x y (l ++ (a :: m) ++ (b :: r)))
     (hback : R.Back a.2 b.1) :
     R.BridgeChain x y (l ++ (a :: b :: r)) := by

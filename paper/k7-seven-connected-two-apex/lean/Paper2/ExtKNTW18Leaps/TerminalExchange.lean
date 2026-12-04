@@ -317,6 +317,8 @@ theorem shorten_by_sliding_middle_root
     (hk : 3 ≤ k) (hΛ : ∀ i, range (Λ.vertex i) = V(R.paths i))
     (W : ∀ i, GraphWalk S.G (Λ.vertex i 0) (Λ.vertex i (Fin.last (Λ.length i))))
     (hW : ∀ i, (W i).support = List.ofFn (Λ.vertex i))
+    (hOldWalk : ∀ i, ∃ W : GraphWalk (R.paths i) (R.roots i) (R.tips i),
+      W.IsSimple ∧ W.support = List.ofFn (Λ.vertex i))
     (hinj : Function.Injective fun z : (i : Fin 5) × Fin (Λ.length i + 1) => Λ.vertex z.1 z.2)
     {a c y : V} (ha : a ∈ L.augmentationSources) (haB : a ∉ R.targets) (hy : y ∈ R.targets)
     (hm : L.MiddleContact 1 (Fin.last k) a)
@@ -334,7 +336,9 @@ theorem shorten_by_sliding_middle_root
       R'.targets = R.targets ∧
       (∀ i, range (Λ'.vertex i) = V(R'.paths i)) ∧
       Λ'.BridgeChain (F.root 2) y ((F.root 2, c) :: l) ∧
-      (∀ i j, Λ'.vertex i j ≠ F.root 2) ∧ (∀ i j, Λ'.vertex i j ≠ y) := by
+      (∀ i j, Λ'.vertex i j ≠ F.root 2) ∧ (∀ i j, Λ'.vertex i j ≠ y) ∧
+      (∀ i, ∃ W : GraphWalk (R'.paths i) (R'.roots i) (R'.tips i),
+        W.IsSimple ∧ W.support = List.ofFn (Λ'.vertex i)) := by
   have source₂ : Λ.vertex 2 0 = F.root 2 := by
     apply (R.fromTo hk 2).eq_left_of_mem_X
     · exact (hΛ 2) ▸ mem_range_self 0
@@ -490,7 +494,45 @@ theorem shorten_by_sliding_middle_root
     · exact (e rfl).elim
     · rfl
     · rfl
-  exact ⟨F', R', Λ', rfl, rfl, Function.update_self 2 a F.root, rfl, rfl, rfl, rfl, rfl, hΛ',
-    source₂ ▸ hc, fun i j => source₂ ▸ hfree₁ i j, hfree₂⟩
+  refine ⟨F', R', Λ', rfl, rfl, Function.update_self 2 a F.root, rfl, rfl, rfl, rfl, rfl, hΛ',
+    source₂ ▸ hc, fun i j => source₂ ▸ hfree₁ i j, hfree₂, ?_⟩
+  intro i
+  by_cases e : i = 2
+  · subst i
+    obtain ⟨U, hU, _⟩ := exists_walk_walkSubgraph P
+    have hs : U.IsSimple := by
+      change U.support.Nodup
+      rw [hU]
+      exact hP
+    have he : R'.paths 2 = T := by
+      change Function.update F.spoke 2 T 2 = T
+      exact Function.update_self 2 T F.spoke
+    have hr : R'.roots 2 = a := by
+      change Function.update F.root 2 a 2 = a
+      exact Function.update_self 2 a F.root
+    have htip : R'.tips 2 = F.tip 2 := rfl
+    rw [he, hr, htip, ← hstart, ← hfinish.trans tip₂]
+    exact ⟨U, hs, hU.trans hPorder⟩
+  · have hp : R'.paths i = R.paths i := by
+      fin_cases i
+      · change Function.update F.spoke 2 T 0 = F.spoke 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2) _ _
+      · change Function.update F.spoke 2 T 1 = F.spoke 1
+        exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2) _ _
+      · exact (e rfl).elim
+      · rfl
+      · rfl
+    have hr : R'.roots i = R.roots i := by
+      fin_cases i
+      · change Function.update F.root 2 a 0 = F.root 0
+        exact Function.update_of_ne (by decide : (0 : Fin 3) ≠ 2) _ _
+      · change Function.update F.root 2 a 1 = F.root 1
+        exact Function.update_of_ne (by decide : (1 : Fin 3) ≠ 2) _ _
+      · exact (e rfl).elim
+      · rfl
+      · rfl
+    have ht : R'.tips i = R.tips i := by fin_cases i <;> rfl
+    rw [hp, hr, ht, hother i e]
+    exact hOldWalk i
 
 end Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
