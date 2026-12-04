@@ -211,10 +211,94 @@ theorem exists_support_span (h : S.IsLinearDecomposition t X)
     (hBmem _).mp (B.max'_mem hB),
     fun i hi => ⟨B.min'_le _ ((hBmem _).mpr hi), B.le_max' _ ((hBmem _).mpr hi)⟩⟩
 
-/-- At a bag index, at most one cap owns the boundary interval there.
-Every other cap whose support spans the index meets one of its two bag
-separators. Disjoint caps therefore admit a large subfamily with separated
-full bag supports. -/
+/-- A family of rooted supports has mutually separated bag spans, or a
+small vertex transversal outside a bounded exceptional family. At each
+transversal index, the only exception owns the root interval there. -/
+theorem separated_rooted_supports_or_small_transversal {r d m : ℕ}
+    (ht : S.IsLinearDecomposition t X)
+    (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
+    (F : Fin r → Set V) (hF : ∀ i, F i ⊆ V(S.G)) (hne : ∀ i, (F i).Nonempty)
+    (l u : Fin r → Fin n) (hrd : Pairwise fun i j => Disjoint (Icc (l i) (u i)) (Icc (l j) (u j)))
+    (hpath : ∀ i v, v ∈ F i → ∃ j ∈ Icc (l i) (u i), ∃ P,
+      IsGraphPathWithEnds S.G P v (t j) ∧ V(P) ⊆ F i) :
+    (∃ e : Fin m → Fin r, Function.Injective e ∧ ∀ i j, i < j → ∀ a b : Fin n,
+      (F (e i) ∩ V(X a)).Nonempty → (F (e j) ∩ V(X b)).Nonempty → a < b) ∨
+    ∃ (J : Finset (Fin r)) (Z : Set V), J.card ≤ m - 1 ∧ Z ⊆ V(S.G) ∧
+      Z.ncard ≤ (m - 1) * (2 * d) ∧ ∀ i, i ∉ J → (F i ∩ Z).Nonempty := by
+  classical
+  have spans (i : Fin r) := exists_support_span ht (hF i) (hne i)
+  choose lo hi hle hlo hhi hbnd using spans
+  rcases interval_packing_or_transversal m (fun i => (lo i).val) (fun i => (hi i).val) hle with
+    ⟨e, he⟩ | ⟨J, hJ, hhit⟩
+  · refine Or.inl ⟨e, ?_, fun i j hij a b ha hb => ?_⟩
+    · intro i j hij
+      by_contra hn
+      rcases lt_or_gt_of_ne hn with h | h
+      · exact (not_lt_of_ge (hle (e i))) (hij ▸ he i j h)
+      · exact (not_lt_of_ge (hle (e j))) (hij.symm ▸ he j i h)
+    · exact (hbnd _ _ ha).2.trans_lt ((show hi (e i) < lo (e j) from he _ _ hij).trans_le
+        (hbnd _ _ hb).1)
+  · right
+    have cut (p : ℕ) := exists_bag_separation_at_linear_gap ht hd p
+    choose A B hsep hA hB hsize using cut
+    let C (p : ℕ) := (V(A p) ∩ V(B p)) ∪ (V(A (p + 1)) ∩ V(B (p + 1)))
+    have hCS (p : ℕ) : C p ⊆ V(S.G) :=
+      union_subset (inter_subset_left.trans (hsep p).1.vertexSet_mono)
+        (inter_subset_left.trans (hsep (p + 1)).1.vertexSet_mono)
+    have hC (p : ℕ) : (C p).ncard ≤ 2 * d := (ncard_union_le _ _).trans
+      (by simpa only [two_mul] using Nat.add_le_add (hsize p) (hsize (p + 1)))
+    let fin (p : ℕ) := (S.finite_V.subset (hCS p)).toFinset
+    let Q := J.biUnion fin
+    have hQ : ∀ p ∈ J, C p ⊆ (↑Q : Set V) := by
+      intro p hp x hx
+      exact Finset.mem_biUnion.mpr ⟨p, hp, (Finite.mem_toFinset _).mpr hx⟩
+    have hQS : (↑Q : Set V) ⊆ V(S.G) := by
+      intro v hv
+      obtain ⟨p, _, hp⟩ := Finset.mem_biUnion.mp hv
+      exact hCS p ((Finite.mem_toFinset _).mp hp)
+    have hQc : Q.card ≤ J.card * (2 * d) := Finset.card_biUnion_le_card_mul _ _ _ fun p _ => by
+      rw [← ncard_coe_finset, Finite.coe_toFinset]
+      exact hC p
+    let D (p : ℕ) := Finset.univ.filter fun i : Fin r => (l i).val ≤ p ∧ p ≤ (u i).val
+    let K := J.biUnion D
+    have hD (p : ℕ) : (D p).card ≤ 1 := Finset.card_le_one.mpr fun i hi j hj => by
+      obtain ⟨hil, hiu⟩ := (Finset.mem_filter.mp hi).2
+      obtain ⟨hjl, hju⟩ := (Finset.mem_filter.mp hj).2
+      by_contra h
+      let b : Fin n := ⟨p, hiu.trans_lt (u i).isLt⟩
+      exact Set.disjoint_left.mp (hrd h) (show b ∈ Icc (l i) (u i) from ⟨hil, hiu⟩)
+        (show b ∈ Icc (l j) (u j) from ⟨hjl, hju⟩)
+    have hKJ : K.card ≤ J.card := by
+      simpa using Finset.card_biUnion_le_card_mul J D 1 (fun p _ => hD p)
+    have hJ' : J.card ≤ m - 1 := by omega
+    refine ⟨K, Q, hKJ.trans hJ', hQS, (ncard_coe_finset Q).trans_le
+      (hQc.trans (Nat.mul_le_mul_right _ hJ')), ?_⟩
+    intro i hiK
+    obtain ⟨p, hp, hp₀, hp₁⟩ := hhit i
+    have hit_cut {p : ℕ} {a b : V} {P : Graph V E}
+        (hp : IsGraphPathWithEnds S.G P a b) (hP : V(P) ⊆ F i)
+        (ha : a ∈ V(A p)) (hb : b ∈ V(B p)) :
+        (F i ∩ (V(A p) ∩ V(B p))).Nonempty := by
+      obtain ⟨v, hv, hv'⟩ := exists_mem_inter_of_isGraphPathWithEnds (hsep p) hp ha hb
+      exact ⟨v, hP hv, hv'⟩
+    by_cases hu : (u i).val < p
+    · obtain ⟨v, hv, hvX⟩ := hhi i
+      obtain ⟨j, hj, P, hP, hPF⟩ := hpath i v hv
+      exact (hit_cut hP.symm hPF
+        ((hA p j ((show j.val ≤ (u i).val from hj.2).trans_lt hu)).vertexSet_mono (ht.mem_vertexSet j))
+        ((hB p _ hp₁).vertexSet_mono hvX)).mono (inter_subset_inter_right _ (subset_union_left.trans (hQ p hp)))
+    · have hl : p < (l i).val := by
+        by_contra! h
+        exact hiK (Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, h, le_of_not_gt hu⟩⟩)
+      obtain ⟨v, hv, hvX⟩ := hlo i
+      obtain ⟨j, hj, P, hP, hPF⟩ := hpath i v hv
+      exact (hit_cut hP hPF ((hA (p + 1) _ (by omega)).vertexSet_mono hvX)
+        ((hB (p + 1) j (Nat.succ_le_of_lt (hl.trans_le hj.1))).vertexSet_mono (ht.mem_vertexSet j))).mono
+        (inter_subset_inter_right _ (subset_union_right.trans (hQ p hp)))
+
+/-- Disjoint caps admit a large subfamily with separated full bag supports.
+Otherwise each nonexceptional cap uses a distinct transversal vertex. -/
 theorem select_separated_rooted_supports {r d m : ℕ}
     (ht : S.IsLinearDecomposition t X)
     (hd : ∀ i j : Fin n, i < j → (V(X i) ∩ V(X j)).ncard ≤ d)
@@ -227,86 +311,25 @@ theorem select_separated_rooted_supports {r d m : ℕ}
     ∃ e : Fin m → Fin r, Function.Injective e ∧ ∀ i j, i < j → ∀ a b : Fin n,
       (F (e i) ∩ V(X a)).Nonempty → (F (e j) ∩ V(X b)).Nonempty → a < b := by
   classical
-  have spans (i : Fin r) := exists_support_span ht (hF i) (hne i)
-  choose lo hi hle hlo hhi hbnd using spans
-  rcases interval_packing_or_transversal m (fun i => (lo i).val) (fun i => (hi i).val) hle with
-    ⟨e, he⟩ | ⟨J, hJ, hhit⟩
-  · refine ⟨e, ?_, fun i j hij a b ha hb => ?_⟩
-    · intro i j hij
-      by_contra hn
-      rcases lt_or_gt_of_ne hn with h | h
-      · exact (not_lt_of_ge (hle (e i))) (hij ▸ he i j h)
-      · exact (not_lt_of_ge (hle (e j))) (hij.symm ▸ he j i h)
-    · exact (hbnd _ _ ha).2.trans_lt ((show hi (e i) < lo (e j) from he _ _ hij).trans_le
-        (hbnd _ _ hb).1)
-  · have cut (p : ℕ) := exists_bag_separation_at_linear_gap ht hd p
-    choose A B hsep hA hB hsize using cut
-    let C (p : ℕ) := (V(A p) ∩ V(B p)) ∪ (V(A (p + 1)) ∩ V(B (p + 1)))
-    let I (p : ℕ) := (Finset.univ : Finset (Fin r)).filter fun i => (lo i).val ≤ p ∧ p ≤ (hi i).val
-    have hCfin (p : ℕ) : (C p).Finite := by
-      apply S.finite_V.subset
-      exact union_subset (inter_subset_left.trans (hsep p).1.vertexSet_mono)
-        (inter_subset_left.trans (hsep (p + 1)).1.vertexSet_mono)
-    have hit_cut (i : Fin r) {p : ℕ} {a b : V} {P : Graph V E}
-        (hp : IsGraphPathWithEnds S.G P a b) (hP : V(P) ⊆ F i)
-        (ha : a ∈ V(A p)) (hb : b ∈ V(B p)) :
-        ∃ v ∈ F i, v ∈ V(A p) ∩ V(B p) := by
-      obtain ⟨v, hv, hv'⟩ := exists_mem_inter_of_isGraphPathWithEnds (hsep p) hp ha hb
-      exact ⟨v, hP hv, hv'⟩
-    have pick (p : ℕ) (i : I p) : ∃ a : Option V,
-        (∃ v ∈ F i.val, v ∈ C p ∧ a = some v) ∨
-          (a = none ∧ (l i.val).val ≤ p ∧ p ≤ (u i.val).val) := by
-      obtain ⟨hp₀, hp₁⟩ := (Finset.mem_filter.mp i.property).2
-      by_cases hu : (u i.val).val < p
-      · obtain ⟨v, hv, hvX⟩ := hhi i.val
-        obtain ⟨j, hj, P, hp, hpF⟩ := hpath i.val v hv
-        obtain ⟨w, hw, hc⟩ := hit_cut i.val hp.symm hpF
-          ((hA p j ((show j.val ≤ (u i.val).val from hj.2).trans_lt hu)).vertexSet_mono (ht.mem_vertexSet j))
-          ((hB p _ hp₁).vertexSet_mono hvX)
-        exact ⟨some w, Or.inl ⟨w, hw, Or.inl hc, rfl⟩⟩
-      · by_cases hl : p < (l i.val).val
-        · obtain ⟨v, hv, hvX⟩ := hlo i.val
-          obtain ⟨j, hj, P, hp, hpF⟩ := hpath i.val v hv
-          obtain ⟨w, hw, hc⟩ := hit_cut i.val (p := p + 1) hp hpF
-            ((hA (p + 1) _ (by omega)).vertexSet_mono hvX)
-            ((hB (p + 1) j (Nat.succ_le_of_lt (hl.trans_le hj.1))).vertexSet_mono (ht.mem_vertexSet j))
-          exact ⟨some w, Or.inl ⟨w, hw, Or.inr hc, rfl⟩⟩
-        · exact ⟨none, Or.inr ⟨rfl, le_of_not_gt hl, le_of_not_gt hu⟩⟩
-    have count (p : ℕ) : (I p).card ≤ 2 * d + 1 := by
-      choose f hf using pick p
-      let Y := insert none (Option.some '' C p)
-      have hfY (i : I p) : f i ∈ Y := by
-        rcases hf i with ⟨v, _, hv, he⟩ | ⟨he, _, _⟩
-        · exact Or.inr (he.symm ▸ mem_image_of_mem _ hv)
-        · exact Or.inl he
-      have hfin : Y.Finite := ((hCfin p).image Option.some).insert none
-      have hinj : Function.Injective f := by
-        intro i j he
-        by_contra hne
-        have hij : i.val ≠ j.val := fun h => hne (Subtype.ext h)
-        have hj := hf j
-        rw [← he] at hj
-        rcases hf i with ⟨v, hv, _, hv'⟩ | ⟨hi, hi₀, hi₁⟩ <;>
-          rcases hj with ⟨w, hw, _, hw'⟩ | ⟨hj, hj₀, hj₁⟩
-        · exact Set.disjoint_left.mp (hdis hij) hv ((Option.some.inj (hv'.symm.trans hw')) ▸ hw)
-        · simpa using hj.symm.trans hv'
-        · simpa using hi.symm.trans hw'
-        · let a : Fin n := ⟨p, hi₁.trans_lt (u i.val).isLt⟩
-          exact Set.disjoint_left.mp (hrd hij) (show a ∈ Icc (l i.val) (u i.val) from ⟨hi₀, hi₁⟩)
-            (show a ∈ Icc (l j.val) (u j.val) from ⟨hj₀, hj₁⟩)
-      have h := ncard_le_ncard (range_subset_iff.mpr hfY) hfin
-      rw [ncard_range_of_injective hinj, Nat.card_eq_fintype_card, Fintype.card_coe] at h
-      have hC : (C p).ncard ≤ 2 * d := (ncard_union_le _ _).trans
-        (by simpa only [two_mul] using Nat.add_le_add (hsize p) (hsize (p + 1)))
-      refine h.trans ((ncard_insert_le _ _).trans ?_)
-      rw [ncard_image_of_injective _ (Option.some_injective V)]
-      exact Nat.add_le_add_right hC 1
-    have h := Finset.card_le_card (show (Finset.univ : Finset (Fin r)) ⊆ J.biUnion I from fun i _ => by
-      obtain ⟨p, hp, hlow, hhigh⟩ := hhit i
-      exact Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlow, hhigh⟩⟩)
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    exact (not_lt_of_ge (h.trans ((Finset.card_biUnion_le_card_mul _ _ _ fun p _ => count p).trans
-      (Nat.mul_le_mul_right _ (by omega))))) hcount |>.elim
+  rcases separated_rooted_supports_or_small_transversal ht hd F hF hne l u hrd hpath with
+    h | ⟨J, Z, hJ, hZ, hZc, hh⟩
+  · exact h
+  · exfalso
+    let I := Jᶜ
+    have choose_x (i : I) := hh i.val (Finset.mem_compl.mp i.property)
+    choose x hx using choose_x
+    have hinj : Function.Injective x := by
+      intro i j he
+      by_contra hij
+      exact Set.disjoint_left.mp (hdis (fun h => hij (Subtype.ext h))) (hx i).1 (he ▸ (hx j).1)
+    have h := ncard_le_ncard (show range x ⊆ Z from range_subset_iff.mpr fun i => (hx i).2)
+      (S.finite_V.subset hZ)
+    rw [ncard_range_of_injective hinj, Nat.card_eq_fintype_card] at h
+    rw [Fintype.card_coe, show I.card = r - J.card by
+      change Jᶜ.card = _
+      rw [Finset.card_compl, Fintype.card_fin]] at h
+    rw [Nat.mul_add, Nat.mul_one] at hcount
+    omega
 
 private theorem support_packing_or_transversal (m : ℕ) {d : ℕ} {ι : Type}
     (h : S.IsLinearDecomposition t X)
