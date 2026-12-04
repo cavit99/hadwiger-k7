@@ -327,8 +327,10 @@ theorem reroute_keeping_stable
     stableOutside_mono_of_rerouting hnew hproper hreturn hclasses,
     fun r hp hr h => stableOutside_of_removed_attachment hnew hproper hreturn hclasses h (hremove r hp hr)⟩
 
-private theorem exists_walk_to_boundary {S : Society V E} (hc : S.IsKConnected 3)
-    {J : Set V} (hJ : J ⊆ V(S.G)) (hn : J.ncard ≤ 2) {x : V} (hx : x ∈ V(S.G))
+/-- A set smaller than the society's connectivity cannot separate an
+undeleted vertex from the boundary. -/
+theorem exists_walk_to_boundary {S : Society V E} {c : ℕ} (hc : S.IsKConnected c)
+    {J : Set V} (hJ : J ⊆ V(S.G)) (hn : J.ncard < c) {x : V} (hx : x ∈ V(S.G))
     (hxJ : x ∉ J) :
     ∃ y ∈ S.Ω.bar, ∃ W : GraphWalk S.G x y, ∀ z ∈ W.support, z ∉ J := by
   by_contra! h
@@ -336,8 +338,8 @@ private theorem exists_walk_to_boundary {S : Society V E} (hc : S.IsKConnected 3
   obtain ⟨L, K, hLK, _, hL, hK, hi⟩ :=
     exists_graphSeparation_of_vertexSeparator hs S.bar_subset hJ
       (by simpa only [mem_singleton_iff, forall_eq] using h)
-  apply hc 2 (by omega) L K
-  refine ⟨⟨hLK, hK⟩, hi ▸ hn, ?_⟩
+  apply hc J.ncard hn L K
+  refine ⟨⟨hLK, hK⟩, le_of_eq (congrArg Set.ncard hi), ?_⟩
   intro he
   exact hxJ (hi ▸ ⟨hL (mem_singleton x), he.symm ▸ hx⟩)
 
@@ -561,7 +563,7 @@ theorem stable_of_no_straddling_and_no_chords {S : Society V E}
       · obtain ⟨s, hsl, hsu, rfl⟩ := hvA w (Attaches.of_adj hvF hwF hw)
         exact Or.inl ⟨s, (strictly_inside hsl hsu hwJ).1, (strictly_inside hsl hsu hwJ).2, rfl⟩
       · exact Or.inr ⟨hwF, fun a ha => hvA a (ha.prepend_adj hvF hw)⟩
-  obtain ⟨y, hy, W, hW⟩ := exists_walk_to_boundary hc hj hn hx.1 (fun h => hx.2 (hJframe h))
+  obtain ⟨y, hy, W, hW⟩ := exists_walk_to_boundary hc hj (by omega) hx.1 (fun h => hx.2 (hJframe h))
   rcases walk_closed (fun _ _ => hclosed) W hxX hW with ⟨r, hlr, hru, rfl⟩ | ⟨hyF, _⟩
   · rcases hbar hy with hA | hB
     · exact (not_lt_of_ge (Fin.zero_le l)) ((R.mem_source i r).mp hA ▸ hlr)
