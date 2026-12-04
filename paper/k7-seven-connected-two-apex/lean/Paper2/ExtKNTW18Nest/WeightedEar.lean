@@ -1,8 +1,12 @@
 module
 
 public import Paper2.ExtKNTW18Nest.WeightedCut
+import Paper2.ExtKNTW18Nest.RotateArcs
 import GraphMinor.GM09.Lawns
 import GraphMinor.GM09.Section11b
+import GraphMinor.GM09.Section7
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Data.List.Rotate
 
 @[expose] public section
 
@@ -12,6 +16,52 @@ open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
 open Paper2.ExtKNTW18 Paper2.ExtKNTW18Leaps
 
 variable {V E : Type} {G : Graph V E} {N : Neighborhood V E} {S U : Society V E}
+
+/-- The first foot of a weighted cut can be chosen anywhere on its
+boundary. Rotation keeps the pointwise budget and the drawing. -/
+theorem WeightedCut.exists_rotated {P : Presentation N} {s d : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) (k : Fin (W.n + 1)) :
+    ∃ W' : WeightedCut S U P C R d, W'.disc = W.disc ∧ W'.Ω = W.Ω ∧
+      ∃ hn : W'.n = W.n, ∀ j, W'.t j = W.t (Fin.cast (congrArg (· + 1) hn) j + k) := by
+  let t (j : Fin (W.n + 1)) := W.t (j + k)
+  obtain ⟨a, ha, hgap⟩ := rotate_arc_assignment W.arcs k
+  have ht : Function.Injective t := W.injective.comp fun _ _ h => add_right_cancel h
+  have hrange : range t = W.Ω.bar := by
+    have hs : Function.Surjective (fun j : Fin (W.n + 1) => j + k) :=
+      fun j => ⟨j - k, sub_add_cancel _ _⟩
+    change range (W.t ∘ fun j => j + k) = W.Ω.bar
+    rw [range_comp, hs.range_eq, image_univ, W.range_t]
+  have hlist : List.ofFn t = (List.ofFn W.t).rotate k.val := by
+    apply List.ext_getElem (by simp)
+    intro i hi hj
+    rw [List.getElem_ofFn, List.getElem_rotate, List.getElem_ofFn]
+    unfold t
+    apply congrArg W.t
+    apply Fin.ext
+    simp only [Fin.val_add, List.length_ofFn]
+  have hclock : W.Ω.IsClockwiseSeq (List.ofFn t) := by
+    rw [hlist, List.rotate_eq_drop_append_take (by simp)]
+    have h : W.Ω.IsClockwiseSeq ((List.ofFn W.t).take k.val ++ (List.ofFn W.t).drop k.val) := by
+      rw [List.take_append_drop]; exact W.clockwise
+    exact h.append_comm
+  have hcover : a.CoversEdges (coreInDisc S U P W.disc) := by
+    intro e he
+    obtain ⟨j, hj⟩ := W.covers e he
+    exact ⟨j - k, fun v hv => (ha v _).mpr (by simpa using hj v hv)⟩
+  let W' : WeightedCut S U P C R d := {W with
+    t := t
+    injective := ht
+    range_t := hrange
+    clockwise := hclock
+    arcs := a
+    covers := hcover
+    root := fun j => (ha _ _).mpr (W.root (j + k))
+    gap := by
+      intro j
+      rw [hgap]
+      simpa only [t, add_right_comm j 1 k] using W.gap (j + k) }
+  exact ⟨W', rfl, rfl, rfl, fun _ => rfl⟩
 
 private theorem edge_on_bank (Γ : GraphDrawing G EuclideanPlane)
     {A B : Set EuclideanPlane} {x y : EuclideanPlane}

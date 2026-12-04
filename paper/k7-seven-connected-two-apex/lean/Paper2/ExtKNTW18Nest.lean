@@ -13,3 +13,5 @@ public import Paper2.ExtKNTW18Nest.EarSchedule
 public import Paper2.ExtKNTW18Nest.ExteriorAccess
 public import Paper2.ExtKNTW18Nest.WeightedCut
 public import Paper2.ExtKNTW18Nest.WeightedEar
+public import Paper2.ExtKNTW18Nest.EarBoundary
+public import Paper2.ExtKNTW18Nest.RingReplacement

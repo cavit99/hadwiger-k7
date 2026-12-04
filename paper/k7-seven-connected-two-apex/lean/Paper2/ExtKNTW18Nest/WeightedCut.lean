@@ -254,6 +254,41 @@ theorem circuit_improves_score_of_no_edge (P : Presentation N) {s : ℕ}
     exact (Set.ncard_pos (((N.finite_V.prod N.finite_V).image _).subset
       (ringBoundaryPairs_subset P _ _ (hC i).1))).mpr ⟨_, hpair⟩
 
+/-- Removing a cap contained in a ring, at a bank of that ring, cannot
+increase any ring count. The newly exposed bank faces the opposite way. -/
+theorem score_le_after_removing_inner_cap (P : Presentation N) {s : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (hC : ∀ j, C j ≤ N.G) (hdisj : Pairwise fun i j => Disjoint V(C i) V(C j))
+    {K L c : Set EuclideanPlane} (hK : IsClosedDisc K) (hL : IsClosedDisc L)
+    {i : Fin s} (hLR : L ⊆ R i) (hKL : K ∩ L = c) (hsep : Disjoint (interior L) K)
+    (hc : c ⊆ graphDrawingSubgraphU P.Γ (C i)) :
+    toColex (fun j : Fin s => (ringBoundaryPairs P K (R j) (C j)).ncard) ≤
+      toColex (fun j : Fin s => (ringBoundaryPairs P (K ∪ L) (R j) (C j)).ncard) := by
+  apply Pi.toColex_monotone
+  intro j
+  have hf := ((N.finite_V.prod N.finite_V).image _).subset
+    (ringBoundaryPairs_subset P (K ∪ L) (R j) (hC j))
+  apply ncard_le_ncard _ hf
+  rintro _ ⟨u, v, e, huv, rfl, he, heK, hside⟩
+  have hoff {z} (hz : z ∈ graphDrawingEdgeSet P.Γ e) : z ∉ L := by
+    intro hzL
+    have hzc : z ∈ c := hKL ▸ ⟨hK.isCompact.isClosed.frontier_subset (heK hz), hzL⟩
+    have heG := he.mono (hC j)
+    have heC : e ∈ E(C i) := by
+      rcases mem_subgraphU_cases P.Γ (hC i) (hc hzc) with
+        ⟨w, hw, rfl⟩ | ⟨f, hf, hzf, _⟩
+      · exact (edgeSet_disjoint_V P.Γ heG.edge_mem hz (vertexPt_mem_V P.Γ ((hC i).vertexSet_mono hw))).elim
+      · exact (eq_of_mem_edgeSet P.Γ heG.edge_mem ((hC i).edgeSet_mono hf) hz hzf).symm ▸ hf
+    have hei := ((hC i).isLink_iff heC).mpr heG
+    have hji : j = i := by
+      by_contra h
+      exact Set.disjoint_left.mp (hdisj h) he.left_mem hei.left_mem
+    subst j
+    exact no_side_agreement_after_removing_inner_cap hL hLR hsep hzL (hside _ hz)
+  exact ⟨u, v, e, huv, rfl, he,
+    fun z hz => (frontier_union_iff_of_notMem hL.isCompact.isClosed (hoff hz)).mpr (heK hz),
+    fun z hz => (agrees_locally_union_iff hL.isCompact.isClosed (hoff hz)).mp (hside _ hz)⟩
+
 /-- A normal disc with a clockwise boundary enumeration and occurrence
 arcs that obey the ring-dependent budget at every cyclic gap. -/
 structure WeightedCut (S U : Society V E) (P : Presentation N) {s : ℕ}

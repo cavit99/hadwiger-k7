@@ -40,14 +40,43 @@ theorem ring_subpath_of_bank (Γ : GraphDrawing G EuclideanPlane)
   · exact ⟨a, b, P, hPC, hP, hax.symm, hby.symm, he⟩
   · exact ⟨a, b, Q, hQC, hQ, hax.symm, hby.symm, he⟩
 
-private theorem graphInDisc_drawing (Γ : GraphDrawing G EuclideanPlane)
-    {D : Set EuclideanPlane} (hD : IsClosed D) :
-    graphDrawingSubgraphU Γ (graphInDisc Γ D) ⊆ D := by
-  rintro p (h | h)
-  · obtain ⟨v, hv, hp⟩ := mem_iUnion₂.mp h
-    exact ((vertexSet_graphInDisc Γ D ▸ hv).2 hp)
-  · obtain ⟨e, he, hp⟩ := mem_iUnion₂.mp h
-    exact closure_minimal ((edgeSet_graphInDisc Γ hD ▸ he).2) hD hp
+/-- A path whose vertices are enumerated from end to end and whose
+edges join adjacent slots has an edge across every internal gap. -/
+theorem path_has_edge_across_each_gap {Q : Graph V E} {q : ℕ} (r : Fin (q + 1) → V)
+    (hr : Function.Injective r) (hV : V(Q) = range r)
+    (hQ : IsGraphPathWithEnds G Q (r 0) (r (Fin.last q)))
+    (hE : ∀ e ∈ E(Q), ∃ k : Fin (q + 1), ∀ v, Q.Inc e v →
+      ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val)) :
+    ∀ j : Fin q, ∃ e, Q.IsLink e (r j.castSucc) (r j.succ) := by
+  intro j
+  let S := {v : V | ∃ k : Fin (q + 1), r k = v ∧ k.val ≤ j.val}
+  have hcross {a b : V} (W : GraphWalk Q a b) (ha : a ∈ S) (hb : b ∉ S) :
+      ∃ e u v, Q.IsLink e u v ∧ u ∈ S ∧ v ∉ S := by
+    induction W with
+    | nil => exact (hb ha).elim
+    | @cons a x b e he W ih =>
+      by_cases hx : x ∈ S
+      · exact ih hx hb
+      · exact ⟨e, a, x, he, ha, hx⟩
+  have hfirst : r 0 ∈ S := ⟨0, rfl, Nat.zero_le _⟩
+  have hlast : r (Fin.last q) ∉ S := by
+    rintro ⟨k, hk, hk'⟩
+    rw [hr hk, Fin.val_last] at hk'
+    exact j.isLt.not_ge hk'
+  obtain ⟨_, W, _, _, _⟩ := hQ
+  obtain ⟨e, u, v, he, ⟨a, rfl, ha⟩, hv⟩ := hcross W hfirst hlast
+  obtain ⟨b, rfl⟩ := hV ▸ he.right_mem
+  have hb : j.val < b.val := Nat.lt_of_not_ge (fun h => hv ⟨b, rfl, h⟩)
+  obtain ⟨k, hk⟩ := hE e he.edge_mem
+  obtain ⟨a', ha', hka⟩ := hk _ he.inc_left
+  obtain ⟨b', hb', hkb⟩ := hk _ he.inc_right
+  rw [hr ha'] at hka
+  rw [hr hb'] at hkb
+  have hab : a.val + 1 = b.val := by
+    rcases hka with rfl | hka <;> rcases hkb with rfl | hkb <;> omega
+  have haj : a = j.castSucc := Fin.ext (by simpa using (show a.val = j.val by omega))
+  have hbj : b = j.succ := Fin.ext (by simpa using (show b.val = j.val + 1 by omega))
+  exact ⟨e, haj ▸ hbj ▸ he⟩
 
 private theorem le_graphInDisc_of_drawing (Γ : GraphDrawing G EuclideanPlane)
     {D : Set EuclideanPlane} (hD : IsClosed D) {P : Graph V E} (hP : P ≤ G)
@@ -59,6 +88,127 @@ private theorem le_graphInDisc_of_drawing (Γ : GraphDrawing G EuclideanPlane)
   · intro e he
     rw [edgeSet_graphInDisc Γ hD]
     exact ⟨hP.edgeSet_mono he, (graphDrawingEdgeSet_subset_subgraphU_of_mem Γ he).trans hPD⟩
+
+/-- For a contained exterior ear, tightness forbids a chord between
+internal new-bank feet that avoids the ear frontier in its interior.
+This only uses the single ear, even when other parts of the ring lie
+outside the enlarged cut. -/
+theorem no_chord_in_contained_ear (Γ : GraphDrawing G EuclideanPlane)
+    {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (hR : IsClosedDisc R) (hLR : L ⊆ R) (hn : IsNormal Γ D)
+    {C P Q : Graph V E} (hC : C ≤ G) (hP : P ≤ G)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hc : c ⊆ discBd R)
+    (hcP : c = graphDrawingSubgraphU Γ P)
+    (hconv : ∀ {J : Graph V E} {u v : V}, IsGraphPathWithEnds G J u v → u ≠ v →
+      V(J) ∩ V(C) = {u, v} → Disjoint E(J) E(C) → graphDrawingSubgraphU Γ J ⊆ R →
+      Disjoint D (graphDrawingSubgraphU Γ J) → False)
+    {u v : V} (hQ : IsGraphPathWithEnds (graphInDisc Γ L) Q u v) (huv : u ≠ v)
+    (hu : vertexPt Γ u ∈ c \ {x, y}) (hv : vertexPt Γ v ∈ c \ {x, y})
+    (hclean : ∀ w ∈ V(Q) \ {u, v}, vertexPt Γ w ∉ frontier L) :
+    ¬ Disjoint E(Q) E(P) := by
+  intro hQP
+  have hQG := hQ.le.trans (graphInDisc_le Γ L)
+  have hdrawL := (graphDrawingSubgraphU_mono Γ hQ.le).trans (graphInDisc_drawing Γ H.disc.isCompact.isClosed)
+  have hinted {w : V} (hw : w ∈ V(Q) \ {u, v}) : vertexPt Γ w ∈ interior L := by
+    have hwL := hdrawL (vertexPt_mem_subgraphU Γ hw.1 hQG)
+    by_contra h
+    exact hclean w hw (H.disc.isCompact.isClosed.frontier_eq ▸ ⟨hwL, h⟩)
+  have hdisV : Disjoint V(Q) V(graphInDisc Γ D) := by
+    refine Set.disjoint_left.mpr fun w hw hwd => ?_
+    have hpt := hwd.2 ((mem_vertexSet_iff Γ hwd.1).mpr rfl)
+    by_cases hw' : w ∈ ({u, v} : Set V)
+    · rcases hw' with rfl | rfl
+      · exact Set.disjoint_left.mp H.disjoint_open hu hpt
+      · exact Set.disjoint_left.mp H.disjoint_open hv hpt
+    · exact Set.disjoint_left.mp H.disjoint_interior (hinted ⟨hw, hw'⟩) hpt
+  have hdis := disjoint_drawing_of_disjoint_inside_vertices Γ H.disc₀ hn hQG hdisV
+  have huC : u ∈ V(C) :=
+    mem_vertexSet_of_vertexPt_mem Γ hC (hQG.vertexSet_mono hQ.left_mem) (hbd ▸ hc hu.1)
+  have hvC : v ∈ V(C) :=
+    mem_vertexSet_of_vertexPt_mem Γ hC (hQG.vertexSet_mono hQ.right_mem) (hbd ▸ hc hv.1)
+  apply hconv (hQ.mono (graphInDisc_le Γ L)) huv _ _ (hdrawL.trans hLR) hdis
+  · ext w
+    constructor
+    · rintro ⟨hw, hwC⟩
+      by_contra hn'
+      have hr := interior_mono hLR (hinted ⟨hw, hn'⟩)
+      rw [interior_eq_discInt_plane hR] at hr
+      exact hr.2 (hbd.symm ▸ vertexPt_mem_subgraphU Γ hwC hC)
+    · rintro (rfl | rfl)
+      · exact ⟨hQ.left_mem, huC⟩
+      · exact ⟨hQ.right_mem, hvC⟩
+  · refine Set.disjoint_left.mpr fun e heQ heC => ?_
+    have heG := hQG.edgeSet_mono heQ
+    obtain ⟨z, hz⟩ := (graphDrawingEdgeSet_mem Γ heG).2.2.1.isConnected.nonempty
+    have hzQ := graphDrawingEdgeSet_subset_subgraphU_of_mem Γ heQ hz
+    have hzR : z ∈ discBd R := hbd.symm ▸ graphDrawingEdgeSet_subset_subgraphU_of_mem Γ heC hz
+    have hzL : z ∈ discBd L := by
+      have hL : z ∉ interior L := by
+        intro h
+        have hr := interior_mono hLR h
+        rw [interior_eq_discInt_plane hR] at hr
+        exact hr.2 hzR
+      exact frontier_eq_discBd_plane H.disc ▸ H.disc.isCompact.isClosed.frontier_eq.symm ▸
+        ⟨hdrawL hzQ, hL⟩
+    have hzc := (H.bdL ▸ hzL : z ∈ A ∪ c).resolve_left fun hzA =>
+      Set.disjoint_left.mp hdis (discBd_subset _ (H.A_subset hzA)) hzQ
+    rcases mem_subgraphU_cases Γ hP (hcP ▸ hzc) with ⟨w, hw, rfl⟩ | ⟨f, hf, hzf, _⟩
+    · exact edgeSet_disjoint_V Γ heG hz (vertexPt_mem_V Γ (hP.vertexSet_mono hw))
+    · exact Set.disjoint_left.mp hQP heQ
+        ((eq_of_mem_edgeSet Γ heG (hP.edgeSet_mono hf) hz hzf).symm ▸ hf)
+
+/-- Tightness supplies the two-vertex schedule for a single contained
+ear once its two banks are enumerated in their boundary order. -/
+theorem schedule_contained_ear (Γ : GraphDrawing G EuclideanPlane)
+    {D R L A B c : Set EuclideanPlane} {x y : EuclideanPlane} (H : EarData D c L A B x y)
+    (hR : IsClosedDisc R) (hLR : L ⊆ R) (hn : IsNormal Γ D)
+    {C P : Graph V E} (hC : C ≤ G) (hP : P ≤ G)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hc : c ⊆ discBd R)
+    (hcP : c = graphDrawingSubgraphU Γ P)
+    (hconv : ∀ {J : Graph V E} {u v : V}, IsGraphPathWithEnds G J u v → u ≠ v →
+      V(J) ∩ V(C) = {u, v} → Disjoint E(J) E(C) → graphDrawingSubgraphU Γ J ⊆ R →
+      Disjoint D (graphDrawingSubgraphU Γ J) → False)
+    {T : Society V E} (hT : T.IsRuralSociety) (hTG : T.G = graphInDisc Γ L)
+    (hTbar : T.Ω.bar = {v ∈ V(G) | graphDrawingVertexSet Γ v ⊆ frontier L})
+    {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hs : Function.Injective s) (hr : Function.Injective r) (hbar : T.Ω.bar = range s ∪ range r)
+    (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
+    (hcommon : ∀ j k, s j = r k → (j = 0 ∧ k = 0) ∨ (j = Fin.last p ∧ k = Fin.last q))
+    (hcross₁ : ∀ {j k a b}, j < k → b < a →
+      Disjoint ({r j, s a} : Set V) {r k, s b} → T.Ω.Crosses (r j) (s a) (r k) (s b))
+    (hcross₂ : ∀ {j a b c}, a < b → b < c →
+      Disjoint ({s a, s c} : Set V) {r j, s b} → T.Ω.Crosses (s a) (s c) (r j) (s b))
+    (hRV : V(P) = range r) (hx : vertexPt Γ (r 0) = x) (hy : vertexPt Γ (r (Fin.last q)) = y)
+    (hRE : ∀ e ∈ E(P), ∃ k : Fin (q + 1), ∀ v, T.G.Inc e v →
+      ∃ j, r j = v ∧ (j = k ∨ j.val + 1 = k.val)) :
+    ∃ (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
+      Monotone b ∧ b (Fin.last q) = Fin.last p ∧ a.CoversEdges T.G ∧
+      (∀ k, k ∈ a.slots (r k)) ∧
+      (∀ j k, j ≤ b k → (∀ k' < k, b k' ≤ j) → k ∈ a.slots (s j)) ∧
+      (∀ k, (a.traversers V(T.G) k).ncard ≤ 2) ∧
+      a.traversers V(T.G) (Fin.last q) = ∅ := by
+  have hTG' : T.G ≤ G := hTG ▸ graphInDisc_le Γ _
+  have hPT : P ≤ T.G := hTG ▸ le_graphInDisc_of_drawing Γ H.disc.isCompact.isClosed hP
+    (hcP ▸ H.c_subset_L)
+  apply band_schedule_of_no_bank_chord hT s r hs hr hbar hfirst hlast hcommon hcross₁ hcross₂
+    hPT hRV.subset hRE
+  intro Q j k hj₀ hjlast hk₀ hklast hjk hQ hQV
+  have hpoint (l : Fin (q + 1)) (hl₀ : l ≠ 0) (hlast : l ≠ Fin.last q) :
+      vertexPt Γ (r l) ∈ c \ {x, y} := by
+    have hm (m : Fin (q + 1)) : r m ∈ V(P) := hRV.symm ▸ mem_range_self m
+    have hinj : Function.Injective fun m => vertexPt Γ (r m) :=
+      fun _ _ h => hr (vertexPt_injOn Γ (hP.vertexSet_mono (hm _)) (hP.vertexSet_mono (hm _)) h)
+    refine ⟨hcP ▸ vertexPt_mem_subgraphU Γ (hm l) hP, ?_⟩
+    rintro (he | he)
+    · exact hl₀ (hinj (he.trans hx.symm))
+    · exact hlast (hinj (he.trans hy.symm))
+  apply no_chord_in_contained_ear Γ H hR hLR hn hC hP hbd hc hcP hconv
+    (hTG ▸ hQ) (hr.ne hjk) (hpoint j hj₀ hjlast) (hpoint k hk₀ hklast)
+  rintro w ⟨hw, hwend⟩ hz
+  have hwG := hTG'.vertexSet_mono (hQ.le.vertexSet_mono hw)
+  have hwb : w ∈ T.Ω.bar := hTbar.symm ▸
+    ⟨hwG, fun _ h => (mem_vertexSet_iff Γ hwG).mp h ▸ hz⟩
+  exact hwend ((hQV hw).resolve_left fun h => h.2 hwb)
 
 /-- Tightness of a ring supplies the chord exclusion for scheduling an
 actual retained ear, including ears whose discs extend beyond the ring. -/

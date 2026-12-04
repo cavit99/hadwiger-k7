@@ -45,6 +45,36 @@ private theorem edge_inside_or_off (Γ : GraphDrawing G EuclideanPlane) {D : Set
     exact (subset_interior_or_compl hD (graphDrawingEdgeSet_mem Γ he).2.2.1.isConnected.isPreconnected
       hdis).imp (fun h => h.trans interior_subset) id
 
+/-- The subdrawing of the graph assigned to a closed disc stays inside it. -/
+theorem graphInDisc_drawing (Γ : GraphDrawing G EuclideanPlane)
+    {D : Set EuclideanPlane} (hD : IsClosed D) : graphDrawingSubgraphU Γ (graphInDisc Γ D) ⊆ D := by
+  rintro p (h | h)
+  · obtain ⟨v, hv, hp⟩ := mem_iUnion₂.mp h
+    exact ((vertexSet_graphInDisc Γ D ▸ hv).2 hp)
+  · obtain ⟨e, he, hp⟩ := mem_iUnion₂.mp h
+    exact closure_minimal ((edgeSet_graphInDisc Γ hD ▸ he).2) hD hp
+
+/-- With a normal frontier, vertex avoidance of the graph inside the
+disc ensures avoidance of the whole disc by the subdrawing. -/
+theorem disjoint_drawing_of_disjoint_inside_vertices (Γ : GraphDrawing G EuclideanPlane)
+    {D : Set EuclideanPlane} (hD : IsClosedDisc D) (hn : IsNormal Γ D)
+    {Q : Graph V E} (hQ : Q ≤ G) (havoid : Disjoint V(Q) V(graphInDisc Γ D)) :
+    Disjoint D (graphDrawingSubgraphU Γ Q) := by
+  have hV {v : V} (hv : v ∈ V(Q)) : vertexPt Γ v ∉ D := by
+    intro h
+    have hvG := hQ.vertexSet_mono hv
+    exact Set.disjoint_left.mp havoid hv
+      ⟨hvG, fun _ hz => (mem_vertexSet_iff Γ hvG).mp hz ▸ h⟩
+  refine Set.disjoint_left.mpr fun z hzD hzQ => ?_
+  rcases mem_subgraphU_cases Γ hQ hzQ with ⟨v, hv, rfl⟩ | ⟨e, he, hez, _⟩
+  · exact hV hv hzD
+  · rcases edge_inside_or_off Γ hD hn (hQ.edgeSet_mono he) with hin | hout
+    · obtain ⟨u, v, huv⟩ := Q.exists_isLink_of_mem_edgeSet he
+      have hmem := graphDrawingVertexSet_subset_closure_edge Γ (huv.mono hQ)
+        ((mem_vertexSet_iff Γ (hQ.vertexSet_mono huv.left_mem)).mpr rfl)
+      exact hV huv.left_mem (closure_minimal hin hD.isCompact.isClosed hmem)
+    · exact hout hez hzD
+
 /-- A normal boundary prevents a graph edge from being split between
 the two parts of a pasted disc. -/
 theorem graphInDisc_union (Γ : GraphDrawing G EuclideanPlane) {D L : Set EuclideanPlane}

@@ -167,7 +167,9 @@ theorem two_contacts_of_mixed_circuit (Γ : GraphDrawing G EuclideanPlane)
     ⟨x, hpoint he hx, heD hx⟩ ⟨y, hpoint hfC hy, subset_closure ⟨hdraw (hpoint hfC hy).1, hyD⟩⟩
   exact hz.2 (closure_outside_cut Γ hD hn ⟨hzOut, hzD⟩)
 
-private theorem circle_arc_line {f : Circle → EuclideanPlane}
+/-- The image of a closed circular arc under an injective continuous
+map is a line with its two marked ends. -/
+theorem isLineWithEnds_image_circle_arc {f : Circle → EuclideanPlane}
     (hf : Continuous f) (hi : Function.Injective f) {a b : Circle} (hab : a ≠ b) :
     IsLineWithEnds (f '' circleOpenArc a b ∪ {f a, f b}) (f a) (f b) := by
   have hEq : f '' circleOpenArc a b ∪ {f a, f b} = range (f ∘ Circle.path a b) := by
@@ -257,7 +259,7 @@ theorem exists_ear_expansion_at_circuit (Γ : GraphDrawing G EuclideanPlane)
   have hline (i : ι) : IsLineWithEnds (c i) (x i) (y i) := by
     change IsLineWithEnds (f '' nextSegment T i.val.val ∪ {x i, y i}) (x i) (y i)
     rw [hseg i.val]
-    exact circle_arc_line hf hfi (Ne.symm (hnext i.val).2)
+    exact isLineWithEnds_image_circle_arc hf hfi (Ne.symm (hnext i.val).2)
   have hex (i : ι) : ∃ L A B, EarData D (c i) L A B (x i) (y i) :=
     exists_earData hD (hline i) (hne i)
       (frontier_eq_discBd_plane hD ▸ (hfeet i (mem_insert _ _)).1)
@@ -290,5 +292,27 @@ theorem exists_ear_expansion_at_circuit (Γ : GraphDrawing G EuclideanPlane)
       exact Or.inr (mem_iUnion₂.mpr ⟨j, mem_univ _, Or.inl ⟨v, hiv, rfl⟩⟩))
   exact ⟨ι, I, c, L, A, B, x, y, F, fun i _ => ⟨hc i, (hfeet i).trans inter_subset_right⟩,
     hI, hnI, hRI, hIo⟩
+
+/-- If the cut lies inside the ring and there are two distinct drawn
+contacts, the exterior arcs give a contained ear whenever the ring is
+still missing. This includes cuts with vertex contacts and no ring edge. -/
+theorem exists_contained_ear_of_circuit_contacts (Γ : GraphDrawing G EuclideanPlane)
+    {D R : Set EuclideanPlane} (hD : IsClosedDisc D) (hR : IsClosedDisc R) (hDR : D ⊆ R)
+    {C : Graph V E} (hC : C ≤ G) (hbd : discBd R = graphDrawingSubgraphU Γ C)
+    (hnD : IsNormal Γ D) (hmiss : ¬ discBd R ⊆ D)
+    (hcontact : ∃ x y, x ≠ y ∧
+      x ∈ discBd R ∩ (frontier D ∩ Γ.drawing.V) ∧
+      y ∈ discBd R ∩ (frontier D ∩ Γ.drawing.V)) :
+    ∃ (L A B c : Set EuclideanPlane) (x y : EuclideanPlane), EarData D c L A B x y ∧
+      L ⊆ R ∧ c ⊆ discBd R ∧ {x, y} ⊆ Γ.drawing.V := by
+  obtain ⟨_, I, c, L, A, B, x, y, F, hc, _, _, hcover, _⟩ := exists_ear_expansion_at_circuit Γ
+    hD hR hR hDR Subset.rfl hnD (normal_of_circuit_boundary Γ hC hR hbd)
+    (hbd.symm ▸ subgraphU_subset_U Γ hC) hcontact
+  obtain ⟨p, hp, hpD⟩ := not_subset.mp hmiss
+  obtain ⟨i, hi, _⟩ := mem_iUnion₂.mp ((hcover (discBd_subset _ hp)).resolve_left hpD)
+  have H := F.ear i hi
+  refine ⟨L i, A i, B i, c i, x i, y i, H, subset_of_discBd_subset hR H.disc ?_, hc i hi⟩
+  rw [H.bdL]
+  exact union_subset (H.A_subset.trans ((discBd_subset _).trans hDR)) ((hc i hi).1.trans (discBd_subset _))
 
 end Paper2.ExtKNTW18Nest

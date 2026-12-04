@@ -11,7 +11,9 @@ open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09 Paper2.ExtKNTW18Lea
 
 variable {V E : Type}
 
-private theorem path_in_bridge {G H B : Graph V E} (hB : GM14.IsBridge G H B) {a b : V}
+/-- Two distinct feet of a bridge are joined within it by a path
+whose internal vertices avoid the graph bridged. -/
+theorem path_in_bridge {G H B : Graph V E} (hB : GM14.IsBridge G H B) {a b : V}
     (ha : a ∈ V(B) ∩ V(H)) (hb : b ∈ V(B) ∩ V(H)) (hab : a ≠ b) :
     ∃ P, IsGraphPathWithEnds B P a b ∧ V(P) ⊆ (V(B) \ V(H)) ∪ {a, b} := by
   rcases hB.2.2 with ⟨e, _, u, _, v, _, huv, hV, hE⟩ | ⟨C, hC, hV, hE⟩
