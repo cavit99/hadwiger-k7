@@ -4,8 +4,13 @@ public import Paper2.ExtKNTW18Nest.TightNest
 public import Paper2.ExtKNTW18Nest.WeightedCut
 public import Paper2.ExtKNTW18Nest.StartingCutGluing
 public import Paper2.ExtKNTW18Nest.StartingCutLinkage
+public import Paper2.ExtKNTW18Nest.StartingCutStrict
 import Paper2.ExtKNTW18Nest.EarBoundary
+import Paper2.ExtKNTW18.Triangle
+import Paper2.ExtKNTW18.RuralLift
+import Paper2.ExtLinkages.NestCut
 import Paper2.ExtLinkages.NestedSocieties
+import Mathlib.Combinatorics.Graph.Simple
 import GraphMinor.GM09.DiscDrawing
 import GraphMinor.GM09.Section6c
 import GraphMinor.GM09.Section8
@@ -110,7 +115,8 @@ private theorem nested_composition_of_inner_composition {I : Neighborhood V E} {
     (P : Presentation N) {C : Fin s → Graph V E} (hC : N.IsNest P C)
     (hneU : U.Ω.bar.Nonempty) (hneT : T.Ω.bar.Nonempty) :
     ∃ M : Neighborhood V E, S.IsComposition T M ∧
-      ∃ Q : Presentation M, IsClosedDisc Q.Δ₀ ∧ M.IsNest Q C := by
+      ∃ Q : Presentation M, IsClosedDisc Q.Δ₀ ∧ M.IsNest Q C ∧ Q.Δ₀ ⊆ P.Δ₀ ∧
+        ∀ i, graphDrawingSubgraphU Q.Γ (C i) = graphDrawingSubgraphU P.Γ (C i) := by
   have hN := hS.1.1.2.1
   have hIₛ := hU.1.1.2.1.trans hS.1.1.1
   have hT := hU.1.1.1.trans hS.1.1.1
@@ -147,9 +153,9 @@ private theorem nested_composition_of_inner_composition {I : Neighborhood V E} {
       apply union_eq_right.mpr
       rintro v ⟨hv, ho⟩
       exact ⟨hv, hU.1.2 (hS.2.2.2.symm ▸ ⟨hU.1.1.1.vertexSet_mono hv, ho⟩)⟩
-  obtain ⟨Q, hQ, hnest, _⟩ := exists_nested_presentation_of_rural_union P hI hsep rfl rfl hmid hmeet
+  obtain ⟨Q, hQ, hnest, _, hsub, hdraw⟩ := exists_nested_presentation_of_rural_union P hI hsep rfl rfl hmid hmeet
     (hU.2.1.symm ▸ hneU) (hU.2.2.1.symm ▸ hneT) hC
-  exact ⟨M, hc, Q, hQ, hnest⟩
+  exact ⟨M, hc, Q, hQ, hnest, hsub, hdraw⟩
 
 /-- Apply GM09 (6.1) inside the original cuff and glue its rural
 neighbourhood into the same drawing, retaining all the original rings. -/
@@ -178,7 +184,7 @@ theorem exists_bounded_nested_composition_of_no_crooked_in_core {s : ℕ}
     have hU := rural_of_empty_truncation_boundary (by decide) hcU
       (isPlanarTruncation_of_composition hTI hI) (Set.not_nonempty_iff_eq_empty.mp h)
     exact hnr (Paper2.ExtLinkages.rural_of_rural_core hc hcomp hr hU)
-  obtain ⟨M, hM, Q, hQ, hnest⟩ := nested_composition_of_inner_composition hcomp hTI hI P hC hneU hneT
+  obtain ⟨M, hM, Q, hQ, hnest, _⟩ := nested_composition_of_inner_composition hcomp hTI hI P hC hneU hneT
   exact ⟨T, M, Q, hM, hQ, hnest, hneT, T.theorem_8_1_proof (Or.inl hneT) 79 hdT⟩
 
 /-- If the whole original inner cuff is linked to the outer boundary,
@@ -216,6 +222,179 @@ theorem exists_start_of_no_crooked_with_linked_cuff {s : ℕ}
   obtain ⟨Q', J, R, hQ', hJ, hR, hcontain, horder, hchord, W, _⟩ :=
     exists_compatible_start_of_bounded_nested_composition hM Q hQ hnest hneT hd
   exact ⟨T, M, Q', J, R, hM, hQ', hJ, hR, hcontain, horder, hchord, ⟨W⟩⟩
+
+private theorem presentation_isRural (P : Presentation N) : N.IsRural :=
+  ⟨P.Γ, P.Δ, P.Δ₀, P.isClosedDisc_Δ, P.Δ₀_subset_Δ, P.U_subset,
+    P.mem_bd_Δ_iff, P.mem_bd_Δ₀_iff, P.agrees_Δ, P.agrees_Δ₀⟩
+
+/-- A starting cut on a clean cuff with a strictly enclosing tight nest. -/
+structure StrictStartingCut (S : Society V E) (s : ℕ) where
+  core : Society V E
+  exterior : Neighborhood V E
+  comp : S.IsComposition core exterior
+  presentation : Presentation exterior
+  cuff : IsClosedDisc presentation.Δ₀
+  ring : Fin s → Graph V E
+  ringDisc : Fin s → Set EuclideanPlane
+  nest : exterior.IsNest presentation ring
+  discs : ∀ i, IsClosedDisc (ringDisc i) ∧
+    discBd (ringDisc i) = graphDrawingSubgraphU presentation.Γ (ring i)
+  encloses : ∀ i, presentation.Δ₀ ⊆ interior (ringDisc i) ∧ ringDisc i ⊆ presentation.Δ
+  ordered : ∀ i j, i < j → ringDisc i ⊆ interior (ringDisc j)
+  disjoint_cuff : ∀ i, Disjoint V(ring i) core.Ω.bar
+  tight : ∀ (i : Fin s) (A : Graph V E) (D : Set EuclideanPlane),
+    IsGraphCircuit exterior.G A → IsClosedDisc D → discBd D = graphDrawingSubgraphU presentation.Γ A →
+    presentation.Δ₀ ⊆ interior D → D ⊆ ringDisc i → (∀ j < i, ringDisc j ⊆ interior D) → D = ringDisc i
+  depth : core.HasLinearDecompositionOfDepthLE 79
+  cut : WeightedCut S core presentation ring ringDisc 79
+  cut_eq : cut.disc = presentation.Δ₀
+
+/-- Cut a nest of depth `2 * s + 1` at its middle ring. The inner half
+supplies the configuration theorem. In the bounded-depth case its rural
+neighbourhood fits inside the middle cuff, retaining the outer half. -/
+theorem split_nest_obstruction_or_leap_or_start {s : ℕ} (hs : 25 ≤ s)
+    (hc : S.IsKConnected 6) (hsimple : S.G.Simple) (hnr : ¬ S.IsRuralSociety)
+    (hn : IsNestedSociety S (2 * s + 1)) :
+    (∃ T O, IsPlanarTruncation S T O ∧ IsNestedSociety T s ∧ HasSocietyObstruction T) ∨
+    (∃ T O, IsPlanarTruncation S T O ∧ IsNestedSociety T s ∧ ExtLinkages.LeapOfFive T) ∨
+    Nonempty (StrictStartingCut S s) := by
+  obtain ⟨A, N, htr, P, C, _, hC⟩ := hn
+  obtain ⟨A', hcomp, _, _⟩ := htr.exists_composition
+  let i : Fin (2 * s + 1) := ⟨s, by omega⟩
+  obtain ⟨D⟩ := ExtLinkages.exists_cut_at_ring P hC i
+  obtain ⟨T, hTO, hTI, _, _⟩ := D.compose hcomp
+  have hrO := presentation_isRural D.outerPresentation
+  have hrI := presentation_isRural D.innerPresentation
+  have htrT := isPlanarTruncation_of_composition hTO hrO
+  have hc4 : S.IsKConnected 4 := fun j hj => hc j (by omega)
+  have hcT := htrT.connected hc4
+  have hnrT : ¬ T.IsRuralSociety := fun h => hnr (ExtLinkages.rural_of_rural_core hc4 hTO hrO h)
+  have hneT : T.Ω.bar.Nonempty := by
+    by_contra h
+    exact hnr (rural_of_empty_truncation_boundary (by decide) hc4 htrT
+      (Set.not_nonempty_iff_eq_empty.mp h))
+  have hneA : A'.Ω.bar.Nonempty := by
+    by_contra h
+    exact hnrT (rural_of_empty_truncation_boundary (by decide) hcT
+      (isPlanarTruncation_of_composition hTI hrI) (Set.not_nonempty_iff_eq_empty.mp h))
+  have hdiscI : IsClosedDisc D.innerPresentation.Δ₀ := by
+    rcases D.innerPresentation.agrees_Δ₀ with hempty | hdisc
+    · exact (hneA.ne_empty (hTI.2.2.1 ▸ hempty.2)).elim
+    · exact hdisc.1
+  have hnT : IsNestedSociety T s := ⟨A', D.inner, isPlanarTruncation_of_composition hTI hrI,
+    D.innerPresentation, _, hdiscI, D.inner_nest⟩
+  have hn25 : D.inner.HasBreadthGe 25 := by
+    let e : Fin 25 ↪ Fin i.val := ⟨Fin.castLE hs, Fin.castLE_injective hs⟩
+    obtain ⟨hcir, hdis, K, hK, hcontains, horder⟩ := D.inner_nest
+    exact ⟨D.innerPresentation, _, fun j => hcir (e j), fun _ _ h => hdis (e.injective.ne h),
+      K ∘ e, fun j => hK (e j), fun j => hcontains (e j), fun j k h => horder (e j) (e k) h⟩
+  rcases ExtLinkages.clean_configurations_or_truncation hcT hTI hrI hn25 with h | h | h | hb
+  · exact Or.inl ⟨T, D.outer, htrT, hnT, Or.inr (Or.inl (hasThreeCrossedPaths_of_clean h))⟩
+  · exact Or.inr (Or.inl ⟨T, D.outer, htrT, hnT, h⟩)
+  · exact Or.inl ⟨T, D.outer, htrT, hnT, Or.inr (Or.inr (Or.inr (hasSeparatedDoublecross_of_open h)))⟩
+  obtain ⟨U, I, hUI, hrU, hdepth⟩ := hb
+  have hneU : U.Ω.bar.Nonempty := by
+    by_contra h
+    exact hnrT (rural_of_empty_truncation_boundary (by decide) hcT
+      (isPlanarTruncation_of_composition hUI hrU) (Set.not_nonempty_iff_eq_empty.mp h))
+  let e : Fin s → Fin (2 * s + 1 - (i.val + 1)) := Fin.cast (by dsimp [i]; omega)
+  let Cout (j : Fin s) : Graph V E := C ⟨i.val + 1 + (e j).val, by have := (e j).isLt; omega⟩
+  obtain ⟨hcir, hdis, K, hK, hcontains, horder⟩ := D.outer_nest
+  have he : Function.Injective e := Fin.cast_injective _
+  have hnO : D.outer.IsNest D.outerPresentation Cout :=
+    ⟨fun j => hcir (e j), fun _ _ h => hdis (he.ne h), K ∘ e,
+      fun j => hK (e j), fun j => hcontains (e j), fun j k h => horder (e j) (e k) h⟩
+  have hOₛ := hTO.1.1.2.1
+  have hclean := D.outer_clean ⟨fun _ _ _ h => hsimple.toLoopless.not_isLoopAt _ _ (h.mono hOₛ),
+    fun _ _ _ _ _ _ h₁ h₂ => hsimple.eq_of_isLink (h₁.mono hOₛ) (h₂.mono hOₛ)⟩
+  have hOstrict (j : Fin s) : D.outerPresentation.Δ₀ ⊆ interior (K (e j)) := by
+    intro x hx
+    rw [interior_eq_discInt_plane (hK (e j)).1]
+    refine ⟨(hcontains (e j)).1 hx, fun hxK => ?_⟩
+    have hxU : x ∈ graphDrawingSubgraphU D.outerPresentation.Γ (Cout j) :=
+      (hK (e j)).2 ▸ (subBd_eq_discBd_plane (hK (e j)).1).symm ▸ hxK
+    have hx₀ : x ∈ subBd D.outerPresentation.Δ₀ := by
+      rw [subBd_eq_diff_interior_of_isClosed hclean.disc₀.isCompact.isClosed]
+      exact ⟨hx, (D.outerPresentation.U_subset (graphDrawingSubgraphU_subset_U _ _ hxU)).2⟩
+    obtain ⟨v, hv, hxv⟩ := mem_iUnion₂.mp (hclean.clean ⟨graphDrawingSubgraphU_subset_U _ _ hxU, hx₀⟩)
+    have hvK : v ∈ V(Cout j) := mem_vertexSet_of_vertexPt_mem D.outerPresentation.Γ (hnO.1 j).1
+      (D.outer.bar₀_subset hv) ((mem_vertexSet_iff D.outerPresentation.Γ (D.outer.bar₀_subset hv)).mp hxv ▸ hxU)
+    have hvi : v ∈ V(C i) := D.cut_eq ▸ D.common_order ▸ hv
+    exact Set.disjoint_left.mp (hC.2.1 (show (⟨i.val + 1 + (e j).val,
+      by have := (e j).isLt; omega⟩ : Fin (2 * s + 1)) ≠ i from
+        fun h => by have := congrArg Fin.val h; dsimp at this; omega)) hvK hvi
+  obtain ⟨M, hM, Q, hQ, hnQ, hsub, hdraw⟩ :=
+    nested_composition_of_inner_composition hTO hUI hrU D.outerPresentation hnO hneT hneU
+  obtain ⟨Q', hΓ, _, hsub', hQ', hQclean, hnQ'⟩ := shrink_presented_cuff Q hQ hnQ
+  have hstrict {j : Fin s} {R : Set EuclideanPlane} (hR : IsClosedDisc R)
+      (hbd : subBd R = graphDrawingSubgraphU Q'.Γ (Cout j)) : Q'.Δ₀ ⊆ interior R := by
+    have hb : subBd R = subBd (K (e j)) := by rw [hbd, hΓ, hdraw, (hK (e j)).2]
+    have heq := eq_of_discBd_eq hR (hK (e j)).1
+      ((subBd_eq_discBd_plane hR).symm.trans (hb.trans (subBd_eq_discBd_plane (hK (e j)).1)))
+    exact heq.symm ▸ hsub'.trans (hsub.trans (hOstrict j))
+  obtain ⟨J, R, hJ, hR, henc, hordered, htight⟩ := exists_strict_tight_nest Q' hnQ' @hstrict
+  have hdisj (j : Fin s) : Disjoint V(J j) U.Ω.bar := by
+    rw [Set.disjoint_left]
+    intro v hvJ hvU
+    have hvM := (hJ.1 j).1.vertexSet_mono hvJ
+    have hx := (Q'.mem_bd_Δ₀_iff v hvM).mpr (hM.2.2.1.symm ▸ hvU)
+      ((mem_vertexSet_iff Q'.Γ hvM).mpr rfl)
+    have hx' := (henc j).1 (subBd_subset_of_isClosed hQ'.isCompact.isClosed hx)
+    rw [interior_eq_discInt_plane (hR j).1] at hx'
+    exact hx'.2 ((hR j).2 ▸ vertexPt_mem_subgraphU Q'.Γ hvJ (hJ.1 j).1)
+  obtain ⟨W, hW, _, _⟩ := WeightedCut.exists_on_clean_cuff (C := J) (R := R)
+    hM hQ' (hΓ.symm ▸ hQclean) hneU hdepth
+  exact Or.inr (Or.inr ⟨⟨U, M, hM, Q', hQ', J, R, hJ, hR, henc, hordered, hdisj,
+    htight, hdepth, W, hW⟩⟩)
+
+/-- A triangle deleted in the core of a rural composition can be deleted
+in the host. All exterior edges survive and the resulting composition is rural. -/
+theorem lift_rural_triangle_deletion {A : Graph V E}
+    (hc : S.IsKConnected 6) (hcomp : S.IsComposition U N) (hr : N.IsRural)
+    (hA : IsTriangle U.G A) (hG : T.G = U.G.deleteEdges E(A)) (hΩ : T.Ω = U.Ω)
+    (hT : T.IsRuralSociety) :
+    ∃ W : Society V E, IsTriangle S.G A ∧ W.G = S.G.deleteEdges E(A) ∧ W.Ω = S.Ω ∧
+      W.IsRuralSociety := by
+  let W : Society V E := {S with
+    G := S.G.deleteEdges E(A)
+    finite_E := S.finite_E.subset (deleteEdges_le (G := S.G)).edgeSet_mono }
+  have hS := hcomp.1.1
+  have htri : IsTriangle S.G A := ⟨⟨hA.1.1.trans hS.1, hA.1.2⟩, hA.2⟩
+  have hdis := hS.2.2.2.2.mono_left hA.1.1.edgeSet_mono
+  have hN : N.G ≤ W.G := (Compatible.of_le_le hS.2.1 deleteEdges_le).le_iff.mpr
+    ⟨hS.2.1.vertexSet_mono, fun e he => ⟨hS.2.1.edgeSet_mono he,
+      fun ha => Set.disjoint_left.mp hdis ha he⟩⟩
+  have hV : V(T.G) = V(U.G) := hG.symm ▸ rfl
+  have hCW : W.IsComposition T N := by
+    refine ⟨⟨⟨hG.symm ▸ deleteEdges_mono_left hS.1 E(A), hN, ?_, ?_, ?_⟩,
+      hcomp.1.2⟩, hcomp.2.1, hcomp.2.2.1.trans hΩ.symm, ?_⟩
+    · rw [hV]; exact hS.2.2.1
+    · rw [hG]
+      change (E(U.G) \ E(A)) ∪ E(N.G) = E(S.G) \ E(A)
+      rw [← hS.2.2.2.1, union_sdiff_distrib, sdiff_eq_left.mpr hdis.symm]
+    · rw [hG]
+      exact hS.2.2.2.2.mono_left (deleteEdges_le (G := U.G)).edgeSet_mono
+    · rw [hΩ, hV]; exact hcomp.2.2.2
+  exact ⟨W, htri, rfl, rfl, ExtLinkages.rural_of_rural_core
+    (connected_after_deleting_triangle hc htri rfl rfl) hCW hr hT⟩
+
+/-- Replay the three outcomes of the leap upgrade on a planar truncation. -/
+theorem lift_leap_upgrade_from_truncation {s : ℕ} (hc : S.IsKConnected 6)
+    (htr : IsPlanarTruncation S U N) (hn : IsNestedSociety U s)
+    (h : IsNearlyRural U ∨
+      (∃ (A : Graph V E) (T : Society V E),
+        IsTriangle U.G A ∧ T.G = U.G.deleteEdges E(A) ∧ T.Ω = U.Ω ∧ T.IsRuralSociety) ∨
+      HasSocietyObstruction U) :
+    IsNearlyRural S ∨
+    (∃ (A : Graph V E) (W : Society V E),
+      IsTriangle S.G A ∧ W.G = S.G.deleteEdges E(A) ∧ W.Ω = S.Ω ∧ W.IsRuralSociety) ∨
+    (∃ W O, IsPlanarTruncation S W O ∧ IsNestedSociety W s ∧ HasSocietyObstruction W) := by
+  obtain ⟨N', hc', hr'⟩ := htr.exists_composition_with_same_core
+  rcases h with h | ⟨A, T, hA, hG, hΩ, hr⟩ | h
+  · exact Or.inl (nearlyRural_of_nearlyRural_core (fun k hk => hc k (by omega)) hc' hr' h)
+  · obtain ⟨W, hW⟩ := lift_rural_triangle_deletion hc hc' hr' hA hG hΩ hr
+    exact Or.inr (Or.inl ⟨A, W, hW⟩)
+  · exact Or.inr (Or.inr ⟨U, N, htr, hn, h⟩)
 
 /-
 Adjacency of the promoted vertex does not by itself justify the slit in a
