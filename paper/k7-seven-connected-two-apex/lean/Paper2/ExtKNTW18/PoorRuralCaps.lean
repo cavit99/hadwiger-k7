@@ -350,24 +350,6 @@ private theorem capHalfStep_circle (z : Circle) (σ : ℝ) (hσ : σ = 1 ∨ σ 
       rw [hroot, abs_of_nonneg (le_of_not_ge h)]
       ring
 
-private theorem angles_of_two_blocks {L M : List V} {θ : V → ℝ}
-    (hL : L.Pairwise fun a b => θ a < θ b) (hM : M.Pairwise fun a b => θ a < θ b)
-    (hl : ∀ v ∈ L, 0 < θ v ∧ θ v < Real.pi)
-    (hm : ∀ v ∈ M, Real.pi < θ v ∧ θ v < 2 * Real.pi) :
-    IsValidAngle (L ++ M) θ := by
-  have hlm : (L ++ M).Pairwise fun a b => θ a < θ b :=
-    List.pairwise_append.mpr ⟨hL, hM, fun a ha b hb => (hl a ha).2.trans (hm b hb).1⟩
-  refine ⟨fun i j hi hj hij => List.pairwise_iff_getElem.mp hlm i j hi hj hij, ?_⟩
-  intro i hi
-  have hp (a : V) (ha : a ∈ L ++ M) : 0 < θ a ∧ θ a < 2 * Real.pi := by
-    rcases List.mem_append.mp ha with ha | ha
-    · have h := hl a ha
-      exact ⟨h.1, by linarith [h.2, Real.pi_pos]⟩
-    · have h := hm a ha
-      exact ⟨by linarith [h.1, Real.pi_pos], h.2⟩
-  linarith [(hp _ (List.getElem_mem hi)).2,
-    (hp _ (List.getElem_mem (Nat.zero_lt_of_lt hi))).1]
-
 private theorem angles_agree_on_disc {Ω : CyclicPerm V} {H : Set EuclideanPlane}
     {φ : Circle ≃ₜ H} {L : List V} (hL : Ω.IsClockwiseSeq L)
     (hbar : {v | v ∈ L} = Ω.bar)
@@ -398,14 +380,97 @@ private theorem angles_mark_injective {Ω : CyclicPerm V} {H : Set EuclideanPlan
   apply injOn_circle_exp_of_isValidAngle horbit hθ ha hb
   exact congrArg Subtype.val (φ.injective (Subtype.ext ((hp a ha).trans (he.trans (hp b hb).symm))))
 
+private theorem angles_of_split_with_corners {C₀ L C₁ M : List V} {θ : V → ℝ}
+    (hc₀ : C₀.length ≤ 1) (hc₁ : C₁.length ≤ 1)
+    (hpL : L.Pairwise fun v w => θ v < θ w) (hpM : M.Pairwise fun v w => θ v < θ w)
+    (h₀ : ∀ v ∈ C₀, θ v = 0) (h₁ : ∀ v ∈ C₁, θ v = Real.pi)
+    (hL : ∀ v ∈ L, 0 < θ v ∧ θ v < Real.pi)
+    (hM : ∀ v ∈ M, Real.pi < θ v ∧ θ v < 2 * Real.pi) :
+    IsValidAngle (C₀ ++ (L ++ (C₁ ++ M))) θ := by
+  let B := C₀ ++ (L ++ (C₁ ++ M))
+  have hp : B.Pairwise (fun v w => θ v < θ w) := by
+    have hc (C : List V) (h : C.length ≤ 1) : C.Pairwise (fun v w => θ v < θ w) :=
+      List.pairwise_iff_getElem.mpr fun i j hi hj hij => (by omega)
+    simp only [B, List.pairwise_append]
+    refine ⟨hc _ hc₀, ⟨hpL, ⟨hc _ hc₁, hpM, ?_⟩, ?_⟩, ?_⟩
+    · intro v hv w hw
+      rw [h₁ v hv]
+      exact (hM w hw).1
+    · intro v hv w hw
+      rcases List.mem_append.mp hw with h | h
+      · rw [h₁ w h]
+        exact (hL v hv).2
+      · exact (hL v hv).2.trans (hM w h).1
+    · intro v hv w hw
+      rw [h₀ v hv]
+      rcases List.mem_append.mp hw with h | h
+      · exact (hL w h).1
+      rcases List.mem_append.mp h with h | h
+      · rw [h₁ w h]
+        exact Real.pi_pos
+      · exact Real.pi_pos.trans (hM w h).1
+  have hb (v : V) (hv : v ∈ B) : 0 ≤ θ v ∧ θ v < 2 * Real.pi := by
+    rcases List.mem_append.mp hv with h | h
+    · rw [h₀ v h]
+      exact ⟨le_rfl, by linarith [Real.pi_pos]⟩
+    rcases List.mem_append.mp h with h | h
+    · exact ⟨(hL v h).1.le, by linarith [(hL v h).2, Real.pi_pos]⟩
+    rcases List.mem_append.mp h with h | h
+    · rw [h₁ v h]
+      exact ⟨Real.pi_pos.le, by linarith [Real.pi_pos]⟩
+    · exact ⟨(Real.pi_pos.trans (hM v h).1).le, (hM v h).2⟩
+  refine ⟨List.pairwise_iff_getElem.mp hp, fun i hi => ?_⟩
+  linarith [(hb _ (List.getElem_mem hi)).2,
+    (hb _ (List.getElem_mem (Nat.zero_lt_of_lt hi))).1]
+
+private theorem exists_split_angles_with_corners {C₀ L C₁ M : List V}
+    (hc₀ : C₀.length ≤ 1) (hc₁ : C₁.length ≤ 1) (hn : (C₀ ++ (L ++ (C₁ ++ M))).Nodup) :
+    ∃ θ : V → ℝ, IsValidAngle (C₀ ++ (L ++ (C₁ ++ M))) θ ∧
+      (∀ v ∈ C₀, θ v = 0) ∧ (∀ v ∈ C₁, θ v = Real.pi) ∧
+      (∀ v ∈ L, 0 < θ v ∧ θ v < Real.pi) ∧
+      (∀ v ∈ M, Real.pi < θ v ∧ θ v < 2 * Real.pi) := by
+  classical
+  have hn' := List.nodup_append.mp hn
+  have hn'' := List.nodup_append.mp hn'.2.1
+  have hn''' := List.nodup_append.mp hn''.2.1
+  have hLM : (L ++ M).Nodup := by
+    exact hn.sublist (((List.Sublist.refl L).append (List.sublist_append_right C₁ M)).trans
+      (List.sublist_append_right C₀ _))
+  obtain ⟨θ, hθ, hL, hM⟩ := exists_split_angles hLM
+  let φ (v : V) := if v ∈ C₀ then 0 else if v ∈ C₁ then Real.pi else θ v
+  have hφ₀ (v : V) (hv : v ∈ C₀) : φ v = 0 := ite_eq_left hv
+  have hφ₁ (v : V) (hv : v ∈ C₁) : φ v = Real.pi := by
+    have hv' : v ∉ C₀ := fun h => hn'.2.2 v h v (by simp [hv]) rfl
+    simp [φ, hv, hv']
+  have hφL (v : V) (hv : v ∈ L) : φ v = θ v := by
+    have h₀ : v ∉ C₀ := fun h => hn'.2.2 v h v (by simp [hv]) rfl
+    have h₁ : v ∉ C₁ := fun h => hn''.2.2 v hv v (by simp [h]) rfl
+    simp [φ, h₀, h₁]
+  have hφM (v : V) (hv : v ∈ M) : φ v = θ v := by
+    have h₀ : v ∉ C₀ := fun h => hn'.2.2 v h v (by simp [hv]) rfl
+    have h₁ : v ∉ C₁ := fun h => hn'''.2.2 v h v hv rfl
+    simp [φ, h₀, h₁]
+  have hp : (L ++ M).Pairwise (fun v w => θ v < θ w) :=
+    List.pairwise_iff_getElem.mpr hθ.1
+  refine ⟨φ, angles_of_split_with_corners hc₀ hc₁ ?_ ?_ hφ₀ hφ₁ ?_ ?_, hφ₀, hφ₁, ?_, ?_⟩
+  · exact (List.pairwise_append.mp hp).1.imp_of_mem fun ha hb hh => by rwa [hφL _ ha, hφL _ hb]
+  · exact (List.pairwise_append.mp hp).2.1.imp_of_mem fun ha hb hh => by rwa [hφM _ ha, hφM _ hb]
+  all_goals
+    intro v hv
+    first | simpa only [hφL v hv] using hL v hv | simpa only [hφM v hv] using hM v hv
+
 /-- Realise a rural cap separated from the retained outer vertices by an
 ordered interface. The two boundary orders use opposite directions
 along the interface, as required by the two sides of the common chord. -/
-theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
-    (hA : A.IsRuralSociety) (hAN : A.G ≤ N.G) {L K M : List V}
-    (hcap : A.Ω.IsClockwiseSeq (L ++ K.reverse)) (hcapBar : {v | v ∈ L ++ K.reverse} = A.Ω.bar)
-    (houter : N.Ω.IsClockwiseSeq (L ++ M)) (houterBar : {v | v ∈ L ++ M} = N.Ω.bar)
-    (hinner : N.Ω₀.IsClockwiseSeq (K ++ M)) (hinnerBar : {v | v ∈ K ++ M} = N.Ω₀.bar)
+theorem rural_neighborhood_of_split_cap_with_corners {N : Neighborhood V E} {A : Society V E}
+    (hA : A.IsRuralSociety) (hAN : A.G ≤ N.G) {C₀ L C₁ K M : List V}
+    (hc₀ : C₀.length ≤ 1) (hc₁ : C₁.length ≤ 1)
+    (hcap : A.Ω.IsClockwiseSeq (C₀ ++ (L ++ (C₁ ++ K.reverse))))
+    (hcapBar : {v | v ∈ C₀ ++ (L ++ (C₁ ++ K.reverse))} = A.Ω.bar)
+    (houter : N.Ω.IsClockwiseSeq (C₀ ++ (L ++ (C₁ ++ M))))
+    (houterBar : {v | v ∈ C₀ ++ (L ++ (C₁ ++ M))} = N.Ω.bar)
+    (hinner : N.Ω₀.IsClockwiseSeq (C₀ ++ (K ++ (C₁ ++ M))))
+    (hinnerBar : {v | v ∈ C₀ ++ (K ++ (C₁ ++ M))} = N.Ω₀.bar)
     (hV : V(N.G) = V(A.G) ∪ {v | v ∈ M}) (hE : E(N.G) = E(A.G))
     (hdis : Disjoint V(A.G) {v | v ∈ M}) : N.IsRural := by
   classical
@@ -415,25 +480,35 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
   let φ := circleHomeomorphSubBdClosedUnitDisc
   obtain ⟨ψ, hψ, hψp⟩ := exists_capHalfCoordinates 1 (Or.inl rfl)
   obtain ⟨ξ, hξ, hξp⟩ := exists_capHalfCoordinates (-1) (Or.inr rfl)
-  obtain ⟨θ, hθ, hθL, hθM⟩ := exists_split_angles houter.1
-  obtain ⟨δ, hδ, hδK, _⟩ := exists_split_angles hinner.1
+  obtain ⟨θ, hθ, hθ₀, hθ₁, hθL, hθM⟩ := exists_split_angles_with_corners hc₀ hc₁ houter.1
+  obtain ⟨δ, hδ, _, _, hδK, _⟩ := exists_split_angles_with_corners hc₀ hc₁ hinner.1
   let α (v : V) := if v ∈ K then 2 * Real.pi - δ v else θ v
   let β (v : V) := if v ∈ K then δ v else θ v
+  have hcapTail := (List.nodup_append.mp hcap.1).2.1
+  have hinnerTail := (List.nodup_append.mp hinner.1).2.1
+  have noK₀ {v : V} (hv : v ∈ C₀) : v ∉ K := fun h =>
+    (List.nodup_append.mp hinner.1).2.2 v hv v (List.mem_append_left _ h) rfl
+  have noK₁ {v : V} (hv : v ∈ C₁) : v ∉ K := fun h =>
+    (List.nodup_append.mp hinnerTail).2.2 v h v (List.mem_append_left _ hv) rfl
   have noK_L {v : V} (hv : v ∈ L) : v ∉ K := fun h =>
-    (List.nodup_append.mp hcap.1).2.2 v hv v (List.mem_reverse.mpr h) rfl
+    (List.nodup_append.mp hcapTail).2.2 v hv v (List.mem_append_right _ (List.mem_reverse.mpr h)) rfl
   have noK_M {v : V} (hv : v ∈ M) : v ∉ K := fun h =>
-    (List.nodup_append.mp hinner.1).2.2 v h v hv rfl
-  have hpθ : (L ++ M).Pairwise fun v w => θ v < θ w :=
-    List.pairwise_iff_getElem.mpr fun i j hi hj hij => hθ.1 i j hi hj hij
-  have hpδ : (K ++ M).Pairwise fun v w => δ v < δ w :=
-    List.pairwise_iff_getElem.mpr fun i j hi hj hij => hδ.1 i j hi hj hij
-  have hα : IsValidAngle (L ++ K.reverse) α := by
-    apply angles_of_two_blocks
-    · exact (List.pairwise_append.mp hpθ).1.imp_of_mem fun ha hb h =>
+    (List.nodup_append.mp hinnerTail).2.2 v h v (List.mem_append_right _ hv) rfl
+  have hpθ : (C₀ ++ (L ++ (C₁ ++ M))).Pairwise fun v w => θ v < θ w :=
+    List.pairwise_iff_getElem.mpr hθ.1
+  have hpδ : (C₀ ++ (K ++ (C₁ ++ M))).Pairwise fun v w => δ v < δ w :=
+    List.pairwise_iff_getElem.mpr hδ.1
+  have hpθ' := (List.pairwise_append.mp hpθ).2.1
+  have hpδ' := (List.pairwise_append.mp hpδ).2.1
+  have hα : IsValidAngle (C₀ ++ (L ++ (C₁ ++ K.reverse))) α := by
+    apply angles_of_split_with_corners hc₀ hc₁
+    · exact (List.pairwise_append.mp hpθ').1.imp_of_mem fun ha hb h =>
         by simpa only [α, ite_eq_right (noK_L ha), ite_eq_right (noK_L hb)] using h
     · rw [List.pairwise_reverse]
-      exact (List.pairwise_append.mp hpδ).1.imp_of_mem fun ha hb h =>
+      exact (List.pairwise_append.mp hpδ').1.imp_of_mem fun ha hb h =>
         by simp only [α, ite_eq_left ha, ite_eq_left hb]; linarith
+    · exact fun v hv => (ite_eq_right (noK₀ hv)).trans (hθ₀ v hv)
+    · exact fun v hv => (ite_eq_right (noK₁ hv)).trans (hθ₁ v hv)
     · intro v hv
       simpa only [α, ite_eq_right (noK_L hv)] using hθL v hv
     · intro v hv
@@ -441,12 +516,14 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
       obtain ⟨hp, hq⟩ := hδK v hv'
       simp only [α, ite_eq_left hv']
       exact ⟨by linarith, by linarith⟩
-  have hβ : IsValidAngle (K ++ M) β := by
-    apply angles_of_two_blocks
-    · exact (List.pairwise_append.mp hpδ).1.imp_of_mem fun ha hb h =>
+  have hβ : IsValidAngle (C₀ ++ (K ++ (C₁ ++ M))) β := by
+    apply angles_of_split_with_corners hc₀ hc₁
+    · exact (List.pairwise_append.mp hpδ').1.imp_of_mem fun ha hb h =>
         by simpa only [β, ite_eq_left ha, ite_eq_left hb] using h
-    · exact (List.pairwise_append.mp hpθ).2.1.imp_of_mem fun ha hb h =>
+    · exact (List.pairwise_append.mp (List.pairwise_append.mp hpθ').2.1).2.1.imp_of_mem fun ha hb h =>
         by simpa only [β, ite_eq_right (noK_M ha), ite_eq_right (noK_M hb)] using h
+    · exact fun v hv => (ite_eq_right (noK₀ hv)).trans (hθ₀ v hv)
+    · exact fun v hv => (ite_eq_right (noK₁ hv)).trans (hθ₁ v hv)
     · intro v hv
       simpa only [β, ite_eq_left hv] using hδK v hv
     · intro v hv
@@ -483,17 +560,30 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
     rw [Complex.normSq_apply, hcos] at hsq
     change Real.cos (δ v) * Real.cos (δ v) + 0 * 0 = (1 : ℝ) ^ 2 at hsq
     nlinarith [Real.sin_sq_add_cos_sq (δ v)]
+  have capMem {v : V} (hv : v ∈ A.Ω.bar) : v ∈ C₀ ∨ v ∈ L ∨ v ∈ C₁ ∨ v ∈ K := by
+    simpa only [mem_ofPred_eq, List.mem_append, List.mem_reverse] using
+      (show v ∈ {v | v ∈ C₀ ++ (L ++ (C₁ ++ K.reverse))} from hcapBar.symm ▸ hv)
+  have outMem {v : V} (hv : v ∈ N.Ω.bar) : v ∈ C₀ ∨ v ∈ L ∨ v ∈ C₁ ∨ v ∈ M := by
+    simpa only [mem_ofPred_eq, List.mem_append] using
+      (show v ∈ {v | v ∈ C₀ ++ (L ++ (C₁ ++ M))} from houterBar.symm ▸ hv)
+  have inMem {v : V} (hv : v ∈ N.Ω₀.bar) : v ∈ C₀ ∨ v ∈ K ∨ v ∈ C₁ ∨ v ∈ M := by
+    simpa only [mem_ofPred_eq, List.mem_append] using
+      (show v ∈ {v | v ∈ C₀ ++ (K ++ (C₁ ++ M))} from hinnerBar.symm ▸ hv)
   have out {v : V} (hv : v ∈ N.Ω.bar) : (φ (Circle.exp (θ v))).val = p v := by
-    have hh : v ∈ L ∨ v ∈ M := List.mem_append.mp
-      (show v ∈ {v | v ∈ L ++ M} from houterBar.symm ▸ hv)
-    rw [show p v = _ from ite_eq_right (hh.elim noK_L noK_M)]
+    rw [show p v = _ from ite_eq_right ((outMem hv).elim noK₀ (fun h =>
+      h.elim noK_L (fun h => h.elim noK₁ noK_M)))]
   have upper {v : V} (hv : v ∈ A.Ω.bar) : (ψ (Circle.exp (α v))).val = p v := by
-    rcases List.mem_append.mp (show v ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hv) with h | h
-    · rw [show α v = θ v from ite_eq_right (noK_L h), hψp, capHalfStep_circle _ _ (Or.inl rfl)]
-      rw [ite_eq_left (by rw [one_mul, iexp]; exact (Real.sin_pos_of_pos_of_lt_pi (hθL v h).1 (hθL v h).2).le)]
-      exact out (houterBar ▸ List.mem_append_left _ h)
-    · have hk := List.mem_reverse.mp h
-      rw [show α v = 2 * Real.pi - δ v from ite_eq_left hk, hψp, hpK hk]
+    have keep (hK : v ∉ K) (hθ : 0 ≤ Real.sin (θ v)) :
+        (ψ (Circle.exp (α v))).val = p v := by
+      rw [show α v = θ v from ite_eq_right hK, hψp, capHalfStep_circle _ _ (Or.inl rfl)]
+      rw [ite_eq_left (by rw [one_mul, iexp]; exact hθ)]
+      rw [show p v = _ from ite_eq_right hK]
+      rfl
+    rcases capMem hv with h | h | h | hk
+    · exact keep (noK₀ h) (by simp [hθ₀ v h])
+    · exact keep (noK_L h) (Real.sin_pos_of_pos_of_lt_pi (hθL v h).1 (hθL v h).2).le
+    · exact keep (noK₁ h) (by simp [hθ₁ v h])
+    · rw [show α v = 2 * Real.pi - δ v from ite_eq_left hk, hψp, hpK hk]
       congr 1
       rw [capHalfStep_circle _ _ (Or.inl rfl), one_mul, iexp, rexp,
         Real.sin_sub, Real.cos_sub, Real.cos_two_pi, Real.sin_two_pi]
@@ -503,11 +593,17 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
       · congr 1
         ring
   have lower {v : V} (hv : v ∈ N.Ω₀.bar) : (ξ (Circle.exp (β v))).val = p v := by
-    rcases List.mem_append.mp (show v ∈ {v | v ∈ K ++ M} from hinnerBar.symm ▸ hv) with h | h
+    have keep (hK : v ∉ K) (hθ : Real.sin (θ v) ≤ 0) :
+        (ξ (Circle.exp (β v))).val = p v := by
+      rw [show β v = θ v from ite_eq_right hK, hξp, capHalfStep_circle _ _ (Or.inr rfl)]
+      rw [ite_eq_left (by rw [neg_one_mul, neg_nonneg, iexp]; exact hθ)]
+      rw [show p v = _ from ite_eq_right hK]
+      rfl
+    rcases inMem hv with h | h | h | h
+    · exact keep (noK₀ h) (by simp [hθ₀ v h])
     · rw [show β v = δ v from ite_eq_left h, show p v = _ from ite_eq_left h]
-    · rw [show β v = θ v from ite_eq_right (noK_M h), hξp, capHalfStep_circle _ _ (Or.inr rfl)]
-      rw [ite_eq_left (by rw [neg_one_mul, neg_nonneg, iexp]; exact (negsin (hθM v h).1 (hθM v h).2).le)]
-      exact out (houterBar ▸ List.mem_append_right _ h)
+    · exact keep (noK₁ h) (by simp [hθ₁ v h])
+    · exact keep (noK_M h) (negsin (hθM v h).1 (hθM v h).2).le
   have hagO := angles_agree_on_disc houter houterBar hθ (fun _ => out)
   have hagA := angles_agree_on_disc hcap hcapBar hα (fun _ => upper)
   have hagI := angles_agree_on_disc hinner hinnerBar hβ (fun _ => lower)
@@ -537,13 +633,18 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
   let F := Graph.noEdge {v | v ∈ M} E
   have hF : F ≤ N.G := noEdge_le_iff.mpr (hV.symm ▸ subset_union_right)
   have hMouter {v : V} (hv : v ∈ M) : v ∈ N.Ω.bar :=
-    houterBar ▸ List.mem_append_right _ hv
+    houterBar ▸ List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ hv))
   have hMinner {v : V} (hv : v ∈ M) : v ∈ N.Ω₀.bar :=
-    hinnerBar ▸ List.mem_append_right _ hv
-  have hLcap {v : V} (hv : v ∈ L) : v ∈ A.Ω.bar :=
+    hinnerBar ▸ List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ hv))
+  have hC₀cap {v : V} (hv : v ∈ C₀) : v ∈ A.Ω.bar :=
     hcapBar ▸ List.mem_append_left _ hv
+  have hC₁cap {v : V} (hv : v ∈ C₁) : v ∈ A.Ω.bar :=
+    hcapBar ▸ List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ hv))
+  have hLcap {v : V} (hv : v ∈ L) : v ∈ A.Ω.bar :=
+    hcapBar ▸ List.mem_append_right _ (List.mem_append_left _ hv)
   have hKcap {v : V} (hv : v ∈ K) : v ∈ A.Ω.bar :=
-    hcapBar ▸ List.mem_append_right _ (List.mem_reverse.mpr hv)
+    hcapBar ▸ List.mem_append_right _ (List.mem_append_right _
+      (List.mem_append_right _ (List.mem_reverse.mpr hv)))
   obtain ⟨_, _, _, hAr⟩ := hA
   obtain ⟨P, hclean, _, _⟩ := hAr.exists_clean
   obtain ⟨η, hη, hagη⟩ := P.agrees_Δ
@@ -598,12 +699,18 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
     rw [graphDrawingVertexSet_eq_singleton Γ hv, hν ⟨v, hv⟩]
   have markA {v : V} (hv : v ∈ A.Ω.bar) : ν v = p v :=
     (hν₁ (A.bar_subset hv)).trans (hmatch v hv)
-  have markO {v : V} (hv : v ∈ N.Ω.bar) : ν v = p v :=
-    (List.mem_append.mp (show v ∈ {v | v ∈ L ++ M} from houterBar.symm ▸ hv)).elim
-      (fun h => markA (hLcap h)) hν₂
-  have markI {v : V} (hv : v ∈ N.Ω₀.bar) : ν v = p v :=
-    (List.mem_append.mp (show v ∈ {v | v ∈ K ++ M} from hinnerBar.symm ▸ hv)).elim
-      (fun h => markA (hKcap h)) hν₂
+  have markO {v : V} (hv : v ∈ N.Ω.bar) : ν v = p v := by
+    rcases outMem hv with h | h | h | h
+    · exact markA (hC₀cap h)
+    · exact markA (hLcap h)
+    · exact markA (hC₁cap h)
+    · exact hν₂ h
+  have markI {v : V} (hv : v ∈ N.Ω₀.bar) : ν v = p v := by
+    rcases inMem hv with h | h | h | h
+    · exact markA (hC₀cap h)
+    · exact markA (hKcap h)
+    · exact markA (hC₁cap h)
+    · exact hν₂ h
   have hiD : I ⊆ D := inD (-1)
   have hCd : C ⊆ D := inD 1
   have hUs : Γ.drawing.U ⊆ D \ interior I := by
@@ -628,9 +735,11 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
       obtain ⟨u, hu, he⟩ := hAbd ⟨hνU hvA, hvC⟩
       have huv := hinj (hAN.vertexSet_mono (A.bar_subset hu)) hv ((markA hu).trans he)
       subst v
-      exact (List.mem_append.mp (show u ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hu)).elim
-        (fun h => houterBar ▸ List.mem_append_left _ h)
-        (fun hk => (hKD (List.mem_reverse.mp hk) (markA hu ▸ h)).elim)
+      rcases capMem hu with hc | hl | hc | hk
+      · exact houterBar ▸ List.mem_append_left _ hc
+      · exact houterBar ▸ List.mem_append_right _ (List.mem_append_left _ hl)
+      · exact houterBar ▸ List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ hc))
+      · exact (hKD hk (markA hu ▸ h)).elim
     · exact hMouter hvM
   have inner' (v : V) (hv : v ∈ V(N.G)) : ν v ∈ subBd I ↔ v ∈ N.Ω₀.bar := by
     refine ⟨fun h => ?_, fun h => markI h ▸ hagI.1 v h⟩
@@ -641,9 +750,11 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
       obtain ⟨u, hu, he⟩ := hAbd ⟨hνU hvA, hvC⟩
       have huv := hinj (hAN.vertexSet_mono (A.bar_subset hu)) hv ((markA hu).trans he)
       subst v
-      exact (List.mem_append.mp (show u ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hu)).elim
-        (fun hl => (ne_of_gt (hLpos hl) (markA hu ▸ h0)).elim)
-        (fun hk => hinnerBar ▸ List.mem_append_left _ (List.mem_reverse.mp hk))
+      rcases capMem hu with hc | hl | hc | hk
+      · exact hinnerBar ▸ List.mem_append_left _ hc
+      · exact (ne_of_gt (hLpos hl) (markA hu ▸ h0)).elim
+      · exact hinnerBar ▸ List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ hc))
+      · exact hinnerBar ▸ List.mem_append_right _ (List.mem_append_left _ hk)
     · exact hMinner hvM
   have agrees {Ω : CyclicPerm V} {J : Set EuclideanPlane} {ι : Circle ≃ₜ J}
       (hbar : Ω.bar ⊆ V(N.G)) (hm : ∀ v ∈ Ω.bar, ν v = p v)
@@ -668,6 +779,23 @@ theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
   · intro v hv
     rw [hνset hv, singleton_subset_iff]
     exact inner' v hv
+
+/-- Realise a rural cap across the chord of a rural neighbourhood drawing. -/
+theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
+    (hA : A.IsRuralSociety) (hAN : A.G ≤ N.G) {L K M : List V}
+    (hcap : A.Ω.IsClockwiseSeq (L ++ K.reverse)) (hcapBar : {v | v ∈ L ++ K.reverse} = A.Ω.bar)
+    (houter : N.Ω.IsClockwiseSeq (L ++ M)) (houterBar : {v | v ∈ L ++ M} = N.Ω.bar)
+    (hinner : N.Ω₀.IsClockwiseSeq (K ++ M)) (hinnerBar : {v | v ∈ K ++ M} = N.Ω₀.bar)
+    (hV : V(N.G) = V(A.G) ∪ {v | v ∈ M}) (hE : E(N.G) = E(A.G))
+    (hdis : Disjoint V(A.G) {v | v ∈ M}) : N.IsRural := by
+  refine rural_neighborhood_of_split_cap_with_corners hA hAN (C₀ := []) (C₁ := []) (L := L)
+    (K := K) (M := M) (by simp) (by simp) ?_ ?_ ?_ ?_ ?_ ?_ hV hE hdis
+  · simpa using hcap
+  · simpa using hcapBar
+  · simpa using houter
+  · simpa using houterBar
+  · simpa using hinner
+  · simpa using hinnerBar
 
 /-- An unattached, vertex-disjoint rural part can be removed when its
 outer roots form one interval of the boundary. The retained boundary
@@ -997,6 +1125,81 @@ theorem OrderedMinimumBumpRegions.ordered_cap_composition {S T : Society V E}
   exact ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h =>
     (show a ∉ V(A) \ V(R.right i) from (hB ▸ h (hs.1.vertexSet_mono hleft.1)).2) hleft⟩ S.finite_V
 
+/-- A rural side gives strict linked descent when its new interface
+vertices are linked in order to the discarded outer interval. Up to
+two vertices may be retained at the ends of that interval. -/
+theorem exists_strictly_smaller_ordered_truncation_of_split_rural_cap_with_corners
+    {S A : Society V E} {B : Graph V E} (hs : IsGraphSeparation S.G A.G B)
+    (hr : A.IsRuralSociety) (hproper : (V(A.G) \ V(B)).Nonempty)
+    {C₀ L C₁ K M : List V} (hc₀ : C₀.length ≤ 1) (hc₁ : C₁.length ≤ 1)
+    (houter : S.Ω.IsClockwiseSeq (C₀ ++ (L ++ (C₁ ++ M))))
+    (houterBar : {v | v ∈ C₀ ++ (L ++ (C₁ ++ M))} = S.Ω.bar)
+    (hcap : A.Ω.IsClockwiseSeq (C₀ ++ (L ++ (C₁ ++ K.reverse))))
+    (hcapBar : {v | v ∈ C₀ ++ (L ++ (C₁ ++ K.reverse))} = A.Ω.bar)
+    (hK : {v | v ∈ C₀ ∨ v ∈ K ∨ v ∈ C₁} = V(A.G) ∩ V(B))
+    (hM : {v | v ∈ C₀ ∨ v ∈ C₁ ∨ v ∈ M} = S.Ω.bar ∩ V(B))
+    (hdisM : Disjoint V(A.G) {v | v ∈ M})
+    {f : V → V} {P : V → Graph V E}
+    (hP : ∀ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar),
+      f v ∈ S.Ω.bar ∧ IsGraphPathWithEnds S.G (P v) v (f v) ∧
+        V(P v) ∩ V(B) = {v} ∧ V(P v) ∩ S.Ω.bar = {f v})
+    (hdis : (V(B) ∩ (V(A.G) ∪ S.Ω.bar)).Pairwise (fun v w => Disjoint V(P v) V(P w)))
+    (hmap : (K.map f).Sublist L) :
+    ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
+      W.G = B ∧ V(W.G).ncard < V(S.G).ncard := by
+  let Y := V(B) ∩ (V(A.G) ∪ S.Ω.bar)
+  have inK (v : V) : v ∈ C₀ ∨ v ∈ K ∨ v ∈ C₁ ↔ v ∈ V(A.G) ∩ V(B) := by
+    change v ∈ ({v | v ∈ C₀ ∨ v ∈ K ∨ v ∈ C₁} : Set V) ↔ _
+    rw [hK]
+  have inM (v : V) : v ∈ C₀ ∨ v ∈ C₁ ∨ v ∈ M ↔ v ∈ S.Ω.bar ∩ V(B) := by
+    change v ∈ ({v | v ∈ C₀ ∨ v ∈ C₁ ∨ v ∈ M} : Set V) ↔ _
+    rw [hM]
+  have hY : {v | v ∈ C₀ ++ (K ++ (C₁ ++ M))} = Y := by
+    ext v
+    change v ∈ C₀ ++ (K ++ (C₁ ++ M)) ↔ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar)
+    simp only [List.mem_append, mem_inter_iff, mem_union]
+    have hk := inK v
+    have hm := inM v
+    simp only [mem_inter_iff] at hk hm
+    tauto
+  have fixMap (J : List V) (hJ : ∀ v ∈ J, v ∈ S.Ω.bar ∩ V(B)) : J.map f = J := by
+    calc
+      J.map f = J.map id := List.map_congr_left fun v hv => by
+        obtain ⟨hvbar, hvB⟩ := hJ v hv
+        have hvP := hP v ⟨hvB, Or.inr hvbar⟩
+        exact (mem_singleton_iff.mp (hvP.2.2.2 ▸ ⟨hvP.2.1.left_mem, hvbar⟩)).symm
+      _ = J := List.map_id J
+  obtain ⟨W, N, hcomp, hlink, hWG, hNG, hbar, horder⟩ :=
+    exists_ordered_cap_composition hs hP hdis
+  have hinner : W.Ω.IsClockwiseSeq (C₀ ++ (K ++ (C₁ ++ M))) := by
+    apply (horder _ (fun v hv => (show v ∈ Y from hY ▸ hv))).mpr
+    simp only [List.map_append, fixMap C₀ (fun v hv => (inM v).mp (Or.inl hv)),
+      fixMap C₁ (fun v hv => (inM v).mp (Or.inr (Or.inl hv))),
+      fixMap M (fun v hv => (inM v).mp (Or.inr (Or.inr hv)))]
+    exact houter.sublist ((List.Sublist.refl C₀).append
+      (hmap.append (List.Sublist.refl (C₁ ++ M))))
+  have hF : Graph.noEdge (S.Ω.bar ∩ V(B)) E ≤ S.G :=
+    noEdge_le_iff.mpr (inter_subset_left.trans S.bar_subset)
+  have hAn : A.G ≤ N.G := hNG.symm ▸ le_subgraphUnion_left hs.1 hF
+  have hN : N.IsRural := by
+    refine rural_neighborhood_of_split_cap_with_corners hr hAn hc₀ hc₁ hcap hcapBar
+      (hcomp.2.1.symm ▸ houter) (houterBar.trans (congrArg CyclicPerm.bar hcomp.2.1.symm))
+      (hcomp.2.2.1.symm ▸ hinner)
+      (hY.trans (hbar.symm.trans (congrArg CyclicPerm.bar hcomp.2.2.1.symm))) ?_ ?_ hdisM
+    · rw [hNG, vertexSet_subgraphUnion]
+      ext v
+      change v ∈ V(A.G) ∨ v ∈ S.Ω.bar ∩ V(B) ↔ v ∈ V(A.G) ∨ v ∈ M
+      rw [← inM]
+      have hk := inK v
+      simp only [mem_inter_iff] at hk
+      tauto
+    · rw [hNG, edgeSet_subgraphUnion hs.1 hF]
+      exact union_empty _
+  obtain ⟨v, hvA, hvB⟩ := hproper
+  have hlt : V(B).ncard < V(S.G).ncard :=
+    ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h => hvB (h (hs.1.vertexSet_mono hvA))⟩ S.finite_V
+  exact ⟨W, N, isPlanarTruncation_of_composition hcomp hN, hlink, hWG, hWG.symm ▸ hlt⟩
+
 /-- A rural side with a split boundary order gives strict descent when
 the interface is linked in that order to the discarded outer interval. -/
 theorem exists_strictly_smaller_ordered_truncation_of_split_rural_cap
@@ -1017,49 +1220,15 @@ theorem exists_strictly_smaller_ordered_truncation_of_split_rural_cap
     (hmap : (K.map f).Sublist L) :
     ∃ W N, IsPlanarTruncation S W N ∧ HasOrderedTruncationLinkage S W ∧
       W.G = B ∧ V(W.G).ncard < V(S.G).ncard := by
-  let Y := V(B) ∩ (V(A.G) ∪ S.Ω.bar)
-  have hY : {v | v ∈ K ++ M} = Y := by
-    ext v
-    change v ∈ K ++ M ↔ v ∈ V(B) ∩ (V(A.G) ∪ S.Ω.bar)
-    simp only [List.mem_append]
-    change v ∈ ({v | v ∈ K} : Set V) ∨ v ∈ ({v | v ∈ M} : Set V) ↔ _
-    rw [hK, hM]
-    constructor
-    · rintro (⟨hA, hB⟩ | ⟨hbar, hB⟩)
-      · exact ⟨hB, Or.inl hA⟩
-      · exact ⟨hB, Or.inr hbar⟩
-    · rintro ⟨hB, hA | hbar⟩
-      · exact Or.inl ⟨hA, hB⟩
-      · exact Or.inr ⟨hbar, hB⟩
-  have hmapM : M.map f = M := by
-    calc
-      M.map f = M.map id := List.map_congr_left fun v hv => by
-        obtain ⟨hvbar, hvB⟩ := (show v ∈ S.Ω.bar ∩ V(B) from hM ▸ hv)
-        have hvP := hP v ⟨hvB, Or.inr hvbar⟩
-        exact (mem_singleton_iff.mp (hvP.2.2.2 ▸ ⟨hvP.2.1.left_mem, hvbar⟩)).symm
-      _ = M := List.map_id M
-  obtain ⟨W, N, hcomp, hlink, hWG, hNG, hbar, horder⟩ :=
-    exists_ordered_cap_composition hs hP hdis
-  have hinner : W.Ω.IsClockwiseSeq (K ++ M) := by
-    apply (horder _ (fun v hv => (show v ∈ Y from hY ▸ hv))).mpr
-    rw [List.map_append, hmapM]
-    exact houter.sublist (hmap.append (List.Sublist.refl M))
-  have hF : Graph.noEdge (S.Ω.bar ∩ V(B)) E ≤ S.G :=
-    noEdge_le_iff.mpr (inter_subset_left.trans S.bar_subset)
-  have hAn : A.G ≤ N.G := hNG.symm ▸ le_subgraphUnion_left hs.1 hF
-  have hN : N.IsRural := by
-    refine rural_neighborhood_of_split_cap hr hAn hcap hcapBar
-      (hcomp.2.1.symm ▸ houter) (houterBar.trans (congrArg CyclicPerm.bar hcomp.2.1.symm))
-      (hcomp.2.2.1.symm ▸ hinner)
-      (hY.trans (hbar.symm.trans (congrArg CyclicPerm.bar hcomp.2.2.1.symm))) ?_ ?_ hdisM
-    · rw [hNG, vertexSet_subgraphUnion, hM]
-      rfl
-    · rw [hNG, edgeSet_subgraphUnion hs.1 hF]
-      exact union_empty _
-  obtain ⟨v, hvA, hvB⟩ := hproper
-  have hlt : V(B).ncard < V(S.G).ncard :=
-    ncard_lt_ncard ⟨hs.2.1.vertexSet_mono, fun h => hvB (h (hs.1.vertexSet_mono hvA))⟩ S.finite_V
-  exact ⟨W, N, isPlanarTruncation_of_composition hcomp hN, hlink, hWG, hWG.symm ▸ hlt⟩
+  refine exists_strictly_smaller_ordered_truncation_of_split_rural_cap_with_corners hs hr hproper
+    (C₀ := []) (C₁ := []) (K := K) (L := L) (M := M) (by simp) (by simp)
+    ?_ ?_ ?_ ?_ ?_ ?_ hdisM hP hdis hmap
+  · simpa using houter
+  · simpa using houterBar
+  · simpa using hcap
+  · simpa using hcapBar
+  · simpa using hK
+  · simpa using hM
 
 private theorem clean_paths_out_of_minimum_cap {T : Society V E} {A B : Graph V E}
     {X Y : Set V} (hs : IsGraphSeparation T.G A B) (hX : X ⊆ V(A)) (hY : Y ⊆ V(B))
