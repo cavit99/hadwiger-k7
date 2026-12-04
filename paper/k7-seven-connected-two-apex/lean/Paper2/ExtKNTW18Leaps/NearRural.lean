@@ -3350,4 +3350,216 @@ theorem Leap.no_outer_tunnel_after_chosen_deletion (L : Leap S 5)
     change S.Ω.IsClockwiseSeq (L.right 2 :: ([b,L.right 1,a,L.left 1] ++ [L.left 2])) at h
     have hKrev : IsBump S K b a := ⟨Society.IsOmegaPathWithEnds.symm S hKb.1,hKb.2.trans (pair_comm _ _).subset⟩
     exact finish hKrev hJb hJK.symm hvK hvJ hKM hJM (by simpa only [hMl,hMr] using h)
+
+/-- A tunnel under a middle ordinary bump gives a strict middle cross
+after omitting that bump. Neither path of this cross can meet the
+crossing bump when the chosen deletion leaves no jumps. -/
+theorem Leap.no_middle_tunnel_after_crossing_deletion (L : Leap S 5)
+    (hno : ¬ HasSocietyObstruction S)
+    {v : V} (hv : v ∈ V(L.path 0)) (hjump : L.NoJumpAfterDeleting v)
+    {i : Fin 6} (hi : 1 < i) (hi₅ : i < Fin.last 5)
+    {r s : Fin 6} (hr : r.val + 1 = i.val) (hs : s.val = i.val + 1)
+    {X Y Z Q₀ Q₁ Q₂ : Graph V E} {p q a b x y : V}
+    (hp : IsGraphPathWithEnds (L.path i) X (L.left i) p)
+    (hm : IsGraphPathWithEnds (L.path i) Y p q)
+    (hq : IsGraphPathWithEnds (L.path i) Z q (L.right i))
+    (hXY : V(X) ∩ V(Y) = {p}) (hYZ : V(Y) ∩ V(Z) = {q}) (hXZ : Disjoint V(X) V(Z))
+    (hQ₀ : IsGraphPathWithEnds (S.deleteBarVertex v).G Q₀ p q)
+    (hQ₁ : IsGraphPathWithEnds (S.deleteBarVertex v).G Q₁ a x)
+    (hQ₂ : IsGraphPathWithEnds (S.deleteBarVertex v).G Q₂ y b)
+    (hQ₀f : Disjoint (V(Q₀) \ {p,q}) L.ordinaryFrame)
+    (hQ₁f : V(Q₁) ∩ V(L.path i) ⊆ {x})
+    (hQ₂f : V(Q₂) ∩ V(L.path i) ⊆ {y})
+    (hQ₁d : Disjoint V(Q₁) V(Q₀)) (hQ₂d : Disjoint V(Q₂) V(Q₀))
+    (hx : x ∈ V(Y) \ {p,q}) (hy : y ∈ V(Y) \ {p,q})
+    (hQ₁bar : V(Q₁) ∩ S.Ω.bar ⊆ {a}) (hQ₂bar : V(Q₂) ∩ S.Ω.bar ⊆ {b})
+    (hQ₁ord : ∀ j, j ≠ 0 → j ≠ i → Disjoint V(Q₁) V(L.path j))
+    (hQ₂ord : ∀ j, j ≠ 0 → j ≠ i → Disjoint V(Q₂) V(L.path j))
+    (hab : a ≠ b)
+    (ha : a ∈ S.Ω.interval (L.left r) (L.left i) ∪ S.Ω.interval (L.right i) (L.right r))
+    (hb : b ∈ S.Ω.interval (L.left i) (L.left s) ∪ S.Ω.interval (L.right s) (L.right i)) :
+    False := by
+  have hi₀ : i ≠ 0 := (lt_trans (by decide : (0 : Fin 6) < 1) hi).ne'
+  have ha' : a ∈ S.Ω.bar := ha.elim (fun h => h.1.1) (fun h => h.1.1)
+  have hb' : b ∈ S.Ω.bar := hb.elim (fun h => h.1.1) (fun h => h.1.1)
+  obtain ⟨J,K,hJb,hKb,hJK,hvJ,hvK,hJord,hKord⟩ :=
+    L.tunnel_reduced_bumps_after_deletion hi₀ hv hp hm hq hXY hYZ hXZ
+      hQ₀ hQ₁ hQ₂ hQ₀f hQ₁f hQ₂f hQ₁d hQ₂d hx hy hQ₁bar hQ₂bar hQ₁ord hQ₂ord ha' hb' hab
+  let f := i.succAbove
+  have hf₀ : f 0 = 0 := Fin.succAbove_ne_zero_zero hi₀
+  obtain ⟨M,hM⟩ := L.restrict f (Fin.strictMono_succAbove _) hf₀
+  let j : Fin 3 := ⟨i.val - 2, by have : i.val < 5 := hi₅; omega⟩
+  have hfr : f (middleRimLeft j) = r := by
+    have hlt : (middleRimLeft j).castSucc < i := by
+      change (i.val - 2) + 1 < i.val
+      have : (1 : ℕ) < i.val := hi
+      omega
+    rw [show f = i.succAbove from rfl, Fin.succAbove_of_castSucc_lt _ _ hlt]
+    apply Fin.ext
+    change (i.val - 2) + 1 = r.val
+    have : (1 : ℕ) < i.val := hi
+    omega
+  have hfs : f (middleRimRight j) = s := by
+    have hle : i ≤ (middleRimRight j).castSucc := by
+      change i.val ≤ (i.val - 2) + 2
+      omega
+    rw [show f = i.succAbove from rfl, Fin.succAbove_of_le_castSucc _ _ hle]
+    apply Fin.ext
+    change (i.val - 2) + 2 + 1 = s.val
+    have : (1 : ℕ) < i.val := hi
+    omega
+  have hN : M.NoJumpAfterDeleting v := by
+    intro e he T α β hT hvT hd hα hβ
+    obtain ⟨hMpath,hMleft,hMright⟩ := hM e
+    exact hjump _ ((Fin.strictMono_succAbove i).injective.ne he |>.trans_eq hf₀)
+      T α β hT hvT (hMpath ▸ hd) (hMleft ▸ hMright ▸ hα) (hMleft ▸ hMright ▸ hβ)
+  have hvM : v ∈ V(M.path 0) := ((hM 0).1.trans (congrArg L.path hf₀)).symm ▸ hv
+  have hOrd {R : Graph V E} (hR : ∀ l, l ≠ 0 → l ≠ i → Disjoint V(R) V(L.path l)) :
+      ∀ e, e ≠ 0 → Disjoint V(R) V(M.path e) := by
+    intro e he
+    rw [(hM e).1]
+    exact hR _ ((Fin.strictMono_succAbove i).injective.ne he |>.trans_eq hf₀)
+      (Fin.succAbove_ne i e)
+  have hJord' := hOrd hJord
+  have hKord' := hOrd hKord
+  have hul := (hM (middleRimLeft j)).2.1.trans (congrArg L.left hfr)
+  have hur := (hM (middleRimRight j)).2.1.trans (congrArg L.left hfs)
+  have hll := (hM (middleRimRight j)).2.2.trans (congrArg L.right hfs)
+  have hlr := (hM (middleRimLeft j)).2.2.trans (congrArg L.right hfr)
+  have hUne : L.left r ≠ L.left s := by
+    intro e
+    have hne : r ≠ s := fun h => by have := congrArg Fin.val h; omega
+    exact disjoint_left.mp (L.disjoint hne) (L.bump r).1.1.left_mem
+      (by change L.left r ∈ V(L.path s); rw [e]; exact (L.bump s).1.1.left_mem)
+  have hWne : L.right s ≠ L.right r := by
+    intro e
+    have hne : s ≠ r := fun h => by have := congrArg Fin.val h; omega
+    exact disjoint_left.mp (L.disjoint hne) (L.bump s).1.1.right_mem
+      (by change L.right s ∈ V(L.path r); rw [e]; exact (L.bump r).1.1.right_mem)
+  have hU {K : List V} (h : S.Ω.IsClockwiseSeq (L.left r :: (K ++ [L.left s]))) :
+      K.Sublist (strictMiddleUpper M j) := by
+    have hn : M.left (middleRimLeft j) ≠ M.left (middleRimRight j) := by rw [hul,hur]; exact hUne
+    exact sublist_intervalList_of_clockwise _ _ hn (by simpa only [hul,hur] using h)
+  have hW {K : List V} (h : S.Ω.IsClockwiseSeq (L.right s :: (K ++ [L.right r]))) :
+      K.Sublist (strictMiddleLower M j) := by
+    have hn : M.right (middleRimRight j) ≠ M.right (middleRimLeft j) := by rw [hll,hlr]; exact hWne
+    exact sublist_intervalList_of_clockwise _ _ hn (by simpa only [hll,hlr] using h)
+  have hupper : S.Ω.IsClockwiseSeq [L.left r,L.left i,L.left s] :=
+    clockwise_map_of_increasing L.clockwise (I := [leapLeft r,leapLeft i,leapLeft s])
+      (List.isChain_iff_pairwise.mp (by
+        simp only [List.isChain_cons_cons,List.isChain_singleton,and_true,Fin.lt_def,Leap.left_val]
+        omega))
+  have hlower : S.Ω.IsClockwiseSeq [L.right s,L.right i,L.right r] :=
+    clockwise_map_of_increasing L.clockwise (I := [leapRight s,leapRight i,leapRight r])
+      (List.isChain_iff_pairwise.mp (by
+        have hiN : (1 : ℕ) < i.val := hi
+        have hr₀ : r ≠ 0 := fun e => by have he : r.val = 0 := congrArg Fin.val e; omega
+        have hs₀ : s ≠ 0 := fun e => by have he : s.val = 0 := congrArg Fin.val e; omega
+        have hr' := r.isLt
+        have hs' := s.isLt
+        have hi' := i.isLt
+        simp only [List.isChain_cons_cons,List.isChain_singleton,and_true,Fin.lt_def,
+          Leap.right_val hi₀,Leap.right_val hr₀,Leap.right_val hs₀]
+        omega))
+  have horder : [L.right i,a,L.left i,b].Sublist (strictMiddleLower M j ++ strictMiddleUpper M j) ∨
+      [b,L.right i,a,L.left i].Sublist (strictMiddleLower M j ++ strictMiddleUpper M j) := by
+    rcases ha with ha | ha <;> rcases hb with hb | hb
+    · have hu := clockwise_insert_between S.Ω (L := []) (M := [L.left s]) hupper ha
+      have hu' := clockwise_insert_between S.Ω (L := [L.left r,a]) (M := []) hu hb
+      exact Or.inl ((hW (K := [L.right i]) hlower).append (hU (K := [a,L.left i,b]) hu'))
+    · have hu := clockwise_insert_between S.Ω (L := []) (M := [L.left s]) hupper ha
+      have hw := clockwise_insert_between S.Ω (L := []) (M := [L.right r]) hlower hb
+      exact Or.inr ((hW (K := [b,L.right i]) hw).append (hU (K := [a,L.left i]) hu))
+    · have hw := clockwise_insert_between S.Ω (L := [L.right s]) (M := []) hlower ha
+      have hu := clockwise_insert_between S.Ω (L := [L.left r]) (M := []) hupper hb
+      exact Or.inl ((hW (K := [L.right i,a]) hw).append (hU (K := [L.left i,b]) hu))
+    · have hw := clockwise_insert_between S.Ω (L := [L.right s]) (M := []) hlower ha
+      have hw' := clockwise_insert_between S.Ω (L := []) (M := [a,L.right r]) hw hb
+      exact Or.inr ((hW (K := [b,L.right i,a]) hw').append (hU (K := [L.left i]) hupper))
+  have hsides (z : V) (hz : z = L.right i ∨ z = a) :
+      z ∈ S.Ω.interval (M.left 1) (M.right 1) ∧
+        z ∈ S.Ω.interval (M.right (Fin.last 4)) (M.left (Fin.last 4)) := by
+    apply strictMiddleArc_foot_sides M j
+    rcases horder with ho | ho
+    · have hz' : z ∈ [L.right i,a,L.left i,b] := hz.elim (fun h => h.symm ▸ (by simp)) (fun h => h.symm ▸ (by simp))
+      rcases List.mem_append.mp (ho.subset hz') with h | h
+      · exact Or.inr h
+      · exact Or.inl h
+    · have hz' : z ∈ [b,L.right i,a,L.left i] := hz.elim (fun h => h.symm ▸ (by simp)) (fun h => h.symm ▸ (by simp))
+      rcases List.mem_append.mp (ho.subset hz') with h | h
+      · exact Or.inr h
+      · exact Or.inl h
+  have avoid {D : Graph V E} {u w : V} (hd : IsBump S D u w) (hu : u = L.right i ∨ u = a)
+      (hvD : v ∉ V(D)) (hD : ∀ e, e ≠ 0 → Disjoint V(D) V(M.path e)) :
+      ∀ e, Disjoint V(D) V(M.path e) := by
+    intro e
+    by_cases he : e = 0
+    · subst e
+      apply M.crossing_disjoint_of_middle_access_after_deletion (by decide) hvM hN hvD
+      intro z hz _
+      obtain ⟨R, hRle, _, hR⟩ := hd.1.1.exists_subpath hz hd.1.1.left_mem
+      obtain ⟨h₁,h₄⟩ := hsides u hu
+      exact ⟨⟨u,R,h₁,hRle,hR,(hD 1 (by decide)).mono_left hRle.vertexSet_mono⟩,
+        ⟨u,R,h₄,hRle,hR,(hD (Fin.last 4) (by decide)).mono_left hRle.vertexSet_mono⟩⟩
+    · exact hD e he
+  have hJd := avoid hJb (Or.inl rfl) hvJ hJord'
+  have hKd := avoid hKb (Or.inr rfl) hvK hKord'
+  apply hno
+  rcases horder with ho | ho
+  · exact M.obstruction_of_strict_middle_cross_of_bumps j hJb hKb hJK hJd hKd ho
+  · have hKrev : IsBump S K b a := ⟨Society.IsOmegaPathWithEnds.symm S hKb.1,hKb.2.trans (pair_comm _ _).subset⟩
+    exact M.obstruction_of_strict_middle_cross_of_bumps j hKrev hJb hJK.symm hKd hJd ho
+
+/-- An alternating pair whose feet lie on one closed side of a bump
+has an accessible foot strictly on that side on each arm. -/
+theorem coterminal_cross_access_in_closed_side
+    {B P Q : Graph V E} {l r a b c d : V}
+    (hB : IsBump S B l r) (hP : IsBump S P a c) (hQ : IsBump S Q b d)
+    (hcoP : IsCoterminalOn B P l r a c) (hcoQ : IsCoterminalOn B Q l r b d)
+    (horder : S.Ω.IsClockwiseSeq [a,b,c,d])
+    (hside : ({a,b,c,d} : Set V) ⊆ closedSocietyInterval S.Ω l r) :
+    ∀ T ∈ ({P,Q} : Set (Graph V E)), ∀ x ∈ V(T), x ∉ V(B) →
+      ∃ z R, z ∈ S.Ω.interval l r ∧ R ≤ T ∧ IsGraphPathWithEnds S.G R x z ∧ Disjoint V(R) V(B) := by
+  have strict {p q u w : V} (h : S.Ω.IsClockwiseSeq [p,q,u,w]) (hp : p ≠ u)
+      (hc : ({p,q,u,w} : Set V) ⊆ closedSocietyInterval S.Ω l r) :
+      p ∈ S.Ω.interval l r ∨ u ∈ S.Ω.interval l r := by
+    by_contra hn
+    have hp' := (hc (by simp : p ∈ ({p,q,u,w} : Set V))).resolve_right (fun hp' => hn (Or.inl hp'))
+    have hu' := (hc (by simp : u ∈ ({p,q,u,w} : Set V))).resolve_right (fun hu' => hn (Or.inr hu'))
+    have exclude {x : V} (hx : x ∈ S.Ω.interval r l)
+        (hx' : x ∈ closedSocietyInterval S.Ω l r) : False := by
+      rcases hx' with (rfl | rfl) | hx'
+      · exact hx.1.2 (Or.inr rfl)
+      · exact hx.1.2 (Or.inl rfl)
+      · exact disjoint_left.mp (S.Ω.disjoint_interval_swap _ _) hx hx'
+    rcases hp' with rfl | rfl <;> rcases hu' with rfl | rfl
+    · exact hp rfl
+    · have h' : S.Ω.IsClockwiseSeq [p,u,w] := h.sublist (by
+        repeat first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
+      have h'': S.Ω.IsClockwiseSeq [u,w,p] := h'.append_comm (L₁ := [p])
+      exact exclude (x := w) (S.Ω.mem_interval_of_lt h'' (i₁ := 0) (i₂ := 1) (i₃ := 2)
+        (by decide) (by decide) (by simp)) (hc (by simp))
+    · exact exclude (x := q) (S.Ω.mem_interval_of_lt h (i₁ := 0) (i₂ := 1) (i₃ := 2)
+        (by decide) (by decide) (by simp)) (hc (by simp))
+    · exact hp rfl
+  have to_foot {D : Graph V E} {p q x : V} (hD : IsGraphPathWithEnds S.G D p q)
+      (hco : IsCoterminalOn B D l r p q) (hp : p ∈ S.Ω.interval l r)
+      (hx : x ∈ V(D)) (hxB : x ∉ V(B)) :
+      ∃ z R, z ∈ S.Ω.interval l r ∧ R ≤ D ∧ IsGraphPathWithEnds S.G R x z ∧ Disjoint V(R) V(B) := by
+    have hpB : p ∉ V(B) := fun h => hp.1.2 (hB.2 ⟨h,hp.1.1⟩)
+    obtain ⟨R,hRD,hR,hRB⟩ := coterminal_subpath_avoiding_border hD hco hpB hx hxB
+    exact ⟨p,R,hp,hRD,hR,hRB⟩
+  rintro T (rfl | rfl) x hx hxB
+  · rcases strict horder hP.1.2.1 hside with h | h
+    · exact to_foot hP.1.1 hcoP h hx hxB
+    · exact to_foot hP.1.1.symm (coterminal_swap hcoP) h hx hxB
+  · have hOrd' : S.Ω.IsClockwiseSeq [b,c,d,a] := horder.append_comm (L₁ := [a])
+    have hside' : ({b,c,d,a} : Set V) ⊆ closedSocietyInterval S.Ω l r := by
+      intro z hz
+      apply hside
+      rcases hz with rfl | rfl | rfl | rfl <;> simp
+    rcases strict hOrd' hQ.1.2.1 hside' with h | h
+    · exact to_foot hQ.1.1 hcoQ h hx hxB
+    · exact to_foot hQ.1.1.symm (coterminal_swap hcoQ) h hx hxB
+
 end Paper2.ExtKNTW18Leaps

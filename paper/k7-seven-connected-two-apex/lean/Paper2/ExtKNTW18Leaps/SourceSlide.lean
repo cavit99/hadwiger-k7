@@ -76,6 +76,60 @@ private def relabelStart {a a' b : V} (h : a = a') (W : GraphWalk G a b) : Graph
 private theorem support_relabelStart {a a' b : V} (h : a = a') (W : GraphWalk G a b) :
     (relabelStart h W).support = W.support := by cases h; rfl
 
+/-- Cutting a simple path at two ordered positions retains exactly the
+vertices indexed by the prefix, the middle interval and the suffix. -/
+theorem path_sections_of_indexed_walk {P : Graph V E} {u v : V} {m : ℕ} {r : Fin m → V}
+    (W : GraphWalk P u v) (hW : W.support = List.ofFn r) (hs : W.IsSimple)
+    {a c : Fin m} (hac : a ≤ c) :
+    ∃ X Y Z : Graph V E,
+      IsGraphPathWithEnds P X u (r a) ∧
+      IsGraphPathWithEnds P Y (r a) (r c) ∧
+      IsGraphPathWithEnds P Z (r c) v ∧
+      V(X) = {w | ∃ t ≤ a, r t = w} ∧
+      V(Y) = {w | ∃ t, a ≤ t ∧ t ≤ c ∧ r t = w} ∧
+      V(Z) = {w | ∃ t, c ≤ t ∧ r t = w} := by
+  have hci : c.val < W.support.length := by simp [hW]
+  have hc : W.support[c.val] = r c := by simp only [hW,List.getElem_ofFn]
+  obtain ⟨U,Z,hUZ,hU,hZ⟩ : ∃ (U : GraphWalk P u (r c)) (Z : GraphWalk P (r c) v),
+      W = U.append Z ∧ U.support = W.support.take (c.val + 1) ∧ Z.support = W.support.drop c.val := by
+    rw [← hc]
+    exact split_at_support_index W ⟨c.val,hci⟩
+  have hai : a.val < U.support.length := by
+    rw [hU,hW,List.length_take,List.length_ofFn]
+    exact lt_min (Nat.lt_succ_of_le hac) a.isLt
+  have ha : U.support[a.val] = r a := by simp only [hU,hW,List.getElem_take,List.getElem_ofFn]
+  obtain ⟨X,Y,hXY,hX,hY⟩ : ∃ (X : GraphWalk P u (r a)) (Y : GraphWalk P (r a) (r c)),
+      U = X.append Y ∧ X.support = U.support.take (a.val + 1) ∧ Y.support = U.support.drop a.val := by
+    rw [← ha]
+    exact split_at_support_index U ⟨a.val,hai⟩
+  have hsUZ := isSimple_of_append (hUZ ▸ hs)
+  have hsXY := isSimple_of_append (hXY ▸ hsUZ.1)
+  refine ⟨walkSubgraph X,walkSubgraph Y,walkSubgraph Z,isGraphPathWithEnds_walkSubgraph hsXY.1,
+    isGraphPathWithEnds_walkSubgraph hsXY.2,isGraphPathWithEnds_walkSubgraph hsUZ.2,?_,?_,?_⟩
+  · ext w
+    rw [vertexSet_walkSubgraph,mem_ofPred_eq,hX,hU,hW,List.take_take,min_eq_left (Nat.succ_le_succ hac),
+      mem_take_order]
+    exact ⟨fun ⟨t,ht,he⟩ => ⟨t,Nat.le_of_lt_succ ht,he⟩,
+      fun ⟨t,ht,he⟩ => ⟨t,Nat.lt_succ_of_le ht,he⟩⟩
+  · ext w
+    rw [vertexSet_walkSubgraph,mem_ofPred_eq,hY,hU,hW,List.mem_drop_iff_getElem]
+    simp only [List.length_take,List.length_ofFn,List.getElem_take,List.getElem_ofFn]
+    constructor
+    · rintro ⟨q,hq,he⟩
+      refine ⟨⟨a.val+q,by omega⟩,?_,?_,he⟩
+      · change a.val ≤ a.val+q
+        omega
+      · change a.val+q ≤ c.val
+        omega
+    · rintro ⟨t,hat,htc,he⟩
+      have h₁ : a.val ≤ t.val := hat
+      have h₂ : t.val ≤ c.val := htc
+      refine ⟨t.val-a.val,by have := t.isLt; omega,?_⟩
+      exact (congrArg r (Fin.ext (by change a.val + (t.val - a.val) = t.val; omega))).trans he
+  · ext w
+    rw [vertexSet_walkSubgraph,mem_ofPred_eq,hZ,hW,mem_drop_order]
+    rfl
+
 namespace OrderedLinkage
 
 variable {A B : Set V} {n : ℕ} {R : OrderedLinkage G A B n}

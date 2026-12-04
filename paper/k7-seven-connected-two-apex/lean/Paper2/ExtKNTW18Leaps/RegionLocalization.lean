@@ -1804,39 +1804,59 @@ private theorem fourEntries_sublist {L : List V} {i j k l : Fin L.length}
       | exact hij.trans hjk | exact hjk.trans hkl | exact hij.trans (hjk.trans hkl)
   exact ⟨OrderEmbedding.ofStrictMono f hf, fun a => by fin_cases a <;> rfl⟩
 
-/-- A clean cross in a society with the specified rim cycle can be
-listed in the linear order of that rim. The paths and the four feet
-are preserved, up to their order and orientation. -/
-theorem RimCross.of_clean_cross_in_orbit {T : Society V E} {G : Graph V E} (hle : T.G ≤ G)
-    {L : List V} (hΩ : T.Ω.IsOrbitList L)
-    {P Q : Graph V E} {a b c d : V} (hP : IsBump T P a c) (hQ : IsBump T Q b d)
-    (hdis : Disjoint V(P) V(Q)) (hcross : T.Ω.Crosses a c b d) :
+/-- The ends of disjoint frame-clean crossing paths can be listed in
+the linear order of an orbit. The underlying paths are preserved. -/
+theorem RimCross.of_crossing_paths_in_orbit {Ω : CyclicPerm V} {G : Graph V E}
+    {L : List V} (hΩ : Ω.IsOrbitList L)
+    {P Q : Graph V E} {a b c d : V}
+    (hP : IsGraphPathWithEnds G P a c) (hQ : IsGraphPathWithEnds G Q b d)
+    (hPc : V(P) ∩ Ω.bar ⊆ {a,c}) (hQc : V(Q) ∩ Ω.bar ⊆ {b,d})
+    (hdis : Disjoint V(P) V(Q)) (hcross : Ω.Crosses a c b d) :
     ∃ C : RimCross G L, [C.a, C.b, C.c, C.d].Perm [a, b, c, d] ∧
       ((C.P = P ∧ C.Q = Q) ∨ (C.P = Q ∧ C.Q = P)) := by
   obtain ⟨hnd, hne, hbar', hstep⟩ := hΩ
-  have hbar : T.Ω.bar = {x | x ∈ L} := hbar'.symm
-  let Ω := CyclicPerm.ofNodupList L hnd hne
-  have hrest : Ω.IsRestriction T.Ω.bar T.Ω := by
+  have hbar : Ω.bar = {x | x ∈ L} := hbar'.symm
+  let W := CyclicPerm.ofNodupList L hnd hne
+  have hrest : W.IsRestriction Ω.bar Ω := by
     refine ⟨?_, fun x hx => ?_⟩
-    · change T.Ω.bar = {v | v ∈ L} ∩ T.Ω.bar
+    · change Ω.bar = {v | v ∈ L} ∩ Ω.bar
       rw [hbar', inter_self]
     · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp (hbar ▸ hx)
-      refine ⟨1, le_rfl, ?_, T.Ω.toFun_mem hx, fun _ _ _ => by omega⟩
+      refine ⟨1, le_rfl, ?_, Ω.toFun_mem hx, fun _ _ _ => by omega⟩
       rw [Function.iterate_one, CyclicPerm.ofNodupList_toFun_getElem L hnd hne hi, hstep i hi]
-  have hcross₀ : Ω.Crosses a c b d := (hrest.crosses_iff.mp hcross).2.2.2.2
-  have orient {R : Graph V E} {x y : V} (hR : IsBump T R x y) :
-      ∃ (i j : Fin L.length), i < j ∧ IsBump T R (L.get i) (L.get j) ∧
+  have hcross₀ : W.Crosses a c b d := (hrest.crosses_iff.mp hcross).2.2.2.2
+  have hFeet : ∀ x ∈ [a,b,c,d], x ∈ Ω.bar := by
+    intro x hx
+    rcases hcross with h | h
+    · exact h.2.1 x hx
+    · apply h.2.1 x
+      change x ∈ ([a,b,c,d] : List V).reverse
+      exact List.mem_reverse.mpr hx
+  have orient {R : Graph V E} {x y : V} (hR : IsGraphPathWithEnds G R x y)
+      (hclean : V(R) ∩ Ω.bar ⊆ {x,y}) (hx : x ∈ Ω.bar) (hy : y ∈ Ω.bar)
+      (hne : x ≠ y) :
+      ∃ (i j : Fin L.length), i < j ∧ IsGraphPathWithEnds G R (L.get i) (L.get j) ∧
+        (V(R) ∩ {z | z ∈ L} ⊆ {L.get i,L.get j}) ∧
         ((L.get i = x ∧ L.get j = y) ∨ (L.get i = y ∧ L.get j = x)) := by
-    obtain ⟨i, hi⟩ := List.mem_iff_get.mp (hbar ▸ hR.1.2.2.1)
-    obtain ⟨j, hj⟩ := List.mem_iff_get.mp (hbar ▸ hR.1.2.2.2)
-    have hn : i ≠ j := fun h => hR.1.2.1 (hi.symm.trans (h ▸ hj))
+    obtain ⟨i, hi⟩ := List.mem_iff_get.mp (hbar ▸ hx)
+    obtain ⟨j, hj⟩ := List.mem_iff_get.mp (hbar ▸ hy)
+    have hn : i ≠ j := fun h => hne (hi.symm.trans (h ▸ hj))
     rcases lt_or_gt_of_ne hn with hlt | hgt
-    · exact ⟨i, j, hlt, hi.symm ▸ hj.symm ▸ hR, Or.inl ⟨hi, hj⟩⟩
-    · have hsym : IsBump T R y x :=
-        ⟨⟨hR.1.1.symm, hR.1.2.1.symm, hR.1.2.2.2, hR.1.2.2.1⟩, by simpa [pair_comm] using hR.2⟩
-      exact ⟨j, i, hgt, hi.symm ▸ hj.symm ▸ hsym, Or.inr ⟨hj, hi⟩⟩
-  obtain ⟨i, j, hij, hP', hPi⟩ := orient hP
-  obtain ⟨k, l, hkl, hQ', hQi⟩ := orient hQ
+    · exact ⟨i,j,hlt,hi.symm ▸ hj.symm ▸ hR, hi.symm ▸ hj.symm ▸ hbar ▸ hclean, Or.inl ⟨hi,hj⟩⟩
+    · exact ⟨j,i,hgt,hi.symm ▸ hj.symm ▸ hR.symm,
+        hi.symm ▸ hj.symm ▸ hbar ▸ hclean.trans (pair_comm x y).subset, Or.inr ⟨hj,hi⟩⟩
+  have hcne : a ≠ c ∧ b ≠ d := by
+    rcases hcross with h | h
+    · have hh := h.1
+      simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,or_false,not_or] at hh
+      exact ⟨hh.1.2.1, hh.2.1.2⟩
+    · have hh := h.1
+      simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,or_false,not_or] at hh
+      exact ⟨fun e => hh.2.1.2 e.symm, fun e => hh.1.2.1 e.symm⟩
+  obtain ⟨i, j, hij, hP', hPcl, hPi⟩ :=
+    orient hP hPc (hFeet a (by simp)) (hFeet c (by simp)) hcne.1
+  obtain ⟨k, l, hkl, hQ', hQcl, hQi⟩ :=
+    orient hQ hQc (hFeet b (by simp)) (hFeet d (by simp)) hcne.2
   have hcross' : (CyclicPerm.ofNodupList L hnd hne).Crosses (L.get i) (L.get j) (L.get k) (L.get l) := by
     rcases hPi with ⟨hi, hj⟩ | ⟨hi, hj⟩ <;>
       rcases hQi with ⟨hk, hl⟩ | ⟨hk, hl⟩ <;> rw [hi, hj, hk, hl]
@@ -1850,19 +1870,28 @@ theorem RimCross.of_clean_cross_in_orbit {T : Society V E} {G : Graph V E} (hle 
   have hQi' : [L.get k, L.get l].Perm [b, d] := by
     rcases hQi with ⟨hk, hl⟩ | ⟨hk, hl⟩ <;> rw [hk, hl]
     exact List.Perm.swap _ _ _
-  have hPcl : V(P) ∩ {x | x ∈ L} ⊆ {L.get i, L.get j} := hbar ▸ hP'.2
-  have hQcl : V(Q) ∩ {x | x ∈ L} ⊆ {L.get k, L.get l} := hbar ▸ hQ'.2
   rcases (CyclicPerm.ofNodupList_crosses_iff L hnd hne hij j.isLt hkl l.isLt).mp hcross'
     with h | h
-  · refine ⟨⟨P, Q, L.get i, L.get k, L.get j, L.get l, hP'.1.1.mono hle, hQ'.1.1.mono hle,
+  · refine ⟨⟨P, Q, L.get i, L.get k, L.get j, L.get l, hP', hQ',
       hdis, fourEntries_sublist h.1 h.2.1 h.2.2, hPcl, hQcl⟩, ?_, Or.inl ⟨rfl, rfl⟩⟩
     exact (List.Perm.cons _ (List.Perm.swap _ _ _)).trans
       ((hPi'.append hQi').trans (List.Perm.cons _ (List.Perm.swap _ _ _)))
-  · refine ⟨⟨Q, P, L.get k, L.get i, L.get l, L.get j, hQ'.1.1.mono hle, hP'.1.1.mono hle,
+  · refine ⟨⟨Q, P, L.get k, L.get i, L.get l, L.get j, hQ', hP',
       hdis.symm, fourEntries_sublist h.1 h.2.1 h.2.2, hQcl, hPcl⟩, ?_, Or.inr ⟨rfl, rfl⟩⟩
     exact (List.Perm.cons _ (List.Perm.swap _ _ _)).trans
       ((hQi'.append hPi').trans (List.perm_append_comm.trans
         (List.Perm.cons _ (List.Perm.swap _ _ _))))
+
+/-- A clean cross in a society with the specified rim cycle can be
+listed in the linear order of that rim. The paths and the four feet
+are preserved, up to their order and orientation. -/
+theorem RimCross.of_clean_cross_in_orbit {T : Society V E} {G : Graph V E} (hle : T.G ≤ G)
+    {L : List V} (hΩ : T.Ω.IsOrbitList L)
+    {P Q : Graph V E} {a b c d : V} (hP : IsBump T P a c) (hQ : IsBump T Q b d)
+    (hdis : Disjoint V(P) V(Q)) (hcross : T.Ω.Crosses a c b d) :
+    ∃ C : RimCross G L, [C.a, C.b, C.c, C.d].Perm [a, b, c, d] ∧
+      ((C.P = P ∧ C.Q = Q) ∨ (C.P = Q ∧ C.Q = P)) :=
+  RimCross.of_crossing_paths_in_orbit hΩ (hP.1.1.mono hle) (hQ.1.1.mono hle) hP.2 hQ.2 hdis hcross
 
 /-- A clean cross in a society with the specified rim cycle can be
 listed in the linear order of that rim. -/
@@ -1954,7 +1983,8 @@ theorem RimCross.lift_across_two_borders {S : Society V E} {H K : Graph V E} {p 
     ∃ D : RimCross S.G ([p, q] ++ A ++ [r, s] ++ B),
       IsBump S D.P D.a D.c ∧ IsBump S D.Q D.b D.d ∧ S.Ω.IsClockwiseSeq [D.a, D.b, D.c, D.d] ∧
       IsCoterminalOn H D.P p q D.a D.c ∧ IsCoterminalOn H D.Q p q D.b D.d ∧
-      IsCoterminalOn K D.P r s D.a D.c ∧ IsCoterminalOn K D.Q r s D.b D.d := by
+      IsCoterminalOn K D.P r s D.a D.c ∧ IsCoterminalOn K D.Q r s D.b D.d ∧
+      V(D.P) ∪ V(D.Q) ⊆ V(C.P) ∪ V(C.Q) ∪ V(H) ∪ V(K) := by
   let A' := A ++ J.support ++ B
   have resh : W.support ++ A ++ J.support ++ B = [] ++ W.support ++ A' := by
     simp [A', List.append_assoc]
@@ -1979,6 +2009,16 @@ theorem RimCross.lift_across_two_borders {S : Society V E} {H K : Graph V E} {p 
   obtain ⟨Z, hEP, hEPV, hEQ, hEQV, hEKp, hEKq⟩ :=
     RimCross.compress_bump hK J hJ hKV (resh' ▸ hDnd) D' (by simpa only [hDP', hDQ'] using hDcnt)
   change RimCross S.G ([p, q] ++ A ++ [r, s] ++ B) at Z
+  have support : V(Z.P) ∪ V(Z.Q) ⊆ V(C.P) ∪ V(C.Q) ∪ V(H) ∪ V(K) := by
+    intro x hx
+    have expand {F R T : Graph V E} (hFR : V(F) ⊆ V(R) ∪ V(K))
+        (hRT : V(R) ⊆ V(T) ∪ V(H)) (hT : V(T) ⊆ V(C.P) ∪ V(C.Q))
+        (h : x ∈ V(F)) : x ∈ (V(C.P) ∪ V(C.Q)) ∪ V(H) ∪ V(K) :=
+      (((hFR h).elim
+        (fun h => Or.inl ((hRT h).elim (fun h => Or.inl (hT h)) Or.inr)) Or.inr))
+    exact hx.elim
+      (expand (by simpa only [hDP'] using hEPV) (by simpa only [hP] using hDPV) subset_union_left)
+      (expand (by simpa only [hDQ'] using hEQV) (by simpa only [hQ] using hDQV) subset_union_right)
   have hbar : (V(Z.P) ∪ V(Z.Q)) ∩ S.Ω.bar ⊆ {x | x ∈ [p, q] ++ A ++ [r, s] ++ B} := by
     rintro x ⟨hx, hxBar⟩
     have put (hx' : x ∈ (V(C.P) ∪ V(C.Q)) ∪ V(H) ∪ V(K)) :
@@ -1997,14 +2037,7 @@ theorem RimCross.lift_across_two_borders {S : Society V E} {H K : Graph V E} {p 
         · simp [h]
       · exact hHV' h
       · exact hKV' h
-    have expand {F R T : Graph V E} (hFR : V(F) ⊆ V(R) ∪ V(K))
-        (hRT : V(R) ⊆ V(T) ∪ V(H)) (hT : V(T) ⊆ V(C.P) ∪ V(C.Q))
-        (h : x ∈ V(F)) : x ∈ (V(C.P) ∪ V(C.Q)) ∪ V(H) ∪ V(K) :=
-      (((hFR h).elim
-        (fun h => Or.inl ((hRT h).elim (fun h => Or.inl (hT h)) Or.inr)) Or.inr))
-    exact put (hx.elim
-      (expand (by simpa only [hDP'] using hEPV) (by simpa only [hP] using hDPV) subset_union_left)
-      (expand (by simpa only [hDQ'] using hEQV) (by simpa only [hQ] using hDQV) subset_union_right))
+    exact put (support hx)
   obtain ⟨hEP', hEQ', hcyc⟩ := Z.isBump_of_ambient_order hclock hbar
   have preserve {R T : Graph V E} {x y a b : V}
       (hRT : R ≤ T) (hTV : V(T) ⊆ V(R) ∪ V(K)) (hR : IsCoterminalOn H R p q x y)
@@ -2019,9 +2052,10 @@ theorem RimCross.lift_across_two_borders {S : Society V E} {H K : Graph V E} {p 
   exact ⟨Z, hEP', hEQ', hcyc,
     preserve (hDP' ▸ hEP) (hDP' ▸ hEPV) hDHp hEP'.2,
     preserve (hDQ' ▸ hEQ) (hDQ' ▸ hEQV) hDHq hEQ'.2,
-    hEKp, hEKq⟩
+    hEKp, hEKq, support⟩
 
-private theorem orbit_clockwise {Ω : CyclicPerm V} {L : List V} (h : Ω.IsOrbitList L) :
+/-- An orbit list retains the clockwise order of its cyclic permutation. -/
+theorem orbit_clockwise {Ω : CyclicPerm V} {L : List V} (h : Ω.IsOrbitList L) :
     Ω.IsClockwiseSeq L := by
   refine ⟨h.1, fun v hv => h.2.2.1 ▸ hv, fun i hi => ⟨1, le_rfl, ?_, ?_, ?_⟩⟩
   · rw [Function.iterate_one]
@@ -2042,7 +2076,8 @@ private theorem orbit_of_clockwise {Ω : CyclicPerm V} {L : List V}
     exact Ω.iterate_mem 1 (h.2.1 _ (List.getElem_mem hi))
   simpa [hn₁] using he
 
-private theorem orbit_append_comm {Ω : CyclicPerm V} {A B : List V}
+/-- A cyclic shift of the starting point preserves the orbit. -/
+theorem orbit_append_comm {Ω : CyclicPerm V} {A B : List V}
     (h : Ω.IsOrbitList (A ++ B)) : Ω.IsOrbitList (B ++ A) := by
   refine orbit_of_clockwise (orbit_clockwise h).append_comm ?_ ?_
   · exact fun he => (h.2.1 (by

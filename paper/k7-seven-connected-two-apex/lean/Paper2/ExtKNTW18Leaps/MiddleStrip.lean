@@ -295,14 +295,14 @@ private theorem Leap.obstruction_of_strict_middle_cross_lower_first (L : Leap S 
     exact L.obstruction_of_strict_middle_cross i rfl ho hP hQ hPQ hPdis hQdis
 
 
-private def middleRimLeft (i : Fin 3) : Fin 5 := ⟨i.val + 1, by have := i.isLt; omega⟩
+def middleRimLeft (i : Fin 3) : Fin 5 := ⟨i.val + 1, by have := i.isLt; omega⟩
 
-private def middleRimRight (i : Fin 3) : Fin 5 := ⟨i.val + 2, by have := i.isLt; omega⟩
+def middleRimRight (i : Fin 3) : Fin 5 := ⟨i.val + 2, by have := i.isLt; omega⟩
 
-private noncomputable def strictMiddleUpper (L : Leap S 4) (i : Fin 3) : List V :=
+noncomputable def strictMiddleUpper (L : Leap S 4) (i : Fin 3) : List V :=
   S.Ω.intervalList (L.bump (middleRimLeft i)).1.2.2.1 (L.bump (middleRimRight i)).1.2.2.1
 
-private noncomputable def strictMiddleLower (L : Leap S 4) (i : Fin 3) : List V :=
+noncomputable def strictMiddleLower (L : Leap S 4) (i : Fin 3) : List V :=
   S.Ω.intervalList (L.bump (middleRimRight i)).1.2.2.2 (L.bump (middleRimLeft i)).1.2.2.2
 
 private theorem strictMiddleOrder_clockwise (L : Leap S 4) (i : Fin 3) {U W : List V}
@@ -349,6 +349,18 @@ private theorem strictMiddleOrder_clockwise (L : Leap S 4) (i : Fin 3) {U W : Li
     simpa [strictMiddleOrder, strictMiddleLower, middleRimLeft, middleRimRight, List.append_assoc] using
       (((List.Sublist.refl ([L.left 0,L.left 1,L.left 2,L.left 3] ++ U ++ [L.left 4,L.right 0])).append (List.Sublist.refl [L.right 4])).append hW).append
       ((List.Sublist.refl [L.right 3]).append (List.Sublist.refl [L.right 2,L.right 1]))
+
+/-- Disjoint bumps alternating on the two open arcs of a middle
+strip give a society obstruction if they avoid the leap. -/
+theorem Leap.obstruction_of_strict_middle_cross_of_bumps (L : Leap S 4) (i : Fin 3)
+    {P Q : Graph V E} {a b c d : V}
+    (hP : IsBump S P a c) (hQ : IsBump S Q b d) (hPQ : Disjoint V(P) V(Q))
+    (hPdis : ∀ j, Disjoint V(P) V(L.path j)) (hQdis : ∀ j, Disjoint V(Q) V(L.path j))
+    (ho : [a,b,c,d].Sublist (strictMiddleLower L i ++ strictMiddleUpper L i)) :
+    HasSocietyObstruction S := by
+  obtain ⟨W,U,he,hW,hU⟩ := List.sublist_append_iff.mp ho
+  exact L.obstruction_of_strict_middle_cross_lower_first i he (strictMiddleOrder_clockwise L i hU hW)
+    hP hQ hPQ hPdis hQdis
 
 /-- A cross in the rim order of a middle strip of a length-four leap
 gives an obstruction if both paths avoid all five bumps. The two
@@ -417,7 +429,9 @@ theorem Leap.obstruction_of_strict_middle_strip_cross (L : Leap S 4) (i : Fin 3)
     hP hQ C.disjoint hPdis hQdis
 
 
-private theorem strictMiddleArc_foot_sides (L : Leap S 4) (i : Fin 3) {x : V}
+/-- Every vertex on an open boundary arc of a middle strip is inside
+the first ordinary bump and outside the last. -/
+theorem strictMiddleArc_foot_sides (L : Leap S 4) (i : Fin 3) {x : V}
     (h : x ∈ strictMiddleUpper L i ∨ x ∈ strictMiddleLower L i) :
     x ∈ S.Ω.interval (L.left 1) (L.right 1) ∧
       x ∈ S.Ω.interval (L.right (Fin.last 4)) (L.left (Fin.last 4)) := by
