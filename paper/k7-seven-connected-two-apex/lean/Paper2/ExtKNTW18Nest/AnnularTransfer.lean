@@ -307,10 +307,62 @@ theorem ordered_blocks_of_open_annulus {T : Society V E} (hT : T.IsRuralSociety)
       exact Set.disjoint_left.mp (hinside h) (hinterior v hvI).choose_spec ⟨hvJ, hvbar⟩
     simp only [home, dite_eq_left hvI, heq]
 
-/-- Transfer the old cyclic arcs across a slit annulus once its bridges
-have been assigned ordered blocks. An internal gap pays for the old
-frontier foot and a ring foot. The gap at the slit pays only for the
-ring foot. The old arcs may themselves cross the slit. -/
+/-- Paste a scheduled annular band at a slit whose inner end lies in
+a gap. Every internal gap pays for at most two band traversers, and
+the gap at the slit pays only for its ring foot. -/
+theorem splice_scheduled_annular_band {p q : ℕ} (hq : 0 < q)
+    {G A B B₀ : Graph V E} (hA : A ≤ G) (hB : B ≤ G) (hB₀ : B₀ ≤ B)
+    (hG : subgraphUnion G A B = G) (hV : V(B₀) = V(B)) (hfinite : V(G).Finite)
+    (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
+    (hrB : range r ⊆ V(B₀))
+    (hcommon : V(A) ∩ V(B) ⊆ range s)
+    (hwrap : ∀ e ∈ E(B) \ E(B₀), ∀ v, B.Inc e v → v = r (Fin.last q) ∨ v = r 0)
+    (a : BoundaryArcs V p) (ha : a.CoversEdges A) (has : ∀ i, i ∈ a.slots (s i))
+    (b : Fin (q + 1) → Fin (p + 1)) (hb : Monotone b) (hLast : b (Fin.last q) = Fin.last p)
+    (d : BoundaryArcs V q) (hd : d.CoversEdges B₀)
+    (hdr : ∀ i, i ∈ d.slots (r i))
+    (hds : ∀ j i, j ≤ b i → (∀ k < i, b k ≤ j) → i ∈ d.slots (s j))
+    (hdload : ∀ i, (d.traversers V(B₀) i).ncard ≤ 2)
+    (hdzero : d.traversers V(B₀) (Fin.last q) = ∅) :
+    ∃ c : BoundaryArcs V q, c.CoversEdges G ∧ (∀ i, i ∈ c.slots (r i)) ∧
+      (∀ i, (c.traversers V(G) i).ncard ≤ (a.traversers V(A) (b i)).ncard + 2) ∧
+      (c.traversers V(G) (Fin.last q)).ncard ≤
+        (a.traversers V(A) (Fin.last p)).ncard + 1 := by
+  obtain ⟨e, he, hes, hel⟩ := close_outer_bank hq r hB₀ hV hwrap d hd hdr
+  obtain ⟨f, hfb⟩ := annular_block_adjoint hb hLast
+  obtain ⟨c, hc, _, hcr, hcl⟩ := a.splice e hA hB hG hfb ha he (by
+    intro v hv
+    obtain ⟨j, rfl⟩ := hcommon hv
+    refine ⟨j, has j, hes _ (hds j (f j) ((hfb j (f j)).mp le_rfl) ?_)⟩
+    intro k hk
+    by_contra! hk'
+    exact hk.not_ge ((hfb j k).mpr hk'.le))
+  have hload (i : Fin (q + 1)) :
+      (c.traversers V(G) i).ncard ≤
+        (a.traversers V(A) (b i)).ncard + (e.traversers V(B) i).ncard := by
+    refine (ncard_le_ncard (hcl i) ?_).trans (ncard_union_le _ _)
+    exact (hfinite.subset fun _ hv => hA.vertexSet_mono hv.1).union
+      (hfinite.subset fun _ hv => hB.vertexSet_mono hv.1)
+  have hshell (i : Fin (q + 1)) (hi : i ≠ Fin.last q) : (e.traversers V(B) i).ncard ≤ 2 := by
+    have hsub : e.traversers V(B) i ⊆ d.traversers V(B₀) i :=
+      fun _ hv => (hel i hv).resolve_right fun h => hi h.2
+    exact (ncard_le_ncard hsub (hfinite.subset fun _ hv => hB.vertexSet_mono (hV ▸ hv.1))).trans
+      (hdload i)
+  have hslit : (e.traversers V(B) (Fin.last q)).ncard ≤ 1 := by
+    have hsub : e.traversers V(B) (Fin.last q) ⊆ {r (Fin.last q)} :=
+      fun v hv => ((hel _ hv).resolve_left (fun h => (hdzero ▸ h : v ∈ (∅ : Set V)).elim)).1
+    simpa only [ncard_singleton] using ncard_le_ncard hsub (finite_singleton _)
+  refine ⟨c, hc, fun i => hcr _ (hV ▸ hrB (mem_range_self i)) (hes _ (hdr i)), ?_, ?_⟩
+  · intro i
+    by_cases hi : i = Fin.last q
+    · subst i
+      exact (hload _).trans (Nat.add_le_add_left (hslit.trans (by decide)) _)
+    · exact (hload _).trans (Nat.add_le_add_left (hshell i hi) _)
+  · rw [← hLast]
+    exact (hload _).trans (Nat.add_le_add_left hslit _)
+
+/-- Schedule and paste an annular band when the slit has no old
+boundary foot. The old arcs may themselves cross the slit. -/
 theorem splice_ordered_annular_band {p q : ℕ} (hq : 0 < q)
     {G A B B₀ : Graph V E} (hA : A ≤ G) (hB : B ≤ G) (hB₀ : B₀ ≤ B)
     (hG : subgraphUnion G A B = G) (hV : V(B₀) = V(B)) (hfinite : V(G).Finite)
@@ -331,41 +383,13 @@ theorem splice_ordered_annular_band {p q : ℕ} (hq : 0 < q)
       (∀ i, (c.traversers V(G) i).ncard ≤ (a.traversers V(A) (b i)).ncard + 2) ∧
       (c.traversers V(G) (Fin.last q)).ncard ≤
         (a.traversers V(A) (Fin.last p)).ncard + 1 := by
-  obtain ⟨d, hd, hdr, hds, hdload, hdzero⟩ := BoundaryArcs.band_schedule
+  obtain ⟨band, hband, hbr, hbs, hbl, hzero⟩ := BoundaryArcs.band_schedule
     s r hs hr hsB hrB b hb hLast (fun j i he =>
       (Set.disjoint_left.mp hsep (mem_range_self j) (he.symm ▸ mem_range_self i)).elim) home hedge
-  obtain ⟨e, he, hes, hel⟩ := close_outer_bank hq r hB₀ hV hwrap d hd hdr
-  obtain ⟨f, hfb⟩ := annular_block_adjoint hb hLast
-  obtain ⟨c, hc, _, hcr, hcl⟩ := a.splice e hA hB hG hfb ha he (by
-    intro v hv
-    obtain ⟨j, rfl⟩ := hcommon hv
-    refine ⟨j, has j, hes _ (hds j (f j) ((hfb j (f j)).mp le_rfl) ?_)⟩
-    intro k hk
-    by_contra! hk'
-    exact hk.not_ge ((hfb j k).mpr hk'.le))
-  have hload (i : Fin (q + 1)) :
-      (c.traversers V(G) i).ncard ≤
-        (a.traversers V(A) (b i)).ncard + (e.traversers V(B) i).ncard := by
-    refine (ncard_le_ncard (hcl i) ?_).trans (ncard_union_le _ _)
-    exact (hfinite.subset fun _ hv => hA.vertexSet_mono hv.1).union
-      (hfinite.subset fun _ hv => hB.vertexSet_mono hv.1)
-  have hshell (i : Fin (q + 1)) (hi : i ≠ Fin.last q) : (e.traversers V(B) i).ncard ≤ 2 := by
-    have hsub : e.traversers V(B) i ⊆ {s (b i), r i} :=
-      fun _ hv => hdload i ((hel i hv).resolve_right fun h => hi h.2)
-    refine (ncard_le_ncard hsub ((finite_singleton _).insert _)).trans ?_
-    simpa only [ncard_singleton] using ncard_insert_le (s (b i)) ({r i} : Set V)
-  have hslit : (e.traversers V(B) (Fin.last q)).ncard ≤ 1 := by
-    have hsub : e.traversers V(B) (Fin.last q) ⊆ {r (Fin.last q)} :=
-      fun v hv => ((hel _ hv).resolve_left (fun h => (hdzero ▸ h : v ∈ (∅ : Set V)).elim)).1
-    simpa only [ncard_singleton] using ncard_le_ncard hsub (finite_singleton _)
-  refine ⟨c, hc, fun i => hcr _ (hV ▸ hrB (mem_range_self i)) (hes _ (hdr i)), ?_, ?_⟩
-  · intro i
-    by_cases hi : i = Fin.last q
-    · subst i
-      exact (hload _).trans (Nat.add_le_add_left (hslit.trans (by decide)) _)
-    · exact (hload _).trans (Nat.add_le_add_left (hshell i hi) _)
-  · rw [← hLast]
-    exact (hload _).trans (Nat.add_le_add_left hslit _)
+  refine splice_scheduled_annular_band hq hA hB hB₀ hG hV hfinite s r hrB hcommon hwrap
+    a ha has b hb hLast band hband hbr hbs (fun i => ?_) hzero
+  refine (ncard_le_ncard (hbl i) ((finite_singleton _).insert _)).trans ?_
+  simpa only [ncard_singleton] using ncard_insert_le (s (b i)) ({r i} : Set V)
 
 /-- After opening the annulus at an old foot, glue its two copies and
 close the outer bank. The two extra wrap occurrences fit the same

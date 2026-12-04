@@ -92,6 +92,31 @@ private theorem clockwise_enum_eq_of_first {Ω : CyclicPerm V} {n : ℕ} {t w : 
     rw [clockwise_step htr htc j, clockwise_step hwr hwc j]
     exact congrArg Ω.toFun (ih (by omega))
 
+/-- Enumerations of a fixed cyclic order differ by a rotation. -/
+theorem WeightedCut.clockwise_enum_rotation {P : Presentation N} {s d : ℕ}
+    {C : Fin s → Graph V E} {R : Fin s → Set EuclideanPlane}
+    (W : WeightedCut S U P C R d) (t : Fin (W.n + 1) → V)
+    (ht : range t = W.Ω.bar) (hc : W.Ω.IsClockwiseSeq (List.ofFn t)) :
+    ∃ k : Fin (W.n + 1), ∀ j, t j = W.t (j + k) := by
+  obtain ⟨k, hk⟩ := W.range_t.symm ▸ ht ▸ mem_range_self (0 : Fin (W.n + 1))
+  obtain ⟨Z, _, hΩ, hn, hZ⟩ := W.exists_rotated k
+  let f := Fin.cast (congrArg (· + 1) hn.symm)
+  let z (j : Fin (W.n + 1)) := Z.t (f j)
+  have hzg (j : Fin (W.n + 1)) : z j = W.t (j + k) := by
+    simpa only [z, f, Fin.cast_cast, Fin.cast_eq_self] using hZ (f j)
+  have hzR : range z = W.Ω.bar := by
+    change range (Z.t ∘ f) = W.Ω.bar
+    have hf : Function.Surjective f := fun j => ⟨Fin.cast (congrArg (· + 1) hn) j, by simp [f]⟩
+    rw [range_comp, hf.range_eq, image_univ, Z.range_t, hΩ]
+  have hzL : List.ofFn z = List.ofFn Z.t := by
+    apply List.ext_getElem (by simp [hn])
+    intro j hj hj'
+    simp only [List.getElem_ofFn]
+    rfl
+  have hzC : W.Ω.IsClockwiseSeq (List.ofFn z) := hzL.symm ▸ hΩ ▸ Z.clockwise
+  have he := clockwise_enum_eq_of_first hzR ht hzC hc (by simpa only [hzg, zero_add] using hk)
+  exact ⟨k, fun j => he ▸ hzg j⟩
+
 /-- A clockwise enumeration of the same frontier can be used for the
 arc assignment, with each budget still charged to its drawn gap. -/
 theorem WeightedCut.exists_arcs_for_enumeration {P : Presentation N} {s d : ℕ}

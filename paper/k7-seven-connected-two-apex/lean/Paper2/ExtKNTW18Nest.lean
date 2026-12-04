@@ -19,6 +19,17 @@ public import Paper2.ExtKNTW18Nest.RingReplacement
 public import Paper2.ExtKNTW18Nest.AnnularTransfer
 public import Paper2.ExtKNTW18Nest.AnnularShell
 public import Paper2.ExtKNTW18Nest.AnnularOpening
+public import Paper2.ExtKNTW18Nest.AnnularSphere
+public import Paper2.ExtKNTW18Nest.AnnularBridge
+public import Paper2.ExtKNTW18Nest.AnnularBankOrder
+public import Paper2.ExtKNTW18Nest.AnnularStrictOrder
+public import Paper2.ExtKNTW18Nest.PinchedAnnulus
+public import Paper2.ExtKNTW18Nest.AnnularPinchedOrder
+public import Paper2.ExtKNTW18Nest.AnnularRingClosure
+public import Paper2.ExtKNTW18Nest.AnnularRootSlots
+public import Paper2.ExtKNTW18Nest.AnnularSplice
+public import Paper2.ExtKNTW18Nest.AnnularMaximisation
+public import Paper2.ExtKNTW18Nest.AnnularCompatible
 public import Paper2.ExtKNTW18Nest.AnnularFootMerge
 public import Paper2.ExtKNTW18Nest.CapDeletion
 public import Paper2.ExtKNTW18Nest.RetainedEarWeights
