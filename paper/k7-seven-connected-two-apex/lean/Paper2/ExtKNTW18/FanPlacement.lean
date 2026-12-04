@@ -87,6 +87,156 @@ private theorem rank_of_selected_foot {m n : ℕ} {u v : Fin m → V} {t : Fin n
     rw [← (hr i).1, ← (hr j).2, ← (hr k).1] at hmb
     exact (mem_interval_iff_indices ht (hij.trans hjk)).mp hmb
 
+/-- Keep consecutive blades in an interval avoiding the marked boundary
+vertices. The two end blades of a block supply the bounding interval, so
+either choice of foot on every retained blade lies strictly inside it. -/
+theorem subfan_interval_avoiding_marks {m p : ℕ} {x y : V} {u v : Fin m → V}
+    {P Q : Fin m → Graph V E} (h : IsFan S x y u v P Q) (I : Finset (Fin m)) (M : Finset V)
+    (hm : (p + 2) * (I.card + M.card + 1) ≤ m) :
+    ∃ (e : Fin p ↪o Fin m) (a b : V), a ∈ S.Ω.bar ∧ b ∈ S.Ω.bar ∧ a ≠ b ∧
+      Disjoint (closedSocietyInterval S.Ω a b) (↑M : Set V) ∧
+      (∀ j, e j ∉ I ∧ u (e j) ∈ S.Ω.interval a b ∧ v (e j) ∈ S.Ω.interval a b) ∧
+      IsFan S x y (u ∘ e) (v ∘ e) (P ∘ e) (Q ∘ e) ∧
+      ∀ f : Fin p → V, (∀ j, f j = u (e j) ∨ f j = v (e j)) →
+        S.Ω.IsClockwiseSeq ([a] ++ List.ofFn f ++ [b]) := by
+  classical
+  let n := I.card + M.card + 1
+  let ix (i : Fin n) (j : Fin (p + 2)) : Fin m :=
+    ⟨(p + 2) * i.val + j.val, by
+      have hi := Nat.mul_le_mul_left (p + 2) (Nat.succ_le_of_lt i.isLt)
+      rw [Nat.mul_succ] at hi
+      exact (Nat.add_lt_add_left j.isLt _).trans_le (hi.trans hm)⟩
+  let first (i : Fin n) := ix i 0
+  let last (i : Fin n) := ix i ⟨p + 1, by omega⟩
+  have before {i j : Fin n} (hij : i < j) (k l : Fin (p + 2)) : ix i k < ix j l := by
+    have hi := Nat.mul_le_mul_left (p + 2) (Nat.succ_le_of_lt hij)
+    rw [Nat.mul_succ] at hi
+    have hk := k.isLt
+    change (p + 2) * i.val + k.val < (p + 2) * j.val + l.val
+    omega
+  have block (i : Fin n) : StrictMono (ix i) := fun _ _ hj => Nat.add_lt_add_left hj _
+  have hu := h.2.1 u (fun _ => Or.inl rfl)
+  have hu_inj := List.nodup_ofFn.mp hu.1
+  have hu_bar (j : Fin m) := hu.2.1 _ (List.mem_ofFn.mpr ⟨j, rfl⟩)
+  have hab (i : Fin n) : first i < last i :=
+    block i (show (0 : Fin (p + 2)).val < p + 1 from Nat.succ_pos p)
+  let J (i : Fin n) := closedSocietyInterval S.Ω (u (first i)) (u (last i))
+  have in_gap {a b c : V} (h : S.Ω.IsClockwise3 a b c) : b ∈ S.Ω.interval a c := by
+    obtain ⟨hab, _, hbc, _, hb, _⟩ := S.Ω.isClockwise3_iff.mp h
+    exact ⟨⟨hb, fun he => he.elim hab.symm hbc⟩, h⟩
+  have int_disjoint {i j : Fin n} (hij : i < j) : Disjoint (J i) (J j) := by
+    have hbc : last i < first j := before hij _ _
+    have h₁ := clockwise_triple_of_increasing_indices hu (hab i) hbc
+    have h₂ := clockwise_triple_of_increasing_indices hu hbc (hab j)
+    have h₃ := clockwise_triple_of_increasing_indices hu (hab i) (hbc.trans (hab j))
+    have h₄ := clockwise_triple_of_increasing_indices hu ((hab i).trans hbc) (hab j)
+    have outside {a b c : V} (hc : S.Ω.IsClockwise3 a b c) :
+        a ∉ S.Ω.interval b c := fun h' => Set.disjoint_left.mp (S.Ω.disjoint_interval_swap b c)
+          h' (in_gap (S.Ω.isClockwise3_rotate (S.Ω.isClockwise3_rotate hc)))
+    have hl₀ := outside h₄
+    have hl₁ := outside h₂
+    have hr₀ := outside (S.Ω.isClockwise3_rotate (S.Ω.isClockwise3_rotate h₁))
+    have hr₁ := outside (S.Ω.isClockwise3_rotate (S.Ω.isClockwise3_rotate h₃))
+    have hd := S.Ω.disjoint_interval_of_not_mem (hu_bar _) (hu_bar _)
+      (hu_inj.ne ((hab i).trans hbc).ne) hl₀ hr₀
+    apply Set.disjoint_left.mpr
+    rintro w ((rfl | rfl) | hwi) ((he | he) | hwj)
+    · exact hu_inj.ne ((hab i).trans hbc).ne he
+    · exact hu_inj.ne (((hab i).trans hbc).trans (hab j)).ne he
+    · exact hl₀ hwj
+    · exact hu_inj.ne hbc.ne he
+    · exact hu_inj.ne (hbc.trans (hab j)).ne he
+    · exact hl₁ hwj
+    · exact hr₀ (he ▸ hwi)
+    · exact hr₁ (he ▸ hwi)
+    · exact Set.disjoint_left.mp hd hwi hwj
+  have good : ∃ i : Fin n, (∀ j, ix i j ∉ I) ∧ Disjoint (J i) (↑M : Set V) := by
+    by_contra! hnone
+    let K : Set (Fin m ⊕ V) := Sum.inl '' (↑I : Set (Fin m)) ∪ Sum.inr '' (↑M : Set V)
+    let hit (i : Fin n) (z : Fin m ⊕ V) : Prop :=
+      match z with
+      | .inl l => l ∈ I ∧ ∃ j, l = ix i j
+      | .inr w => w ∈ M ∧ w ∈ J i
+    have pick (i : Fin n) : ∃ z, hit i z := by
+      by_cases hi : ∀ j, ix i j ∉ I
+      · obtain ⟨w, hw, hwM⟩ := Set.not_disjoint_iff.mp (hnone i hi)
+        exact ⟨Sum.inr w, hwM, hw⟩
+      · push Not at hi
+        obtain ⟨j, hj⟩ := hi
+        exact ⟨Sum.inl (ix i j), hj, ⟨j, rfl⟩⟩
+    choose f hf using pick
+    have hfK : range f ⊆ K := by
+      rintro _ ⟨i, rfl⟩
+      have hfi := hf i
+      cases he : f i with
+      | inl l => exact Or.inl ⟨l, (he ▸ hfi : hit i (Sum.inl l)).1, rfl⟩
+      | inr w => exact Or.inr ⟨w, (he ▸ hfi : hit i (Sum.inr w)).1, rfl⟩
+    have hinj : Function.Injective f := by
+      suffices ∀ i j, i < j → f i ≠ f j by
+        intro i j he
+        rcases lt_trichotomy i j with hij | hij | hij
+        · exact (this i j hij he).elim
+        · exact hij
+        · exact (this j i hij he.symm).elim
+      intro i j hij he
+      have hi := hf i
+      have hj : hit j (f i) := he.symm ▸ hf j
+      cases he' : f i with
+      | inl l =>
+        obtain ⟨_, k, hk⟩ := (he' ▸ hi : hit i (Sum.inl l))
+        obtain ⟨_, l', hl⟩ := (he' ▸ hj : hit j (Sum.inl l))
+        exact (before hij k l').ne (hk.symm.trans hl)
+      | inr w =>
+        exact Set.disjoint_left.mp (int_disjoint hij)
+          (show hit i (Sum.inr w) from he' ▸ hi).2 (show hit j (Sum.inr w) from he' ▸ hj).2
+    have hcard := ncard_le_ncard hfK ((I.finite_toSet.image _).union (M.finite_toSet.image _))
+    rw [ncard_range_of_injective hinj, Nat.card_fin] at hcard
+    have hK : K.ncard ≤ I.card + M.card := (ncard_union_le _ _).trans
+      (Nat.add_le_add (by rw [ncard_image_of_injective _ Sum.inl_injective, ncard_coe_finset])
+        (by rw [ncard_image_of_injective _ Sum.inr_injective, ncard_coe_finset]))
+    dsimp only [n] at hcard
+    omega
+  obtain ⟨i, hi, hM⟩ := good
+  let mid (j : Fin p) : Fin (p + 2) := ⟨j.val + 1, by have := j.isLt; omega⟩
+  let e := OrderEmbedding.ofStrictMono (ix i ∘ mid) (fun _ _ hlt => block i (Nat.add_lt_add_right hlt 1))
+  have hlo (j : Fin p) : first i < e j := block i (show 0 < (mid j).val from Nat.succ_pos _)
+  have hhi (j : Fin p) : e j < last i := block i (show (mid j).val < p + 1 from Nat.add_lt_add_right j.isLt 1)
+  have hfeet (j : Fin p) {w : V} (hw : w = u (e j) ∨ w = v (e j)) :
+      w ∈ S.Ω.interval (u (first i)) (u (last i)) := by
+    let f (l : Fin m) := if l = e j then w else u l
+    have hf (l : Fin m) : f l = u l ∨ f l = v l := by
+      by_cases hl : l = e j
+      · subst l
+        simpa [f] using hw
+      · simp [f, hl]
+    have htr := clockwise_triple_of_increasing_indices (h.2.1 f hf) (hlo j) (hhi j)
+    exact in_gap (by simpa [f, (hlo j).ne, (hhi j).ne.symm] using htr)
+  have clock (f : Fin p → V) (hf : ∀ j, f j = u (e j) ∨ f j = v (e j)) :
+      S.Ω.IsClockwiseSeq ([u (first i)] ++ List.ofFn f ++ [u (last i)]) := by
+    let w := Function.extend e f u
+    have hw (j : Fin p) : w (e j) = f j := e.injective.extend_apply f u j
+    have hw' (l : Fin m) : w l = u l ∨ w l = v l := by
+      by_cases he : ∃ j, e j = l
+      · obtain ⟨j, rfl⟩ := he
+        rw [hw]
+        exact hf j
+      · exact Or.inl (Function.extend_apply' f u l he)
+    have hfst : w (first i) = u (first i) :=
+      Function.extend_apply' f u _ (fun ⟨j, hj⟩ => (hlo j).ne hj.symm)
+    have hlst : w (last i) = u (last i) :=
+      Function.extend_apply' f u _ (fun ⟨j, hj⟩ => (hhi j).ne hj)
+    have he : ∀ j : Fin p, ix i (mid j) = e j := fun _ => rfl
+    have hs := clockwise_sublist_of_strictMono (h.2.1 w hw') (block i)
+    unfold Function.comp at hs
+    rw [List.ofFn_succ, List.ofFn_succ_last] at hs
+    change S.Ω.IsClockwiseSeq (w (first i) :: List.ofFn (fun j : Fin p => w (ix i (mid j))) ++ [w (last i)]) at hs
+    simpa only [he, hw, hfst, hlst, List.singleton_append] using hs
+  refine ⟨e, _, _, hu_bar _, hu_bar _, hu_inj.ne (hab i).ne, hM,
+    fun j => ⟨hi _, hfeet j (Or.inl rfl), hfeet j (Or.inr rfl)⟩, ?_, clock⟩
+  refine ⟨h.1, fun f hf => (clock f hf).sublist ?_, fun j => h.2.2.1 (e j),
+    fun _ _ hne => h.2.2.2 (e.injective.ne hne)⟩
+  exact (List.sublist_append_left _ _).trans (List.sublist_cons_self _ _)
+
 /-- A large fan with interior hubs has a turtle whenever a cross survives
 the deletion of both hubs. -/
 theorem hasTurtle_of_large_interior_fan_of_cross_avoiding_hubs {m : ℕ} {x y : V}
