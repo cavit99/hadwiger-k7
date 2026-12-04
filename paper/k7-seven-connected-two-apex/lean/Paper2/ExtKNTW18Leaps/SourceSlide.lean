@@ -2,6 +2,7 @@ module
 
 public import Paper2.ExtKNTW18Leaps.AugmentationShortcuts
 import GraphMinor.GM06.Section5Splice
+import GraphMinor.GM09.NestUncrossing
 import GraphMinor.GM09.Section6
 import GraphMinor.GM11.Forest
 
@@ -15,7 +16,7 @@ variable {V E : Type} {G : Graph V E}
 
 /-- Cut the walk after a prescribed number of edges. The suffix
 starts at the corresponding position in the old vertex order. -/
-private theorem split_at_support_index {u v : V} (W : GraphWalk G u v)
+theorem split_at_support_index {u v : V} (W : GraphWalk G u v)
     (k : Fin W.support.length) :
     ∃ (L : GraphWalk G u W.support[k]) (R : GraphWalk G W.support[k] v),
       W = L.append R ∧ L.support = W.support.take (k.val + 1) ∧
@@ -78,6 +79,69 @@ private theorem support_relabelStart {a a' b : V} (h : a = a') (W : GraphWalk G 
 namespace OrderedLinkage
 
 variable {A B : Set V} {n : ℕ} {R : OrderedLinkage G A B n}
+
+/-- The vertex sets of the sections through a given spoke position
+are exactly the corresponding prefix and suffix of its indexing. -/
+theorem split_spoke_at {P : Graph V E} {i : Fin n}
+    (W : GraphWalk P (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hW : W.support = List.ofFn (R.vertex i)) (hs : W.IsSimple) (q : Fin (R.length i + 1)) :
+    ∃ X Y,
+      IsGraphPathWithEnds P X (R.vertex i 0) (R.vertex i q) ∧
+      IsGraphPathWithEnds P Y (R.vertex i q) (R.vertex i (Fin.last (R.length i))) ∧
+      V(X) = {v | ∃ p ≤ q, R.vertex i p = v} ∧
+      V(Y) = {v | ∃ p, q ≤ p ∧ R.vertex i p = v} := by
+  have hq : q.val < W.support.length := by simpa [hW] using q.isLt
+  have hget : W.support[q.val] = R.vertex i q := by simp only [hW, List.getElem_ofFn]
+  obtain ⟨U, T, hUT, hU, hT⟩ : ∃ (U : GraphWalk P (R.vertex i 0) (R.vertex i q))
+      (T : GraphWalk P (R.vertex i q) (R.vertex i (Fin.last (R.length i)))),
+      W = U.append T ∧ U.support = W.support.take (q.val + 1) ∧ T.support = W.support.drop q.val := by
+    rw [← hget]
+    exact split_at_support_index W ⟨q.val, hq⟩
+  have h := isSimple_of_append (hUT ▸ hs)
+  refine ⟨walkSubgraph U, walkSubgraph T, isGraphPathWithEnds_walkSubgraph h.1,
+    isGraphPathWithEnds_walkSubgraph h.2, ?_, ?_⟩
+  · ext z
+    rw [vertexSet_walkSubgraph, mem_ofPred_eq, hU, hW, mem_take_order]
+    exact ⟨fun ⟨p, hp, he⟩ => ⟨p, Nat.le_of_lt_succ hp, he⟩,
+      fun ⟨p, hp, he⟩ => ⟨p, Nat.lt_succ_of_le hp, he⟩⟩
+  · ext z
+    rw [vertexSet_walkSubgraph, mem_ofPred_eq, hT, hW, mem_drop_order]
+    rfl
+
+/-- The ordered prefix walk lies in any subpath with the prescribed
+prefix ends. Its support retains the corresponding initial indices. -/
+theorem walk_on_prefix {P X : Graph V E} {i : Fin n} (p : Fin (R.length i + 1))
+    (W : GraphWalk P (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hW : W.support = List.ofFn (R.vertex i)) (hs : W.IsSimple)
+    (hP : IsGraphPathWithEnds G P (R.vertex i 0) (R.vertex i (Fin.last (R.length i))))
+    (hX : IsGraphPathWithEnds P X (R.vertex i 0) (R.vertex i p)) :
+    ∃ U : GraphWalk X (R.vertex i 0) (R.vertex i p),
+      U.IsSimple ∧ U.support = (List.ofFn (R.vertex i)).take (p.val + 1) := by
+  have hp : p.val < W.support.length := by simpa [hW] using p.isLt
+  have hget : W.support[p.val] = R.vertex i p := by simp only [hW, List.getElem_ofFn]
+  obtain ⟨U, T, hUT, hU, _⟩ : ∃ (U : GraphWalk P (R.vertex i 0) (R.vertex i p))
+      (T : GraphWalk P (R.vertex i p) (R.vertex i (Fin.last (R.length i)))),
+      W = U.append T ∧ U.support = W.support.take (p.val + 1) ∧ T.support = W.support.drop p.val := by
+    rw [← hget]
+    exact split_at_support_index W ⟨p.val, hp⟩
+  have hsU := (isSimple_of_append (hUT ▸ hs)).1
+  have hpath := isGraphPathWithEnds_walkSubgraph hsU
+  have heq := eq_of_isGraphPathWithEnds_le hP (hX.mono hP.le) hX.le (hpath.mono hP.le) hpath.le
+  rw [heq]
+  obtain ⟨U', hU', _⟩ := exists_walk_walkSubgraph U
+  refine ⟨U', ?_, hU'.trans (hU.trans (congrArg (fun l => l.take (p.val + 1)) hW))⟩
+  change U'.support.Nodup
+  rw [hU']
+  exact hsU
+
+theorem walk_on_prefix_at_ends {P X : Graph V E} {i : Fin n} {u v z : V}
+    (p : Fin (R.length i + 1)) (hu : u = R.vertex i 0)
+    (hv : v = R.vertex i (Fin.last (R.length i))) (hz : z = R.vertex i p)
+    (W : GraphWalk P u v) (hW : W.support = List.ofFn (R.vertex i)) (hs : W.IsSimple)
+    (hP : IsGraphPathWithEnds G P u v) (hX : IsGraphPathWithEnds P X u z) :
+    ∃ U : GraphWalk X u z, U.IsSimple ∧ U.support = (List.ofFn (R.vertex i)).take (p.val + 1) := by
+  subst u v z
+  exact walk_on_prefix p W hW hs hP hX
 
 /-- Replace the initial segment of one spoke by a bridge from an unused
 source. The new traversal order retains the entire old suffix, including

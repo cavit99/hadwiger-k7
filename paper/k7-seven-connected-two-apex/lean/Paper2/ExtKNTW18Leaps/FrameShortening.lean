@@ -6,11 +6,46 @@ import GraphMinor.GM11.Forest
 
 @[expose] public section
 
-namespace Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
+namespace Paper2.ExtKNTW18Leaps
 
 open Set Graph GraphMinor.Surface GraphMinor.GM09
 
 variable {V E : Type} {S : Society V E} {k : ℕ} {L : Leap S k}
+
+theorem Leap.augmentationSources_eq (L : Leap S k) :
+    L.augmentationSources = S.Ω.bar ∪ ⋃ i : {i : Fin (k + 1) // i ≠ 0 ∧ i ≠ 1}, V(L.path i) := by
+  ext v
+  constructor
+  · rintro (⟨hv | hv, havo⟩ | h)
+    · exact Or.inl hv
+    · obtain ⟨i, hi⟩ := mem_iUnion.mp hv
+      have hh : i.val ≠ 1 := fun e => havo (e ▸ hi)
+      exact Or.inr (mem_iUnion.mpr ⟨⟨i.val, i.property, hh⟩, hi⟩)
+    · exact Or.inl (h.elim (fun e => e.symm ▸ (L.bump 1).1.2.2.1)
+        (fun e => e.symm ▸ (L.bump 1).1.2.2.2))
+  · rintro (h | h)
+    · by_cases hv : v ∈ V(L.path 1)
+      · exact Or.inr ((L.bump 1).2 ⟨hv, h⟩)
+      · exact Or.inl ⟨Or.inl h, hv⟩
+    · obtain ⟨i, hi⟩ := mem_iUnion.mp h
+      exact Or.inl ⟨Or.inr (mem_iUnion.mpr ⟨⟨i.val, i.property.1⟩, hi⟩),
+        Set.disjoint_left.mp (L.disjoint i.property.2) hi⟩
+
+theorem Leap.ordinaryFrame_eq_sources_union (L : Leap S k) (h₁ : (1 : Fin (k + 1)) ≠ 0) :
+    L.ordinaryFrame = L.augmentationSources ∪ V(L.path 1) := by
+  refine subset_antisymm ?_ (union_subset ?_ ?_)
+  · intro z hz
+    by_cases hp : z ∈ V(L.path 1)
+    · exact Or.inr hp
+    · exact Or.inl (Or.inl ⟨hz, hp⟩)
+  · rintro z (h | h | h)
+    · exact h.1
+    · exact Or.inl (h.symm ▸ (L.bump 1).1.2.2.1)
+    · exact Or.inl (h.symm ▸ (L.bump 1).1.2.2.2)
+  · exact fun _ h => Or.inr (mem_iUnion.mpr ⟨⟨1, h₁⟩, h⟩)
+
+namespace Leap.CircuitFrame.RayPair
+
 variable {F : L.CircuitFrame} (R : F.RayPair)
 
 local notation "firstThree" => Fin.castLE (by decide : 3 ≤ 5)
@@ -244,25 +279,7 @@ theorem exists_frame_of_rerouted_outer_sections
   have hMos {i : Fin (k + 1)} (hi : i ≠ 1) : M.path i = L.path i :=
     Function.update_of_ne hi _ _
   have source_eq : M.augmentationSources = L.augmentationSources := by
-    have characterize (K : Leap S k) :
-        K.augmentationSources = S.Ω.bar ∪ ⋃ i : {i : Fin (k + 1) // i ≠ 0 ∧ i ≠ 1}, V(K.path i) := by
-      ext v
-      constructor
-      · rintro (⟨hv | hv, havo⟩ | h)
-        · exact Or.inl hv
-        · obtain ⟨i, hi⟩ := mem_iUnion.mp hv
-          have hh : i.val ≠ 1 := fun e => havo (e ▸ hi)
-          exact Or.inr (mem_iUnion.mpr ⟨⟨i.val, i.property, hh⟩, hi⟩)
-        · exact Or.inl (h.elim (fun e => e.symm ▸ (K.bump 1).1.2.2.1)
-            (fun e => e.symm ▸ (K.bump 1).1.2.2.2))
-      · rintro (h | h)
-        · by_cases hv : v ∈ V(K.path 1)
-          · exact Or.inr ((K.bump 1).2 ⟨hv, h⟩)
-          · exact Or.inl ⟨Or.inl h, hv⟩
-        · obtain ⟨i, hi⟩ := mem_iUnion.mp h
-          exact Or.inl ⟨Or.inr (mem_iUnion.mpr ⟨⟨i.val, i.property.1⟩, hi⟩),
-            Set.disjoint_left.mp (K.disjoint i.property.2) hi⟩
-    rw [characterize M, characterize L]
+    rw [M.augmentationSources_eq, L.augmentationSources_eq]
     congr 1
     exact iUnion_congr fun i => congrArg Graph.vertexSet (hMos i.property.2)
   have hFsub : M.ordinaryFrame ⊆ L.ordinaryFrame ∪ V(O) := by
@@ -425,4 +442,6 @@ theorem shorter_chain_of_same_spoke (hk : 3 ≤ k) (A : F.Arcs) (hcross : L.path
     have h := same (firstThree j) hji
     fin_cases j <;> exact h
 
-end Paper2.ExtKNTW18Leaps.Leap.CircuitFrame.RayPair
+end Leap.CircuitFrame.RayPair
+
+end Paper2.ExtKNTW18Leaps

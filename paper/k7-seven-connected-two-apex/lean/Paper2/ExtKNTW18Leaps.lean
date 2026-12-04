@@ -31,6 +31,7 @@ public import Paper2.ExtKNTW18Leaps.DiverseExit
 public import Paper2.ExtKNTW18Leaps.FrameShortening
 public import Paper2.ExtKNTW18Leaps.TerminalExchange
 public import Paper2.ExtKNTW18Leaps.FourCycleCut
+public import Paper2.ExtKNTW18Leaps.FinalOuterExchange
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section
