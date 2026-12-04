@@ -5,6 +5,7 @@ public import Paper2.ExtKNTW18.NestedFans
 public import Paper2.ExtKNTW18.FanExterior
 public import Paper2.ExtKNTW18.Reduction
 public import GraphMinor.GM09.Section6b
+import Paper2.ExtKNTW18.BoundaryHubFans
 import Paper2.ExtKNTW18.FanRegions
 import Paper2.ExtKNTW18.FanPlacement
 import Paper2.ExtKNTW18.RuralLift
@@ -312,32 +313,30 @@ theorem OrderedMinimumBumpRegions.turtle_or_fan_or_rural_regions {k r m n : ℕ}
       exact hni (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha⟩)
     exact ⟨ha, R.rural_of_two_attachments (e i) hc hZ hUG hΩ hnc (ha.trans (by decide))⟩
 
-/-- The interior-hub fan gives near-rurality or a turtle. The remaining
-outcomes are a boundary hub or many rural regions with at most one attachment. -/
-theorem OrderedMinimumBumpRegions.classification_or_boundary_fan_or_rural_regions
-    {k r m n : ℕ} (R : OrderedMinimumBumpRegions U k r) (hm : 102 ≤ m) (hc : S.IsKConnected 6)
+/-- In a nested society the fan cases give near-rurality or an obstruction.
+The remaining case consists of many rural regions with at most one attachment. -/
+theorem OrderedMinimumBumpRegions.nearlyRural_or_obstruction_or_rural_regions
+    {s k r m n : ℕ} (R : OrderedMinimumBumpRegions U k r) (hm : 102 ≤ m)
+    (hs : 8 ≤ s) (hn : IsNestedSociety S s) (hc : S.IsKConnected 6)
     {Z : Set V} (hZ : Z ⊆ V(S.G)) (hUG : U.G = deleteVertices S.G Z)
     (hΩ : S.Ω.IsRestriction Zᶜ U.Ω) (hnc : ¬ ∃ P Q, U.IsCross P Q)
     (hr : (m - 1) * (Z.ncard * Z.ncard) + n ≤ r) :
-    (IsNearlyRural S ∨ HasTurtle S) ∨
-    (∃ (e : Fin m ↪o Fin r) (x y : V) (u v : Fin m → V) (P Q : Fin m → Graph V E),
-      x ∈ Z ∧ y ∈ Z ∧ IsFan S x y u v P Q ∧
-      (∀ i, (V(P i) ∪ V(Q i)) \ {x, y} ⊆ V(R.left (e i)) \ V(R.right (e i))) ∧
-      (x ∈ S.Ω.bar ∨ y ∈ S.Ω.bar)) ∨
+    (IsNearlyRural S ∨ HasSocietyObstruction S) ∨
     ∃ e : Fin n ↪o Fin r, ∀ i,
       (regionInteriorAttachments S (R.left (e i)) (R.right (e i)) Z).ncard ≤ 1 ∧
       ∃ A : Society V E, A.G = R.left (e i) ∧
         A.Ω.bar = V(R.left (e i)) ∩ (V(R.right (e i)) ∪ U.Ω.bar) ∧ A.IsRuralSociety := by
   rcases R.turtle_or_fan_or_rural_regions (by omega : 45 ≤ m) hc hZ hUG hΩ hnc hr with
-    ht | ⟨e, x, y, u, v, P, Q, hx, hy, hf, hloc, hres⟩ | hpoor
-  · exact Or.inl (Or.inr ht)
-  · by_cases hx' : x ∈ S.Ω.bar
-    · exact Or.inr (Or.inl ⟨e, x, y, u, v, P, Q, hx, hy, hf, hloc, Or.inl hx'⟩)
-    by_cases hy' : y ∈ S.Ω.bar
-    · exact Or.inr (Or.inl ⟨e, x, y, u, v, P, Q, hx, hy, hf, hloc, Or.inr hy'⟩)
-    have hR := (hres.resolve_left hx').resolve_left hy'
-    exact Or.inl (nearlyRural_or_turtle_of_large_interior_fan hf hc hm hx' hy' hR)
-  · exact Or.inr (Or.inr hpoor)
+    ht | ⟨_, x, y, _, _, _, _, _, _, hf, _, hres⟩ | hpoor
+  · exact Or.inl (Or.inr (Or.inl ht))
+  · by_cases hxy : x ∈ S.Ω.bar ∨ y ∈ S.Ω.bar
+    · exact Or.inl (nearlyRural_or_obstruction_of_large_boundary_hub_fan hs (by omega)
+        (fun j hj => hc j (by omega)) hn hf hxy)
+    · have hx : x ∉ S.Ω.bar := fun hx => hxy (Or.inl hx)
+      have hy : y ∉ S.Ω.bar := fun hy => hxy (Or.inr hy)
+      exact Or.inl ((nearlyRural_or_turtle_of_large_interior_fan hf hc hm hx hy
+        ((hres.resolve_left hx).resolve_left hy)).imp_right Or.inl)
+  · exact Or.inr hpoor
 
 /-- To discharge the bounded-depth input it suffices to classify societies
 carrying the minimum regions in the cross-free deletion. The number of
