@@ -1,0 +1,205 @@
+module
+
+public import Paper2.ExtKNTW18Nest.EarExpansion
+import GraphMinor.GM07.Section46DiscApproach
+import GraphMinor.GM09.Section2c
+import GraphMinor.GM09.Section3c
+
+@[expose] public section
+
+namespace Paper2.ExtKNTW18Nest
+
+open Set Graph GraphMinor GraphMinor.Surface GraphMinor.GM09
+
+private theorem locally_inside_of_shared_boundary {K R W : Set EuclideanPlane}
+    (hK : IsClosedDisc K) (hR : IsClosedDisc R) (hRK : R ⊆ K) (hW : IsOpen W)
+    (hKR : W ∩ discBd K ⊆ discBd R) (hRB : W ∩ discBd R ⊆ discBd K)
+    {p : EuclideanPlane} (hpW : p ∈ W) (hpR : p ∈ discBd R) :
+    ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ K = U ∩ R := by
+  let e := Classical.choice hK
+  let p' : K := ⟨p, hRK (discBd_subset _ hpR)⟩
+  obtain ⟨A, hA, hpA, hAW, hAc⟩ := GM07.closed_disc_connected_approach e p'
+    (Subtype.val ⁻¹' W) (hW.preimage continuous_subtype_val) hpW
+  obtain ⟨U, hU, rfl⟩ := isOpen_induced_iff.mp hA
+  have hUW : U ∩ K ⊆ W := fun z hz => hAW (show (⟨z, hz.2⟩ : K) ∈ Subtype.val ⁻¹' U from hz.1)
+  have hbd (z : K) : z.val ∈ discBd K ↔ z ∈ bd K := by
+    constructor
+    · rintro ⟨w, hw, he⟩
+      exact Subtype.ext he ▸ hw
+    · intro hz
+      exact mem_image_of_mem Subtype.val hz
+  have himg : Subtype.val '' ((Subtype.val ⁻¹' U : Set K) ∩ (bd K)ᶜ) = U ∩ interior K := by
+    rw [interior_eq_discInt_plane hK]
+    ext z
+    constructor
+    · rintro ⟨w, ⟨hw, hw'⟩, rfl⟩
+      exact ⟨hw, w.property, fun h => hw' ((hbd w).mp h)⟩
+    · rintro ⟨hz, hzK, hzb⟩
+      exact ⟨⟨z, hzK⟩, ⟨hz, fun h => hzb ((hbd _).mpr h)⟩, rfl⟩
+  have hUi : IsPreconnected (U ∩ interior K) := himg ▸
+    hAc.image Subtype.val continuous_subtype_val.continuousOn
+  have hmiss : Disjoint (U ∩ interior K) (discBd R) := by
+    rw [Set.disjoint_left]
+    intro z hz hzR
+    have := hRB ⟨hUW ⟨hz.1, interior_subset hz.2⟩, hzR⟩
+    rw [interior_eq_discInt_plane hK] at hz
+    exact hz.2.2 this
+  have hcl : p ∈ closure (interior R) :=
+    (closure_interior_of_isClosedDisc hR).symm ▸ discBd_subset _ hpR
+  obtain ⟨z, hzU, hzR⟩ := mem_closure_iff.mp hcl U hU hpA
+  have hinside : U ∩ interior K ⊆ interior R := by
+    rcases subset_interior_or_compl hR hUi hmiss with h | h
+    · exact h
+    · exact (h ⟨hzU, interior_mono hRK hzR⟩ (interior_subset hzR)).elim
+  refine ⟨U, hU, hpA, subset_antisymm ?_ (inter_subset_inter_right _ hRK)⟩
+  intro z hz
+  refine ⟨hz.1, ?_⟩
+  by_cases hb : z ∈ discBd K
+  · exact discBd_subset _ (hKR ⟨hUW hz, hb⟩)
+  · exact interior_subset (hinside ⟨hz.1, (interior_eq_discInt_plane hK).symm ▸ ⟨hz.2, hb⟩⟩)
+
+/-- At an interior point of a retained ear's new bank, the enlarged disc
+and the ring disc occupy the same local side. The ear itself may extend
+outside the ring elsewhere. -/
+theorem ear_agrees_with_ring_near_bank {ι : Type*} {D R : Set EuclideanPlane}
+    {I : Set ι} {c L A B : ι → Set EuclideanPlane} {x y : ι → EuclideanPlane}
+    (F : EarFamily D I c L A B x y) (hD : IsClosedDisc D) (hR : IsClosedDisc R)
+    (hRc : R ⊆ D ∪ ⋃ j ∈ I, L j) (hc : ∀ j ∈ I, c j ⊆ discBd R)
+    {i : ι} (hi : i ∈ I) {p : EuclideanPlane} (hp : p ∈ c i \ {x i, y i}) :
+    ∃ U, IsOpen U ∧ p ∈ U ∧ U ∩ (D ∪ ⋃ j ∈ I, L j) = U ∩ R := by
+  obtain ⟨hK, hbd⟩ := F.isClosedDisc_union hD
+  have H := F.ear i hi
+  obtain ⟨M, hM, hmeet, hcover⟩ :=
+    exists_complement_line hR.isOArc_discBd H.line H.ne (hc i hi)
+  let W := Dᶜ ∩ Mᶜ
+  have hpW : p ∈ W := ⟨Set.disjoint_left.mp H.disjoint_open hp,
+    fun h => hp.2 (hmeet ▸ ⟨hp.1, h⟩)⟩
+  refine locally_inside_of_shared_boundary hK hR hRc
+    (hD.isCompact.isClosed.isOpen_compl.inter hM.isCompact.isClosed.isOpen_compl) ?_ ?_ hpW (hc i hi hp.1)
+  · rintro z ⟨hzW, hz⟩
+    rcases hbd hz with hzD | hzE
+    · exact (hzW.1 (discBd_subset _ hzD)).elim
+    · obtain ⟨j, hj, hjz⟩ := mem_iUnion₂.mp hzE
+      exact hc j hj hjz
+  · rintro z ⟨hzW, hz⟩
+    have hz' : z ∈ c i ∪ M := hcover ▸ hz
+    exact F.c_subset_discBd hD hi (hz'.resolve_right hzW.2)
+
+variable {V E : Type} {G : Graph V E}
+
+private theorem edge_mem_bank_of_inc_interior (Γ : GraphDrawing G EuclideanPlane)
+    {R c : Set EuclideanPlane} (hR : IsClosedDisc R) {x y : EuclideanPlane}
+    (hline : IsLineWithEnds c x y) (hxy : x ≠ y) {C B : Graph V E} (hC : C ≤ G) (hB : B ≤ G)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hc : c = graphDrawingSubgraphU Γ B)
+    (hcR : c ⊆ discBd R) {u v : V} {e : E} (hl : C.IsLink e u v)
+    (hu : vertexPt Γ u ∈ c \ {x, y}) : e ∈ E(B) := by
+  obtain ⟨M, hM, hmeet, hcover⟩ := exists_complement_line hR.isOArc_discBd hline hxy hcR
+  have huv := hl.mono hC
+  have hucl : vertexPt Γ u ∈ closure (graphDrawingEdgeSet Γ e) :=
+    graphDrawingVertexSet_subset_closure_edge Γ huv ((mem_vertexSet_iff Γ huv.left_mem).mpr rfl)
+  obtain ⟨z, hzM, hze⟩ := mem_closure_iff.mp hucl _ hM.isCompact.isClosed.isOpen_compl
+    (fun h => hu.2 (hmeet ▸ ⟨hu.1, h⟩))
+  have hzC : z ∈ graphDrawingSubgraphU Γ C :=
+    Or.inr (mem_iUnion₂.mpr ⟨e, hl.edge_mem, subset_closure hze⟩)
+  have hzc : z ∈ c := (show z ∈ c ∪ M from hcover ▸ (hbd ▸ hzC)).resolve_right hzM
+  rcases mem_subgraphU_cases Γ hB (hc ▸ hzc) with ⟨w, hw, rfl⟩ | ⟨f, hf, hzf, _⟩
+  · exact (edgeSet_disjoint_V Γ huv.edge_mem hze (vertexPt_mem_V Γ (hB.vertexSet_mono hw))).elim
+  · have heq := eq_of_mem_edgeSet Γ huv.edge_mem (hB.edgeSet_mono hf) hze hzf
+    exact heq ▸ hf
+
+private theorem avoid_old_disc_of_avoid_vertices (Γ : GraphDrawing G EuclideanPlane)
+    {D L A B c : Set EuclideanPlane} {x y : EuclideanPlane}
+    (H : EarData D c L A B x y) (hnD : IsNormal Γ D) {Q : Graph V E} (hQ : Q ≤ G)
+    (hQL : graphDrawingSubgraphU Γ Q ⊆ L) (havoid : ∀ w ∈ V(Q), vertexPt Γ w ∉ D) :
+    Disjoint D (graphDrawingSubgraphU Γ Q) := by
+  rw [Set.disjoint_left]
+  intro z hzD hzQ
+  rcases mem_subgraphU_cases Γ hQ hzQ with ⟨w, hw, rfl⟩ | ⟨e, he, hze, _⟩
+  · exact havoid w hw hzD
+  · have hzA : z ∈ A := H.L_inter ▸ (show z ∈ L ∩ D from ⟨hQL hzQ, hzD⟩)
+    have hzB : z ∈ frontier D := (frontier_eq_discBd_plane H.disc₀).symm ▸ H.A_subset hzA
+    have heBd := hnD e (hQ.edgeSet_mono he) ⟨z, hze, hzB⟩
+    obtain ⟨u, v, hl⟩ := Q.exists_isLink_of_mem_edgeSet he
+    have hl' := hl.mono hQ
+    have hu := graphDrawingVertexSet_subset_closure_edge Γ hl'
+      ((mem_vertexSet_iff Γ hl'.left_mem).mpr rfl)
+    exact havoid u hl.left_mem (closure_minimal
+      (heBd.trans (frontier_subset_iff_isClosed.mpr H.disc₀.isCompact.isClosed)) H.disc₀.isCompact.isClosed hu)
+
+/-- A retained ear cannot have a path between two internal new-bank feet
+off the bank, when the ring forbids chords disjoint from the old disc's
+protected sets. The first return to the full ring can be off the new bank. -/
+theorem no_chord_in_retained_ear (Γ : GraphDrawing G EuclideanPlane)
+    {ι : Type*} {D R : Set EuclideanPlane} {I : Set ι}
+    {c L A B : ι → Set EuclideanPlane} {x y : ι → EuclideanPlane}
+    (F : EarFamily D I c L A B x y) (hD : IsClosedDisc D) (hR : IsClosedDisc R)
+    (hnD : IsNormal Γ D) (hRc : R ⊆ D ∪ ⋃ j ∈ I, L j) (hc : ∀ j ∈ I, c j ⊆ discBd R)
+    {i : ι} (hi : i ∈ I) {C P Q : Graph V E} (hC : C ≤ G) (hP : P ≤ G)
+    (hbd : discBd R = graphDrawingSubgraphU Γ C) (hcP : c i = graphDrawingSubgraphU Γ P)
+    (hconv : ∀ {H : Graph V E} {a b : V}, IsGraphPathWithEnds G H a b → a ≠ b →
+      V(H) ∩ V(C) = {a, b} → Disjoint E(H) E(C) → graphDrawingSubgraphU Γ H ⊆ R →
+      Disjoint D (graphDrawingSubgraphU Γ H) → False)
+    {u v : V} (hQ : IsGraphPathWithEnds G Q u v) (huv : u ≠ v)
+    (hu : vertexPt Γ u ∈ c i \ {x i, y i}) (hv : vertexPt Γ v ∈ c i)
+    (hQL : graphDrawingSubgraphU Γ Q ⊆ L i) (havoid : ∀ w ∈ V(Q), vertexPt Γ w ∉ D) :
+    ¬ Disjoint E(Q) E(P) := by
+  intro hQP
+  let H := F.ear i hi
+  have huC : u ∈ V(C) := mem_vertexSet_of_vertexPt_mem Γ hC (hQ.le.vertexSet_mono hQ.left_mem)
+    (hbd ▸ hc i hi hu.1)
+  have hvC : v ∈ V(C) := mem_vertexSet_of_vertexPt_mem Γ hC (hQ.le.vertexSet_mono hQ.right_mem)
+    (hbd ▸ hc i hi hv)
+  obtain ⟨z, hz, Q', hQQ', hQ', hV, _⟩ := hQ.exists_first_hit
+    (show (V(Q) ∩ (V(C) \ {u})).Nonempty from ⟨v, hQ.right_mem, hvC, huv.symm⟩)
+  have huz : u ≠ z := fun h => hz.2.2 (mem_singleton_iff.mpr h.symm)
+  have hQ'G := hQ'.mono hQ.le
+  have hV' : V(Q') ∩ V(C) = {u, z} := by
+    ext w
+    constructor
+    · rintro ⟨hw, hwC⟩
+      by_cases h : w = u
+      · exact Or.inl h
+      · exact Or.inr (hV ▸ (show w ∈ V(Q') ∩ (V(C) \ {u}) from ⟨hw, hwC, h⟩))
+    · rintro (rfl | rfl)
+      · exact ⟨hQ'.left_mem, huC⟩
+      · exact ⟨hQ'.right_mem, hz.2.1⟩
+  have hE : Disjoint E(Q') E(C) := by
+    rw [Set.disjoint_left]
+    intro e heQ heC
+    obtain ⟨a, b, he⟩ := Q'.exists_isLink_of_mem_edgeSet heQ
+    have heG := he.mono hQ'G.le
+    have heC := (hC.isLink_iff heC).mpr heG
+    have ha : a ∈ ({u, z} : Set V) := hV' ▸ ⟨he.left_mem, heC.left_mem⟩
+    have hb : b ∈ ({u, z} : Set V) := hV' ▸ ⟨he.right_mem, heC.right_mem⟩
+    have hab : a ≠ b := fun h => hQ'G.not_isLoopAt heQ a (h.symm ▸ heG)
+    have hel : C.IsLink e u z := by
+      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+      · exact (hab rfl).elim
+      · exact heC
+      · exact heC.symm
+      · exact (hab rfl).elim
+    exact Set.disjoint_left.mp hQP (hQQ'.edgeSet_mono heQ)
+      (edge_mem_bank_of_inc_interior Γ hR H.line H.ne hC hP hbd hcP (hc i hi) hel hu)
+  have hQ'D : Disjoint D (graphDrawingSubgraphU Γ Q') :=
+    (avoid_old_disc_of_avoid_vertices Γ H hnD hQ.le hQL havoid).mono_right
+      (graphDrawingSubgraphU_mono Γ hQQ')
+  have hInter : graphDrawingSubgraphU Γ Q' ∩ discBd R = {vertexPt Γ u, vertexPt Γ z} := by
+    rw [hbd, graphDrawingSubgraphU_inter_of_disjoint_edgeSet Γ hQ'G.le hC hE, hV', biUnion_insert,
+      biUnion_singleton, vertexSet_eq_vertexPt Γ (hQ'G.le.vertexSet_mono hQ'.left_mem),
+      vertexSet_eq_vertexPt Γ (hQ'G.le.vertexSet_mono hQ'.right_mem), singleton_union]
+  obtain ⟨hline, _⟩ := isLineWithEnds_graphDrawingSubgraphU Γ hQ'G huz
+  rw [vertexEquiv_eq_vertexPt, vertexEquiv_eq_vertexPt] at hline
+  obtain ⟨U, hU, huU, hUeq⟩ := ear_agrees_with_ring_near_bank F hD hR hRc hc hi hu
+  obtain ⟨w, hwU, hw⟩ := mem_closure_iff.mp (hline.subset_closure_diff hline.left_mem) U hU huU
+  have hQ'K : graphDrawingSubgraphU Γ Q' ⊆ D ∪ ⋃ j ∈ I, L j :=
+    (graphDrawingSubgraphU_mono Γ hQQ').trans (hQL.trans (EarFamily.L_subset_union hi))
+  have hwR : w ∈ R := (hUeq ▸ ⟨hwU, hQ'K hw.1⟩ : w ∈ U ∩ R).2
+  have hoff : Disjoint (graphDrawingSubgraphU Γ Q' \ {vertexPt Γ u, vertexPt Γ z}) (discBd R) :=
+    Set.disjoint_left.mpr fun _ hp hb => hp.2 (hInter ▸ ⟨hp.1, hb⟩)
+  have hQR : graphDrawingSubgraphU Γ Q' ⊆ R := by
+    rcases subset_interior_or_compl hR hline.isPreconnected_diff hoff with h | h
+    · exact hline.subset_closure_diff.trans (closure_minimal (h.trans interior_subset) hR.isCompact.isClosed)
+    · exact (h hw hwR).elim
+  exact hconv hQ'G huz hV' hE hQR hQ'D
+
+end Paper2.ExtKNTW18Nest

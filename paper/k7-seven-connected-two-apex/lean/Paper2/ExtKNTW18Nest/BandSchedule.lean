@@ -60,12 +60,13 @@ private theorem path_in_bridge {G H B : Graph V E} (hB : GM14.IsBridge G H B) {a
     · exact Or.inr (mem_insert_of_mem _ (List.mem_singleton.mp hwB))
 
 /-- A rural band has a two-vertex gap budget if every path between distinct
-new-bank vertices with no other boundary vertices uses a new-bank edge.
-The boundary lists run from the first common end to the second. -/
+internal new-bank vertices with no other boundary vertices uses a new-bank
+edge. The two common ends are treated as old ports when assigning bridges. -/
 theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
     {p q : ℕ} (s : Fin (p + 1) → V) (r : Fin (q + 1) → V)
     (hs : Function.Injective s) (hr : Function.Injective r)
     (hbar : B.Ω.bar = range s ∪ range r)
+    (hfirst : s 0 = r 0) (hlast : s (Fin.last p) = r (Fin.last q))
     (hcommon : ∀ j i, s j = r i → (j = 0 ∧ i = 0) ∨ (j = Fin.last p ∧ i = Fin.last q))
     (hcross₁ : ∀ {i j x y}, i < j → y < x →
       Disjoint ({r i, s x} : Set V) {r j, s y} → B.Ω.Crosses (r i) (s x) (r j) (s y))
@@ -74,7 +75,8 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
     {R : Graph V E} (hR : R ≤ B.G) (hRV : V(R) ⊆ range r)
     (hRE : ∀ e ∈ E(R), ∃ i : Fin (q + 1), ∀ v, B.G.Inc e v →
       ∃ j, r j = v ∧ (j = i ∨ j.val + 1 = i.val))
-    (hchord : ∀ {P : Graph V E} {i j : Fin (q + 1)}, i ≠ j →
+    (hchord : ∀ {P : Graph V E} {i j : Fin (q + 1)},
+      i ≠ 0 → i ≠ Fin.last q → j ≠ 0 → j ≠ Fin.last q → i ≠ j →
       IsGraphPathWithEnds B.G P (r i) (r j) →
       V(P) ⊆ (V(B.G) \ B.Ω.bar) ∪ {r i, r j} → ¬ Disjoint E(P) E(R)) :
     ∃ (b : Fin (q + 1) → Fin (p + 1)) (a : BoundaryArcs V q),
@@ -112,20 +114,43 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
     have h := (GM16.isBridge_vertexSet_eq_of_inter hJ' hK').1 v
       ⟨hJV ▸ hvJ.1, hKV ▸ hvK.1⟩ (hHV ▸ hvJ.2)
     exact hJK (Subtype.ext (hJV.symm.trans (h.trans hKV)))
-  have hone : ∀ J i j, r i ∈ feet J → r j ∈ feet J → i = j := by
+  let old (J : Pieces) := s ⁻¹' feet J
+  let new (J : Pieces) := {i : Fin (q + 1) | i ≠ 0 ∧ i ≠ Fin.last q ∧ r i ∈ feet J}
+  have hone : ∀ J i j, i ∈ new J → j ∈ new J → i = j := by
     intro J i j hi hj
     by_contra hne
-    obtain ⟨P, hP, hV, hE⟩ := hp J hi hj (hr.ne hne)
-    apply hchord hne hP _ hE
+    obtain ⟨P, hP, hV, hE⟩ := hp J hi.2.2 hj.2.2 (hr.ne hne)
+    apply hchord hi.1 hi.2.1 hj.1 hj.2.1 hne hP _ hE
     refine hV.trans (union_subset_union ?_ Subset.rfl)
     obtain ⟨J', hJ', hJV⟩ := J.property
     exact sdiff_le_sdiff_right (hJV ▸ hJ'.2.1.vertexSet_mono)
-  obtain ⟨b, loc, hb, hbLast, hloc, hold⟩ := planar_band_has_ordered_blocks hB s r hs hcommon
-    (fun _ => inter_subset_right) (fun _ => disjoint_sdiff_left) hd
-    (fun J _ _ ha hb hab => by
-      obtain ⟨P, hP, hV, _⟩ := hp J ha hb hab
-      exact ⟨P, hP, hV⟩)
-    hone hr hcross₁ hcross₂
+  have hsep {i : Fin (q + 1)} (hi : i ≠ 0) (hi' : i ≠ Fin.last q) (j : Fin (p + 1)) :
+      r i ≠ s j := fun h => (hcommon j i h.symm).elim (fun h => hi h.2) (fun h => hi' h.2)
+  have huncross {J K : Pieces} (hJK : J ≠ K) {a b c d : V}
+      (ha : a ∈ feet J) (hb : b ∈ feet J) (hc : c ∈ feet K) (hd' : d ∈ feet K)
+      (hab : a ≠ b) (hcd : c ≠ d) (hends : Disjoint ({a, b} : Set V) {c, d}) :
+      ¬ B.Ω.Crosses a b c d :=
+    no_crossing_piece_contacts hB (fun _ => inter_subset_right) (fun _ => disjoint_sdiff_left) hd
+      (fun J _ _ ha hb hab => by
+        obtain ⟨P, hP, hV, _⟩ := hp J ha hb hab
+        exact ⟨P, hP, hV⟩) hJK ha hb hc hd' hab hcd hends
+  obtain ⟨b, loc, hb, hbLast, hloc, hold⟩ := exists_ordered_band_blocks old new hone (by
+    intro J K i j x y hJK hi hj hij hx hy
+    by_contra! hyx
+    have hsx := hsep hi.1 hi.2.1 x
+    have hsy := hsep hj.1 hj.2.1 y
+    have he : Disjoint ({r i, s x} : Set V) {r j, s y} := by
+      simp only [disjoint_insert_left, disjoint_singleton_left, mem_insert_iff, mem_singleton_iff, not_or]
+      exact ⟨⟨hr.ne hij.ne, hsep hi.1 hi.2.1 y⟩, (hsep hj.1 hj.2.1 x).symm, hs.ne hyx.ne.symm⟩
+    exact huncross hJK hi.2.2 hx hj.2.2 hy hsx hsy he (hcross₁ hij hyx he)) (by
+    intro J K x y z hJK _ hnew hx hz hy hxy hyz
+    obtain ⟨i, hi⟩ := hnew
+    have he : Disjoint ({s x, s z} : Set V) {r i, s y} := by
+      simp only [disjoint_insert_left, disjoint_singleton_left, mem_insert_iff, mem_singleton_iff, not_or]
+      exact ⟨⟨(hsep hi.1 hi.2.1 x).symm, hs.ne hxy.ne⟩,
+        (hsep hi.1 hi.2.1 z).symm, hs.ne hyz.ne.symm⟩
+    exact huncross hJK hx hz hi.2.2 hy (hs.ne (hxy.trans hyz).ne) (hsep hi.1 hi.2.1 y)
+      he (hcross₂ hxy hyz he))
   have hinterior (v : V) (hv : v ∈ V(B.G) \ B.Ω.bar) : ∃ J : Pieces, v ∈ inside J := by
     obtain ⟨J, hJ, hvJ⟩ := GM16.exists_bridge_of_mem_vertexSet hH hv.1 (hHV ▸ hv.2)
     exact ⟨⟨V(J), J, hJ, rfl⟩, hvJ, hv.2⟩
@@ -154,9 +179,13 @@ theorem band_schedule_of_no_bank_chord {B : Society V E} (hB : B.IsRuralSociety)
       · exact hxy.left_mem
       · exact hxy.right_mem
     by_cases hvbar : v ∈ B.Ω.bar
-    · rcases hbar ▸ hvbar with ⟨j, rfl⟩ | ⟨j, rfl⟩
-      · exact Or.inl ⟨j, rfl, hold J j ⟨hvJ, hvbar⟩⟩
-      · exact Or.inr (Or.inl ⟨j, rfl, Or.inl (hloc J j ⟨hvJ, hvbar⟩).symm⟩)
+    · by_cases hvs : v ∈ range s
+      · obtain ⟨j, rfl⟩ := hvs
+        exact Or.inl ⟨j, rfl, hold J j ⟨hvJ, hvbar⟩⟩
+      · obtain ⟨j, rfl⟩ := (show v ∈ range s ∪ range r from hbar ▸ hvbar).resolve_left hvs
+        have hj₀ : j ≠ 0 := fun h => hvs ⟨0, hfirst.trans (congrArg r h.symm)⟩
+        have hjL : j ≠ Fin.last q := fun h => hvs ⟨Fin.last p, hlast.trans (congrArg r h.symm)⟩
+        exact Or.inr (Or.inl ⟨j, rfl, Or.inl (hloc J j ⟨hj₀, hjL, hvJ, hvbar⟩).symm⟩)
     · exact Or.inr (Or.inr ⟨fun h => hvbar (hbar ▸ Or.inl h), fun h => hvbar (hbar ▸ Or.inr h),
         hhome v J ⟨hv.vertex_mem, hvbar⟩ ⟨hvJ, hvbar⟩⟩)
   obtain ⟨a, ha, har, has, hload, hzero⟩ := BoundaryArcs.band_schedule

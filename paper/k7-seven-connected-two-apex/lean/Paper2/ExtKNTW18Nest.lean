@@ -4,3 +4,8 @@ public import Paper2.ExtKNTW18Nest.TightNest
 public import Paper2.ExtKNTW18Nest.BandSchedule
 public import Paper2.ExtKNTW18Nest.BoundaryObstruction
 public import Paper2.ExtKNTW18Nest.PruneBoundary
+public import Paper2.ExtKNTW18Nest.EarExpansion
+public import Paper2.ExtKNTW18Nest.CircuitExpansion
+public import Paper2.ExtKNTW18Nest.EarConvexity
+public import Paper2.ExtKNTW18Nest.RotateArcs
+public import Paper2.ExtKNTW18Nest.CutGraph
