@@ -4,7 +4,7 @@ public import Paper2.ExtTW2022.NooseExterior
 public import Paper2.ExtTW2022.NodeSeparator
 import GraphMinor.GM07.SideDisc
 import Paper2.ExtTW2022.NooseSeparator
-import GraphMinor.GM07.CuffArcWalk
+import Paper2.ExtTW2022.DiscTransport
 import GraphMinor.GM09.DiscDrawing
 import GraphMinor.Surface.Gluing
 import GraphMinor.GM16.DrawingSkeletonPaths
@@ -235,22 +235,9 @@ theorem exists_noose_of_node_separator {S V : Type} [TopologicalSpace S] [T2Spac
     fun _ ⟨hp,hBd'⟩ => hPointV hp (image_subset_range _ _ (R.rendition.rim_drawing ⟨hBd',hYS hp⟩))
   have hB : B ≤ Graph.ofSimpleGraph G := hSep.2.1.trans
     ((Graph.ofSimpleGraph G).induce_le (subset_univ _))
-  obtain ⟨T,tT,ι,hT2,hT,hSphere,hιc,hιi⟩ := GM07.exists_sphere_chart
+  obtain ⟨T,tT,hT2,f,hT,hSphere,hfc,hfi⟩ := exists_sphere_embedding_on_disc hF
   let : TopologicalSpace T := tT
   let : T2Space T := hT2
-  let chart := hF.some.symm
-  let q (x : F) : T := ι (complexPlane.symm (chart x).val)
-  let f (x : S) : T := if hx : x ∈ F then q ⟨x,hx⟩ else ι 0
-  have hq (x : F) : f x = q x := dite_eq_left x.property
-  have hfc : ContinuousOn f F := by
-    apply continuousOn_iff_continuous_domRestrict.mpr
-    have hqC : Continuous q := hιc.comp (complexPlane.symm.continuous.comp
-      (continuous_subtype_val.comp chart.continuous))
-    exact hqC.congr (fun x => (hq x).symm)
-  have hfi : InjOn f F := by
-    intro x hx y hy he
-    have he' : q ⟨x,hx⟩ = q ⟨y,hy⟩ := (hq ⟨x,hx⟩).symm.trans (he.trans (hq ⟨y,hy⟩))
-    exact congrArg Subtype.val (chart.injective (Subtype.ext (complexPlane.symm.injective (hιi he'))))
   obtain ⟨hF',hFb⟩ := hF.image_injOn hfc hfi
   obtain ⟨hD',hDb⟩ := hV.image_injOn (hfc.mono hVF) (hfi.mono hVF)
   have hDiff {A B : Set S} (hAF : A ⊆ F) (hBF : B ⊆ F) :

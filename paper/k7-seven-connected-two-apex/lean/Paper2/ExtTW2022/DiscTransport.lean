@@ -1,6 +1,7 @@
 module
 
 public import Paper2.Surfaces.TWRendition
+import GraphMinor.GM07.CuffArcWalk
 import GraphMinor.GM14.Section8Core
 import GraphMinor.Surface.PlaneDisc
 
@@ -9,6 +10,28 @@ public section
 namespace Paper2.ExtTW2022
 
 open GraphMinor GraphMinor.GM09 Paper2.Surfaces Set SimpleGraph Surface
+
+/-- Embed a closed disc into a sphere through its disc chart. -/
+theorem exists_sphere_embedding_on_disc {S : Type} [TopologicalSpace S]
+    {E : Set S} (hE : IsClosedDisc E) :
+    ∃ (T : Type) (_ : TopologicalSpace T) (_ : T2Space T) (f : S → T),
+      IsClosedSurface T ∧ IsSphere T ∧ ContinuousOn f E ∧ InjOn f E := by
+  classical
+  obtain ⟨T, tT, ι, hT2, hT, hSphere, hιc, hιi⟩ := GM07.exists_sphere_chart
+  let : TopologicalSpace T := tT
+  let : T2Space T := hT2
+  let chart := hE.some.symm
+  let q (x : E) : T := ι (complexPlane.symm (chart x).val)
+  let f (x : S) : T := if hx : x ∈ E then q ⟨x, hx⟩ else ι 0
+  have hq (x : E) : f x = q x := dite_eq_left x.property
+  refine ⟨T, tT, hT2, f, hT, hSphere, ?_, ?_⟩
+  · apply continuousOn_iff_continuous_domRestrict.mpr
+    have hqC : Continuous q := hιc.comp (complexPlane.symm.continuous.comp
+      (continuous_subtype_val.comp chart.continuous))
+    exact hqC.congr (fun x => (hq x).symm)
+  · intro x hx y hy he
+    have he' : q ⟨x, hx⟩ = q ⟨y, hy⟩ := (hq ⟨x, hx⟩).symm.trans (he.trans (hq ⟨y, hy⟩))
+    exact congrArg Subtype.val (chart.injective (Subtype.ext (complexPlane.symm.injective (hιi he'))))
 
 /-- Transport a rendition through a homeomorphism of its outer disc.
 The two ambient spaces may have arbitrary topology. -/

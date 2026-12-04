@@ -103,3 +103,9 @@ elab "#check_tw_axioms " decl:ident : command => do
 #check_tw_axioms Paper2.ExtTW2022.isTightDrawn_or_large_transaction
 #check_tw_axioms Paper2.ExtTW2022.isTightDrawn_of_bounded_linkage
 #check_tw_axioms Paper2.ExtTW2022.twLemma31_drawn_reduction
+#check_tw_axioms Paper2.ExtTW2022.exists_sphere_embedding_on_disc
+#check_tw_axioms Paper2.ExtTW2022.exterior_connector_meets_radial_arms
+#check_tw_axioms Paper2.ExtTW2022.edge_avoids_vortex_interior
+#check_tw_axioms Paper2.ExtTW2022.exterior_walk_cannot_cross_radial_walks
+#check_tw_axioms Paper2.ExtTW2022.isVitalPLinkage_of_minimum_disagreement
+#check_tw_axioms Paper2.ExtTW2022.treeWidthPlusOne_le_of_spanning_minimum_disagreement

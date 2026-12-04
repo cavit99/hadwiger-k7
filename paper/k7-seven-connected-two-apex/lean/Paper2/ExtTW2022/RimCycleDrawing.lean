@@ -2,6 +2,7 @@ module
 
 public import Paper2.Surfaces.TWCropPreparation
 public import Paper2.ExtTW2022.CleanCells
+import Paper2.ExtTW2022.BoundaryAlternation
 import Paper2.ExtTW2022.CollarObstruction
 import Paper2.ExtTW2022.NooseSeparator
 import GraphMinor.GM07.MatchDiscs
@@ -105,6 +106,79 @@ private theorem mem_walkDrawing {S V : Type} [TopologicalSpace S] {G : SimpleGra
     · rcases ih hz with ⟨v, hv, he⟩ | ⟨e, he, hz⟩
       · exact Or.inl ⟨v, List.mem_cons_of_mem _ hv, he⟩
       · exact Or.inr ⟨e, List.mem_cons_of_mem _ he, hz⟩
+
+/-- A walk using exterior edges cannot cross a pair of radial
+arms from the rim to the vortex if its vertices avoid both arms. -/
+theorem exterior_walk_cannot_cross_radial_walks {S V : Type} [TopologicalSpace S] [T2Space S]
+    {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) (hClean : HasCleanCells R)
+    {u v a c b d : V} (p : G.Walk u a) (q : G.Walk v c) (w : G.Walk b d)
+    (hu : u ∈ Ω.bar) (hv : v ∈ Ω.bar) (huv : u ≠ v)
+    (hExterior : ∀ e ∈ R.rendition.dec.cellEdges R.vortex,
+      e.val ∉ p.edges ∧ e.val ∉ q.edges ∧ e.val ∉ w.edges)
+    (hpw : Disjoint (twWalkVertices p) (twWalkVertices w))
+    (hqw : Disjoint (twWalkVertices q) (twWalkVertices w)) :
+    ¬ PairsCrossOn (discBd R.vortex) (R.point a) (R.point c) (R.point b) (R.point d) := by
+  let D := R.rendition.dec.drawing
+  let E := R.rendition.disk
+  intro hCross
+  have hSub {x y : V} (s : G.Walk x y) (hx : R.point x ∉ discInt R.vortex)
+      (he : ∀ e ∈ R.rendition.dec.cellEdges R.vortex, e.val ∉ s.edges) :
+      walkDrawing D s ⊆ E \ discInt R.vortex := by
+    intro z hz
+    refine ⟨R.rendition.drawing_le ((walkDrawing_properties D s).2.2.2.2 hz), ?_⟩
+    have hEdge {e : G.edgeSet} (hs : e.val ∈ s.edges) (hl : z ∈ D.line e) : z ∉ discInt R.vortex :=
+      Set.disjoint_left.mp (edge_avoids_vortex_interior hS R (fun h => he e h hs)) hl
+    rcases mem_walkDrawing D s hz with ⟨k, hk, rfl⟩ | ⟨e, he', hz⟩
+    · by_cases hn : s.Nil
+      · cases hn
+        exact (show k = x from by simpa using hk).symm ▸ hx
+      · obtain ⟨e, he', hk'⟩ := (s.mem_support_iff_exists_mem_edges_of_not_nil hn).mp hk
+        exact hEdge (e := ⟨e, s.edges_subset_edgeSet he'⟩) he' ((D.line_vertices _ _).mpr hk')
+    · exact hEdge he' hz
+  have hVSub : R.vortex ⊆ E := R.rendition.cells_le _ R.vortex_mem
+  have hOuter {x : V} (hx : x ∈ Ω.bar) : D.point x ∈ discBd E :=
+    show x ∈ R.rendition.dec.boundary E from R.rendition.rim ▸ hx
+  have hRim {x : V} (hx : x ∈ Ω.bar) : R.point x ∉ discInt R.vortex := fun h =>
+    (discInt_mono (fun z => (hS.2.2 z).isManifoldPoint) (R.rendition.dec.closedDisc _ R.vortex_mem) hVSub h).2
+      (hOuter hx)
+  have hP := hSub p (hRim hu) (fun e he => (hExterior e he).1)
+  have hQ := hSub q (hRim hv) (fun e he => (hExterior e he).2.1)
+  have hW := hSub w (fun h => h.2 hCross.2.1) (fun e he => (hExterior e he).2.2)
+  have hDis {x y x' y' : V} (s : G.Walk x y) (s' : G.Walk x' y')
+      (hs : walkDrawing D s ⊆ E \ discInt R.vortex)
+      (hDis : Disjoint (twWalkVertices s) (twWalkVertices s')) :
+      Disjoint (walkDrawing D s) (walkDrawing D s') := by
+    refine Set.disjoint_left.mpr fun z hz hz' => ?_
+    have hSupport {x y k : V} (m : G.Walk x y) (hk : D.point k ∈ walkDrawing D m) :
+        k ∈ m.support := by
+      rcases mem_walkDrawing D m hk with ⟨v, hv, he⟩ | ⟨e, he, hLine⟩
+      · exact D.point.injective he ▸ hv
+      · exact Walk.mem_support_of_mem_edges he ((D.line_vertices e k).mp hLine)
+    by_cases hV : z ∈ range D.point
+    · obtain ⟨k, rfl⟩ := hV
+      exact Set.disjoint_left.mp hDis (hSupport s hz) (hSupport s' hz')
+    · rcases mem_walkDrawing D s hz with ⟨k, _, rfl⟩ | ⟨e, he, hze⟩
+      · exact hV (mem_range_self k)
+      rcases mem_walkDrawing D s' hz' with ⟨k, _, rfl⟩ | ⟨f, hf, hzf⟩
+      · exact hV (mem_range_self k)
+      have hne : e ≠ f := by
+        rintro rfl
+        exact Set.disjoint_left.mp hDis (Walk.mem_support_of_mem_edges he (Sym2.out_fst_mem _))
+          (Walk.mem_support_of_mem_edges hf (Sym2.out_fst_mem _))
+      have hInside := (crossing_edges_mem_vortex hClean hne hze hzf hV).1 hze
+      have hOff : z ∉ discBd R.vortex := fun hb => hV
+        (R.rendition.dec.boundary_vertices _ R.vortex_mem ⟨hb, (walkDrawing_properties D s).2.2.2.2 hz⟩)
+      exact (hs hz).2 ⟨hInside, hOff⟩
+  obtain ⟨huP, haP, hPc, hPC, _⟩ := walkDrawing_properties D p
+  obtain ⟨hvQ, hcQ, hQc, hQC, _⟩ := walkDrawing_properties D q
+  obtain ⟨hbW, hdW, hWc, hWC, _⟩ := walkDrawing_properties D w
+  obtain ⟨z, hz, hw⟩ := exterior_connector_meets_radial_arms R.rendition.isDisc
+    (R.rendition.dec.closedDisc _ R.vortex_mem) hVSub hPc hQc hWc hPC hQC hWC
+    (union_subset (union_subset hP hQ) hW) ⟨huP, hOuter hu⟩
+    ⟨hvQ, hOuter hv⟩ (R.point.injective.ne huv) haP hcQ hbW hdW hCross
+  exact hz.elim (fun hz => Set.disjoint_left.mp (hDis p w hP hpw) hz hw)
+    (fun hz => Set.disjoint_left.mp (hDis q w hQ hqw) hz hw)
 
 private theorem exists_edge_arc_intersection_of_cross {S V : Type} [TopologicalSpace S]
     {G : SimpleGraph V} {Ω : CyclicPerm V} {R : TWCylindricalRendition (S := S) G Ω}

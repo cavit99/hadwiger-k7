@@ -1,7 +1,11 @@
 module
 
 public import GraphMinor.Surface.Crossing
+public import GraphMinor.Surface.DiscGrow
 import GraphMinor.GM07.Section2Base
+import Paper2.ExtTW2022.DiscTransport
+import GraphMinor.GM12.Section3OneDiscComplement
+import GraphMinor.GM14.Section8Core
 import GraphMinor.Surface.TriPath
 
 public section
@@ -131,5 +135,128 @@ theorem outer_crosses_imp_inner_crosses {S : Type} [TopologicalSpace S] [T2Space
     hPC hQC (Or.inl (Or.inl (hArms 0).2.2.2.1)) (Or.inr (hArms 2).2.2.2.1)
     (Or.inl (Or.inl (hArms 1).2.2.2.1)) (Or.inr (hArms 3).2.2.2.1) hCross
   exact (not_nonempty_iff_eq_empty.mpr hPQ.inter_eq) h
+
+/-- Two radial arms in a spherical annulus block exterior connections
+between alternating points of its inner boundary. -/
+private theorem exterior_connector_meets_radial_arms_on_sphere {S : Type} [TopologicalSpace S] [T2Space S]
+    (hS : IsClosedSurface S) (hSphere : IsSphere S) {E Δ : Set S}
+    (hE : IsClosedDisc E) (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ E)
+    {P Q W : Set S} {a c b d u v : S}
+    (hP : IsCompact P) (hQ : IsCompact Q) (hW : IsCompact W)
+    (hPC : IsConnected P) (hQC : IsConnected Q) (hWC : IsConnected W)
+    (hOut : P ∪ Q ∪ W ⊆ E \ discInt Δ)
+    (hu : u ∈ P ∩ discBd E) (hv : v ∈ Q ∩ discBd E) (huv : u ≠ v)
+    (ha : a ∈ P) (hc : c ∈ Q) (hb : b ∈ W) (hd : d ∈ W)
+    (hCross : PairsCrossOn (discBd Δ) a c b d) : ((P ∪ Q) ∩ W).Nonempty := by
+  let E' := closure (univ \ E)
+  let Δ' := closure (univ \ Δ)
+  obtain ⟨hE', hEb⟩ := GM12.isClosedDisc_closure_compl_of_sphere hS hSphere hE
+  obtain ⟨hΔ', hΔb⟩ := GM12.isClosedDisc_closure_compl_of_sphere hS hSphere hΔ
+  have hSub' : E' ⊆ Δ' := closure_mono (fun _ hx => ⟨hx.1, fun h => hx.2 (hSub h)⟩)
+  have hOutside : E \ discInt Δ ⊆ Δ' := by
+    rintro x ⟨_, hx⟩
+    change x ∈ closure (univ \ Δ)
+    rw [← compl_eq_univ_sdiff, closure_compl]
+    intro h
+    exact hx ⟨interior_subset h, fun hb =>
+      ((GM11.IsClosedDisc.frontier_eq_discBd hS hΔ).symm ▸ hb).2 h⟩
+  obtain ⟨J, hJ, hJE, hJb⟩ := GM14.exists_chord_of_isClosedDisc hE'
+    (hEb.symm ▸ hu.2) (hEb.symm ▸ hv.2) huv
+  have hJE' : J ∩ E ⊆ {u, v} := by
+    rintro x ⟨hj, hx⟩
+    have hxb : x ∈ frontier E := by
+      rw [frontier_eq_closure_inter_closure, compl_eq_univ_sdiff]
+      exact ⟨subset_closure hx, hJE hj⟩
+    exact hJb ▸ ⟨hj, hEb.symm ▸ (GM11.IsClosedDisc.frontier_eq_discBd hS hE ▸ hxb)⟩
+  let U := (P ∪ J) ∪ Q
+  have hU : U ⊆ Δ' := union_subset
+    (union_subset (fun _ hx => hOutside (hOut (Or.inl (Or.inl hx)))) (hJE.trans hSub'))
+    (fun _ hx => hOutside (hOut (Or.inl (Or.inr hx))))
+  have hUC : IsConnected U := (hPC.union ⟨u, hu.1, hJ.left_mem⟩
+    ⟨⟨u, hJ.left_mem⟩, hJ.isPreconnected_self⟩).union ⟨v, Or.inr hJ.right_mem, hv.1⟩ hQC
+  obtain ⟨x, hx, hxW⟩ := disc_crossing Δ' U W a c b d hΔ' hU
+    (fun _ h => hOutside (hOut (Or.inr h))) ((hP.union hJ.isCompact).union hQ) hW
+    hUC hWC (Or.inl (Or.inl ha)) (Or.inr hc) hb hd (hΔb.symm ▸ hCross)
+  rcases hx with (hx | hx) | hx
+  · exact ⟨x, Or.inl hx, hxW⟩
+  · have he := hJE' ⟨hx, (hOut (Or.inr hxW)).1⟩
+    rcases he with rfl | rfl
+    · exact ⟨_, Or.inl hu.1, hxW⟩
+    · exact ⟨_, Or.inr hv.1, hxW⟩
+  · exact ⟨x, Or.inr hx, hxW⟩
+
+/-- An exterior connector whose inner endpoints alternate with the
+contacts of two radial arms must meet one of those arms. -/
+theorem exterior_connector_meets_radial_arms {S : Type} [TopologicalSpace S] [T2Space S]
+    {E Δ : Set S} (hE : IsClosedDisc E) (hΔ : IsClosedDisc Δ) (hSub : Δ ⊆ E)
+    {P Q W : Set S} {a c b d u v : S}
+    (hP : IsCompact P) (hQ : IsCompact Q) (hW : IsCompact W)
+    (hPC : IsConnected P) (hQC : IsConnected Q) (hWC : IsConnected W)
+    (hOut : P ∪ Q ∪ W ⊆ E \ discInt Δ)
+    (hu : u ∈ P ∩ discBd E) (hv : v ∈ Q ∩ discBd E) (huv : u ≠ v)
+    (ha : a ∈ P) (hc : c ∈ Q) (hb : b ∈ W) (hd : d ∈ W)
+    (hCross : PairsCrossOn (discBd Δ) a c b d) : ((P ∪ Q) ∩ W).Nonempty := by
+  classical
+  obtain ⟨T, tT, hT2, f, hT, hSphere, hfc, hfi⟩ := exists_sphere_embedding_on_disc hE
+  let : TopologicalSpace T := tT
+  let : T2Space T := hT2
+  let : Nonempty S := ⟨a⟩
+  obtain ⟨hE', hEb⟩ := hE.image_injOn hfc hfi
+  obtain ⟨hΔ', hΔb⟩ := hΔ.image_injOn (hfc.mono hSub) (hfi.mono hSub)
+  obtain ⟨g, hgc, hgf⟩ := Surface.exists_inv_of_compactOn hE.isCompact hfc hfi
+  have hfg {x : T} (hx : x ∈ f '' E) : f (g x) = x := by
+    obtain ⟨y, hy, rfl⟩ := hx
+    rw [hgf hy]
+  have hRange := (discBd_subset Δ).trans hSub
+  have hCross' : PairsCrossOn (discBd (f '' Δ)) (f a) (f c) (f b) (f d) := by
+    by_contra hn
+    have hPoints := hCross
+    obtain ⟨ha', hb', hc', hd', hac, hbd, hab, had, hcb, hcd, _⟩ := hPoints
+    have hNe {x y : S} (hx : x ∈ discBd Δ) (hy : y ∈ discBd Δ) (hne : x ≠ y) : f x ≠ f y :=
+      fun he => hne (hfi (hRange hx) (hRange hy) he)
+    have hBd (x : S) (hx : x ∈ discBd Δ) : f x ∈ discBd (f '' Δ) := hΔb ▸ mem_image_of_mem f hx
+    obtain ⟨I, J, hI, hJ, hDis, hIc, hIC, hIa, hIc', hJc, hJC, hJb, hJd⟩ :=
+      exists_disjoint_boundary_connections hΔ'.isOArc_discBd
+        (hBd a ha') (hBd c hc') (hBd b hb') (hBd d hd')
+        (hNe ha' hc' hac) (hNe hb' hd' hbd) (hNe ha' hb' hab)
+        (hNe ha' hd' had) (hNe hc' hb' hcb) (hNe hc' hd' hcd) hn
+    have hBack {K : Set T} (hK : K ⊆ discBd (f '' Δ)) : g '' K ⊆ discBd Δ := by
+      rintro _ ⟨x, hx, rfl⟩
+      obtain ⟨y, hy, rfl⟩ := hΔb ▸ hK hx
+      exact (hgf (hRange hy)).symm ▸ hy
+    have hCont {K : Set T} (hK : K ⊆ discBd (f '' Δ)) : ContinuousOn g K :=
+      hgc.mono (hK.trans (hΔb.symm ▸ image_mono hRange))
+    have hEnd {K : Set T} {x : S} (hx : x ∈ discBd Δ) (h : f x ∈ K) : x ∈ g '' K :=
+      ⟨f x, h, hgf (hRange hx)⟩
+    obtain ⟨_, ⟨x, hx, rfl⟩, ⟨y, hy, he⟩⟩ := disc_crossing Δ (g '' I) (g '' J) a c b d hΔ
+      ((hBack hI).trans (discBd_subset _)) ((hBack hJ).trans (discBd_subset _))
+      (hIc.image_of_continuousOn (hCont hI)) (hJc.image_of_continuousOn (hCont hJ))
+      (hIC.image g (hCont hI)) (hJC.image g (hCont hJ))
+      (hEnd ha' hIa) (hEnd hc' hIc') (hEnd hb' hJb) (hEnd hd' hJd) hCross
+    have hx' : x ∈ f '' E := image_mono hRange (hΔb ▸ hI hx)
+    have hy' : y ∈ f '' E := image_mono hRange (hΔb ▸ hJ hy)
+    have hxy : y = x := (hfg hy').symm.trans ((congrArg f he).trans (hfg hx'))
+    exact Set.disjoint_left.mp hDis hx (hxy ▸ hy)
+  have hSubP : P ⊆ E := fun _ hx => (hOut (Or.inl (Or.inl hx))).1
+  have hSubQ : Q ⊆ E := fun _ hx => (hOut (Or.inl (Or.inr hx))).1
+  have hSubW : W ⊆ E := fun _ hx => (hOut (Or.inr hx)).1
+  have hOut' : f '' P ∪ f '' Q ∪ f '' W ⊆ (f '' E) \ discInt (f '' Δ) := by
+    rw [← image_union, ← image_union]
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨mem_image_of_mem f (hOut hx).1, fun h => (hOut hx).2 ⟨?_, ?_⟩⟩
+    · obtain ⟨y, hy, he⟩ := h.1
+      exact hfi (hSub hy) (hOut hx).1 he ▸ hy
+    · exact fun hb' => h.2 (hΔb ▸ mem_image_of_mem f hb')
+  obtain ⟨_, ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩, ⟨y, hy, he⟩⟩ :=
+    exterior_connector_meets_radial_arms_on_sphere hT hSphere hE' hΔ' (image_mono hSub)
+      (hP.image_of_continuousOn (hfc.mono hSubP)) (hQ.image_of_continuousOn (hfc.mono hSubQ))
+      (hW.image_of_continuousOn (hfc.mono hSubW)) (hPC.image f (hfc.mono hSubP))
+      (hQC.image f (hfc.mono hSubQ)) (hWC.image f (hfc.mono hSubW)) hOut'
+      ⟨mem_image_of_mem f hu.1, hEb ▸ mem_image_of_mem f hu.2⟩
+      ⟨mem_image_of_mem f hv.1, hEb ▸ mem_image_of_mem f hv.2⟩
+      (fun he => huv (hfi (hSubP hu.1) (hSubQ hv.1) he))
+      (mem_image_of_mem f ha) (mem_image_of_mem f hc) (mem_image_of_mem f hb) (mem_image_of_mem f hd) hCross'
+  · exact ⟨x, Or.inl hx, hfi (hSubW hy) (hSubP hx) he ▸ hy⟩
+  · exact ⟨x, Or.inr hx, hfi (hSubW hy) (hSubQ hx) he ▸ hy⟩
 
 end Paper2.ExtTW2022

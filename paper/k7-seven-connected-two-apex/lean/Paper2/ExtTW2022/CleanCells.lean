@@ -71,6 +71,22 @@ theorem crossing_edges_mem_vortex {S V : Type} [TopologicalSpace S] [T2Space S]
     exact hp (hClean C hC hn heC hfC hne ⟨he,hf⟩)
   exact hCV ▸ ⟨heC,hfC⟩
 
+/-- An edge outside the vortex cell avoids its open disc, including at
+the edge endpoints. Shared cell contacts are nodes. -/
+theorem edge_avoids_vortex_interior {S V : Type} [TopologicalSpace S] [T2Space S]
+    {G : SimpleGraph V} {Ω : CyclicPerm V} (hS : IsClosedSurface S)
+    (R : TWCylindricalRendition (S := S) G Ω) {e : G.edgeSet}
+    (he : e ∉ R.rendition.dec.cellEdges R.vortex) :
+    Disjoint (R.rendition.dec.drawing.line e) (discInt R.vortex) := by
+  let D := R.rendition.dec
+  obtain ⟨B, hB, hOpen⟩ := D.edges_in_cells e
+  have hLine := line_subset_cell_of_open_subset D hB e hOpen
+  have hNe : R.vortex ≠ B := fun h => he (h.symm ▸ hLine)
+  refine Set.disjoint_left.mpr fun p hp hInt => ?_
+  obtain ⟨v, rfl⟩ := D.meet_vertices R.vortex_mem hB hNe ⟨hInt.1, hLine hp⟩
+  have hv := D.shared_cell_vertices hS R.vortex_mem hB hNe ⟨hInt.1, hLine hp⟩
+  exact hv _ R.vortex_mem hInt
+
 /-- The clean finite-cell version of Thilikos–Wiederrecht Lemma 28. -/
 @[expose] def TWLemma28_cleanFiniteCells : Prop :=
   ∀ {S V : Type} [TopologicalSpace S] [T2Space S] [Finite V] {G : SimpleGraph V}

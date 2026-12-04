@@ -39,3 +39,4 @@ public import Paper2.ExtTW2022.CleanCellCounterexample
 public import Paper2.ExtTW2022.Lemma31Reduction
 public import Paper2.ExtTW2022.ShallowGridRouting
 public import Paper2.ExtTW2022.Lemma28Drawn
+public import Paper2.ExtTW2022.LinkageConsensus
