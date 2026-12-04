@@ -1,4 +1,4 @@
-import Paper2.ExtKNTW18Nest.StartingCut
+import Paper2.ExtKNTW18Nest.StartingCutAnnulus
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -8,7 +8,7 @@ elab "#audit_starting_cut" : command => do
   let env ← getEnv
   let modules := #[`Paper2.ExtKNTW18Nest.StartingCut,
     `Paper2.ExtKNTW18Nest.StartingCutGluing, `Paper2.ExtKNTW18Nest.StartingCutLinkage,
-    `Paper2.ExtKNTW18Nest.StartingCutStrict]
+    `Paper2.ExtKNTW18Nest.StartingCutStrict, `Paper2.ExtKNTW18Nest.StartingCutAnnulus]
   let moduleIndices ← modules.mapM fun name => do
     let some idx := env.getModuleIdx? name | throwError "Missing module {name}"
     pure idx
