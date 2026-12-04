@@ -22,44 +22,138 @@ open Set Function Topology Graph GraphMinor GraphMinor.Surface GraphMinor.GM06 G
 
 variable {V E : Type}
 
-private theorem agreesWith_subdisc {D I : Set EuclideanPlane}
-    (hD : IsClosedDisc D) (hI : IsClosedDisc I) (hID : I ⊆ D)
-    {φ : Circle ≃ₜ subBd D} {ψ : Circle ≃ₜ subBd I}
-    (hφ : IsClockwiseDiscHomeo D φ) (hψ : IsClockwiseDiscHomeo I ψ)
-    {Ω : CyclicPerm V} {ν : V → EuclideanPlane}
-    (hν : ∀ v ∈ Ω.bar, ν v ∈ subBd I) (hinj : InjOn ν Ω.bar)
-    (hag : AgreesWithOArcHomeo ν Ω (subBd D) φ) :
-    AgreesWithOArcHomeo ν Ω (subBd I) ψ := by
-  refine ⟨hν, fun a b c h => ?_⟩
-  obtain ⟨r, s, t, hrs, hst, htr, hr, hs, ht⟩ := hag.2 a b c h
-  have h₃ := Ω.isClockwise3_iff.mp h
-  let x := ψ.symm ⟨ν a, hν a h₃.2.2.2.1⟩
-  let y := ψ.symm ⟨ν b, hν b h₃.2.2.2.2.1⟩
-  let z := ψ.symm ⟨ν c, hν c h₃.2.2.2.2.2.1⟩
-  have hx : (ψ x).val = ν a := by simp [x]
-  have hy : (ψ y).val = ν b := by simp [y]
-  have hz : (ψ z).val = ν c := by simp [z]
-  have ne {p q : Circle} {u v : V} (hu : u ∈ Ω.bar) (hv : v ∈ Ω.bar) (hneq : u ≠ v)
-      (hp : (ψ p).val = ν u) (hq : (ψ q).val = ν v) : p ≠ q :=
-    fun he => hneq (hinj hu hv (hp.symm.trans (he ▸ hq)))
-  have hcy : CircleCyclic x y z := by
-    rcases circleCyclic_or
-      (ne h₃.2.2.2.1 h₃.2.2.2.2.1 h₃.1 hx hy)
-      (ne h₃.2.2.2.1 h₃.2.2.2.2.2.1 h₃.2.1 hx hz)
-      (ne h₃.2.2.2.2.1 h₃.2.2.2.2.2.1 h₃.2.2.1 hy hz) with hc | hc
-    · exact hc
-    · have ho := order_of_nested_euclideanPlane hI hD hID rfl rfl hψ hφ hc
-        (hx.trans hr.symm) (hz.trans ht.symm) (hy.trans hs.symm)
-      exact (not_circleCyclic_both (circleCyclic_exp_of_lt hrs hst htr) ho).elim
-  obtain ⟨p, q, hp, hpq, hq, hy', hz'⟩ := hcy
-  obtain ⟨r', _, he⟩ := exists_mem_Ico_circleExp 0 x
-  refine ⟨r', r' + p, r' + q, by linarith, by linarith, by linarith, ?_, ?_, ?_⟩
-  · rw [he, hx]
-  · rw [Circle.exp_add, he, ← hy', hy]
-  · rw [Circle.exp_add, he, ← hz', hz]
+private noncomputable def capHalfStep (σ h : ℝ) (z : ℂ) : ℂ :=
+  ⟨z.re, (z.im + h * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + h ^ 2)⟩
 
-private theorem exists_split_angles {Ω : CyclicPerm V} {A B : List V}
-    (hL : Ω.IsOrbitList (A ++ B)) :
+private noncomputable def capHalfHomeo (σ h : ℝ) : EuclideanPlane ≃ₜ EuclideanPlane :=
+  let F : ℂ ≃ₜ ℂ := {
+    toFun := capHalfStep σ h
+    invFun := fun z : ℂ => ⟨z.re, z.im * (1 + h ^ 2) - h * σ * Real.sqrt (1 - z.re ^ 2)⟩
+    left_inv := by
+      intro z
+      apply Complex.ext
+      · rfl
+      · change (z.im + h * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + h ^ 2) * (1 + h ^ 2) -
+          h * σ * Real.sqrt (1 - z.re ^ 2) = z.im
+        rw [div_mul_cancel₀ _ (by positivity)]
+        ring
+    right_inv := by
+      intro z
+      apply Complex.ext
+      · rfl
+      · change (z.im * (1 + h ^ 2) - h * σ * Real.sqrt (1 - z.re ^ 2) +
+            h * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + h ^ 2) = z.im
+        rw [sub_add_cancel, mul_div_cancel_right₀ _ (by positivity)]
+    continuous_toFun := by
+      unfold capHalfStep
+      exact Complex.equivRealProdCLM.symm.continuous.comp
+        (Complex.continuous_re.prodMk (by fun_prop))
+    continuous_invFun := by
+      exact Complex.equivRealProdCLM.symm.continuous.comp
+        (Complex.continuous_re.prodMk (by fun_prop)) }
+  complexPlane.symm.toHomeomorph.trans (F.trans complexPlane.toHomeomorph)
+
+private theorem capHalfHomeo_image (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
+    capHalfHomeo σ 1 '' ClosedUnitDisc = complexPlane '' halfD σ := by
+  have hc (z : ℂ) : complexPlane z ∈ ClosedUnitDisc ↔ z ∈ Metric.closedBall (0 : ℂ) 1 := by
+    rw [ClosedUnitDisc, Metric.mem_closedBall, Metric.mem_closedBall,
+      dist_zero_right, dist_zero_right, LinearIsometryEquiv.norm_map]
+  have hhalf (z : ℂ) : capHalfStep σ 1 z ∈ halfD σ ↔ z ∈ Metric.closedBall (0 : ℂ) 1 := by
+    change (‖capHalfStep σ 1 z‖ ≤ 1 ∧ 0 ≤ σ * (capHalfStep σ 1 z).im) ↔ _
+    have hb : ‖capHalfStep σ 1 z‖ ≤ 1 ↔ capHalfStep σ 1 z ∈ Metric.closedBall (0 : ℂ) 1 := by
+      simp [Metric.mem_closedBall, dist_zero_right]
+    rw [hb, mem_closedBall_unit_iff, mem_closedBall_unit_iff]
+    change (z.re ∈ Icc (-1 : ℝ) 1 ∧
+        -Real.sqrt (1 - z.re ^ 2) ≤ (z.im + 1 * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + (1 : ℝ) ^ 2) ∧
+        (z.im + 1 * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + (1 : ℝ) ^ 2) ≤ Real.sqrt (1 - z.re ^ 2)) ∧
+        0 ≤ σ * ((z.im + 1 * σ * Real.sqrt (1 - z.re ^ 2)) / (1 + (1 : ℝ) ^ 2)) ↔ _
+    have ha := Real.sqrt_nonneg (1 - z.re ^ 2)
+    generalize Real.sqrt (1 - z.re ^ 2) = a at *
+    rcases hσ with rfl | rfl <;> norm_num
+    all_goals
+      constructor
+      · rintro ⟨⟨hr, hl, hu⟩, hs⟩
+        exact ⟨hr, by linarith, by linarith⟩
+      · rintro ⟨hr, hl, hu⟩
+        exact ⟨⟨hr, by linarith, by linarith⟩, by linarith⟩
+  ext v
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨z, rfl⟩ := complexPlane.surjective x
+    exact ⟨capHalfStep σ 1 z, (hhalf z).mpr ((hc z).mp hx), by simp [capHalfHomeo]⟩
+  · rintro ⟨z, hz, rfl⟩
+    let x := (capHalfHomeo σ 1).symm (complexPlane z)
+    obtain ⟨w, hw⟩ := complexPlane.surjective x
+    have he : capHalfStep σ 1 w = z := by
+      apply complexPlane.injective
+      calc
+        _ = capHalfHomeo σ 1 (complexPlane w) := by simp [capHalfHomeo]
+        _ = complexPlane z := hw ▸ (capHalfHomeo σ 1).apply_symm_apply _
+    exact ⟨complexPlane w, (hc w).mpr ((hhalf w).mp (he.symm ▸ hz)), by simp [capHalfHomeo, he]⟩
+
+private theorem exists_capHalfCoordinates (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
+    ∃ φ : Circle ≃ₜ subBd (complexPlane '' halfD σ),
+      IsClockwiseDiscHomeo (complexPlane '' halfD σ) φ ∧
+      ∀ z : Circle, (φ z).val = complexPlane (capHalfStep σ 1 (z : ℂ)) := by
+  let D := ClosedUnitDisc
+  let e := capHalfHomeo σ 1
+  have hD : IsClosedDisc D := ⟨Homeomorph.refl _⟩
+  obtain ⟨hI, hbd⟩ := GM19.homeo_image_disc e hD
+  have hb : e '' subBd D = subBd (e '' D) := by
+    rw [subBd_eq_discBd_plane hD, subBd_eq_discBd_plane hI, hbd]
+  let φ := circleHomeomorphSubBdClosedUnitDisc
+  let ψ := φ.trans ((e.image (subBd D)).trans (Homeomorph.setCongr hb))
+  have hψ : IsClockwiseDiscHomeo (e '' D) ψ := by
+    apply isClockwiseDiscHomeo_of_homotopy hD Subset.rfl (e.image_interior D).symm rfl φ ψ
+      (fun _ => rfl) (Ψ_hom := fun u v => capHalfHomeo σ u v)
+    · change ContinuousOn (fun p : ℝ × EuclideanPlane =>
+        complexPlane (capHalfStep σ p.1 (complexPlane.symm p.2))) _
+      apply Continuous.continuousOn
+      apply complexPlane.continuous.comp
+      change Continuous (Complex.equivRealProdCLM.symm ∘ fun p : ℝ × EuclideanPlane =>
+        ((complexPlane.symm p.2).re,
+          ((complexPlane.symm p.2).im + p.1 * σ * Real.sqrt (1 - (complexPlane.symm p.2).re ^ 2)) /
+            (1 + p.1 ^ 2)))
+      apply Complex.equivRealProdCLM.symm.continuous.comp
+      have hr := (Complex.continuous_re.comp complexPlane.symm.continuous).comp
+        (continuous_snd : Continuous (Prod.snd : ℝ × EuclideanPlane → EuclideanPlane))
+      have hi := (Complex.continuous_im.comp complexPlane.symm.continuous).comp
+        (continuous_snd : Continuous (Prod.snd : ℝ × EuclideanPlane → EuclideanPlane))
+      exact hr.prodMk ((hi.add ((continuous_fst.mul continuous_const).mul
+        (Real.continuous_sqrt.comp (continuous_const.sub (hr.pow 2))))).div
+          (continuous_const.add (continuous_fst.pow 2)) fun p => by positivity)
+    · intro x _
+      apply complexPlane.symm.injective
+      apply Complex.ext <;> simp [capHalfHomeo, capHalfStep]
+    · exact fun _ _ => rfl
+    · exact fun u => (capHalfHomeo σ u).injective.injOn
+    · exact isClockwiseDiscHomeo_closedUnitDisc
+  rw [← capHalfHomeo_image σ hσ]
+  refine ⟨ψ, hψ, fun z => ?_⟩
+  change capHalfHomeo σ 1 (complexPlane (z : ℂ)) = complexPlane (capHalfStep σ 1 (z : ℂ))
+  simp [capHalfHomeo]
+
+private theorem orbit_of_full_clockwise {Ω : CyclicPerm V} {L : List V}
+    (h : Ω.IsClockwiseSeq L) (hbar : {v | v ∈ L} = Ω.bar) (hne : L ≠ []) :
+    Ω.IsOrbitList L := by
+  refine ⟨h.1, hne, hbar, fun i hi => ?_⟩
+  have hv : L[i] ∈ Ω.bar := h.2.1 _ (List.getElem_mem hi)
+  have ht : Ω.FirstHitIn Ω.bar L[i] (Ω L[i]) := by
+    refine ⟨1, le_rfl, rfl, Ω.toFun_mem hv, ?_⟩
+    intro j hj hj'
+    omega
+  exact ht.unique (hbar ▸ h.2.2 i hi)
+
+private theorem clockwise_of_orbit {Ω : CyclicPerm V} {L : List V}
+    (h : Ω.IsOrbitList L) : Ω.IsClockwiseSeq L := by
+  refine ⟨h.1, fun v hv => h.2.2.1 ▸ hv, fun i hi => ?_⟩
+  refine ⟨1, le_rfl, ?_, List.getElem_mem _, ?_⟩
+  · exact h.2.2.2 i hi
+  · intro j hj hj'
+    omega
+
+private theorem exists_split_angles {A B : List V}
+    (hL : (A ++ B).Nodup) :
     ∃ θ : V → ℝ, IsValidAngle (A ++ B) θ ∧
       (∀ a ∈ A, 0 < θ a ∧ θ a < Real.pi) ∧
       ∀ b ∈ B, Real.pi < θ b ∧ θ b < 2 * Real.pi := by
@@ -86,7 +180,7 @@ private theorem exists_split_angles {Ω : CyclicPerm V} {A B : List V}
       (div_lt_iff₀ (by positivity)).mpr (mul_lt_mul_of_pos_left (by linarith) Real.pi_pos)
     exact ⟨by linarith, by linarith⟩
   have hget (i : ℕ) (hi : i < L.length) : θ L[i] = t i := by
-    have he := List.Nodup.idxOf_getElem hL.1 i hi
+    have he := List.Nodup.idxOf_getElem hL i hi
     exact congrArg t he
   have hbnd (i : ℕ) (hi : i < L.length) : 0 < t i ∧ t i < 2 * Real.pi := by
     by_cases ha : i < A.length
@@ -131,6 +225,357 @@ private theorem exists_split_angles {Ω : CyclicPerm V} {A B : List V}
       simp
     rw [← he, hget _ hiL]
     exact htB (by omega) hiL
+
+private theorem capHalfStep_circle (z : Circle) (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
+    capHalfStep σ 1 (z : ℂ) =
+      if 0 ≤ σ * (z : ℂ).im then (z : ℂ) else ⟨(z : ℂ).re, 0⟩ := by
+  have hz : ‖(z : ℂ)‖ = 1 := Circle.norm_coe _
+  have hsq : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
+    have hn := Complex.normSq_eq_norm_sq (z : ℂ)
+    rw [Complex.normSq_apply, hz] at hn
+    nlinarith
+  have hroot : Real.sqrt (1 - (z : ℂ).re ^ 2) = |(z : ℂ).im| := by
+    rw [show 1 - (z : ℂ).re ^ 2 = (z : ℂ).im ^ 2 by linarith, Real.sqrt_sq_eq_abs]
+  rcases hσ with rfl | rfl
+  · simp only [one_mul]
+    split_ifs with h <;> apply Complex.ext
+    · rfl
+    · change ((z : ℂ).im + 1 * 1 * Real.sqrt (1 - (z : ℂ).re ^ 2)) / (1 + (1 : ℝ) ^ 2) = _
+      rw [hroot, abs_of_nonneg h]
+      ring
+    · rfl
+    · change ((z : ℂ).im + 1 * 1 * Real.sqrt (1 - (z : ℂ).re ^ 2)) / (1 + (1 : ℝ) ^ 2) = 0
+      rw [hroot, abs_of_nonpos (le_of_not_ge h)]
+      ring
+  · simp only [neg_one_mul, neg_nonneg]
+    split_ifs with h <;> apply Complex.ext
+    · rfl
+    · change ((z : ℂ).im + 1 * (-1) * Real.sqrt (1 - (z : ℂ).re ^ 2)) / (1 + (1 : ℝ) ^ 2) = _
+      rw [hroot, abs_of_nonpos h]
+      ring
+    · rfl
+    · change ((z : ℂ).im + 1 * (-1) * Real.sqrt (1 - (z : ℂ).re ^ 2)) / (1 + (1 : ℝ) ^ 2) = 0
+      rw [hroot, abs_of_nonneg (le_of_not_ge h)]
+      ring
+
+private theorem angles_of_two_blocks {L M : List V} {θ : V → ℝ}
+    (hL : L.Pairwise fun a b => θ a < θ b) (hM : M.Pairwise fun a b => θ a < θ b)
+    (hl : ∀ v ∈ L, 0 < θ v ∧ θ v < Real.pi)
+    (hm : ∀ v ∈ M, Real.pi < θ v ∧ θ v < 2 * Real.pi) :
+    IsValidAngle (L ++ M) θ := by
+  have hlm : (L ++ M).Pairwise fun a b => θ a < θ b :=
+    List.pairwise_append.mpr ⟨hL, hM, fun a ha b hb => (hl a ha).2.trans (hm b hb).1⟩
+  refine ⟨fun i j hi hj hij => List.pairwise_iff_getElem.mp hlm i j hi hj hij, ?_⟩
+  intro i hi
+  have hp (a : V) (ha : a ∈ L ++ M) : 0 < θ a ∧ θ a < 2 * Real.pi := by
+    rcases List.mem_append.mp ha with ha | ha
+    · have h := hl a ha
+      exact ⟨h.1, by linarith [h.2, Real.pi_pos]⟩
+    · have h := hm a ha
+      exact ⟨by linarith [h.1, Real.pi_pos], h.2⟩
+  linarith [(hp _ (List.getElem_mem hi)).2,
+    (hp _ (List.getElem_mem (Nat.zero_lt_of_lt hi))).1]
+
+private theorem angles_agree_on_disc {Ω : CyclicPerm V} {H : Set EuclideanPlane}
+    {φ : Circle ≃ₜ H} {L : List V} (hL : Ω.IsClockwiseSeq L)
+    (hbar : {v | v ∈ L} = Ω.bar)
+    {θ : V → ℝ} (hθ : IsValidAngle L θ) {p : V → EuclideanPlane}
+    (hp : ∀ v ∈ Ω.bar, (φ (Circle.exp (θ v))).val = p v) :
+    AgreesWithOArcHomeo p Ω H φ := by
+  refine ⟨fun v hv => hp v hv ▸ (φ _).property, fun a b c habc => ?_⟩
+  have horbit := orbit_of_full_clockwise hL hbar (by
+    rintro rfl
+    have ha := (Ω.isClockwise3_iff.mp habc).2.2.2.1
+    rw [← hbar] at ha
+    exact List.not_mem_nil ha)
+  exact exists_angles_of_isClockwise3 horbit hθ (T := fun v => {p v})
+    (f := fun t => (φ (Circle.exp t)).val) (fun t => by simp only [circle_exp_add_two_pi])
+    (fun v hv => hp v (hbar ▸ hv)) habc
+
+private theorem angles_mark_injective {Ω : CyclicPerm V} {H : Set EuclideanPlane}
+    {φ : Circle ≃ₜ H} {L : List V} (hL : Ω.IsClockwiseSeq L)
+    (hbar : {v | v ∈ L} = Ω.bar)
+    {θ : V → ℝ} (hθ : IsValidAngle L θ) {p : V → EuclideanPlane}
+    (hp : ∀ v ∈ Ω.bar, (φ (Circle.exp (θ v))).val = p v) :
+    InjOn p Ω.bar := by
+  intro a ha b hb he
+  have horbit := orbit_of_full_clockwise hL hbar (by
+    rintro rfl
+    rw [← hbar] at ha
+    exact List.not_mem_nil ha)
+  apply injOn_circle_exp_of_isValidAngle horbit hθ ha hb
+  exact congrArg Subtype.val (φ.injective (Subtype.ext ((hp a ha).trans (he.trans (hp b hb).symm))))
+
+/-- Realise a rural cap separated from the retained outer vertices by an
+ordered interface. The two boundary orders use opposite directions
+along the interface, as required by the two sides of the common chord. -/
+theorem rural_neighborhood_of_split_cap {N : Neighborhood V E} {A : Society V E}
+    (hA : A.IsRuralSociety) (hAN : A.G ≤ N.G) {L K M : List V}
+    (hcap : A.Ω.IsClockwiseSeq (L ++ K.reverse)) (hcapBar : {v | v ∈ L ++ K.reverse} = A.Ω.bar)
+    (houter : N.Ω.IsClockwiseSeq (L ++ M)) (houterBar : {v | v ∈ L ++ M} = N.Ω.bar)
+    (hinner : N.Ω₀.IsClockwiseSeq (K ++ M)) (hinnerBar : {v | v ∈ K ++ M} = N.Ω₀.bar)
+    (hV : V(N.G) = V(A.G) ∪ {v | v ∈ M}) (hE : E(N.G) = E(A.G))
+    (hdis : Disjoint V(A.G) {v | v ∈ M}) : N.IsRural := by
+  classical
+  let D := ClosedUnitDisc
+  let C := complexPlane '' halfD 1
+  let I := complexPlane '' halfD (-1)
+  let φ := circleHomeomorphSubBdClosedUnitDisc
+  obtain ⟨ψ, hψ, hψp⟩ := exists_capHalfCoordinates 1 (Or.inl rfl)
+  obtain ⟨ξ, hξ, hξp⟩ := exists_capHalfCoordinates (-1) (Or.inr rfl)
+  obtain ⟨θ, hθ, hθL, hθM⟩ := exists_split_angles houter.1
+  obtain ⟨δ, hδ, hδK, _⟩ := exists_split_angles hinner.1
+  let α (v : V) := if v ∈ K then 2 * Real.pi - δ v else θ v
+  let β (v : V) := if v ∈ K then δ v else θ v
+  have noK_L {v : V} (hv : v ∈ L) : v ∉ K := fun h =>
+    (List.nodup_append.mp hcap.1).2.2 v hv v (List.mem_reverse.mpr h) rfl
+  have noK_M {v : V} (hv : v ∈ M) : v ∉ K := fun h =>
+    (List.nodup_append.mp hinner.1).2.2 v h v hv rfl
+  have hpθ : (L ++ M).Pairwise fun v w => θ v < θ w :=
+    List.pairwise_iff_getElem.mpr fun i j hi hj hij => hθ.1 i j hi hj hij
+  have hpδ : (K ++ M).Pairwise fun v w => δ v < δ w :=
+    List.pairwise_iff_getElem.mpr fun i j hi hj hij => hδ.1 i j hi hj hij
+  have hα : IsValidAngle (L ++ K.reverse) α := by
+    apply angles_of_two_blocks
+    · exact (List.pairwise_append.mp hpθ).1.imp_of_mem fun ha hb h =>
+        by simpa only [α, ite_eq_right (noK_L ha), ite_eq_right (noK_L hb)] using h
+    · rw [List.pairwise_reverse]
+      exact (List.pairwise_append.mp hpδ).1.imp_of_mem fun ha hb h =>
+        by simp only [α, ite_eq_left ha, ite_eq_left hb]; linarith
+    · intro v hv
+      simpa only [α, ite_eq_right (noK_L hv)] using hθL v hv
+    · intro v hv
+      have hv' := List.mem_reverse.mp hv
+      obtain ⟨hp, hq⟩ := hδK v hv'
+      simp only [α, ite_eq_left hv']
+      exact ⟨by linarith, by linarith⟩
+  have hβ : IsValidAngle (K ++ M) β := by
+    apply angles_of_two_blocks
+    · exact (List.pairwise_append.mp hpδ).1.imp_of_mem fun ha hb h =>
+        by simpa only [β, ite_eq_left ha, ite_eq_left hb] using h
+    · exact (List.pairwise_append.mp hpθ).2.1.imp_of_mem fun ha hb h =>
+        by simpa only [β, ite_eq_right (noK_M ha), ite_eq_right (noK_M hb)] using h
+    · intro v hv
+      simpa only [β, ite_eq_left hv] using hδK v hv
+    · intro v hv
+      simpa only [β, ite_eq_right (noK_M hv)] using hθM v hv
+  let p (v : V) : EuclideanPlane :=
+    if v ∈ K then (ξ (Circle.exp (δ v))).val else (φ (Circle.exp (θ v))).val
+  have rexp (r : ℝ) : ((Circle.exp r : Circle) : ℂ).re = Real.cos r := by simp [Circle.coe_exp]
+  have iexp (r : ℝ) : ((Circle.exp r : Circle) : ℂ).im = Real.sin r := by simp [Circle.coe_exp]
+  have negsin {r : ℝ} (h₁ : Real.pi < r) (h₂ : r < 2 * Real.pi) : Real.sin r < 0 := by
+    rw [show r = r - Real.pi + Real.pi by ring, Real.sin_add_pi]
+    exact neg_neg_of_pos (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith))
+  have hLpos {v : V} (hv : v ∈ L) : 0 < (complexPlane.symm (p v)).im := by
+    rw [show p v = _ from ite_eq_right (noK_L hv)]
+    change 0 < (complexPlane.symm (complexPlane (Circle.exp (θ v) : ℂ))).im
+    rw [complexPlane.symm_apply_apply, iexp]
+    exact Real.sin_pos_of_pos_of_lt_pi (hθL v hv).1 (hθL v hv).2
+  have hMneg {v : V} (hv : v ∈ M) : (complexPlane.symm (p v)).im < 0 := by
+    rw [show p v = _ from ite_eq_right (noK_M hv)]
+    change (complexPlane.symm (complexPlane (Circle.exp (θ v) : ℂ))).im < 0
+    rw [complexPlane.symm_apply_apply, iexp]
+    exact negsin (hθM v hv).1 (hθM v hv).2
+  have hpK {v : V} (hv : v ∈ K) : p v = complexPlane ⟨Real.cos (δ v), 0⟩ := by
+    rw [show p v = (ξ (Circle.exp (δ v))).val from ite_eq_left hv, hξp]
+    congr 1
+    rw [capHalfStep_circle _ _ (Or.inr rfl), iexp, rexp]
+    exact ite_eq_right (by have h := Real.sin_pos_of_pos_of_lt_pi (hδK v hv).1 (hδK v hv).2; linarith)
+  have hKD {v : V} (hv : v ∈ K) : p v ∉ subBd D := by
+    rw [hpK hv, show subBd D = UnitCircle from subBd_closedUnitDisc_eq_unitCircle, UnitCircle]
+    intro h
+    have hcos : ‖(⟨Real.cos (δ v), 0⟩ : ℂ)‖ = 1 := by
+      rwa [Metric.mem_sphere, dist_zero_right, LinearIsometryEquiv.norm_map] at h
+    have hs := Real.sin_pos_of_pos_of_lt_pi (hδK v hv).1 (hδK v hv).2
+    have hsq := Complex.normSq_eq_norm_sq (⟨Real.cos (δ v), 0⟩ : ℂ)
+    rw [Complex.normSq_apply, hcos] at hsq
+    change Real.cos (δ v) * Real.cos (δ v) + 0 * 0 = (1 : ℝ) ^ 2 at hsq
+    nlinarith [Real.sin_sq_add_cos_sq (δ v)]
+  have out {v : V} (hv : v ∈ N.Ω.bar) : (φ (Circle.exp (θ v))).val = p v := by
+    have hh : v ∈ L ∨ v ∈ M := List.mem_append.mp
+      (show v ∈ {v | v ∈ L ++ M} from houterBar.symm ▸ hv)
+    rw [show p v = _ from ite_eq_right (hh.elim noK_L noK_M)]
+  have upper {v : V} (hv : v ∈ A.Ω.bar) : (ψ (Circle.exp (α v))).val = p v := by
+    rcases List.mem_append.mp (show v ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hv) with h | h
+    · rw [show α v = θ v from ite_eq_right (noK_L h), hψp, capHalfStep_circle _ _ (Or.inl rfl)]
+      rw [ite_eq_left (by rw [one_mul, iexp]; exact (Real.sin_pos_of_pos_of_lt_pi (hθL v h).1 (hθL v h).2).le)]
+      exact out (houterBar ▸ List.mem_append_left _ h)
+    · have hk := List.mem_reverse.mp h
+      rw [show α v = 2 * Real.pi - δ v from ite_eq_left hk, hψp, hpK hk]
+      congr 1
+      rw [capHalfStep_circle _ _ (Or.inl rfl), one_mul, iexp, rexp,
+        Real.sin_sub, Real.cos_sub, Real.cos_two_pi, Real.sin_two_pi]
+      have hh := Real.sin_pos_of_pos_of_lt_pi (hδK v hk).1 (hδK v hk).2
+      split_ifs with ht
+      · linarith
+      · congr 1
+        ring
+  have lower {v : V} (hv : v ∈ N.Ω₀.bar) : (ξ (Circle.exp (β v))).val = p v := by
+    rcases List.mem_append.mp (show v ∈ {v | v ∈ K ++ M} from hinnerBar.symm ▸ hv) with h | h
+    · rw [show β v = δ v from ite_eq_left h, show p v = _ from ite_eq_left h]
+    · rw [show β v = θ v from ite_eq_right (noK_M h), hξp, capHalfStep_circle _ _ (Or.inr rfl)]
+      rw [ite_eq_left (by rw [neg_one_mul, neg_nonneg, iexp]; exact (negsin (hθM v h).1 (hθM v h).2).le)]
+      exact out (houterBar ▸ List.mem_append_right _ h)
+  have hagO := angles_agree_on_disc houter houterBar hθ (fun _ => out)
+  have hagA := angles_agree_on_disc hcap hcapBar hα (fun _ => upper)
+  have hagI := angles_agree_on_disc hinner hinnerBar hβ (fun _ => lower)
+  have hpinjA := angles_mark_injective hcap hcapBar hα (fun _ => upper)
+  have hpinjO := angles_mark_injective houter houterBar hθ (fun _ => out)
+  have hD : IsClosedDisc D := ⟨Homeomorph.refl _⟩
+  have hhalf {σ : ℝ} (hσ : σ ≠ 0) :
+      IsClosedDisc (complexPlane '' halfD σ) ∧
+      discBd (complexPlane '' halfD σ) = complexPlane '' discBd (halfD σ) :=
+    (isClosedDisc_halfD hσ).1.image complexPlane.continuous.continuousOn
+      complexPlane.symm.continuous.continuousOn (fun z _ => complexPlane.symm_apply_apply z)
+  have hC : IsClosedDisc C := (hhalf one_ne_zero).1
+  have hI : IsClosedDisc I := (hhalf (by norm_num : (-1 : ℝ) ≠ 0)).1
+  have inD (σ : ℝ) : complexPlane '' halfD σ ⊆ D := by
+    rintro _ ⟨z, hz, rfl⟩
+    simpa [D, ClosedUnitDisc, Metric.mem_closedBall, dist_zero_right] using hz.1
+  have sign {σ : ℝ} {x : EuclideanPlane} (hx : x ∈ complexPlane '' halfD σ) :
+      0 ≤ σ * (complexPlane.symm x).im := by
+    obtain ⟨z, hz, rfl⟩ := hx
+    simpa using hz.2
+  have onSeam {σ : ℝ} (hσ : σ ≠ 0) {x : EuclideanPlane}
+      (hx : x ∈ complexPlane '' halfD σ) (h0 : (complexPlane.symm x).im = 0) :
+      x ∈ subBd (complexPlane '' halfD σ) := by
+    rw [subBd_eq_discBd_plane (hhalf hσ).1, (hhalf hσ).2, (isClosedDisc_halfD hσ).2]
+    obtain ⟨z, hz, rfl⟩ := hx
+    exact mem_image_of_mem _ (Or.inr ⟨hz.1, by simpa using h0⟩)
+  let F := Graph.noEdge {v | v ∈ M} E
+  have hF : F ≤ N.G := noEdge_le_iff.mpr (hV.symm ▸ subset_union_right)
+  have hMouter {v : V} (hv : v ∈ M) : v ∈ N.Ω.bar :=
+    houterBar ▸ List.mem_append_right _ hv
+  have hMinner {v : V} (hv : v ∈ M) : v ∈ N.Ω₀.bar :=
+    hinnerBar ▸ List.mem_append_right _ hv
+  have hLcap {v : V} (hv : v ∈ L) : v ∈ A.Ω.bar :=
+    hcapBar ▸ List.mem_append_left _ hv
+  have hKcap {v : V} (hv : v ∈ K) : v ∈ A.Ω.bar :=
+    hcapBar ▸ List.mem_append_right _ (List.mem_reverse.mpr hv)
+  obtain ⟨_, _, _, hAr⟩ := hA
+  obtain ⟨P, hclean, _, _⟩ := hAr.exists_clean
+  obtain ⟨η, hη, hagη⟩ := P.agrees_Δ
+  have hag := agreesWithOArcHomeo_of_drawingAgreesWithOArcHomeo P.Γ A.bar_subset
+    (fun v hv => (vertexEquiv_eq_vertexPt P.Γ ⟨v, hv⟩).symm) hagη
+  obtain ⟨f, hf, hmatch, _⟩ := exists_plane_alignment P.isClosedDisc_Δ hC hη hψ hag hagA
+    ((vertexPt_injOn P.Γ).mono A.bar_subset) hpinjA
+  have hPΔ : P.Γ.drawing.U ⊆ P.Δ := P.U_subset.trans sdiff_subset
+  have hcompact := P.isClosedDisc_Δ.isCompact.of_isClosed_subset P.Γ.drawing.isClosed_U hPΔ
+  obtain ⟨ΓA, hUA, _, hνA, _, _, _⟩ :=
+    GraphDrawing.transportOn P.Γ hcompact f.continuous.continuousOn f.injective.injOn
+  have hAC : ΓA.drawing.U ⊆ C := hUA ▸ hf ▸ image_mono hPΔ
+  have hAbd : ΓA.drawing.U ∩ subBd C ⊆ p '' A.Ω.bar := by
+    have hsub : f '' subBd P.Δ = subBd C := by
+      obtain ⟨hd, hb⟩ := GM19.homeo_image_disc f P.isClosedDisc_Δ
+      rw [subBd_eq_discBd_plane P.isClosedDisc_Δ, ← hb, ← subBd_eq_discBd_plane hd, hf]
+    rw [hUA, ← hsub, ← image_inter f.injective, hclean]
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨v, hv, hxv⟩ := mem_iUnion₂.mp hx
+    rw [vertexSet_eq_vertexPt P.Γ (A.bar_subset hv), mem_singleton_iff] at hxv
+    exact ⟨v, hv, hxv.symm ▸ (hmatch v hv).symm⟩
+  obtain ⟨ΓF, hUF, hνF⟩ := GraphDrawing.of_edgeless (G := F) (ν := p)
+    M.finite_toSet rfl (hpinjO.mono fun _ h => hMouter h)
+  let ν (v : V) := if v ∈ V(A.G) then f (vertexPt P.Γ v) else p v
+  have hν₁ {v : V} (hv : v ∈ V(A.G)) : ν v = f (vertexPt P.Γ v) := ite_eq_left hv
+  have hν₂ {v : V} (hv : v ∈ M) : ν v = p v := ite_eq_right fun h => Set.disjoint_left.mp hdis h hv
+  have hνA' (v : V(A.G)) : (ΓA.iso.vertexEquiv v).val = ν v := by
+    rw [hνA v, vertexEquiv_eq_vertexPt P.Γ, hν₁ v.property]
+  have hνF' (v : V(F)) : (ΓF.iso.vertexEquiv v).val = ν v := by
+    rw [hνF v, hν₂ (show v.val ∈ M from v.property)]
+  have hνU {v : V} (hv : v ∈ V(A.G)) : ν v ∈ ΓA.drawing.U :=
+    hνA' ⟨v, hv⟩ ▸ ΓA.drawing.V_subset_U (ΓA.iso.vertexEquiv ⟨v, hv⟩).property
+  have hνC {v : V} (hv : v ∈ V(A.G)) : 0 ≤ (complexPlane.symm (ν v)).im := by
+    simpa using sign (hAC (hνU hv))
+  have hinj : InjOn ν V(N.G) := by
+    intro u hu v hv he
+    rcases (hV ▸ hu : u ∈ V(A.G) ∪ {v | v ∈ M}) with hu | hu <;>
+      rcases (hV ▸ hv : v ∈ V(A.G) ∪ {v | v ∈ M}) with hv | hv
+    · exact vertexPt_injOn P.Γ hu hv (f.injective (by simpa only [hν₁ hu, hν₁ hv] using he))
+    · exact (not_lt_of_ge (hν₂ hv ▸ he ▸ hνC hu) (hMneg hv)).elim
+    · exact (not_lt_of_ge (hν₂ hu ▸ he.symm ▸ hνC hv) (hMneg hu)).elim
+    · exact hpinjO (hMouter hu) (hMouter hv) (by simpa only [hν₂ hu, hν₂ hv] using he)
+  obtain ⟨Γ, hU, hν⟩ := GraphDrawing.glue hAN hF hV.symm
+    (by rw [hE]; change _ ∪ (∅ : Set E) = _; exact union_empty _)
+    (disjoint_empty _) hinj ΓA ΓF hνA' hνF' (by
+      rintro x ⟨hx, hy⟩
+      rw [hUF] at hy
+      obtain ⟨v, hv, rfl⟩ := hy
+      have h := sign (hAC hx)
+      exact (not_lt_of_ge (by simpa using h) (hMneg hv)).elim)
+  have hνset {v : V} (hv : v ∈ V(N.G)) : graphDrawingVertexSet Γ v = {ν v} := by
+    rw [graphDrawingVertexSet_eq_singleton Γ hv, hν ⟨v, hv⟩]
+  have markA {v : V} (hv : v ∈ A.Ω.bar) : ν v = p v :=
+    (hν₁ (A.bar_subset hv)).trans (hmatch v hv)
+  have markO {v : V} (hv : v ∈ N.Ω.bar) : ν v = p v :=
+    (List.mem_append.mp (show v ∈ {v | v ∈ L ++ M} from houterBar.symm ▸ hv)).elim
+      (fun h => markA (hLcap h)) hν₂
+  have markI {v : V} (hv : v ∈ N.Ω₀.bar) : ν v = p v :=
+    (List.mem_append.mp (show v ∈ {v | v ∈ K ++ M} from hinnerBar.symm ▸ hv)).elim
+      (fun h => markA (hKcap h)) hν₂
+  have hiD : I ⊆ D := inD (-1)
+  have hCd : C ⊆ D := inD 1
+  have hUs : Γ.drawing.U ⊆ D \ interior I := by
+    rw [hU]
+    rintro x (hx | hx)
+    · refine ⟨hCd (hAC hx), fun hi => ?_⟩
+      have hs := sign (interior_subset hi : x ∈ I)
+      have hc := sign (hAC hx)
+      have h0 : (complexPlane.symm x).im = 0 := by linarith
+      have hbd := onSeam (by norm_num : (-1 : ℝ) ≠ 0) (interior_subset hi : x ∈ I) h0
+      rw [subBd_eq_diff_interior_of_isClosed hI.isCompact.isClosed] at hbd
+      exact hbd.2 hi
+    · rw [hUF] at hx
+      obtain ⟨v, hv, rfl⟩ := hx
+      have h := hagI.1 v (hMinner hv)
+      rw [subBd_eq_diff_interior_of_isClosed hI.isCompact.isClosed] at h
+      exact ⟨hiD h.1, h.2⟩
+  have outer' (v : V) (hv : v ∈ V(N.G)) : ν v ∈ subBd D ↔ v ∈ N.Ω.bar := by
+    refine ⟨fun h => ?_, fun h => markO h ▸ hagO.1 v h⟩
+    rcases (hV ▸ hv : v ∈ V(A.G) ∪ {v | v ∈ M}) with hvA | hvM
+    · have hvC := inter_subBd_subset_subBd hCd ⟨hAC (hνU hvA), h⟩
+      obtain ⟨u, hu, he⟩ := hAbd ⟨hνU hvA, hvC⟩
+      have huv := hinj (hAN.vertexSet_mono (A.bar_subset hu)) hv ((markA hu).trans he)
+      subst v
+      exact (List.mem_append.mp (show u ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hu)).elim
+        (fun h => houterBar ▸ List.mem_append_left _ h)
+        (fun hk => (hKD (List.mem_reverse.mp hk) (markA hu ▸ h)).elim)
+    · exact hMouter hvM
+  have inner' (v : V) (hv : v ∈ V(N.G)) : ν v ∈ subBd I ↔ v ∈ N.Ω₀.bar := by
+    refine ⟨fun h => ?_, fun h => markI h ▸ hagI.1 v h⟩
+    rcases (hV ▸ hv : v ∈ V(A.G) ∪ {v | v ∈ M}) with hvA | hvM
+    · have hs := sign (subBd_subset_of_isClosed hI.isCompact.isClosed h)
+      have h0 : (complexPlane.symm (ν v)).im = 0 := by linarith [hνC hvA]
+      have hvC := onSeam one_ne_zero (hAC (hνU hvA)) h0
+      obtain ⟨u, hu, he⟩ := hAbd ⟨hνU hvA, hvC⟩
+      have huv := hinj (hAN.vertexSet_mono (A.bar_subset hu)) hv ((markA hu).trans he)
+      subst v
+      exact (List.mem_append.mp (show u ∈ {v | v ∈ L ++ K.reverse} from hcapBar.symm ▸ hu)).elim
+        (fun hl => (ne_of_gt (hLpos hl) (markA hu ▸ h0)).elim)
+        (fun hk => hinnerBar ▸ List.mem_append_left _ (List.mem_reverse.mp hk))
+    · exact hMinner hvM
+  have agrees {Ω : CyclicPerm V} {J : Set EuclideanPlane} {ι : Circle ≃ₜ J}
+      (hbar : Ω.bar ⊆ V(N.G)) (hm : ∀ v ∈ Ω.bar, ν v = p v)
+      (hh : AgreesWithOArcHomeo p Ω J ι) : DrawingAgreesWithOArcHomeo Γ Ω J ι := by
+    have hv (v : V) (h : v ∈ Ω.bar) : graphDrawingVertexSet Γ v = {p v} := by
+      rw [hνset (hbar h), hm v h]
+    refine ⟨fun v h => hv v h ▸ singleton_subset_iff.mpr (hh.1 v h), fun a b c h => ?_⟩
+    obtain ⟨r, s, t, hrs, hst, htr, hr, hs, ht⟩ := hh.2 a b c h
+    refine ⟨r, s, t, hrs, hst, htr, ?_, ?_, ?_⟩
+    · rw [hv a (h.2.1 a (by simp)), hr]
+      exact mem_singleton _
+    · rw [hv b (h.2.1 b (by simp)), hs]
+      exact mem_singleton _
+    · rw [hv c (h.2.1 c (by simp)), ht]
+      exact mem_singleton _
+  refine ⟨Γ, D, I, hD, hiD, hUs, ?_, ?_,
+    ⟨φ, isClockwiseDiscHomeo_closedUnitDisc, agrees N.bar_subset (fun _ => markO) hagO⟩,
+    Or.inr ⟨hI, ξ, hξ, agrees N.bar₀_subset (fun _ => markI) hagI⟩⟩
+  · intro v hv
+    rw [hνset hv, singleton_subset_iff]
+    exact outer' v hv
+  · intro v hv
+    rw [hνset hv, singleton_subset_iff]
+    exact inner' v hv
 
 /-- An unattached, vertex-disjoint rural part can be removed when its
 outer roots form one interval of the boundary. The retained boundary
@@ -192,200 +637,23 @@ theorem exists_strictly_smaller_ordered_truncation_of_disjoint_rural_cap
     · change Disjoint E(B) E(G)
       rw [hGE]
       exact hsep.2.2.2.2.symm
-  let D := ClosedUnitDisc
-  let H (σ : ℝ) : Set EuclideanPlane := complexPlane '' halfD σ
-  have hD : IsClosedDisc D := ⟨Homeomorph.refl _⟩
-  have hHd {σ : ℝ} (hσ : σ ≠ 0) :
-      IsClosedDisc (H σ) ∧ discBd (H σ) = complexPlane '' discBd (halfD σ) :=
-    (isClosedDisc_halfD hσ).1.image complexPlane.continuous.continuousOn
-      complexPlane.symm.continuous.continuousOn (fun z _ => complexPlane.symm_apply_apply z)
-  have hH {σ : ℝ} (hσ : σ ≠ 0) : IsClosedDisc (H σ) := (hHd hσ).1
-  have hHD (σ : ℝ) : H σ ⊆ D := by
-    rintro _ ⟨p, hp, rfl⟩
-    simpa [D, ClosedUnitDisc, Metric.mem_closedBall, dist_zero_right] using hp.1
-  have hHmem (σ : ℝ) {p : EuclideanPlane} (hp : p ∈ H σ) :
-      0 ≤ σ * (complexPlane.symm p).im := by
-    obtain ⟨q, hq, rfl⟩ := hp
-    simpa using hq.2
-  have hHbd {σ : ℝ} (hσ : σ ≠ 0) {p : ℂ} (hp : ‖p‖ = 1) (hsgn : 0 ≤ σ * p.im) :
-      complexPlane p ∈ subBd (H σ) := by
-    rw [subBd_eq_discBd_plane (hH hσ), (hHd hσ).2, (isClosedDisc_halfD hσ).2]
-    exact mem_image_of_mem _ (Or.inl ⟨hp, hsgn⟩)
-  let C := H 1
-  let I := H (-1)
-  have hC : IsClosedDisc C := hH one_ne_zero
-  have hI : IsClosedDisc I := hH (by norm_num)
-  obtain ⟨ψ, hψ⟩ := exists_isClockwiseDiscHomeo hC
-  obtain ⟨ξ, hξ⟩ := exists_isClockwiseDiscHomeo hI
-  let φ := circleHomeomorphSubBdClosedUnitDisc
-  have hφ : IsClockwiseDiscHomeo D φ := isClockwiseDiscHomeo_closedUnitDisc
-  obtain ⟨θ, hθ, hθL, hθM⟩ := exists_split_angles hLM
-  let p (v : V) : EuclideanPlane := (φ (Circle.exp (θ v))).val
-  have hp (v : V) : p v ∈ subBd D := (φ _).property
-  have hpim (v : V) : (complexPlane.symm (p v)).im = Real.sin (θ v) := by
-    change (complexPlane.symm (complexPlane (Circle.exp (θ v) : ℂ))).im = _
-    rw [complexPlane.symm_apply_apply]
-    simp [Circle.coe_exp]
-  have hpos {v : V} (hv : v ∈ A.Ω.bar) : 0 < (complexPlane.symm (p v)).im := by
-    rw [hpim]
-    have hvL : v ∈ {a | a ∈ L} := hL.symm ▸ hv
-    obtain ⟨ha, hb'⟩ := hθL v hvL
-    exact Real.sin_pos_of_pos_of_lt_pi ha hb'
-  have hneg {v : V} (hv : v ∈ Y) : (complexPlane.symm (p v)).im < 0 := by
-    rw [hpim]
-    have hvM : v ∈ {a | a ∈ M} := hM.symm ▸ hv
-    obtain ⟨ha, hb'⟩ := hθM v hvM
-    rw [show θ v = θ v - Real.pi + Real.pi by ring, Real.sin_add_pi]
-    exact neg_neg_of_pos (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith))
-  have hpC (v : V) (hv : v ∈ A.Ω.bar) : p v ∈ subBd C := by
-    refine hHbd one_ne_zero (Circle.norm_coe _) ?_
-    have hh := hpos hv
-    rw [hpim] at hh
-    simpa [Circle.coe_exp] using hh.le
-  have hpI (v : V) (hv : v ∈ W.Ω.bar) : p v ∈ subBd I := by
-    refine hHbd (by norm_num) (Circle.norm_coe _) ?_
-    have hh := hneg (hb ▸ hv)
-    rw [hpim] at hh
-    simpa [Circle.coe_exp] using hh.le
-  have hpinj : InjOn p S.Ω.bar := by
-    intro a ha b hb' he
-    apply injOn_circle_exp_of_isValidAngle hLM hθ ha hb'
-    exact congrArg Circle.coeHom (φ.injective (Subtype.ext he))
-  have hpag : AgreesWithOArcHomeo p S.Ω (subBd D) φ :=
-    ⟨fun v _ => hp v, fun a b c h =>
-      exists_angles_of_isClockwise3 hLM hθ (T := fun v => {p v})
-        (f := fun t => (φ (Circle.exp t)).val) (fun t => by simp only [circle_exp_add_two_pi])
-        (fun _ _ => rfl) h⟩
-  have restrict {Ω : CyclicPerm V} {X : Set V}
-      (hh : S.Ω.IsRestriction X Ω) : AgreesWithOArcHomeo p Ω (subBd D) φ :=
-    ⟨fun v _ => hp v, fun a b c h => hpag.2 a b c ((hh.isClockwiseSeq_iff.mp h).2)⟩
-  have hpagC := agreesWith_subdisc hD hC (hHD 1) hφ hψ hpC
-    (hpinj.mono hΩ.bar_subset) (restrict hΩ)
-  have hpagI := agreesWith_subdisc hD hI (hHD (-1)) hφ hξ hpI
-    (hpinj.mono hWΩ.bar_subset) (restrict hWΩ)
-  obtain ⟨Ω₀, h₀, _, hAr⟩ := hA
-  obtain ⟨P, hclean, _, _⟩ := hAr.exists_clean
-  obtain ⟨α, hα, hagα⟩ := P.agrees_Δ
-  have hPt (v : V) (hv : v ∈ A.Ω.bar) :
-      graphDrawingVertexSet P.Γ v = {vertexPt P.Γ v} :=
-    vertexSet_eq_vertexPt P.Γ (A.bar_subset hv)
-  have hagν := agreesWithOArcHomeo_of_drawingAgreesWithOArcHomeo P.Γ A.bar_subset
-    (fun v hv => (vertexEquiv_eq_vertexPt P.Γ ⟨v, hv⟩).symm) hagα
-  obtain ⟨e, he, hmatch, _⟩ := exists_plane_alignment P.isClosedDisc_Δ hC hα hψ hagν hpagC
-    ((vertexPt_injOn P.Γ).mono A.bar_subset) (hpinj.mono hΩ.bar_subset)
-  have hPΔ : P.Γ.drawing.U ⊆ P.Δ := P.U_subset.trans sdiff_subset
-  have hcompP := P.isClosedDisc_Δ.isCompact.of_isClosed_subset P.Γ.drawing.isClosed_U hPΔ
-  obtain ⟨ΓA, hUA, _, hνA, _, _, _⟩ :=
-    GraphDrawing.transportOn P.Γ hcompP e.continuous.continuousOn e.injective.injOn
-  have hUAC : ΓA.drawing.U ⊆ C := hUA ▸ he ▸ image_mono hPΔ
-  have hAbd : ΓA.drawing.U ∩ subBd C ⊆ p '' A.Ω.bar := by
-    have hsubBd : e '' subBd P.Δ = subBd C := by
-      obtain ⟨hd, hbd⟩ := GM19.homeo_image_disc e P.isClosedDisc_Δ
-      rw [subBd_eq_discBd_plane P.isClosedDisc_Δ, ← hbd, ← subBd_eq_discBd_plane hd, he]
-    rw [hUA, ← hsubBd, ← image_inter e.injective, hclean]
-    rintro _ ⟨q, hq, rfl⟩
-    obtain ⟨v, hv, hqv⟩ := mem_iUnion₂.mp hq
-    rw [hPt v hv, mem_singleton_iff] at hqv
-    exact ⟨v, hv, hqv.symm ▸ (hmatch v hv).symm⟩
-  have upper {q : EuclideanPlane} (hq : q ∈ ΓA.drawing.U) :
-      0 < (complexPlane.symm q).im := by
-    have hy := hHmem 1 (hUAC hq)
-    by_contra! hn
-    have hy0 : (complexPlane.symm q).im = 0 := by linarith
-    have hqb : q ∈ subBd C := by
-      rw [subBd_eq_discBd_plane hC,
-        show discBd C = complexPlane '' discBd (halfD 1) from (hHd one_ne_zero).2,
-        (isClosedDisc_halfD one_ne_zero).2]
-      obtain ⟨x, hx, rfl⟩ := hUAC hq
-      exact mem_image_of_mem _ (Or.inr ⟨hx.1, by simpa using hy0⟩)
-    obtain ⟨v, hv, heq⟩ := hAbd ⟨hq, hqb⟩
-    exact (not_lt_of_ge hn) (heq ▸ hpos hv)
-  obtain ⟨ΓF, hUF, hνF⟩ := GraphDrawing.of_edgeless (G := F) (ν := p)
-    (S.Ω.finite_bar.subset inter_subset_left) rfl (hpinj.mono inter_subset_left)
-  let ν (v : V) := if v ∈ V(A.G) then e (vertexPt P.Γ v) else p v
-  have hν₁ {v : V} (hv : v ∈ V(A.G)) : ν v = e (vertexPt P.Γ v) := ite_eq_left hv
-  have hν₂ {v : V} (hv : v ∈ Y) : ν v = p v :=
-    ite_eq_right fun hvA => Set.disjoint_left.mp hdis hvA hv.2
-  have hνA' (v : V(A.G)) : (ΓA.iso.vertexEquiv v).val = ν v := by
-    rw [hνA v, vertexEquiv_eq_vertexPt P.Γ, hν₁ v.property]
-  have hνF' (v : V(F)) : (ΓF.iso.vertexEquiv v).val = ν v := by
-    rw [hνF v, hν₂ (show v.val ∈ Y from v.property)]
-  have hpAu {v : V} (hv : v ∈ V(A.G)) : ν v ∈ ΓA.drawing.U :=
-    hνA' ⟨v, hv⟩ ▸ ΓA.drawing.V_subset_U (ΓA.iso.vertexEquiv ⟨v, hv⟩).property
-  have hinj : InjOn ν V(G) := by
-    rw [hGV]
-    intro u hu v hv heq
-    rcases hu with hu | hu <;> rcases hv with hv | hv
-    · exact vertexPt_injOn P.Γ hu hv (e.injective (by simpa only [hν₁ hu, hν₁ hv] using heq))
-    · exact (not_lt_of_ge (show 0 ≤ (complexPlane.symm (ν v)).im from (heq ▸ upper (hpAu hu)).le)
-        ((hν₂ hv).symm ▸ hneg hv)).elim
-    · exact (not_lt_of_ge (show 0 ≤ (complexPlane.symm (ν u)).im from (heq.symm ▸ upper (hpAu hv)).le)
-        ((hν₂ hu).symm ▸ hneg hu)).elim
-    · exact hpinj hu.1 hv.1 (by simpa only [hν₂ hu, hν₂ hv] using heq)
-  obtain ⟨Γ, hU, hν⟩ := GraphDrawing.glue hGA hGF hGV
-    (by rw [hGE]; change _ ∪ (∅ : Set E) = _; exact union_empty _)
-    (disjoint_empty _) hinj ΓA ΓF hνA' hνF' (by
-      rintro q ⟨hq, hq'⟩
-      rw [hUF] at hq'
-      obtain ⟨v, hv, rfl⟩ := hq'
-      exact ((not_lt_of_ge (hneg hv).le) (upper hq)).elim)
-  have hνset {v : V} (hv : v ∈ V(G)) : graphDrawingVertexSet Γ v = {ν v} := by
-    rw [graphDrawingVertexSet_eq_singleton Γ hv, hν ⟨v, hv⟩]
-  have hνmark {v : V} (hv : v ∈ S.Ω.bar) : ν v = p v := by
-    rcases (hbar ▸ hv : v ∈ A.Ω.bar ∪ Y) with hv | hv
-    · exact (hν₁ (A.bar_subset hv)).trans (hmatch v hv)
-    · exact hν₂ hv
-  have hUsub : Γ.drawing.U ⊆ D \ interior I := by
-    rw [hU]
-    rintro q (hq | hq)
-    · exact ⟨hHD 1 (hUAC hq), fun hi =>
-        (not_lt_of_ge (by simpa using hHmem (-1) (interior_subset hi))) (upper hq)⟩
-    · rw [hUF] at hq
-      obtain ⟨v, hv, rfl⟩ := hq
-      have hvi := hpI v (hb.symm ▸ hv)
-      rw [subBd_eq_diff_interior_of_isClosed hI.isCompact.isClosed] at hvi
-      exact ⟨hHD (-1) (subBd_subset_of_isClosed hI.isCompact.isClosed (hpI v (hb.symm ▸ hv))),
-        hvi.2⟩
-  have outer {v : V} (hv : v ∈ V(G)) : ν v ∈ subBd D ↔ v ∈ S.Ω.bar := by
-    refine ⟨fun hvb => ?_, fun hv' => hνmark hv' ▸ hp v⟩
-    rcases (hGV ▸ hv : v ∈ V(A.G) ∪ Y) with hvA | hvY
-    · have hin : ν v ∈ subBd C := inter_subBd_subset_subBd (hHD 1)
-        ⟨hUAC (hpAu hvA), hvb⟩
-      obtain ⟨w, hw, heq⟩ := hAbd ⟨hpAu hvA, hin⟩
-      have hw' := hΩ.bar_subset hw
-      have he : w = v := hinj (N.bar_subset hw') hv ((hνmark hw').trans heq)
-      exact he ▸ hw'
-    · exact hvY.1
-  have inner {v : V} (hv : v ∈ V(G)) : ν v ∈ subBd I ↔ v ∈ W.Ω.bar := by
-    refine ⟨fun hvi => ?_, fun hv' => hν₂ (hb ▸ hv') ▸ hpI v hv'⟩
-    rcases (hGV ▸ hv : v ∈ V(A.G) ∪ Y) with hvA | hvY
-    · have hs := hHmem (-1) (subBd_subset_of_isClosed hI.isCompact.isClosed hvi)
-      have hu := upper (hpAu hvA)
-      linarith
-    · exact hb.symm ▸ hvY
-  have hag {Ω : CyclicPerm V} {J : Set EuclideanPlane} {η : Circle ≃ₜ J}
-      (hB : Ω.bar ⊆ S.Ω.bar) (hh : AgreesWithOArcHomeo p Ω J η) :
-      DrawingAgreesWithOArcHomeo Γ Ω J η := by
-    have hv (v : V) (h : v ∈ Ω.bar) : graphDrawingVertexSet Γ v = {p v} := by
-      rw [hνset (N.bar_subset (hB h)), hνmark (hB h)]
-    refine ⟨fun v h => hv v h ▸ singleton_subset_iff.mpr (hh.1 v h), fun a b c h => ?_⟩
-    obtain ⟨r, s, t, hrs, hst, htr, hr, hs, ht⟩ := hh.2 a b c h
-    refine ⟨r, s, t, hrs, hst, htr, ?_, ?_, ?_⟩
-    · rw [hv a (h.2.1 a (by simp)), hr]
-      exact mem_singleton _
-    · rw [hv b (h.2.1 b (by simp)), hs]
-      exact mem_singleton _
-    · rw [hv c (h.2.1 c (by simp)), ht]
-      exact mem_singleton _
+  have hcw := clockwise_of_orbit hLM
+  have hleft : S.Ω.IsClockwiseSeq L := hcw.sublist (List.sublist_append_left L M)
+  have hright : S.Ω.IsClockwiseSeq M := hcw.sublist (List.sublist_append_right L M)
   have hrural : N.IsRural := by
-    refine ⟨Γ, D, I, hD, hHD (-1), hUsub, ?_, ?_, ⟨φ, hφ, hag Subset.rfl hpag⟩,
-      Or.inr ⟨hI, ξ, hξ, hag hWΩ.bar_subset hpagI⟩⟩
-    · intro v hv
-      rw [hνset hv, singleton_subset_iff]
-      exact outer hv
-    · intro v hv
-      rw [hνset hv, singleton_subset_iff]
-      exact inner hv
+    apply rural_neighborhood_of_split_cap hA hGA (L := L) (K := []) (M := M)
+    · simpa using hΩ.isClockwiseSeq_iff.mpr
+        ⟨fun v hv => hL ▸ hv, hleft⟩
+    · simpa using hL
+    · exact hcw
+    · exact hLM.2.2.1
+    · simpa using hWΩ.isClockwiseSeq_iff.mpr
+        ⟨fun v hv => hb.symm ▸
+          (show v ∈ S.Ω.bar ∩ V(B) from hM ▸ (show v ∈ {w | w ∈ M} from hv)), hright⟩
+    · simpa using hM.trans hb.symm
+    · exact hGV.trans (congrArg (V(A.G) ∪ ·) hM.symm)
+    · exact hGE
+    · exact hM.symm ▸ hdis.mono_right inter_subset_right
   have hlt : V(B).ncard < V(S.G).ncard := by
     obtain ⟨v, hv⟩ := hne
     exact ncard_lt_ncard
@@ -861,17 +1129,6 @@ private theorem split_at_first {L : List V} (p : V → Prop) [DecidablePred p]
       refine ⟨x :: A, a, B, by rw [h]; rfl, ha, ?_⟩
       intro v hv
       exact (List.mem_cons.mp hv).elim (fun he => he.symm ▸ hx) (hA v)
-
-private theorem orbit_of_full_clockwise {Ω : CyclicPerm V} {L : List V}
-    (h : Ω.IsClockwiseSeq L) (hbar : {v | v ∈ L} = Ω.bar) (hne : L ≠ []) :
-    Ω.IsOrbitList L := by
-  refine ⟨h.1, hne, hbar, fun i hi => ?_⟩
-  have hv : L[i] ∈ Ω.bar := h.2.1 _ (List.getElem_mem hi)
-  have ht : Ω.FirstHitIn Ω.bar L[i] (Ω L[i]) := by
-    refine ⟨1, le_rfl, rfl, Ω.toFun_mem hv, ?_⟩
-    intro j hj hj'
-    omega
-  exact ht.unique (hbar ▸ h.2.2 i hi)
 
 private theorem exists_gap_of_component {Ω : CyclicPerm V} {K : Set V} {x a b : V}
     (hx : x ∈ Ω.bar \ K) (ha : a ∈ Ω.bar ∩ K) (hb : b ∈ Ω.bar ∩ K) (hab : a ≠ b) :

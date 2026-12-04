@@ -37,6 +37,7 @@ elab "#audit_poor_rural " name:ident : command => do
 #audit_poor_rural OrderedMinimumBumpRegions.strict_interior_outside_core_of_misses_ring
 #audit_poor_rural OrderedMinimumBumpRegions.left_outside_core_of_misses_ring
 #audit_poor_rural nested_of_deletion_disjoint_from_core_and_rings
+#audit_poor_rural rural_neighborhood_of_split_cap
 #audit_poor_rural exists_strictly_smaller_ordered_truncation_of_disjoint_rural_cap
 #audit_poor_rural unattached_cap_separation
 #audit_poor_rural OrderedMinimumBumpRegions.linkage_across_cap
