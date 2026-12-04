@@ -1372,6 +1372,21 @@ theorem exists_extreme_spoke (hk : 4 ≤ k)
   · obtain ⟨A⟩ := F.exists_arcs
     exact (hno (A.obstruction_of_inner_boundary_ray (by omega) hQ hdis hi)).elim
 
+/-- Orient a diverse leap so that the fourth spoke reaches its
+outermost ordinary bump. -/
+theorem exists_outside_ray (hk : 4 ≤ k)
+    (hc : S.IsKConnected 6) (hno : ¬ HasSocietyObstruction S) (h : L.IsDiverse) :
+    ∃ (M : Leap S k) (F : M.CircuitFrame) (Q : Graph V E) (a x : V),
+      4 ≤ V(F.cycle).ncard ∧ F.Ray Q a x := by
+  obtain ⟨F, Q, a, x, hC, hQ, hdis, hout | hin⟩ := exists_extreme_spoke hk hc hno h
+  · exact ⟨L, F, Q, a, x, hC, hQ, hdis, hout⟩
+  · have hk' : 3 ≤ k := by omega
+    refine ⟨L.flip, F.flipFrame hk', Q, a, x, hC, ?_, fun i => hdis (flipTipIndex i), ?_⟩
+    · rw [L.flip_ordinaryFrame]
+      exact hQ
+    · change x ∈ V(L.path (mirror 1))
+      rwa [mirror_one hk']
+
 
 private theorem obstruction_of_extreme_connector (N : Leap S 3)
     {P : Graph V E} {x y w : V} (hP : IsGraphPathWithEnds S.G P x y)
