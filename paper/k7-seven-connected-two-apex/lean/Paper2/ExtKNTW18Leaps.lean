@@ -33,6 +33,7 @@ public import Paper2.ExtKNTW18Leaps.TerminalExchange
 public import Paper2.ExtKNTW18Leaps.FourCycleCut
 public import Paper2.ExtKNTW18Leaps.FinalOuterExchange
 public import Paper2.ExtKNTW18Leaps.GapEndpoints
+public import Paper2.ExtKNTW18Leaps.RegionLocalization
 import Paper2.ExtKNTW18Leaps.EndpointExample
 
 @[expose] public section
