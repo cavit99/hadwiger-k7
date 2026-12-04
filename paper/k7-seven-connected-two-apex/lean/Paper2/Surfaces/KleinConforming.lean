@@ -1,5 +1,6 @@
 module
 
+public import Paper2.ExtHT2018.ExpandedDoubleCover
 public import Paper2.Surfaces.KleinFacialDisks
 public import Paper2.Surfaces.KleinFixedExclusion
 public import Paper2.Surfaces.KleinSubdivisionRealisation
@@ -41,51 +42,12 @@ theorem finite_of_conformingExpansion {A B : GraphWithDisks} [Finite A.Vertex]
     let : Finite _ := ih
     exact inferInstanceAs (Finite (Option _))
 
-private theorem circuit_vertex_incident {V : Type} {G : SimpleGraph V} {C : G.Subgraph}
-    (hC : IsCircuit C) {x : V} (hx : x ∈ C.verts) : ∃ y, C.Adj x y := by
-  obtain ⟨v,p,hCycle,rfl⟩ := hC
-  obtain ⟨e,he,hx⟩ := (Walk.mem_support_iff_exists_mem_edges_of_not_nil hCycle.not_nil).mp
-    ((p.mem_verts_toSubgraph).mp hx)
-  induction e using Sym2.ind with
-  | _ a b =>
-    have hab := (Walk.adj_toSubgraph_iff_mem_edges (p := p)).mpr he
-    rcases Sym2.mem_iff.mp hx with rfl | rfl
-    · exact ⟨b,hab⟩
-    · exact ⟨a,hab.symm⟩
-
 theorem project_endpoint {V : Type} {G : SimpleGraph V} {v : V} (S : Split G v)
     (a b : V) : (S.endpoint a b).getD v = a := by
   classical
   by_cases h : a = v ∧ b ∉ S.first
   · simp [Split.endpoint,h]
   · simp [Split.endpoint,h]
-
-/-- The unchanged endpoint of any edge identifies its lift. Therefore
-distinct circuits keep distinct facial labels after a split. -/
-theorem Split.lift_injOn_circuits {V : Type} {G : SimpleGraph V} {v : V} (S : Split G v) :
-    InjOn S.lift {C | IsCircuit C} := by
-  intro C hC P hP hLift
-  have recover {C P : G.Subgraph} (hCP : S.lift C = S.lift P) {x y : V}
-      (hx : x ≠ v) (hxy : C.Adj x y) : P.Adj x y := by
-    have hEdge := (S.lift_adj_at_unchanged C hx (S.endpoint y x)).mpr ⟨y,hxy,rfl⟩
-    rw [hCP] at hEdge
-    obtain ⟨z,hz,he⟩ := (S.lift_adj_at_unchanged P hx _).mp hEdge
-    have heq : y = z := by
-      simpa only [project_endpoint] using congrArg (fun w : Option V => w.getD v) he
-    exact heq.symm ▸ hz
-  have adj_le {C P : G.Subgraph} (hCP : S.lift C = S.lift P) {x y : V} (h : C.Adj x y) :
-      P.Adj x y := by
-    by_cases hx : x = v
-    · subst x
-      exact (recover hCP (C.adj_sub h).ne.symm h.symm).symm
-    · exact recover hCP hx h
-  refine Subgraph.ext (Set.ext fun x => ?_)
-    (funext₂ fun _ _ => propext ⟨adj_le hLift,adj_le hLift.symm⟩)
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · obtain ⟨y,hxy⟩ := circuit_vertex_incident hC h
-    exact P.edge_vert (adj_le hLift hxy)
-  · obtain ⟨y,hxy⟩ := circuit_vertex_incident hP h
-    exact C.edge_vert (adj_le hLift.symm hxy)
 
 /-- A locally planar subdivision of a closed facial drawing realises
 the whole host on the same surface. -/

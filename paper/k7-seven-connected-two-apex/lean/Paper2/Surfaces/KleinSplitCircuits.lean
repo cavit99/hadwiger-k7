@@ -236,7 +236,7 @@ private theorem lift_circuit_through_vertex {a b : V}
     exact ⟨ua,q,hq,S.toSubgraph_eq_lift_of_edges hq.not_nil hEqSub⟩
 
 /-- Splitting a vertex preserves each circuit in the disk system. -/
-theorem lift_isCircuit {C : G.Subgraph} (hC : IsCircuit C) : IsCircuit (S.lift C) := by
+theorem isCircuit_lift {C : G.Subgraph} (hC : IsCircuit C) : IsCircuit (S.lift C) := by
   classical
   by_cases hv : v ∈ C.verts
   · obtain ⟨x,p,hp,rfl⟩ := hC

@@ -3,6 +3,7 @@ module
 public import Paper2.Integration.SurfaceLiterature
 public import Paper2.Integration.SectionThreeSkeleton
 public import Paper2.Integration.Koman
+import Paper2.ExtHT2018.FinalExtension
 
 @[expose] public section
 
@@ -18,5 +19,12 @@ theorem surfaceExternalInputs_of_HT2018 (hHT2018 : HT2018FixedMesh) :
   Koman1969 := ⟨Koman.kleinMissing_drawing, Koman.koman1969⟩
   TW2022_K7 := tw2022_surface_k7
   kleinEuler := kleinSurfaceEuler
+
+/-- The extension theorem for the facial disk system of the four-column Klein mesh. -/
+theorem surfaceExternalInputs : SurfaceExternalInputs :=
+  surfaceExternalInputs_of_HT2018 (by
+    intro V _ G hconn hminor hfree
+    rw [KleinSquareMesh.triangular_disks_are_facial (j := 4) le_rfl]
+    exact (KleinSquareMesh.fixed_mesh_HT2018 hconn hminor).resolve_right hfree)
 
 end Paper2.Integration

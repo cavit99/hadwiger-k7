@@ -141,7 +141,7 @@ theorem exists_facialDrawing_of_chart_sectors {s : SurfaceKind} [T2Space s.Space
     rw [L.apply_symm_apply] at h
     exact h.symm
   apply S.exists_facialDrawing_of_segment_frontiers hSurface hS F B hK hf
-    (Set.ext hFibre) L' hL' hUSupport (fun C hC => S.lift_isCircuit (F.circuit C hC)) hImage
+    (Set.ext hFibre) L' hL' hUSupport (fun C hC => S.isCircuit_lift (F.circuit C hC)) hImage
     hNewK.subset
   intro C
   let R := F.face C
