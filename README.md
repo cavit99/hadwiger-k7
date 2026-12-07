@@ -3,7 +3,7 @@
 Research on graph-minor structure, six-colourability, and extremal edge bounds for graphs excluding $K_7$ or $K_7^-$ as a minor, by Cavit Erginsoy.
 
 **Principal Papers:**
-- **[Large seven-connected graphs with no $K_7$ minor are two-apex (PDF)](paper/k7-seven-connected-two-apex/main.pdf)** · [LaTeX Source](paper/k7-seven-connected-two-apex/main.tex) · [Internal Audit](paper/k7-seven-connected-two-apex/main_audit.md) · [Lean 4 Verification Guide](paper/k7-seven-connected-two-apex/lean/README.md)
+- **[Large seven-connected graphs with no $K_7$ minor are two-apex (PDF)](paper/k7-seven-connected-two-apex/main.pdf)** · [arXiv:2612.07532](https://arxiv.org/abs/2612.07532) · [LaTeX Source](paper/k7-seven-connected-two-apex/main.tex) · [Internal Audit](paper/k7-seven-connected-two-apex/main_audit.md) · [Lean 4 Verification Guide](paper/k7-seven-connected-two-apex/lean/README.md)
 - **[Every graph with no $K_7^-$ minor is six-colourable (PDF)](paper/k7minus-six-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md)
 
 [All Manuscripts](paper/README.md) · [Research Ledger](RESEARCH_LEDGER.md)

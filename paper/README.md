@@ -27,7 +27,8 @@ The [Lean project](k7minus-six-colour/lean/README.md) records formal coverage. T
 [original proof package](../results/hc7_k7minus_bilight_extremal.md)
 and its two internal audits remain unchanged.
 
-[Large seven-connected graphs with no K7 minor are two-apex](k7-seven-connected-two-apex/main.pdf),
+[Large seven-connected graphs with no K7 minor are two-apex](k7-seven-connected-two-apex/main.pdf)
+([arXiv:2612.07532](https://arxiv.org/abs/2612.07532)),
 by Cavit Erginsoy, with [source](k7-seven-connected-two-apex/main.tex),
 [separate manuscript audit](k7-seven-connected-two-apex/main_audit.md),
 [build and verification instructions](k7-seven-connected-two-apex/README.md),
