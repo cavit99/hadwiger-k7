@@ -42,11 +42,13 @@ and [`lean-toolchain`](lean-toolchain):
 Cai's Apache-2.0 half-star distance-cell transfer from `FourColorStudy` with
 upstream `LICENSE` and `NOTICE` preserved; `FourColorPlanarity` carries its
 upstream Apache-2.0 licence and CeCILL-B attribution to Georges Gonthier's
-Coq formalisation. `FourColorPlanarity` is used solely as a kernel-checked
-internal proof of `Paper2.fourColor_of_isPlanar` for Corollary 1.3 — Theorem 1.1
-and Corollaries 1.2 and 1.4 do not depend on it — so auditing only the
-top-level `SimpleGraph` and `IsPlanar` definitions below suffices for the
-verified statements.)*
+Coq formalisation. `FourColorPlanarity` is imported solely by
+[`FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) as a
+kernel-checked internal proof of `Paper2.fourColor_of_isPlanar` for
+Corollary 1.3; Theorem 1.1 and Corollaries 1.2 and 1.4 live in
+[`MainTheorems.lean`](Paper2/Integration/MainTheorems.lean) with no
+`FourColor` import, so auditing only the top-level `SimpleGraph` and `IsPlanar`
+definitions below suffices for the verified statements.)*
 
 From this directory (`paper/k7-seven-connected-two-apex/lean/`), fetch the
 targeted Mathlib oleans (Lake automatically materialises the exact pinned
@@ -59,6 +61,14 @@ export LEAN_NUM_THREADS=8
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build Paper2.Integration
 lake env lean --trust=0 VerifyIntegrated.lean
+```
+
+To verify Theorem 1.1, Corollary 1.2 (strong and weak), Corollary 1.4, and
+conditional Corollary 1.3 **without importing or compiling `FourColorPlanarity`
+or `FourColorGraphBridge`**, build the standalone module directly:
+
+```sh
+lake --fail-fast build Paper2.Integration.MainTheorems
 ```
 
 *(Lake 5.0.0 rejects `lake build -j`; `LEAN_NUM_THREADS` controls worker
@@ -78,7 +88,8 @@ followed by `#print axioms` lines listing exclusively
 
 ## Exact verified top-level statements
 
-From [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean)
+From [`Paper2/Integration/MainTheorems.lean`](Paper2/Integration/MainTheorems.lean),
+[`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean),
 and [`Paper2/ExtBridges/FourColorGraphBridge.lean`](Paper2/ExtBridges/FourColorGraphBridge.lean),
 checked verbatim by [`VerifyIntegrated.lean`](VerifyIntegrated.lean):
 
