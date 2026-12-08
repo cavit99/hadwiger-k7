@@ -42,15 +42,20 @@ and [`lean-toolchain`](lean-toolchain):
 Cai's Apache-2.0 half-star distance-cell transfer from `FourColorStudy` with
 upstream `LICENSE` and `NOTICE` preserved; `FourColorPlanarity` carries its
 upstream Apache-2.0 licence and CeCILL-B attribution to Georges Gonthier's
-Coq formalisation.)*
+Coq formalisation. `FourColorPlanarity` is used solely as a kernel-checked
+internal proof of `Paper2.fourColor_of_isPlanar` for Corollary 1.3 — Theorem 1.1
+and Corollaries 1.2 and 1.4 do not depend on it — so auditing only the
+top-level `SimpleGraph` and `IsPlanar` definitions below suffices for the
+verified statements.)*
 
-From this directory (`paper/k7-seven-connected-two-apex/lean/`), materialise the
-pinned packages, fetch the targeted Mathlib oleans, build the integrated target,
-and run the `--trust=0` audit:
+From this directory (`paper/k7-seven-connected-two-apex/lean/`), fetch the
+targeted Mathlib oleans (Lake automatically materialises the exact pinned
+packages from `lake-manifest.json` — do **not** run `lake update`, which
+rewrites the manifest), build the integrated target, and run the `--trust=0`
+audit:
 
 ```sh
 export LEAN_NUM_THREADS=8
-MATHLIB_NO_CACHE_ON_UPDATE=1 lake update --keep-toolchain
 xargs lake exe cache get < cache-roots.txt
 lake --fail-fast build Paper2.Integration
 lake env lean --trust=0 VerifyIntegrated.lean
