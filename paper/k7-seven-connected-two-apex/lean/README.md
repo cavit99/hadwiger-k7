@@ -59,7 +59,9 @@ audit:
 ```sh
 export LEAN_NUM_THREADS=8
 xargs lake exe cache get < cache-roots.txt
-lake --fail-fast build Paper2.Integration
+lake --fail-fast build Paper2 Paper2.ExtHT2018 Paper2.ExtKNTW18Nest \
+  Paper2.ExtKNTW18Nest.StartingCutAnnulus Paper2.ExtTW2022 \
+  Paper2.HighTangle Paper2.Integration.Verify Paper2.Surfaces
 lake env lean --trust=0 VerifyIntegrated.lean
 ```
 
