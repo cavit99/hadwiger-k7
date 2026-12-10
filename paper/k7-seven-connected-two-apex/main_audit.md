@@ -2,7 +2,27 @@
 
 **Verdict: GREEN.** The revised manuscript proves Theorem 1.1 and Corollaries 1.2–1.4. The proof comparison and reconstruction found no unresolved mathematical inference under the stated literature inputs. This is a separate internal audit.
 
-## Exact revision, 4 December 2026 (attribution and disclosure reseal)
+## Exact revision, 10 December 2026 (JCTB preflight reseal)
+
+| File | SHA-256 |
+|---|---|
+| [main.tex](main.tex) | `4629aaa10237fdc3db0daa97d7599b99e436a6c5e2993ee46409a11717b974ba` |
+| [preliminaries.tex](preliminaries.tex) | `e7c85c3f18eb8e1ff2b9d4dd828b45c906f9fbae74b9b86bed7681f533281767` |
+| [surfaces.tex](surfaces.tex) | `834113711769d23b5144b582beac37cc37d119fbaa0030aeb3af59a169286791` |
+| [high_tangle.tex](high_tangle.tex) | `02deb40a58f324bdecd51a544f5ab4df55a1da561927afb5855032fbbc09651d` |
+| [bounded_tw.tex](bounded_tw.tex) | `0253d2863c5ce0f716a3d53dbdc01505c6e0db6d2d29db8702928f8c073bedcf` |
+| [references.bib](references.bib) | `05c027f7d4e79fd70f6c080064b1c666f9438912fb3b241f46491db9e1e59248` |
+| [main.pdf](main.pdf) | `774e06c130fcdbe83dda710477d15e59f59f0a382e948f7ad9ba0da53011f294` |
+| [Lean verification guide](lean/README.md) | `74d9e54b6ee61841da9d908be0cf9dea348ad6c04a998c9ddea7d52fd5c3287c` |
+
+Editorial and reproduction preflight only (no mathematical changes; `preliminaries.tex`, `surfaces.tex`, `high_tangle.tex`, `bounded_tw.tex`, and `references.bib` are byte-identical to the 4 December seal):
+
+- Shortened the abstract from 261 to 224 words (within JCTB's 250-word limit), added `\address{Independent researcher}`, added the `Funding and competing interests` section, and pinned the formalisation citation to commit `b40845ce` (recording `MainTheorems.lean`'s zero-`FourColorPlanarity` import split from `3ee27a2a`).
+- Updated `lean/README.md` to build all eight Lean targets imported by `VerifyIntegrated.lean` and expanded `lean/cache-roots.txt` to all 287 Mathlib imports across `Paper2`, `FourColorPlanarity`, and `GraphMinor` (verified `14/14` downloads via `xargs lake exe cache get`).
+- Re-verified live on 10 December 2026: all 8,638 Lean build jobs succeed and `lake env lean --trust=0 VerifyIntegrated.lean` exits 0 with `Audited 34945 Paper 2 declarations` and dependencies strictly restricted to `[propext, Classical.choice, Quot.sound]`.
+- Rebuilt `main.pdf` with Tectonic (44 A4 pages, six figures, zero errors, zero undefined references/citations, zero overfull boxes; pages 1, 43, and 44 visually inspected).
+
+## Previous revision, 4 December 2026 (attribution and disclosure reseal)
 
 | File | SHA-256 |
 |---|---|

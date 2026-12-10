@@ -22,8 +22,9 @@
 
 \title[Large seven-connected graphs with no \(K_7\) minor]{Large seven-connected graphs with no \(K_7\) minor are two-apex}
 \author{Cavit Erginsoy}
+\address{Independent researcher}
 \email{cavit@erginsoy.com}
-\date{4 December 2026}
+\date{10 December 2026}
 \subjclass[2020]{05C83, 05C15, 05C40, 05C10}
 \keywords{Graph minors, seven-connected graphs, apex graphs, Hadwiger's conjecture, tangles, treewidth}
 \hypersetup{pdftitle={Large seven-connected graphs with no K7 minor are two-apex},pdfauthor={Cavit Erginsoy}}
@@ -32,30 +33,27 @@
 \begin{abstract}
 We prove that there exists an absolute constant $N_7$ such that every
 seven-connected graph on at least $N_7$ vertices with no $K_7$ minor becomes
-planar upon deleting at most two vertices. This establishes the seven-clique
-case of the large-graph structural theorem announced by Norin and Thomas, as
-well as Conjecture~8.12 of Kawarabayashi and Mohar, without using
-well-quasi-ordering. As immediate consequences, every such large graph has at
-least twelve vertices of degree~$7$ adjacent to a common planarising pair (so
-only finitely many seven-connected $K_7$-minor-free graphs have minimum degree
-at least eight); every such graph has at most $5n-15$ edges, with equality only
-for joins $K_2\vee H$ of an edge with a five-connected planar triangulation;
-and, by the Four Colour Theorem, every seven-connected $K_7$-minor-free
-graph on at least $N_7$ vertices is six-colourable, yielding a
-well-quasi-ordering-free order bound for minor-minimal counterexamples to
-Hadwiger's conjecture at $t=7$.
+planar upon deleting at most two vertices. This establishes the $t=7$ case of
+the large-graph structural theorem announced by Norin and Thomas, and
+Conjecture~8.12 of Kawarabayashi and Mohar, without well-quasi-ordering.
+Consequently, every such large graph has at least twelve degree-$7$ vertices
+adjacent to a common planarising pair (so only finitely many seven-connected
+$K_7$-minor-free graphs have minimum degree at least~$8$); has at most
+$5n-15$ edges, with equality only for joins $K_2\vee H$ of an edge with a
+five-connected planar triangulation; and, by the Four Colour Theorem, is
+six-colourable, giving a well-quasi-ordering-free order bound for
+minor-minimal counterexamples to Hadwiger's conjecture at $t=7$.
 
-The proof splits at a constant treewidth threshold $3\Theta$ into two
-independent halves. For high-order tangles, we exclude non-spherical surface
-arrangements on the Klein bottle and the projective plane, dispose of dispersed
-apices on the sphere, and use a deletion-robust Euler degree-surplus argument
-to pack local configurations sharing a single apex pair that planarises the
-graph via the pinwheel theorem of Norin and Thomas. For bounded treewidth, we
-extract a long linked chain from a lean tree-decomposition, normalise bridges
-across stationary vertices, and reduce advancing components to cylindrical and
-planar configurations with an explicit order bound $N_0(w)$. The main structural
-theorem, all three corollaries, and their literature dependencies (including the
-Four Colour Theorem) are unconditionally formalised in Lean~4.
+The proof splits at a constant treewidth threshold $3\Theta$. For high-order
+tangles, we rule out the Klein bottle and the projective plane, eliminate
+dispersed apices on the sphere, and use a deletion-robust Euler surplus
+argument to pack configurations sharing a single apex pair that planarises
+the graph via the Norin--Thomas pinwheel theorem. For bounded treewidth, we
+extract a linked chain from a lean tree-decomposition, normalise bridges
+across stationary vertices, and reduce advancing components to cylindrical
+and planar configurations with an explicit bound $N_0(w)$. All main results
+and their literature dependencies (including the Four Colour Theorem) are
+unconditionally formalised in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -282,8 +280,11 @@ specialised form required by the $K_7$ argument.
 
 The full formalisation, together with a version-pinned verification guide and
 result-to-declaration map in \texttt{lean/README.md}, is archived at
-\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
-Running \texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits
+\href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}
+(revision \texttt{b40845ce}, in which \texttt{MainTheorems.lean} verifies
+Theorem~\ref{thm:main} and Corollaries~\ref{cor:deg8} and~\ref{cor:edges}
+without importing \texttt{FourColorPlanarity}). Running
+\texttt{lake env lean -{}-trust=0 VerifyIntegrated.lean} audits
 $34{,}945$ first-party declarations with zero \texttt{sorry}s, zero custom
 axioms and dependencies restricted strictly to Lean's three standard axioms
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), together
@@ -301,6 +302,10 @@ this paper do not rely on computer verification; optional Python checks of the
 explicit finite templates and small cases are archived alongside the Lean~4
 development at
 \href{https://github.com/cavit99/hadwiger-k7}{\texttt{github.com/cavit99/hadwiger-k7}}.
+
+\section*{Funding and competing interests}
+This research received no external funding. The author declares no competing
+interests.
 
 \bibliographystyle{amsplain}
 \bibliography{references}
