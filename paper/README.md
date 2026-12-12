@@ -6,7 +6,7 @@ the [results map](../results/README.md) covers the larger proof library.
 All manuscripts are drafts. Internal audits establish neither external
 acceptance nor publication priority.
 
-The collection has two principal papers, two independent specialist papers
+The collection has three principal papers, two independent specialist papers
 and three preserved precursors.
 
 The [7 October external research review](../archive/openai_math_review_2026-10-07/README.md)
@@ -16,6 +16,16 @@ in this collection. They are external contributions; this documentation
 update does not revise the manuscripts or extend their audit coverage.
 
 ## Principal papers
+
+[Every graph with no K7 minor is seven-colourable](k7-seven-colour/main.pdf)
+([Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601)),
+by Cavit Erginsoy, with [source](k7-seven-colour/main.tex),
+[verification guide](k7-seven-colour/README.md) and
+[Lean audit output](k7-seven-colour/logs/lean.txt).
+The 19-page preprint establishes a seven-colour bound for every order.
+The proof includes an enumeration of 44 neighbourhoods. Lean checks the
+deduction from seven cited theorems, and Python checks the finite certificate
+independently. The six-colour question remains open.
 
 [Every graph with no K7-minus minor is six-colourable](k7minus-six-colour/main.pdf),
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
@@ -81,8 +91,8 @@ source and finite dependencies.
 ## Editorial revision
 
 The 21 September revision explains the C21 proof strategy and makes the
-NT degree-six and DNR rooted-star attributions explicit. All three current
-papers name Cavit Erginsoy in the manuscript and PDF metadata. Their PDFs
+NT degree-six and DNR rooted-star attributions explicit. The three papers revised then
+name Cavit Erginsoy in the manuscript and PDF metadata. Their PDFs
 were rebuilt and their audit hashes renewed; the precursor PDFs remain
 unchanged. No theorem statement or proof was changed by this editorial pass.
 

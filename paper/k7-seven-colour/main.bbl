@@ -1,0 +1,89 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{AG2018}
+Boris Albar and Daniel Gon{\c c}alves, \emph{On triangles in {$K_r$}-minor free
+  graphs}, Journal of Graph Theory \textbf{88} (2018), no.~1, 154--173,
+  \href{https://arxiv.org/abs/1304.5468}{arXiv:1304.5468}.
+
+\bibitem{Bosse2019}
+Christian Bosse, \emph{A note on {H}adwiger's conjecture for {$W_5$}-free
+  graphs with independence number two}, Discrete Mathematics \textbf{342}
+  (2019), no.~12, 111595,
+  \href{https://arxiv.org/abs/1901.06985}{arXiv:1901.06985}.
+
+\bibitem{Dvorak2026}
+Zden{\v e}k Dvo{\v r}{\'a}k, \emph{Extremal function for rooted {$K_5$}
+  minors}, September 2026,
+  \href{https://arxiv.org/abs/2609.13818v1}{arXiv:2609.13818v1}.
+
+\bibitem{DNR2026}
+Zden{\v e}k Dvo{\v r}{\'a}k, Sergey Norin, and Neil Rahman, \emph{Every graph
+  with no {$K_7^{=}$} minor is {$6$}-colorable}, September 2026,
+  \href{https://arxiv.org/abs/2609.17760}{arXiv:2609.17760}.
+
+\bibitem{Erginsoy2026a}
+Cavit Erginsoy, \emph{Every graph with no {$K_7^{-}$} minor is six-colourable},
+  December 2026, \href{https://arxiv.org/abs/2612.04223v2}{arXiv:2612.04223v2}.
+
+\bibitem{Erginsoy2026b}
+\bysame, \emph{Large seven-connected graphs with no {$K_7$} minor are
+  two-apex}, December 2026,
+  \href{https://arxiv.org/abs/2612.07532v1}{arXiv:2612.07532v1}.
+
+\bibitem{KS2026}
+Ken-ichi Kawarabayashi and Alexandre Simon, \emph{Every graph with no
+  {$K_7^{-}$} minor is {$6$}-colorable}, December 2026,
+  \href{https://arxiv.org/abs/2612.03262v1}{arXiv:2612.03262v1}.
+
+\bibitem{KT2005}
+Ken-ichi Kawarabayashi and Bjarne Toft, \emph{Any {$7$}-chromatic graph has
+  {$K_7$} or {$K_{4,4}$} as a minor}, Combinatorica \textbf{25} (2005), no.~3,
+  327--353.
+
+\bibitem{KM2019}
+Matthias Kriesell and Samuel Mohr, \emph{Kempe chains and rooted minors}, 2022,
+  \href{https://arxiv.org/abs/1911.09998v2}{arXiv:1911.09998v2} (original
+  version 2019).
+
+\bibitem{Mader1968a}
+Wolfgang Mader, \emph{Homomorphies{\"a}tze f{\"u}r {G}raphen}, Mathematische
+  Annalen \textbf{178} (1968), no.~2, 154--168.
+
+\bibitem{Mader1968b}
+\bysame, \emph{{\"U}ber trennende {E}ckenmengen in homomorphiekritischen
+  {G}raphen}, Mathematische Annalen \textbf{175} (1968), no.~3, 243--252.
+
+\bibitem{NT2025}
+Sergey Norin and Agn{\`e}s Totschnig, \emph{Every graph with no
+  {$K_7^{\vee}$}-minor is {$6$}-colorable}, July 2025,
+  \href{https://arxiv.org/abs/2507.03244}{arXiv:2507.03244}.
+
+\bibitem{OpenAI2026}
+{OpenAI}, \emph{A counterexample to {H}adwiger's conjecture}, September 2026,
+  \href{https://raw.githubusercontent.com/openai/math/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-counterexample-to-Hadwigers-conjecture-September-23-2026/paper.pdf}{Preprint}
+  and \href{https://github.com/EdouardBonnet/hadwiger-counterexample}{Lean~4
+  formalisation}.
+
+\bibitem{RST1993}
+Neil Robertson, Paul Seymour, and Robin Thomas, \emph{Hadwiger's conjecture for
+  {$K_6$}-free graphs}, Combinatorica \textbf{13} (1993), no.~3, 279--361.
+
+\bibitem{RS2017}
+Martin Rolek and Zi-Xia Song, \emph{Coloring graphs with forbidden minors},
+  Journal of Combinatorial Theory, Series B \textbf{127} (2017), 14--31,
+  \href{https://arxiv.org/abs/1606.05507v3}{arXiv:1606.05507v3}.
+
+\bibitem{RST2023}
+Martin Rolek, Zi-Xia Song, and Robin Thomas, \emph{Properties of
+  {$8$}-contraction-critical graphs with no {$K_7$} minor}, European Journal of
+  Combinatorics \textbf{110} (2023), 103711,
+  \href{https://arxiv.org/abs/2208.07335v2}{arXiv:2208.07335v2}.
+
+\end{thebibliography}

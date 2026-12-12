@@ -1,0 +1,564 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+Checking SevenColour.EndCount
+'SevenColour.EndCount.end_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndMerge
+'SevenColour.EndCount.end_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndBoundary
+'SevenColour.EndCount.prepare_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking C21.Model
+Checking C21.Reduction
+Checking C21.FragmentEnd
+Checking C21.EdgeContraction
+Checking C21.EightData
+Checking C21.NineCases
+Checking C21.EightCases
+Checking C21.EightVerification
+Checking C21.SharpExample
+Checking C21.SplitException
+Checking C21.SmallOrder
+Checking C21.Upper
+Checking C21.RootedSeparation
+Checking C21.Slots
+Checking C21.Quotient
+Checking SevenColour.Bridge
+Checking SevenColour.Restrict
+'SevenColour.contacts_after_omission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.eight_after_omission' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking C21.Linkage
+Checking C21.SixConnectivity
+Checking C21.QuasiContraction
+Checking C21.LocalRooted
+Checking C21.LowSide
+Checking SevenColour.EndLift
+'SevenColour.EndCount.liftMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.EndCount.density_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.EndCount.eight_on_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndTransfer
+'SevenColour.EndCount.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndSide
+'SevenColour.EndCount.eight_on_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndAvoid
+'SevenColour.EndCount.end_avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking C21.Attachments
+Checking C21.Family
+Checking SevenColour.EndDelete
+'SevenColour.EndCount.deletion_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EndContacts
+'SevenColour.EndCount.seven_cut_contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.RootDensity
+'SevenColour.EndCount.dense_of_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.CutDensity
+'SevenColour.EndCount.one_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.CutGlue
+'SevenColour.EndCount.glue_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.EndCount.doubleStar_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.CutSquare
+'SevenColour.EndCount.no_square_on_seven_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.EndCount.eight_contacts_on_seven_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionTwo
+SevenColour.section_two (maderConn : MaderConnectivity) (maderEdges : MaderEdgeBound) (rst : RSTDegrees)
+  (dvorak : RootedTargets) (G : Graph) (free : ¬IsMinor K7 G.graph) (critical : CriticalAt 7 G) : SevenCutFacts G
+'SevenColour.section_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TriplePiece
+SevenColour.Triple.first_piece (maderConn : MaderConnectivity) (maderEdges : MaderEdgeBound) (rst : RSTDegrees)
+  (dvorak : RootedTargets) (G : Graph) (free : ¬IsMinor K7 G.graph) (critical : CriticalAt 7 G) (x y z : Fin G.n)
+  (W : Finset (Fin G.n)) (h : Witness G x y z W) :
+  ∃ A,
+    MaximalPiece G {x, y, z} W A ∧
+      SevenSide G A ∧
+        {x, y, z} ⊆ G.boundary A ∧
+          (∀ a ∈ W, a ∈ G.boundary A → G.graph.Adj a x ∧ ¬G.graph.Adj a z) ∧
+            let R := G.boundary A \ {x, y, z};
+            let B := opposite G A;
+            #R = 4 ∧
+              8 ≤ ∑ u ∈ R, #(G.neighbours u ∩ B) + #(R ∩ W) ∧ #(G.neighbours x ∩ G.neighbours y ∩ B) + #(R ∩ W) ≤ 4
+'SevenColour.Triple.first_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleCompletion
+'SevenColour.Triple.Completions.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.Completions.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.terminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleLift
+'SevenColour.Triple.free_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleDensity
+SevenColour.Triple.forced_drop (maderConn : MaderConnectivity) (maderEdges : MaderEdgeBound) (rst : RSTDegrees)
+  (dvorak : RootedTargets) (G : Graph) (free : ¬IsMinor K7 G.graph) (critical : CriticalAt 7 G) (x y z : Fin G.n)
+  (W : Finset (Fin G.n)) (h : Witness G x y z W) :
+  ∃ J F A,
+    Completions W G.graph {x, y, z} J F ∧
+      MaximalPiece { n := G.n, graph := J } F W A ∧
+        FourOutside { n := G.n, graph := J } F ∧
+          ¬IsMinor K7 J ∧
+            SevenSide G A ∧
+              {x, y, z} ⊆ G.boundary A ∧
+                #(G.boundary A \ {x, y, z}) = 4 ∧
+                  { n := G.n, graph := J }.boundary A \ F = G.boundary A \ {x, y, z} ∧
+                    (∀ u ∈ A, ∀ (v : Fin G.n), J.Adj u v ↔ G.graph.Adj u v) ∧
+                      potential (completeAt { n := G.n, graph := J } F A).graph (F ∪ A) < potential J F
+'SevenColour.Triple.forced_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleLoss
+'SevenColour.Triple.loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleRoot
+'SevenColour.Triple.loss_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TriplePaths
+SevenColour.Triple.two_contacts (maderConn : MaderConnectivity) (maderEdges : MaderEdgeBound) (rst : RSTDegrees)
+  (dvorak : RootedTargets) (G : Graph) (free : ¬IsMinor K7 G.graph) (critical : CriticalAt 7 G) (x y z : Fin G.n)
+  (W : Finset (Fin G.n)) (h : Witness G x y z W) :
+  (∃ a ∈ W, G.graph.Adj a x ∧ ¬G.graph.Adj a z) ∧ ∃ w ∈ W, G.graph.Adj w z ∧ ¬G.graph.Adj w x
+'SevenColour.Triple.two_contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleJoin
+'SevenColour.Triple.mixed_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleAllocate
+SevenColour.Triple.at_most_one {G : Graph} {A : Finset (Fin G.n)} (maderConn : MaderConnectivity)
+  (maderEdges : MaderEdgeBound) (rst : RSTDegrees) (dvorak : RootedTargets) (free : ¬IsMinor K7 G.graph)
+  (critical : CriticalAt 7 G) (x y z : Fin G.n) {W B : Finset (Fin G.n)} (h : Witness G x y z W)
+  (p : MaximalPiece G {x, y, z} W A) : ¬Piece (completeAt G {x, y, z} A) ({x, y, z} ∪ A) W B
+'SevenColour.Triple.at_most_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleSingle
+'SevenColour.Triple.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.degree_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking C21.Restriction
+Checking SevenColour.Supported
+'SevenColour.Supported.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.tight_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.tight_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Supported.triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleMinor
+'SevenColour.Triple.fill_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.fold_pair' does not depend on any axioms
+'SevenColour.Triple.star_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.retained_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.TripleEdges
+'SevenColour.Triple.retained_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.equality_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionThree
+'SevenColour.Triple.three_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Triple.no_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.section_three (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees) (dv : RootedTargets)
+  (G : Graph) (free : ¬IsMinor K7 G.graph) (critical : CriticalAt 7 G) (x y z : Fin G.n) (xy : G.graph.Adj x y)
+  (xz : G.graph.Adj x z) (yz : y ≠ z) : #((G.neighbours y ∩ (G.neighbours x ∪ G.neighbours z)) \ {x, y, z}) ≤ 4
+'SevenColour.section_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.link_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.Stars
+Checking SevenColour.Incidence
+Checking SevenColour.Nine
+Checking SevenColour.Conflict
+'SevenColour.square_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.MatchingLoss
+'SevenColour.Matching.merge_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Matching.gained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.FiveCover
+'SevenColour.Five.cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.cover_fives' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.ExtensionCheck
+Checking SevenColour.Census0
+'SevenColour.Census.checked0' depends on axioms: [propext]
+Checking SevenColour.Census1
+'SevenColour.Census.checked1' depends on axioms: [propext]
+Checking SevenColour.Census2
+'SevenColour.Census.checked2' depends on axioms: [propext]
+Checking SevenColour.Census3
+'SevenColour.Census.checked3' depends on axioms: [propext]
+Checking SevenColour.Census4
+'SevenColour.Census.checked4' depends on axioms: [propext]
+Checking SevenColour.Census5
+'SevenColour.Census.checked5' depends on axioms: [propext]
+Checking SevenColour.Census6
+'SevenColour.Census.checked6' depends on axioms: [propext]
+Checking SevenColour.Census7
+'SevenColour.Census.checked7' depends on axioms: [propext]
+Checking SevenColour.Census8
+'SevenColour.Census.checked8' depends on axioms: [propext]
+Checking SevenColour.ExtensionSound
+'SevenColour.Census.step' depends on axioms: [propext, Quot.sound]
+'SevenColour.Census.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.CensusLabel
+'SevenColour.Census.exists_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Census.Names.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.CensusInduction
+'SevenColour.Census.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Census.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.Kempe
+'SevenColour.Kempe.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.Kempe.six_roots {G : Graph} {u : Fin G.n} {T : Finset (Fin G.n)} {r : Fin 6 ↪ Fin G.n}
+  (crit : CriticalAt 7 G) (sub : T ⊆ G.neighbours u) (ind : Independent G T) (nonempty : T.Nonempty)
+  (labels : ∀ (x : Fin G.n), x ∈ G.neighbours u \ T ↔ ∃ i, r i = x) : ∃ d, Web G r d ∧ d u = none ∧ ∀ x ∈ T, d x = none
+'SevenColour.Kempe.six_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.KempeAttach
+'SevenColour.Kempe.exclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.KempeTarget
+'SevenColour.Kempe.demand_forces' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.LinkTest
+Checking SevenColour.Labelled
+Checking SevenColour.RootTest
+'SevenColour.Kempe.RootTest.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Kempe.Certified.apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.Terminal
+'SevenColour.Kempe.terminal_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.LinkCensus
+'SevenColour.Census.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Census.local_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.FiniteLemma
+SevenColour.finite_lemma (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees) (dv : RootedTargets)
+  (five : FiveTargets) (leaf : AddLeaf) (G : Graph) (free : ¬IsMinor K7 G.graph) (crit : CriticalAt 7 G) :
+  TwoTriangles G (goodNine G) ∧ ThreeChoices G (goodNine G)
+'SevenColour.finite_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.InitialCount
+SevenColour.lower_bound (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees) (dv : RootedTargets)
+  (kt : ThreeCliques) (G : Graph) (free : ¬IsMinor K7 G.graph) (crit : CriticalAt 7 G) :
+  2 * slack G + excess G + 16 ≤ #(goodNine G)
+'SevenColour.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.MatchingBudget
+'SevenColour.Matching.conflicts_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Matching.matching_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.matching_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionFour
+SevenColour.section_four (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees) (dv : RootedTargets)
+  (kt : ThreeCliques) (five : FiveTargets) (leaf : AddLeaf) (G : Graph) (free : ¬IsMinor K7 G.graph)
+  (crit : CriticalAt 7 G) : CountFacts G
+'SevenColour.section_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightSize
+'_private.SevenColour.EightSize.0.SevenColour.Eight.close_path' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+SevenColour.Eight.side_size {G : Graph} {A : Finset (Fin G.n)} (mc : MaderConnectivity) (me : MaderEdgeBound)
+  (rst : RSTDegrees) (dv : RootedTargets) (free : ¬IsMinor K7 G.graph) (crit : CriticalAt 7 G) (size : 2 ≤ #A)
+  (bd : #(G.boundary A) ≤ 8) : 10 ≤ #A
+'SevenColour.Eight.side_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightTransfer
+'SevenColour.Eight.avoid_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.supply_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.options' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightDensity
+'SevenColour.Eight.supply_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.pair_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.four_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightPlan
+'SevenColour.Eight.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightPlans
+'SevenColour.Eight.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightExpand
+'SevenColour.Eight.expanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.single_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightLow
+'SevenColour.Eight.low_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.singleton_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.EightForced
+'SevenColour.Eight.no_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionFive
+'SevenColour.section_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentCut
+'SevenColour.Opponents.Fan.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentBoundary
+'SevenColour.Opponents.Fan.small_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentFold
+'SevenColour.Opponents.Fan.fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Fan.contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentPiece
+'SevenColour.Opponents.Fan.piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Fan.piece_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentDegree
+'SevenColour.Opponents.Fan.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Fan.initial_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Fan.dummy_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentDummy
+'SevenColour.Opponents.Situation.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentStages
+'SevenColour.Opponents.whole_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Situation.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Situation.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.OpponentCount
+'SevenColour.Opponents.Situation.point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Situation.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionSix
+'SevenColour.Opponents.Situation.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.section_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColourHall
+Checking SevenColour.Hall
+Checking SevenColour.PackingArrows
+'SevenColour.Packing.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingOptimal
+'SevenColour.Packing.optimize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.Optimal.forbid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingOrbit
+'SevenColour.Packing.Optimal.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingChord
+'SevenColour.Packing.Optimal.chordless' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingAverage
+'SevenColour.Packing.average_step' depends on axioms: [propext, Quot.sound]
+'SevenColour.Packing.budget_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingSamples
+'SevenColour.Packing.Cycle.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.PackingCapacity
+'SevenColour.Packing.Optimal.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.fixed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour.SectionEight
+'SevenColour.packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking SevenColour
+'SevenColour.strict_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.eight_contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.fill_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.fold_colour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.two_stars' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.independent_senders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.no_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.finite_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.assign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.seven_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.seven_of_inputs (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : RootedSeparation.RootedTargets) (kt : ThreeCliques) (five : Kempe.FiveTargets) (leaf : Kempe.AddLeaf) :
+  SevenConclusion
+Checking SevenColour.Audit
+@[reducible] def SevenColour.K7 : SimpleGraph (Fin 7) :=
+⊤
+inductive C21.Within.{u} : {V : Type u} → SimpleGraph V → (V → Prop) → V → V → Prop
+number of parameters: 4
+constructors:
+C21.Within.refl : ∀ {V : Type u} {G : SimpleGraph V} {B : V → Prop} {x : V}, B x → C21.Within G B x x
+C21.Within.step : ∀ {V : Type u} {G : SimpleGraph V} {B : V → Prop} {x y z : V},
+  C21.Within G B x y → G.Adj y z → B z → C21.Within G B x z
+def C21.IsMinor.{v, w} : {W : Type w} → {V : Type v} → SimpleGraph W → SimpleGraph V → Prop :=
+fun {W} {V} H G => Nonempty (C21.Model H G)
+structure C21.Model.{v, w} {W : Type w} {V : Type v} (H : SimpleGraph W) (G : SimpleGraph V) : Type (max v w)
+number of parameters: 4
+fields:
+  C21.Model.bag : W → V → Prop
+  C21.Model.inhabited : ∀ (i : W), ∃ x, self.bag i x
+  C21.Model.exclusive : ∀ {i j : W} {x : V}, self.bag i x → self.bag j x → i = j
+  C21.Model.connected : ∀ {i : W} {x y : V}, self.bag i x → self.bag i y → C21.Within G (self.bag i) x y
+  C21.Model.contact : ∀ {i j : W}, H.Adj i j → ∃ x y, self.bag i x ∧ self.bag j y ∧ G.Adj x y
+constructor:
+  C21.Model.mk.{v, w} {W : Type w} {V : Type v} {H : SimpleGraph W} {G : SimpleGraph V} (bag : W → V → Prop)
+    (inhabited : ∀ (i : W), ∃ x, bag i x) (exclusive : ∀ {i j : W} {x : V}, bag i x → bag j x → i = j)
+    (connected : ∀ {i : W} {x y : V}, bag i x → bag i y → C21.Within G (bag i) x y)
+    (contact : ∀ {i j : W}, H.Adj i j → ∃ x y, bag i x ∧ bag j y ∧ G.Adj x y) : C21.Model H G
+def C21.Graph.ProperMinor : C21.Graph → C21.Graph → Prop :=
+fun H G => H.Minor G ∧ ¬Nonempty (H.graph ≃g G.graph)
+def SevenColour.CriticalAt : ℕ → C21.Graph → Prop :=
+fun k G => ¬G.graph.Colorable k ∧ ∀ (H : C21.Graph), H.ProperMinor G → H.graph.Colorable k
+def C21.Graph.KConnected : ℕ → C21.Graph → Prop :=
+fun k G => k < G.n ∧ ∀ (A B : Finset (Fin G.n)), A.Nonempty → B.Nonempty → G.Separated A B → k ≤ (G.boundary A).card
+def SevenColour.Five : (G : C21.Graph) → Finset (Fin G.n) → Prop :=
+fun G A => A.card = 5 ∧ ∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.graph.Adj x y
+def SevenColour.MaderConnectivity : Prop :=
+∀ (G : C21.Graph), ¬C21.IsMinor K7 G.graph → CriticalAt 7 G → C21.Graph.KConnected 7 G
+def SevenColour.MaderEdgeBound : Prop :=
+∀ (G : C21.Graph), 7 ≤ G.n → ¬C21.IsMinor K7 G.graph → G.edges + 15 ≤ 5 * G.n
+def SevenColour.RSTDegrees : Prop :=
+∀ (G : C21.Graph),
+  ¬C21.IsMinor K7 G.graph →
+    CriticalAt 7 G → (∀ (x : Fin G.n), 8 ≤ G.deg x) ∧ ∀ (x y : Fin G.n), G.deg x = 8 → G.deg y = 8 → x = y
+def C21.Graph.RootedSeparation.RootedTargets : Prop :=
+∀ (G : C21.Graph) (r : Fin 5 ↪ Fin G.n) (A : Finset (Fin G.n)),
+  C21.Graph.RootedSeparation.Side G r A →
+    C21.Graph.RootedSeparation.Light G A →
+      ∀ (H : SimpleGraph (Fin 5)),
+        C21.Graph.RootedSeparation.Allowed (C21.Graph.RootedSeparation.density G A) H →
+          Nonempty (C21.Graph.RootedSeparation.RootedModel H G r A id)
+def C21.Graph.RootedSeparation.Allowed : ℤ → SimpleGraph (Fin 5) → Prop :=
+fun d H =>
+  C21.Graph.RootedSeparation.edgeCount H = 0 ∨
+    1 ≤ d ∧ C21.Graph.RootedSeparation.edgeCount H ≤ 1 ∨
+      2 ≤ d ∧ C21.Graph.RootedSeparation.edgeCount H ≤ 3 ∨
+        3 ≤ d ∧
+            C21.Graph.RootedSeparation.edgeCount H ≤ 4 ∧ ¬Nonempty (H ≃g C21.Graph.RootedSeparation.triangleAndEdge) ∨
+          4 ≤ d ∧ C21.Graph.RootedSeparation.edgeCount H ≤ 6 ∨
+            5 ≤ d ∧ C21.Graph.RootedSeparation.edgeCount H ≤ 8 ∨
+              6 ≤ d ∧ C21.Graph.RootedSeparation.edgeCount H ≤ 9 ∨ 7 ≤ d
+def C21.Graph.RootedSeparation.Light : (G : C21.Graph) → Finset (Fin G.n) → Prop :=
+fun G A => ∀ Z ⊆ A, (G.boundary Z).card ≤ 4 → C21.Graph.RootedSeparation.density G Z ≤ 0
+structure C21.Graph.RootedSeparation.Side (G : C21.Graph) (r : Fin 5 ↪ Fin G.n) (A : Finset (Fin G.n)) : Prop
+number of parameters: 3
+fields:
+  C21.Graph.RootedSeparation.Side.disjoint : Disjoint A (C21.Graph.RootedSeparation.rootSet r)
+  C21.Graph.RootedSeparation.Side.boundary : G.boundary A ⊆ C21.Graph.RootedSeparation.rootSet r
+constructor:
+  C21.Graph.RootedSeparation.Side.mk {G : C21.Graph} {r : Fin 5 ↪ Fin G.n} {A : Finset (Fin G.n)}
+    (disjoint : Disjoint A (C21.Graph.RootedSeparation.rootSet r))
+    (boundary : G.boundary A ⊆ C21.Graph.RootedSeparation.rootSet r) : C21.Graph.RootedSeparation.Side G r A
+def C21.Graph.RootedSeparation.density : (G : C21.Graph) → Finset (Fin G.n) → ℤ :=
+fun G A => ↑(G.incident A) - 4 * ↑A.card
+structure C21.Graph.RootedSeparation.RootedModel {I : Type} (H : SimpleGraph I) (G : C21.Graph) (r : Fin 5 ↪ Fin G.n)
+  (A : Finset (Fin G.n)) (slot : Fin 5 → I) : Type
+number of parameters: 6
+parents:
+  C21.Graph.RootedSeparation.RootedModel.toModel : C21.Model H G.graph
+fields:
+  C21.Model.bag : I → Fin G.n → Prop
+  C21.Model.inhabited : ∀ (i : I), ∃ x, self.bag i x
+  C21.Model.exclusive : ∀ {i j : I} {x : Fin G.n}, self.bag i x → self.bag j x → i = j
+  C21.Model.connected : ∀ {i : I} {x y : Fin G.n}, self.bag i x → self.bag i y → C21.Within G.graph (self.bag i) x y
+  C21.Model.contact : ∀ {i j : I}, H.Adj i j → ∃ x y, self.bag i x ∧ self.bag j y ∧ G.graph.Adj x y
+  C21.Graph.RootedSeparation.RootedModel.rooted : ∀ (i : Fin 5), self.bag (slot i) (r i)
+  C21.Graph.RootedSeparation.RootedModel.support : ∀ (i : I) (x : Fin G.n),
+      self.bag i x → x ∈ A ∨ x ∈ C21.Graph.RootedSeparation.rootSet r
+constructor:
+  C21.Graph.RootedSeparation.RootedModel.mk {I : Type} {H : SimpleGraph I} {G : C21.Graph} {r : Fin 5 ↪ Fin G.n}
+    {A : Finset (Fin G.n)} {slot : Fin 5 → I} (toModel : C21.Model H G.graph)
+    (rooted : ∀ (i : Fin 5), toModel.bag (slot i) (r i))
+    (support : ∀ (i : I) (x : Fin G.n), toModel.bag i x → x ∈ A ∨ x ∈ C21.Graph.RootedSeparation.rootSet r) :
+    C21.Graph.RootedSeparation.RootedModel H G r A slot
+field notation resolution order:
+  C21.Graph.RootedSeparation.RootedModel, C21.Model
+def SevenColour.Kempe.pendant : SimpleGraph (Fin 5) → SimpleGraph (Fin 6) :=
+fun H =>
+  { Adj := fun i j => i = 5 ∧ j = 0 ∨ j = 5 ∧ i = 0 ∨ ∃ a b, a.castSucc = i ∧ b.castSucc = j ∧ H.Adj a b, symm := ⋯,
+    loopless := ⋯ }
+def SevenColour.Kempe.FiveTargets : Prop :=
+∀ (H : SimpleGraph (Fin 5)), C21.Graph.RootedSeparation.edgeCount H ≤ 6 → Kempe.StarProperty H
+def SevenColour.Kempe.AddLeaf : Prop :=
+∀ (H : SimpleGraph (Fin 5)), Kempe.StarProperty H → Kempe.StarProperty (Kempe.pendant H)
+def SevenColour.Kempe.StarProperty : {n : ℕ} → SimpleGraph (Fin n) → Prop :=
+fun {n} H =>
+  ∀ (G : C21.Graph) (r : Fin n ↪ Fin G.n) (c : Fin G.n → Option (Fin n)),
+    (∀ (i : Fin n), c (r i) = some i) →
+      (∀ (x y : Fin G.n) (i : Fin n), G.graph.Adj x y → c x = some i → c y ≠ some i) →
+        (∀ (i j : Fin n), H.Adj i j → C21.Within G.graph (fun x => c x = some i ∨ c x = some j) (r i) (r j)) →
+          ∃ M, (∀ (i : Fin n), M.bag i (r i)) ∧ ∀ (i : Fin n) (x : Fin G.n), M.bag i x → c x ≠ none
+'SevenColour.Kempe.six_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Kempe.Certified.apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Kempe.terminal_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Census.checked0' depends on axioms: [propext]
+'SevenColour.Census.checked1' depends on axioms: [propext]
+'SevenColour.Census.checked2' depends on axioms: [propext]
+'SevenColour.Census.checked3' depends on axioms: [propext]
+'SevenColour.Census.checked4' depends on axioms: [propext]
+'SevenColour.Census.checked5' depends on axioms: [propext]
+'SevenColour.Census.checked6' depends on axioms: [propext]
+'SevenColour.Census.checked7' depends on axioms: [propext]
+'SevenColour.Census.checked8' depends on axioms: [propext]
+'SevenColour.Census.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.section_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.section_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.finite_lemma (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : C21.Graph.RootedSeparation.RootedTargets) (five : Kempe.FiveTargets) (leaf : Kempe.AddLeaf) (G : C21.Graph)
+  (free : ¬C21.IsMinor K7 G.graph) (crit : CriticalAt 7 G) : TwoTriangles G (goodNine G) ∧ ThreeChoices G (goodNine G)
+'SevenColour.finite_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SevenColour.SquareBounds : C21.Graph → Prop :=
+fun G =>
+  OpponentBound G ∧
+    ∀ (x y a b c : Fin G.n),
+      a ≠ c →
+        x ≠ b →
+          y ≠ a →
+            y ≠ c →
+              G.graph.Adj x y →
+                G.graph.Adj a b → G.graph.Adj c b → Across G x y a b → Across G x y c b → G.trianglesOn y b ≤ 2
+'SevenColour.square_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SevenColour.ThreeCliques : Prop :=
+∀ (G : C21.Graph),
+  C21.Graph.KConnected 7 G →
+    19 ≤ G.n →
+      ∀ (A B C : Finset (Fin G.n)), Five G A → Five G B → Five G C → 12 ≤ (A ∪ B ∪ C).card → C21.IsMinor K7 G.graph
+'SevenColour.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.matching_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure SevenColour.CountFacts (G : C21.Graph) : Prop
+number of parameters: 1
+parents:
+  SevenColour.CountFacts.toSevenCutFacts : SevenCutFacts G
+fields:
+  SevenColour.SevenCutFacts.conn : C21.Graph.KConnected 7 G
+  SevenColour.SevenCutFacts.initial : EndCount.InitialBounds G
+  SevenColour.SevenCutFacts.order : 29 ≤ G.n
+  SevenColour.SevenCutFacts.localBounds : EndCount.LocalBounds G
+  SevenColour.SevenCutFacts.avoids : ∀ (E A : Finset (Fin G.n)),
+      EndCount.IsEnd G E → EndCount.SevenSide G A → Disjoint E (G.boundary A)
+  SevenColour.SevenCutFacts.contacts : ∀ (A : Finset (Fin G.n)),
+      EndCount.SevenSide G A →
+        ∀ (r : Fin 5 ↪ Fin G.n),
+          C21.Graph.RootedSeparation.rootSet r ⊆ G.boundary A →
+            ∀ (T : SimpleGraph (Fin 5)),
+              C21.Graph.RootedSeparation.edgeCount T ≤ 8 → Nonempty (C21.Graph.RootedSeparation.RootedModel T G r A id)
+  SevenColour.SevenCutFacts.noSquare : ∀ (A : Finset (Fin G.n)),
+      EndCount.SevenSide G A →
+        ∀ P ⊆ G.boundary A,
+          ∀ Q ⊆ G.boundary A, P.card = 2 → Q.card = 2 → Disjoint P Q → (∀ x ∈ P, ∀ y ∈ Q, G.graph.Adj x y) → False
+  SevenColour.CountFacts.large : 2 * slack G + excess G + 16 ≤ (goodNine G).card
+  SevenColour.CountFacts.two : TwoTriangles G (goodNine G)
+  SevenColour.CountFacts.choices : ThreeChoices G (goodNine G)
+  SevenColour.CountFacts.budget : MatchingBudget G (slack G)
+  SevenColour.CountFacts.three : 3 ≤ slack G
+constructor:
+  SevenColour.CountFacts.mk {G : C21.Graph} (toSevenCutFacts : SevenCutFacts G)
+    (large : 2 * slack G + excess G + 16 ≤ (goodNine G).card) (two : TwoTriangles G (goodNine G))
+    (choices : ThreeChoices G (goodNine G)) (budget : MatchingBudget G (slack G)) (three : 3 ≤ slack G) : CountFacts G
+field notation resolution order:
+  SevenColour.CountFacts, SevenColour.SevenCutFacts
+SevenColour.section_four (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : C21.Graph.RootedSeparation.RootedTargets) (kt : ThreeCliques) (five : Kempe.FiveTargets) (leaf : Kempe.AddLeaf)
+  (G : C21.Graph) (free : ¬C21.IsMinor K7 G.graph) (crit : CriticalAt 7 G) : CountFacts G
+'SevenColour.section_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.side_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.options' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.supply_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.four_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure SevenColour.Eight.Layout (G : C21.Graph) (D : Finset (Fin G.n)) : Type
+number of parameters: 2
+fields:
+  SevenColour.Eight.Layout.t : Eight.Slot ↪ Fin G.n
+  SevenColour.Eight.Layout.all : Finset.image (⇑self.t) Finset.univ = D
+  SevenColour.Eight.Layout.edge : ∀ (i j : Eight.Slot), (i, j) ∈ Eight.known → G.graph.Adj (self.t i) (self.t j)
+  SevenColour.Eight.Layout.low : Low G (self.t 0) (self.t 1)
+  SevenColour.Eight.Layout.absent : ¬G.graph.Adj (self.t 0) (self.t 3) ∧
+      ¬G.graph.Adj (self.t 0) (self.t 5) ∧ ¬G.graph.Adj (self.t 1) (self.t 2) ∧ ¬G.graph.Adj (self.t 1) (self.t 4)
+constructor:
+  SevenColour.Eight.Layout.mk {G : C21.Graph} {D : Finset (Fin G.n)} (t : Eight.Slot ↪ Fin G.n)
+    (all : Finset.image (⇑t) Finset.univ = D)
+    (edge : ∀ (i j : Eight.Slot), (i, j) ∈ Eight.known → G.graph.Adj (t i) (t j)) (low : Low G (t 0) (t 1))
+    (absent :
+      ¬G.graph.Adj (t 0) (t 3) ∧ ¬G.graph.Adj (t 0) (t 5) ∧ ¬G.graph.Adj (t 1) (t 2) ∧ ¬G.graph.Adj (t 1) (t 4)) :
+    Eight.Layout G D
+structure SevenColour.Eight.Shore (G : C21.Graph) (D A : Finset (Fin G.n)) : Prop
+number of parameters: 3
+fields:
+  SevenColour.Eight.Shore.eight : D.card = 8
+  SevenColour.Eight.Shore.apart : Disjoint A D
+  SevenColour.Eight.Shore.boundary : G.boundary A ⊆ D
+constructor:
+  SevenColour.Eight.Shore.mk {G : C21.Graph} {D A : Finset (Fin G.n)} (eight : D.card = 8) (apart : Disjoint A D)
+    (boundary : G.boundary A ⊆ D) : Eight.Shore G D A
+'SevenColour.Eight.plans_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.expanding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Eight.no_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.section_five {G : C21.Graph} {D B : Finset (Fin G.n)} (mc : MaderConnectivity) (me : MaderEdgeBound)
+  (rst : RSTDegrees) (dv : C21.Graph.RootedSeparation.RootedTargets) (free : ¬C21.IsMinor K7 G.graph)
+  (crit : CriticalAt 7 G) (facts : CountFacts G) (L : Eight.Layout G D) (sb : Eight.Shore G D B) (b : 2 ≤ B.card)
+  (a : 2 ≤ (B ∪ D)ᶜ.card) : False
+'SevenColour.section_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SevenColour.OpponentBound : C21.Graph → Prop :=
+fun G =>
+  ∀ (e : Pair G), Low G e.1 e.2 → ∀ (T : Finset (Pair G)), DisjointPairs G T → (∀ f ∈ T, Opposite G e f) → T.card ≤ 2
+'SevenColour.Opponents.Fan.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Fan.piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Situation.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Opponents.Situation.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.section_six (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : C21.Graph.RootedSeparation.RootedTargets) (G : C21.Graph) (free : ¬C21.IsMinor K7 G.graph)
+  (crit : CriticalAt 7 G) (facts : CountFacts G) : OpponentBound G
+'SevenColour.section_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.assign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.Optimal.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.Optimal.chordless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.Cycle.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.Optimal.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.fixed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.Packing.budget_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenColour.cycle_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.packing_bound (G : C21.Graph) (X : Finset (Fin G.n)) (p : ℕ) (two : TwoTriangles G X) (sq : SquareBounds G)
+  (budget : MatchingBudget G p) (a : Assignment G X) : X.card ≤ 2 * p + excess G / 3
+'SevenColour.packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def SevenColour.SevenConclusion : Prop :=
+∀ (G : C21.Graph), ¬C21.IsMinor K7 G.graph → G.graph.Colorable 7
+SevenColour.seven_of_inputs (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : C21.Graph.RootedSeparation.RootedTargets) (kt : ThreeCliques) (five : Kempe.FiveTargets)
+  (leaf : Kempe.AddLeaf) : SevenConclusion
+'SevenColour.seven_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+SevenColour.seven_colourable.{u_1} (mc : MaderConnectivity) (me : MaderEdgeBound) (rst : RSTDegrees)
+  (dv : C21.Graph.RootedSeparation.RootedTargets) (kt : ThreeCliques) (five : Kempe.FiveTargets) (leaf : Kempe.AddLeaf)
+  {V : Type u_1} [Finite V] (G : SimpleGraph V) (free : ¬C21.IsMinor ⊤ G) : G.Colorable 7
+'SevenColour.seven_colourable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Dependency closure: 114 modules
+SevenColour.Audit 31a0490afb6c3350011e432ec56aa2539d59e2435c48d9e5dfb8e85e923a34d7

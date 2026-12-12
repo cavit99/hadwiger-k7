@@ -1,0 +1,1628 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[margin=1in,bottom=0.94in]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Kminus}{K_7^{-}}
+
+\title[Graphs with no \(K_7\) minor]{Every graph with no \(K_7\) minor is seven-colourable}
+\author{Cavit Erginsoy}
+\address{Independent researcher}
+\email{cavit@erginsoy.com}
+\date{12 December 2026}
+\subjclass[2020]{05C15, 05C83, 05C40, 05C35}
+\keywords{Hadwiger's conjecture, graph minors, graph colouring, contraction-critical graphs, rooted minors}
+\hypersetup{pdftitle={Every graph with no K7 minor is seven-colourable},pdfauthor={Cavit Erginsoy}}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every finite simple graph with no $K_7$ minor admits a proper
+colouring with at most seven colours. This improves the eight-colour bound of
+Albar and Gon{\c c}alves and of Rolek and Song, and settles the all-order
+seven-colouring question posed by Rolek, Song and Thomas. The proof holds at
+every order without well-quasi-ordering, large-graph structure theorems, or
+six-colourability results for $K_7^{-}$-minor-free graphs.
+
+In a minor-minimal counterexample $G$ on $n$ vertices and $m$ edges, write
+$p=5n-15-m$, $s=\sum_{v}(d_G(v)-10)_+$, let $F$ be the spanning subgraph of
+edges in precisely two triangles, and let $X$ be the set of degree-nine
+vertices in no five-clique. We establish the contradiction
+$2p+s+16 \le |X| \le 2p+\lfloor s/3\rfloor$. Using boundary submodularity and
+Dvo{\v r}{\'a}k's five-rooted density theorem, we show that every fragment of a
+seven-cut supplies any eight prescribed adjacencies on any five of its
+terminals, deduce an unrestricted triple-neighbourhood bound, and reduce the
+nine-vertex link analysis to $44$ candidate types. Eliminating two-square
+eight-cuts then limits each edge of $F$ to at most two disjoint opposite edges
+on induced four-cycles. Simultaneous two-star contractions and Hall's theorem
+yield disjoint edges and odd cycles in $F$, and an elementary integer averaging
+over cyclic starts completes the proof. We have formalised the deduction from
+seven explicit literature hypotheses in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+All graphs in this paper are finite and simple. For every integer $t\ge 1$,
+Hadwiger's conjecture asserts that every graph with no $K_t$ minor is
+$(t-1)$-colourable. Although the conjecture has recently been disproved for
+sufficiently large $t$ via graphs of independence number
+two~\cite{OpenAI2026}, the small cases remain central to structural graph
+theory. The conjecture holds for all $t\le 6$, culminating in the theorem of
+Robertson, Seymour and Thomas~\cite{RST1993} for $t=6$, and remains open for
+$t=7$ (where every counterexample has independence number at least
+three~\cite{Bosse2019}).
+
+Substantial progress has been made around $t=7$ from two directions. First,
+six-colourability has been established whenever a proper spanning subgraph of
+$K_7$ is excluded as a minor: Norin and Totschnig~\cite{NT2025} handled
+$K_7^{\vee}$ ($K_7$ minus two incident edges), Dvo{\v r}{\'a}k, Norin and
+Rahman~\cite{DNR2026} handled $K_7^{=}$ ($K_7$ minus two independent edges),
+and independent recent works~\cite{Erginsoy2026a,KS2026} resolved $\Kminus$
+($K_7$ minus one edge). Second, in the large-graph regime, every sufficiently
+large seven-connected $K_7$-minor-free graph is two-apex and therefore
+six-colourable~\cite{Erginsoy2026b}, which bounds the order of any
+minor-minimal counterexample to Hadwiger's conjecture at $t=7$.
+
+At all orders, however, the sharpest unconditional colouring bound for
+$K_7$-minor-free graphs has remained eight colours, proved by Albar and
+Gon{\c c}alves~\cite{AG2018} and independently by Rolek and
+Song~\cite{RS2017} (while Kawarabayashi and Toft~\cite{KT2005} proved that
+every seven-chromatic graph contains either $K_7$ or $K_{4,4}$ as a minor).
+Motivated by the gap between eight colours and Hadwiger's bound of six, Rolek,
+Song and Thomas~\cite{RST2023} studied $8$-contraction-critical graphs with no
+$K_7$ minor and explicitly posed the question of whether every $K_7$-minor-free
+graph is seven-colourable. In this paper we answer that question in the
+affirmative.
+
+\begin{theorem}\label{thm:main}
+Every finite simple graph with no $K_7$ minor is seven-colourable.
+\end{theorem}
+
+Theorem~\ref{thm:main} holds at every order and makes no use of
+well-quasi-ordering, of large-order graph structure theorems such
+as~\cite{Erginsoy2026b}, or of six-colourability for $\Kminus$-minor-free
+graphs~\cite{Erginsoy2026a,KS2026}.
+
+\subsection*{Overview of the proof}
+Suppose towards a contradiction that $G$ is a minor-minimal graph with no $K_7$
+minor that is not seven-colourable. Put $n=|V(G)|$, $m=e(G)$,
+\[
+  p = 5n - 15 - m,
+  \qquad
+  s = \sum_{v\in V(G)} (d_G(v)-10)_+,
+\]
+where $a_+=\max(a,0)$. For an edge $xy\in E(G)$, let $t(xy)=|N(x)\cap N(y)|$ be
+the number of triangles containing $xy$. Denote by $F$ the spanning subgraph of
+$G$ whose edges are precisely those with $t(e)=2$, and let $X$ be the set of
+vertices of degree nine in $G$ that belong to no five-clique. The contradiction
+arises from the pair of inequalities
+\begin{equation}\label{eq:twin}
+  2p + s + 16 \;\le\; |X| \;\le\; 2p + \lfloor s/3 \rfloor.
+\end{equation}
+
+The lower bound in~\eqref{eq:twin} follows directly in Section~\ref{sec:prelim}
+from Mader's extremal and connectivity bounds~\cite{Mader1968a,Mader1968b}, the
+degree theorem of Rolek, Song and Thomas~\cite{RST2023}, and the three-clique
+theorem of Kawarabayashi and Toft~\cite{KT2005}.
+
+The upper bound in~\eqref{eq:twin} is the heart of the paper. Contracting a
+single edge of $F$ reduces $p$ by two, so a matching $N\subseteq E(F)$ would
+contribute $2|N|$ towards $p$ were it not for interference between matching
+edges. Interference occurs precisely when two edges of $N$ are opposite edges
+of an induced four-cycle; each such pair costs at most one edge in the
+contraction budget. To control this interference and convert local degree-nine
+structure into a global packing, we proceed in six stages:
+
+\begin{itemize}
+  \item In Section~\ref{sec:sevencuts}, we use submodularity of cut boundaries
+  and Dvo{\v r}{\'a}k's rooted five-clique density theorem~\cite{Dvorak2026} to
+  show that every fragment of a seven-cut supplies any eight prescribed
+  adjacencies on any five of its terminals (Proposition~\ref{prop:eight-contacts}).
+  As an immediate consequence, no seven-cut contains a four-cycle
+  (Corollary~\ref{cor:no-c4-in-7cut}).
+  \item In Section~\ref{sec:triple}, we remove the cut-avoidance restriction
+  from the common-neighbour bound on a vertex $y$ and an adjacent edge $xz$,
+  proving $c(y;xz)\le 4$ unconditionally (Theorem~\ref{thm:triple}) via
+  iterated maximal-set boundary completion.
+  \item In Section~\ref{sec:finite}, the unrestricted triple bound forces every
+  neighbourhood $L=G[N(u)]$ at $u\in X$ to satisfy a tight hereditary family of
+  local restrictions. A compact inductive enumeration of $44$ nine-vertex
+  isomorphism types ($21$ direct witnesses and $23$ Kempe-chain exclusions via
+  Kriesell and Mohr~\cite{KM2019}) shows that $\delta(L)\ge 2$ and that $u$ has
+  at least three \emph{eligible} $F$-neighbours (Proposition~\ref{prop:finite}),
+  which also yields $p\ge 3$ (Corollary~\ref{cor:p3}).
+  \item In Section~\ref{sec:eightcuts}, we exclude every eight-cut containing
+  an edge of $F$ together with two disjoint opposite edges on induced
+  four-cycles and leaving at least two vertices on each side
+  (Theorem~\ref{thm:eightcut}).
+  \item In Section~\ref{sec:opponents}, this eight-cut exclusion feeds a
+  boundary-completion argument showing that every edge of $F$ has at most two
+  pairwise vertex-disjoint opposite edges on induced four-cycles
+  (Theorem~\ref{thm:opponents}).
+  \item Finally, in Section~\ref{sec:packing}, simultaneous two-star
+  contractions prove that the vertices of an $F$-independent subset of $X$
+  choosing a common eligible neighbour form an independent set in $G$
+  (Lemma~\ref{lem:two-stars}). The defect form of Hall's marriage theorem then
+  produces a packing of matching edges and chordless, pairwise $F$-anticomplete
+  odd cycles in $X$ covering at least $|X|-\lfloor s/3\rfloor$ vertices
+  (Lemma~\ref{lem:packing}). An elementary integer averaging invariant over
+  cyclic starts on each odd cycle (Theorem~\ref{thm:averaging}) yields the
+  upper bound in~\eqref{eq:twin} and completes the proof of
+  Theorem~\ref{thm:main}.
+\end{itemize}
+
+The closing section describes the Lean~4 formalisation and lists its seven
+external hypotheses.
+
+\section{Preliminaries and initial bounds}\label{sec:prelim}
+
+For a graph $G$ and a vertex set $A\subseteq V(G)$, we write $N_G(A)$ (or simply
+$N(A)$) for the union of the open neighbourhoods of vertices in $A$, and
+$\partial A = N(A)\setminus A$ for the external neighbourhood (or boundary) of
+$A$. For disjoint sets $A,B\subseteq V(G)$, $e_G(A,B)$ (or $e(A,B)$) denotes the
+number of edges with one end in $A$ and the other in $B$, and $e(A)$ abbreviates
+$e(G[A])$. We write $n_i = |\{v\in V(G): d_G(v)=i\}|$ and $\alpha(H)$ for the
+independence number of a graph $H$.
+
+A \emph{model} of a graph $H$ in $G$ is a family $\{B_i : i\in V(H)\}$ of
+pairwise vertex-disjoint, nonempty, connected subgraphs (or vertex sets inducing
+connected subgraphs) of $G$, called \emph{branch sets}, such that whenever
+$ij\in E(H)$ there is at least one edge of $G$ between $B_i$ and $B_j$. Thus
+$G$ contains $H$ as a minor if and only if $G$ admits a model of $H$. Given an
+injective map $r\colon V(H)\hookrightarrow V(G)$ (a \emph{rooting}), a model of
+$H$ in $G$ is \emph{rooted at $r$} if $r(i)\in B_i$ for every $i\in V(H)$.
+Contractions suppress loops and parallel edges.
+
+Throughout Sections~\ref{sec:prelim}--\ref{sec:packing}, we assume that $G$ is
+a minor-minimal counterexample to Theorem~\ref{thm:main}: $G$ has no $K_7$
+minor, $G$ is not seven-colourable, and every proper minor of $G$ is
+seven-colourable. Deleting any vertex gives a seven-colourable graph, so
+$\chi(G)=8$; in other words, $G$ is $8$-contraction-critical. We collect the
+classical structural inputs for $G$ (following the summary numbering in Rolek,
+Song and Thomas~\cite{RST2023}):
+
+\begin{enumerate}
+  \item \emph{Connectivity} (Mader~\cite[Satz~6]{Mader1968b};
+  \cite[Theorem~1.8]{RST2023}): $G$ is seven-connected.
+  \item \emph{Extremal edge bound} (Mader~\cite{Mader1968a};
+  \cite[Theorem~1.3]{RST2023}): every $K_7$-minor-free graph $H$ on at least
+  seven vertices satisfies $e(H)\le 5|V(H)|-15$. In particular, $p = 5n-15-m
+  \ge 0$, and the same bound applies to every minor of $G$ of order at least
+  seven.
+  \item \emph{Low degrees} (Rolek, Song and
+  Thomas~\cite[Theorem~1.2(i)--(ii)]{RST2023}): $\delta(G)\ge 8$ and $n_8\le 1$.
+  \item \emph{Three five-cliques} (Kawarabayashi and Toft~\cite{KT2005}, as
+  stated in~\cite[Theorem~1.5]{RST2023}): every seven-connected graph on at
+  least $19$ vertices containing three five-cliques whose union has at least
+  $12$ vertices contains a $K_7$ minor.
+\end{enumerate}
+
+Summing $10 - d_G(v)$ over all $v\in V(G)$ yields the degree-counting identity
+\begin{equation}\label{eq:deg-identity}
+  2n_8 + n_9 = 10n - 2m + s = 30 + 2p + s.
+\end{equation}
+Since $n_8\le 1$ and $p,s\ge 0$, we obtain $n\ge n_8+n_9\ge 29$. Moreover, $G$
+contains no six-clique: its complement would be nonempty and connected, and by
+seven-connectivity would have an edge to every vertex of the six-clique,
+producing a $K_7$ minor.
+
+\begin{lemma}[Dirac, as stated in~{\cite[Lemma~1.6]{RST2023}}]\label{lem:alpha}
+For every vertex $v\in V(G)$, we have
+\begin{equation}\label{eq:alpha}
+  \alpha(G[N(v)]) \le d_G(v) - 6.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose $I\subseteq N(v)$ is an independent set of size at least $d_G(v)-5$.
+Contract the star on $\{v\}\cup I$ to a single vertex, obtaining a proper minor
+of $G$, and take a proper seven-colouring of it. Lifting this colouring to
+$G-v$ assigns all vertices of $I$ the same colour, so at most
+$1 + (d_G(v)-|I|) \le 6$ colours appear on $N(v)$. A seventh colour therefore
+remains for $v$, a contradiction.
+\end{proof}
+
+We now state the rooted-minor density bounds of Dvo{\v r}{\'a}k~\cite{Dvorak2026}
+in the form used throughout the paper. Consider a graph $H$ whose vertex set is
+partitioned into a set $R$ of five \emph{roots} and a set $A=V(H)\setminus R$
+of \emph{nonroots}. Define the \emph{rooted density}
+\[
+  \rho(H,R) = e(A) + e(A,R) - 4|A|.
+\]
+Note that $\rho(H,R)$ counts only edges incident with at least one nonroot,
+excluding edges inside $R$. We say that $(H,R)$ is \emph{$4$-light} if every
+nonempty subset $U\subseteq A$ with $|\partial_H U|\le 4$ satisfies
+$e(U)+e(U,\partial_H U)\le 4|U|$. In particular, $(H,R)$ is $4$-light whenever
+every nonempty $U\subseteq A$ satisfies $|\partial_H U|\ge 5$.
+
+\begin{theorem}[Dvo{\v r}{\'a}k~\cite{Dvorak2026}, Theorems~3 and~4]\label{thm:dvorak}
+Let $(H,R)$ be a $4$-light $5$-rooted graph with $A=V(H)\setminus R$ and
+$\rho = \rho(H,R)$.
+\begin{enumerate}
+  \item[(a)] Every graph $T$ on vertex set $R$ whose number of edges is bounded
+  according to Table~\ref{tab:dvorak} admits a model in $H$ rooted at $R$.
+  \item[(b)] Counting all edges of $H$ (including edges inside $R$), if
+  $e(H)\ge 4|A|+10$ then $H$ contains a $K_5$ minor rooted at $R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Prescribed adjacency budgets from Theorem~\ref{thm:dvorak}(a) on a
+$4$-light $5$-rooted graph of density $\rho$.}
+\label{tab:dvorak}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Lower bound on $\rho$ & Number of arbitrary prescribed edges on $R$ \\
+\midrule
+$\rho \ge 4$ & $6$ \\
+$\rho \ge 5$ & $8$ \\
+$\rho \ge 7$ & $10$ (full rooted $K_5$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Existing edges between roots in $R$ remain available without counting against
+the prescribed edge budget. Whenever two rooted models have disjoint nonroot
+interiors and overlap only at shared roots, taking the union of branch sets
+sharing the same root label produces pairwise disjoint connected branch sets
+preserving all adjacencies from both models; we use this gluing observation
+repeatedly to distribute required adjacencies between two sides of a
+separation.
+
+\begin{lemma}\label{lem:deletion-and-lower}
+Let $D\subseteq V(G)$ have size $k$. Then
+\begin{equation}\label{eq:deletion}
+  e(G-D) = \sum_{v\notin D} d_G(v) - m + e(D)
+  \;\ge\; 4(n-k) + 15 + p - 5k - n_8 + e(D).
+\end{equation}
+Consequently:
+\begin{enumerate}
+  \item[(a)] Every edge $xy\in E(G)$ satisfies $t(xy)\le 4$.
+  \item[(b)] At most $12$ vertices of $G$ lie in five-cliques, and hence
+  \begin{equation}\label{eq:lower-X}
+    |X| \ge n_9 - 12 \ge 2p + s + 16.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $2m = \sum_{v\in V(G)} d_G(v)$ and $e(G-D) = m - \sum_{v\in D} d_G(v) +
+e(D)$, substituting $\sum_{v\in D} d_G(v) = 2m - \sum_{v\notin D} d_G(v)$ gives
+the equality in~\eqref{eq:deletion}. Using $d_G(v)\ge 9$ for all $v\notin D$
+except possibly the unique degree-eight vertex gives
+$\sum_{v\notin D} d_G(v) \ge 9(n-k) - n_8$, while $m = 5n - 15 - p$, yielding
+the inequality in~\eqref{eq:deletion}.
+
+For~(a), suppose an edge $xy$ has at least five common neighbours, and let
+$W$ consist of five of them. Set
+$D=\{x,y\}$; then $G-D$ is five-connected, so $(G-D,W)$ is $4$-light, and
+by~\eqref{eq:deletion} we have
+\[
+  e(G-D) \ge 4(n-2) + 15 + p - 10 - 1 + 1 \ge 4(n-2) + 5 \ge 4(|V(G-D)|-5) + 10.
+\]
+By Theorem~\ref{thm:dvorak}(b), $G-D$ contains a $K_5$ minor rooted at $W$.
+Appending the two singleton branch sets $\{x\}$ and $\{y\}$ produces a $K_7$
+minor in $G$, a contradiction.
+
+For~(b), choose a maximal family $\mathcal{K}$ of five-cliques in $G$ meeting
+pairwise in at most one vertex. Three cliques in $\mathcal{K}$ would have union
+of size at least $5 + 4 + 3 = 12$, contradicting the Kawarabayashi--Toft
+three-clique theorem since $n\ge 29\ge 19$. Thus $|\mathcal{K}|\le 2$. Fix
+$A\in\mathcal{K}$, and consider any five-clique $B\neq A$ sharing at least two
+vertices with $A$. Since any shared edge has at most four common neighbours
+by~(a), no vertex outside $A\cup B$ can be adjacent to both ends of a shared
+edge, and indeed $|A\cap B|$ must be $4$ (for if $|A\cap B|\in\{2,3\}$ then an
+edge in $A\cap B$ would have $(5-2)+(5-|A\cap B|)\ge 5$ common neighbours in
+$A\cup B$). Moreover, if a third five-clique $C$ also meets $A$ in at least two
+vertices, then $|A\cap C|=4$, so $C$ shares an edge with $A\cap B$; the ends of
+that edge already have four common neighbours in $A\cup B$, forcing
+$C\subseteq A\cup B$. Hence all five-cliques sharing a pair with $A$ are
+contained in at most six vertices. Since $|\mathcal{K}|\le 2$ and every
+five-clique meets some member of $\mathcal{K}$ in at least two vertices, at
+most $12$ vertices of $G$ lie in five-cliques. Combining this with
+$n_9 = 30 + 2p + s - 2n_8 \ge 2p + s + 28$ from~\eqref{eq:deg-identity} gives
+$|X|\ge n_9 - 12 \ge 2p + s + 16$.
+\end{proof}
+
+\section{Seven-cuts and eight prescribed adjacencies}\label{sec:sevencuts}
+
+A \emph{seven-cut} is a separating set $S\subseteq V(G)$ of size seven. A
+\emph{fragment} of $S$ is the union of a nonempty proper subcollection of the
+components of $G-S$. Since $G$ is seven-connected, every component of $G-S$ has
+boundary equal to $S$. A \emph{minimal fragment} is a fragment minimal by
+inclusion over all seven-cuts of $G$; clearly every minimal fragment is
+connected.
+
+Following the separator-movement perspective of Kawarabayashi and
+Simon~\cite[Lemma~26(b)]{KS2026}, we track how rooted density behaves when a
+terminal is absorbed into a minimal fragment. First we establish the basic
+uncrossing properties of minimal fragments and the local common-neighbour bound
+for triples meeting a minimal fragment. For distinct vertices
+$x,y,z\in V(G)$ with $xy,xz\in E(G)$, define
+\[
+  c(y;xz) = \bigl|\bigl(N(y)\cap(N(x)\cup N(z))\bigr)\setminus\{x,y,z\}\bigr|.
+\]
+
+\begin{lemma}\label{lem:ends}
+Let $S$ be a seven-cut of $G$ and let $A$ be a fragment of $S$.
+\begin{enumerate}
+  \item[(a)] $|A|\ge 7$.
+  \item[(b)] If $E$ is a minimal fragment of $G$, then $E$ is disjoint from
+  every seven-cut of $G$; indeed, for every seven-cut $T$ of $G$, $E$ is
+  contained in a single fragment of $T$.
+  \item[(c)] If $x,y,z\in V(G)$ are distinct with $xy,xz\in E(G)$ and
+  $\{x,y,z\}$ meets a minimal fragment of $G$, then
+  \begin{equation}\label{eq:triple}
+    c(y;xz) \le 4.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), since $\delta(G)\ge 8$ and $|S|=7$, every vertex of $A$ has a
+neighbour in $A$, so $|A|\ge 2$. Since $n_8\le 1$, at least one vertex of $A$
+has degree at least nine, hence at least two neighbours in $A$, at least one of
+which also has degree at least nine. Taking an edge $uv$ in $A$ with
+$d_G(u),d_G(v)\ge 9$, Lemma~\ref{lem:deletion-and-lower}(a) gives
+$|N(u)\cup N(v)|\ge 18 - 4 = 14$. Since $N(u)\cup N(v)\subseteq A\cup S$ and
+$|S|=7$, it follows that $|A|\ge 7$.
+
+For~(b), let $E$ be a minimal fragment with boundary $S=\partial E$ and
+complementary fragment $B=V(G)\setminus(E\cup S)$, and let $T$ be any seven-cut
+with complementary fragments $U,V$. No whole fragment can be contained in the
+opposite cut: if, for example, $E\subseteq T$, then $|E|=7$ by~(a), so $E=T$.
+If $B\cap U\neq \varnothing$, its boundary lies in $S\cap U$, forcing
+$|S\cap U|\ge 7$; otherwise $U\subseteq S$, which also forces $|S\cap U|\ge 7$
+by~(a). Applying the same reasoning to $V$ yields
+$|S\cap U|+|S\cap V|\ge 14 > |S|$, a contradiction. Hence the two-by-two array
+of corner intersections $\{E,B\}\times\{U,V\}$ has no empty row or column, so
+after exchanging $U$ and $V$ if necessary, both $E\cap U$ and $B\cap V$ are
+nonempty.
+
+Now $|\partial(\cdot)|$ is submodular on $2^{V(G)}$: for all
+$P,Q\subseteq V(G)$, the closed neighbourhood $N[P]=P\cup\partial P$ satisfies
+$N[P\cup Q]=N[P]\cup N[Q]$ and $N[P\cap Q]\subseteq N[P]\cap N[Q]$, and
+subtracting the modular size function $|P|$ yields
+$|\partial(P\cup Q)|+|\partial(P\cap Q)|\le |\partial P|+|\partial Q|$. Since
+$B\cap V$ is nonempty and disjoint from both $N[E\cap U]$ and $N[E\cup U]$,
+seven-connectivity gives $|\partial(E\cap U)|\ge 7$ and $|\partial(E\cup U)|\ge 7$.
+Because $|\partial E|+|\partial U|=14$, equality holds and $E\cap U$ is a
+fragment of a seven-cut. Minimality of $E$ forces $E\subseteq U$.
+
+For~(c), let $D=\{x,y,z\}$ meet a minimal fragment $E$. Then $G-D$ is
+five-connected: any separator $T'$ of order at most four in $G-D$ would yield a
+cut $T'\cup D$ of order at most seven in $G$ meeting $E$, contradicting~(b) or
+seven-connectivity. By~\eqref{eq:deletion} with $k=3$ and $e(D)\ge 2$, we have
+$e(G-D)\ge 4(n-3)+15-15-1+2 = 4(n-3)+1 \ge 4(|V(G-D)|-5)+10$. If
+$c(y;xz)\ge 5$, Theorem~\ref{thm:dvorak}(b) gives a $K_5$ minor in $G-D$ rooted
+at five vertices adjacent to $y$ and to $\{x,z\}$, and appending the two
+adjacent branch sets $\{y\}$ and $\{x,z\}$ produces a $K_7$ minor, a
+contradiction.
+\end{proof}
+
+For a fragment $A$ of a seven-cut $S$ and a two-element set $R\subset S$ of
+omitted terminals, put $K=S\setminus R$ and let $\rho_A(R) = \rho(G[A\cup K], K)$.
+By seven-connectivity, every nonempty subset of $A$ has at least five
+neighbours outside it in $G[A\cup K]$, so $(G[A\cup K], K)$ is $4$-light.
+Writing $\epsilon_A = n_8(A) \in \{0,1\}$, summing degrees over $A$ yields
+$2e(A)+e(A,K)+e(A,R) = \sum_{v\in A} d_G(v) \ge 9|A|-\epsilon_A$, and therefore
+\begin{equation}\label{eq:side-density}
+  2\rho_A(R) = 2e(A)+2e(A,K)-8|A| \;\ge\; |A| - \epsilon_A + e(A,K) - e(A,R).
+\end{equation}
+
+\begin{proposition}\label{prop:eight-contacts}
+Let $A$ be a fragment of a seven-cut $S$ in $G$, and let $K\subset S$ have size
+five. Then $G[A\cup K]$ contains a $K$-rooted model of every graph on $K$ with
+at most eight edges.
+\end{proposition}
+
+\begin{proof}
+We first prove the statement when $A=E$ is a minimal fragment with boundary
+$T=\partial E$. Write $R = T\setminus K = \{r,t\}$ and $k = e(E,K)$. Let
+$C\subseteq E$ be the set of vertices adjacent to both $r$ and $t$, let
+$q=|C|$, and let $h$ be the number of vertices of $E$ adjacent to neither $r$
+nor $t$. Every remaining vertex of $E$ contributes one to $e(E,R)$, so
+$|E|-e(E,R) = h - q$.
+
+For any $c\in C$, applying~\eqref{eq:triple} to $\{r\}$ and the edge $ct$ shows
+that the $q-1$ other vertices of $C$, together with every neighbour of $c$ in
+$E$ adjacent to $r$ alone, contribute at most four vertices; hence $q\le 5$ and
+$c$ has at most $5-q$ neighbours in $E$ adjacent to $r$ alone, and symmetrically
+at most $5-q$ adjacent to $t$ alone. In particular, if $q=5$ and $h=0$, then
+$C$ has no edges to $E\setminus C$, contradicting connectivity of $E$ since
+$|E|\ge 7$. Thus $q-h\le 4$.
+
+Next, for every nonempty subset $J\subseteq K$, we claim that
+\begin{equation}\label{eq:end-expansion}
+  |N(J)\cap E| \ge |J|+1.
+\end{equation}
+Otherwise, since $J$ is nonempty and every vertex of $T$ has a neighbour in $E$,
+replacing $J$ in $T$ by $N(J)\cap E$ produces a set of size at most seven that
+meets $E$ and separates $E\setminus N(J)$ (which has size at least
+$7-|J|\ge 2$, hence is nonempty) from the complementary fragment of $T$,
+contradicting Lemma~\ref{lem:ends}(b) or seven-connectivity. Evaluating~\eqref{eq:end-expansion}
+at singletons gives $k\ge 10$, and at $J=K$ gives $|N(K)\cap E|\ge 6$. Writing
+$\rho = \rho_E(R)$, inequality~\eqref{eq:side-density} now yields
+\[
+  2\rho \ge k + h - q - \epsilon_E \ge 10 - 4 - 1 = 5,
+\]
+so $\rho\ge 3$. If $\rho\ge 5$, Theorem~\ref{thm:dvorak}(a) immediately
+supplies a $K$-rooted model of any graph on $K$ with at most eight edges.
+
+Suppose $\rho\in\{3,4\}$. For $v\in K$ and $z\in N(v)\cap E$, consider
+contracting the edge $vz$ in $G[E\cup K]$ while retaining the root label $v$.
+The resulting $5$-rooted graph remains $4$-light: any nonempty subset $U$ of
+$E\setminus\{z\}$ with at most four external neighbours after contraction would
+have at most seven external neighbours in $G$ after restoring $r,t$ and
+expanding the merged vertex, with equality forcing $z$ to lie in a seven-cut,
+contrary to Lemma~\ref{lem:ends}(b). Writing $\ell_z = |N(z)\cap K|$ and
+$d_v = |N(v)\cap E|$, the contraction removes $z$ (reducing $4|E|$ by four),
+loses the $\ell_z$ edges between $z$ and $K$, and loses one duplicate edge for
+each common neighbour of $v$ and $z$ in $E$. Its rooted-density gain is
+therefore
+\begin{equation}\label{eq:absorb-gain}
+  \Delta\rho = 4 - \ell_z - |N(v)\cap N(z)\cap E|
+  \;\ge\; 5 - \ell_z - d_v,
+\end{equation}
+since $z$ itself belongs to $N(v)\cap E$. Any rooted model in the contracted
+graph lifts to $G[E\cup K]$ by expanding the merged vertex into $\{v,z\}$
+inside the branch set of $v$.
+
+If $\rho=4$, then $2\rho=8$ and $q-h+\epsilon_E\le 5$ give $k\le 13$. Assume no
+contraction yields $\Delta\rho\ge 1$. Then by~\eqref{eq:absorb-gain}, every
+neighbour in $E$ of a root with $d_v=2$ has $\ell_z\ge 3$, and every neighbour
+of a root with $d_v=3$ has $\ell_z\ge 2$. Since $k\le 13$ and $d_v\ge 2$ for
+all $v\in K$ by~\eqref{eq:end-expansion}, at least two roots have $d_v=2$. If
+at least three roots have $d_v=2$, then by~\eqref{eq:end-expansion} their union
+has at least four neighbours in $E$, each with $\ell_z\ge 3$, while at least
+two further vertices of $N(K)\cap E$ contribute at least $1$ each, forcing
+$k\ge 4\cdot 3 + 2 = 14$, impossible. If exactly two roots have $d_v=2$, the
+remaining three have $d_v=3$; then at least three vertices of $E$ have
+$\ell_z\ge 3$ and all at least six vertices of $N(K)\cap E$ have $\ell_z\ge 2$,
+forcing $k\ge 3\cdot 3 + 3\cdot 2 = 15$, again impossible. Thus some
+contraction raises the density to at least $5$, and Theorem~\ref{thm:dvorak}(a)
+finishes the case $\rho=4$.
+
+If $\rho=3$, then $2\rho=6$ forces $k\le 11$. If $k=10$, then every root has
+$d_v=2$, and since $|N(K)\cap E|\ge 6$, some $z\in N(K)\cap E$ has $\ell_z=1$;
+by~\eqref{eq:absorb-gain}, contracting $vz$ gains $\Delta\rho\ge 2$, reaching
+density $5$. Thus we must have $k=11$, which forces $q-h=4$ (and
+$\epsilon_E=1$). Suppose no contraction gains $2$. Since $k=11$ and $d_v\ge 2$
+for all $v\in K$, four roots have $d_v=2$ and one has $d_v=3$. By
+\eqref{eq:end-expansion}, the four degree-two roots have at least five distinct
+neighbours in $E$; to avoid $\Delta\rho\ge 2$ in~\eqref{eq:absorb-gain}, each
+of these five vertices has $\ell_z\ge 2$. Since $|N(K)\cap E|\ge 6$, there is
+at least one further vertex in $N(K)\cap E$. Accounting for $k=11$ now leaves
+no spare incidence: five vertices of $E$ have $\ell_z=2$, one has $\ell_z=1$,
+and in particular \emph{every} vertex of $E$ has $\ell_z\le 2$.
+
+Now consider any $c\in C$. By the neighbour bounds derived above from
+\eqref{eq:triple}, its degree inside $E$ satisfies
+\[
+  d_E(c) \le (q-1) + h + 2(5-q) = 9 - (q-h) = 5.
+\]
+Since $c$ is adjacent to both $r$ and $t$ and has $\ell_c\le 2$, we have
+$d_G(c) = d_E(c) + 2 + \ell_c \le 9$. Because $q\ge 4$ and $n_8\le 1$, at least
+three vertices of $C$ have degree nine in $G$; every such vertex must achieve
+equality throughout, so it is adjacent to every other vertex of $C$ and to two
+roots in $K$. By the pigeonhole principle ($3\cdot 2 > 5$), two degree-nine
+vertices $c_1,c_2\in C$ share a root in $K$. The edge $c_1c_2$ then has as
+common neighbours the remaining $q-2\ge 2$ vertices of $C$, both $r$ and $t$,
+and that shared root---at least five common neighbours in total, contradicting
+Lemma~\ref{lem:deletion-and-lower}(a). This completes the proof for a minimal
+fragment $E$.
+
+Finally, let $A$ be an arbitrary fragment of a seven-cut $S$, and choose a
+minimal fragment $E\subseteq A$ with boundary $T=\partial E\subseteq A\cup S$.
+By Menger's theorem and seven-connectivity, $G$ contains seven vertex-disjoint
+paths from $S$ to $T$ (allowing trivial paths at vertices of $S\cap T$). None
+of these paths enters $E$, because every path stops upon reaching $T$ and all
+seven vertices of $T$ are used as endpoints; hence all seven paths lie inside
+$A\cup S$. Take the five paths starting at $K$, apply the minimal-fragment
+result on $G[E\cup T']$ where $T'\subset T$ consists of their five endpoints in
+$T$, and extend each rooted branch set along its corresponding path back to
+$K$. The resulting model lies in $G[A\cup K]$ and realises any prescribed
+graph on $K$ with at most eight edges.
+\end{proof}
+
+\begin{corollary}\label{cor:no-c4-in-7cut}
+No seven-cut of $G$ contains a four-cycle (even with chords).
+\end{corollary}
+
+\begin{proof}
+Suppose a seven-cut $S$ contains a four-cycle with opposite diagonal pairs
+$P,Q\subset S$, and let $A,B$ be complementary fragments of $S$. Set
+$K = S\setminus P$. The two subgraphs $G[A\cup K]$ and $G[B\cup K]$ together
+cover every edge of $G-P$, and by~\eqref{eq:deletion} with $k=2$ we have
+\[
+  e(G[A\cup K]) + e(G[B\cup K]) \;\ge\; e(G-P)
+  \;\ge\; 4(n-2) + 4 \;=\; 4(|A|+|B|) + 24.
+\]
+Hence at least one of the two subgraphs, say $G[A\cup K]$, has at least
+$4|A|+12\ge 4|A|+10$ edges. Since $(G[A\cup K], K)$ is $4$-light,
+Theorem~\ref{thm:dvorak}(b) gives a $K_5$ minor rooted at $K$ inside
+$G[A\cup K]$. On the opposite fragment $B$, apply
+Proposition~\ref{prop:eight-contacts} to $S\setminus Q$ requesting the seven
+edges incident with $P$ (namely the pair inside $P$ and the six pairs between
+$P$ and $S\setminus(P\cup Q)$). Uniting branch sets at the three shared roots
+$S\setminus(P\cup Q)$ and using the four cycle edges between $P$ and $Q$ yields
+a $K_7$ minor in $G$, a contradiction.
+\end{proof}
+
+\section{An unrestricted bound on triple neighbourhoods}\label{sec:triple}
+
+We now remove the minimal-fragment hypothesis from~\eqref{eq:triple}.
+
+\begin{theorem}\label{thm:triple}
+For any three distinct vertices $x,y,z\in V(G)$ with $xy,xz\in E(G)$, we have
+$c(y;xz)\le 4$.
+\end{theorem}
+
+Suppose for a contradiction that $D=\{x,y,z\}$ with $xy,xz\in E(G)$ admits a
+five-element set $W\subseteq V(G)\setminus D$ such that every vertex of $W$ is
+adjacent to $y$ and to at least one of $x,z$. Let $J = G - D$. Since $G$ is
+seven-connected, $J$ is four-connected; by~\eqref{eq:deletion} with $k=3$ and
+$e(D)\ge 2$, we have
+\[
+  e(J) \ge 4|V(J)| + 1.
+\]
+Any $W$-rooted $K_5$ minor in $J$ yields a $K_7$ minor in $G$ upon appending
+the adjacent branch sets $\{y\}$ and $\{x,z\}$. By
+Lemma~\ref{lem:deletion-and-lower}(a), at most four vertices of $W$ are
+adjacent to both $x$ and $y$, so some $w\in W$ is adjacent to both $y$ and $z$.
+
+\subsection*{Iterated boundary completion}
+Starting from $J_0=J$, perform the following operation while the current graph
+$J_i$ contains a nonempty subset $A\subseteq V(J_i)\setminus W$ with
+$|\partial_{J_i} A|\le 4$. Choose $A$ inclusion-maximal with this property, and
+write $R = \partial_{J_i} A$. Since $|W|=5$ and $A$ is disjoint from $W$, some
+vertex of $W$ lies outside $A\cup R$, so $|R|=4$ by four-connectivity of $J_i$.
+Form $J_{i+1}$ from $J_i$ by deleting $A$ and adding all missing edges inside
+$R$ so that $R$ becomes a four-clique. Write $\widehat J_i$ for $J_i$ with
+$D$ restored, including all original edges within $D$ and from $D$ to surviving
+vertices. Thus $\widehat J_0=G$. On the surviving vertices $\widehat J_i$
+contains all original edges and may also contain edges added by earlier
+completions.
+
+\begin{lemma}\label{lem:completion-step}
+At every step of the iterated boundary completion:
+\begin{enumerate}
+  \item[(a)] Each $J_i$ is four-connected, and every set $A$ removed at step
+  $i$ is disjoint from and anticomplete to all previously removed interiors and
+  disjoint from all previously completed boundaries. In particular, $D\cup R$ is
+  an original seven-cut of $G$ with fragment $A$, and all edges incident with
+  $A$ in $J_i$ are original edges of $J$.
+  \item[(b)] Completing $R$ to a four-clique is realised by a minor inside
+  $G[A\cup R\cup D]$ keeping $D$ separate, and $R$ contains no vertex of $W$
+  adjacent to both $y$ and $z$.
+  \item[(c)] Let $h = e_{J_i}(A) + e_{J_i}(A,R)$ and $j = e_{J_i}(R)$. If the
+  completion strictly decreases $e(J_i) - 4|V(J_i)|$, then
+  \begin{equation}\label{eq:decrease}
+    h \ge 4|A| + 7 - j,
+  \end{equation}
+  and for every $b\in D$ the subgraph $\widehat J_i[A\cup R\cup\{b\}]$
+  contains a $K_5$ minor rooted at $R\cup\{b\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Four-connectivity of $J_{i+1}$ follows immediately because any path through $A$
+between vertices of $V(J_{i+1})\setminus R$ can be shortcut across the
+completed clique $R$. Next, any nonempty root-free subset $U$ of $J_{i+1}$ with
+$|\partial_{J_{i+1}} U|\le 4$ must avoid $R$: if $U$ met $R$, then since $R$ is
+complete in $J_{i+1}$, every remaining vertex of $R\setminus U$ would lie in
+$\partial_{J_{i+1}} U$, so $U\cup A$ would have boundary contained in
+$\partial_{J_{i+1}} U$ in $J_i$, contradicting maximality of $A$. Since $U$
+avoids $R$, its boundary and incident edges are identical in $J_{i+1}$ and
+$J_i$. Backward induction yields~(a).
+
+For~(b), since $D\cup R$ is a seven-cut of $G$ with fragment $A$,
+Proposition~\ref{prop:eight-contacts} applied to $R\cup\{b\}$ (for any
+$b\in D$) supplies the six adjacencies on $R$ through $A$; discarding the
+branch set of $b$ (retaining $b$ as its original singleton vertex) and any
+unwanted edges realises the clique completion on $R$ without touching $D$. Moreover, if some $w'\in R\cap W$ were adjacent to both
+$y$ and $z$, then $x,y,w',z$ would form a four-cycle inside the seven-cut
+$D\cup R$, contradicting Corollary~\ref{cor:no-c4-in-7cut}.
+
+For~(c), passing from $J_i$ to $J_{i+1}$ removes $h$ edges, adds $6-j$ new
+edges inside $R$, and removes $|A|$ vertices. Hence $e(J_i)-4|V(J_i)|$
+decreases strictly if and only if $h - (6-j) > 4|A|$, which is
+\eqref{eq:decrease}. Fix $b\in D$ and put $K=R\cup\{b\}$. If $j\ge 2$,
+at most eight pairs on $K$ are missing in $\widehat J_i$. Request precisely
+these pairs from Proposition~\ref{prop:eight-contacts} on the original fragment
+$G[A\cup K]$. The model survives in $\widehat J_i[A\cup K]$, where the
+remaining pairs are already edges between roots (using the current edges of
+$R$, including any supplied by earlier completions).
+
+If $j\le 1$, every nonempty subset of $A$ has at least five external
+neighbours in $G[A\cup K]$, since only two of the seven terminals of $D\cup R$
+were omitted; thus $(G[A\cup K],K)$ is $4$-light. By~(a) the edges counted by
+$h$ are original, and $b$ has a neighbour in $A$ by seven-connectivity. Thus
+$\rho(G[A\cup K],K)\ge h+1-4|A|\ge 8-j\ge 7$, and Theorem~\ref{thm:dvorak}(a)
+gives the required model already in $G[A\cup K]$.
+\end{proof}
+
+Note that when the completion procedure terminates at a graph $H$, the pair
+$(H,W)$ is automatically $4$-light, and any $W$-rooted $K_5$ minor in $H$ lifts
+through the completed cliques by Lemma~\ref{lem:completion-step}(b) to a
+$W$-rooted $K_5$ minor in $J$, completing a $K_7$ minor in $G$. Thus if no step
+strictly decreases $e(J_i)-4|V(J_i)|$, then $e(H)\ge 4|V(H)|+1 > 4(|V(H)|-5)+10$,
+giving an immediate contradiction by Theorem~\ref{thm:dvorak}(b).
+
+\begin{lemma}\label{lem:uniform-W}
+Not every vertex of $W$ is adjacent to $z$.
+\end{lemma}
+
+\begin{proof}
+Suppose every vertex of $W$ is adjacent to $z$. By
+Lemma~\ref{lem:completion-step}(b), every boundary $R$ encountered during the
+completion avoids $W$. Consider the first step (if any) at which
+$e(J_i)-4|V(J_i)|$ strictly decreases, with removed set $A$ and boundary $R$.
+By Lemma~\ref{lem:completion-step}(c), $\widehat J_i[A\cup R\cup\{x\}]$
+contains a $K_5$ minor rooted at $R\cup\{x\}$. In the four-connected graph
+$J_i$, Menger's
+theorem supplies four vertex-disjoint paths from $R$ to $W$, stopping at their
+first arrival in $W$. Because all four vertices of $R$ are starting points, the
+paths avoid $A$, and because they stop upon first entering $W$, they contain no
+other vertices of $W$, leaving the fifth vertex $w'\in W$ unused. Extending the
+four branch sets rooted at $R$ along these paths gives a rooted model in
+$\widehat J_i$ whose five branch sets are all adjacent to both $y$ and $z$, via
+their endpoints in $W$ and the vertex $x$. Adding $\{z\}$ and $\{y,w'\}$
+produces a $K_7$ minor in $\widehat J_i$. Lifting the whole model through
+earlier completions by Lemma~\ref{lem:completion-step}(b) gives a $K_7$ minor
+in $G$, a contradiction. Thus no step decreases $e(J_i)-4|V(J_i)|$,
+contradicting the density bound at termination.
+\end{proof}
+
+By Lemma~\ref{lem:uniform-W}, we may fix two distinct vertices $a,w\in W$ such
+that $a$ is adjacent to $x,y$ and nonadjacent to $z$, while $w$ is adjacent to
+$y,z$.
+
+\begin{lemma}\label{lem:at-most-one}
+At most one boundary completion occurs in $J$.
+\end{lemma}
+
+\begin{proof}
+Suppose at least two completions occur, and let $A,A'$ be the first two removed
+sets with boundaries $R,R'$. By Lemma~\ref{lem:completion-step}(a), $A$ and
+$A'$ are disjoint and anticomplete, and neither boundary meets either interior.
+Since $J$ is four-connected, Menger's theorem provides four vertex-disjoint
+paths between $R$ and $R'$ in $J$ (allowing trivial paths on $R\cap R'$).
+Because every vertex of $R\cup R'$ is an endpoint, these paths avoid $A\cup A'$.
+Let $P$ be the union of the vertex sets of the four paths. Every component of
+$J-(A\cup A'\cup P)$ has a neighbour in $P$, since $R\cup R'\subseteq P$
+and $J$ is connected. Absorb each such component into a path it touches.
+This partitions $V(J)\setminus(A\cup A')$ into four disjoint connected
+sets $C_1,C_2,C_3,C_4$, each meeting both $R$ and $R'$ in a single vertex.
+
+Let $L\in\{C_1,C_2,C_3,C_4\}$ be the set containing $w$, and let
+$C_i,C_j,C_k$ be the other three sets. Both $x$ and $L$ are adjacent to both
+$y$ and $z$ (giving four adjacencies), and $x$ is also adjacent to the set
+containing $a$ (even if that set is $L$). Thus, among the $17$ pairs in the
+union of the five-sets $\{x,L,C_i,C_j,C_k\}$ and $\{y,z,C_i,C_j,C_k\}$, at
+least one pair involving $x$ is already present in $G$. Let $l$, $r$, and $q$
+be the numbers of missing pairs involving $\{x,L\}$, involving $\{y,z\}$, and
+inside $\{C_i,C_j,C_k\}$, respectively; then $l\le 7$, $r\le 7$, $q\le 3$, and
+$l+r+q\le 16$, so $q\le (8-l)+(8-r)$. We may therefore partition the $q$ missing
+pairs among $\{C_i,C_j,C_k\}$ between the two sides so that each side receives
+at most eight prescribed edges: on $A$ we root at $x$ and the four vertices of
+$R$ (representing $L,C_i,C_j,C_k$), and on $A'$ we root at $y,z$ and the three
+vertices of $R'$ representing $C_i,C_j,C_k$. Applying
+Proposition~\ref{prop:eight-contacts} on both sides and uniting branch sets
+along $C_1,C_2,C_3,C_4$ yields a $K_7$ minor in $G$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:triple}]
+By Lemma~\ref{lem:at-most-one} and the remark following
+Lemma~\ref{lem:completion-step}, exactly one completion occurs, and it strictly
+decreases $e(J)-4|V(J)|$. In particular, Lemma~\ref{lem:completion-step}(c)
+applies in $\widehat J_0=G$. Let $A$ be the single removed set, $R=\partial_J A$
+its four-vertex boundary, $B=V(J)\setminus(A\cup R)$ the remaining vertices,
+and $H$ the terminal $4$-light graph on $B\cup R$. Set
+\[
+  h' = |V(H)| = |B|+4, \quad
+  k = e_G(B,R), \quad
+  l = e_G(B,D), \quad
+  d = |R\cap W|, \quad
+  t_B = |N(x)\cap N(y)\cap B|.
+\]
+Every vertex of $R$ has a neighbour in $B$ by seven-connectivity of $G$.
+Moreover, if some $r\in R\setminus W$ had a unique neighbour $u\in B$, then
+$A\cup\{r\}$ would be a strictly larger root-free set in $J$ with boundary
+$(R\setminus\{r\})\cup\{u\}$ of size four, contradicting maximality of $A$.
+Hence every vertex of $R\setminus W$ has at least two neighbours in $B$, giving
+$k \ge 2(4-d) + d = 8 - d$. Meanwhile, by Lemma~\ref{lem:completion-step}(b)
+every vertex of $R\cap W$ is adjacent to both $x$ and $y$, so
+Lemma~\ref{lem:deletion-and-lower}(a) gives $t_B \le 4 - d$.
+
+By Lemma~\ref{lem:completion-step}(c), $G[A\cup R\cup\{y\}]$ contains a $K_5$
+minor rooted at $R\cup\{y\}$. Contracting each branch set of this model to its
+root, contracting the edge $xy$ (retaining $z$), and discarding any duplicate
+or surplus edges yields a minor $P$ of $G$ on $h'+2$ vertices consisting of
+$H$, the vertex $z$, the merged vertex $v_{xy}$ adjacent to all four vertices
+of $R$ and to $z$, and at least $l-t_B$ edges between $B$ and $\{v_{xy},z\}$
+(since only the $t_B$ common neighbours of $x,y$ in $B$ lose a duplicate edge
+upon contracting $xy$). Because $h'+2 \ge 7$, Mader's extremal bound gives
+\[
+  e(H) + 5 + l - t_B \;\le\; e(P) \;\le\; 5(h'+2) - 15 \;=\; 5h' - 5.
+\]
+On the other hand, summing degrees in $H$ over $B$ and adding the six edges
+inside the clique $R$ gives
+\[
+  2e(H) = \sum_{v\in B} d_G(v) + k - l + 12 \;\ge\; 9(h'-4) - 1 + k - l + 12,
+\]
+since $n_8\le 1$. Adding the two inequalities to eliminate $l$ yields
+\[
+  e(H) \;\ge\; 4h' - 15 + k - t_B \;\ge\; 4h' - 11.
+\]
+Suppose equality $e(H)=4h'-11$ holds. Then we must have $k=8-d$, equality in
+$k\ge 2(4-d)+d$ (so every vertex of $R$ has at most two neighbours in $B$), and
+equality $e(P)=5|V(P)|-15$ in Mader's bound for $P$. Since $B$ is a fragment of
+the seven-cut $D\cup R$, Lemma~\ref{lem:ends}(a) gives $|B|\ge 7$, so
+$|V(P)|\ge 13$. Contracting any edge of $P$ preserves Mader's bound, which
+forces every edge of $P$ to lie in at least four triangles of $P$. Pick any
+edge $rb$ with $r\in R$ and $b\in B$. Outside $R$, the only possible common
+neighbours of $r$ and $b$ in $P$ are $v_{xy}$ and at most one further neighbour
+of $r$ in $B$. Hence $b$ must be adjacent to at least two vertices of
+$R\setminus\{r\}$, so $b$ has at least three neighbours in $R$. Since $k\le 8$,
+at most two vertices of $B$ can have neighbours in $R$. Deleting those at most
+two vertices together with $D$ separates $A\cup R$ from the rest of $B$
+(nonempty since $|B|\ge 7$) by a cut of size at most five in $G$, contradicting
+seven-connectivity.
+
+Therefore $e(H)\ge 4h'-10 = 4(|V(H)|-5)+10$. Theorem~\ref{thm:dvorak}(b) now
+produces a $W$-rooted $K_5$ minor in $H$, which lifts to $J$ and yields a $K_7$
+minor in $G$, a contradiction.
+\end{proof}
+
+\section{Nine-vertex neighbourhoods and the finite lemma}\label{sec:finite}
+
+For any vertex $u\in X$, consider its link $L = G[N(u)]$. Then $L$ has nine
+vertices, $\Delta(L)\le 4$ by Lemma~\ref{lem:deletion-and-lower}(a), $L$ has no
+four-clique because $u$ belongs to no five-clique, and $\alpha(L)\le 3$ by
+Lemma~\ref{lem:alpha}. Moreover, for every edge $ij\in E(L)$, applying
+Theorem~\ref{thm:triple} to $u$ and the edge $ij$ gives at most four vertices
+in $N(u)\setminus\{i,j\}$ adjacent to at least one of $i,j$, and adding $i,j$
+themselves yields
+\begin{equation}\label{eq:link-union}
+  |N_L(i)\cup N_L(j)| \le 6 \qquad \text{for every } ij\in E(L).
+\end{equation}
+Crucially, the four structural constraints---$\Delta\le 4$, no $K_4$, no
+$\overline{K_4}$, and~\eqref{eq:link-union}---are hereditary, passing to every
+induced subgraph of $L$.
+
+\begin{definition}\label{def:eligible}
+In a graph $L$ on nine vertices, a vertex $b\in V(L)$ is called
+\emph{eligible} if $d_L(b)=2$, its two neighbours $v,c$ are adjacent in $L$,
+and for each choice of ordering $(v,c)$ of those two neighbours with
+$d_L(v)\ge 3$, writing $U = V(L)\setminus\{b,v,c\}$, both of the following
+hold:
+\begin{enumerate}
+  \item[(i)] there is a non-edge of $L$ between $U\cap N_L(v)$ and
+  $U\setminus N_L(v)$; and
+  \item[(ii)] there is a non-edge of $L$ inside $U\setminus(N_L(v)\cup N_L(c))$.
+\end{enumerate}
+\end{definition}
+
+Note that an eligible neighbour $b$ of $u\in X$ has $t(ub)=d_L(b)=2$, so
+$ub\in E(F)$. To eliminate nine-vertex links that fail to provide three
+eligible neighbours, we use the Kempe-chain rooted-minor theorems of Kriesell
+and Mohr~\cite{KM2019}. Recall that a graph $H$ has \emph{property~$(\ast)$} if
+whenever $G'$ is a properly $|V(H)|$-coloured graph containing a rainbow
+transversal $R=\{r_i : i\in V(H)\}$ such that $r_i$ and $r_j$ lie in the same
+two-colour Kempe component for every edge $ij\in E(H)$, then $G'$ contains a
+model of $H$ rooted at $R$. Kriesell and Mohr~\cite[Theorem~7 and
+Lemma~1]{KM2019} proved that every graph on five vertices with at most six
+edges has property~$(\ast)$, and that adding a vertex of degree one preserves
+property~$(\ast)$.
+
+\begin{lemma}\label{lem:kempe-exclude}
+Let $u\in X$ and $L=G[N(u)]$. Suppose $T\subset V(L)$ is an independent triple
+and $\phi\colon T\to V(L)\setminus T$ assigns each vertex of $T$ to an adjacent
+vertex in $L$. Form the graph $H$ on vertex set $V(L)\setminus T$ (of size six)
+whose edges are the pairs of distinct vertices $r,r'\in V(L)\setminus T$ for
+which no edge of $L$ joins $\{r\}\cup\phi^{-1}(r)$ to $\{r'\}\cup\phi^{-1}(r')$.
+If $H$ has a vertex of degree at most one whose deletion leaves at most six
+edges, then $G$ contains a $K_7$ minor (a contradiction).
+\end{lemma}
+
+\begin{proof}
+Contract the star $\{u\}\cup T$ to a single vertex and take a proper
+seven-colouring of the resulting proper minor of $G$. Lifting to $G-u$ assigns
+all three vertices of $T$ one colour (say colour~$0$). The six remaining
+neighbours $R=V(L)\setminus T$ must receive all six nonzero colours, since
+otherwise a colour would remain for $u$. Delete the entire colour-$0$ class
+from $G-u$, leaving a properly six-coloured subgraph $G'$ with rainbow
+transversal $R$. Every pair of roots in $R$ must lie in the same two-colour
+Kempe component of $G'$: otherwise interchanging those two colours on the
+component of one root would free a colour on $N(u)$ without disturbing the
+colour-$0$ triple $T$.
+
+Let $q\in R$ be a vertex of degree at most one in $H$ such that $H-q$ has at
+most six edges. Set $H'=H$ if $d_H(q)=1$, and otherwise obtain $H'$ from
+$H$ by adding one arbitrary edge incident with $q$. Since $H'-q$ has five vertices and at most
+six edges, and $q$ has degree one in $H'$, Kriesell and Mohr~\cite[Theorem~7
+and Lemma~1]{KM2019} imply that $H'$ has property~$(\ast)$. Because every pair
+of roots in $R$ is joined by a two-colour Kempe chain in $G'$, we obtain a
+model of $H'$ rooted at $R$ inside $G'$. Reattaching each vertex $t\in T$
+(which has colour~$0$ and is therefore disjoint from $G'$) to the branch set of
+$\phi(t)$ supplies all remaining adjacencies between the six branch sets, and
+appending $\{u\}$ completes a $K_7$ minor in $G$.
+\end{proof}
+
+\begin{proposition}\label{prop:finite}
+For every vertex $u\in X$, its link $L=G[N(u)]$ has minimum degree at least two
+and contains at least three eligible vertices.
+\end{proposition}
+
+\begin{proof}
+Because the four conditions $\Delta\le 4$, no $K_4$, no $\overline{K_4}$, and
+\eqref{eq:link-union} are hereditary, any graph satisfying them can be built
+one vertex at a time by always deleting a vertex of maximum degree. Starting
+from the empty graph at order~$0$, we enumerate all admissible extensions from
+each retained representative at order $r$ to order $r+1$ by testing all
+$2^r$ subsets of vertices as the neighbourhood of a new vertex, keeping those
+in which the new vertex attains maximum degree and the four hereditary
+conditions hold. For every accepted extension, our verified certificate
+supplies an explicit graph isomorphism to a retained representative at order
+$r+1$; induction on $r$ proves that every admissible nine-vertex graph is
+isomorphic to one of the final representatives, with no reliance on canonical
+labelling algorithms. The exact counts across orders $0$ through $9$ are given
+in Table~\ref{tab:census}.
+
+\begin{table}[ht]
+\centering
+\caption{Inductive enumeration of admissible nine-vertex links.}
+\label{tab:census}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Order & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Accepted extensions & --- & 1 & 2 & 5 & 14 & 49 & 191 & 439 & 406 & 133 \\
+Representatives & 1 & 1 & 2 & 4 & 9 & 24 & 75 & 122 & 109 & 44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the $44$ nine-vertex isomorphism types, $21$ directly satisfy $\delta(L)\ge 2$
+and have at least three eligible vertices. Each of the remaining $23$
+isomorphism types comes with an explicit independent triple $T$ and assignment
+$\phi$ satisfying the hypothesis of Lemma~\ref{lem:kempe-exclude}, and is
+therefore impossible in $G$. Both the inductive coverage of all $1{,}240$
+accepted extensions and the $44$ nine-vertex witnesses are verified inside
+Lean~4 (and independently by the companion Python script).
+\end{proof}
+
+\begin{corollary}\label{cor:p3}
+We have $p\ge 3$.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:lower-X}, $|X|\ge 16$, and by Proposition~\ref{prop:finite} every
+vertex of $X$ is incident with at least three edges of $F$. Fix an edge
+$e_1\in E(F)$, and pick a vertex $u\in X$ outside $e_1$. Since $u$ has at least
+three incident edges in $F$, at least one of them, say $e_2$, is
+vertex-disjoint from $e_1$. Contract $e_1$ and then $e_2$. Contracting $e_1$
+removes one vertex and $1+t(e_1)=3$ edges, reducing $p$ by two, while creating
+at most one new common neighbour on the disjoint edge $e_2$. Contracting $e_2$
+therefore removes at most four edges, reducing $p$ by at least one further
+unit. The resulting minor has order $n-2\ge 27\ge 7$, so Mader's extremal bound
+gives $p-3\ge 0$.
+\end{proof}
+
+\section{Two opposing squares on an eight-cut}\label{sec:eightcuts}
+
+For an edge $xy\in E(F)$, we say that an edge $ab\in E(G)$ is \emph{opposite}
+$xy$ if $xyba$ (in cyclic order, up to relabelling $a,b$) is an induced
+four-cycle of $G$; that is, $a,b$ are disjoint from $\{x,y\}$, $a$ is adjacent
+to $x$ and nonadjacent to $y$, and $b$ is adjacent to $y$ and nonadjacent to
+$x$. We do not require $ab\in E(F)$.
+
+\begin{theorem}\label{thm:eightcut}
+Let $xy\in E(F)$, let $a_1b_1$ and $a_2b_2$ be two vertex-disjoint edges
+opposite $xy$, and let $u,v\in V(G)\setminus\{x,y,a_1,b_1,a_2,b_2\}$ be
+distinct vertices. Then the set of eight distinct vertices
+\[
+  D = \{x, y, a_1, b_1, a_2, b_2, u, v\}
+\]
+does not separate $G$ into two complementary sides each of size at least two.
+\end{theorem}
+
+Suppose towards a contradiction that $G-D$ splits into complementary nonempty
+unions of components $W$ and $Y$ with $|W|,|Y|\ge 2$. Notice that we do not
+assume $W$ or $Y$ is connected.
+
+\begin{lemma}\label{lem:eight-size}
+Every side $Z\in\{W,Y\}$ satisfies $|Z|\ge 10$.
+\end{lemma}
+
+\begin{proof}
+Suppose $|Z|\le 9$. Since $|Z|\ge 2$, $\delta(G)\ge 8$ and $n_8\le 1$, every
+vertex of degree at least nine in $Z$ has at least one neighbour in $Z$, and
+there must be an edge between two vertices of degree at least nine in $Z$
+(otherwise at least four vertices of $Z$, forming an independent set, would be
+adjacent to the unique degree-eight vertex, contradicting
+Lemma~\ref{lem:alpha}; note $|Z|\ge 5$ because an internal edge $rt$ has
+$|N(r)\cup N(t)|\ge 17-4=13$ inside $Z\cup D$).
+
+Delete the possible degree-eight vertex from $Z$, leaving a nonempty set $Z'$.
+If $G[Z']$ contained an induced three-vertex path $r,s,t$, then by
+Lemma~\ref{lem:deletion-and-lower}(a) the union $N(s)\cup N(t)$ would have size
+at least $18-4=14$ inside $Z\cup D$ (of size at most $17$), so $r$ (with degree
+at least nine) would have at least $9+14-17-1 = 5$ vertices in
+$N(r)\cap(N(s)\cup N(t))$ outside $\{r,s,t\}$, contradicting
+Theorem~\ref{thm:triple}. Hence every component of $G[Z']$ is a clique. Any
+edge $rt$ in a component $K$ of $G[Z']$ has $|N(r)\cup N(t)|\ge 14$.
+Outside $K$ this union meets only $D$ and possibly the degree-eight
+vertex, accounting for at most nine vertices. Hence $|K|\ge 5$. Take a triangle
+$K_0\subseteq K$ of vertices of degree at least nine. By inclusion-exclusion and
+Lemma~\ref{lem:deletion-and-lower}(a), the union of the neighbourhoods of $K_0$
+minus their triple intersection has size at least $3\cdot 9 - 3\cdot 4 = 15$.
+Yet every vertex of $Z'\setminus K_0$ adjacent to one vertex of $K_0$ belongs
+to the clique $K$ and therefore lies in the triple intersection. Consequently,
+this set of size at least $15$ must be contained in $K_0$, the possible
+degree-eight vertex, and $D$---at most $3+1+8 = 12$ vertices, a contradiction.
+\end{proof}
+
+\subsection*{Adjacency budgets across $D$}
+Using either of the two induced four-cycles $C_i = x a_i b_i y$ ($i\in\{1,2\}$),
+form its opposite diagonal pairs $P_i = \{x,b_i\}$ and $Q_i = \{y,a_i\}$. Give
+one pair exclusively to $W$ and the other exclusively to $Y$, select one of the
+four remaining vertices of $D\setminus(P_i\cup Q_i)$ as a \emph{spare} vertex
+(omitted from both sides), and use the other three as shared roots. The four
+cycle edges of $C_i$ supply all four cross-adjacencies between $P_i$ and $Q_i$.
+Among the remaining $17$ pairs on the seven retained vertices of $D$, at least
+one edge of the path $x a_j b_j y$ ($j=3-i$) survives regardless of which
+vertex is spare, leaving at most $16$ missing pairs---with at most seven
+incident to $P_i$ and at most seven incident to $Q_i$. Thus \emph{eight
+prescribed adjacencies on each side} always suffice to form a $K_7$ minor.
+Better still, when the spare is $u$ or $v$, all three edges of the path
+$x a_j b_j y$ survive, leaving at most $14$ missing pairs and at most six
+exclusive adjacencies on each side; in that case, \emph{six adjacencies on one
+side and eight on the other} suffice.
+
+\subsection*{$8$-expanding versus non-$8$-expanding sides}
+Call a side $Z\in\{W,Y\}$ \emph{$8$-expanding} if every nonempty subset
+$U\subseteq Z$ satisfies $|\partial_G U|\ge 8$. On an $8$-expanding side $Z$,
+every vertex of $D$ has a neighbour in $Z$, and for any five roots $R\subset D$,
+the $5$-rooted graph $(G[Z\cup R], R)$ is $4$-light. Writing
+$d_Z(w)=|N(w)\cap Z|$ and extending additively to subsets of $D$, degree
+summation as in~\eqref{eq:side-density} yields
+\begin{equation}\label{eq:eight-score}
+  2\rho_Z(R) \;\ge\; |Z| - 1 + d_Z(R) - d_Z(D\setminus R).
+\end{equation}
+Thus a right-hand side of at least $7$ gives $\rho_Z(R)\ge 4$ ($6$ prescribed
+adjacencies), and at least $9$ gives $\rho_Z(R)\ge 5$ ($8$ prescribed
+adjacencies), by Theorem~\ref{thm:dvorak}(a).
+
+\begin{lemma}\label{lem:nonexpanding}
+If a side $Z\in\{W,Y\}$ is not $8$-expanding, let $E\subseteq Z$ be an
+inclusion-maximal fragment of a seven-cut of $G$ contained in $Z$. Then for
+every $z\in D\setminus\partial E$ and every five-element set
+$K\subseteq D\setminus\{z\}$, the subgraph $G[Z\cup K]$ supplies any eight
+prescribed adjacencies on $K$. Moreover, either $|D\setminus\partial E|\ge 2$, or
+$\partial E = D\setminus\{z\}$ with $z\in\{x,y\}$.
+\end{lemma}
+
+\begin{proof}
+Fix $z\in D\setminus\partial E$. We claim that $(Z\cup D)\setminus(E\cup\{z\})$
+contains seven vertex-disjoint paths from $\partial E$ to $D\setminus\{z\}$
+(allowing trivial paths on their intersection). If not, Menger's theorem gives
+a separator $S'$ of size at most six between $\partial E$ and
+$D\setminus\{z\}$ in $(Z\cup D)\setminus(E\cup\{z\})$. Adjoining to $E$ all
+vertices reachable from $\partial E\setminus S'$ in
+$(Z\cup D)\setminus(E\cup\{z\}\cup S')$ gives a set $E'\subseteq Z$ whose
+boundary in $G$ lies in $S'\cup\{z\}$ (of size at most seven) and which
+separates $E'$ from the opposite side of $D$. Since $|S'|\le 6 < 7 = |\partial E|$,
+the set $\partial E\setminus S'$ is nonempty; as $z\notin\partial E$ and $S'$
+separates $\partial E$ from $D\setminus\{z\}$, no vertex of $\partial E\setminus S'$
+lies in $D$, so every vertex of $\partial E\setminus S'$ lies in $Z\setminus E$.
+Thus $E'$ strictly contains $E$, contradicting seven-connectivity or the
+maximality of $E$.
+Since the paths use all seven vertices of $D\setminus\{z\}$ as endpoints,
+none has an internal vertex in $D$. Apply Proposition~\ref{prop:eight-contacts}
+on $E$ at the five starts of the paths ending in $K$ and extend the branch sets
+along these paths. The resulting model lies in $G[Z\cup K]$.
+
+Finally, if $|D\setminus\partial E|\le 1$, then $\partial E = D\setminus\{z\}$
+for a unique $z\in D$. If $z\notin\{x,y\}$, then at least one of the two
+four-cycles $C_1,C_2$ avoids $z$ and therefore lies inside the seven-cut
+$\partial E$, contradicting Corollary~\ref{cor:no-c4-in-7cut}.
+\end{proof}
+
+\begin{lemma}\label{lem:both-expanding}
+The sides $W$ and $Y$ cannot both be $8$-expanding.
+\end{lemma}
+
+\begin{proof}
+Suppose both $W$ and $Y$ are $8$-expanding. Work with the first cycle $C_1$,
+taking the spare from $\{u,v\}$ so that a $(6,8)$ adjacency allocation
+suffices. For $Z\in\{W,Y\}$, put
+\[
+  C_Z = |Z| - 1 + d_Z(a_2) + d_Z(b_2),
+  \qquad
+  r_Z = d_Z(P_1) - d_Z(Q_1),
+  \qquad
+  h_Z = d_Z(u) - d_Z(v).
+\]
+Since $Z$ is $8$-expanding, $d_Z(a_2),d_Z(b_2)\ge 1$, so
+Lemma~\ref{lem:eight-size} gives $C_Z\ge 11$, and
+$C_W+C_Y \ge (n-8)-2+4 = n-6$. Choosing signs $\sigma,\tau\in\{-1,1\}$ assigns
+$P_1,Q_1$ to $W,Y$ (or vice versa) and selects the retained vertex from
+$\{u,v\}$, yielding lower bounds
+\[
+  C_W + \sigma r_W + \tau h_W
+  \qquad\text{and}\qquad
+  C_Y - \sigma r_Y + \tau h_Y
+\]
+in~\eqref{eq:eight-score}. It suffices to attain scores at least $7$ on $W$
+and at least $9$ on $Y$.
+
+Regard the four choices $(\sigma,\tau)$ as the corners of a square. Mark a
+corner $W$ if its first score is at most $6$, and $Y$ if its second score
+is at most $8$. Suppose every corner is marked. On opposite corners the two
+scores for a given side $Z$ sum to $2C_Z\ge 22$, so no mark occurs on
+opposite corners. Each mark must therefore occur exactly twice, on two
+adjacent corners, with the other mark on the opposite edge of the square.
+
+Average each failing score over the two corners carrying its mark.
+If $\sigma$ is fixed on the $W$-marked edge, the averages give
+$C_W+\sigma r_W\le 6$ and $C_Y+\sigma r_Y\le 8$.
+If $\tau$ is fixed there, they give $C_W+\tau h_W\le 6$ and
+$C_Y-\tau h_Y\le 8$. Adding the two bounds and using $C_W+C_Y\ge n-6$ gives
+\[
+  |r_W+r_Y|\ge n-20 \qquad\text{or}\qquad |h_W-h_Y|\ge n-20.
+\]
+
+Both are impossible. By~\eqref{eq:deg-identity} and Corollary~\ref{cor:p3},
+$\sum_{w\in V(G)}(d_G(w)-9)_+=n-30-2p+n_8\le n-35$, so any two distinct
+vertices have degree sum at most $n-17$. Each of $P_1,Q_1$ sends
+at least four edges to $W\cup Y$, and at most $n-21$ since the four cycle
+edges already contribute four to its degree sum. Hence
+$|r_W+r_Y|\le n-25$. Similarly, each of $u,v$ has a neighbour on both sides,
+so $|h_W-h_Y|\le |h_W|+|h_Y|\le d_G(u)+d_G(v)-4\le n-21$.
+Thus an unmarked corner exists, giving the forbidden $K_7$ minor.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eightcut}]
+Call an ordered pair $(z_W, z_Y)\in D\times D$ of omitted terminals
+\emph{compatible} if there is a choice of cycle $C_i$, diagonal assignment, and
+spare vertex leaving $z_W$ outside the five roots of $W$ and $z_Y$ outside the
+five roots of $Y$. Direct inspection shows that the only incompatible ordered
+pairs are $(x,x)$, $(y,y)$, $(u,v)$ and $(v,u)$: a repeated vertex $z$ can be
+made the spare whenever one of the two cycles avoids $z$ (every vertex except
+$x,y$), while any pair of distinct vertices other than $\{u,v\}$ can be
+separated by choosing a cycle containing at least one of them so that they do
+not occupy the same diagonal pair (for a same-diagonal pair such as $\{x,b_1\}$
+or $\{y,a_1\}$, switching to the other cycle moves its non-$\{x,y\}$ vertex off
+the chosen cycle, where it becomes the spare), assigning each vertex on the
+cycle to the opposite side and any vertex off the cycle to the spare. In particular, for
+any fixed vertex on one side, at most one vertex on the other side is
+incompatible with it.
+
+\emph{Case 1: No seven-cut of the form $D\setminus\{z\}$ occurs.}
+By Lemma~\ref{lem:both-expanding}, at least one side, say $Y$, is not
+$8$-expanding. By Lemma~\ref{lem:nonexpanding}, $Y$ admits at least two
+distinct omissions $z_1,z_2$ each supplying eight prescribed adjacencies on any
+five roots of $D\setminus\{z_i\}$. If $W$ is also not $8$-expanding, then $W$
+likewise admits at least two omissions, so a compatible pair exists and
+supplies eight adjacencies on each side, giving $K_7$.
+
+Suppose instead that $W$ is $8$-expanding. Choose a cycle $C_i$ as above for
+the pair $\{z_1,z_2\}$ (allowing both to lie off $C_i$ if
+$\{z_1,z_2\}=\{u,v\}$), and form two complementary allocations of $D$
+corresponding to $z_1$ and $z_2$ on $Y$ by swapping the diagonal pairs on $C_i$
+and using opposite spares: for each $z_j$, place $z_j$ on $W$'s diagonal if
+$z_j\in V(C_i)$ and make it the spare otherwise. Then the two five-element root
+sets $R_1,R_2\subset D$ assigned to $W$ cover all of $D$ (their intersection
+has size two and each vertex of $D\setminus(R_1\cap R_2)$ appears in one set).
+Summing~\eqref{eq:eight-score} over $R_1$ and $R_2$ cancels $d_W$ on
+$D\setminus(R_1\cap R_2)$ and leaves a nonnegative contribution on
+$R_1\cap R_2$, giving
+\[
+  2\rho_W(R_1) + 2\rho_W(R_2) \;\ge\; 2(|W|-1) \;\ge\; 18
+\]
+by Lemma~\ref{lem:eight-size}. Thus one choice has score at least $9$, giving
+eight adjacencies on $W$ opposite the eight on $Y$, a contradiction.
+
+\emph{Case 2: $D\setminus\{z\}$ is a seven-cut for some $z\in\{x,y\}$.}
+By symmetry assume $D\setminus\{x\}$ is a seven-cut, and replace $Y$ by the
+union of all components of $G-D$ having no neighbour at $x$; this new $Y$ is
+nonempty with boundary $D\setminus\{x\}$, so Proposition~\ref{prop:eight-contacts}
+gives eight prescribed adjacencies on any five vertices of $D\setminus\{x\}$
+through $Y$. Let $W = V(G)\setminus(D\cup Y)$, and write $d_w = d_W(w)$ for
+$w\in D$. Notice that $d_G(x)\ge 9$: if $d_G(x)=8$, then since $t(xy)=2$, the
+five neighbours of $x$ other than $y$ and the two common neighbours of $x,y$
+are all nonadjacent to $y$; any non-edge among them together with $y$ would
+form an independent triple in $N(x)$, contradicting Lemma~\ref{lem:alpha}, so
+those five vertices together with $x$ would form a six-clique, impossible.
+Since $x$ is nonadjacent to $b_1,b_2$ and has no neighbour in $Y$, at most five
+of its neighbours lie in $D$, so $d_x\ge 4$. In particular $|W|\ge 4$, so
+Lemma~\ref{lem:eight-size} applies and gives $|W|\ge 10$.
+
+If $W$ is not $8$-expanding, then any maximal seven-cut fragment
+$E\subseteq W$ has $\partial E\neq D\setminus\{x\}$ (otherwise $E$ would lie in
+$Y$), so Lemma~\ref{lem:nonexpanding} provides an omission in $D\setminus\{x\}$
+on $W$, which is compatible with the omission $x$ on $Y$. Thus $W$ must be
+$8$-expanding. Now use the two $(6,8)$-compatible root sets on $W$,
+\[
+  R_1 = \{x,b_1,a_2,b_2,u\} \quad (\text{cycle } C_1, \text{ spare } v),
+  \qquad
+  R_2 = \{x,b_2,a_1,b_1,v\} \quad (\text{cycle } C_2, \text{ spare } u),
+\]
+both omitting $y$ and $a_i$ on $W$ (leaving $x$ omitted on $Y$). Using
+$d_x+d_y\le |W|+2$ (since $t(xy)=2$) and $d_{b_1},d_{b_2}\ge 1$, the sum of
+their scores in~\eqref{eq:eight-score} satisfies
+\[
+  2\rho_W(R_1) + 2\rho_W(R_2)
+  \;\ge\; 2(|W| - 1 + d_x + d_{b_1} + d_{b_2} - d_y)
+  \;\ge\; 2(2d_x - 1) \;\ge\; 14.
+\]
+Hence one of $R_1,R_2$ has score at least $7$, supplying the six adjacencies on
+$W$ needed opposite the eight on $Y$. This contradiction completes the proof of
+Theorem~\ref{thm:eightcut}.
+\end{proof}
+
+\section{Bounding disjoint opposing edges}\label{sec:opponents}
+
+\begin{theorem}\label{thm:opponents}
+Every edge $xy\in E(F)$ has at most two pairwise vertex-disjoint opposite edges
+on induced four-cycles of $G$.
+\end{theorem}
+
+\begin{proof}
+Suppose towards a contradiction that $xy\in E(F)$ has three pairwise
+vertex-disjoint opposite edges $a_1b_1, a_2b_2, a_3b_3$, with
+$a_i\in N(x)\setminus N[y]$ and $b_i\in N(y)\setminus N[x]$. Let $c,d$ be the
+two common neighbours of $x$ and $y$. Contract each of the three opposite edges
+$a_ib_i$ to a single vertex $m_i$, set $M=\{m_1,m_2,m_3\}$, and set aside
+$x,y$, writing $J$ for the resulting graph on $V(G)\setminus\{x,y\}$ with the
+three edges contracted. Put $W = M\cup\{c,d\}$ as five roots in $J$. Any
+$W$-rooted $K_5$ minor in $J$ lifts to five pairwise disjoint connected branch
+sets in $G-\{x,y\}$, each adjacent to both $x$ and $y$, which together with
+$\{x\}$ and $\{y\}$ form a $K_7$ minor in $G$.
+
+First, $J - M$ is connected. Otherwise, deleting
+$\{x,y,a_1,b_1,a_2,b_2,a_3,b_3\}$ disconnects $G$. By
+Theorem~\ref{thm:eightcut}, there must be a singleton component $\{w\}$; by
+minimum degree eight, $w$ is adjacent to all eight deleted vertices. Then
+$a_1,b_1,a_2,b_2,a_3,b_3$ give six vertices in $N(w)\cap(N(x)\cup N(y))$
+outside $\{w,x,y\}$, contradicting Theorem~\ref{thm:triple}.
+
+Next, let $A\subseteq V(J)\setminus W$ be any nonempty root-free set with
+$|\partial_J A|\le 4$, and put $R=\partial_J A$. Expanding the $k=|R\cap M|$
+contracted vertices in $R$ and restoring $x,y$ produces a separating set $S$ of
+size $|R|+k+2$ in $G$ (since some root of $W$ lies outside $A\cup R$). If
+$k=0$, then $|S|\le 6$, violating seven-connectivity. If $k=1$, then $|S|\le 7$
+and $S$ contains the four-cycle $x a_i b_i y$, contradicting
+Corollary~\ref{cor:no-c4-in-7cut} (or seven-connectivity). If $k=2$, then
+$|S|\le 8$ and $S$ contains two opposite edges (hence $|S|=8$ by
+Corollary~\ref{cor:no-c4-in-7cut}), while the opposite side of $S$ contains both
+ends of the third opposite edge; by Theorem~\ref{thm:eightcut}, $A$ would have
+to be a singleton, which by $\delta(G)\ge 8$ would be adjacent to all of $S$
+including both $x$ and $y$, impossible since $A$ avoids $\{c,d\}$. Therefore
+$k=3$, and connectivity of $J-M$ forces $|R|=4$ with
+\begin{equation}\label{eq:opp-boundary}
+  R = M \cup \{u\}
+\end{equation}
+for a unique vertex $u\in V(J)\setminus M$.
+
+Observe that every vertex $v\in A$ satisfies
+\begin{equation}\label{eq:opp-deg}
+  d_J(v) + |N_J(v)\cap M| \;\ge\; d_G(v) - 1,
+\end{equation}
+because $v\notin\{c,d\}$ loses at most one edge to $\{x,y\}$, and each
+duplicate edge lost when contracting $a_ib_i$ to $m_i$ is paid for by the term
+$|N_J(v)\cap M|$. In particular, if $|A|=1$ then $d_J(v)\le 4$ and
+$|N_J(v)\cap M|\le 3$ force $d_G(v)=8$, so a singleton root-free set with
+boundary of size at most four can consist only of the unique degree-eight
+vertex of $G$.
+
+Now suppose $a=|A|\ge 2$. Since $n_8\le 1$, at least one vertex $v\in A$ has
+$d_G(v)\ge 9$. Outside $A$, the neighbours of $v$ in $G$ lie among the six
+endpoints of $M$, the vertex $u$, and at most one of $x,y$ (since
+$v\notin\{c,d\}$)---at most eight vertices in total. Thus $v$ has at least one
+neighbour inside $A$, so $G[A]$ contains an edge. For an edge in $A$, the
+union of its original neighbourhoods has size at least $17-4=13$ by
+Lemma~\ref{lem:deletion-and-lower}(a), and lies in $A$ together with at most
+nine vertices outside $A$ (the six endpoints of $M$, $u$, and $x,y$). Hence
+$a\ge 4$.
+
+Summing~\eqref{eq:opp-deg} over $v\in A$ and using $n_8\le 1$ gives
+\[
+  2e_J(A) + e_J(A,R) + e_J(A,M) \;\ge\; 8a - 1,
+\]
+and since $e_J(A,M)\le e_J(A,R)$, we obtain $2(e_J(A)+e_J(A,R))\ge 8a-1$, so
+by integrality $e_J(A)+e_J(A,R)\ge 4a$. We claim that completing $R$ to a
+four-clique can be realised as a minor inside $J[A\cup R]$. Form an auxiliary
+$5$-rooted graph by adjoining the reserved label $x$ as a temporary fifth root
+joined artificially to every vertex of $A$ (and no vertex of $R$). By
+\eqref{eq:opp-boundary}, every nonempty subset of $A$ had at least four
+external neighbours in $J[A\cup R]$ and now has at least five, so the auxiliary
+graph is $4$-light, with rooted density
+$\rho = e_J(A)+e_J(A,R)+a - 4a \ge a \ge 4$. Theorem~\ref{thm:dvorak}(a)
+therefore supplies the six adjacencies on $R$; discarding the temporary branch
+set of $x$ leaves no artificial edges and realises the four-clique completion
+of $R$ through $A$.
+
+Starting from $J$, repeatedly choose an inclusion-maximal root-free set $A$ of
+size at least two with $|\partial A|\le 4$, delete $A$, and complete its
+boundary $R=M\cup\{u\}$ to a four-clique. Exactly as in
+Lemma~\ref{lem:completion-step}(a), every subsequent removed set avoids all
+earlier completed boundaries and retains its original incident edges;
+moreover, connectivity outside $M$ persists because $u$ is the sole boundary
+vertex outside $M$. Let $H$ be the terminal graph. Every remaining nonempty
+root-free set in $H$ with at most four external neighbours is a singleton
+(necessarily the unique degree-eight vertex of $G$, avoiding all completed
+boundaries, and having degree at most four in $H$), so $(H,W)$ is $4$-light.
+
+To bound $e(H)$, first suppose no completion occurred ($H=J$). Each of the
+three contractions $a_ib_i$ in $G-\{x,y\}$ loses $1+t(a_ib_i)$ edges, where
+contracting an earlier disjoint edge raises codegree by at most one; hence the
+three contractions lose at most $5+6+7=18$ edges in total. By~\eqref{eq:deletion}
+with $k=2$ and Corollary~\ref{cor:p3} ($p\ge 3$),
+\[
+  e(J) \;\ge\; e(G-\{x,y\}) - 18
+       \;\ge\; 4n - 18
+       \;>\; 4(|V(J)|-5) + 10,
+\]
+since $|V(J)|=n-5$.
+
+Suppose instead that at least one completion occurred, so $M$ is a triangle in
+$H$. Write $U=V(H)\setminus M$. For every vertex $v\in U$ lying on no completed
+boundary, all its neighbours in $J$ survive in $H$, so
+\[
+  d_H(v) + |N_H(v)\cap M| \;\ge\; d_G(v) - 1 - \mathbf{1}_{v\in\{c,d\}}.
+\]
+For every vertex $v\in U$ lying on a completed boundary, $v$ is adjacent to all
+three vertices of $M$; if $v\notin\{c,d\}$ then $d_H(v)\ge 5$ (since $v$ cannot
+be a root-free singleton of degree at most four, as singletons avoid completed
+boundaries), giving $d_H(v)+|N_H(v)\cap M|\ge 8$, while if $v\in\{c,d\}$ then
+$d_H(v)\ge 4$ by connectivity of $H-M$, giving
+$d_H(v)+|N_H(v)\cap M|\ge 7$. Summing $d_H(v)+|N_H(v)\cap M|$ over $v\in U$
+and adding $2e_H(M)=6$ therefore yields
+\[
+  2e(H) = \sum_{v\in U}\bigl(d_H(v)+|N_H(v)\cap M|\bigr) + 6
+  \;\ge\; 8|U| - 1 - 2 + 6 \;=\; 8(|V(H)|-3) + 3 \;=\; 8|V(H)| - 21.
+\]
+By parity, $e(H)\ge 4|V(H)|-10 = 4(|V(H)|-5)+10$. In either case,
+Theorem~\ref{thm:dvorak}(b) gives a $W$-rooted $K_5$ minor in $H$, which lifts
+to $J$ and yields a $K_7$ minor in $G$, a contradiction.
+\end{proof}
+
+\section{Two-star contractions, Hall's assignment, and odd cycles}\label{sec:packing}
+
+We now assemble the upper bound in~\eqref{eq:twin}. For each $u\in X$,
+Proposition~\ref{prop:finite} supplies three eligible neighbours of $u$ in its
+link $L_u = G[N(u)]$; fix one such triple of chosen eligible neighbours for
+each $u\in X$. Every chosen neighbour lies in $N_F(u)$.
+
+\begin{lemma}\label{lem:two-stars}
+Let $A\subseteq X$ be an independent set in $F$, and put $B = N_F(A)$. For
+every $b\in B$, the vertices of $A$ that choose $b$ form an independent set in
+$G$. Consequently,
+\begin{equation}\label{eq:double-count}
+  3|A| \le 3|B| + |B\setminus X| + s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose distinct vertices $u,v\in A$ both choose $b\in B$ and are adjacent in
+$G$. By Definition~\ref{def:eligible}, $b$ has degree two in $L_u$ with two
+adjacent neighbours; since $v\in N(u)\cap N(b)$, those two neighbours must be
+$v$ and some vertex $c$ adjacent to $u,v,b$. Likewise, the two neighbours of
+$b$ in $L_v$ must be $u$ and $c$. Since $b,c$ are common neighbours of $u$ and
+$v$, we have $t(uv)\ge 2$; because $A$ is independent in $F$, $t(uv)\neq 2$,
+and therefore $d_{L_u}(v)=d_{L_v}(u)=t(uv)\ge 3$.
+
+Apply Definition~\ref{def:eligible}(i) in $L_u$ to the ordering $(v,c)$ of
+$N_{L_u}(b)$: there is a non-edge $da$ in $L_u$ with $d\in U_u\cap N_{L_u}(v)$
+and $a\in U_u\setminus N_{L_u}(v)$, where $U_u = V(L_u)\setminus\{b,v,c\}$. Put
+$I=\{b,d,a\}$. Because $b$ is adjacent only to $v$ and $c$ in $L_u$, the triple
+$I$ is independent in $G$, and among its vertices precisely $b$ and $d$ are
+adjacent to $v$. Next apply Definition~\ref{def:eligible}(ii) in $L_v$ to the
+ordering $(u,c)$ of $N_{L_v}(b)$: there is a non-edge $fa'$ inside
+$U_v\setminus(N_{L_v}(u)\cup N_{L_v}(c))$. Put $J=\{c,f,a'\}$. Then $J$ is
+independent in $G$, and among its vertices precisely $c$ is adjacent to $u$.
+Because $I\subseteq N(u)$ and $c\notin I$, while $f,a'\notin N(u)$, the two
+triples $I$ and $J$ are disjoint, and both avoid $\{u,v\}$.
+
+Contract the two vertex-disjoint stars on $\{u\}\cup I$ and $\{v\}\cup J$ to
+two distinct vertices of a proper minor of $G$, and take a proper
+seven-colouring of this minor. Lift it to $G-\{u,v\}$ by giving all vertices of
+$I$ the colour of the first contracted vertex and all vertices of $J$ the colour
+of the second. Since $uv\in E(G)$, these two colours are distinct; the lift is
+proper because $I$ and $J$ are independent and all edges between contracted
+sets or to uncontracted vertices survive in the minor. Now the eight vertices
+of $N(u)\setminus\{v\}$ contain the monochromatic triple $I$, so they use at
+most six colours; the eight vertices of $N(v)\setminus\{u\}$ contain the
+monochromatic triple $J$ and the disjoint monochromatic pair $\{b,d\}$, so they
+use at most five colours. We can therefore colour $u$ first with a colour
+absent from $N(u)\setminus\{v\}$, and then colour $v$ with a colour absent from
+$N(v)$, contradicting $\chi(G)=8$.
+
+Thus the vertices of $A$ choosing any $b\in B$ form an independent subset of
+$N(b)$, which by Lemma~\ref{lem:alpha} has size at most $d_G(b)-6$. For
+$b\in X$ this bound is $3$; for $b\notin X$ it is at most
+$4 + (d_G(b)-10)_+$. Summing over $b\in B$ and noting that each $u\in A$
+chooses three vertices yields~\eqref{eq:double-count}.
+\end{proof}
+
+\begin{lemma}\label{lem:packing}
+There exist a matching $N_0\subseteq E(F)$ and a family $\mathcal{C}$ of odd
+cycles in $F$, pairwise vertex-disjoint and disjoint from $V(N_0)$, such that:
+\begin{enumerate}
+  \item[(a)] every cycle $C\in\mathcal{C}$ satisfies $V(C)\subseteq X$, is
+  chordless in $F$, and is $F$-anticomplete to every other cycle in
+  $\mathcal{C}$; and
+  \item[(b)] the total number of covered vertices satisfies
+  \[
+    2|N_0| + \sum_{C\in\mathcal{C}} |V(C)| \;\ge\; |X| - \lfloor s/3 \rfloor.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Construct an auxiliary bipartite graph $\mathcal{B}$ with left part $X$ and
+right part consisting of one copy of each vertex in $X$ and two copies of each
+vertex in $V(G)\setminus X$, joining $u\in X$ to every copy of every vertex in
+$N_F(u)$. For any nonempty subset $S\subseteq X$, put $N=N_F(S)$ and
+$A = S\setminus N$. No vertex of $A$ is adjacent to any vertex of $S$ in $F$,
+so $A$ is independent in $F$ and $N_F(A)\subseteq N\setminus S$. Applying
+\eqref{eq:double-count} to $A$ and adding $|S\cap N|$ after dividing by three
+gives
+\[
+  |S| = |S\cap N| + |A|
+  \;\le\; |S\cap N| + |N\setminus S| + \lfloor(|N\setminus X| + s)/3\rfloor
+  \;\le\; |N| + |N\setminus X| + \lfloor s/3\rfloor.
+\]
+The quantity $|N|+|N\setminus X|$ is precisely $|N_{\mathcal{B}}(S)|$. By the
+defect form of Hall's marriage theorem, $\mathcal{B}$ contains a matching
+covering at least $|X|-\lfloor s/3\rfloor$ vertices of $X$.
+
+Identifying the two copies of each vertex outside $X$, orient each matched edge
+from its left endpoint in $X$ to its assigned neighbour in $V(G)$. This yields
+a directed graph on $V(G)$ with at least $|X|-\lfloor s/3\rfloor$ arcs (all
+along edges of $F$), in which every vertex of $X$ has outdegree at most one and
+indegree at most one, and every vertex outside $X$ has outdegree zero and
+indegree at most two.
+
+While there remains a vertex $u\in X$ with outdegree one and indegree zero,
+keep its outgoing edge $uw\in E(F)$ as a matching edge and erase all arcs
+incident with $u$ or $w$. Because $w$ has either outdegree at most one and no
+other incoming arc (if $w\in X$) or outdegree zero and at most one other
+incoming arc (if $w\notin X$), this step covers two vertices at a cost of at
+most two arcs. At termination, every remaining vertex with an outgoing arc also
+has an incoming arc; counting arcs shows that the surviving arcs form a
+disjoint union of directed cycles (allowing directed two-cycles) wholly
+contained in $X$. Thus disjoint edges and cycles in $F$ cover at least
+$|X|-\lfloor s/3\rfloor$ vertices in total, with all cycles lying in $X$.
+
+Among all packings of pairwise vertex-disjoint matching edges and cycles in $F$
+having all cycles in $X$ and covering at least $|X|-\lfloor s/3\rfloor$
+vertices, choose one maximising the number of matching edges. Every retained
+cycle is odd (an even cycle, including a two-cycle, could be replaced by a
+perfect matching of edges). No retained cycle has a chord in $F$ (a chord
+splits an odd cycle into an even-length path and an odd-length path; closing
+the even-length path with the chord yields a shorter odd cycle, while the
+positive even number of internal vertices on the other path can be matched by
+edges, increasing the number of matching edges). Likewise, no edge of $F$ joins
+two distinct retained cycles (such an edge, together with perfect matchings of
+the two remaining even-order paths, would replace both cycles by matching
+edges). This establishes~(a) and~(b).
+\end{proof}
+
+We now account for both matching edges and odd cycles using the contraction
+budget. For a matching $N\subseteq E(F)$, let $c(N)$ count the number of
+\emph{ordered} pairs $(e,f)$ of edges in $N$ such that $e$ and $f$ are opposite
+on an induced four-cycle of $G$.
+
+\begin{lemma}\label{lem:budget-and-consec}
+\begin{enumerate}
+  \item[(a)] Every matching $N\subseteq E(F)$ satisfies
+  \begin{equation}\label{eq:matching-budget}
+    4|N| \le 2p + c(N).
+  \end{equation}
+  \item[(b)] Let $\mathcal{C}$ be the cycle family of Lemma~\ref{lem:packing}.
+  For any edge $e=xy$ belonging to a cycle of $\mathcal{C}$, no two consecutive
+  edges $ab,bc$ on any cycle of $\mathcal{C}$ can both be opposite $e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), contract the edges of $N$ in an arbitrary order. Contracting an edge
+of current codegree $t$ removes one vertex and $1+t$ edges. Each edge of $N$
+begins with codegree $2$. Contracting an edge $e_1$ can increase the codegree
+of a later edge $e_2$ by at most one, and only when one end of $e_1$ is
+adjacent to one end of $e_2$ (and nonadjacent to the other) while the other end
+of $e_1$ is adjacent to the opposite end of $e_2$ (and nonadjacent to the
+first)---that is, precisely when $e_1$ and $e_2$ are opposite on an induced
+four-cycle of $G$ (as edges between uncontracted vertices do not change). Hence
+the total number of edges removed is at most $3|N| + c(N)/2$. Since the
+resulting minor has $n-|N|\ge n/2\ge 14$ vertices, Mader's extremal bound gives
+$m - 3|N| - c(N)/2 \le 5(n-|N|) - 15$, which rearranges to
+\eqref{eq:matching-budget}.
+
+For~(b), suppose consecutive edges $ab,bc$ on a cycle of $\mathcal{C}$ are both
+opposite $e=xy$. Since $b$ is adjacent to one of $x,y$ and nonadjacent to the
+other, orient notation so that $yb,xa,xc\in E(G)$ and $xb,ya,yc\notin E(G)$.
+Applying Theorem~\ref{thm:triple} to the vertex $b$ and the edge $yx$ shows
+that the $t(yb)$ common neighbours of $y$ and $b$ together with $a$ and $c$
+form at most four vertices in $N(b)\cap(N(y)\cup N(x))$ outside $\{b,y,x\}$;
+hence $t(yb)\le 2$. Because $y\in V(C)\subseteq X$,
+Proposition~\ref{prop:finite} gives $t(yb)\ge 2$, so $yb\in E(F)$. Yet $a$ and
+$c$ are the two cycle neighbours of $b$ and neither equals $y$ (as $e$ and
+$ab,bc$ are vertex-disjoint), so $yb$ is either a chord of a cycle in
+$\mathcal{C}$ or an $F$-edge between two distinct cycles of $\mathcal{C}$,
+contradicting Lemma~\ref{lem:packing}(a).
+\end{proof}
+
+Fix a cyclic orientation on each cycle $C\in\mathcal{C}$. For a union
+$V = \bigcup_{C\in\mathcal{C}'} V(C)$ over a subfamily
+$\mathcal{C}'\subseteq\mathcal{C}$, let $A(V)$ denote the set of directed
+cycle edges on $V$ (each cycle edge appearing once in its chosen orientation).
+For any matching $N\subseteq E(F)$ disjoint from $V$, write $b(N,V)$ for the
+number of pairs $(e,f)\in N\times A(V)$ such that $e$ and $f$ are opposite on
+an induced four-cycle.
+
+\begin{theorem}\label{thm:averaging}
+For every subfamily $\mathcal{C}'\subseteq\mathcal{C}$ with vertex union $V$
+and every matching $N\subseteq E(F)$ vertex-disjoint from $V$,
+\begin{equation}\label{eq:averaging}
+  8|N| + 2|V| \;\le\; 4p + 2c(N) + b(N,V).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We induct on $|\mathcal{C}'|$, proving~\eqref{eq:averaging} simultaneously for
+all matchings $N\subseteq E(F)$ avoiding $V$. The base case $\mathcal{C}'=
+\varnothing$ is simply twice~\eqref{eq:matching-budget}.
+
+For the inductive step, add a cycle $C\in\mathcal{C}\setminus\mathcal{C}'$ of
+odd length $h=2k+1$ ($k\ge 1$), and let $N\subseteq E(F)$ be a matching
+disjoint from $V\cup V(C)$. Count opposite pairs from the edges of $C$ into
+$N$, into the edges of $C$ itself (ordered), and into $A(V)$, respectively, by
+$r$, $d$, and $g$. By Lemma~\ref{lem:budget-and-consec}(b), for each fixed edge
+$e$ of $C$, no two of its opposing edges in $N\cup A(V(C))\cup A(V)$ share a
+vertex; hence its opposing edges form a pairwise vertex-disjoint set of edges,
+which has size at most two by Theorem~\ref{thm:opponents}. Summing over the $h$
+edges of $C$ gives
+\begin{equation}\label{eq:rdg}
+  r + d + g \le 2h.
+\end{equation}
+
+Label the edges of $C$ cyclically as $e_0,e_1,\ldots,e_{2k}$ and, for each
+$0\le i<h$, let $M_i = \{e_i, e_{i+2}, \ldots, e_{i+2k-2}\}$ be the alternating
+matching of size $k$ (with indices modulo $h$). Every edge of $C$ appears in
+exactly $k$ of the matchings $M_i$, and any two distinct edges of $C$ appear
+together in at most $k-1$ of them: for $k=1$ this is immediate since $|M_i|=1$,
+while for $k\ge 2$ the edge $e_0$ belongs to both
+$M_0=\{e_0,e_2,\ldots,e_{2k-2}\}$ and $M_3=\{e_3,e_5,\ldots,e_{2k-1},e_0\}$,
+which have no other edge in common, so any $e_j\neq e_0$ misses at least one of
+the $k$ matchings containing $e_0$.
+
+Apply the inductive hypothesis~\eqref{eq:averaging} for $V$ to each enlarged
+matching $N\cup M_i$ and sum over $0\le i<h$. On the left-hand side, each of
+the $h$ terms gains $8k$, giving a total gain of $8kh$. On the right-hand side,
+the ordered conflict count $c(N\cup M_i)$ gains $2$ for each opposite pair
+between $N$ and $M_i$ (counted in both orders) and $1$ for each ordered
+opposite pair within $M_i$, while $b(N\cup M_i, V)$ gains $1$ for each opposite
+pair from $M_i$ to $A(V)$. Summing over all $h$ cyclic starts therefore
+increases the right-hand side by at most
+\[
+  2\cdot 2kr + 2(k-1)d + kg = 4kr + 2(k-1)d + kg.
+\]
+Meanwhile, replacing $b(N,V)$ by $b(N, V\cup V(C))$ in $h$ copies of
+\eqref{eq:averaging} already adds $hr$ to the right-hand side. Subtracting
+$hr$, the remaining excess on the right-hand side is at most
+\[
+  (4k-h)r + 2(k-1)d + kg
+  \;=\; (2k-1)r + 2(k-1)d + kg
+  \;\le\; (2k-1)(r+d+g)
+  \;\le\; h(4k-2)
+\]
+by~\eqref{eq:rdg}. Since $8kh - h(4k-2) = 2h(2k+1) = 2h^2$, dividing by $h$
+yields
+\[
+  8|N| + 2(|V|+h) \;\le\; 4p + 2c(N) + b(N, V\cup V(C)),
+\]
+closing the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:averaging} to the full cycle family $\mathcal{C}$ (with
+vertex union $V$) and the matching $N_0$ from Lemma~\ref{lem:packing}. Fix any
+edge $e=xy\in N_0$. Split the directed cycle edges in $A(V)$ that are opposite
+$e$ into two classes according to whether their initial vertex is adjacent to
+$x$ or to $y$. Because consecutive edges on a directed cycle share an
+intermediate vertex that can be adjacent to at most one of $x,y$, two
+consecutive edges on a cycle cannot belong to the same class; hence each class
+consists of pairwise vertex-disjoint edges. Together with the opposing edges of
+$e$ in $N_0$, each class forms a set of pairwise vertex-disjoint edges opposite
+$e$, which has size at most two by Theorem~\ref{thm:opponents}. Summing the two
+bounds for each $e\in N_0$ gives $2c(N_0) + b(N_0, V) \le 4|N_0|$.
+
+Substituting this inequality into~\eqref{eq:averaging} yields
+$4|N_0| + 2|V| \le 4p$, and hence by Lemma~\ref{lem:packing}(b),
+\[
+  |X| - \lfloor s/3 \rfloor \;\le\; 2|N_0| + |V| \;\le\; 2p.
+\]
+This contradicts the lower bound $|X|\ge 2p+s+16$ in~\eqref{eq:lower-X},
+completing the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section*{Formal verification and companion data}
+
+All arguments original to this paper---including the seven-cut transfer and
+four-cycle exclusion (Section~\ref{sec:sevencuts}), the unrestricted triple
+bound (Section~\ref{sec:triple}), the inductive coverage and $44$-case
+classification of nine-vertex links (Section~\ref{sec:finite}), the eight-cut
+elimination (Section~\ref{sec:eightcuts}), the disjoint opposing-edge bound
+(Section~\ref{sec:opponents}), and the two-star Hall assignment and integer
+cyclic-start averaging (Section~\ref{sec:packing})---have been formally
+verified in Lean~4 (v4.19.0) across $114$ modules, reusing the simple-graph
+minor library from~\cite{Erginsoy2026a}.
+
+The Lean theorem \texttt{SevenColour.seven\_colourable} derives
+Theorem~\ref{thm:main} for every finite vertex type from seven explicit
+hypotheses. The axiom audit of this conditional theorem reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with no
+\texttt{sorry}, custom axioms or native evaluation
+(\texttt{Lean.ofReduceBool}). All $114$ modules tracked by the verification
+script---including all nine inductive census layers, \texttt{ExtensionCheck},
+the imported minor-theory modules from~\cite{Erginsoy2026a}, and the pinned
+Hall module---were compiled fresh from source against the pinned Lean~4.19.0
+and Mathlib environment.
+
+The seven hypotheses correspond directly to the published literature results
+cited in Sections~\ref{sec:prelim} and~\ref{sec:finite}: Mader's
+connectivity theorem~\cite[Satz~6]{Mader1968b}, Mader's extremal edge
+bound~\cite{Mader1968a}, Rolek, Song and Thomas's degree
+bounds~\cite[Theorem~1.2(i)--(ii)]{RST2023}, Kawarabayashi and Toft's
+three-clique theorem~\cite{KT2005}, Dvo{\v r}{\'a}k's five-rooted density
+theorem~\cite[Theorem~4]{Dvorak2026}, and Kriesell and Mohr's Kempe-chain
+rooted-minor theorems~\cite[Theorem~7 and Lemma~1]{KM2019}.
+
+The archive \texttt{seven-colour-verification.zip} contains the Lean sources,
+verification guide, audit log, manuscript source and $44$-case certificate.
+
+To check Proposition~\ref{prop:finite}, run \texttt{python3 replay\_links.py}
+in the extracted \texttt{finite} directory. The script reads \texttt{links44.json}
+and requires only the Python~3.10 or later standard library.
+
+\section*{Use of artificial intelligence}
+The author conceived, planned and directed this research programme,
+determined its mathematical objectives, guided the exploration and selection
+of proof strategies, and supervised the verification process.
+
+OpenAI Astra~6.2, OpenAI Astra~6.3 and Google Gemini~4 Neon were used extensively in the
+development and evaluation of mathematical arguments, proof discovery,
+Lean~4 formalisation, literature review and manuscript preparation.
+
+The author reviewed the resulting manuscript and takes full responsibility
+for its mathematical content, correctness and integrity.
+
+\section*{Funding and competing interests}
+This research received no external funding. The author declares no competing
+interests.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

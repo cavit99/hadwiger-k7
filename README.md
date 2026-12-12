@@ -1,8 +1,10 @@
 # Graphs with No K₇ or K₇⁻ Minor and Hadwiger's Conjecture at t = 7
 
-Research on graph-minor structure, six-colourability, and extremal edge bounds for graphs excluding $K_7$ or $K_7^-$ as a minor, by Cavit Erginsoy.
+Research on graph-minor structure, six- and seven-colourability, and extremal edge bounds for graphs excluding $K_7$ or $K_7^-$ as a minor, by Cavit Erginsoy.
 
-**Principal Papers:**
+**Principal papers**
+
+- **[Every graph with no $K_7$ minor is seven-colourable (PDF)](paper/k7-seven-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601) · [LaTeX source](paper/k7-seven-colour/main.tex) · [Finite check and Lean 4 guide](paper/k7-seven-colour/README.md) · [Theorem and hypotheses](paper/k7-seven-colour/lean/SevenColour.lean)
 - **[Large seven-connected graphs with no $K_7$ minor are two-apex (PDF)](paper/k7-seven-connected-two-apex/main.pdf)** · [arXiv:2612.07532](https://arxiv.org/abs/2612.07532) · [LaTeX Source](paper/k7-seven-connected-two-apex/main.tex) · [Internal Audit](paper/k7-seven-connected-two-apex/main_audit.md) · [Lean 4 Verification Guide](paper/k7-seven-connected-two-apex/lean/README.md)
 - **[Every graph with no $K_7^-$ minor is six-colourable (PDF)](paper/k7minus-six-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md)
 
@@ -10,9 +12,17 @@ Research on graph-minor structure, six-colourability, and extremal edge bounds f
 
 ## Principal Results
 
-**Status:** Written computation-free proofs with hash-pinned separate internal audits and Lean 4 formalisations (internal audits are not external peer review).
+The seven-colour proof includes a finite enumeration. The two earlier manuscripts have computation-free proofs and separate internal audits. The Lean companions differ in which external theorems they assume. Internal checks do not constitute external peer review.
 
-### 1. Large seven-connected graphs with no $K_7$ minor are two-apex
+### Seven colours at every order
+
+The [19-page preprint](paper/k7-seven-colour/main.pdf) proves that every finite simple graph with no $K_7$ minor admits a proper colouring with at most seven colours. This improves the eight-colour bound and answers the question of Rolek, Song and Thomas. Hadwiger's conjecture at $t=7$ asks whether six colours always suffice.
+
+In a minor-minimal counterexample, the neighbourhood of a degree-nine vertex outside all five-cliques has one of 44 candidate types. The proof bounds interference between contractions on induced four-cycles and uses Hall's theorem and cyclic averaging to finish the count. The argument is independent of the two earlier principal results below.
+
+**Formal verification.** [Lean 4.19.0](paper/k7-seven-colour/README.md) checks the deduction from seven explicit literature hypotheses, including the finite enumeration. The [standalone Python checker](paper/k7-seven-colour/finite/replay_links.py) reproduces the 44 cases without Lean.
+
+### Large seven-connected graphs with no $K_7$ minor are two-apex
 
 The 44-page, six-figure [manuscript](paper/k7-seven-connected-two-apex/main.pdf) establishes the $t = 7$ case of the large-graph structural theorem announced by Norin and Thomas, settling Conjecture 8.12 of Kawarabayashi and Mohar without using well-quasi-ordering:
 
@@ -23,7 +33,7 @@ The 44-page, six-figure [manuscript](paper/k7-seven-connected-two-apex/main.pdf)
 
 **Formal verification (100% unconditional end-to-end in Lean 4.35.0):** Built on Mathlib, `GraphMinor`, and the pinned `FourColorPlanarity` formalisation of Gonthier's proof of the Four Colour Theorem (adapted to `GraphMinor`'s plane embeddings in `Paper2/ExtBridges/FourColor/`), **Theorem 1.1 and all three corollaries (including Corollary 1.3 with the Four Colour Theorem discharged internally)** compile unconditionally with zero external theorem premises. Running `lake env lean --trust=0 VerifyIntegrated.lean` audits **34,945 first-party declarations** (under the repository library namespace `Paper2`) with zero `sorry`s, zero custom axioms, and dependencies restricted strictly to `[propext, Classical.choice, Quot.sound]`, together with four non-vacuity sanity witnesses and an independent `leanchecker` replay of the four-colour bridge and assembly; see the [verification guide](paper/k7-seven-connected-two-apex/lean/README.md).
 
-### 2. Graphs with no $K_7^-$ minor
+### Graphs with no $K_7^-$ minor
 
 Write $K_7^-$ for $K_7$ with one edge deleted. Building on the rooted-density and reducible-fragment machinery of [Dvořák](https://arxiv.org/abs/2609.13818v1) and [Dvořák, Norin and Rahman](https://arxiv.org/abs/2609.17760v1), the 16-page [manuscript](paper/k7minus-six-colour/main.pdf) establishes:
 
@@ -67,4 +77,4 @@ uv run python3 tools/research_index.py report
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE) applies to the code. See the [seven-colour preprint](paper/k7-seven-colour/README.md#manuscript-and-provenance) for the scope of CC BY 4.0 in that directory.

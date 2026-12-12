@@ -1,9 +1,14 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 4 December 2026. This is the sole authority for current
+**Last updated:** 12 December 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
-**Standing:** `HC_7` and T44 are not proved. Norin–Totschnig Conjecture 21
+**Standing.** The [seven-colour preprint](paper/k7-seven-colour/main.pdf)
+proves seven-colourability at every order under exclusion of a `K_7` minor.
+Its [Lean proof](paper/k7-seven-colour/lean/SevenColour.lean) takes seven
+literature results as hypotheses. The six-colour target `HC_7` and T44 are not proved.
+
+Norin–Totschnig Conjecture 21
 has a [complete 16-page manuscript](paper/k7minus-six-colour/main.pdf)
 ([Zenodo V2](https://doi.org/10.5281/zenodo.24751389)) with separate
 hash-pinned internal audits and a **100% Lean 4 formalisation** (`85` modules,
@@ -283,6 +288,24 @@ refute the triangle-free and canonical two-copy sufficiency proposals.
 
 ## Manuscript status
 
+- **Principal paper, written proof with a finite enumeration.**
+  [Every graph with no K7 minor is seven-colourable](paper/k7-seven-colour/main.pdf)
+  (19 A4 pages, 12 December 2026) ·
+  [Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601) ·
+  [source](paper/k7-seven-colour/main.tex) ·
+  [checksums](paper/k7-seven-colour/SHA256SUMS) ·
+  [verification guide](paper/k7-seven-colour/README.md).
+  The Python checker reproduced 21 direct and 23 one-label certificates.
+  The [Lean 4.19.0 replay](paper/k7-seven-colour/logs/lean.txt) rebuilt 114
+  modules against pinned dependencies. The final theorem uses only
+  `propext`, `Classical.choice` and `Quot.sound` as kernel axioms.
+  The seven explicit premises remain external. A separate manuscript
+  audit of this exact PDF is outstanding.
+- **Principal paper, structural theorem.**
+  [Large seven-connected graphs with no K7 minor are two-apex](paper/k7-seven-connected-two-apex/main.pdf)
+  · [manuscript audit](paper/k7-seven-connected-two-apex/main_audit.md)
+  · [unconditional Lean guide](paper/k7-seven-connected-two-apex/lean/README.md).
+
 - **Principal paper (ready for arXiv `math.CO` and journal submission):**
   [Every graph with no K7-minus minor is six-colourable](paper/k7minus-six-colour/main.pdf)
   (16 A4 pages, 2 December 2026) ·
@@ -300,7 +323,7 @@ refute the triangle-free and canonical two-copy sufficiency proposals.
   [Paired clique minors from connected regions](paper/paired-clique-regions/main.pdf)
   ([audit](paper/paired-clique-regions/main_audit.md),
   [originality review](paper/paired-clique-regions/citation_novelty_review.md)).
-- **Preserved precursors (subsumed by the two papers above; kept unchanged for provenance):**
+- **Preserved precursors (retained for provenance)**
   [k7minus-low-degree](paper/k7minus-low-degree/README.md) (subsumed by C21 and
   `4n - 7`; retains reusable independent lemmas),
   [even-subdivision-contractibility](paper/even-subdivision-contractibility/README.md),
