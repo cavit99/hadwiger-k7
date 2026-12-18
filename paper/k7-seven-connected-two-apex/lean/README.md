@@ -42,7 +42,8 @@ and [`lean-toolchain`](lean-toolchain):
 Cai's Apache-2.0 half-star distance-cell transfer from `FourColorStudy` with
 upstream `LICENSE` and `NOTICE` preserved; `FourColorPlanarity` carries its
 upstream Apache-2.0 licence and CeCILL-B attribution to Georges Gonthier's
-Coq formalisation. `FourColorPlanarity` is imported solely by
+Coq formalisation. `FourColorPlanarity` is imported solely via
+[`FourColorGraphBridge.lean`](Paper2/ExtBridges/FourColorGraphBridge.lean) into
 [`FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) as a
 kernel-checked internal proof of `Paper2.fourColor_of_isPlanar` for
 Corollary 1.3; Theorem 1.1 and Corollaries 1.2 and 1.4 live in
@@ -63,7 +64,13 @@ lake --fail-fast build Paper2 Paper2.ExtHT2018 Paper2.ExtKNTW18Nest \
   Paper2.ExtKNTW18Nest.StartingCutAnnulus Paper2.ExtTW2022 \
   Paper2.HighTangle Paper2.Integration.Verify Paper2.Surfaces
 lake env lean --trust=0 VerifyIntegrated.lean
+lake env leanchecker -v Paper2.ExtBridges.FourColorGraphBridge
+lake env leanchecker -v Paper2.Integration.MainTheorems
+lake env leanchecker -v Paper2.Integration.FullPaperAssembly
 ```
+
+*(Pass `--fresh` to `leanchecker` to replay the full transitive module closure
+from an empty kernel.)*
 
 To verify Theorem 1.1, Corollary 1.2 (strong and weak), Corollary 1.4, and
 conditional Corollary 1.3 **without importing or compiling `FourColorPlanarity`
@@ -161,22 +168,27 @@ Theorem and lemma numbers below match the current manuscript:
 
 | Manuscript result | Lean declaration | Defining file |
 |---|---|---|
-| Theorem 1.1 | `Paper2.Integration.theorem_1_1` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
-| Corollary 1.2 | `Paper2.Integration.corollary_1_2_strong`, `corollary_1_2` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Theorem 1.1 | `Paper2.Integration.theorem_1_1` | [`Paper2/Integration/MainTheorems.lean`](Paper2/Integration/MainTheorems.lean) |
+| Corollary 1.2 | `Paper2.Integration.corollary_1_2_strong`, `corollary_1_2` | [`Paper2/Integration/MainTheorems.lean`](Paper2/Integration/MainTheorems.lean) |
 | Corollary 1.3 | `Paper2.Integration.corollary_1_3` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
-| Corollary 1.4 | `Paper2.Integration.corollary_1_4` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
-| Lemma 2.1 | `Paper2.HighTangle.four_common_neighbours_le`, `low_contact_components` | [`Paper2/HighTangle/MarkedMinor.lean`](Paper2/HighTangle/MarkedMinor.lean) |
+| Corollary 1.4 | `Paper2.Integration.corollary_1_4` (converse `Paper2.extremal_join`) | [`Paper2/Integration/MainTheorems.lean`](Paper2/Integration/MainTheorems.lean), [`Paper2/Extremal.lean`](Paper2/Extremal.lean) |
+| Lemma 2.1 | `Paper2.HighTangle.four_common_neighbours_le`, `four_attachment_class_le` (wrapper `low_contact_components`); Section 3 uses `Paper2.Surfaces.low_contact_component_bound` | [`Paper2/HighTangle/MarkedMinor.lean`](Paper2/HighTangle/MarkedMinor.lean), [`Paper2/Surfaces/LowContactProfiles.lean`](Paper2/Surfaces/LowContactProfiles.lean) |
 | Lemma 2.2 | `Paper2.HighTangle.annulus` | [`Paper2/HighTangle/AnnulusDrawing.lean`](Paper2/HighTangle/AnnulusDrawing.lean) |
 | Theorem 3.2 | `Paper2.Integration.theorem_3_2_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
 | Corollary 3.4 | `Paper2.Integration.corollary_3_3_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
+| Lemma 3.5 | `Paper2.Surfaces.TWVortexCollar.exists_literal_deep_patch`, `TWCrossingDrawing.exists_shallow_patch` | [`Paper2/Surfaces/TWPatchTransport.lean`](Paper2/Surfaces/TWPatchTransport.lean) |
 | Proposition 3.6 | `Paper2.Surfaces.exists_vortex_cut_of_placed` | [`Paper2/Surfaces/ArrangementVortexCut.lean`](Paper2/Surfaces/ArrangementVortexCut.lean) |
+| Lemma 3.7 | `Paper2.Surfaces.rooted_five_in_linkage_zones`, `rooted_five_of_free_projective_rim` | [`Paper2/Surfaces/ProjectiveRootedAnnulus.lean`](Paper2/Surfaces/ProjectiveRootedAnnulus.lean), [`Paper2/Surfaces/RootedContactLinkage.lean`](Paper2/Surfaces/RootedContactLinkage.lean) |
 | Proposition 3.8 | `Paper2.Surfaces.projective_retained_order_bound` | [`Paper2/Surfaces/ProjectiveCoreBound.lean`](Paper2/Surfaces/ProjectiveCoreBound.lean) |
 | Theorem 3.9 | `Paper2.Surfaces.projective_triangulation_exclusion` | [`Paper2/Surfaces/ProjectiveExclusion.lean`](Paper2/Surfaces/ProjectiveExclusion.lean) |
 | Theorem 3.10 | `Paper2.Integration.theorem_3_8_unconditional` | [`Paper2/Integration/SectionThreeAssembly.lean`](Paper2/Integration/SectionThreeAssembly.lean) |
+| Lemma 4.1 | `Paper2.HighTangle.annular_cross_of_drawn_rings` | [`Paper2/HighTangle/DrawnAnnularCross.lean`](Paper2/HighTangle/DrawnAnnularCross.lean) |
 | Theorem 4.2 | `Paper2.HighTangle.two_dispersed_apices` | [`Paper2/HighTangle/WheelTwoDispersed.lean`](Paper2/HighTangle/WheelTwoDispersed.lean) |
+| Lemma 4.3 | `Paper2.HighTangle.receiver_obstruction_paths`, `k7_minor_of_matched_receiver_society` | [`Paper2/HighTangle/ReceiverObstructionChains.lean`](Paper2/HighTangle/ReceiverObstructionChains.lean), [`Paper2/HighTangle/ReceiverModelBoundary.lean`](Paper2/HighTangle/ReceiverModelBoundary.lean) |
 | Proposition 4.4 | `Paper2.HighTangle.one_dispersed_in_cleared_cut` | [`Paper2/HighTangle/ReceiverOneDispersed.lean`](Paper2/HighTangle/ReceiverOneDispersed.lean) |
 | Lemma 4.5 | `Paper2.HighTangle.clean_wall_system_of_one_dispersed` | [`Paper2/HighTangle/CleanDiscThreshold.lean`](Paper2/HighTangle/CleanDiscThreshold.lean) |
-| Lemma 4.6 | `Paper2.HighTangle.short_star_from_clean_guard_bramble` (singleton $d=5$ cover); `exists_plane_torso_with_mixed_facial_cover` (standalone $d=60$ variant) | [`Paper2/HighTangle/ShortStarAssembly.lean`](Paper2/HighTangle/ShortStarAssembly.lean), [`Paper2/HighTangle/TorsoMixedAssembly.lean`](Paper2/HighTangle/TorsoMixedAssembly.lean) |
+| Lemma 4.6 | `Paper2.HighTangle.short_star_from_clean_guard_bramble` (live $d=5$ cover); `exists_plane_torso_with_mixed_facial_cover` (standalone compiled $d=60$ variant, unused by `theorem_1_1`) | [`Paper2/HighTangle/ShortStarAssembly.lean`](Paper2/HighTangle/ShortStarAssembly.lean), [`Paper2/HighTangle/TorsoMixedAssembly.lean`](Paper2/HighTangle/TorsoMixedAssembly.lean) |
+| Lemma 4.7 | `Paper2.HighTangle.exists_unpaid_degree_five_of_euler_bounds` | [`Paper2/HighTangle/Curvature.lean`](Paper2/HighTangle/Curvature.lean) |
 | Lemma 4.8 | `Paper2.HighTangle.short_star_from_clean_guard_bramble` | [`Paper2/HighTangle/ShortStarAssembly.lean`](Paper2/HighTangle/ShortStarAssembly.lean) |
 | Lemma 4.9 | `Paper2.HighTangle.SphericalCut.pack_clean_wall_fans` | [`Paper2/HighTangle/CleanWallFanPacking.lean`](Paper2/HighTangle/CleanWallFanPacking.lean) |
 | Lemma 4.10 | `Paper2.HighTangle.SphericalCut.CleanWallSystem.two_apex_of_packed_fans` | [`Paper2/HighTangle/GuardedLadder.lean`](Paper2/HighTangle/GuardedLadder.lean) |
@@ -186,12 +198,19 @@ Theorem and lemma numbers below match the current manuscript:
 | Lemma 5.4 | `Paper2.normalised_rails_of_large_order` | [`Paper2/BoundedWidthSetup.lean`](Paper2/BoundedWidthSetup.lean) |
 | Lemma 5.5 | `Paper2.ReturnFrame.linkage_exact` | [`Paper2/ReturnExact.lean`](Paper2/ReturnExact.lean) |
 | Lemma 5.6 | `Paper2.GroupedRailSections.lemma_5_6` | [`Paper2/GroupedComponentOrder.lean`](Paper2/GroupedComponentOrder.lean) |
-| Theorem 5.7 | `Paper2.Integration.theorem_5_7_unconditional` | [`Paper2/Integration/FullPaperAssembly.lean`](Paper2/Integration/FullPaperAssembly.lean) |
+| Theorem 5.7 | `Paper2.Integration.theorem_5_7_unconditional` | [`Paper2/Integration/MainTheorems.lean`](Paper2/Integration/MainTheorems.lean) |
 
 ### Internal structural differences between prose and Lean
 
-The top-level statements match the manuscript verbatim; a few internal proof
-steps take a cleaner formal path in Lean:
+The exported top-level declarations establish Theorem 1.1 and Corollaries
+1.2–1.4 directly (each top-level theorem quantifies its own `∃ N₇ : ℕ` while
+unpacking the shared `theorem_1_1` witness internally; `corollary_1_3` exports
+the minor-minimal order bound directly with the intermediate six-colourability
+step inlined in `Corollaries.lean`, and the standalone converse
+`Paper2.extremal_join` of Corollary 1.4 is proved in `Extremal.lean`). Inside
+the proof, Section 5 follows the manuscript step-for-step including the exact
+quantitative bound $N_0(w)$, while several steps in Sections 2–4 take a cleaner
+formal path in Lean:
 
 - **Treewidth-to-tangle split (`Paper2/Basic.lean`):** Uses `GraphMinor`'s
   verified Robertson–Seymour GM X (5.2) directly rather than bramble duality.
@@ -202,15 +221,39 @@ steps take a cleaner formal path in Lean:
   ordinary-cell interiors and places disjoint collars around the original
   vortices, clearing apex-neighbour zones directly without running sequential
   $t$-extensions.
+- **Projective rooted $K_5$ routing (`Lemma 3.7`):** Discharges rim freeness
+  and disc routing via `GraphMinor`'s verified GM XIV (7.8) (using 3 outer
+  cycles) and GM XII (3.2) / (1.1), rather than formalising Liu–Thomas Theorems
+  5.2 and 5.8.
+- **Projective-plane triangulation exclusion (`Theorem 3.9`):** Uses an
+  explicit projective square-quotient triangulation of side $j = 6(4b+1)+1$
+  carrying persistent $K_{3,3}$ minors (`ProjectiveMeshWitness.lean`), bypassing
+  the compactness and $K_5$ unique-nonplanar-component argument.
 - **Receiver planting (`Proposition 4.4`):** Uses a polygonal overlay
-  subdivided at intersections and overlap endpoints and plants the receiver's
-  arbitrary-degree vertices directly as rooted minor bags, avoiding barycentric
-  subcubification.
-- **Torso facial cover (`Lemma 4.6`):** The integrated high-tangle proof in
-  `ShortStarAssembly.lean` uses the same $d=5$ single-vertex facial-cover
-  mechanism (with a two-per-triple reservation and tailored constants); the
-  standalone module `TorsoMixedAssembly.lean` retains the earlier $d=60$ mixed
-  edge/vertex version.
+  subdivided at intersections and overlap endpoints, plants the receiver's
+  arbitrary-degree vertices directly as rooted minor bags (avoiding barycentric
+  subcubification), uses $2s+1$ rings for the specialised KNTW 1.8, and applies
+  an Erdős–Szekeres extraction over $q_0^2+1$ slots to recover $q$ cyclically
+  monotone gateways.
+- **Unlabelled clean wall system (`Lemma 4.5`):** Plants a single large
+  elementary wall (already subcubic) and carves the $b+1$ concentric wall
+  rectangles and guarded subwalls inside it, avoiding barycentric subdivision
+  and cycle-replacement subcubification.
+- **Torso facial cover and Euler surplus (`Lemmas 4.6–4.8`):** The live
+  high-tangle path in `ShortStarAssembly.lean` feeds a bramble directly
+  (bypassing treewidth / Seymour–Thomas (1.4)), reserves two singletons per
+  triple of $A$ only (covering $D = H \cup B$ via the deleted-point facial
+  cover), omits the unused non-facial-triangle exclusion, charges the unbounded
+  face into $P'$, and proves Lemma 4.7 existentially by contradiction
+  (`Curvature.lean`); the standalone module `TorsoMixedAssembly.lean` retains
+  the earlier $d=60$ mixed edge/vertex version (compiled and audited, not
+  imported by `theorem_1_1`).
+- **Local tightenings:** Lemma 4.1 uses 4 intervening cycles instead of 5
+  (`DrawnAnnularCross.lean`); Lemma 4.9 uses the tighter deletion budget
+  $16k+z$ instead of $16km+z$ (`Fans.lean`); Remark 5.2's `(L6)` counterexample
+  is prose-only (Lean bypasses `(L6)` directly); and Section 5 proves
+  $J - V(C)$ connected by adding an exterior fan vertex over $C$ and applying
+  Wagner's $K_5$ exclusion (`RuralFacialConnectivity.lean`).
 
 ## External literature formalised
 
@@ -237,7 +280,9 @@ custom axioms:
   simple $(2s+1)$-nested societies at $s \ge 25$; Norin–Thomas Theorem (10.2)
   (`NT2016`) for two-hub 104-rung ladders; Golovach–Stamoulis–Thilikos
   Corollary 1 (`GST2022`) at middle-belt width 5; and KNTW Lemma 2.4
-  (`KNTWbdtw`) with cyclic rail adjacency.
+  (`KNTWbdtw`) with cyclic rail adjacency. (Liu–Thomas Theorems 5.2 and 5.8,
+  cited in prose Lemma 3.7, are discharged instead by `GraphMinor`'s verified
+  GM XIV (7.8) and GM XII (3.2) / (1.1).)
 
 ## `GraphMinor` dependency profile
 
