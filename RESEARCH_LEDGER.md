@@ -27,7 +27,7 @@ literature results as hypotheses. The six-colour target `HC_7` and T44 are not p
 
 Norin–Totschnig Conjecture 21
 has a [complete 16-page manuscript](paper/k7minus-six-colour/main.pdf)
-([arXiv:2612.04223](https://arxiv.org/abs/2612.04223) · [Zenodo V2](https://doi.org/10.5281/zenodo.24751389)) with separate
+([arXiv:2612.04223](https://arxiv.org/abs/2612.04223) · [Zenodo v3](https://doi.org/10.5281/zenodo.24781664)) with separate
 hash-pinned internal audits and a **100% Lean 4 formalisation** (`85` modules,
 `0` `sorry`s, `0` custom axioms): every finite `K_7^-`-minor-free graph is
 six-colourable, every 4-bilight graph with `e >= 4n - 7` (`n >= 3`) contains
@@ -40,7 +40,8 @@ The Norin–Thomas large-graph structural theorem at `t = 7` (every
 seven-connected `K_7`-minor-free graph on at least `N_7` vertices is two-apex,
 with its degree-8 finiteness, Hadwiger `t = 7` finite-order, and sharp
 `5n - 15` extremal corollaries) has a
-[complete 44-page manuscript](paper/k7-seven-connected-two-apex/main.pdf) with
+[complete 44-page manuscript](paper/k7-seven-connected-two-apex/main.pdf)
+([arXiv:2612.07532](https://arxiv.org/abs/2612.07532)) with
 six figures, a separate hash-pinned internal audit and a **complete,
 unconditional Lean 4 (v4.35.0) formalisation**. The five declarations in
 `Paper2.Integration` (`theorem_1_1`, `corollary_1_2`, `corollary_1_2_strong`,
@@ -344,13 +345,14 @@ refute the triangle-free and canonical two-copy sufficiency proposals.
   [Every graph with no K7-minus minor is six-colourable](paper/k7minus-six-colour/main.pdf)
   (16 A4 pages, 2 December 2026) ·
   [arXiv:2612.04223](https://arxiv.org/abs/2612.04223) ·
-  [Zenodo V2 DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) ·
+  [Zenodo v3 DOI: 10.5281/zenodo.24781664](https://doi.org/10.5281/zenodo.24781664) ·
   [LaTeX source](paper/k7minus-six-colour/main.tex) ·
   [Manuscript audit](paper/k7minus-six-colour/main_audit.md) ·
   [Lean 4 companion](paper/k7minus-six-colour/lean/README.md).
 - **Independent specialist paper:**
   [A matroid proof of bipartite contractibility](paper/bipartite-contractibility/main.pdf)
   (6 A4 pages, rewritten in British-English journal prose on 2 December 2026) ·
+  [Zenodo DOI: 10.5281/zenodo.24784253](https://doi.org/10.5281/zenodo.24784253) ·
   [LaTeX source](paper/bipartite-contractibility/main.tex) ·
   [Manuscript audit](paper/bipartite-contractibility/main_audit.md) ·
   [Scope review](paper/bipartite-contractibility/citation_novelty_review.md).

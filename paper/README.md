@@ -45,7 +45,7 @@ independently. The six-colour question remains open.
 
 [Every graph with no K7-minus minor is six-colourable](k7minus-six-colour/main.pdf)
 ([arXiv:2612.04223](https://arxiv.org/abs/2612.04223) ·
-[Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389)),
+[Zenodo DOI: 10.5281/zenodo.24781664](https://doi.org/10.5281/zenodo.24781664)),
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
 [separate manuscript audit](k7minus-six-colour/main_audit.md) and
 [build and verification instructions](k7minus-six-colour/README.md).
@@ -75,7 +75,7 @@ under `--trust=0`, including the Four Colour Theorem via `FourColorPlanarity`).
 
 | Manuscript | Contents | Review and supporting material |
 |---|---|---|
-| **1. [A matroid proof of bipartite contractibility](bipartite-contractibility/main.pdf)** · [source](bipartite-contractibility/main.tex) | Universal fully rooted bipartite contractibility; sharp intrinsic radius two for scheme paths of at most three edges; precise flow corollary. Rewritten into 6-page journal prose on 2 December 2026. | [Manuscript audit](bipartite-contractibility/main_audit.md) · [scope review](bipartite-contractibility/citation_novelty_review.md). The scope review records the earlier revision; the manuscript audit records the 2 December prose rewrite and historical GREEN reviews. |
+| **1. [A matroid proof of bipartite contractibility](bipartite-contractibility/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24784253](https://doi.org/10.5281/zenodo.24784253) · [source](bipartite-contractibility/main.tex) | Universal fully rooted bipartite contractibility; sharp intrinsic radius two for scheme paths of at most three edges; precise flow corollary. Rewritten into 6-page journal prose on 2 December 2026. | [Manuscript audit](bipartite-contractibility/main_audit.md) · [scope review](bipartite-contractibility/citation_novelty_review.md). The scope review records the earlier revision; the manuscript audit records the 2 December prose rewrite and historical GREEN reviews. |
 | **2. [Paired clique minors from connected regions](paired-clique-regions/main.pdf)** · [source](paired-clique-regions/main.tex) *(parked)* | Arbitrary terminal-set size; one-sided theorem; two-sided linkage equivalence; sharp region requirement and polynomial construction. Parked — no rewrite or submission planned. | [Manuscript audit](paired-clique-regions/main_audit.md) · [focused originality assessment](paired-clique-regions/citation_novelty_review.md). |
 
 These are separate contributions: the new C21 proof neither invokes nor
