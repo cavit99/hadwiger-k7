@@ -33,6 +33,10 @@ Selected audited inputs:
   and [codegree and rooted density](../results/hc7_edge_shore_codegree_density.md).
   Among ranks `(1,2)` and `(2,2)`, a five-chromatic edge deletion survives
   only at `(1,2)` and minimum degree seven or eight.
+- [Seven-vertex cuts in `7`-contraction-critical graphs](../paper/seven-cuts-k7/main.pdf)
+  ([Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435) ·
+  [Lean 4.35 & RUP guide](../paper/seven-cuts-k7/README.md)).
+  Every seven-cut in a `7`-contraction-critical graph leaves two components, one a single vertex of degree seven — forcing `8`-connectivity whenever `δ(G)≥8` and giving the exact edge-contraction `7`-connectivity criterion (superseding the earlier component-only reductions below).
 - [Seven-cut structure and disk-side extension](../results/hc7_seven_cut_components.md).
   Each cut leaves exactly two components. A nonsingleton disk side at nonadjacent roots gives a colouring.
 - [Bipartite-component exclusion](../results/hc7_seven_cut_bipartite_components.md)

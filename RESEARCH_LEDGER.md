@@ -1,16 +1,33 @@
 # Hadwiger `K_7` research ledger
 
-**Last updated:** 12 December 2026. This is the sole authority for current
+**Last updated:** 18 December 2026. This is the sole authority for current
 research status. Internal audits are not external peer review.
 
-**Standing.** The [seven-colour preprint](paper/k7-seven-colour/main.pdf)
+**Standing.** The [seven-vertex cuts preprint](paper/seven-cuts-k7/main.pdf)
+([Zenodo v1](https://doi.org/10.5281/zenodo.25396435)) proves that every
+seven-vertex cut in a `7`-contraction-critical graph leaves two components, one
+of which is a single vertex of degree seven (refining Mader's `7`-connectivity
+theorem at the sharp `k = 7` boundary beside Yu's `8`-connectivity for
+`k >= 8`), yielding `8`-connectivity whenever `delta(G) >= 8`, the exact
+edge-contraction `7`-connectivity characterisation, and the separating-set
+bound `alpha(G[T]) <= |T| - 4` for `k >= 7`. The Section 6 finite check replays
+all 103 RUP certificates and 7 minor-model checks in ~17 seconds via
+[supplement/check.py](paper/seven-cuts-k7/supplement/check.py), and the
+[Lean 4.35 formalisation](paper/seven-cuts-k7/README.md) (`1,429` modules,
+`0` `sorry`s, independently kernel-replayed via `leanchecker --fresh` under
+`[propext, Classical.choice, Quot.sound]`) verifies the main theorem, both
+connectivity corollaries and the palette bound conditional on explicit cited
+external theorems.
+
+The [seven-colour preprint](paper/k7-seven-colour/main.pdf)
+([Zenodo v1](https://doi.org/10.5281/zenodo.25137601))
 proves seven-colourability at every order under exclusion of a `K_7` minor.
 Its [Lean proof](paper/k7-seven-colour/lean/SevenColour.lean) takes seven
 literature results as hypotheses. The six-colour target `HC_7` and T44 are not proved.
 
 Norin–Totschnig Conjecture 21
 has a [complete 16-page manuscript](paper/k7minus-six-colour/main.pdf)
-([Zenodo V2](https://doi.org/10.5281/zenodo.24751389)) with separate
+([arXiv:2612.04223](https://arxiv.org/abs/2612.04223) · [Zenodo V2](https://doi.org/10.5281/zenodo.24751389)) with separate
 hash-pinned internal audits and a **100% Lean 4 formalisation** (`85` modules,
 `0` `sorry`s, `0` custom axioms): every finite `K_7^-`-minor-free graph is
 six-colourable, every 4-bilight graph with `e >= 4n - 7` (`n >= 3`) contains
@@ -191,11 +208,11 @@ apices on `N_1` and `N_2`):
      hosts (Corollary 5), and **Full Norin–Thomas for `K_7`**: every
      seven-connected `K_7`-minor-free graph on at least
      `N_7 = N_0(max{1, 3 Theta - 1})` vertices is two-apex planar (Corollary 6).
-     The [Lean 4 formalisation of Section 5](paper/k7-seven-connected-two-apex/lean/README.md)
-     proves both cylinder implications and discharges the bounded-treewidth
-     theorem at `N_0(w)` unconditionally. The integrated axiom audit finds
-     only standard Lean axioms. The Lean assembly of Theorem 1.1 still
-     takes the high-tangle conclusion as a premise.
+     The [Lean 4.35 formalisation](paper/k7-seven-connected-two-apex/lean/README.md)
+     verifies Theorem 1.1 and all three corollaries unconditionally with zero
+     external theorem premises (including the Four Colour Theorem via
+     `FourColorPlanarity`, across 34,945 audited first-party declarations under
+     `--trust=0` and `leanchecker`).
    - [High-order tangles in seven-connected `K_7`-minor-free graphs](results/hc7_high_order_tangle_two_apex.md)
      ([GREEN audit](results/hc7_high_order_tangle_two_apex_audit.md),
      [collar verifier](active/experiments/hc7_concentrated_probe/verify_collar.py),
@@ -239,7 +256,7 @@ apices on `N_1` and `N_2`):
 | [Two-root Kempe minimum](barriers/hc7_two_root_kempe_minimum.md) & [fixed-class edge barrier](barriers/hc7_fixed_edge_colour_class.md) | Audited 34- and 36-vertex barriers ruling out one-step Kempe / fixed-quotient-class shortcuts. |
 | [Complement separators & edge contractions](results/hc7_stable_set_join_reduction.md) | Audited written proof: independent deletions and contracted-edge colour-class deletions leave connected complement; above rank `(1,1)` the complement is three-connected. |
 | [Spanning shore structure](results/hc7_spanning_deficient_shores.md) | Audited written proofs ([distinct rows](results/hc7_distinct_interior_rows.md), [short-interior linear forest](results/hc7_short_interior_linear_forest.md), [gated row path](results/hc7_gated_row_spine.md), [edge-shore rank change](results/hc7_edge_shore_three_connections.md), [codegree & density](results/hc7_edge_shore_codegree_density.md)). Forces induced-path shores, distinct fifth rows, and at `δ≥9` at most one codegree-`≥5` pair (necessarily a nonedge). |
-| [Seven-cut component structure](results/hc7_seven_cut_components.md) | Audited written proofs ([trees](results/hc7_seven_cut_tree_components.md), [bipartite](results/hc7_seven_cut_bipartite_components.md), [triangle-free odd cycle](results/hc7_seven_cut_triangle_free_odd_cycle.md)). Every seven-cut leaves exactly two components, and every nonsingleton component contains a triangle. |
+| [Seven-vertex cuts in `7`-contraction-critical graphs](paper/seven-cuts-k7/main.pdf) & [earlier component structure](results/hc7_seven_cut_components.md) | Complete theorem ([Zenodo v1](https://doi.org/10.5281/zenodo.25396435), [Section 6 RUP supplement](paper/seven-cuts-k7/supplement/README.md), [Lean 4.35 guide](paper/seven-cuts-k7/README.md)) superseding the earlier component-only reductions ([trees](results/hc7_seven_cut_tree_components.md), [bipartite](results/hc7_seven_cut_bipartite_components.md), [triangle-free odd cycle](results/hc7_seven_cut_triangle_free_odd_cycle.md)): every seven-cut in a `7`-contraction-critical graph leaves two components, one of which is a single vertex of degree seven, forcing `8`-connectivity whenever `delta(G) >= 8` and giving the exact edge-contraction `7`-connectivity criterion. |
 | [Dense singleton core](barriers/hc7_dense_singleton_core.md) & [prescribed singleton pivot](barriers/hc7_edge_shore_prescribed_pivot.md) | Explicit 40- and 34-vertex barriers with finite checks. |
 
 ## Completed theorems
@@ -288,6 +305,21 @@ refute the triangle-free and canonical two-copy sufficiency proposals.
 
 ## Manuscript status
 
+- **Principal paper, written proof with RUP supplement and Lean 4.35 formalisation.**
+  [Seven-vertex cuts in 7-contraction-critical graphs](paper/seven-cuts-k7/main.pdf)
+  (37 A4 pages, 18 December 2026) ·
+  [Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435) ·
+  [source](paper/seven-cuts-k7/main.tex) ·
+  [checksums](paper/seven-cuts-k7/SHA256SUMS) ·
+  [verification guide](paper/seven-cuts-k7/README.md) ·
+  [supplement receipt](paper/seven-cuts-k7/logs/supplement-check.txt) ·
+  [Lean fresh replay receipt](paper/seven-cuts-k7/logs/PaperFourMain.fresh.replay).
+  `supplement/check.py` replays all 103 RUP certificates and 7 minor-model
+  checks in ~17 seconds. The Lean 4.35 closure (`1,429` modules, `0` `sorry`s,
+  standard axioms `[propext, Classical.choice, Quot.sound]` only) is
+  independently kernel-replayed via `leanchecker --fresh` conditional on the
+  explicit cited external theorems listed in `README.md`. A separate manuscript
+  audit of this exact PDF is outstanding.
 - **Principal paper, written proof with a finite enumeration.**
   [Every graph with no K7 minor is seven-colourable](paper/k7-seven-colour/main.pdf)
   (19 A4 pages, 12 December 2026) ·
@@ -301,14 +333,17 @@ refute the triangle-free and canonical two-copy sufficiency proposals.
   `propext`, `Classical.choice` and `Quot.sound` as kernel axioms.
   The seven explicit premises remain external. A separate manuscript
   audit of this exact PDF is outstanding.
-- **Principal paper, structural theorem.**
+- **Principal paper, structural theorem with unconditional Lean 4.35 formalisation.**
   [Large seven-connected graphs with no K7 minor are two-apex](paper/k7-seven-connected-two-apex/main.pdf)
-  · [manuscript audit](paper/k7-seven-connected-two-apex/main_audit.md)
-  · [unconditional Lean guide](paper/k7-seven-connected-two-apex/lean/README.md).
-
-- **Principal paper (ready for arXiv `math.CO` and journal submission):**
+  (44 A4 pages, six figures, 4 December 2026) ·
+  [arXiv:2612.07532](https://arxiv.org/abs/2612.07532) ·
+  [LaTeX source](paper/k7-seven-connected-two-apex/main.tex) ·
+  [manuscript audit](paper/k7-seven-connected-two-apex/main_audit.md) ·
+  [unconditional Lean guide](paper/k7-seven-connected-two-apex/lean/README.md).
+- **Principal paper, computation-free proof and Lean 4 companion.**
   [Every graph with no K7-minus minor is six-colourable](paper/k7minus-six-colour/main.pdf)
   (16 A4 pages, 2 December 2026) ·
+  [arXiv:2612.04223](https://arxiv.org/abs/2612.04223) ·
   [Zenodo V2 DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) ·
   [LaTeX source](paper/k7minus-six-colour/main.tex) ·
   [Manuscript audit](paper/k7minus-six-colour/main_audit.md) ·

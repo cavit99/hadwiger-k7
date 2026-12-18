@@ -10,7 +10,7 @@ The Section 6 disjoint-triple elimination has an independently replayable RUP + 
 
 [Read the paper](main.pdf) · [Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435) · [LaTeX source](main.tex) · [Main Lean theorem](lean/Section6Pilot/PaperFourMain.lean) · [Lean replay receipt](logs/PaperFourMain.fresh.replay) · [Supplement receipt](logs/supplement-check.txt)
 
-From the repository root, run `cd paper/seven-cuts-k7`.
+From the repository root, run `cd paper/seven-cuts-k7`. The [verification ZIP on Zenodo](https://zenodo.org/records/25396435/files/seven-cuts-k7-verification.zip) bundles the same manuscript source, RUP supplement, Lean 4.35 closure, and replay receipts. See also the [research ledger](../../RESEARCH_LEDGER.md).
 
 ### 1. Replay the Section 6 RUP + minor-model supplement (~17 s)
 

@@ -43,7 +43,9 @@ The proof includes an enumeration of 44 neighbourhoods. Lean checks the
 deduction from seven cited theorems, and Python checks the finite certificate
 independently. The six-colour question remains open.
 
-[Every graph with no K7-minus minor is six-colourable](k7minus-six-colour/main.pdf),
+[Every graph with no K7-minus minor is six-colourable](k7minus-six-colour/main.pdf)
+([arXiv:2612.04223](https://arxiv.org/abs/2612.04223) ·
+[Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389)),
 by Cavit Erginsoy, with [source](k7minus-six-colour/main.tex),
 [separate manuscript audit](k7minus-six-colour/main_audit.md) and
 [build and verification instructions](k7minus-six-colour/README.md).

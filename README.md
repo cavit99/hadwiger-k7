@@ -1,13 +1,13 @@
 # Graphs with No K₇ or K₇⁻ Minor and Hadwiger's Conjecture at t = 7
 
-Research on graph-minor structure, six- and seven-colourability, and extremal edge bounds for graphs excluding $K_7$ or $K_7^-$ as a minor, by Cavit Erginsoy.
+Research on graph-minor structure, contraction-critical connectivity, six- and seven-colourability, and extremal edge bounds for graphs excluding $K_7$ or $K_7^-$ as a minor, by Cavit Erginsoy.
 
 **Principal papers**
 
 - **[Seven-vertex cuts in $7$-contraction-critical graphs (PDF)](paper/seven-cuts-k7/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435) · [LaTeX source](paper/seven-cuts-k7/main.tex) · [RUP supplement & Lean 4 guide](paper/seven-cuts-k7/README.md) · [Main Lean theorem](paper/seven-cuts-k7/lean/Section6Pilot/PaperFourMain.lean)
 - **[Every graph with no $K_7$ minor is seven-colourable (PDF)](paper/k7-seven-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601) · [LaTeX source](paper/k7-seven-colour/main.tex) · [Finite check and Lean 4 guide](paper/k7-seven-colour/README.md) · [Theorem and hypotheses](paper/k7-seven-colour/lean/SevenColour.lean)
 - **[Large seven-connected graphs with no $K_7$ minor are two-apex (PDF)](paper/k7-seven-connected-two-apex/main.pdf)** · [arXiv:2612.07532](https://arxiv.org/abs/2612.07532) · [LaTeX Source](paper/k7-seven-connected-two-apex/main.tex) · [Internal Audit](paper/k7-seven-connected-two-apex/main_audit.md) · [Lean 4 Verification Guide](paper/k7-seven-connected-two-apex/lean/README.md)
-- **[Every graph with no $K_7^-$ minor is six-colourable (PDF)](paper/k7minus-six-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md)
+- **[Every graph with no $K_7^-$ minor is six-colourable (PDF)](paper/k7minus-six-colour/main.pdf)** · [arXiv:2612.04223](https://arxiv.org/abs/2612.04223) · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md)
 
 [All Manuscripts](paper/README.md) · [Research Ledger](RESEARCH_LEDGER.md)
 
@@ -84,4 +84,4 @@ uv run python3 tools/research_index.py report
 
 ## Licence
 
-[MIT](LICENSE) applies to the code. See the [seven-colour preprint](paper/k7-seven-colour/README.md#manuscript-and-provenance) for the scope of CC BY 4.0 in that directory.
+[MIT](LICENSE) applies to the code. See the [seven-vertex cuts preprint](paper/seven-cuts-k7/README.md#manuscript-licences--checksums) and the [seven-colour preprint](paper/k7-seven-colour/README.md#manuscript-and-provenance) for the scope of CC BY 4.0 in those directories.
