@@ -6,7 +6,7 @@ the [results map](../results/README.md) covers the larger proof library.
 All manuscripts are drafts. Internal audits establish neither external
 acceptance nor publication priority.
 
-The collection has three principal papers, two independent specialist papers
+The collection has four principal papers, two independent specialist papers
 and three preserved precursors.
 
 The [7 October external research review](../archive/openai_math_review_2026-10-07/README.md)
@@ -16,6 +16,22 @@ in this collection. They are external contributions; this documentation
 update does not revise the manuscripts or extend their audit coverage.
 
 ## Principal papers
+
+[Seven-vertex cuts in 7-contraction-critical graphs](seven-cuts-k7/main.pdf)
+([Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435)),
+by Cavit Erginsoy, with [source](seven-cuts-k7/main.tex),
+[verification guide](seven-cuts-k7/README.md),
+[Section 6 RUP supplement](seven-cuts-k7/supplement/README.md) and
+[Lean fresh replay receipt](seven-cuts-k7/logs/PaperFourMain.fresh.replay).
+The 37-page preprint proves that every seven-vertex cut in a
+$7$-contraction-critical graph isolates a single vertex of degree seven,
+resolving the $k=7$ boundary case left by $8$-connectivity for $k \ge 8$, with
+immediate corollaries on $\delta \ge 8$ $8$-connectivity, $7$-connectivity
+preservation under edge contraction, and $\alpha(G[T]) \le |T| - 4$ for cuts of
+size at most $k \ge 7$. The Section 6 finite check replays in ~17 seconds via
+`supplement/check.py`, and Lean 4.35 (`1,429` modules, `leanchecker --fresh`
+verified) proves the main theorem, both corollaries, and the palette bound
+conditional on explicit cited literature premises.
 
 [Every graph with no K7 minor is seven-colourable](k7-seven-colour/main.pdf)
 ([Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601)),

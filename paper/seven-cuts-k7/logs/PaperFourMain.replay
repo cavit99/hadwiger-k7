@@ -1,0 +1,4 @@
+'Section6Pilot.PaperFourMain.paper4_seven_cut_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Section6Pilot.PaperFourMain.paper4_both_corollaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Section6Pilot.PaperFourMain
+PASS

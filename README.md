@@ -4,6 +4,7 @@ Research on graph-minor structure, six- and seven-colourability, and extremal ed
 
 **Principal papers**
 
+- **[Seven-vertex cuts in $7$-contraction-critical graphs (PDF)](paper/seven-cuts-k7/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.25396435](https://doi.org/10.5281/zenodo.25396435) · [LaTeX source](paper/seven-cuts-k7/main.tex) · [RUP supplement & Lean 4 guide](paper/seven-cuts-k7/README.md) · [Main Lean theorem](paper/seven-cuts-k7/lean/Section6Pilot/PaperFourMain.lean)
 - **[Every graph with no $K_7$ minor is seven-colourable (PDF)](paper/k7-seven-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.25137601](https://doi.org/10.5281/zenodo.25137601) · [LaTeX source](paper/k7-seven-colour/main.tex) · [Finite check and Lean 4 guide](paper/k7-seven-colour/README.md) · [Theorem and hypotheses](paper/k7-seven-colour/lean/SevenColour.lean)
 - **[Large seven-connected graphs with no $K_7$ minor are two-apex (PDF)](paper/k7-seven-connected-two-apex/main.pdf)** · [arXiv:2612.07532](https://arxiv.org/abs/2612.07532) · [LaTeX Source](paper/k7-seven-connected-two-apex/main.tex) · [Internal Audit](paper/k7-seven-connected-two-apex/main_audit.md) · [Lean 4 Verification Guide](paper/k7-seven-connected-two-apex/lean/README.md)
 - **[Every graph with no $K_7^-$ minor is six-colourable (PDF)](paper/k7minus-six-colour/main.pdf)** · [Zenodo DOI: 10.5281/zenodo.24751389](https://doi.org/10.5281/zenodo.24751389) · [LaTeX Source](paper/k7minus-six-colour/main.tex) · [Internal Audit](paper/k7minus-six-colour/main_audit.md) · [Lean 4 Companion](paper/k7minus-six-colour/lean/README.md)
@@ -12,7 +13,13 @@ Research on graph-minor structure, six- and seven-colourability, and extremal ed
 
 ## Principal Results
 
-The seven-colour proof includes a finite enumeration. The two earlier manuscripts have computation-free proofs and separate internal audits. The Lean companions differ in which external theorems they assume. Internal checks do not constitute external peer review.
+The seven-cut and seven-colour proofs include finite computer-assisted checks alongside Lean 4 formalisations. The two earlier manuscripts have computation-free proofs and separate internal audits. The Lean companions differ in which external theorems they assume. Internal checks do not constitute external peer review.
+
+### Seven-vertex cuts in $7$-contraction-critical graphs
+
+The [37-page preprint](paper/seven-cuts-k7/main.pdf) refines Mader's $7$-connectivity theorem at the sharp boundary $k = 7$ (resolving the sole remaining case beside $8$-connectivity for $k \ge 8$): every seven-vertex cut in a $7$-contraction-critical graph leaves two components, one of which is a single vertex of degree seven. Consequently, every $7$-contraction-critical graph with $\delta(G) \ge 8$ is $8$-connected, and in the non-complete case contracting an edge preserves $7$-connectivity if and only if its ends have no common neighbour of degree seven. We also prove that for $k \ge 7$, every separating set $T$ of size at most $k$ satisfies $\alpha(G[T]) \le |T| - 4$.
+
+**Formal verification.** The [Section 6 supplement](paper/seven-cuts-k7/supplement/README.md) replays all 103 RUP certificates and 7 minor-model checks in ~17 seconds in Python. The [Lean 4.35 formalisation](paper/seven-cuts-k7/README.md) (`1,429` modules, zero `sorry`s, standard axioms only) verifies Theorem 1.1, both connectivity corollaries, and the palette bound conditional on explicit cited external theorems, independently kernel-replayed via `leanchecker --fresh`.
 
 ### Seven colours at every order
 

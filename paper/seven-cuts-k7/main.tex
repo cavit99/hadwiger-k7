@@ -1,0 +1,3037 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[margin=1in,bottom=0.94in]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Kminus}{K_7^{-}}
+
+\title{Seven-vertex cuts in $7$-contraction-critical graphs}
+\author{Cavit Erginsoy}
+\address{Independent researcher}
+\email{cavit@erginsoy.com}
+\date{18 December 2026}
+\subjclass[2020]{05C15, 05C40, 05C83}
+\keywords{Hadwiger's conjecture, contraction-critical graphs, graph minors, vertex cuts, Kempe chains, rooted minors}
+\hypersetup{pdftitle={Seven-vertex cuts in 7-contraction-critical graphs},pdfauthor={Cavit Erginsoy}}
+
+\begin{document}
+\raggedbottom
+
+\begin{abstract}
+A graph is $k$-contraction-critical if it has chromatic number $k$ and every
+proper minor is $(k-1)$-colourable. Refining Mader's connectivity theorem for
+$k=7$ and resolving the sole boundary case left by $8$-connectivity for
+$k\ge 8$, we prove that every seven-vertex cut in a $7$-contraction-critical
+graph leaves two components, one of which is a single vertex of degree seven.
+Consequently, every such graph of minimum degree at least eight is
+$8$-connected, and in the non-complete case contracting an edge preserves
+$7$-connectivity exactly when its ends have no common neighbour of degree seven.
+The proof compares the partitions of a cut induced by six-colourings of its two
+sides. For a cut isolating no vertex, Kempe interchanges and a finite
+computer-assisted check exclude a stable triple, whereas rooted minors force
+one. We also prove that for $k\geq7$ every separating set $T$ of size at most
+$k$ in a $k$-contraction-critical graph $G$ satisfies $\alpha(G[T])\leq|T|-4$.
+The main theorem and its connectivity corollaries have also been formally
+verified in Lean~4 conditional on the cited external results.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+All graphs are finite and simple. Hadwiger's conjecture asserts that every
+graph with no $K_t$ minor is $(t-1)$-colourable. It holds for $t\le 6$ by
+results culminating in the theorem of Robertson, Seymour and
+Thomas~\cite{RST1993}. There are counterexamples of independence number two
+for arbitrarily large $t$~\cite{OpenAI2026}. The case $t=7$ remains open.
+Any counterexample for $t=7$ has independence number at least
+three~\cite[Remark~1.7]{Bosse2019}.
+
+Several recent results concern this first open case. Deleting two incident
+edges, two disjoint edges or a single edge from $K_7$ gives $K_7^\vee$,
+$K_7^{=}$ or $\Kminus$, respectively. Excluding any one of these graphs as a
+minor suffices for six-colourability~\cite{NT2025,DNR2026,Erginsoy2026a,KS2026}.
+Every sufficiently large $7$-connected graph with no $K_7$ minor is two-apex,
+that is, deleting at most two vertices makes it planar~\cite{Erginsoy2026b}.
+For general $K_7$-minor-free graphs, the seven-colour bound in the recent
+preprints~\cite{DNT2026,Erginsoy2026c,Uyar2026} improves the eight-colour bound of Albar
+and Gon{\c c}alves~\cite{AG2018} and Rolek and Song~\cite{RS2017} and answers
+a question of Rolek, Song and Thomas~\cite{RST2023}.
+
+A graph $G$ is \emph{$k$-contraction-critical} if $\chi(G)=k$ and every proper
+minor of $G$ is $(k-1)$-colourable. Every minor-minimal counterexample to
+Hadwiger's conjecture at $t=7$ is $7$-contraction-critical (by deleting a
+vertex and giving it a seventh colour) and excludes $K_7$ as a minor.
+Mader~\cite{Mader1968} proved that every non-complete $k$-contraction-critical
+graph is $7$-connected for $k\ge 7$. Lafferty, Liu, Rolek and
+Yu~\cite{LLRY2025} established $8$-connectivity for $k\ge 17$, and
+Yu~\cite{Yu2026} recently extended $8$-connectivity to all $k\ge 8$.
+The boundary case $k=7$ is qualitatively different: for $k\ge 8$ a
+$(k-1)$-colouring has at least seven colours and can colour a $7$-cut
+injectively (and $\delta(G)\ge k\ge 8$ rules out degree-seven vertices),
+whereas for $k=7$ only six colours are available for seven cut vertices,
+forcing a colour collision on every $7$-cut and permitting genuine
+degree-seven neighbourhoods. For $t=6$, a key step in the proof of Robertson,
+Seymour and Thomas~\cite[Step~2]{RST1993} is that in a non-apex minimal
+counterexample every six-vertex cut isolates a vertex of degree six. We prove
+the analogous theorem for $k=7$; together with Yu~\cite{Yu2026}, this completes
+the classification of $7$-cuts in $k$-contraction-critical graphs for all
+$k\ge 7$ and establishes $8$-connectivity whenever $\delta(G)\ge 8$.
+
+Throughout, a \emph{separating set} (or \emph{cut}) of a graph $G$ is a subset
+$T\subseteq V(G)$ such that $G-T$ has at least two connected components; a
+\emph{$7$-cut} is a separating set of size seven, and a $7$-cut $T$ is
+\emph{nontrivial} if no component of $G-T$ consists of a single vertex.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a $7$-contraction-critical graph, and let $T\subseteq V(G)$ be a set
+of seven vertices such that $G-T$ has at least two components. Then some
+component of $G-T$ consists of a single vertex, whose neighbourhood is $T$.
+\end{theorem}
+
+Combined with Proposition~\ref{prop:components} (which shows that $G-T$ has
+exactly two components), Theorem~\ref{thm:main} implies that in a non-complete
+$7$-contraction-critical graph $G$, the map $v\mapsto N_G(v)$ is a bijection
+between vertices of degree seven and $7$-cuts of $G$ (since $|V(G)|\ge 9$ and
+two distinct nonadjacent vertices with the same neighbourhood would allow a
+$6$-colouring of $G-v$ to extend to $G$). Two connectivity consequences also
+follow.
+
+\begin{corollary}\label{cor:8conn}
+Every $7$-contraction-critical graph of minimum degree at least eight is
+$8$-connected.
+\end{corollary}
+
+\begin{corollary}\label{cor:contraction}
+Let $G$ be a non-complete $7$-contraction-critical graph and let $xy\in E(G)$.
+Then $G/xy$ is $7$-connected if and only if $x$ and $y$ have no common neighbour
+of degree seven.
+\end{corollary}
+
+We also extend Mader's bound on the independence number of a separating
+set from $|T|\le k-1$ to $|T|\le k$ for $k\ge 7$. See Lafferty, Liu, Rolek
+and Yu~\cite[Theorems~1.5 and~1.6]{LLRY2025} for the earlier bound and a
+generalisation.
+
+\begin{theorem}\label{thm:palette}
+Let $k\ge 7$ and let $G$ be a $k$-contraction-critical graph. If $T\subseteq
+V(G)$ is a separating set with $|T|\le k$, then $\alpha(G[T])\le |T|-4$.
+\end{theorem}
+
+\subsection*{Structure of the proof}
+Suppose that a nontrivial $7$-cut $T$ exists. Section~\ref{sec:prelim}
+shows that $G-T$ has exactly two components, each of order at least three
+and with neighbourhood $T$. The proof then divides into two independent
+arguments. Both use the component and disk results of Section~\ref{sec:prelim},
+in particular the construction of two adjacent connected sets with prescribed
+neighbours in $T$.
+
+\smallskip
+\noindent\emph{I. Excluding a stable triple.}
+Section~\ref{sec:palette} proves Theorem~\ref{thm:palette} by simultaneous
+Kempe interchanges, giving $\alpha(G[T])\le 3$.
+Section~\ref{sec:kempe} studies colourings in which a given stable triple
+is a colour class on $T$. When the triples intersect pairwise, we mark a
+triple on a side if the other four vertices cannot receive four distinct
+colours in such a colouring. Section~\ref{sec:intersecting} follows these
+marks from one triple to another and rules out all possible configurations.
+When two triples are disjoint, we keep track of the partitions that extend
+to each side. These two families must be disjoint, since a common partition
+would allow the colourings to be combined. Interchanges constrain each family;
+contractions through one side force partitions on the other.
+Section~\ref{sec:disjoint} reduces the incompatibility of these requirements
+to a finite check with independently replayable certificates. Thus
+$\alpha(G[T])=2$ (Corollary~\ref{cor:half1}).
+
+\smallskip
+\noindent\emph{II. Forcing a stable triple.}
+Starting afresh with $\alpha(G[T])=2$, we study the triangle-free complement
+$F=\overline{G[T]}$. Section~\ref{sec:dense-tools} bounds the number of
+failed linkages beside a clique and relates matchings in $F$ to colourings
+of the two sides. Section~\ref{sec:special} uses these results and rooted
+minors to exclude specific cuts. Section~\ref{sec:classification} completes
+the classification and proves that $T$ must contain a stable triple
+(Proposition~\ref{prop:half2}). The contradiction proves
+Theorem~\ref{thm:main}. This dense-cut classification can be checked by hand, and the
+proof uses the Four Colour Theorem~\cite{RSST1997}. Theorem~\ref{thm:main} and
+Corollaries~\ref{cor:8conn} and~\ref{cor:contraction} have also been formally
+verified in Lean~4 conditional on the cited external theorems (see the Data and
+code availability section).
+
+\section{Components and disk reductions}\label{sec:prelim}
+% ============================================================================
+
+Throughout this section let $G$ be a $7$-contraction-critical graph and let
+$T\subseteq V(G)$ be a $7$-cut, so $|T|=7$ and $G-T$ has at least two components. Then $|V(G)|\ge 9$
+and $G$ is non-complete. By Mader's connectivity theorem~\cite[Satz~6]{Mader1968},
+$G$ is $7$-connected; in particular, every component $C$ of $G-T$ satisfies
+$N_G(C)=T$ (a smaller neighbourhood would separate it from another component), and $G$ contains no $K_7$ minor (any such minor would be
+proper and $7$-chromatic). Conversely, any minor-minimal $K_7$-minor-free graph
+of chromatic number at least seven is $7$-contraction-critical.
+
+\subsection{Colouring and contraction conventions}
+We identify a subgraph with its vertex set in set operations. We call the
+vertices of $T$ \emph{terminals}. For a side $A$ (a nonempty proper union of
+components of $G-T$), write $A^+=G[A\cup T]$. A \emph{colouring of a side} $A$
+means a proper $6$-colouring of $A^+$. We denote colour partitions on $T$ by
+separating colour classes with slashes and concatenating vertices within a
+class (for example, $U/P/z/t$). A colour absent from $T$ is a \emph{spare}
+colour. A group of vertices is \emph{connected in a list of colours} if it lies
+in a single component of the subgraph of the chosen side induced by those
+colours. A \emph{switch} interchanges two colours on a whole component of their
+two-colour induced subgraph. Thus a $(1,2)$-component is a component of
+the subgraph induced by colours $1$ and $2$, and similarly for longer lists.
+We use \emph{stable} and \emph{independent} interchangeably.
+
+We say two disjoint sets \emph{touch} if an edge joins them. A vertex
+\emph{sees} a set if it has a neighbour there and \emph{misses} it otherwise.
+We use two facts about colourings throughout.
+\begin{itemize}
+  \item \emph{Gluing.} If colourings of two complementary sides $A^+$ and $B^+$
+  induce the same equality partition on $T$, permuting the six colour names on
+  one side yields a proper $6$-colouring of $G$, a contradiction.
+  \item \emph{Exact stable classes.} If $U\subseteq T$ is nonempty and
+  independent and $C$ is a component of $G-T$, contracting $C\cup U$ to a
+  single vertex produces a proper minor of $G$ (since $N_G(C)=T$, the
+  contracted set is connected and adjacent to every vertex of $T\setminus U$,
+  and no edge of $G[T]$ joins two vertices of $U$). Pulling back a
+  $6$-colouring of this minor to the complementary side makes $U$ an
+  \emph{exact} colour class on $T$, meaning all vertices of $U$ share a colour
+  avoided by $T\setminus U$.
+\end{itemize}
+More generally, in every contraction used to obtain a colouring from
+$A^+$ while retaining $B^+$, each
+contracted branch set meets $T$ in an independent set (possibly empty or a
+singleton), distinct branch sets are disjoint, and all original edges between
+distinct branch sets survive. Thus pulling back a $6$-colouring of the proper
+minor always yields a proper $6$-colouring of $B^+$.
+
+\subsection{Disk drawings and precolouring extensions}
+For a connected side $A$ and a subset $S\subseteq T$, let $A_S$ be the graph on
+$A\cup S$ retaining only the edges incident with $A$ (deleting all edges inside
+$S$). A \emph{disk drawing on $S$ through $A$} is a plane embedding of $A_S$
+with the vertices of $S$ on the boundary of a single face (the outer disk
+boundary). For a set $W\subseteq T$ partitioned into pairs we say that
+$A$ \emph{links} the pairs if $A_W$ contains pairwise vertex-disjoint paths,
+one joining each pair. A demand $ab\mid cd$ asks for a linkage of $ab$ and
+$cd$. A rooted minor on a set of terminals has disjoint connected branch
+sets, one containing each specified terminal. An edge of the minor requires
+an edge between the corresponding branch sets.
+
+\begin{lemma}[Two-paths disk reduction and extensions]\label{lem:disk-ext}
+Let $G$ be $7$-connected with every proper minor $6$-colourable, let $T$ be a
+$7$-cut, and let $C$ be a component of $G-T$.
+\begin{enumerate}
+  \item[\emph{(a)}] If $C$ fails to link two disjoint pairs partitioning
+  $W\subseteq T$ ($|W|=4$), then $C_W$ admits a disk drawing on $W$ in which
+  the two pairs alternate around the boundary.
+  \item[\emph{(b)}] \emph{(Five-colour extension.)} Any proper $5$-precolouring
+  of at most four vertices on the boundary of a disk drawing extends to the
+  whole disk using those five colours.
+  \item[\emph{(c)}] \emph{(Four-colour extension.)} Any proper $4$-precolouring
+  of at most three boundary vertices of a disk drawing, or of four boundary
+  vertices in which two consecutive vertices receive the same colour, extends
+  to the whole disk using those four colours.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), apply the Two Paths Theorem of Seymour~\cite{Seymour1980} and
+Thomassen~\cite{Thomassen1980} to $C_W$ in the web formulation of
+Fabila-Monroy and Wood~\cite[Lemma~2]{FMW2013}. Failure to link the pairs makes
+$C_W$ a spanning subgraph of a web bounded by the four terminals in alternating
+order, with any additional vertices attached behind triangles of the plane core.
+Any nonempty group of such additional vertices lies in $C$ and has at most
+three exits in its triangle plus the three vertices of $T\setminus W$,
+contradicting $7$-connectivity since another component of $G-T$ exists.
+Deleting the web's extra edges gives the disk drawing.
+
+For (c), if four vertices are precoloured with two consecutive vertices having
+the same colour, identify that pair along an arc in the outer face, reducing to
+at most three boundary vertices. Now identify any remaining equal-coloured
+terminals along the outer face (with at most three left, every pair is
+consecutive) and complete the distinct representatives to a clique there.
+Properness of the precolouring prevents loops, and parallel edges may be
+suppressed. The Four Colour Theorem~\cite{RSST1997} and a colour permutation
+give the desired extension.
+
+For (b), if no vertex is precoloured then the Four Colour Theorem suffices.
+Otherwise choose a colour $c$ appearing on the precoloured boundary set $W$
+($|W|\le 4$), and put $W_c=\{w\in W : \text{$w$ has colour $c$}\}$. Since the
+precolouring is proper, $W_c$ is an independent set, and the remaining at most
+three precoloured vertices in $W\setminus W_c$ lie on the outer face of the
+plane graph obtained by deleting $W_c$ and use only the four colours other than
+$c$. Extending to this reduced graph by (c) using those four colours and
+restoring every vertex of $W_c$ in colour $c$ yields the required $5$-colouring.
+\end{proof}
+
+\subsection{The component theorem}
+We next show that every $7$-cut leaves exactly two components, neither of
+order two.
+
+\begin{proposition}[Component theorem]\label{prop:components}
+Let $G$ be $7$-contraction-critical and let $T$ be a set of seven vertices
+such that $G-T$ has at least two components. Then $G-T$ has exactly two components, and neither
+component has order two.
+\end{proposition}
+
+\begin{proof}
+Write $C_1,\dots,C_m$ for the components of $G-T$; each has $N_G(C_i)=T$. We
+first exclude $m\ge 3$.
+
+\smallskip
+\noindent\emph{Case 1: $m\ge 3$ and $G[T]$ contains an independent triple $U$.}
+Put $W=T\setminus U$. If $G[W]$ is a split graph, partition $W$ into a clique
+and a nonempty independent set $P$ (moving one vertex from the clique if $W$ is
+a clique). For each $C_i$, contract two other components with $U$ and $P$
+respectively to colour $C_i^+$; both contracted classes are distinct from each
+other and from the residual clique, giving the same boundary partition on every
+side and gluing. Otherwise, every $4$-vertex graph that is not split is either
+$C_4$ or $2K_2$ (a triangle or an independent triple makes it split, as does
+$P_4$). Partition $W$ into two independent pairs $P,Q$ with an edge between
+them. If every $C_i$ links $P,Q$, then for each $C_i$ contract the two paths
+through a second component and contract a third component with $U$; this gives
+the common partition $U/P/Q$ on every side. Otherwise some $C_i$ fails to link
+$P,Q$, giving a disk drawing on $W$ by Lemma~\ref{lem:disk-ext}(a). Contract
+$C_i\cup U$ to $6$-colour $G-C_i$ so that $U$ receives colour~$6$ and $W$ uses
+colours $\{1,\dots,5\}$; Lemma~\ref{lem:disk-ext}(b) extends this colouring
+across $C_i$, contradicting $\chi(G)>6$.
+
+\smallskip
+\noindent\emph{Case 2: $m\ge 3$ and $\alpha(G[T])\le 2$.}
+Let $F=\overline{G[T]}$; then $F$ is triangle-free and every edge of $F$ is an
+independent pair in $G[T]$ touching every vertex outside it. If $G[T]$ contains
+a $K_4$ minor using at most five vertices, pick two unused vertices
+$u,v\in T$; appending $C_1\cup\{u\}$, $C_2\cup\{v\}$ and $C_3$ yields a $K_7$
+minor, impossible. Thus $\alpha(F)\le 3$ and $\Delta(F)\le 3$.
+
+We claim that $F$ contains a $4$-cycle. Suppose not. If $v\in T$ has three
+neighbours $L$ in $F$, then $L$ is independent in $F$, and each of the three
+vertices in $T\setminus(L\cup\{v\})$ has exactly one neighbour in $L$ (zero
+gives $\alpha(F)\ge 4$, two gives a $4$-cycle with $v$). Label each of these
+three vertices by its neighbour in $L$. Two vertices with distinct labels must
+be adjacent in $F$, or their edge in $G[T]$ together with the singletons of $L$
+forms a $5$-vertex $K_4$ minor in $G[T]$. Three distinct labels then force a
+triangle in $F$, one label gives degree four in $F$, and two labels force the
+two vertices sharing a label to have two common neighbours in $F$, a $4$-cycle.
+Thus $\Delta(F)\le 2$. Since a bipartite $7$-vertex graph has $\alpha\ge 4$,
+the only triangle- and $C_4$-free possibilities with $\alpha(F)\le 3$ are $C_7$
+and $C_5\sqcup K_2$. In $\overline{C_7}$ (labelled $0,\ldots,6$ cyclically),
+$\{0\},\{2\},\{4\},\{1,5\}$ is a $5$-vertex $K_4$ minor; in
+$\overline{C_5\sqcup K_2}$ (a $5$-cycle joined to nonadjacent $x,y$), two
+consecutive cycle vertices, $\{x\}$, and $\{y\}$ together with a third cycle
+vertex form a $5$-vertex $K_4$ minor. Hence $F$ contains a $4$-cycle on some
+$W\subseteq T$.
+
+Let $M,N$ be the two perfect matchings of this $4$-cycle. If $T\setminus W$ is
+independent in $F$, it is a triangle in $G[T]$; for each $C_i$, contracting
+the two pairs of $M$ with two other components gives the same partition on
+every side. Otherwise pick an edge $U$ of $F[T\setminus W]$ and let $z$ be the
+remaining vertex. For $L\in\{M,N\}$, call the partition into $U$, the two pairs
+of $L$, and $\{z\}$ the \emph{$L$-pattern}. Each $C_i$ extends the $L$-pattern
+if either (i) some other component links $L$ (contract its two paths and
+contract a third component with $U$), or (ii) $C_i$ fails to link the other
+matching (in its disk drawing, each pair of $L$ is consecutive, so reserve the
+two colours of $U$ and $z$ and extend by Lemma~\ref{lem:disk-ext}(c)). If at
+least two components link $M$, every component extends the $M$-pattern by (i);
+if none links $M$, every component extends the $N$-pattern by (ii). Suppose
+exactly one component $C_*$ links $M$. If another component links $N$, every
+component extends the $N$-pattern; if $C_*$ fails to link $N$, every component
+extends the $M$-pattern. It remains that $C_*$ links both $M,N$ and every other
+component links neither. Colour $C_*^+$ by contracting two other components
+with $U$ and with one pair $P\in M$ respectively, giving exact distinct classes
+$U$ and $P$. On each other component $C_i$, take the disk drawing from the
+failure of $N$ (in which $P$ is consecutive), reserve the two distinct colours
+of $U$ and $z$, temporarily delete any vertex of $W$ sharing the colour of $z$
+(preserving $P$ since its class is exact), extend by
+Lemma~\ref{lem:disk-ext}(c) using the remaining four colours, and restore the
+reserved vertices. This extends the colouring of $C_*^+$ to all of $G$, a
+contradiction. Hence $m=2$.
+
+\smallskip
+\noindent\emph{Case 3: A component $\{u,v\}$ of order two.}
+Then $uv\in E(G)$, each of $u,v$ misses at most one vertex of $T$ (since
+$\delta(G)\ge 7$), and every vertex of $T$ sees at least one of $u,v$. If $u$
+misses $p$ and $v$ misses $q$ ($p\neq q$), contract $uq$ and $vp$; their
+distinct image colours are private on $T$ to $q$ and $p$, so restoring $u$ with
+the colour of $p$ and $v$ with the colour of $q$ colours $G$. If only $u$
+misses $p$, contract $vp$; its colour is private to $p$ on $T$, and the colour
+of $u$ is absent from $T$, so giving $v$ the colour of $u$ and $u$ the colour
+of $p$ colours $G$.
+
+Thus both $u$ and $v$ are complete to $T$. If $G[T]$ has a $K_4$ minor on at
+most six vertices, appending $\{u\},\{v\}$ and the other component together
+with one unused vertex of $T$ gives $K_7$. If $G[T]$ has an independent triple
+$U$, then either $T\setminus U$ is a $4$-clique (giving a $4$-vertex $K_4$
+minor) or $T\setminus U$ contains a nonedge $P$ (contract $\{u\}\cup U$ and
+$\{v\}\cup P$; at most four colours appear on $T$, leaving two colours for $u,v$).
+Finally, if $\alpha(G[T])\le 2$, we find a $K_4$ minor in $G[T]$ on at most six
+vertices. If $\delta(G[T])\ge 4$, delete one vertex to leave a $6$-vertex graph
+of minimum degree at least three, which contains a triangle (as $R(3,3)=6$). If
+the remaining three vertices are connected, they form one bag seeing the entire
+triangle by minimum degree three; otherwise one is isolated among them and sees
+the entire triangle. If instead some $w\in T$ has degree at most three in
+$G[T]$, its non-neighbours form a clique $A$ of size at least three. If
+$|A|\ge 4$, we are done; otherwise $|A|=3$ and $B=N_{G[T]}(w)$ has size three.
+If two vertices of $B$ together see all of $A$, they and $w$ form one bag with
+the singletons of $A$; otherwise every pair in $B$ misses a common vertex of
+$A$ and is therefore adjacent (as $\alpha\le 2$), making $B\cup\{w\}$ a
+$4$-clique.
+\end{proof}
+
+Henceforth, whenever $T$ is a nontrivial $7$-cut of a $7$-contraction-critical
+graph $G$, Proposition~\ref{prop:components} yields exactly two connected
+components $A$ and $B$ of $G-T$, called the \emph{interiors}, with
+$|A|,|B|\ge 3$ and $N_G(A)=N_G(B)=T$. If a singleton component $v$ exists alongside an independent
+triple $U\subseteq T$, contracting $\{v\}\cup U$ leaves at most five colours on
+$T$, allowing $v$ to be coloured; thus any $7$-cut with a singleton component
+has $\alpha(G[T])\le 2$.
+
+\subsection{Minimal interiors, disk overlap, and rooted models}
+
+\begin{lemma}[Minimal interiors and disk overlap]\label{lem:overlap}
+Let $T$ be a nontrivial $7$-cut with interiors $A,B$.
+\begin{enumerate}
+  \item[\emph{(a)}] If $A_S$ has a disk drawing on $S\subseteq T$ with
+  $|S|=s\in\{3,4\}$, then $e(G[A])+e(A,S)\le 3|A|+s-3$. In particular,
+  complementary sets of sizes three and four cannot both admit disk drawings
+  through $A$.
+  \item[\emph{(b)}] For any $W\subseteq T$, let $E\subseteq A$ be a connected
+  subset of minimum order $|E|\ge 2$ such that $|N_G(E)|=7$ and
+  $W\subseteq T'=N_G(E)$. Then $|E|\ge 3$, there are seven vertex-disjoint
+  paths in $G[A\cup T]$ from $T$ to $T'$ fixing $W$ pointwise and avoiding
+  $E$ internally, and no proper subset $Y\subsetneq E$ of size at least two has
+  $|N_G(Y)|\le 7$ with $W\subseteq N_G(Y)$. When $W=\varnothing$, every vertex
+  of $T'$ has at least two neighbours in $E$.
+  \item[\emph{(c)}] Any two $4$-element subsets $S_1,S_2\subseteq T$ admitting
+  disk drawings through $A$ satisfy $|S_1\cap S_2|\ge 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), since edges inside $S$ are omitted, the outer walk of the connected
+plane graph $A_S$ has length at least $2s$ (or equivalently, adding the $s$ rim
+edges around $S$ gives a simple plane graph on $|A|+s$ vertices with an $s$-gon
+face); Euler's formula gives $e(G[A])+e(A,S)\le 3(|A|+s)-6-s-(s-3)=3|A|+s-3$.
+Summing for complementary sets of sizes $3$ and $4$ yields
+$2e(G[A])+e(A,T)\le 6|A|+1<7|A|$, contradicting $\delta(G)\ge 7$.
+
+For (b), $A$ itself is admissible, and Proposition~\ref{prop:components} gives
+$|E|\ge 3$ (the opposite component of $G-T'$ contains $B$). By Menger's theorem
+and $7$-connectivity, seven vertex-disjoint paths link $T$ to $T'$; each
+vertex of $T\cap T'$ forms a trivial path, and since all seven endpoints are
+used, the path interiors lie in $A\setminus E$. These paths transport any
+rooted minor or linkage through $E$ back to $A$ while fixing $W$. If
+$Y\subsetneq E$ had $|Y|\ge 2$ and $|N_G(Y)|\le 7$ with $W\subseteq N_G(Y)$,
+then $|N_G(Y)|=7$ by $7$-connectivity, and Proposition~\ref{prop:components}
+forces $Y$ to be a single component of $G-N_G(Y)$ (as $B$ lies in the other),
+contradicting minimality of $E$. When $W=\varnothing$, if some $t\in T'$ had a
+unique neighbour $v\in E$, then $Y=E\setminus\{v\}$ has $|Y|\ge 2$ and
+$N_G(Y)\subseteq (T'\setminus\{t\})\cup\{v\}$, contradicting minimality.
+
+For (c), take $W=\varnothing$ in (b) and transport the terminal sets
+$S_1,S_2$ to $T'$. The disk drawings restrict to the corresponding disks
+through $E$ by deleting unused vertices and contracting the transport paths
+from the boundary, omitting edges between the new terminals. Put $b=|E|\ge 3$ and $r=|S_1\cap S_2|\in\{1,2,3,4\}$. The
+$r$ common roots each have at least two neighbours in $E$, while the $r-1$
+omitted roots each have at most $b$ neighbours in $E$. Applying (a) to both
+disks and comparing with the degree sum $2e(G[E])+e(E,T')\ge 7b$ gives
+\[
+  7b + 2r - (r-1)b \;\le\; 2e(G[E]) + e(E,S_1) + e(E,S_2) \;\le\; 6b + 2,
+\]
+which fails for $r=1$ ($7b+2\le 6b+2$) and $r=2$ ($6b+4\le 6b+2$).
+\end{proof}
+
+\begin{lemma}[Omitted-triple disk restriction]\label{lem:disk-restrict}
+Let $T$ be a nontrivial $7$-cut with interiors $A,B$. Suppose $A$ admits a
+disk drawing on a $4$-set $S\subseteq T$, and put $D=T\setminus S$.
+\begin{enumerate}
+  \item[\emph{(a)}] $D$ is not an independent set.
+  \item[\emph{(b)}] If $a,b\in D$ are nonadjacent and $D=\{a,b,c\}$, then $c$
+  is adjacent to every vertex of $S$, and every consecutive pair around the
+  disk boundary of $S$ is an edge of $G[T]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Given a $6$-colouring of $B^+$, reserve the colours of $D$ and temporarily
+remove from the disk any vertices of $S$ carrying them. If $D$ uses only one
+colour, Lemma~\ref{lem:disk-ext}(b) extends the colouring across $A$.
+If $D$ uses two colours, part~(c) of that lemma gives the same conclusion
+whenever at most three vertices of $S$ remain, or all four remain and two
+consecutive vertices agree. In each case restoring the removed vertices
+gives a $6$-colouring of $G$, a contradiction.
+
+For (a), if $D$ is independent, contracting $A\cup D$ gives a $6$-colouring of
+$B^+$ with $D$ monochromatic; reserving that one colour and extending across
+$A_S$ by Lemma~\ref{lem:disk-ext}(b) colours $G$.
+
+For (b), if $c$ misses $x\in S$, then $\{a,b,c,x\}$ meets $S$ in one vertex, so
+$A$ links $ab,cx$ by Lemma~\ref{lem:overlap}(c). Contracting both paths gives a
+$6$-colouring of $B^+$ using at most two colours on $D$ and assigning one of
+them to $x$, contradicting the observation above. Similarly, if a consecutive
+pair $xy$ of $S$ is a nonedge, $\{a,b,x,y\}$ meets $S$ in two vertices, so $A$
+links $ab,xy$; contracting both paths gives $B^+$ at most two colours on $D$
+and equal colours on the consecutive pair $xy$, again a contradiction.
+\end{proof}
+
+\begin{lemma}[Two adjacent sets lemma]\label{lem:two-sets}
+Let $T$ be a nontrivial $7$-cut with interiors $A,B$. Write $T=D\sqcup W$ with $|D|=3$ and $G[W]$ bipartite. Through either interior
+($A$ or $B$) there is a rooted minor keeping all seven vertices of $T$ in
+distinct branch sets and containing two additional adjacent vertices $H,L$,
+each adjacent to all three vertices of $D$, such that every vertex of $W$ is
+adjacent to at least one of $H,L$ (and the opposite interior is untouched).
+\end{lemma}
+
+\begin{proof}
+Work through $A$, choose a minimal interior $E\subseteq A$ keeping $W$ fixed as
+in Lemma~\ref{lem:overlap}(b), and put $D'=T'\setminus W$. Let $J$ be the graph
+on $E\cup D'$ omitting edges inside $D'$.
+
+If $J$ had a disk drawing on $D'$, we could $6$-colour $G-E$ using at most two
+colours on $W$: if $W$ contains an independent triple, contract it with $E$;
+otherwise $W$ partitions into two independent pairs, which must link through
+$E$ (failure would give a disk on $W$, contradicting Lemma~\ref{lem:overlap}(a)
+for the complementary disks on $D'$ and $W$), and contracting those two paths
+gives at most two colours on $W$. Reserve the colours on $W$ and
+temporarily remove any vertices of $D'$ carrying them. The remaining
+terminals use at most three of the available colours, so we can include their
+colours in a palette of four avoiding $W$. Lemma~\ref{lem:disk-ext}(c)
+extends the colouring across $E$, a contradiction.
+
+Thus $J$ has no disk drawing on $D'$. Recall from Robertson, Seymour and
+Thomas~\cite[(3.4)--(3.5)]{RST1993} that for a graph $J$ and a $3$-element
+root set $D'\subseteq V(J)$: by \cite[(3.5)]{RST1993}, if $J$ admits no disk
+drawing on $D'$ and no separation $(P,Q)$ of order at most two with
+$D'\subseteq V(P)$ and $V(Q)\setminus V(P)\neq\varnothing$, then $J$ contains a
+\emph{tripod} rooted at $D'$; and by \cite[(3.4)]{RST1993}, if in addition $J$
+has no separation $(P,Q)$ of order three with $D'\subseteq V(P)$,
+$|V(P)|\ge 4$, and $|V(Q)\setminus V(P)|\ge 2$, then $J$ contains a
+\emph{legless tripod} on $D'$ (two vertex-disjoint connected subgraphs in
+$J-D'$, each adjacent to all three vertices of $D'$).
+
+Here every nonempty subset of $E$ has at least three neighbours in $J$ by
+$7$-connectivity, ruling out the order-at-most-two separations of~\cite[(3.5)]{RST1993}.
+Moreover, any order-$3$ separation of $J$ with $D'$ on a side of order at least
+four and a set $Y\subseteq E$ of order at least two strictly on the other side
+would satisfy $|N_G(Y)|\le 7$ since all its exits lie in the separator or in
+$W$. Connectivity forces equality and $W\subseteq N_G(Y)$. The side containing
+$D'$ includes a vertex of $E$, so $Y\subsetneq E$, contrary to
+Lemma~\ref{lem:overlap}(b). Hence \cite[(3.4)--(3.5)]{RST1993} yield a legless
+tripod, giving two disjoint connected sets in $E$ each seeing all of $D'$.
+Growing them inside the connected graph $G[E]$ to
+partition $E$ makes them adjacent, and since the two sets partition $E$ with
+$N_G(E)=T'\supseteq W$, every vertex of $W$
+sees at least one of them. Extending along the transport paths of
+Lemma~\ref{lem:overlap}(b) gives the claimed rooted minor.
+\end{proof}
+
+For each side and each eligible triple $D$, fix one model from
+Lemma~\ref{lem:two-sets}. Where a choice is needed, assign each vertex of
+$W$ to one of $H,L$ that sees it. We may discard surplus contacts. Each
+contraction request on this model uses a separate minor and may give a
+different colouring of the opposite side. To force a colouring, contract disjoint
+stable subsets of the terminal neighbours of $H,L$ into $H,L$ respectively.
+Even if both subsets are empty the minor is proper, since an interior of order
+at least three has been replaced by two vertices. To build a $K_7$ minor,
+combine independent models through $A$ and $B$ by uniting the bags at each
+common terminal. Bags with different labels remain disjoint.
+
+\begin{lemma}[Four-root criterion]\label{lem:four-root}
+Let $T$ be a nontrivial $7$-cut with interiors $A,B$. Let $R\subseteq T$ have size four and put $D=T\setminus R$. Suppose $G[R]$
+contains two disjoint edges, and for every partition of $R$ into two nonedges
+$p_1,p_2$ of $G[T]$, $D$ contains a nonedge $ab$ such that either the third
+vertex of $D$ misses a vertex of $R$, or at least one cross edge between $p_1$
+and $p_2$ is absent in $G[T]$. Then through either interior there
+is a rooted $K_4$ minor on $R$ avoiding $T\setminus R$, allowing all missing
+edges on $R$ to be added via contractions through that side.
+\end{lemma}
+
+\begin{proof}
+Every pairing of $R$ has a linkage in $A_R\cup G[R]$. If a pair is an edge,
+use that edge and join the other pair through the connected interior $A$,
+which sees every terminal. If a pairing of two nonedges failed to link,
+it would give an alternating disk on $R$, and either condition in the
+hypothesis directly contradicts Lemma~\ref{lem:disk-restrict}(b) (a missing
+cross edge is a consecutive pair on the disk). Combining the two disjoint
+original edges of $G[R]$ with one of the other two pairings produces a cycle
+through $R$, while the third pairing links opposite vertices of that cycle. By
+Fabila-Monroy and Wood~\cite[Lemma~7]{FMW2013} (which states that if a graph
+contains a cycle passing through four roots $a,b,c,d$ in cyclic order together
+with two vertex-disjoint paths joining $a$ to $c$ and $b$ to $d$, then it
+contains a $K_4$ minor rooted at $\{a,b,c,d\}$), $A_R\cup G[R]$ contains a
+rooted $K_4$ minor on $R$.
+\end{proof}
+
+\begin{lemma}[Pasting two disk drawings and excluding $K_2\vee C_5$]\label{lem:paste}
+Let $T$ be a nontrivial $7$-cut with interiors $A,B$.
+\begin{enumerate}
+  \item[\emph{(a)}] Suppose $C\subseteq T$ has size three and $x,y\in
+  T\setminus C$ are distinct. If $A$ admits disk drawings on $C\cup\{x\}$ and
+  on $C\cup\{y\}$ in which $x$ and $y$ lie in different gaps of the cyclic
+  order on $C$, then $A$ admits a disk drawing on $C\cup\{x,y\}$ respecting
+  both insertions.
+  \item[\emph{(b)}] $G[T]$ cannot be isomorphic to $K_2\vee C_5$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), form $J$ on $A\cup C$ with edges incident with $A$ plus an artificial
+triangle on $C$. By $7$-connectivity, every nonempty subset of $A$ has at least
+three neighbours in $J$, and after deleting at most two vertices the surviving
+vertices of $C$ are connected and meet every remaining component of $A$; thus $J$ is
+$3$-connected. In the disk drawing on $C\cup\{x\}$ with $x$ in gap $ab$, close
+the $4$-vertex rim, draw the chord $ab$ on the empty side so that $C$ bounds a
+triangular face (nonseparating since $A=J-C$ is connected), and erase $x$: the neighbours of $x$ in $A$ lie on the face of
+$J$ across $ab$ from $C$. The three faces of $J$ across the three edges of $C$
+are distinct (otherwise, since face boundaries in a $3$-connected plane graph
+are simple cycles, two consecutive edges of $C$ would share two faces,
+contradicting $\delta(J)\ge 3$). By Whitney's theorem~\cite{Whitney1932}, the
+sphere embedding of $J$ is unique up to homeomorphism; inserting $x$ and $y$
+into their two distinct faces and removing the artificial edges yields the
+claimed disk drawing on $C\cup\{x,y\}$.
+
+For (b), suppose $G[T]=K_2\vee C_5$ with universal vertices $p,q$ and $5$-cycle
+$S$. For any four vertices of $S$ in cyclic order, linking the two opposite
+pairs through $A$ would add both diagonals; contracting the skipped fifth
+vertex along the rim and appending $\{p\},\{q\}$ and $B$ would yield a $K_7$
+minor. Thus every $4$-subset of $S$ admits a disk drawing through $A$ in the
+cyclic order of $S$. Deleting two nonconsecutive vertices of $S$ in turn places
+them in distinct gaps of the remaining triple, so (a) gives a disk drawing of
+$A_S$ in the cyclic order of $S$. The same holds for $B_S$. Gluing the two
+disks along the $5$-cycle gives a plane embedding of $G-\{p,q\}$, which is
+$4$-colourable by the Four Colour Theorem~\cite{RSST1997}; adding two fresh
+colours on $p,q$ gives a $6$-colouring of $G$, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Three simultaneous interchanges}\label{sec:palette}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:palette}, adapting the spare-colour framework of
+Lafferty, Liu, Rolek and Yu~\cite[\S3]{LLRY2025} by performing simultaneous
+interchanges across distinct spare colours from a single fixed colouring.
+
+\begin{proof}[Proof of Theorem~\ref{thm:palette}]
+Suppose for a contradiction that a $k$-contraction-critical graph $G$
+($k\ge 7$) has a separating set $T$ with $|T|\le k$ and $\alpha(G[T])\ge
+|T|-3$. Then $G[T]$ has a vertex cover of size at most three. Passing to an
+inclusion-minimal separating subset of $T$ preserves this property, and since
+$G$ is non-complete, Mader's theorem~\cite[Satz~6]{Mader1968} gives $|T|\ge 7$
+for this minimal separating set, which we still call $T$.
+
+Put $q=k-1\ge 6$, and partition $T=U\sqcup W$ with $U$ independent and $|W|=3$,
+so $4\le |U|\le q-2$. Group the components of $G-T$ into two nonempty unions
+$A,B$; by minimality of $T$, every component sees all of $T$, so $A^+$ and
+$B^+$ are connected. Each side admits a $q$-colouring in which $U$ is an exact
+colour class (contract the opposite interior together with $U$). If both sides
+admitted such colourings giving $W$ three distinct colours, they would glue;
+choose $A$ so that no $q$-colouring of $A^+$ makes $U$ an exact class while
+giving $W$ three distinct colours.
+
+\smallskip
+\noindent\emph{Step 1: Fixing a colouring of $A^+$.}
+Suppose first that $A^+$ admits a $q$-colouring with $U$ in colour $q$ and all
+of $W$ in colour~$1$. Then $W$ cannot lie in a single $(1,2)$-component of
+$A^+$. Otherwise, contract that $(1,2)$-component and separately contract each
+component of its complement in $A^+$ meeting $U$, keeping $B^+$ (a proper minor
+since $|W|=3$). Every residual component touches the first contracted set. In a
+$q$-colouring of this minor, name the colour of the first set~$1$ and assign
+the at most $q-2$ colours prescribed on $U$ names in
+$\{3,\ldots,q\}$. Keeping the original colouring on the
+$(1,2)$-component and independently permuting $\{3,\dots,q\}$ on each residual
+component to match its prescribed colour glues to $B^+$, a contradiction. Thus
+some $(1,2)$-component contains exactly one vertex of $W$; interchanging $1,2$
+on it (and recording this interchange for later reversal) gives a colouring of
+$A^+$ with
+\[
+  U:q,\qquad x,y:1,\qquad z:2,\qquad W=\{x,y,z\},
+\]
+in which reversing the recorded interchange restores monochromatic $W$ after
+any modifications confined to colours outside $\{1,2\}$. If $A^+$ has no
+colouring with $U$ exact and $W$ monochromatic, start from any exact-$U$
+colouring of $A^+$; by choice of $A$, $W$ uses at most two colours, so we
+obtain the same display without needing a recorded reversal.
+
+\smallskip
+\noindent\emph{Step 2: Separation for every spare colour.}
+Let $I=\{3,\dots,q-1\}$ be the set of $q-3\ge 3$ spare colours. For each
+$h\in I$, let $C_h$ be the $(1,h)$-component of $x$ in the fixed colouring of
+$A^+$; it must contain $y$, or switching $1,h$ on $C_h$ would give $W$ three
+distinct colours. Let $R_h$ be the $(2,h)$-component of $z$ in $A^+-C_h$. Then
+$C_h$ and $R_h$ are disjoint and connected.
+
+Fix $h\in I$. Contract $C_h$, contract $R_h$, and separately contract each
+component of $A^+-(C_h\cup R_h)$ meeting $U$, keeping $B^+$ (a proper minor
+since $x,y$ are identified, and every merged terminal group is independent).
+Take a $q$-colouring of this minor.
+\begin{itemize}
+  \item If the images of $C_h$ and $R_h$ receive distinct colours, name them
+  $1$ and $2$ and keep the original colouring on $C_h\cup R_h$.
+  \item If they receive the same colour, then $C_h$ and $R_h$ are anticomplete;
+  name their common colour $h$, and interchange $1,h$ on $C_h$ and $2,h$ on
+  $R_h$. These valid switches make $W$ monochromatic while keeping $U$ in
+  colour $q$, so this equal-image case can arise only when the recorded
+  reversal of Step~1 is available.
+\end{itemize}
+If at most $q-3$ colours outside the image colours of $C_h,R_h$ appear on $U$
+in the minor, assign them names outside $\{1,2,h\}$, and on each residual
+component meeting $U$ transpose $q$ with its prescribed colour (doing nothing
+if prescribed $q$). Any prescription outside $\{1,2,h\}$ avoids $C_h\cup R_h$;
+if a residual component is prescribed an image colour, it has no edge to that
+image set, and in the distinct-image case the prescribed colour is absent from
+the other set (while in the equal-image case it misses both sets). Hence these
+transpositions glue to $B^+$, a contradiction.
+
+Therefore $|U|=q-2$, $B^+$ has a $q$-colouring in which $x,y$ agree (and all of
+$W$ agrees in the equal-image case) while the $q-2$ vertices of $U$ receive
+$q-2$ distinct colours off $W$, and the vertices of $U$ lie in pairwise
+distinct components of $A^+-(C_h\cup R_h)$. This separation holds
+simultaneously for \emph{every} $h\in I$ in the same fixed colouring of $A^+$.
+
+\smallskip
+\noindent\emph{Step 3: Simultaneous interchanges.}
+Choose distinct vertices $u_i\in U$ for $i\in I$ (leaving one vertex of $U$
+unchanged), and let $S_i$ be the $(q,i)$-component of $u_i$ in the fixed
+colouring of $A^+$. For any distinct $i,j\in I$, since $|I|=q-3\ge 3$ we may
+pick a third spare $h\in I\setminus\{i,j\}$. Because $S_i$ and $S_j$ use only
+colours in $\{q,i,j\}$, both avoid $C_h\cup R_h$. By Step~2, $S_i$ and $S_j$
+lie in distinct components of $A^+-(C_h\cup R_h)$, so they are disjoint and
+anticomplete, and each $S_i$ contains no other vertex of $U$.
+
+Interchanging $q$ and $i$ on every $S_i$ simultaneously therefore produces a
+valid $q$-colouring of $A^+$ giving $U$ all $q-2$ colours outside $\{1,2\}$
+while leaving colour classes $1$ and $2$ unchanged. Take the colouring of $B^+$
+from Step~2 for any $h\in I$; if it makes $W$ monochromatic, reverse the
+recorded $(1,2)$-interchange of Step~1. The two colourings now induce the same
+partition on $T$ and glue, a contradiction.
+\end{proof}
+
+In particular, for a nontrivial $7$-cut $T$ of a $7$-contraction-critical graph
+$G$, Theorem~\ref{thm:palette} gives $\alpha(G[T])\le 3$; hence every stable
+triple $U\subseteq T$ \emph{dominates} $T\setminus U$ (every vertex outside $U$
+has at least one neighbour in $U$).
+
+% ============================================================================
+\section{Kempe paths for stable triples}\label{sec:kempe}
+% ============================================================================
+
+Throughout Sections~\ref{sec:kempe}--\ref{sec:disjoint}, $G$ is
+$7$-contraction-critical, $T$ is a nontrivial $7$-cut with connected interiors
+$A,B$ of order at least three, and we assume $\alpha(G[T])=3$. Write $U$ for a
+stable triple and $W=T\setminus U$. We say that a side has \emph{rainbow on $W$
+with $U$ exact} if it admits a $6$-colouring in which $U$ is an exact colour
+class and the four vertices of $W$ receive four distinct other colours.
+We abbreviate this to \emph{rainbow at $U$}. A side \emph{owns} a partition
+if one of its colourings induces that partition on $T$.
+
+In a colouring of a contraction through $A$, the colours on the images of
+the terminals prescribe a partition for $A^+$ to match. Call a prescribed
+colour \emph{fresh} if it is absent from the prescribed colours on $W$.
+Only the equalities matter, so we may rename colours on $B^+$. In particular,
+if a contracted component is prescribed the colour of a fixed bag, it has
+no edge to that bag. Transposing its original terminal colour with the
+prescribed colour throughout the component is safe whenever neither colour
+occurs at an external neighbour. Different components can be treated
+independently. When we vary a contracted path, we retain only the new
+boundary prescription and work from the original colouring of $A^+$.
+
+\subsection{The interval recolouring lemma}
+Several Kempe-path arguments below share a common recolouring step, which we
+record here.
+
+\begin{lemma}[Interval recolouring]\label{lem:interval}
+In a $6$-colouring of $A^+$ call three colours \emph{fixed} and the other
+three $f_1,f_2,f_3$ \emph{flexible}. Suppose $U$ has colour $f_3$. Let $Q$
+use only fixed colours and let $Q_0$ avoid $f_2,f_3$. For each $u\in U$ let
+$S_u$ be a connected set containing $u$, disjoint from $Q$, and using only
+fixed colours and $f_3$. Suppose the sets $S_u$ lie in distinct components
+$C_u$ of $A^+-V(Q_0)$.
+
+Put $H=A^+-V(Q)-\bigcup_{u\in U} S_u$. Take distinct vertices $p_1,p_2$
+joined by a path in $H$, and let $F$ be the set of vertices common to all
+such paths. Suppose that
+\begin{enumerate}
+  \item[\emph{(i)}] for every $p_1$--$p_2$ path $X$ in $H$, the protected
+  sets $S_u$ lie in distinct components of $A^+-(V(Q)\cup V(X))$,
+  \item[\emph{(ii)}] every vertex of $F$ carries a fixed colour.
+\end{enumerate}
+We also allow $p_1$ to represent a connected part of $Q$. In this case
+adjoin $p_1$ to $H$ with precisely the neighbours of that part in $H$,
+ignore $p_1$ in (i) and (ii), and retain the original colours on all of $Q$.
+
+Then $A^+$ admits a proper $6$-colouring agreeing with the original colouring on
+all fixed colour classes (and in particular on $Q$ and $F$) while assigning the
+three flexible colours $f_1,f_2,f_3$ bijectively to the three vertices of $U$.
+\end{lemma}
+
+\begin{proof}
+Give every vertex of $F$ capacity two and every vertex of $V(H)\setminus F$
+capacity one. By Menger's theorem, since no single vertex outside $F$ separates
+$p_1$ from $p_2$ in $H$, there are two $p_1$--$p_2$ paths $X_1,X_2$ in $H$
+whose intersection is precisely $F$ (the paths may coincide if the path
+is unique).
+
+Consider any component $K$ of $H-F$. Neither $X_1$ nor $X_2$ can visit $K$ in
+two separate intervals: re-entering $K$ would require passing through an
+intervening vertex of $F$, which a detour inside $K$ would bypass,
+contradicting the definition of $F$. Moreover, $K$ has edges to at most two of
+the three protected sets $S_u$. Indeed, if neither $X_1$ nor $X_2$ meets $K$,
+then $K$ survives in $A^+-(V(Q)\cup V(X_1))$, so it cannot touch two
+protected sets; otherwise, for each $S_u$ seeing $K$, route a path inside
+$K$ from $S_u$ to its first contact with $V(X_1)\cup V(X_2)$. Each contact lies
+in $V(K)$ (outside $F$), hence on exactly one of $X_1,X_2$; if two protected
+sets first contacted the same path $X_i$, the two access paths and the intervening
+subpath of $X_i$ inside $K$ would connect them in $A^+-(V(Q)\cup V(X_{3-i}))$,
+contradicting (i).
+
+Fix any bijection assigning $\{f_1,f_2,f_3\}$ to $U$. On each protected set
+$S_u$, replace $f_3$ by the target colour assigned to $u$ and keep all fixed
+colours. For each component $K$ of $H-F$ separately, let $u,v$ be the (at most
+two) labels of $U$ whose protected sets touch $K$. Starting from the original
+colouring of $A^+$, transpose $f_2$ and $f_3$ on $C_u$ (leaving $C_v$ fixed) so
+that $S_u$ and $S_v$ carry distinct flexible colours $f_2,f_3$ while $Q_0$ and
+all fixed colour classes are unchanged; then apply a global permutation of
+$\{f_1,f_2,f_3\}$ sending those two colours to the target colours of $u,v$, and
+keep only its restriction to $K$. For one neighbouring set just send
+$f_3$ to its target colour, and for none retain the original colouring.
+Because distinct components $K$ are
+anticomplete, the three protected sets $S_u$ are pairwise anticomplete, and all
+vertices of $Q$ and $F$ retain their original fixed colours (outside
+$\{f_1,f_2,f_3\}$), the assembled colouring of $A^+$ is proper and has the
+claimed properties.
+\end{proof}
+
+\subsection{Pair rule, attachment rule, and single interchanges}
+
+\begin{lemma}[Pair rule]\label{lem:pair-rule}
+Suppose $A^+$ has a $6$-colouring giving $U/P/z/t$ in colours $6,1,2,3$, where
+$|P|=2$, with paths $P_4,P_5$ joining the two vertices of $P$ in colours
+$(1,4)$ and $(1,5)$ respectively. Suppose further that for each nonadjacent
+pair among $\{P,z,t\}$, some two-colour interchange on their two colours alone
+in this same colouring merges that pair while leaving the third group
+unchanged. Then $G$ is $6$-colourable (a contradiction).
+
+In particular, every stable triple $U$ meets every triangle of $G[T]$, so
+$G[T\setminus U]$ is bipartite.
+\end{lemma}
+
+\begin{proof}
+Since $\alpha(G[T])=3$, $W=P\cup\{z,t\}$ contains an edge, so at most one pair
+among $\{P,z,t\}$ can be merged in any colouring of $B^+$. Contract $P_4$ and
+separately contract each component of $A^+-(V(P_4)\cup\{z,t\})$ meeting $U$,
+retaining $B^+$. Each such component sees $P_4$ by connectivity of
+$A^+-\{z,t\}$. Colour the proper minor and read its partition on $B^+$. If at
+most two colours outside the image colours of $P,z,t$ are prescribed on $U$,
+name them from $\{5,6\}$ and perform the requested merger (if any) on $A^+$:
+for a merger with $P$, name the common colour~$1$ (forbidden on $U$ by
+domination of the merged stable triple, while $P_4$ still avoids the colour of
+the other singleton); when $z,t$ merge, name the common colour~$2$. Every component
+prescribed a singleton colour has no edge to that singleton and that colour is
+absent from $P_4$; transposing $6$ with the prescribed colour on each residual
+component glues to $B^+$. Thus $B^+$ prescribes three distinct fresh colours on
+$U$, and the three vertices of $U$ lie in distinct components $C_u$ of
+$A^+-(V(P_4)\cup\{z,t\})$.
+
+Now let $S_u$ ($u\in U$) be the $(2,3,6)$-component of $u$ in $A^+-\{z,t\}$;
+each $S_u$ lies inside $C_u$, so they are pairwise disjoint and anticomplete.
+Let $H=A^+-\{z,t\}-\bigcup_{u\in U}S_u$. Every path $X$ joining $P$ in $H$ must
+separate the three sets $S_u$ in $A^+-(V(X)\cup\{z,t\})$. Otherwise, contract
+$X$ and the residual components off $X,z,t$ meeting $U$, obtaining at most two
+prescriptions on $U$ (note that we only pull back the boundary partition of
+$B^+$ from this new minor, never re-using the old colouring on $X$). Any
+prescription matching a singleton is met by switching $6$ and that
+singleton's colour on the component of $u$ in those two colours off $z,t$.
+This component lies in $S_u$, which has no edge to the matching singleton
+(or to either singleton if they have merged). Merging $z,t$ preserves the
+$(2,3,6)$-vertex set, and a merger with $P$ leaves $6$ and the other
+singleton's colour unchanged. Fresh prescriptions use $\{5,6\}$ on their
+original $C_u$. All these changes are confined to distinct $C_u$ and glue
+to $B^+$.
+
+Because $P_4$ and $P_5$ are paths in $H$ whose colour intersection is $\{1\}$,
+every vertex lying on all paths joining $P$ in $H$ has colour~$1$. Applying
+Lemma~\ref{lem:interval} (with fixed colours $\{1,2,3\}$, flexible colours
+$\{4,5,6\}$, $Q=\{z,t\}$ and $Q_0=P_4\cup\{z,t\}$) assigns $4,5,6$ distinctly
+to $U$ while keeping classes $1,2,3$ fixed. Performing the requested merger of
+the first opposite colouring (if any) now glues to $B^+$, a contradiction.
+
+For the triangle consequence, suppose that $W=T\setminus U$ contains a
+triangle. Choose a side $A$ lacking rainbow at $U$, as two rainbow
+colourings would glue. An exact-$U$ colouring exists by contraction. Since $W$ has a triangle, any
+non-rainbow exact-$U$ colouring has pattern $U/P/z/t$ in which all three groups
+$P,z,t$ are pairwise adjacent (no mergers needed), and absence of rainbow
+forces both paths $P_4,P_5$, contradicting the pair rule. Thus $G[W]$ is
+triangle-free on four vertices, hence bipartite.
+\end{proof}
+
+\begin{lemma}[Splitting a monochromatic triple]\label{lem:single-switch}
+Suppose $A^+$ gives $U/V/y$ in colours $6,1,2$, with $V$ a stable triple.
+For every spare $h$, no $(1,h)$-component contains all of $V$.
+\end{lemma}
+
+\begin{proof}
+Otherwise contract such a component $M$, keep $y$, and contract separately
+the components off $M\cup\{y\}$ meeting $U$. Retain $B^+$.
+Since $V$ dominates $T\setminus V$, the image of $M$ has a colour different
+from the colours of $y$ and of every vertex of $U$. Name the first two
+colours $1,2$. Name the at most three other colours prescribed on $U$ from
+the three colours outside $\{1,2,h\}$. On each residual component meeting
+$U$, transpose $6$ with the prescribed colour if necessary. None of these
+colours occurs on $M$, and a component prescribed $2$ misses $y$.
+This glues to the retained colouring: $V$ was already monochromatic.
+\end{proof}
+
+\begin{lemma}[Attachment rule]\label{lem:attach}
+Suppose $A^+$ has a $6$-colouring giving $U/V/y$ in colours $6,1,2$, where
+$V=P\cup\{x\}$ is a stable triple. Let $\{i,j,k\}=\{3,4,5\}$ be the three spare
+colours, and mark an unordered pair $ij$ if all of $V$ is connected in
+$(1,i,j)$. If a $(1,i)$-path joins $P$, then $ij$ and $ik$ cannot both be
+marked. Consequently, if every spare colour $h\in\{3,4,5\}$ joins $P$ in
+$(1,h)$, then at most one pair is marked, so some spare colour is incident with
+no mark.
+\end{lemma}
+
+\begin{proof}
+Suppose $P_i$ is a $(1,i)$-path joining $P$ and both $ij,ik$ are marked.
+By Lemma~\ref{lem:single-switch}, whose proof uses only domination,
+$x$ is outside $P_i$. From
+$x$, follow a $(1,i,j)$-path and a $(1,i,k)$-path to their first contacts with
+$P_i$. Contract the union $M$ of $P_i$ and the first attachment, keep $y$, and
+separately contract each component of $A^+-(V(M)\cup\{y\})$ meeting $U$. The
+image of $M$ identifies the dominating stable triple $V$, so its colour differs
+from $y$ and every vertex of $U$. Prescriptions using at most two fresh colours
+glue using $\{k,6\}$ and colour~$2$ (since $M$ avoids $2,k,6$). Thus $B^+$
+prescribes three distinct fresh colours on $U$, and the three vertices of $U$
+lie in distinct residual components $C_u$ off $M\cup\{y\}$.
+
+Let $S_u$ ($u\in U$) be the $(2,6)$-component of $u$ in $A^+-y$; each lies
+inside $C_u$. Delete $y$ and $\bigcup_{u\in U}S_u$, and shrink $P_i$ to a
+single vertex $p_1$. Every $x$--$p_1$ path $X$ separates the three sets $S_u$
+in $A^+-(V(P_i)\cup V(X)\cup\{y\})$ (otherwise repeat the contraction using
+$P_i\cup X$, switching $2,6$ on $S_u$ when prescribed~$2$ and using $\{k,6\}$
+on $C_u$ for fresh colours). By the two attachments, every vertex outside $P_i$
+lying on all $x$--$p_1$ paths has colour $1$ or $i$. Lemma~\ref{lem:interval}
+(with fixed colours $\{1,2,i\}$, flexible colours $\{j,k,6\}$, $Q=P_i\cup\{y\}$,
+$p_1$ representing $P_i$ and $Q_0=M\cup\{y\}$) yields three distinct fresh colours on $U$ while fixing
+$V$ and $y$, gluing to $B^+$.
+\end{proof}
+
+\subsection{Unique-neighbour lemma, two-pair trade, and path ordering}
+
+\begin{lemma}[Unique-neighbour lemma]\label{lem:unique-nbr}
+Suppose $A^+$ gives $U/V/y$ in colours $6,1,2$, where $V=P\cup\{x\}$ is a
+stable triple and $xy$ is the unique edge of $G[V\cup\{y\}]$. Then for some
+$r\in P$, $A^+$ also gives $U/(V\setminus\{r\})/r/y$.
+\end{lemma}
+
+\begin{proof}
+Assume otherwise. By Lemma~\ref{lem:single-switch}, for every spare
+$h\in\{3,4,5\}$, some $(1,h)$-component joins $P$ and a separate
+$(1,h)$-component $Y_h$ contains $x$ (any other division would split off a
+vertex of $P$). By Lemma~\ref{lem:attach}, choose a spare $i$ incident with no
+mark and let $j,k$ be the other two spares. Let $C$ be the $(1,i)$-component of
+$P$ and let $R$ be the $(2,i)$-component of $y$ in $A^+-C$.
+
+\smallskip
+\noindent\emph{Claim 1: $C$ and $R$ have an edge between them.}
+Otherwise, switch $(1,i)$ on $C$ so $P,x,y$ have colours $i,1,2$. In this new
+colouring, reversing the switch merges $P$ with $x$, while switching $(2,i)$ on
+$R$ merges $P$ with $y$. To verify the two paths for $P$ in $(i,j)$ and
+$(i,k)$, temporarily switch $(1,i)$ also on $Y_i$; then $V$ is monochromatic in
+colour~$i$, so by assumption $(i,j)$- and $(i,k)$-paths join $P$. Because the
+underlying $(1,i,j)$- and $(1,i,k)$-subgraphs are unchanged and neither $ij$
+nor $ik$ is marked, $Y_i$ is separated from $P$ in both, so both paths avoid
+$Y_i$ and survive undoing the temporary switch on $Y_i$. Together with the edge
+$xy$, this contradicts Lemma~\ref{lem:pair-rule}.
+
+\smallskip
+\noindent\emph{Claim 2: $B^+$ distinguishes all of $U$ with $P/y/x$ or $V/y$.}
+In the original colouring, switch $(1,j)$ on $Y_j$; it avoids $C$ (as $ij$ is
+unmarked) and avoids $R$ by colour. Contract $C$, contract $R$, keep $x$, and
+separately contract each component of $A^+-(V(C)\cup V(R)\cup\{x\})$ meeting
+$U$. By Claim~1 and $xy$, $C$ touches $R$ and $R$ touches $x$. If the images of
+$C,R,x$ get distinct colours, name them $1,2,j$ and use the switched colouring;
+if $C$ and $x$ agree, name them $1,2,1$ and revert to the original colouring
+(where $1$ is forbidden on $U$ by domination of $V$). In either case, any
+prescription with at most two fresh colours on $U$ glues using $\{k,6\}$ and
+the image colours. Hence $U$ lies in three separate residual components off
+$C\cup R\cup\{x\}$, and $B^+$ gives three distinct fresh colours on $U$ with
+$P/y/x$ or $V/y$.
+
+\smallskip
+\noindent\emph{Conclusion.}
+Return to the original colouring. If no single $(j,k,6)$-component contained
+all of $U$, then every $(j,k,6)$-component would contain at most two vertices
+of $U$. First permute $k,6$ independently on the three separate residual
+components off $C\cup R\cup\{x\}$ to distinguish the vertices of $U$ within
+each $(j,k,6)$-component (preserving the $(j,k,6)$-vertex set), then permute
+$j,k,6$ independently on each $(j,k,6)$-component to assign three distinct
+fresh colours to $U$. Classes $1,i,2$ remain unchanged, so retaining $V/y$ or
+switching $Y_i$ glues to Claim~2. Thus a single $(j,k,6)$-component contains
+all of $U$. Contracting it, $C$ and $R$ separately (keeping $x$) forces
+$U/P/y/x$ or $U/V/y$ on $B^+$, both of which occur on $A^+$ (by switching $Y_i$
+or doing nothing), a contradiction.
+\end{proof}
+
+\begin{lemma}[Two-pair rule and one-edge trade]\label{lem:two-pair}
+Suppose $A^+$ gives $U/P/Q$ in colours $6,1,2$, where $|P|=|Q|=2$.
+\begin{enumerate}
+  \item[\emph{(a)}] \emph{(Fixed-path exclusion.)} No two spare colours can
+  both join $P$ in their two-colour subgraphs with~$1$ while the third spare
+  joins $Q$ with~$2$. In particular, at least one of $P,Q$ can split via a
+  spare switch. If $P$ sees both vertices of $Q$, then $P$ can split using at
+  least two spares; hence if each of $P,Q$ sees both vertices of the other,
+  $A^+$ admits rainbow on $W$ with $U$ exact.
+  \item[\emph{(b)}] \emph{(One-edge trade.)} Suppose $G[W]$ has just one edge.
+  Write $Q=\{z,t\}$ with $z$ seeing $P$ and put $V=P\cup\{t\}$.
+  Suppose $A$ owns neither the split of $P$ keeping $Q$ intact nor $U/V/z$.
+  Then $B$ gives three distinct fresh colours to $U$ with $P/z/t$ or $P/Q$,
+  and $A$ realises every partition of $U$ into at most two fresh blocks
+  with each of $P/z/t$ and $P/Q$. Moreover, either $B$ owns $U/V/z$, or
+  for some $d\in P$ both of the following hold:
+  $A$ owns $U/d/((P\setminus\{d\})\cup\{t\})/z$, and $B$ has a colouring
+  with $U$ exact and $d,t$ monochromatic.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $P$ and $Q$ touch since $\alpha(G[T])=3$. Suppose $P_4,P_5$ join $P$
+in $(1,4)$ and $(1,5)$, and $L$ joins $Q$ in $(2,3)$. Contract $L,P_4$ and
+separately the components off $L\cup P_4$ meeting $U$. The two path images touch.
+Name their colours $2,1$ respectively. A component prescribed either colour
+has no edge to the corresponding path, and the other path avoids that colour.
+Thus any prescription with at most two fresh colours glues using $\{5,6\}$
+for those colours. It follows that the vertices of $U$ lie in three separate components $C_u$ off $L\cup P_4$ and
+$B^+$ gives three distinct fresh colours on $U$. Let $S_u$ ($u\in U$) be the
+$(2,6)$-component of $u$ off $L$ (inside $C_u$). Every path $X$ joining $P$
+off $L\cup\bigcup_u S_u$ separates the $S_u$ off $L\cup X$. Otherwise
+contract $L,X$ and the residual components meeting $U$. A component
+prescribed~$1$ has no edge to $X$ and is a
+full component off $L$ disjoint from $P_4$ since $P_4$ is connected and
+meets $X$ at its ends. Transpose $1,6$ there. For colour~$2$ switch on $S_u$,
+which has no edge to $L$ in this case. For fresh colours use $C_u$.
+This would glue, proving separation. Since $P_4,P_5$ have only colour~$1$
+in common, Lemma~\ref{lem:interval} with $Q=L$ and $Q_0=L\cup P_4$
+now gives $4,5,6$ distinctly on $U$, gluing
+to $B^+$. If $P$ sees both vertices of $Q$ and had two spare paths, splitting
+$Q$ with the third spare keeps both paths while its reversal supplies the only
+possible merger, contradicting Lemma~\ref{lem:pair-rule}. Thus $P$ splits with
+at least two spares; if both $P,Q$ see both vertices of the other, disjoint
+spares split both simultaneously, giving rainbow.
+
+For (b), each spare joins $P$ with colour $1$, since otherwise $P$
+could split. By (a), $3$ cannot join $Q$ with colour $2$. Switch the
+$(2,3)$-component of $t$, giving $U/P/z/t$ in colours $6,1,2,3$.
+This leaves the $(1,4)$- and $(1,5)$-paths joining $P$ intact.
+
+Let $C$ be the $(1,4)$-component of $P$ and $R$ the $(3,4)$-component of
+$t$ off $C$. They touch: otherwise switching $1,4$ on $C$ and then $3,4$
+on $R$ would give $U/V/z$. Contract $C,R$ separately, keep $z$, and contract
+each residual component meeting $U$ separately. The image of $C$ sees
+both other images. If the three colours are distinct name them $1,3,2$
+respectively; if $R$ matches $z$, undo the split of $Q$ and use $1,2,2$.
+In the latter case $C$ still avoids $2,5,6$ and $R$ avoids $1,5,6$.
+Thus any prescription using at most two fresh colours glues: use $5,6$
+for these and transpose $6$ with the prescribed colour on each residual
+component (a component matching an image misses that image).
+Consequently $B$ uses three distinct fresh colours on $U$ and the three
+vertices lie in separate residual components. Independent $5,6$ switches
+there, with or without undoing the split, give the asserted partitions on $A$.
+
+In the split colouring a single $(4,5,6)$-component $F$ must contain $U$.
+Otherwise use those same $5,6$ switches to distinguish the at most two
+vertices of $U$ within each such component, then permute $4,5,6$ on
+each to give $U$ three distinct colours. This preserves the reversal on
+$2,3$ and glues to the colouring on $B$ just obtained.
+
+Finally the $(1,3)$-component $M$ of $t$ meets $P$, since otherwise
+switching it gives $U/V/z$. If it meets $P$ only at $d$, switch it for
+the asserted partition on $A$; separately contract $F$ and a $t$--$d$
+path in $M$ to obtain the required colouring on $B$. If $M$ contains
+both vertices of $P$, contract $F$ and $M$ separately. Their images and
+$z$ form a triangle by domination of both triples, giving $U/V/z$ on $B$.
+\end{proof}
+
+\begin{lemma}[Reversible triple split]\label{lem:rev-split}
+Suppose $A^+$ gives $U/V/y$ in colours $6,1,2$ with $V$ a stable triple. Then
+either every singleton split $U/(V\setminus\{x\})/x/y$ ($x\in V$) occurs on
+$A^+$, or all three spares join the same pair $P\subset V$ and there is a
+spare~$i$ such that switching the $(1,i)$-component of the third vertex
+$x\in V\setminus P$ gives $U/P/y/x$ while preserving $(1,j)$- and $(1,k)$-paths
+joining $P$ (for $\{j,k\}=\{3,4,5\}\setminus\{i\}$) and remaining reversible on
+$(1,i)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:single-switch}, each spare either separates all of $V$
+(giving all three singleton splits) or joins exactly one pair in $V$. If the
+three spares did not all join the same pair, pick a pair $P$ joined by just one spare
+$i$; the other two spares $j,k$ each connect $x\in V\setminus P$ to $P$, marking
+both $ij$ and $ik$ and contradicting Lemma~\ref{lem:attach}. Thus all three
+spares join the same pair $P$. Choosing a spare $i$ incident with no mark
+(Lemma~\ref{lem:attach}), the $(1,i)$-component of $x$ avoids the $(1,j)$- and
+$(1,k)$-paths for $P$ (a meeting would mark $ij$ or $ik$), so switching it
+gives the claimed reversible split.
+\end{proof}
+
+\begin{lemma}[Ordering the two ends of a path]\label{lem:ordering}
+Suppose $A^+$ gives $U/P/z/t$ in colours $6,1,2,3$ where $z$ sees $P$ and
+misses $t$, and there are paths $P_4,P_5$ joining $P$ in $(1,4)$ and $(1,5)$.
+Assume either:
+\begin{itemize}
+  \item \emph{Setting~1:} $t$ sees $P$; or
+  \item \emph{Setting~2:} $t$ misses $P$, and a $(1,3)$-switch can merge $P$
+  with $t$ (as in Lemma~\ref{lem:rev-split} with $y=z$, $x=t$).
+\end{itemize}
+Then there is a $z$--$t$ path $L$ in $(2,3)$, and one of the following holds
+(with $P$ monochromatic and $z$ distinct from $P,t$ in each of the
+opposite-side colourings asserted below, and $P$ distinct from $t$ in Setting~1):
+\begin{enumerate}
+  \item[\emph{(1)}] For some ordered bipartition $(D,E)$ of $U$, $A^+$ gives
+  $D/E/P/z/t$, while $B^+$ admits a colouring putting $D$ with $z$ (and $E$
+  monochromatic avoiding $t$) and another colouring putting $E$ with $t$ (and
+  $D$ monochromatic avoiding $z$).
+  \item[\emph{(2)}] $A^+$ realises every partition of $U$ in fresh colours with
+  $P/z/t$, while on $B^+$ some vertex of $U$ can match $z$ and some vertex of
+  $U$ can match $t$ (in possibly different colourings).
+\end{enumerate}
+In Setting~2, all asserted partitions on $A^+$ remain available with $P,t$
+merged. In Setting~1, there exist distinct vertices of $U$ nonadjacent to $z$
+and $t$ respectively.
+\end{lemma}
+
+\begin{proof}
+A $(2,3)$-path $L$ from $z$ to $t$ exists, or switching to merge $z,t$ would
+contradict Lemma~\ref{lem:pair-rule}. For any edge $e$ of $L$, cutting $L$ at
+$e$ splits $L$ into a prefix (containing $z$) and a suffix (containing $t$).
+Contract $P_4$, the prefix into $z$, the suffix into $t$, and separately each
+component of $A^+-(V(P_4)\cup V(L))$ meeting $U$. The prefix image differs
+from both other images; if the suffix matches $P$ (possible only in Setting~2),
+name their common colour~$1$ and apply the reversible $(1,3)$-merger on $A^+$
+(which makes colour~$1$ forbidden on $U$ by domination while leaving classes
+$2,5,6$ unchanged).
+
+Say a residual component \emph{risks a conflict at $z$} if it misses $z$ (hence
+can be prescribed~$2$) yet touches a vertex of colour~$2$ on $L$ other than
+$z$; define risking a conflict at $t$ symmetrically. A prescription matching
+the prefix misses the entire prefix, so it is safe by transposing $2,6$ unless
+that component risks a conflict at $z$ (and likewise for the suffix at $t$ when
+$t$ and $P$ differ, while a prescription of~$1$ misses $P_4$ and is always safe). Any
+single component can be protected at both ends simultaneously by splitting $L$
+between its first and last contacts with $L$. It then touches both images
+and cannot match either. Put a unique contact on the side of its colour,
+so only the other end colour can be prescribed and that colour has no
+contact. A component with no contacts needs no protection.
+
+If at most two components off $P_4\cup L$ meet $U$, then fresh colours use
+$\{5,6\}$, so gluing fails only if both components exist and both risk a
+conflict (hence both touch the interior of $L$). Splitting $L$ immediately
+after $z$ puts all colour-$3$ vertices of $L$ in the suffix, forcing one
+component $D$ to match $z$ (both components touch the suffix and avoid its image
+colour). Splitting immediately before $t$ similarly forces a component
+$E$ to match $t$ while both avoid the prefix colour. Here and below we use
+the same letters for components and their intersections with $U$ when
+describing the partition. We must have $D\neq E$: if one component risked both ends, it
+would miss both $z$ and $t$, forcing the other component to see both by
+domination and thus have no risk. Permuting $5,6$ on $D,E$ yields (1) (with
+the optional $(1,3)$-merger intact in Setting~2).
+
+Suppose now that three distinct components $C_u$ ($u\in U$) off $P_4\cup L$
+meet $U$. Let $S_u\subseteq C_u$ be the $(2,3,6)$-component of $u$ off $L$, and
+vary the path $X$ joining $P$ in $H=A^+-V(L)-\bigcup_u S_u$. If some path $X$
+fails to separate the $S_u$ off $X\cup L$, repeat the two-component argument
+using $X$ in place of $P_4$ (taking only the boundary partition from the
+quotient): a residual component prescribed unmerged~$1$ has no edge to $X$, so
+it is a full component off $L$ disjoint from the connected path $P_4$
+meeting $X$ (transpose $1,6$ there). A
+safe end prescription uses the relevant protected set $S_u$ (or its
+$(2,6)$-component after the merger in Setting~2); fresh colours use $C_u$. This
+yields (1) (with every bipartition of $U$ already available on $A^+$ via
+$5,6$). Otherwise, every path $X$ separates the $S_u$, and
+Lemma~\ref{lem:interval} (fixing $L$ and mandatory colour-$1$ vertices) yields
+three distinct fresh colours on $U$ (retaining the optional merger in
+Setting~2). Together with the independent $5,6$ choices this gives every
+partition of $U$ in fresh colours. Returning to
+$P_4,L$, the two extreme splits now force some component to risk $z$ and match
+$z$ on $B^+$, and some component to risk $t$ and match $t$ on $B^+$, proving
+(2). Since one risking component could be protected, at least two components
+risk a conflict, so distinct representatives in $U$ miss $z$ and $t$
+respectively in Setting~1.
+\end{proof}
+
+% ============================================================================
+\section{Excluding pairwise intersecting stable triples}\label{sec:intersecting}
+% ============================================================================
+
+Let $J$ be the graph whose vertices are the stable triples of $G[T]$, with two
+triples adjacent when they are disjoint. For an isolated vertex $U$ of $J$, the
+complement $W=T\setminus U$ is bipartite (Lemma~\ref{lem:pair-rule}) and
+contains no stable triple; hence its bipartition has parts of size two, and by
+Hall's theorem $G[W]$ has a perfect matching (a Hall violation would give a
+stable triple). Say that a side \emph{owns} $(U,P)$, for a stable pair
+$P\subset W$, if it admits a colouring giving $U/P/z/t$, where
+$\{z,t\}=W\setminus P$. To force ownership of $(U,P)$ it suffices to force $U$
+and $P$ each monochromatic: $U$ dominates, the perfect matching forces both
+$z,t$ to see $P$, and if $z,t$ agree then Lemma~\ref{lem:two-pair}(a) splits
+them while keeping $U,P$ unchanged. The two sides cannot both own $(U,P)$.
+
+\subsection{Nonedge matchings, four triples, and a common label}
+
+\begin{lemma}[Matching of nonedges and four-triple exclusion]\label{lem:four-triples}
+\begin{enumerate}
+  \item[\emph{(a)}] For every isolated vertex $U$ of $J$, $W=T\setminus U$
+  partitions into two stable pairs $P$ and $\{z,t\}$ such that $z$ and $t$ miss
+  distinct vertices of $U$ respectively.
+  \item[\emph{(b)}] If five vertices of $T$ induce exactly two disjoint edges
+  $u_0u_1,v_0v_1$ together with an isolated vertex $r$, then the four stable
+  triples $U_{ij}=\{r,u_i,v_j\}$ ($i,j\in\{0,1\}$) cannot all be isolated in
+  $J$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), choose a side $A$ lacking rainbow on $W$ with $U$ exact. Some
+exact-$U$ colouring exists; two repeated pairs on $W$ would yield rainbow by
+Lemma~\ref{lem:two-pair}(a) (since every stable pair in $W$ sees both vertices
+of the complementary pair via the perfect matching). Hence $A^+$ gives
+$U/P/z/t$, with $(1,4)$- and $(1,5)$-paths for $P$. By
+Lemma~\ref{lem:pair-rule}, $zt\notin E(G[T])$, and Lemma~\ref{lem:ordering}
+(Setting~1) supplies distinct non-neighbours of $z$ and $t$ in $U$.
+
+For (b), write $a,b$ for the remaining two vertices of $T$, and suppose all
+four triples $U_{ij}$ are isolated in $J$. Say a side has \emph{symbol $ij$} if
+it owns $(U_{ij},\{u_{1-i},v_{1-j}\})$.
+
+Apply Lemma~\ref{lem:two-sets} with common triple $D=\{r,u_0,v_0\}$ (whose
+complement $\{u_1,v_1,a,b\}$ is bipartite, as any triangle would miss $U_{00}$)
+through either interior. Assign each of $u_1,v_1$ to one of the two extra
+vertices $H,L$ seeing it. If they go to the same extra vertex, contracting
+$U_{00}$ with one extra vertex and $\{u_1,v_1\}$ with the other forces symbol
+$00$ on the opposite side, while contracting $U_{11}$ and $\{u_0,v_0\}$ (in
+a separate minor) forces symbol $11$. If they go to different extra vertices,
+the analogous contractions force symbols $01$ and $10$. Thus each side owns an
+entire diagonal of symbols; by disjoint ownership, the two sides own opposite
+diagonals. Name $A$ the side owning $\{00,11\}$.
+
+Next, $rab$ must be a triangle. Otherwise $\{r,v_1,a,b\}$ is bipartite (since
+$rv_1\notin E(G)$ and a triangle $v_1ab$ would miss $U_{00}$). Applying
+Lemma~\ref{lem:two-sets} with $D=\{u_0,u_1,v_0\}$ and assigning $r,v_1$
+together forces $\{01,11\}$ on the opposite side, while assigning them apart
+forces $\{00,10\}$; either pair meets both diagonals, impossible. Now for each
+$i,j$, the four vertices outside $U_{ij}$ have nonadjacent $u_{1-i},v_{1-j}$
+and edge $ab$, are triangle-free, and have a perfect matching; hence each of
+$u_{1-i},v_{1-j}$ sees exactly one of $a,b$, and they see different ones.
+Varying $i,j$ yields, up to swapping $a,b$, precisely the three triangles
+$rab$, $au_0u_1$ and $bv_0v_1$ and no other edges in $G[T]$.
+
+Thus $T\setminus U_{ij}$ induces the path $u_{1-i}abv_{1-j}$. Say a side has
+\emph{type $a$} at $ij$ if it owns $(U_{ij},\{a,v_{1-j}\})$, and \emph{type
+$b$} at $ij$ if it owns $(U_{ij},\{b,u_{1-i}\})$. At each $ij$, since
+$ab\in E(G)$, the side owning symbol $ij$ has rainbow at $U_{ij}$ (by
+Lemma~\ref{lem:pair-rule}), so the opposite side lacks rainbow and therefore
+has at least one of type $a$ or type $b$ at $ij$. For each row $i\in\{0,1\}$,
+apply Lemma~\ref{lem:two-sets} with $D=\{r,a,v_0\}$ (whose complement has only
+edges $u_0u_1,bv_1$) through the opposite side, letting $H$ see $u_i$: if $L$
+sees $v_1$, contract $U_{i0}$ into $H$ and $av_1$ into $L$; otherwise $H$ sees
+$v_1$, so contract $U_{i1}$ into $H$ and $av_0$ into $L$. Hence each side has
+type $a$ somewhere in each row, and symmetrically type $b$ somewhere in each
+column; by disjoint ownership, each side has exactly one type~$a$ per row and
+one type~$b$ per column.
+
+Finally, apply Lemma~\ref{lem:two-sets} through $B$ with $D=\{u_0,v_0,a\}$
+(whose complement contains the stable triple $U_{11}$, hence is bipartite),
+letting $H$ see $r$. If $u_1,v_1$ go to different extra vertices, they force
+symbol $01$ or $10$ on $A$, impossible. If both go to $H$, contract $U_{11}$
+into $H$ and $av_0$ into $L$; if both go to $L$, contract $U_{00}$ into $H$
+and $av_1$ into $L$. Thus $A$ has type~$a$ on its diagonal $\{00,11\}$, and by
+symmetry type~$b$ on $\{00,11\}$ as well. Since $B$ needs at least one type-slot
+at each of $00,11$ while $A$ already holds at least two on $\{00,11\}$ and needs
+at least one at each of $01,10$, the four type-slots of $A$ occupy all four
+positions, one per position.
+Consequently $A$'s two occurrences of type~$a$ lie in distinct rows and (being
+disjoint from $A$'s two occurrences of type~$b$, which lie in distinct columns)
+in distinct columns, forming a single diagonal---contradicting that $A$ has one
+type~$a$ on each diagonal.
+\end{proof}
+
+\begin{proposition}[Common label and two-triangle decomposition]\label{prop:common-label}
+Suppose the stable triples of $G[T]$ intersect pairwise. Then all stable
+triples share a common vertex. Moreover, one can choose a common vertex $r\in T$
+such that $G[T\setminus\{r\}]$ partitions into two vertex-disjoint triangles,
+with one possible exception: $\overline{G[T]}$ consists of a $5$-cycle
+$012340$, a vertex $5$ adjacent to $0$ and $2$, and $r$ adjacent to $0,1,2$
+(which has exactly two triangles, $r01$ and $r12$).
+\end{proposition}
+
+\begin{proof}
+Let $K=\overline{G[T]}$; then $K$ has no $K_4$ (by Theorem~\ref{thm:palette}),
+its triangles are the stable triples of $G[T]$, and by
+Lemma~\ref{lem:four-triples}(b) no vertex of $K$ is complete to a $4$-cycle in
+$K$ (a chord would create a $K_4$).
+
+If the triangles of $K$ had empty intersection, take a minimal subfamily with
+empty intersection. For each triangle in the subfamily, pick a vertex shared by
+all the other triangles; these vertices are distinct and pairwise adjacent, so
+the subfamily has size three: say $yza,zxb,xyc$ with $xyz$ a triangle of $K$.
+Each of $a,b,c$ misses its opposite vertex in $xyz$ (no $K_4$), making $a,b,c$
+distinct. If $ab\in E(K)$, then $z$ sees the $4$-cycle $ayxba$, impossible.
+Thus $a,b,c$ are pairwise nonadjacent in $K$, so $abc$ is a triangle in $G[T]$
+disjoint from the stable triple $xyz$, contradicting Lemma~\ref{lem:pair-rule}.
+
+Fix a vertex $r$ common to all triangles of $K$, and set $F=K-r$ and
+$S=N_K(r)$. Then $F$ is triangle-free, $F[S]$ has at least one edge, and
+every edge of $F[S]$ extends to a perfect matching of $F$ (by
+Lemma~\ref{lem:four-triples}(a), the four vertices outside its triple split
+into two edges of $F$). If $F$ is bipartite, its perfect matching forces both
+parts to have size three, giving two disjoint triangles in $G[T\setminus\{r\}]$.
+
+Otherwise, a shortest odd cycle of $F$ is an induced $5$-cycle $012340$, and
+the sixth vertex $5$ has degree one or two on the $5$-cycle (at least one by
+the perfect matching, nonconsecutive by triangle-freeness): up to symmetry,
+$N_F(5)=\{0\}$ or $N_F(5)=\{0,2\}$. The only perfect matchings of $F$ are
+$\{05,12,34\}$ and (when $25\in E(F)$) $\{25,01,34\}$; hence $23,40\notin
+E(F[S])$.
+\begin{itemize}
+  \item If $34\in E(F[S])$, then $0,2\notin S$, so every triangle of $K$
+  contains $3$, and $K-3$ has independent parts $\{r,0,2\}$ and $\{1,4,5\}$.
+  \item If $34\notin E(F[S])$ and exactly one of $0,2$ lies in $S$, every
+  triangle of $K$ contains that vertex: for $0\in S$, $K-0$ has independent
+  parts $\{r,2,4\}$ and $\{1,3,5\}$; for $2\in S$, $K-2$ has independent parts
+  $\{r,0,3\}$ and $\{1,4,5\}$.
+  \item If both $0,2\in S$, then $3,4\notin S$. If $25\notin E(F)$, then
+  $1\notin S$ (as $01$ lies in no perfect matching), so $5\in S$ and $K-0$ has
+  independent parts $\{r,1,3\}$ and $\{2,4,5\}$. If $25\in E(F)$, then
+  $|S\cap\{1,5\}|=1$ (at least one for an edge in $F[S]$, not both since $r$
+  cannot see the $4$-cycle $01250$). Up to swapping $1$ and $5$, this is the
+  sole stated exception, whose only triangles in $K$ are $r01$ and $r12$.
+  \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{The path-separator and pair-transfer lemmas}
+
+\begin{lemma}[Path-separator lemma]\label{lem:separator}
+Suppose $U$ is a stable triple whose complement $W=T\setminus U$ has a perfect
+matching in $G[W]$, and let $A$ be a side lacking rainbow on $W$ with $U$
+exact. Take any colouring of $A^+$ giving $U/P/z/t$ in colours $6,1,2,3$
+($|P|=2$), and fix paths $R$ joining $P$ in $(1,4)$ and $L$ joining $z,t$ in
+$(2,3)$ (which exist by absence of rainbow and Lemma~\ref{lem:pair-rule}).
+Then:
+\begin{enumerate}
+  \item[\emph{(a)}] The three vertices of $U$ lie in three distinct components
+  of $A^+-(V(R)\cup V(L))$.
+  \item[\emph{(b)}] One of $z,t$ is nonadjacent in $G[T]$ to \emph{two}
+  vertices of $U$ (hence forms a second stable triple sharing a pair with $U$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first prove (a). Suppose fewer than three components of
+$A^+-(V(R)\cup V(L))$ meet $U$. By the two-component analysis in the proof of
+Lemma~\ref{lem:ordering} (Setting~1), there are exactly two such components
+$D,E$, with $D$ missing $z$ and seeing $t$, and $E$ missing $t$ and seeing $z$.
+Delete $V(R)$ from $A^+$ and shrink the whole components $D,E$ to single
+vertices $d,e$ (keeping $L$ untouched).
+
+Suppose two vertex-disjoint paths link $\{z,e\}$ to $\{t,d\}$ in this auxiliary
+graph. Restoring and contracting $R$ to identify $P$:
+\begin{itemize}
+  \item For paths $zt,ed$, keep $z,t$ adjacent and merge $d,e$, forcing $U$
+  exact and $P/z/t$ on $B^+$, which glues to $A^+$.
+  \item For paths $zd,et$, extend $z$ and $t$ along their paths up to (but
+  excluding) $d$ and $e$, and add a segment of $L$ between these extended sets
+  whose interior avoids both (possible since $L$ avoids $D,E$). Now $d,e$ both
+  see $z,t$; a prescription of~$1$ on $d$ or $e$ means that entire component
+  misses $R$ (so transpose $1,6$ there), and at most two fresh colours use
+  $\{5,6\}$, gluing to $B^+$.
+\end{itemize}
+Hence no such pair of paths exists. By Menger's theorem, a single vertex $w$
+(possibly an endpoint) separates $\{z,e\}$ from $\{t,d\}$; since $L$ links $z$
+to $t$, $w\in V(L)$, and by symmetry $w$ has colour~$2$ (so $w\neq t$). Return
+to $A^+$, contract $R$, contract $L-t$ into $z$, keep $t$ separate, and
+contract $D,E$ separately. Naming the images of $P,z,t$ as $1,2,3$, any
+prescription of~$1$ misses $R$, any prescription of~$2$ misses $L-t$ (containing
+all colour-$2$ vertices of $L$), and fresh colours use $\{5,6\}$. Thus only a
+prescription of~$3$ on $E$ needs attention. Leave $E$ in colour~$6$ and give
+$D$ its prescribed colour (using~$5$ if fresh, or $1$ if so prescribed). No
+$(3,6)$-component meeting $E$ can reach $t$ or $D$, as it avoids $R$ and the
+colour-$2$ vertex $w$ and thus projects to a walk avoiding $w$ in the auxiliary
+graph. Switching $(3,6)$ on all such components glues to $B^+$, proving (a).
+
+We now prove (b). Suppose neither $z$ nor $t$ misses two vertices of $U$. By
+Lemma~\ref{lem:ordering} (Setting~1), we may write $U=\{u,v,c\}$ with $z$
+missing only $u$ and $t$ missing only $v$. Then Alternative~(1) of
+Lemma~\ref{lem:ordering} fails because $c$ sees both $z$ and $t$, so $A^+$
+realises \emph{every} partition of $U$ in fresh colours with $P/z/t$ fixed, and
+by (a) the components $C_u,C_v,C_c$ off $R\cup L$ are distinct (allowing
+independent $5,6$ interchanges).
+
+At most one vertex $d\in U$ misses all of $P$ (as $\alpha(G[T])=3$). If such
+$d$ exists, check whether a $(1,6)$-path joins $d$ to $R$ in $A^+$; if so, its
+initial segment $K$ before first contact lies in $C_d$ (avoiding $L$), and we
+contract $K$ into $d$ in $A^+-V(R)$ so $d$ sees $R$ in every subsequent model.
+If no such path exists, the entire $(1,6)$-component of $d$ lies inside $C_d$,
+so $A^+$ can also put $d$ with $P$ while giving the other two vertices of $U$
+any fresh partition via $\{5,6\}$. In all cases take $A^+-V(R)$ with this optional contraction and delete
+the bag of $c$ to form $H$.
+
+If two vertex-disjoint paths link $\{z,v\}$ to $\{t,u\}$ in $H$, restore the bag of $c$ (including $K$ if contracted to $c$)
+and contract $R$: for $zt,vu$, keep $z,t$ adjacent and merge $u,v$
+(which then sees both ends); for $zu,vt$, extend $z,t$ up to $u,v$ and connect
+them by a segment of $L$ whose interior avoids both. In the resulting proper
+minor, $P,z,t$ get distinct colours, every vertex of $U$ avoids $z,t$, and
+either all of $U$ is fresh or $d$ matches $P$ in the switchable case; both
+glue. Hence by Menger's theorem a single vertex $w\in V(L)$ separates $\{z,v\}$
+from $\{t,u\}$ in $H$; by symmetry $w$ has colour~$2$.
+
+Return to $A^+$, contract $R$, contract $L-t$ into $z$, keep $t$ separate, and
+contract $C_u,C_v,C_c$ separately. Three fresh colours on $U$ already glue by
+Lemma~\ref{lem:ordering}(2); prescriptions of~$1$ or~$2$ are safe by
+transposing $6$ on the prescribed component. Hence $v$ must be prescribed~$3$.
+Leave $v$ in colour~$6$, give $c$ colour~$5$ if fresh or~$1$ if prescribed~$1$,
+and give $u$ its prescription using $1,2,5,$ or~$6$ (choosing from $\{5,6\}$
+consistently with $c$ when $u$ is fresh). Now $v$
+and $t$ are disconnected in $(3,6)$: any $(3,6)$-path avoids $R$, $w$ and $c$;
+if $K$ was contracted to $c$ then $C_c$ touches $R$, so $c$ was fresh and the
+$(5,6)$-switch on $C_c$ moved all of $K$ into $\{1,5\}$ (avoiding $\{3,6\}$);
+if $K$ was contracted to $u$ or $v$, the path projects through $K$ to a walk in
+$H-w$. Switching $(3,6)$ on the component of $v$ leaves $u$ unchanged (if $u$
+has colour~$6$, the edge $ut$ keeps $u$ out of $v$'s component) and glues to
+$B^+$, proving (b).
+\end{proof}
+
+\begin{lemma}[Pair-transfer lemma]\label{lem:transfer}
+Suppose all stable triples of $G[T]$ intersect pairwise, and let $A$ be a side
+lacking rainbow on $W=T\setminus U$ with $U$ exact, with a colouring giving
+$U/P/z/t$ in colours $6,1,2,3$. By Lemma~\ref{lem:separator}(b) and
+Lemma~\ref{lem:ordering}, write $U=\{u,v,c\}$ so that $t$ misses $v,c$ and sees
+$u$, and set $V=\{t,v,c\}$ (a stable triple). Then $z$ misses a unique vertex
+$h\in U$, and the opposite side $B$ owns $(V,P)$ and has rainbow on
+$T\setminus V$ with $V$ exact. Consequently, $A$ lacks rainbow at $V$ and
+cannot own $(V,P)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:ordering}, $z$ misses at least one vertex of $U$. It cannot
+miss both $v,c$ (which with $t$ would form a stable $4$-set), and it cannot
+miss $u$ together with one of $v,c$ (say $v$): then the five vertices
+$\{u,v,c,z,t\}$ would induce only the two disjoint edges $ut$ and $zc$ plus
+isolated $v$, contradicting Lemma~\ref{lem:four-triples}(b) since all stable
+triples are isolated in $J$. Thus $z$ misses a unique $h\in U$.
+
+Note first that once $B$ owns $(V,P)$, $B$ must have rainbow at $V$: if $B$
+also lacked rainbow at $V$, applying Lemma~\ref{lem:separator}(a) on both sides
+allows $A$ to detach $u$ from $U$ (leaving $P/vc/u/t/z$) and $B$ to detach $t$
+from $V$ (giving the same partition $P/vc/u/t/z$), gluing.
+
+Suppose for a contradiction that $B$ does not own $(V,P)$. Then
+Alternative~(1) of Lemma~\ref{lem:ordering} is impossible: the group matching
+$z$ must be $\{h\}$ and the other two vertices must miss $t$, forcing $h=u$
+and putting $V$ and $P$ monochromatic on $B$, giving ownership. Hence
+Alternative~(2) holds, so $A^+$ realises \emph{every fresh partition} of $U$
+with $P/z/t$ fixed.
+
+Fix paths $R$ for $P$ in $(1,4)$ and $L$ for $z,t$ in $(2,3)$, and let
+$C_u,C_v,C_c$ be the distinct components of $u,v,c$ in $A^+-(V(R)\cup V(L))$
+(Lemma~\ref{lem:separator}(a)). At most one of $C_v,C_c$ touches $L-z$, since
+otherwise $C_v\cup C_c\cup(L-z)$ and $R$ would contract to force $B$ to own
+$(V,P)$. Swap $v,c$ if needed so $C_c$ misses $L-z$. Then every boundary
+contact of $C_c$ lies on $R$ or at $z$, using only colours $1,4,2$; hence any
+permutation of $\{3,5,6\}$ on $C_c$ is valid.
+
+\smallskip
+\noindent\emph{Step 1: Early and late splits of $L$.}
+First contract $R$, contract $L-z$ into $t$, keep $z$, and contract
+$C_u,C_v,C_c$ separately (the \emph{early minor}). In its $B^+$-colouring with
+$P,z,t$ named $1,2,3$, prescriptions of~$1$ or~$3$ are safe on their
+components, and three fresh colours glue by Alternative~(2). Hence some
+component is prescribed~$2$ and touches a colour-$2$ vertex of $L$ other than
+$z$. Only $h$ misses $z$, and $C_c$ misses $L-z$; therefore $h\neq c$ (so
+$h\in\{u,v\}$) and $C_h$ touches the interior of $L$.
+
+Next contract $R$, contract $L-t$ into $z$, keep $t$, and contract
+$C_u,C_v,C_c$ separately (the \emph{late minor}). Now no vertex of $U$ can
+match $z$ (since $C_h$ touches $L-t$), and~$1$ is still safe. Hence some
+component is prescribed~$3$ and touches $L-z$; since $ut\in E(G)$ and $C_c$
+misses $L-z$, this component must be $C_v$, so $C_v$ touches $L-z$ and $v$
+matches $t$ in this late prescription (while $c$ does not, lest $B$ own
+$(V,P)$). Notice also that $u$ sees $P$, or $\{u\}\cup P$ would be a stable
+triple disjoint from $V$.
+
+\smallskip
+\noindent\emph{Step 2: Two paths in one reference colouring.}
+Let $b$ be the vertex of $\{u,v\}\setminus\{h\}$. From the original colouring
+of $A^+$, use independent $(5,6)$-switches on $C_u,C_v,C_c$ to form a single
+\emph{reference colouring} in which $h$ has colour~$6$, $b$ has colour~$5$, and
+$c$ has colour~$5$. Write $s\in\{5,6\}$ for the colour of $v$ in this reference
+colouring. We claim that this reference colouring simultaneously contains:
+\begin{enumerate}
+  \item[(1)] a $z$--$h$ path in colours $(2,6)$;
+  \item[(2)] a $t$--$v$ path in colours $(3,s)$.
+\end{enumerate}
+For (1), test the early-minor prescription: $b$ cannot match $t$ (if $b=u$
+then $ut\in E(G)$; if $b=v$ then $C_v$ touches $L-z$ by Step~1) and cannot
+match $z$ ($bz\in E(G)$). Thus $b$ is fresh (keep colour~$5$) or prescribed~$1$
+(transpose $5\leftrightarrow 1$ on $C_b$, which misses $R$ and leaves the
+entire $(2,6)$-subgraph unchanged). If no $(2,6)$-path joins $z$ to $h$, switch
+$(2,6)$ on the component of $h$; this component avoids $R$ and $z$, hence
+cannot enter $C_c$ (whose only exits lie on $R$ and at $z$). Then $C_c$
+independently takes its early prescription (via a permutation of $\{3,5,6\}$,
+or $5\leftrightarrow 1$ when prescribed~$1$ and missing $R$), gluing to $B^+$.
+
+For (2), return afresh to the same reference colouring and test the late-minor
+prescription: $u$ is fresh (keep its reference colour, which differs from~$s$
+since $\{u,v\}=\{h,b\}$). If no $(3,s)$-path joins $t$ to $v$, switch $(3,s)$
+on the component of $v$; it avoids $t$, $R$ and $z$, hence cannot enter $C_c$,
+and $C_c$ independently takes its late prescription, gluing to $B^+$. Both
+paths therefore exist in the reference colouring before any switches. Choose
+them simple; both avoid $R$, and neither visits $C_c$ (the second avoids both
+gates $R,z$, and the first starts at $z$ so cannot enter $C_c$ and leave via
+$z$ without repeating $z$).
+
+\smallskip
+\noindent\emph{Step 3: Completing the contacts (Figure~\ref{fig:pair-transfer}).}
+If $v$ misses $P$, check for a $(1,s)$-path from $v$ to $R$ in the reference
+colouring; if present, shrink its initial segment before first contact into $v$
+(inside $C_v$, avoiding $L$). Otherwise the full $(1,s)$-component of $v$ lies
+in $C_v$, so a $(1,s)$-switch can put $v$ with $P$ independently of any fresh
+choice on $u$ and any fresh or colour-$3$ choice on $c$. Also shrink $C_c$ to
+$c$, and contract $R$ to identify $P$.
+\begin{itemize}
+  \item If $h=u$, then $s=5$. The $(2,6)$-path avoids both the $(3,5)$-path
+  and the optional $(1,5)$-segment at $v$. The latter two may meet in
+  colour~$5$, so stop the path from $t$ at its first contact with the bag
+  of $v$. Extend $z$ and $t$
+  along their respective paths up to (excluding) $u$ and $v$'s branch set, and
+  connect these two extended bags by a segment of $L$ whose interior avoids
+  both.
+  \item If $h=v$, then $s=6$. Follow both the $(2,6)$- and $(3,6)$-paths from
+  $v$'s branch set (starting at their last exit from any precautionary portion)
+  to their first contacts with $L$. Although the two arms may share vertices of
+  colour~$6$ before reaching $L$, their first contacts with $L$ have distinct
+  colours $2$ and $3$ (as $L$ uses $\{2,3\}$). Absorb both arms up to (but
+  excluding) those contacts into $v$'s branch set (a single connected bag
+  avoiding $u$ and $C_c$), and cut $L$ at an edge between the two contacts to
+  form a prefix for $z$ and a suffix for $t$, making $z,t,v$ a triangle.
+\end{itemize}
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1mm,y=1mm, line cap=round,line join=round,
+  every node/.style={font=\small,inner sep=1pt},
+  edgepath/.style={draw=black,line width=.62pt},
+  optional/.style={edgepath,dash pattern=on 2.2pt off 1.8pt},
+  bag/.style={draw=black!16,line width=7.4mm},
+  terminal/.style={circle,fill=black,inner sep=0pt,minimum size=1.65mm},
+  colour/.style={circle,draw=black,line width=.45pt,fill=white,
+                 font=\footnotesize,inner sep=0pt,minimum size=4.15mm},
+  panel/.style={font=\small}
+]
+\begin{scope}
+  \node[panel] at (36,52) {(a)\quad $h=u$};
+  \draw[bag] (31,40)--(6,40)--(21,25)--(21,17);
+  \draw[bag] (41,40)--(66,40)--(51,25)--(51,17);
+  \draw[bag] (36,7)--(51,7);
+  \draw[edgepath] (6,40)--(66,40);
+  \draw[edgepath] (6,40)--(21,25)--(21,7);
+  \draw[edgepath] (66,40)--(51,25)--(51,7);
+  \draw[optional] (36,7)--(66,7);
+  \foreach \x/\n in {21/3,31/2,41/3,51/2}
+    \node[colour] at (\x,40) {$\n$};
+  \foreach \x/\y/\n in {21/25/6,21/17/2,
+                         51/25/5,51/17/3,
+                         43.5/7/1,51/7/5,66/7/1}
+    \node[colour] at (\x,\y) {$\n$};
+  \foreach \x/\lab in {6/z,66/t} {
+    \node[terminal] at (\x,40) {};
+    \node at (\x,46) {$\lab$};
+  }
+  \node at (13.5,46) {$L$};
+  \foreach \x/\lab in {21/u,36/v} {
+    \node[terminal] at (\x,7) {};
+    \node at (\x,1) {$\lab$};
+  }
+  \node at (66,1) {$R$};
+  \node at (11,20) {$(2,6)$};
+  \node at (61,20) {$(3,5)$};
+  \node at (59,12.4) {$(1,5)$};
+\end{scope}
+\begin{scope}[xshift=80mm]
+  \node[panel] at (36,52) {(b)\quad $h=v$};
+  \draw[bag] (6,40)--(31,40);
+  \draw[bag] (41,40)--(66,40);
+  \draw[bag,fill=black!16] (36,7)--(26,16)--(36,25)--(46,16)--cycle;
+  \draw[edgepath] (6,40)--(66,40);
+  \draw[edgepath] (36,7)--(26,16)--(36,25)--(21,40);
+  \draw[edgepath] (36,7)--(46,16)--(36,25)--(51,40);
+  \foreach \x/\n in {21/3,31/2,41/3,51/2}
+    \node[colour] at (\x,40) {$\n$};
+  \foreach \x/\y/\n in {26/16/3,46/16/2,36/25/6}
+    \node[colour] at (\x,\y) {$\n$};
+  \foreach \x/\lab in {6/z,66/t} {
+    \node[terminal] at (\x,40) {};
+    \node at (\x,46) {$\lab$};
+  }
+  \node[terminal] at (36,7) {};
+  \node at (36,1) {$v$};
+  \node at (13.5,46) {$L$};
+  \node at (36,46) {$e$};
+  \draw[edgepath] (34.9,38.4)--(37.1,41.6);
+  \node at (18,30) {$(3,6)$};
+  \node at (54,30) {$(2,6)$};
+\end{scope}
+\end{tikzpicture}
+\caption{Pair transfer (Lemma~\ref{lem:transfer}, Step~3). Shading marks the
+final contracted bags and numbers give reference colours. (a)~Extend $z$ and
+$t$ along their paths and along $L$ until their bags are adjacent, stopping the
+path from $t$ at
+first contact with the optional dashed extension of $v$. (b)~The arms from $v$
+may meet in colour~$6$; split $L$ at an edge $e$ between their first contacts
+(which may appear in either order along $L$). Both panels are schematic and
+assume no planarity.}
+\label{fig:pair-transfer}
+\end{figure}
+
+In either case, in the resulting proper minor $P,z,t$ are pairwise adjacent,
+$u,v$ see both $z,t$, and $c$ sees $z$. Colour it and read the $B^+$-partition.
+If $U$ uses only fresh colours, Alternative~(2) glues. Otherwise $u$ is fresh
+(as $u$ sees $P$), while $c$ may match $t$ or $P$ (if $C_c$ misses $R$) and $v$
+may match $P$ (only in the switchable case, and not simultaneously with $c$ by
+$\alpha(G[T])=3$). Every such combination glues using the precautionary switch
+at $v$ (if needed), $\{5,6\}$ on $u,v$, and an independent choice on $C_c$. This
+contradiction proves the lemma.
+\end{proof}
+
+\subsection{Exhaustion of the intersecting branch}
+
+\begin{theorem}[No pairwise intersecting stable triples]\label{thm:no-intersecting}
+Let $G$ be $7$-contraction-critical and let $T$ be a nontrivial $7$-cut. If
+$G[T]$ contains a stable triple, then $G[T]$ contains two disjoint stable
+triples.
+\end{theorem}
+
+\begin{proof}
+Suppose for a contradiction that all stable triples of $G[T]$ intersect
+pairwise (so every vertex of $J$ is isolated). For each side $A$, place a
+\emph{missing-rainbow mark} on every stable triple $U$ at which $A$ lacks
+rainbow on $T\setminus U$ with $U$ exact. Since two rainbow colourings at $U$
+would glue, every triple is marked on at least one side. Say that a marked
+triple $U$ \emph{uses} a pair $P$ on side $A$ if $A$ owns $(U,P)$. Three rules
+govern marks and uses on a fixed side $A$:
+\begin{enumerate}
+  \item \emph{Move rule.} Every marked $U$ uses at least one pair $P$. For
+  each use $U/P/z/t$, Lemma~\ref{lem:transfer} gives a move $U\to V=U-u+t$
+  (where $t$ misses $U\setminus\{u\}$ and $z$ misses a unique $h\in U$) such
+  that $V$ is also marked on $A$, $V$ has rainbow on $B$, and $V$ \emph{cannot
+  use $P$ on $A$} (so no reversal uses the same pair).
+  \item \emph{Adjacent-triples rule.} If $U\to V=U-u+t$ on $A$ with $z$
+  missing $u$, then either $U$ uses $tz$ or $V$ uses $uz$ on $A$. Indeed,
+  apply Lemma~\ref{lem:two-sets} through $B$ with $D=U$: if $t,z$ are assigned
+  to the same extra vertex, contract $tz$ there and $U$ into the other; if
+  apart, the vertex seeing $t$ sees $V$ and the other sees $uz$.
+  \item \emph{Disjoint-pairs rule.} By Proposition~\ref{prop:common-label}, all
+  triples share a common vertex $r$; write $[ab]$ for the triple $\{r,a,b\}$.
+  If $[ab]$ and $[cd]$ are both marked on $A$ ($a,b,c,d$ distinct) and
+  $T\setminus\{a,b,c\}$ is bipartite, then either $[ab]$ uses $cd$ or $[cd]$
+  uses $ab$ on $A$: apply Lemma~\ref{lem:two-sets} through $B$ with
+  $D=\{a,b,c\}$ and assign $r,d$ together (forcing $[cd]$ with $ab$) or apart
+  (forcing $[ab]$ with $cd$).
+\end{enumerate}
+
+A single triple would have no move. Nor can there be exactly two triples: a move from one must go
+to the other, and its vertex $z$ must miss the replaced vertex $u$ (missing a
+shared vertex would form a third triple with $z,t$). By the adjacent-triples
+rule, one of the two triples uses a pair removing the sole available
+replacement vertex, contradicting the move rule. In particular, the sole
+two-triple exception in Proposition~\ref{prop:common-label} is eliminated.
+
+Thus by Proposition~\ref{prop:common-label}, $T\setminus\{r\}$ partitions into
+two triangles in $G[T]$. Let $F=\overline{G[T\setminus\{r\}]}$, a bipartite
+graph with shores of size three; let $S=N_{\overline{G[T]}}(r)$ and
+$D_0=F[S]$. The edges $ab$ of $D_0$ correspond precisely to the triples $[ab]$,
+a move goes to an incident edge of $D_0$, and every use of $[ab]$ extends $ab$
+to a perfect matching of $F$ (using the used pair and the singleton pair).
+Hence $D_0$ has at least three edges, no isolated-edge component (every triple
+has a move), every edge extends to a perfect matching of $F$, and $D_0$ is
+$C_4$-free by Lemma~\ref{lem:four-triples}(b). Up to isolated vertices, the
+only bipartite subgraphs of $K_{3,3}$ with these properties are a $3$-edge
+star, a $3$-edge path, a $4$-edge path, and a $6$-cycle. (Check by number of
+active vertices: at most four gives $K_{1,3}$ or $P_4$; five gives shores of
+sizes two and three. The two vertices on the smaller shore share a neighbour,
+else there is an isolated edge. Neither has degree one, since matching the
+other to the shared neighbour would strand it even in $F$ (as $D_0=F[S]$ is
+induced and all three vertices of the opposite shore lie in $S$). They share only one neighbour, giving $P_5$. With six active
+vertices $D_0=F$, and a leaf would likewise prevent another edge at its
+neighbour from extending. Thus $\delta(D_0)\ge 2$ and the absence of a
+$4$-cycle forces $C_6$.) We rule out each of the four.
+
+\smallskip
+\noindent\emph{Case 1: $D_0$ is a $3$-edge star} with centre $s$, leaves
+$i,j,k$ (one shore) and remaining vertices $y,z$ (on $s$'s shore, both outside
+$S$ since an isolated vertex in $D_0$ cannot be in $S$ without violating the
+perfect matching). Abbreviate $[si]$ to $i$. Any move $i\to j$ leaves $j$ and
+say $z$ as singletons and uses $ky$; since $z$ sees $r,s$ in $G[T]$, $z$ must
+miss $i$, so $iz,jz,ky\in E(F)$. Fix a side $A$ with at least one mark. If $A$
+had only two marks $i,j$, a move $i\to j$ would by the adjacent-triples rule
+force $i$ to use $jz$ or $j$ to use $iz$, either of which moves to $k$,
+impossible. Thus $A$ marks all three triples $i,j,k$.
+
+Apply Lemma~\ref{lem:two-sets} through $B$ with $D=[si]$. If $j,k$ share a
+neighbour $y$ in $F$, they must be assigned to the same extra vertex (otherwise
+whichever shares an extra vertex with $y$, say $j$, forces both $[si]$ and
+$[sk]$ to use $jy$, contradicting the move rule from $i$ to $k$). If $i$ sees
+only $z$ among $\{y,z\}$ in $F$, then extending $sj,sk$ to perfect matchings
+puts $jy,ky\in E(F)$, so $j,k$ go together; then $z$ must also go with $j,k$
+(else $[sj]$ and $[sk]$ both use $iz$). Since $i$ has a move, some leaf (say
+$j$) sees $z$ in $F$, so $[si]$ uses $jz$, leaving $k,y$ as singletons and
+forcing $iy\in E(F)$, contradiction. Thus all three leaves see both $y,z$ in
+$F$. Applying the same reasoning at $[si]$ puts $j,k,y,z$ together, forcing
+$[si]$ to use $jy$; interchanging $i$ and $k$ forces $[sk]$ to use $jy$ too,
+contradicting the move rule.
+
+\smallskip
+\noindent\emph{Case 2: $D_0$ is a $3$-edge path $abcd$} with shores $a,c,x$ and
+$b,d,y$. Since $ad\notin E(F)$, every perfect matching containing $bc$ uses
+$ay$ and $dx$; thus $x,y\notin S$ (else $dx$ or $ay$ would be an edge of
+$D_0$), so $S=\{a,b,c,d\}$. Choose a side $A$ marking $[bc]$; by symmetry it
+moves to $[ab]$, using $dx$ (leaving singletons $a,y$, since $ad\notin E(F)$).
+Now $y$ misses $c$ in $G[T]$ (as $y\notin S$ and $y$ shares a shore with $b$).
+By the adjacent-triples rule, $[bc]$ uses $ay$ or $[ab]$ uses $cy$; the latter
+leaves singletons $d,x$, neither of which can replace a vertex of $[ab]$. Thus
+$[bc]$ moves to $[cd]$ using $ay$, so $A$ marks both $[ab]$ and $[cd]$. At
+$[ab]$, the replacing singleton must be $c$; its partner cannot be $y$ (since
+$dx$ is forbidden at $[ab]$ by transfer), so it is $d$ and $xy\in E(F)$.
+Applying the disjoint-pairs rule to $[ab],[cd]$ (with $T\setminus\{a,b,c\}$
+partitioned into stable pairs $rd,xy$) forces a use leaving singletons $x,y$,
+both outside $S$, impossible.
+
+\smallskip
+\noindent\emph{Case 3: $D_0$ is a $4$-edge path $abcde$} with sixth vertex
+$x\notin S$. Extending $bc,cd$ to perfect matchings puts $ax,ex\in E(F)$,
+forming a spanning $6$-cycle in $F$. Thus in $G[T\setminus\{r\}]$, every vertex
+has at most one neighbour across the shores, so no triangle meets both shores.
+For any two disjoint path edges, the two unused vertices of $F$ lie on opposite
+shores and $r$ sees at most one of the three other vertices in the four-set
+tested by the rule (only $x$ lies outside $S$); hence the disjoint-pairs rule applies to every pair of disjoint edges of
+$D_0$.
+
+No side marks both $[ab]$ and $[cd]$: if $A$ did, the disjoint-pairs rule would
+force $[cd]$ to use $ab$ (as $[ab]$ cannot move with singletons $e,x$), moving
+$[cd]\to [de]$ and forbidding $ab$ at $[de]$, while $[ab]$ moves to $[bc]$. By
+path reversal on $[de],[bc]$, $de$ is forbidden at $[ab]$; applying the
+disjoint-pairs rule to $[ab],[de]$ now contradicts both prohibitions. Now take
+a side $A$ marking $[ab]$. It moves to $[bc]$, which must move back to $[ab]$
+(as $[cd]$ is unmarked on $A$) with singletons $a,x$ (since $ad\notin E(F)$).
+In $G[T]$, $x$ sees $r$ ($x\notin S$) and sees $b$ (same shore), so the move's
+required non-neighbour of $x$ in $[bc]$ forces $x$ to miss $c$. By the
+adjacent-triples rule, either $[bc]$ uses $ax$ (forcing a move to $[cd]$,
+impossible) or $[ab]$ uses $cx$ (leaving singletons $d,e$, neither able to
+replace a vertex of $[ab]$, impossible).
+
+\smallskip
+\noindent\emph{Case 4: $D_0=F$ is a $6$-cycle.} Here $r$ is isolated in $G[T]$,
+so the disjoint-pairs rule applies to every pair of disjoint edges. Opposite
+edges of the $6$-cycle cannot be marked on the same side (their two remaining
+vertices are nonadjacent in $F$, hence cannot form a stable pair in $G[T]$).
+Thus each side has at most three marks, hence exactly three. Since every mark
+needs a marked neighbour, each side's three marks are consecutive on the
+$6$-cycle. Applying the disjoint-pairs rule to the outer two of the three
+forces one of them to move to its neighbour outside the three, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Excluding disjoint stable triples}\label{sec:disjoint}
+
+Suppose that $T$ contains two disjoint stable triples. For each side record
+the partitions of $T$ induced by its proper six-colourings. The two families
+are disjoint by gluing. We shall show that they cannot be disjoint, using
+only necessary conditions on the families. We need not decide which abstract
+families can actually be realised by graphs.
+
+\subsection{What survives a reversible split}
+
+Let $A$ own $U/V/y$ and consider a split of $V=P\cup\{t\}$ as in
+Lemma~\ref{lem:rev-split}. Either all singleton splits occur, or we can
+choose a split giving $U/P/y/t$ in colours $6,1,2,3$ with the two spare
+paths and the reversible switch of that lemma. We use the latter case
+below. If $y$ sees $P$, it misses $t$: otherwise the reversal supplies
+the only possible merger, contrary to Lemma~\ref{lem:pair-rule}.
+We are then in Setting~2.
+
+\begin{lemma}[Separation after a reversible split]\label{lem:rev-sep}
+In the Setting~2 colouring of $A^+$ giving $U/P/y/t$ in colours $6,1,2,3$
+(with both spare paths of Lemma~\ref{lem:ordering}, $V=P\cup\{t\}$ stable, $y$ seeing $P$ and missing $t$, $(1,3)$-switch
+restoring $U/V/y$, path $R$ joining $P$ in $(1,4)$, and path $L$ joining $y,t$
+in $(2,3)$), the three vertices of $U$ lie in three distinct components of
+$A^+-(V(R)\cup V(L))$. In particular, any single vertex of $U$ can be detached
+by a $(5,6)$-interchange on its component while keeping $P/y/t$ or restoring
+$V$.
+\end{lemma}
+
+\begin{proof}
+Suppose fewer than three components off $R\cup L$ meet $U$. By the
+two-component analysis of Lemma~\ref{lem:ordering} (Setting~2), there are
+exactly two such components $D,E$, with $D$ missing $y$ and seeing $t$, and $E$
+missing $t$ and seeing $y$. Delete $V(R)$ and shrink $D,E$ to vertices $d,e$,
+seeking two vertex-disjoint paths between $\{y,e\}$ and $\{t,d\}$ as in
+Lemma~\ref{lem:separator}(a).
+\begin{itemize}
+  \item Paths $yt,ed$ (restoring and contracting $R$) force $U/P/y/t$ or
+  $U/V/y$ on $B^+$, both available on $A^+$.
+  \item Paths $yd,et$ extend $y,t$ up to $d,e$ and join them by an avoiding
+  segment of $L$. If $t$ and $P$ have different colours on $B^+$, prescriptions of~$1$ (missing $R$) and
+  $\{5,6\}$ glue; if $t$ matches $P$, restore $V$ by switching $(1,3)$ (making $V$'s
+  colour forbidden on $U$ by domination while leaving $\{5,6\}$ untouched) and
+  glue.
+\end{itemize}
+Hence by Menger's theorem a single vertex $w\in V(L)$ separates $\{y,e\}$ from
+$\{t,d\}$. Contract $R,D,E$ separately in $A^+$.
+\begin{itemize}
+  \item If $w$ has colour~$2$, contract $L-t$ into $y$ (keeping $t$). Matches
+  to $y$ or unmerged $P$ are safe (and if $t$ matches $P$, restoring $V$ leaves classes
+  $2,5,6$ unchanged, so matches to $y$ remain safe). Only a prescription of~$3$
+  on $E$ needs attention, and this requires $t$ and $P$ to differ. Leave $E$ in~$6$, give $D$ its
+  prescribed colour (fresh or~$1$), and switch $(3,6)$ on all components
+  meeting $E$; none reaches $t$ or $D$ (avoiding $R$ and $w$).
+  \item If $w$ has colour~$3$, contract $L-y$ into $t$ (keeping $y$). Matches
+  to unmerged $t$ are safe, and if $t$ matches $P$ we restore $V$ first. The only
+  outstanding prescription is~$2$ on $D$: leave $D$ in~$6$, give $E$ its
+  prescribed colour (fresh, or~$1$ when $t$ and $P$ differ), and switch $(2,6)$ on all
+  components meeting $D$. Although restoring $V$ may exchange
+  colours~$1$ and~$3$ on parts of $R$ and $L$, it leaves the entire
+  $(2,6)$-subgraph invariant and keeps both $R$ and the separator $w$ outside
+  colours $\{2,6\}$; thus no $(2,6)$-component of $D$ reaches $y$ or $E$.
+\end{itemize}
+Both cases glue, proving the lemma.
+\end{proof}
+
+
+
+\begin{corollary}\label{cor:rev-double}
+In the setting of Lemma~\ref{lem:rev-sep}, if $A$ also owns $U/P/yt$, then $A$
+gives three distinct fresh colours to $U$ with $V/y$.
+\end{corollary}
+
+\begin{proof}
+Before the split there is a $(1,3)$-path joining $P$ and avoiding $t$. If a
+$(6,4,5)$-component contained $U$, contracting it and this path separately would
+force $U/V/y$, $U/P/y/t$ or $U/P/yt$ on $B$, all impossible. Thus each such
+component contains at most two vertices of $U$. After the split, the independent
+$5,6$ switches of Lemma~\ref{lem:rev-sep} distinguish them within each
+component; restoring $V$ and permuting $6,4,5$ in the components distinguishes
+all three.
+\end{proof}
+
+\begin{lemma}[The other stable triple]\label{lem:stable-end}
+In the reversible case above suppose $W'=P\cup\{y\}$ is stable.
+Then $B$ owns a colouring with $W'$ exact. Moreover one of the following
+holds, with all splits of $U$ on $A$ in fresh colours and available
+both with $P/y/t$ and with $V/y$:
+\begin{enumerate}
+\item $B$ owns $U/W'/t$;
+\item $A$ can split $U$ into a pair and a singleton, and $B$ can keep
+that pair monochromatic with $W'$ exact;
+\item $A$ can make all singleton splits of $U$ and also distinguish all
+three vertices of $U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We have $yt\in E(G)$ since $\alpha(G[T])=3$. Contract a $(1,4)$-path
+$R$ joining $P$, retain $y,t$, and contract separately the components
+off $R,y,t$ meeting $U$. Each touches $R$ by connectivity off $y,t$.
+Unless the image of $R$ matches $y$, we have either $P/y/t$ or $V/y$.
+Use the split colouring or undo the split accordingly. In the latter case
+the reversing switch avoids $R$ and domination forbids the merged colour
+on $U$. In either case prescriptions using at most two fresh colours glue
+by transpositions on residual components using $5,6$ for the fresh colours:
+a component matching a singleton misses it and its colour is absent from
+the other boundary vertices and $R$.
+Thus for one or two components we obtain the first or second conclusion,
+respectively, using a $5,6$ switch in the second case.
+
+For three components $K_u$, independent $5,6$ switches give every
+singleton split. Let $S_u$ be the $(2,3,6)$-component of $u$ off $y,t$,
+contained in $K_u$. If some path $X$ joining $P$ off $y,t$ and all $S_u$
+fails to separate these sets on deletion of $X,y,t$, repeat the contraction
+with $X$. At most two fresh colours are needed. To realise a prescription
+matching $y$ or $t$ in the split colouring, switch $6$ with the required
+colour on its two-colour component off $y,t$ inside $S_u$: this has no edge
+to the matching vertex. After reversal only a match to $y$ is possible,
+and the $(2,6)$-subgraph is unchanged. Fresh colours use the original
+$K_u$. The operations on distinct $K_u$ do not interfere. Hence the
+image of $X$ must match $y$, giving the second conclusion.
+
+Otherwise apply Lemma~\ref{lem:interval} with fixed colours $1,2,3$,
+$Q=\{y,t\}$ and $Q_0=Q\cup V(R)$. The two spare paths avoid the $S_u$
+and share only vertices of colour $1$, so the common-vertex condition
+holds. This gives three distinct fresh colours while preserving the
+reversal. Now even a prescription of three fresh colours glues in the
+original contraction unless $R$ matches $y$. This gives the last conclusion.
+\end{proof}
+
+\subsection{The finite test}
+
+Write $H=G[T]$. A candidate family consists of partitions of $T$ into
+at most six nonempty stable blocks; order and colour names do not matter.
+Each partition on each side is represented by a single membership variable. The
+following conditions are imposed in both directions; each assertion of ownership
+may use a different colouring unless simultaneous choices are made explicitly.
+
+\paragraph{Basic conditions.}
+The two families are disjoint. Every nonempty stable set occurs as an exact
+block via contraction through the opposite interior; in particular, a stable
+triple forces a partition with at most five blocks. Given a partition with $k$
+blocks, any selection of up to $6-k$ repeated blocks can be assigned distinct
+spare colours: either some chosen block splits in two, or the opposite side can
+make all chosen blocks monochromatic simultaneously. Indeed, if no split is
+possible, each block lies in one component of its own colour and its assigned
+spare; these components are disjoint and can be contracted. It suffices to test
+maximal selections.
+
+\paragraph{Two adjacent sets.}
+For each eligible triple of Lemma~\ref{lem:two-sets} and each side, one model is
+chosen, assigning each remaining terminal to one of the two extra vertices that
+sees it and discarding surplus contacts. For every choice of disjoint stable
+subsets of the respective neighbourhoods, contracting them into the two extra
+vertices requires the opposite family to contain a partition extending to the
+resulting quotient. Equivalently, assigning distinct colours to the extra
+vertices ensures that each colour class intersects its assigned neighbourhood
+in exactly the requested subset; empty requests and colours unused on $T$ are
+allowed. In addition, any pair of choices on opposite sides whose union contains
+a $K_7$ minor is forbidden, as the two models combine at their common terminals.
+
+\paragraph{Local conditions.}
+The ownership implications of Lemmas~\ref{lem:unique-nbr} and~\ref{lem:two-pair}
+are imposed. For every partition of the form $U/V/y$, both orders of the triples
+are tested, allowing either all singleton splits of $V$ or one reversible split
+as above. When $y$ sees $P$, Lemma~\ref{lem:rev-sep} and
+Corollary~\ref{cor:rev-double} apply; otherwise Lemma~\ref{lem:stable-end}
+applies (in its second case the checker allows either the specified split or all
+splits with some pair kept on the opposite side). For a single repeated pair
+outside $U$, if the other two vertices are adjacent and both see the pair, the
+pair rule forces rainbow, since otherwise both spare paths exist and no merger
+is needed. If instead those two vertices are nonadjacent and both see the pair,
+absence of rainbow places us in Setting~1 of Lemma~\ref{lem:ordering}, yielding
+its alternatives and distinct misses.
+
+\paragraph{Simultaneous interchanges.}
+Each partition is padded to six named colours by adding empty classes. For each
+pairing of the six colours, consider the three disjoint two-colour subgraphs of
+a single colouring. On the terminals of each subgraph, retain all original edges
+of $H$, and within each connected component connect the resulting terminal
+components by a tree of extra edges. Only the existence of one such choice of
+trees is required: indeed, growing disjoint connected bags $B_u$ from the
+terminals until they cover the component (ignoring components without terminals)
+yields a connected quotient, and a spanning tree after identifying each original
+terminal component supplies the extra edges. The three models are pairwise
+disjoint, and each extra edge $uv$ witnesses an edge of $G$ between the disjoint
+bags $B_u$ and $B_v$ inside that two-colour component.
+
+Switching any union of components in each pair simultaneously yields a partition
+in the same family. Contracting any subset $h$ of the extra edges (skipping
+contractions that identify adjacent terminals) while keeping all remaining
+original and extra edges merges the corresponding terminal bags along $h$ and
+preserves the edges witnessing every uncontracted extra edge; deleting any
+unused vertices of the interior $A$ yields a proper minor (as replacing $A^+$ by
+at most seven terminal bags removes or contracts at least $|A|\ge 3$ vertices),
+whose six-colourings induce a partition in the opposite family respecting all
+remaining edges. Crucially, the same choice of trees is used across all switches
+and contractions of a given pairing.
+
+\begin{proposition}[Finite exclusion]\label{prop:finite-disjoint}
+Let $H$ be a seven-vertex graph of independence number three containing
+two disjoint stable triples, with no triangle disjoint from a stable triple.
+There are no two disjoint families satisfying the preceding conditions.
+\end{proposition}
+
+\begin{proof}[Computer-assisted proof]
+Fix the two triples. Only their nine cross edges and the six edges at the
+remaining vertex are undecided. Among the $2^{15}$ choices discard those
+with a stable four-set or a triangle disjoint from a stable triple.
+Identifying graphs under all permutations of the seven vertices leaves
+103 representatives, without distinguishing the original two triples.
+
+The accompanying supplement checks one contradiction for each representative;
+it contains \texttt{README.md}, \texttt{census.py}, \texttt{rules.py},
+\texttt{check.py}, \texttt{manifest}, \texttt{masks}, the proof files, and
+the optional C++ generator sources (\texttt{joint\_models.cpp} and
+\texttt{structure.cpp}). In 85 cases the basic conditions, adjacent-set requests,
+unique-neighbour and two-pair rules and reversible splits suffice.
+Simultaneous interchanges settle nine more, the single-pair and ordering
+conditions two more, and the incompatible minor models the last seven.
+A required choice is a disjunction; a choice conditional
+on ownership is guarded by the negation of that membership variable.
+A selector for an alternative implies all its required consequences.
+One may omit conditions once the remaining clauses already contradict
+one another. For each forbidden union of models used in a certificate,
+the checker verifies seven disjoint connected branch sets and their
+pairwise adjacency. For each propositional proof it checks that negating
+each added clause gives a contradiction by unit propagation from the
+clauses already available, ending in a contradiction without assumptions.
+\end{proof}
+
+\begin{theorem}[No disjoint stable triples]\label{thm:no-disjoint}
+Let $G$ be $7$-contraction-critical and let $T$ be a nontrivial $7$-cut. Then
+$G[T]$ has no two disjoint stable triples.
+\end{theorem}
+
+\begin{proof}
+Otherwise the palette bound gives independence number three, and
+Lemma~\ref{lem:pair-rule} excludes a triangle disjoint from a stable triple.
+The two actual families satisfy the conditions above, contradicting
+Proposition~\ref{prop:finite-disjoint}.
+\end{proof}
+
+Theorems~\ref{thm:no-intersecting} and~\ref{thm:no-disjoint} exclude
+a stable triple. Since a clique on $T$ would itself be a forbidden $K_7$,
+this determines the independence number.
+
+\begin{corollary}[No stable triple]\label{cor:half1}
+If $G$ is $7$-contraction-critical and $T$ is a nontrivial $7$-cut of $G$, then
+$\alpha(G[T])=2$.
+\end{corollary}
+
+% ============================================================================
+\section{Linkages and colourings of dense cuts}\label{sec:dense-tools}
+% ============================================================================
+
+We now prove that every nontrivial $7$-cut of a $7$-contraction-critical
+graph contains a stable triple. Throughout this section and the next, let
+$G$ be $7$-contraction-critical and suppose that $T$ is a nontrivial $7$-cut
+with $\alpha(G[T])=2$. By
+Proposition~\ref{prop:components}, $G-T$ has exactly two connected interiors
+$A$ and $B$, each of order at least three and each with neighbourhood $T$.
+Moreover, $G[T]$ contains no $5$-clique: otherwise, the five vertices of the
+$5$-clique together with $A\cup\{t\}$ (for a remaining vertex $t\in T$) and $B$
+would yield a $K_7$ minor. Writing $F=\overline{G[T]}$ for the complement of
+$G[T]$, it follows that $F$ is a triangle-free $7$-vertex graph with
+$\alpha(F)\le 4$. Note that since $\alpha(G[T])=2$, every nonedge of $G[T]$
+(every edge of $F$) dominates $T$ in $G[T]$: every vertex outside the nonedge
+is adjacent in $G[T]$ to at least one of its endpoints.
+
+\subsection{The spare-arm lemma}
+
+\begin{lemma}[Spare-arm lemma]\label{lem:spare-arm}
+Let $T$ be a nontrivial $7$-cut with $\alpha(G[T])=2$ and connected interiors
+$A,B$ of order at least three.
+\begin{enumerate}
+  \item[\emph{(a)}] Suppose $T=P\sqcup Q\sqcup D$ where $P$ and $Q$ are
+  nonedges of $G[T]$ and $|D|=3$. If one side (say $A$) contains three
+  pairwise vertex-disjoint connected sets $C_1,C_2,C_3\subseteq A$ seeing all
+  of $P,Q,D$ respectively, then $B$ admits every proper boundary partition of
+  $T$ in which $P$ and $Q$ are monochromatic; consequently, $B$ cannot link
+  $P$ and $Q$ disjointly.
+  \item[\emph{(b)}] If every two of three disjoint nonedges link through
+  $B$, the three nonedges cannot be linked by disjoint paths through $A$.
+  \item[\emph{(c)}] \emph{(Spare-arm witness \textsf{S}.)} If $T=X\sqcup Y$
+  where $X$ is a triangle and $Y$ is a $4$-clique in $G[T]$ such that all
+  cross edges between $X$ and $Y$ are incident with a single vertex $r\in Y$,
+  then $G$ is $6$-colourable (a contradiction).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), since $\alpha(G[T])=2$, the pairs $P,Q$ dominate $T$ and $D$ contains
+at least one edge of $G[T]$. Contracting $C_1\cup P$ and $C_2\cup Q$ makes
+$P,Q$ two distinct exact colour classes on $B^+$. Absorbing $C_3$ into a vertex
+of $D$ opposite an edge of $G[D]$ forces all three vertices of $D$ to receive
+distinct colours on $B^+$; absorbing $C_3$ together with any nonedge of $D$
+forces precisely that repeated pair on $D$. Thus every proper partition on $T$
+with $P,Q$ monochromatic occurs on $B^+$. If $B$ linked $P,Q$ by two disjoint
+paths, contracting those two paths would give $A^+$ one of those partitions,
+gluing.
+
+For (b), given three disjoint paths in $A$ linking three disjoint nonedges,
+extend a path from the seventh terminal into the connected interior $A$ until
+its first contact with one of the three paths. Take the interiors of the
+two untouched paths as $C_1,C_2$ and the interior of the path reached,
+together with the internal vertices of the arm, as $C_3$. Apply (a).
+
+For (c), choose $r\in Y$ incident with all cross edges between $X$ and $Y$. In
+$A\cup(T\setminus\{r\})$ (with terminal edges omitted), Menger's theorem yields
+three vertex-disjoint paths from $X$ to $Y\setminus\{r\}$: if a separator of
+size at most two blocked them, some surviving interior component would have at
+most that separator, $r$, and at most three surviving terminals as neighbours
+in $G$, contradicting $7$-connectivity. Attach $r$ via $A$ to the first path
+reached, calling its pair $x_3y_3$ and the two untouched pairs $x_1y_1,x_2y_2$
+(all nonedges). By (a), $B$ cannot link $x_1y_1,x_2y_2$; yet in the resulting
+disk on $S=\{x_1,y_1,x_2,y_2\}$ the omitted triple contains the nonedge
+$x_3y_3$, while the consecutive boundary pair $x_1y_2$ is also a nonedge.
+This contradicts Lemma~\ref{lem:disk-restrict}(b).
+\end{proof}
+
+\subsection{The clique-disk discharging lemma}
+We first record the common-neighbour bound on triangles in $G$.
+
+\begin{lemma}[Triangle common-neighbour bound]\label{lem:tri-bound}
+In a non-complete $7$-contraction-critical graph $G$, every triangle has at most three
+common neighbours.
+\end{lemma}
+
+\begin{proof}
+By Mader's theorem, $G$ is $7$-connected and thus has at least nine
+vertices, so any $K_7$ minor would be proper. Suppose $R$ consists of four
+common neighbours of a triangle $xyz$. Since $G$ is
+$7$-connected, $G-\{x,y,z\}$ is $4$-connected. It cannot contain an $R$-rooted
+$K_4$ minor (which together with $\{x\},\{y\},\{z\}$ would give $K_7$). By Fabila-Monroy and Wood~\cite[Theorem~6]{FMW2013} (every $4$-connected graph
+with four roots $R$ either contains an $R$-rooted $K_4$ minor or is planar
+with all four vertices of $R$ on a common facial cycle), $G-\{x,y,z\}$ is
+planar with $R$ on a common facial cycle $C$. In a $3$-connected plane graph a facial
+cycle is induced and nonseparating. Thus the vertices off $C$ in
+$G-\{x,y,z\}$ form a connected set $Z$, and every vertex of $C$ sees $Z$
+by the minimum degree bound of four. Partition $C$ into three disjoint
+consecutive arcs, each starting at one of three chosen vertices of $R$ and
+ending just before the next. If $Z$ sees all of $x,y,z$, the three arcs,
+$Z$ and the singletons $x,y,z$ give a $K_7$ minor. Otherwise one vertex, say $x$, has no neighbour in $Z$.
+We can insert $x$ in the face bounded by $C$, so
+$G-\{y,z\}$ is planar, so the Four Colour Theorem~\cite{RSST1997} gives a
+$6$-colouring of $G$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Clique-disk lemma]\label{lem:clique-disks}
+Let $T=W\sqcup\{a,b,c\}$ be a nontrivial $7$-cut of $G$, where $W$ induces a
+$4$-clique in $G[T]$ and $ab\notin E(G[T])$. For $x\in W$, consider linking
+the pairs $ab,cx$ through one interior (with no internal vertices in $T$ and
+no terminal edges). Then:
+\begin{enumerate}
+  \item[\emph{(a)}] on a single side, at most two choices of $x\in W$ can fail;
+  \item[\emph{(b)}] if two choices fail on one side, at most one fails on the
+  other.
+\end{enumerate}
+In particular, some $x\in W$ links on both sides simultaneously.
+\end{lemma}
+
+\begin{proof}
+Suppose at least two choices of $x\in W$ fail through $A$. Choose a minimal
+connected interior $E\subseteq A$ of order at least two with $|N_G(E)|=7$ and
+$W\subseteq T'=N_G(E)$ (Lemma~\ref{lem:overlap}(b)), so $|E|\ge 3$. Transport
+$a,b,c$ along the seven disjoint paths from $T$ to $T'$ (fixing $W$), and keep
+the names $a,b,c$ for the transported vertices; every failed $x\in W$ still
+fails through $E$. Notice that the transported pair $ab$ is still nonadjacent:
+if $ab\in E(G)$, the two transport paths for $a,b$ plus that edge would link
+$a,b$ disjointly from the transport path for $c$ extended through $E$ to any
+failed $x\in W$. Moreover, each of $a,b,c$ has at least two neighbours in $E$:
+if one had a unique neighbour $v\in E$, then $Y=E\setminus\{v\}$ would have
+$|Y|\ge 2$ and $|N_G(Y)|=7$ containing $W$, contradicting
+Lemma~\ref{lem:overlap}(b).
+
+Put $C=\{a,b,c\}$. Form the graph $J$ on $E\cup C$ with all edges incident
+with $E$ plus an artificial triangle on $C$. As in Lemma~\ref{lem:paste}(a), every nonempty subset of $E$ has at
+least three external neighbours in $J$, so $J$ is $3$-connected. For each failed $x\in W$, Lemma~\ref{lem:disk-ext}(a) gives a
+disk drawing of $E_{\{a,c,b,x\}}$ in cyclic order $a,c,b,x$. Closing the rim,
+drawing the shortcut $ab$ on the empty side so that $abc$ is facial, and
+erasing $x$ yields a plane drawing of $J$ in which all neighbours of $x$ in
+$E$ lie on the face across $ab$ from the triangle $abc$. By Whitney's
+theorem~\cite{Whitney1932}, this is the \emph{same} face of $J$ for every
+failed $x$; its boundary minus $ab$ is a path $L$ from $a$ to $b$ with
+interior in $E$ (avoiding $c$, since two faces of a simple $3$-connected plane
+graph sharing an edge share only its endpoints).
+
+Delete $ab$ from $J$ to obtain a plane graph $P$ with outer cycle $aLbca$. Set
+$I=E\setminus V(L)$ and $k=e_G(C,E)\ge 6$. Note that all edges incident with
+$E$ outside $W$ are retained in $P$, and the only possible artificial edges of
+$P$ are $ac$ and $bc$ (neither incident with $E$); in particular, every
+genuine edge of $G$ between two vertices of $E\cup C$ is present in $P$
+(as $ab\notin E(G)$). Since the sum of the three outer degrees on $C$ is
+$k+4$, Euler's formula gives
+\begin{equation}\label{eq:clique-euler}
+  6 \;\le\; \sum_{v\in I}\bigl(6-d_P(v)\bigr)
+      + \sum_{v\in E\cap V(L)}\bigl(4-d_P(v)\bigr)
+      + 8 - k.
+\end{equation}
+
+Every $v\in E\cap V(L)$ has $d_P(v)\ge 3$, with equality only when $d_G(v)=7$
+and $v$ sees all four vertices of $W$. There are at most two such vertices: a
+triangle of $W$ already has the fourth vertex of $W$ as a common neighbour, so
+Lemma~\ref{lem:tri-bound} leaves room for at most two more. If three or more
+choices of $x\in W$ failed, every $v\in I$ would see at most one vertex of $W$
+and hence have $d_P(v)\ge 6$; then~\eqref{eq:clique-euler} would give
+$6\le 2+8-6=4$, proving (a).
+
+Now suppose exactly two choices $x,y\in W$ fail on $A$, and put
+$D=W\setminus\{x,y\}$. Every $v\in I$ misses $x,y$, so $d_P(v)\ge 5$, with
+equality only when $d_G(v)=7$ and $v$ sees both vertices of $D$. Recall two
+local facts about contraction-critical graphs:
+\begin{itemize}
+  \item Every vertex $v$ satisfies $\alpha(G[N(v)])\le d_G(v)-5$. Contract
+  $v$ together with a largest stable set of $a$ neighbours. On expanding
+  those neighbours, at most $1+d_G(v)-a$ colours appear on $N(v)$. If
+  this were at most five we could restore $v$.
+  \item If $z$ has degree seven and belongs to no $5$-clique of $G$, then (i)
+  $z$ has no neighbour of degree seven, and (ii) every neighbour $v$ of $z$
+  sharing at least four common neighbours with $z$ has $d_G(v)\ge 9$. Indeed,
+  for (ii), four common neighbours of $z$ and $v$ contain neither a triangle
+  (which together with $z,v$ would form a $5$-clique containing $z$) nor an
+  independent triple (as $\alpha(G[N(z)])\le 2$); hence their complement
+  contains two
+  disjoint edges (otherwise its edges lie in a star or triangle). Contracting
+  one nonedge through $z$ and the other through $v$ leaves at most four colours
+  at $z$ and at most $d_G(v)-3$ at $v$; if $d_G(v)\le 8$ we restore $v$ then
+  $z$. For (i), if $d_G(v)=7$, then $|N(z)\cap N(v)|\le 3$ by (ii); if $\le 2$,
+  then $N(z)\setminus N[v]$ has size at least four and must be a clique (else
+  an independent triple with $v$ at $z$), putting $z$ in a $5$-clique; if
+  $|N(z)\cap N(v)|=3$, the common neighbours have a nonedge (else a $5$-clique
+  with $z,v$) and the other four neighbours of $z$ off $v$ and that nonedge
+  have a nonedge (else a $5$-clique with $z$), so contracting the common pair
+  through $v$ and the other pair through $z$ restores $v$ then $z$.
+\end{itemize}
+
+For every $z\in I$ with $d_P(z)=5$, its five neighbours in $P$ induce a genuine
+$5$-cycle in $G$: every triangle of $P$ through $z$ is facial on its bounded
+side (vertices strictly inside could exit only through that triangle and $D$,
+contradicting $7$-connectivity), so only consecutive rotation neighbours can be
+adjacent in $P$; since every genuine edge among those five neighbours is
+present in $P$ (as $ab\notin E(G)$), any missing rotation edge (including any
+artificial edge $ac$ or $bc$) would create an
+independent triple in $N_G(z)$, contradicting $\alpha(G[N(z)])\le 2$.
+
+Call a positive contributor in~\eqref{eq:clique-euler} \emph{exceptional} if
+it is either a vertex of $E\cap V(L)$ of plane degree~$3$, or a vertex of $I$
+of plane degree~$5$ lying in a $5$-clique of $G$; let $j$ be the number of
+exceptional vertices on side $A$, and let $Z$ be the set of remaining
+contributors in $I$ (each of degree~$7$ outside all $5$-cliques). Discharge
+each $z\in Z$ by sending $1/5$ to each of its five neighbours in $P$. Since $Z$
+is independent (by (i)), every recipient $v\in E$ has $d_G(v)\ge 8$, and if $v$
+sees both vertices of $D$ then $v$ shares $D$ and two flanking $5$-cycle
+neighbours with $z$, so $d_G(v)\ge 9$ by (ii). Moreover, at any $v\in E$,
+$v$'s neighbours in $Z$ are independent, so $v$ receives at most
+$(d_G(v)-5)/5$ (as $\alpha(G[N(v)])\le d_G(v)-5$):
+\begin{itemize}
+  \item If $v\in I\setminus Z$ receives charge, then $d_P(v)\ge 7$ (if $v$ sees both of $D$,
+  $d_G(v)\ge 9$; otherwise $v$ loses at most one neighbour outside $P$), and
+  $(d_G(v)-5)/5\le (d_P(v)-3)/5\le d_P(v)-6$.
+  \item If $v\in E\cap V(L)$ receives charge, then $d_P(v)\ge 5$ (plane degree
+  $\le 4$ would require $d_G(v)=8$ seeing all of $W$, hence both of $D$,
+  impossible), and $(d_G(v)-5)/5\le (d_P(v)-1)/5\le d_P(v)-4$.
+  \item The three vertices of $C$ receive at most $k/5$ in total.
+\end{itemize}
+Thus~\eqref{eq:clique-euler} yields $6\le j+8-\frac{4}{5}k\le j+\frac{16}{5}$,
+so $j\ge 3$: \emph{each side with two failures requires at least three
+exceptional vertices.}
+
+Every exceptional vertex belongs to a $5$-clique of $G$: assign a boundary
+exception $v\in E\cap V(L)$ to $W\cup\{v\}$, and an interior exception $z\in I$
+to a $5$-clique containing $z$. Since the rotation cycle contains no triangle,
+this clique consists of $z$, both vertices of $D$ and two consecutive
+rotation neighbours $s,t$. Neither $s$ nor $t$ can have
+degree~$7$: if $d_G(s)=7$, its two flanking neighbours $f,g$ in $z$'s rotation
+(one being $t$) form a nonadjacent pair of common neighbours of $s,z$; the
+remaining four neighbours of $z$ (namely $D$ and the two other rotation
+neighbours) cannot form a clique (else the triangle $z\cup D$ would have four
+common neighbours $s,t$ and those two vertices, contradicting
+Lemma~\ref{lem:tri-bound}), so contracting $f,g$ through $s$ and a missing pair
+of those four through $z$ restores $s$ then $z$. Consequently, \emph{every
+$5$-clique receives at most one exceptional assignment} (and boundary
+assignments use four vertices of $W$ while interior ones use two, and
+interiors $A,B$ are disjoint).
+
+Finally, form the auxiliary graph on the $5$-cliques of $G$ joining two cliques
+that share four vertices. No $5$-clique has two distinct neighbours there. Two neighbours
+with the same new vertex would form a $K_6$ with the original clique.
+By $7$-connectivity, $G-K_6$ is connected (and nonempty since $|V(G)|\ge 9$),
+and since $\delta(G)\ge 7$ every vertex of $K_6$ has a neighbour in $G-K_6$,
+giving a $K_7$ minor. With distinct new vertices a triangle in the intersection
+of all three cliques would have four common neighbours (contradicting Lemma~\ref{lem:tri-bound}). Thus
+every component has at most two $5$-cliques. By Niu and
+Zhang~\cite[Theorem~1.10, $k=5$]{NZ2009}, three $5$-cliques pairwise
+intersecting in at most three vertices would give a $K_7$ minor, since $G$
+is $7$-connected and cannot be two-apex by the Four Colour Theorem. Taking
+one representative per component shows that there are at most two components.
+Hence $G$ contains at most four $5$-cliques in total, so at most four
+exceptional assignments exist across both sides combined---contradicting
+$3+3=6$ if both sides had two failures. This proves (b).
+\end{proof}
+
+For the rest of the paper we label $T$ by $0,\ldots,6$. A string of digits
+denotes a set of labels, read in order for a path or cycle. All specified
+nonedges are edges of $F=\overline{G[T]}$. In particular, the case
+\textsf{H6} of Lemma~\ref{lem:paste}(b) has $F$ equal to the cycle
+$235642$ with isolated vertices $0,1$. We next apply
+Lemma~\ref{lem:clique-disks} to two configurations.
+\begin{itemize}
+  \item \emph{Clique-disk family (\textsf{CD}).} Suppose $T$ contains a
+  $4$-clique $W=\{2,3,4,5\}$, a nonedge $01$, and a vertex $6$ nonadjacent to
+  all of $W$. The three instances used in Section~\ref{sec:classification}
+  have $E(F)=\{01,26,36,46,56\}\cup M$, where
+  \[
+    \begin{array}{ll}
+    \textsf{CD1} & M=\{03,14,15\},\\
+    \textsf{CD2} & M=\{02,13,14,15\},\\
+    \textsf{CD3} & M=\{02,03,14,15\}.
+    \end{array}
+  \]
+  By Lemma~\ref{lem:clique-disks}, some $x\in W$ links
+  $01,6x$ on both sides $A$ and $B$. Contracting both paths through $B$ colours
+  $A^+$ with exact classes $01$ and $6x$ (as both pairs dominate and
+  $W\setminus\{x\}$ is a triangle), and contracting through $A$ gives the same
+  partition on $B^+$, gluing.
+  \item \emph{Case \textsf{H5}.} Suppose the nonedges of $G[T]$ are
+  precisely $12,13,24,25,36,46,56$. Consider the five demands
+  $12\mid 36$, $12\mid 46$, $12\mid 56$, $36\mid 24$, and $36\mid 25$. Each
+  leaves a triangle in $G[T]$, so each must fail on at least one side (else
+  contracting on both sides glues). By the pigeonhole principle, at least three demands fail on a
+  common side $A$. Neither $\{12\mid 46, 36\mid 25\}$ nor
+  $\{12\mid 56, 36\mid 24\}$ can fail on the same side (their $4$-sets meet in
+  only two vertices, contradicting Lemma~\ref{lem:overlap}(c)). Hence $12\mid
+  36$ fails on $A$. If the other two failures keep $12$ fixed, three failures
+  beside the $4$-clique $0345$ contradict Lemma~\ref{lem:clique-disks}(a); if
+  they keep $36$ fixed, three failures beside $0145$ contradict it. The only
+  remaining possibility (up to swapping $4,5$) is that $12\mid 46$ and
+  $36\mid 24$ fail on $A$: their disks share $\{2,4,6\}$ with $1$ and $3$ in
+  different gaps ($46$ and $24$). By Lemma~\ref{lem:paste}(a), $A$ admits a
+  disk on $1,4,3,2,6$ in cyclic order; deleting $2$ leaves a disk on $1,4,3,6$
+  with consecutive nonedge $36$ and omitted triple $025$ containing the
+  nonedge $25$, contradicting Lemma~\ref{lem:disk-restrict}(b).
+\end{itemize}
+
+\subsection{Matching exchanges and the blown-up pentagon}
+
+For a nontrivial $7$-cut $T$ with $\alpha(G[T])=2$ and complement
+$F=\overline{G[T]}$, every $6$-colouring of a side $A^+$ induces a nonempty
+matching of edges of $F$ (the repeated colour pairs on $T$), of size one, two,
+or three; call these \emph{singles}, \emph{doubles}, and \emph{triples}, and
+say that side $A$ \emph{owns} that matching. No matching has both owners. A
+double is \emph{extendible} if it is contained in a triple. Form the
+\emph{exchange graph} $\mathcal{L}$ on the triples of $F$, joining two triples
+when they share two pairs (the common extendible double labels the edge of
+$\mathcal{L}$). Since $F$ is triangle-free, every extendible double lies in at
+most two triples (the remaining three vertices contain at least one edge of
+$G[T]$), so edge labels of $\mathcal{L}$ are unique and
+$\Delta(\mathcal{L})\le 3$.
+
+\begin{lemma}[Matching-exchange counting lemma]\label{lem:exchange}
+Suppose every extendible double of $F$ links through both $A$ and $B$, and
+suppose the exchange graph $\mathcal{L}$ is connected and nonempty. Then,
+naming the sides appropriately:
+\begin{enumerate}
+  \item[\emph{(a)}] neither interior links any triple of $F$;
+  \item[\emph{(b)}] $A$ owns every triple of $F$ and no extendible double;
+  \item[\emph{(c)}] $B$ owns every extendible double of $F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is immediate from Lemma~\ref{lem:spare-arm}(b), since the two
+untouched pairs of any triple linkage form an extendible double, which links on
+the opposite side. Moreover, contracting the two paths of any extendible double
+$q$ through the opposite side forces each side to own some matching containing
+$q$ (the two pairs dominate $T$ and must get distinct colours).
+
+Call a triple $M$ owned by a side \emph{exposed} if it has a neighbour $M'$ in
+$\mathcal{L}$ not owned by that side. Suppose $M$ is exposed on $A$ with
+neighbour $M'$ sharing two pairs $P_1,P_2$, replacing $xy\in M$ by $xz\in M'$
+(so $yz\in E(G[T])$). Take a colouring of $A^+$ witnessing $M$, using two spare
+colours $s_1,s_2$ paired with the colours of $P_1,P_2$. If either $P_i$ is
+disconnected in its colour and $s_i$, switching splits $P_i$ alone, so $A$ owns
+a double $q\subset M$ obtained by dropping one of $P_1,P_2$. Otherwise, those
+two colour pairs supply disjoint paths for $P_1,P_2$ through $A$, avoiding the
+colours of $xy$ and $z$. If $x$ were connected to $\{y,z\}$ in the two colours
+of $xy$ and $z$, a shortest path from $x$ to $\{y,z\}$ would yield a third
+disjoint path linking either $M$ or $M'$, contradicting (a); if disconnected,
+switching the component of $x$ gives $M'$ on $A$, contradicting the choice of
+$M'$. Thus $A$ owns a double $q\subset M$ obtained by dropping one of $P_1,P_2$.
+
+Now charge edges of $\mathcal{L}$ as follows. For each exposed triple $M$ (say
+on $A$), the switch above gives an extendible double $q\subset M$ owned by $A$.
+Since $B$ must own some matching containing $q$ and can own neither $q$ nor
+$M$, the other extension $N$ of $q$ exists and is owned by $B$; charge the
+edge $MN$ to $M$. Applying the switch again to the pair $(M,N)$ yields a
+\emph{different} double $q'\subset M$ owned by $A$ (dropping one of the two
+pairs of $q$), which similarly charges a second edge $MN'$ to $M$. Every
+charged edge connects two exposed vertices of opposite owners and cannot be
+charged at both ends (since its double label cannot be owned by both sides).
+Thus $h$ exposed vertices require at least $2h$ distinct edges between them,
+whereas $\Delta(\mathcal{L})\le 3$ permits at most $\frac{3}{2}h$. Hence
+$h=0$. Since $\mathcal{L}$ is connected and $h=0$, either one side owns every
+vertex of $\mathcal{L}$ or neither side owns any vertex of $\mathcal{L}$; the
+latter is impossible because every extendible double lies in a matching owned by
+each side. Thus one side $A$ owns every triple, and $B$ must then own every
+extendible double.
+\end{proof}
+
+\begin{proposition}[Blown-up pentagon \textsf{H4}]\label{prop:pentagon-blowup}
+The graph $G[T]$ consisting of a vertex $o$, two disjoint triangles
+$\{u\}\cup U$ and $\{v\}\cup V$ ($|U|=|V|=2$), the edge $uv$, and all four
+edges from $o$ to $U\cup V$ cannot occur as a nontrivial $7$-cut.
+The labelling for \textsf{H4} is $(o,u,v)=(0,1,3)$, $U=\{2,6\}$ and $V=\{4,5\}$.
+\end{proposition}
+
+\begin{proof}
+Here $F=\overline{G[T]}$ is a $5$-cycle with two consecutive vertices doubled
+into $U$ and $V$. Every two-edge matching of $F$ links through both $A$ and
+$B$: its omitted triple $D$ contains a nonedge $ab$ (each triangle of $G[T]$
+leaves another triangle outside it, which two stable pairs cannot cover), and the third vertex $c\in D$ misses some
+vertex of the $4$-set (else $c=o$ and $\{a,b\}=\{u,v\}$, an edge), so
+Lemma~\ref{lem:disk-restrict}(b) forbids a disk. Moreover, $\mathcal{L}$ is
+connected: the four triples omitting $o$ (pairing $u$ into $V$, $v$ into $U$,
+and the remaining pair across $U,V$) communicate as follows. To change the
+partner of $u$, pair $u$ temporarily with $o$, move the cross pair to the
+freed vertex of $V$, then pair $u$ with the other vertex of $V$. The same
+operation changes the partner of $v$. Any triple using $ou$ or $ov$ can free
+$o$ in one exchange, since the unmatched vertex lies in $V$ or $U$, respectively. By Lemma~\ref{lem:exchange}, $A$ owns all triples and $B$ owns
+all doubles (here every double is extendible).
+
+By Lemma~\ref{lem:four-root}, $B$ contains a rooted $K_4$ minor on $U\cup V$.
+Contracting its bags (deleting unused vertices of $B$) gives a proper minor
+whose colouring forces $U\cup V$ to receive four distinct colours on $A^+$. No
+triple can do this (it would have to match each of $o,u,v$ into $U\cup V$, but
+$o$ is complete to $U\cup V$), and $A$ owns no doubles; hence $A$ owns some
+single $Q$. Pick a nonedge $P$ between $U$ and $V$ disjoint from $Q$; then
+$S=T\setminus P$ induces a $5$-cycle in $G[T]$. Take a colouring of $B^+$
+witnessing the double $\{P,Q\}$ (using five colours on $T$). The endpoints of
+$P$ are joined in their colour and the spare colour (else a switch gives $Q$
+alone on $B$, gluing to $A$), fixing one path $L_P$ through $B$. Let $H$ be
+the subgraph of $B^+$ induced by the four remaining colour classes (meeting $T$
+precisely in $S$). Every $4$-colouring of $H$ uses all four colours on $S$:
+a $3$-colouring of the $5$-cycle $S$ has two disjoint repeated pairs, which
+together with $P$ would give $B$ a triple, impossible. Thus $\chi(H)=4$ and $S$
+is colourful in $H$, so by Martinsson and Steiner~\cite[Theorem~1.3]{MS2024},
+$H$ contains a $K_4$ minor
+whose four branch sets all meet $S$. Taking one representative per bag in
+cyclic order $a,b,c,d$ on $S$, route disjoint paths joining $ac$ and $bd$
+through the two pairs of bags; if the fifth vertex of $S$ lies internally on
+one path, keep the segment from it to the end on the opposite arc between
+the other path's ends. The two pairs still alternate on $S$, so both are
+nonedges, and neither path has an internal terminal. Together with $L_P$, this links a triple of $F$ through $B$,
+contradicting Lemma~\ref{lem:exchange}(a).
+\end{proof}
+
+\subsection{Five-root completion off a repeated pair}
+
+\begin{lemma}[Five-root completion and propagation]\label{lem:completion}
+Under the hypotheses of Lemma~\ref{lem:exchange} (so $A$ owns all triples and
+no extendible double, $B$ owns all extendible doubles, and neither side links a
+triple):
+\begin{enumerate}
+  \item[\emph{(a)}] \emph{(Completion off a single.)} Fix a colouring of
+  $A^+$ witnessing a single $q$. Let $E_0$ be any set of missing edges of
+  $G[T]$ on $T\setminus q$ such that each edge $e\in E_0$ is joined by a
+  bichromatic path in its two colours in this same colouring. Then through $A$
+  there is a rooted minor keeping all seven vertices of $T$ distinct that adds
+  all edges of $E_0$ simultaneously. In particular, non-ownership by $A$ of a
+  double $\{q,e\}$ forces such a path for $e$ in every colouring witnessing
+  $q$; hence if every $e\in E(F[T\setminus q])$ extends with $q$ to a triple,
+  $A$ completes $T\setminus q$ to a $5$-clique.
+  \item[\emph{(b)}] \emph{(Propagation.)} If $\{P,Q,xy\}$ and $\{P,Q,xz\}$ are
+  triples of $F$ and $A$ owns the single $xy$, then $A$ also owns the single
+  $xz$, obtained from any fixed colouring witnessing $xy$ by a switch involving
+  only the colours of $xy$ and $z$. In particular, every path using only
+  colours other than those of $xy$ and $z$ survives unchanged.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), in the fixed colouring of $A^+$ witnessing $q$, delete the colour
+class of $q$. The five vertices of $T\setminus q$ form a transversal of a
+$5$-colouring in the remaining graph, and every requested bichromatic path
+survives deletion of $q$'s colour class. Since $F$ is triangle-free, $E_0$ is a
+triangle-free graph on five vertices and thus has at most six edges (by
+Mantel's theorem). By Kriesell and Mohr~\cite[Definition~1 and Theorem~7]{KM2022}, the remaining
+graph contains five pairwise disjoint connected branch sets rooted at
+$T\setminus q$ realising all edges of $E_0$. Keeping the two vertices of $q$ as
+singleton branch sets retains all original edges of $G[T]$. If $A$ does not own
+the double $\{q,e\}$, then in any fixed colouring witnessing $q$ the endpoints
+of $e$ must be connected in their two colours (otherwise switching one
+endpoint's two-colour component would create precisely $\{q,e\}$ on $A$).
+
+For (b), fix a colouring of $A^+$ witnessing $xy$. Since $\{xy,P\}$ and
+$\{xy,Q\}$ are extendible doubles (owned by $B$, not $A$), the endpoints of $P$
+and the endpoints of $Q$ each have bichromatic paths in this same colouring,
+using four colours disjoint from the two colours of $xy$ and $z$.
+Indeed, if either path were absent, switching at one end would give exactly
+the corresponding forbidden double by (a). In the
+two-colour subgraph of $xy$ and $z$, if $x$ were connected to $\{y,z\}$, a
+shortest path from $x$ to $\{y,z\}$ would together with the paths for $P$ and
+$Q$ link a triple through $A$, contradicting Lemma~\ref{lem:exchange}(a).
+Switching the component of $x$ in the colours of $xy$ and $z$ therefore
+replaces $xy$ by $xz$ without touching any other colour class.
+\end{proof}
+
+% ============================================================================
+\section{Special dense configurations}\label{sec:special}
+% ============================================================================
+
+We retain the hypotheses and notation of Section~\ref{sec:dense-tools}.
+We exclude first the complement of $C_7$, then six cuts by explicit models
+and twelve more by five-root completions. In a list of bags, juxtaposition
+denotes union. For instance, $1a$ denotes the bag containing $1$ and $a$.
+
+\subsection{The complement of a seven-cycle}
+
+\begin{proposition}[Complement of $C_7$]\label{prop:c7}
+The case in which $F=\overline{G[T]}$ is a $7$-cycle $01234560$ is impossible.
+\end{proposition}
+
+\begin{proof}
+Take $D=\{0,1,4\}$ and $W=\{2,3,5,6\}$ (which induces a $4$-cycle in $G[T]$).
+Apply Lemma~\ref{lem:two-sets} on both sides, producing adjacent pairs $a,b$
+through $A$ and $c,d$ through $B$, both seeing $D$; on each side keep one
+chosen incidence for each vertex of $W$. If on some side $2$ and $5$ choose
+different extra vertices (say $2$ sees $a$ and $5$ sees $b$), the seven
+connected bags $0, 1a, 2, 36, 4, 5b, cd$ form a $K_7$ minor; by the reflection
+$i\mapsto 1-i\pmod 7$, the same holds if $3$ and $6$ choose different extra
+vertices on some side. Otherwise, each of $\{2,5\}$ and $\{3,6\}$ chooses
+together on each side. If on some side all four choose the same extra vertex
+(say $a$), the seven bags $0, 1b, 26, 3, 4a, 5, cd$ form $K_7$. Finally, if
+$\{2,5\}$ chooses $a,c$ and $\{3,6\}$ chooses $b,d$, the seven bags
+$0, 1a, 2, 35, 4b, 6d, c$ form $K_7$.
+\end{proof}
+
+\subsection{Six cuts with explicit minor models}
+
+\begin{proposition}[Six explicit models]\label{prop:small-tables}
+None of the following six cuts can occur as a nontrivial $7$-cut. They are
+the four cuts \textsf{TA}, \textsf{TB}, \textsf{TC}, \textsf{TD} listed
+in Table~\ref{tab:small-base} and the two variants \textsf{TB$'$} and
+\textsf{TD$'$} obtained from \textsf{TB} and \textsf{TD} by adding the edge
+$24$ to $G[T]$ and then swapping labels $1$ and $2$.
+\end{proposition}
+
+\begin{table}[!htbp]
+\centering
+\caption{Four base dense graphs (\textsf{TA}--\textsf{TD}) given by their
+missing edges (edges of $F$). Adding $24$ to $G[T]$ in \textsf{TB} or
+\textsf{TD} (and swapping $1\leftrightarrow 2$) gives \textsf{TB$'$} and
+\textsf{TD$'$}. Their respective post-swap edge sets in $F$ are
+$01,03,15,24,25,36,46,56$ and $02,04,15,25,36,46,56$.}\label{tab:small-base}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Label & Edges of $F$ (nonedges of $G[T]$) & Common triple $D$ & Complement $W$ \\
+\midrule
+\textsf{TA} & 14 15 23 24 25 36 46 56 & 014 & 2356 ($25,36$) \\
+\textsf{TB} & 02 03 14 15 24 25 36 46 56 & 246 & 0135 ($03,15$) \\
+\textsf{TC} & 02 03 04 15 25 36 46 56 & 236 & 0145 ($04,15$) \\
+\textsf{TD} & 01 04 15 24 25 36 46 56 & 014 & 2356 ($25,36$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Explicit $K_7$ minors for \textsf{TA}--\textsf{TD} (and
+\textsf{TB$'$}, \textsf{TD$'$}). For both primed variants use the
+\emph{original} coordinates throughout this table and its proof, after adding
+$24$ but before swapping $1,2$. Here $I\subseteq W$ lists the vertices assigned to $H$ up to complementation.
+Complete $R$ through the opposite side. Unlisted vertices remain singletons.}\label{tab:small-models}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Label & $I$ (up to complementation) & Completed $R$ & Nonsingleton branch sets \\
+\midrule
+\textsf{TA} & 36, 56 & 1456 & 2L, 35 \\
+\textsf{TA} & 235, 356 & 1356 & 26, 4L \\
+\textsf{TA} & 236, 256, 2356 & 2346 & 35, 4L \\
+\textsf{TA} & 5, 35 & 2356 & 4L, 5H \\
+\addlinespace[3pt]
+\textsf{TB}, \textsf{TB$'$} & 01, 03, 013 & 0246 & 13, 5L \\
+\textsf{TB}, \textsf{TB$'$} & 035, 135, 0135 & 2356 & 01, 4L \\
+\textsf{TB}, \textsf{TB$'$} & 05, 15, 015 & 2456 & 01, 3L \\
+\addlinespace[3pt]
+\textsf{TC} & 01, 014, 015 & 0236 & 45L \\
+\textsf{TC} & 04, 14, 05, 15 & 2356 & 01, 45 \\
+\textsf{TC} & 045, 145, 0145 & 2456 & 01, 6L \\
+\addlinespace[3pt]
+\textsf{TD}, \textsf{TD$'$} & 23, 36 & 0146 & 26, 5L \\
+\textsf{TD}, \textsf{TD$'$} & 235, 356 & 0125 & 26, 4L \\
+\textsf{TD}, \textsf{TD$'$} & 236, 256, 2356 & 2456 & 0L, 35 \\
+\textsf{TD}, \textsf{TD$'$} & 26, 236 & 2456 & 03, 5L \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+In each row of Table~\ref{tab:small-base}, $W=T\setminus D$ splits into the
+displayed two independent pairs, so Lemma~\ref{lem:two-sets} through side $A$
+produces adjacent extra vertices $H,L$ seeing $D$, with $I\subseteq W$
+assigned to $H$ and $W\setminus I$ assigned to $L$ (exchanging $H,L$
+complements $I$ in $W$). In each row of Table~\ref{tab:small-models}, the
+$4$-set $R$ satisfies Lemma~\ref{lem:four-root} (including after making $24$ an
+edge in \textsf{TB} and \textsf{TD}), so side $B$ completes $R$ to a $4$-clique
+keeping all seven terminals distinct. Uniting the branch sets of the two sides
+at their common terminals yields a $K_7$ minor with the displayed nonsingleton
+bags. For example, in the first row of \textsf{TA} ($I\in\{36,56\}$, $R=1456$,
+bags $0,1,4,6,H,2L,35$): $0146$ is a $4$-clique after completing $R$; $H$ sees
+$014,6,2L$ (via $L$) and at least one of $3,5$; $35$ sees $0146$ and $2L$ (via
+whichever of $3,5$ lies outside $I$); and $2L$ sees $014$ (via $L$) and $6$
+(via $2$). For each graph the rows together cover all eight complementation classes
+of $I$, with some overlap. The same contact check applies to each entry.
+\end{proof}
+
+\subsection{Twelve completion configurations}
+
+\begin{proposition}[Twelve completion cuts]\label{prop:twelve}
+None of the twelve cuts \textsf{C1}--\textsf{C12} specified below can occur as
+a nontrivial $7$-cut.
+\end{proposition}
+
+\begin{proof}
+For each graph we verify the hypotheses of
+Lemma~\ref{lem:exchange}: every extendible double links through both $A$ and
+$B$, and the exchange graph $\mathcal{L}$ is connected and nonempty. Naming
+the sides separately for each graph, we may then assume that $A$
+owns all triples and no extendible double, $B$ owns all extendible doubles, and
+Lemma~\ref{lem:completion} applies. We divide the twelve graphs into four
+families.
+
+\smallskip
+\noindent\emph{Family~1: Six bipartite complements (\textsf{C1}--\textsf{C6}).}
+Each graph has $F$ bipartite with three rows and four columns (the remaining
+four vertices), specified in Table~\ref{tab:c16-def}. In every array of
+Families~1--3, no column is isolated in $F$ and no two columns share the same
+sole neighbour. Given an extendible double, match the omitted row to one
+of the two unused columns. If the column left over has no neighbour among
+the used rows, it has the omitted row as its sole neighbour. Match it instead.
+The column now left over has an $F$-neighbour among the used rows, so
+Lemma~\ref{lem:disk-restrict}(b) certifies linkage through either side.
+
+In Families~1 and~3, and in Family~2 after deleting the compulsory pair,
+each nonempty set of rows has strictly more neighbours than rows. Thus every
+edge of the resulting array extends to a matching saturating its rows, by
+Hall's theorem after fixing that edge. In Family~2 restore the compulsory
+pair to obtain a triple.
+
+These matchings are connected by single-row exchanges. In the symmetric
+difference with a target matching, resolve each alternating path by starting
+at the free column. For a remaining alternating cycle, follow a shortest
+alternating path from a cycle row to a free column, starting with an unmatched
+edge. Such a path exists, since otherwise all columns reachable from the
+cycle rows would be matched to reachable rows, contrary to strict Hall.
+No later row or column of the path is on the cycle. Reassign rows backwards
+along the path, freeing the starting row's old column. Rotate the cycle into
+its target positions, then undo the off-cycle changes. This proves
+connectivity of $\mathcal L$. Following the changes of a given row and
+applying Lemma~\ref{lem:completion}(b) propagates a single to all partners
+of that row in the resulting array.
+
+\begin{table}[!htbp]
+\centering
+\caption{The six bipartite complements \textsf{C1}--\textsf{C6}, given by
+their three rows and row neighbourhoods in $F$ (columns are the other four
+vertices).}\label{tab:c16-def}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Label & Rows & Row neighbourhoods in $F$ & Forced row(s) & Completion pairs \\
+\midrule
+\textsf{C1} & 0,1,6 & 45,\ 2345,\ 2345 & 1, 6 (by sym.) & 12 13 26 36 \\
+\textsf{C2} & 0,1,6 & 245,\ 345,\ 2345 & 0, 1 (by sym.) & 02 04 05 13 14 15 \\
+\textsf{C3} & 0,1,6 & 45,\ 345,\ 2345 & 6 & 26 \\
+\textsf{C4} & 0,1,6 & 25,\ 345,\ 2345 & 1 & 13 14 \\
+\textsf{C5} & 0,1,6 & 35,\ 45,\ 2345 & 6 & 26 \\
+\textsf{C6} & 1,2,6 & 03,\ 045,\ 345 & 6 & 46 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Forcing a single on $A$ (top) and finishing $K_7$ minors (bottom) for
+\textsf{C1}--\textsf{C6}. In the top block, $q:w[I/J]$ contracts $H$ with the
+pair $q$ and $L$ with $w$ when $H$ sees every label in $I$ and $L$ every label in $J$ outside $D$.
+A dash denotes the empty set. In the
+bottom block, $q:uv[I/J]$ completes $T\setminus q$ through $A$ and absorbs
+$H,L$ into $u,v$ through $B$ under the same contact convention.
+The names $H,L$ may be interchanged in either block.}\label{tab:c16-ops}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Label & $D$ & Forcing tests $q:w[I/J]$ \\
+\midrule
+\textsf{C1} & 124 & 12:6[---/356],\ 13:6[3/56],\ 12:0[---/05],\ 15:4[5/06] \\
+\textsf{C2} & 034 & 05:1[5/1],\ 04:1[---/15] \\
+\textsf{C3} & 134 & 56:1[56/---],\ 46:1[6/5] \\
+\textsf{C4} & 123 & 13:6[---/456],\ 14:6[4/56],\ 13:0[---/05],\ 15:2[5/06] \\
+\textsf{C5} & 035 & 56:0[6/---] \\
+\textsf{C6} & 024 & 56:2[56/---],\ 46:2[6/5] \\
+\midrule
+Label & $D$ & Finishing tests $q:uv[I/J]$ \\
+\midrule
+\textsf{C1} & 124 & 26:16[---/356],\ 36:36[3/56],\ 13:13[5/36],\ 12:12[35/6] \\
+\textsf{C2} & 045 & 02:02[---/26],\ 13:13[1/36],\ 14:14[13/6],\ 04:04[2/16] \\
+\textsf{C3}, \textsf{C5} & 236 & 26:26[---/45],\ 26:46[4/5] \\
+\textsf{C4} & 135 & 14:14[---/46],\ 13:13[4/6] \\
+\textsf{C6} & 234 & 46:26[---/56],\ 56:56[5/6] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Apply Lemma~\ref{lem:two-sets} through $B$ with the common triple $D$ in the
+top block of Table~\ref{tab:c16-ops} (where $W=T\setminus D$ contains a
+$2$-edge matching in $F$). For \textsf{C1} and \textsf{C4}, set $p=3,4$
+respectively: if $5,6$ are assigned together, use the first or second test as
+$p$ is with them or apart; if $5,6$ are apart, use the third or fourth as $0$
+is with $5$ or with $6$. For \textsf{C2}, branch on whether $1,5$ are together
+or apart; for \textsf{C3} and \textsf{C6}, branch on whether $5,6$ are together
+or apart. For \textsf{C5}, a single test suffices. In every test, contracting
+$H$ with $q$ and $L$ with $w$ forces $q$ to repeat on $A$ while forbidding $w$
+to pair with any label seen by $L$, eliminating every triple and every
+nonextendible double containing $q$ (and extendible doubles are forbidden on
+$A$). To check a test, delete the ends of $q$ from $F$ and delete all
+remaining edges from $w$ to $D\cup J$ in the notation of the table. No two
+surviving edges are disjoint, and each surviving edge extends with $q$ to
+a triple. For instance, in the last forcing test for \textsf{C1}, contracting
+$15$ leaves $04,26,36,46$. Absorbing $L$ into $4$ removes $04,46$, and
+both $26$ and $36$ extend with $15$ by $04$ in the original $F$.
+Thus $A$ owns a single on the forced row, which propagates to all pairs
+in the last column of Table~\ref{tab:c16-def}. For the second forced row
+repeat the argument under the automorphism $(1\,6)$ in \textsf{C1} or
+$(0\,1)(2\,3)$ in \textsf{C2}. For every pair $q$ in that
+column, every disjoint edge of $F$ forms an extendible double with $q$, so
+Lemma~\ref{lem:completion}(a) completes $T\setminus q$ through $A$.
+
+For the bottom block of Table~\ref{tab:c16-ops}, apply
+Lemma~\ref{lem:two-sets} through $B$ with the indicated $D$. In \textsf{C1}
+consider the assignments of $5,6,3$, and in \textsf{C2} those of $2,6,1,3$.
+In the remaining rows compare $4,5$ for \textsf{C3} and \textsf{C5},
+$4,6$ for \textsf{C4} and $5,6$ for \textsf{C6}. In each test every
+remaining nonedge is $uv$, joins $u$ to $D\cup I$, or joins $v$ to $D\cup J$.
+Absorbing $H,L$ into $u,v$ supplies these contacts via $HL$, $H$ and $L$,
+respectively, giving a $K_7$ minor.
+
+\smallskip
+\noindent\emph{Family~2: Three bipartite complements with a degree-one row
+(\textsf{C7}--\textsf{C9}).}
+Write the rows as $o,X,Y$ and columns as $f$ and $I$ ($|I|=3$), where $o$ has
+unique $F$-neighbour $f$:
+\begin{itemize}
+  \item \textsf{C7}: $(o,X,Y)=(0,1,6)$, $f=5$, $I=\{2,3,4\}$,
+  $N_F(X)=N_F(Y)=I\cup\{f\}$.
+  \item \textsf{C8}: $(o,X,Y)=(0,6,1)$, $f=5$, $I=\{2,3,4\}$,
+  $N_F(X)=I\cup\{f\}$, $N_F(Y)=\{3,4,f\}$.
+  \item \textsf{C9}: $(o,X,Y)=(0,1,6)$, $f=2$, $I=\{3,4,5\}$, $N_F(X)=I$,
+  $N_F(Y)=I\cup\{f\}$.
+\end{itemize}
+We claim that $A$ can complete $T\setminus Xi$ to a $5$-clique for every
+$i\in I$. Indeed, $I\cup\{o\}$ is a $4$-clique in $G[T]$, so by
+Lemma~\ref{lem:clique-disks}(a) at least one of the three demands $Yf\mid Xi$
+($i\in I$) links through $A$. Contracting those two paths forces the double
+$\{Yf,Xi\}$ on $B$, so $A$ does not own it. For this $i$, apply
+Lemma~\ref{lem:two-sets} through $B$ with $D=\{o,f,i\}$ (whose complement has a
+matching since $Y$ sees at least two vertices of $I$ in $F$), contracting the
+extra vertex seeing $X$ with $Xi$ and the other with $o$. Since $of$ is now an
+edge, no triple can occur on $A$; the sole nonextendible double containing $Xi$
+is $\{Yf,Xi\}$ (owned by $B$); hence $A$ owns the single $Xi$ in a colouring
+containing a bichromatic path joining $Y$ and $f$ by
+Lemma~\ref{lem:completion}(a), since $A$ does not own $\{Yf,Xi\}$. Propagating along row $X$
+(Lemma~\ref{lem:completion}(b)) uses only colours of $X$ and $I$ (as $of$ is
+compulsory in every triple), preserving the bichromatic $Y$--$f$ path for every
+resulting single $Xj$ ($j\in I$). Every other missing edge off $Xj$ ($of$ and
+those $Yk\in E(F)$ with $k\in I\setminus\{j\}$) has a bichromatic path by extendibility, so
+Lemma~\ref{lem:completion}(a) completes $T\setminus Xj$ through $A$, proving
+the claim.
+
+In \textsf{C8}, completing off $X2$ leaves only missing edges incident with $X$,
+so absorbing all of $B$ into $X$ yields $K_7$. In \textsf{C9} and \textsf{C7},
+write $I=\{i,j,k\}$ and apply Lemma~\ref{lem:two-sets} through $B$ with
+$D=\{Y,i,j\}$ (complement matched by $of,Xk$). In \textsf{C9}, let $H$ see $X$:
+if $L$ sees $k$, complete off $Xk$ and absorb $H,L$ into $X,k$; otherwise $H$
+sees $k$, so complete off $Xi$ and absorb $H,L$ into $X,i$ (using $Xf\in
+E(G[T])$). In \textsf{C7}, the claim holds symmetrically for $X$ and $Y$: let
+$H$ see $f$, choose $R\in\{X,Y\}$ seen by $H$ with the other seen by $L$
+(choose $X$ if $H$ sees it, and $Y$ otherwise, since $Y\in D$), and use $Rk$ if $L$ sees $k$ or $Ri$ otherwise,
+absorbing $H,L$ into $R$ and $k$ (or $i$).
+
+\smallskip
+\noindent\emph{Family~3: Three independent omissions (\textsf{C10}).}
+Here $F=K_{3,4}-\{x1,y2,z3\}$ on rows $(x,y,z)=(0,5,6)$ and columns
+$1,2,3,4$. Every
+double is extendible since the unused row has three neighbours and only two
+columns are occupied. Absorbing all of $B$ into a row makes it universal,
+ruling out a triple and thus forcing a single on $A$. Permuting the
+three omitted incidences puts it on row $x$. Propagate to
+$x2,x3,x4$, each giving a completion through $A$. Apply
+Lemma~\ref{lem:two-sets} through $B$ with $D=\{x,2,3\}$ (complement matched by
+$y1,z4$), letting $H$ see $4$: if $L$ sees $y$, use $x3$ and absorb $H,L$ into
+$x,3$; if $L$ sees $z$, use $x2$ and absorb $H,L$ into $x,2$; otherwise $H$
+sees $y,z,4$, so use $x4$ and absorb $H,L$ into $4,x$.
+
+\smallskip
+\noindent\emph{Family~4: Two nonbipartite complements (\textsf{C11},
+\textsf{C12}).}
+We list the edges of $F$, the nonextendible doubles and all triples.
+Read a six-digit string as three successive pairs. For propagation, join
+two edges of $F$ whenever they are exchanged between adjacent triples.
+In each list these exchanges connect all edges of $F$.
+\begin{itemize}
+  \item \textsf{C11}: $E(F)=\{01,04,13,15,24,25,36,46,56\}$; sole nonextendible
+  double $\{15,46\}$. Triples (each after the first shares two pairs with an
+  earlier one, connecting $\mathcal{L}$ and all nine edges of $F$):
+  $012436$, $012456$, $012536$, $152436$, $132456$, $012546$, $042536$,
+  $041536$, $041356$, $132546$, $041325$.
+  \item \textsf{C12}: $E(F)=\{02,03,12,14,25,36,46,56\}$; nonextendible
+  doubles $\{02,46\}$ and $\{12,36\}$. Triples (similarly connecting
+  $\mathcal{L}$ and all eight edges of $F$):
+  $021436$, $021456$, $142536$, $031456$, $031425$, $031256$, $032546$,
+  $031246$.
+\end{itemize}
+Every extendible double links by Lemma~\ref{lem:disk-restrict}(b): if a third
+edge of $F$ lies on its four endpoints that suffices, leaving only $\{13,24\}$
+in \textsf{C11} and $\{03,14\}$ in \textsf{C12}, each certified by $56$ on the
+outside triple (whose third vertex has an $F$-neighbour among the four
+endpoints). Hence Lemma~\ref{lem:exchange} applies and any single on $A$
+propagates to every edge of $F$.
+
+In \textsf{C12}, complete $R=0236$ through $B$ by Lemma~\ref{lem:four-root}
+(cut edges $06,23$ are disjoint, and the sole double $02,36$ extends by
+$14$ with $03$ a cross nonedge).
+This hits both nonextendible doubles and every triple (a triple avoiding $0236$
+would match $1,4,5$ into $0236$, forcing $12,46$ and stranding $5$), forcing a
+single on $A$. Propagate to $03$ (whose disjoint $F$-edges all extend),
+complete off $03$ through $A$, and reuse the $0236$ completion through $B$ to
+supply $02,03,36$, giving $K_7$.
+
+In \textsf{C11}, apply Lemma~\ref{lem:two-sets} through $B$ with $D=\{0,1,3\}$
+(complement matched by $24,56$), letting $H$ see $5$. Absorb $H,L$ into:
+(i) $1,3$ if $L$ sees $6$ (remaining missing edges covered by $\{4,5\}$);
+(ii) $6,1$ if $H$ sees $6$ and $4$ (covered by $\{4,5\}$);
+(iii) $1,0$ if $H$ sees $6$ and $L$ sees $4$ (covered by $\{2,6\}$).
+In each branch, the two-vertex cover rules out every triple and at least one of
+$15,46$ is added, forcing a single on $A$. Propagate to $13$, $36$, and $01$ in
+the three branches respectively (each has only extendible mates), complete off
+it through $A$, and reuse $H,L$ through $B$ absorbed into $(1,3)$, $(6,3)$,
+and $(1,0)$ respectively to supply all remaining missing edges and obtain
+$K_7$.
+\end{proof}
+
+% ============================================================================
+\section{Classification and proof of the main results}\label{sec:classification}
+% ============================================================================
+
+We now complete Part~II by classifying all $7$-vertex triangle-free complements
+$F=\overline{G[T]}$ with $\alpha(F)\le 4$.
+
+\begin{proposition}[Existence of a stable triple]\label{prop:half2}
+If $G$ is $7$-contraction-critical and $T$ is a nontrivial $7$-cut of $G$, then
+$G[T]$ contains a stable triple.
+\end{proposition}
+
+\begin{proof}
+Suppose $G[T]$ contains no stable triple. Since $T$ itself cannot be a
+$7$-clique, $\alpha(G[T])=2$. As noted at the start of
+Section~\ref{sec:dense-tools}, $F=\overline{G[T]}$ is triangle-free with
+$\alpha(F)\le 4$. Throughout, $A$ and $B$ continue to denote the two connected
+interiors of $G-T$. Read each arrow in Tables~\ref{tab:bipartite}
+and~\ref{tab:pentagon} as follows.
+\begin{itemize}
+  \item $R/p$ ($|R|=4$, $|p|=2$, where $p$ may intersect $R$): complete $R$ to
+  a $4$-clique through $A$ by Lemma~\ref{lem:four-root}. Then $p$ is an edge of
+  $G[T]$, and in the resulting minor (after adding all edges on $R$),
+  $T\setminus p$ induces a $5$-clique and every vertex of $T\setminus p$ is
+  adjacent to at least one endpoint of $p$. Contracting $p$ (uniting the branch
+  sets of its two endpoints) and appending $B$, which sees all six bags, gives
+  a $K_7$ minor.
+  \item $R/R'$ ($|R|=|R'|=4$): complete $R$ through $A$ and $R'$ through $B$
+  by Lemma~\ref{lem:four-root}; every edge of $F$ lies inside $R$ or $R'$, so
+  uniting branch sets at $T$ gives $K_7$.
+  \item \textsf{S}: the spare-arm configuration of
+  Lemma~\ref{lem:spare-arm}(c), with $X=456$, $Y=0123$ and $r=3$.
+  \item $\textsf{X}@p$: relabel $0,1,2,3,4,5,6$ in order by the seven digits of
+  $p=p_0\cdots p_6$, sending $i$ to $p_i$. Thus $ij\in E(F)$ in the table if and only if
+  $p_i p_j\in E(F)$ in the named target. Use the post-swap labels for
+  \textsf{TB$'$} and \textsf{TD$'$}. The target is excluded by
+  Lemma~\ref{lem:paste}(b) (\textsf{H6}), the applications of
+  Lemma~\ref{lem:clique-disks} (\textsf{CD1}--\textsf{CD3}, \textsf{H5}),
+  Proposition~\ref{prop:pentagon-blowup} (\textsf{H4}),
+  Proposition~\ref{prop:small-tables} (\textsf{TA}, \textsf{TB}, \textsf{TC},
+  \textsf{TD}, \textsf{TB$'$}, \textsf{TD$'$}), or Proposition~\ref{prop:twelve}
+  (\textsf{C1}--\textsf{C12}).
+\end{itemize}
+For example, the entry $\textsf{C10}@4321056$ sends the three rows
+$4,5,6$ to $0,5,6$ and the columns $0,1,2,3$ to $4,3,2,1$. The omitted
+incidences $43,52,61$ become $01,52,63$, as required for \textsf{C10}.
+We split according to whether $F$ is bipartite.
+
+\smallskip
+\noindent\emph{Case 1: $F$ is bipartite.}
+Since $\alpha(F)\le 4$, each bipartition shore has size at most four, so we may
+label the shores as columns $\{0,1,2,3\}$ and rows $\{4,5,6\}$ with
+neighbourhoods $N_4,N_5,N_6\subseteq\{0,1,2,3\}$ in $F$. The condition $\alpha(F)\le
+4$ is equivalent to Hall's condition $|N_F(S)|\ge |S|$ for every nonempty
+subset $S$ of rows (a violation $S$ together with the columns it misses is an
+independent set of size at least five in $F$, and conversely). Order the rows
+by increasing neighbourhood size $|N_4|\le |N_5|\le |N_6|$; among rows of equal
+size, put first the one with larger sum of intersection sizes with the other
+two rows.
+
+We enumerate the resulting neighbourhoods as follows.
+\begin{enumerate}
+  \item Put $a=|N_4|$, $b=|N_5|$, $t=|N_4\cap N_5|$. Relabelling columns, take
+  $N_4$ to be the first $a$ columns, and $N_5$ to consist of the first $t$
+  columns inside $N_4$ and the first $b-t$ columns outside $N_4$, for all
+  $1\le a\le b\le 4$ and $\max(0,a+b-4)\le t\le a$, excluding $a=b=t=1$ (which
+  violates Hall on two rows). This gives exactly $16$ pairs $(N_4,N_5)$.
+  \item Within each of the four cells $N_4\cap N_5$, $N_4\setminus N_5$,
+  $N_5\setminus N_4$, $\{0,1,2,3\}\setminus(N_4\cup N_5)$, columns may be
+  permuted freely, so choose an initial segment of each cell for $N_6$, subject
+  to $|N_6|\ge b$ and $|N_4\cup N_5\cup N_6|\ge 3$.
+  \item With $s=|N_4\cap N_6|$ and $u=|N_5\cap N_6|$, the row tie-breaking sums
+  are $t+s,t+u,s+u$, giving precisely $s\ge u$ when $a=b$ and $t\ge s$ when
+  $b=|N_6|$. These tests also exclude a repeated singleton row involving $N_6$,
+  since two coincident singletons would precede any distinct singleton. All
+  other two-row Hall inequalities are automatic.
+\end{enumerate}
+These rules produce exactly the $55$ entries in Table~\ref{tab:bipartite}, each
+of which is eliminated by its displayed witness. We count representatives
+with the indicated shores or cycle, so isomorphic graphs may occur more than
+once in either table.
+
+\begin{table}[!htbp]
+\centering
+\caption{The $55$ bipartite representatives for $F$ with
+$\alpha(F)\le 4$ (columns $0,1,2,3$; rows $4,5,6$ with neighbourhoods
+$N_4,N_5,N_6$).}\label{tab:bipartite}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.77\textwidth}@{}}
+\toprule
+$N_4$ & $N_5$ & $N_6 \to \text{witness}$ \\
+\midrule
+0 & 1 & 2~$\to$~0124/12~$\cdot$ 02~$\to$~0124/16~$\cdot$ 23~$\to$~0124/16~$\cdot$ 012~$\to$~0236/01~$\cdot$ 023~$\to$~0124/16~$\cdot$ 0123~$\to$~0246/1356 \\
+0 & 12 & 12~$\to$~0125/06~$\cdot$ 13~$\to$~0125/06~$\cdot$ 012~$\to$~1236/05~$\cdot$ 013~$\to$~0145/26~$\cdot$ 123~$\to$~0125/06~$\cdot$ 0123~$\to$~0346/1256 \\
+0 & 01 & 02~$\to$~0145/16~$\cdot$ 12~$\to$~0125/06~$\cdot$ 23~$\to$~0124/56~$\cdot$ 012~$\to$~0145/36~$\cdot$ 023~$\to$~0145/16~$\cdot$ 123~$\to$~0125/06~$\cdot$ 0123~$\to$~0145/46 \\
+0 & 123 & 123~$\to$~1256/03~$\cdot$ 0123~$\to$~\textsf{C9}@2345016 \\
+0 & 012 & 012~$\to$~1256/01~$\cdot$ 013~$\to$~0145/26~$\cdot$ 123~$\to$~1235/06~$\cdot$ 0123~$\to$~\textsf{C8}@5342016 \\
+0 & 0123 & 0123~$\to$~\textsf{C7}@5234016 \\
+01 & 23 & 012~$\to$~0246/15~$\cdot$ 0123~$\to$~0146/2356 \\
+01 & 02 & 03~$\to$~0145/26~$\cdot$ 12~$\to$~0145/1256~$\cdot$ 13~$\to$~0124/56~$\cdot$ 012~$\to$~0146/0256~$\cdot$ 013~$\to$~0145/26~$\cdot$ 123~$\to$~1245/06~$\cdot$ 0123~$\to$~\textsf{C5}@5342016 \\
+01 & 01 & 02~$\to$~0145/16~$\cdot$ 23~$\to$~0124/56~$\cdot$ 012~$\to$~0145/36~$\cdot$ 023~$\to$~0145/16~$\cdot$ 0123~$\to$~0145/46 \\
+01 & 023 & 023~$\to$~0256/34~$\cdot$ 123~$\to$~\textsf{C6}@0345126~$\cdot$ 0123~$\to$~\textsf{C4}@5234016 \\
+01 & 012 & 012~$\to$~\textsf{TA}@2610345~$\cdot$ 013~$\to$~0145/26~$\cdot$ 023~$\to$~0245/16~$\cdot$ 0123~$\to$~\textsf{C3}@4532016 \\
+01 & 0123 & 0123~$\to$~\textsf{C1}@4523016 \\
+012 & 013 & 023~$\to$~\textsf{C10}@4321056~$\cdot$ 0123~$\to$~\textsf{C2}@4523016 \\
+012 & 012 & 012~$\to$~\textsf{S}~$\cdot$ 013~$\to$~0145/26~$\cdot$ 0123~$\to$~\textsf{S} \\
+012 & 0123 & 0123~$\to$~\textsf{S} \\
+0123 & 0123 & 0123~$\to$~\textsf{S} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\smallskip
+\noindent\emph{Case 2: $F$ is nonbipartite.}
+A shortest odd cycle of $F$ is induced and has length seven or five. Length
+seven is excluded by Proposition~\ref{prop:c7}. Otherwise, fix an induced
+$5$-cycle $012340$ in $F$, let $N_5,N_6$ be the independent neighbourhoods on
+the $5$-cycle of vertices $5,6$ respectively with $|N_5|\le |N_6|\le 2$, and
+let $\epsilon\in\{0,1\}$ indicate whether $56\in E(F)$ (allowed only when
+$N_5\cap N_6=\varnothing$). Note that every such graph automatically has
+$\alpha(F)\le 4$ (an independent set meets the $5$-cycle in at most two
+vertices).
+
+Up to dihedral symmetry of the $5$-cycle, $N_5$ is $\varnothing$, $\{0\}$, or
+$\{0,2\}$.
+\begin{itemize}
+  \item If $N_5=\varnothing$, the same three representatives suffice for $N_6$,
+  each with either value of $\epsilon$.
+  \item If $N_5=\{0\}$, a singleton $N_6$ is represented by $0$, $1$, or $2$
+  (distance $0,1,2$ from $0$), and under the reflection fixing $0$ the five
+  independent pairs fall into the orbits $\{02,03\}$, $\{13,24\}$, and $\{14\}$,
+  represented by $02$, $13$, and $14$.
+  \item If $N_5=\{0,2\}$, the reflection $j\mapsto 2-j\pmod 5$ fixes $02$,
+  exchanges $13$ with $14$, and exchanges $03$ with $24$, leaving the
+  representatives $02$, $13$, and $24$ for $N_6$ (with $\epsilon=1$ allowed
+  only for $N_6=13$).
+\end{itemize}
+These give precisely the $20$ entries in Table~\ref{tab:pentagon}, each
+eliminated by its displayed witness. This exhausts the possibilities for $F$, a contradiction.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{The $20$ representatives for $F$ with an induced pentagon
+($5$-cycle $012340$; neighbourhoods $N_5,N_6$ of $5,6$; $\epsilon=\mathbf{1}_{56\in
+E(F)}$; a dash denotes $\varnothing$).}\label{tab:pentagon}
+\footnotesize
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{0.77\textwidth}@{}}
+\toprule
+$N_5$ & $\epsilon$ & $N_6 \to \text{witness}$ \\
+\midrule
+--- & 0 & ---~$\to$~\textsf{H6}@2356401~$\cdot$ 0~$\to$~1234/02~$\cdot$ 02~$\to$~\textsf{H5}@6421305 \\
+--- & 1 & ---~$\to$~0123/45~$\cdot$ 0~$\to$~0124/36~$\cdot$ 02~$\to$~\textsf{TD}@5240136 \\
+0 & 0 & 0~$\to$~1234/02~$\cdot$ 1~$\to$~\textsf{TD$'$}@6520431~$\cdot$ 2~$\to$~0134/02~$\cdot$ 02~$\to$~\textsf{CD1}@6410325~$\cdot$ 13~$\to$~\textsf{TC}@5630214~$\cdot$ 14~$\to$~\textsf{TD}@6401532 \\
+0 & 1 & 1~$\to$~\textsf{TB$'$}@6510342~$\cdot$ 2~$\to$~\textsf{C12}@6520341~$\cdot$ 13~$\to$~\textsf{C11}@1524036~$\cdot$ 14~$\to$~\textsf{TB}@4203615 \\
+02 & 0 & 02~$\to$~\textsf{CD2}@6310245~$\cdot$ 13~$\to$~\textsf{C11}@1564032~$\cdot$ 24~$\to$~\textsf{CD3}@0264135 \\
+02 & 1 & 13~$\to$~\textsf{H4}@1423056 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proofs of the main theorem and its corollaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $T$ were nontrivial, Corollary~\ref{cor:half1} would give
+$\alpha(G[T])=2$ and Proposition~\ref{prop:half2} would give
+$\alpha(G[T])\ge 3$. Thus $G-T$ has a singleton component $\{v\}$.
+By $7$-connectivity, $N_G(v)=T$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:8conn}]
+The minimum degree bound gives $|V(G)|\ge 9$ and excludes a $7$-cut by
+Theorem~\ref{thm:main}. Since $G$ is $7$-connected by
+Mader~\cite{Mader1968}, it is $8$-connected.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:contraction}]
+By Mader's theorem, $G$ is $7$-connected. As $G$ is non-complete, it has at
+least nine vertices, so $G/xy$ has at least eight. A common neighbour of
+$x,y$ of degree seven has degree six in $G/xy$, precluding $7$-connectivity.
+
+Conversely, let $S$ be a cut of size at most six in $G/xy$. It contains the
+contracted vertex, since otherwise contracting $xy$ in the connected graph
+$G-S$ preserves connectivity. Replacing that vertex in $S$ by $x,y$ gives a
+cut $T$ of $G$ of size at most seven, hence exactly seven. By
+Theorem~\ref{thm:main} some vertex has neighbourhood $T$, as required.
+\end{proof}
+
+\section*{Data and code availability}
+The verification supplement for Section~\ref{sec:disjoint} (containing
+\texttt{README.md}, \texttt{census.py}, \texttt{rules.py}, \texttt{check.py},
+\texttt{manifest}, \texttt{masks}, the 103 compressed RUP proof files, the seven
+minor-model certificates, and the optional C++ generator sources) and the
+Lean~4.35 formalisation of Theorem~\ref{thm:main} and
+Corollaries~\ref{cor:8conn} and~\ref{cor:contraction} are published in the
+project repository at \url{https://github.com/cavit99/hadwiger-k7} (under
+\texttt{paper/seven-cuts-k7/}). The Lean
+development is independently kernel-replayed via \texttt{leanchecker --fresh}
+using only Lean's three standard axioms (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}), conditional on the cited
+external theorems of Sections~\ref{sec:prelim}, \ref{sec:dense-tools},
+and~\ref{sec:special} (with Theorem~\ref{thm:palette} also verified in Lean
+unconditionally for $k=7$ and for general $k\ge 7$ assuming $7$-connectivity).
+
+\section*{Use of artificial intelligence}
+The author conceived, planned and directed this research programme, determined
+its mathematical objectives, guided the exploration and selection of proof
+strategies, and supervised the verification process.
+
+OpenAI Astra~6.2, OpenAI Astra~6.3 and Google Gemini~4 Neon were used
+extensively in the development and evaluation of mathematical arguments, proof
+discovery, literature review and manuscript preparation.
+
+The author reviewed the resulting manuscript and takes full responsibility for
+its mathematical content, correctness and integrity.
+
+\section*{Funding and competing interests}
+This research received no external funding. The author declares no competing
+interests.
+
+\begingroup
+\raggedright
+\urlstyle{same}
+\bibliographystyle{amsplain}
+\bibliography{references}
+\endgroup
+
+\end{document}
